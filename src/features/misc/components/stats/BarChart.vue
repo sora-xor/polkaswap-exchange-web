@@ -127,6 +127,7 @@ const loadingState = computed(() => parentLoading.value || loading.value || !has
 const data = ref<readonly ChartData[]>([]);
 const prevData = ref<readonly ChartData[]>([]);
 const isFetchingError = ref(false);
+let latestDataRequest = 0;
 
 const chartKey = computed(() =>
   props.fees ? undefined : `bar-chart-${currencySymbol.value}-rate-${exchangeRate.value}`
@@ -191,6 +192,8 @@ const changeFilter = (next: SnapshotFilter) => {
 };
 
 const updateData = async () => {
+  const requestId = ++latestDataRequest;
+
   await withLoading(async () => {
     await withParentLoading(async () => {
       try {
@@ -203,13 +206,19 @@ const updateData = async () => {
           fetchData(props.fees, previousFrom, previousTo, type),
         ]);
 
+        if (requestId !== latestDataRequest) return;
+
         data.value = Object.freeze(normalizeData(curr, seconds * 1000, from * 1000, to * 1000));
         prevData.value = Object.freeze(prev);
 
         isFetchingError.value = false;
         hasResolvedData.value = curr.length > 0 || prev.length > 0 || nodeIsConnected.value;
       } catch (error) {
+        if (requestId !== latestDataRequest) return;
+
         console.error(error);
+        data.value = Object.freeze([]);
+        prevData.value = Object.freeze([]);
         isFetchingError.value = true;
         hasResolvedData.value = nodeIsConnected.value;
       }
@@ -240,6 +249,7 @@ onMounted(() => {
 
 if (getCurrentScope()) {
   onScopeDispose(() => {
+    latestDataRequest += 1;
     chart.value = null;
     hasResolvedData.value = false;
   });

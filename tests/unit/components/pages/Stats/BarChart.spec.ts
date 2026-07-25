@@ -24,9 +24,11 @@ vi.mock('@/components/shared/Chart/ChartSkeleton.vue', () => ({
 }));
 
 vi.mock('@/components/shared/PriceChange.vue', () => ({
-  default: {
-    template: '<div><slot /></div>',
-  },
+  default: defineComponent({
+    name: 'PriceChangeStub',
+    props: ['value'],
+    template: '<div class="price-change-stub" :data-value="String(value)"><slot /></div>',
+  }),
 }));
 
 vi.mock('@/components/shared/Stats/StatsFilter.vue', () => ({
@@ -239,11 +241,111 @@ describe('BarChart', () => {
         dataset: { source: Array<[number, number]> };
       };
       expect(option.dataset.source).toEqual([]);
+      expect(wrapper.find('.price-change-stub').attributes('data-value')).toBe('0');
       expect(consoleError).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'previous volume coverage unavailable' })
       );
     } finally {
       consoleError.mockRestore();
+    }
+  });
+
+  it('clears previously published data when a later exact-volume request fails', async () => {
+    const now = Date.UTC(2026, 4, 15);
+    const timestamp = now - 24 * 60 * 60 * 1000;
+    const dateNowSpy = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    settingsStoreMock.state = reactive({
+      nodeIsConnected: true,
+      indexerEndpoint: 'https://indexer-a.example/graphql',
+    });
+    fetchDataMock
+      .mockResolvedValueOnce([{ timestamp, value: new FPNumber(10) }])
+      .mockResolvedValueOnce([{ timestamp, value: new FPNumber(5) }])
+      .mockResolvedValueOnce([{ timestamp, value: new FPNumber(20) }])
+      .mockRejectedValueOnce(new Error('previous volume coverage unavailable'));
+
+    try {
+      const wrapper = mount(BarChart);
+
+      await flushPromises();
+      await nextTick();
+
+      expect(
+        (
+          wrapper.findComponent({ name: 'VChartStub' }).props('option') as {
+            dataset: { source: Array<[number, number]> };
+          }
+        ).dataset.source.some(([, value]) => value === 10)
+      ).toBe(true);
+      expect(wrapper.find('.price-change-stub').attributes('data-value')).toBe('100');
+
+      settingsStoreMock.state.indexerEndpoint = 'https://indexer-b.example/graphql';
+      await flushPromises();
+      await nextTick();
+
+      expect(wrapper.find('.chart-skeleton-stub').attributes('data-error')).toBe('true');
+      expect(
+        (
+          wrapper.findComponent({ name: 'VChartStub' }).props('option') as {
+            dataset: { source: Array<[number, number]> };
+          }
+        ).dataset.source
+      ).toEqual([]);
+      expect(wrapper.find('.price-change-stub').attributes('data-value')).toBe('0');
+    } finally {
+      dateNowSpy.mockRestore();
+      consoleError.mockRestore();
+    }
+  });
+
+  it('does not let an older endpoint response overwrite the latest exact-volume result', async () => {
+    const now = Date.UTC(2026, 4, 15);
+    const timestamp = now - 24 * 60 * 60 * 1000;
+    const dateNowSpy = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const requests = Array.from({ length: 4 }, () => createDeferred<ChartPoint[]>());
+    settingsStoreMock.state = reactive({
+      nodeIsConnected: true,
+      indexerEndpoint: 'https://indexer-a.example/graphql',
+    });
+    requests.forEach((request) => fetchDataMock.mockImplementationOnce(() => request.promise));
+
+    try {
+      const wrapper = mount(BarChart);
+      await nextTick();
+      expect(fetchDataMock).toHaveBeenCalledTimes(2);
+
+      settingsStoreMock.state.indexerEndpoint = 'https://indexer-b.example/graphql';
+      await nextTick();
+      expect(fetchDataMock).toHaveBeenCalledTimes(4);
+
+      requests[2]?.resolve([{ timestamp, value: new FPNumber(20) }]);
+      requests[3]?.resolve([{ timestamp, value: new FPNumber(10) }]);
+      await flushPromises();
+      await nextTick();
+
+      expect(
+        (
+          wrapper.findComponent({ name: 'VChartStub' }).props('option') as {
+            dataset: { source: Array<[number, number]> };
+          }
+        ).dataset.source.some(([, value]) => value === 20)
+      ).toBe(true);
+
+      requests[0]?.resolve([{ timestamp, value: new FPNumber(1) }]);
+      requests[1]?.resolve([{ timestamp, value: new FPNumber(1) }]);
+      await flushPromises();
+      await nextTick();
+
+      const source = (
+        wrapper.findComponent({ name: 'VChartStub' }).props('option') as {
+          dataset: { source: Array<[number, number]> };
+        }
+      ).dataset.source;
+      expect(source.some(([, value]) => value === 20)).toBe(true);
+      expect(source.some(([, value]) => value === 1)).toBe(false);
+    } finally {
+      dateNowSpy.mockRestore();
     }
   });
 
@@ -258,3 +360,18 @@ describe('BarChart', () => {
     expect(barChartSource).toContain("import StatsFilter from '@/components/shared/Stats/StatsFilter.vue';");
   });
 });
+
+type ChartPoint = {
+  timestamp: number;
+  value: FPNumber;
+};
+
+/** Creates a manually controlled promise for deterministic request-order tests. */
+const createDeferred = <T>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+
+  return { promise, resolve };
+};
