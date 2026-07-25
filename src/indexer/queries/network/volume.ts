@@ -17,6 +17,8 @@ type ChartData = {
 };
 
 const BLOCK_BACKFILL_TYPES = new Set<SnapshotTypes>([SnapshotTypes.HOUR, SnapshotTypes.DAY]);
+const NETWORK_VOLUME_PATTERN = /^(0|[1-9]\d*)(?:\.\d{1,18})?$/;
+const NETWORK_VOLUME_INTEGER_DIGITS_MAX = 80;
 
 type NetworkVolumeHistoryPoint = {
   timestamp: number;
@@ -29,6 +31,8 @@ type NetworkVolumeHistory = {
   bucketSeconds: number;
   points: NetworkVolumeHistoryPoint[];
 };
+
+type NetworkVolumeHistoryArgs = Pick<NetworkVolumeHistory, 'from' | 'to' | 'bucketSeconds'>;
 
 const PolkaswapNetworkFeesQuery = gql<ConnectionQueryResponse<NetworkSnapshotEntity>>`
   query NetworkFeesQuery($after: Cursor, $type: SnapshotType, $from: Int, $to: Int) {
@@ -108,21 +112,78 @@ const parseFees = (node: NetworkSnapshotEntity): ChartData => {
   };
 };
 
-/** Converts a natural decimal indexer value into a finite, non-negative amount. */
-const parseNaturalAmount = (value: unknown): FPNumber => {
-  if (typeof value !== 'string' && typeof value !== 'number') return FPNumber.ZERO;
-
-  const amount = new FPNumber(value);
-
-  return amount.isFinity() && !amount.isLtZero() ? amount : FPNumber.ZERO;
+/** Narrows an untrusted indexer payload to a plain object. */
+const isRecord = (value: unknown): value is Record<string, unknown> => {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
 };
 
-/** Converts an indexer volume point into chart units without floating-point token math. */
-const parseNetworkVolumePoint = (point: NetworkVolumeHistoryPoint): ChartData => {
+/**
+ * Parses the indexer's canonical natural-decimal volume without floating-point
+ * token math. Malformed values reject the whole range so unavailable volume is
+ * never presented as a real zero.
+ */
+const parseNetworkVolumeAmount = (value: unknown): FPNumber => {
+  if (typeof value !== 'string' || !NETWORK_VOLUME_PATTERN.test(value)) {
+    throw new Error('Indexer returned a malformed network volume amount');
+  }
+
+  const [integer] = value.split('.');
+  if (integer.length > NETWORK_VOLUME_INTEGER_DIGITS_MAX) {
+    throw new Error('Indexer returned a network volume amount with excessive precision');
+  }
+
+  const amount = new FPNumber(value);
+  if (!amount.isFinity() || amount.isLtZero()) {
+    throw new Error('Indexer returned an invalid network volume amount');
+  }
+
+  return amount;
+};
+
+/**
+ * Converts one validated request-anchored volume bucket into chart units.
+ */
+const parseNetworkVolumePoint = (point: unknown, expectedTimestamp: number): ChartData => {
+  if (!isRecord(point) || point.timestamp !== expectedTimestamp) {
+    throw new Error('Indexer returned a malformed or misaligned network volume bucket');
+  }
+
+  const timestamp = expectedTimestamp * 1000;
+  if (!Number.isSafeInteger(timestamp)) {
+    throw new Error('Indexer returned an unsafe network volume bucket timestamp');
+  }
+
   return {
-    timestamp: point.timestamp * 1000,
-    value: parseNaturalAmount(point.volumeUSD),
+    timestamp,
+    value: parseNetworkVolumeAmount(point.volumeUSD),
   };
+};
+
+/**
+ * Validates the complete exact-volume response before exposing any bucket.
+ * The authoritative endpoint returns every bucket, including explicit zeroes.
+ */
+const parseNetworkVolumeHistory = (response: unknown, variables: NetworkVolumeHistoryArgs): ChartData[] => {
+  if (!isRecord(response) || !isRecord(response.data)) {
+    throw new Error('Indexer returned no authoritative network volume history');
+  }
+
+  const data = response.data;
+  if (data.from !== variables.from || data.to !== variables.to || data.bucketSeconds !== variables.bucketSeconds) {
+    throw new Error('Indexer returned network volume for a different range');
+  }
+  if (!Array.isArray(data.points)) {
+    throw new Error('Indexer returned malformed network volume buckets');
+  }
+
+  const expectedBucketCount = Math.ceil((variables.from - variables.to) / variables.bucketSeconds);
+  if (data.points.length !== expectedBucketCount) {
+    throw new Error('Indexer returned incomplete network volume buckets');
+  }
+
+  return data.points.map((point, index) =>
+    parseNetworkVolumePoint(point, variables.to + index * variables.bucketSeconds)
+  );
 };
 
 /**
@@ -200,16 +261,7 @@ const fetchNetworkVolume = async (
   };
   const response = await polkaswapIndexer.services.explorer.request(PolkaswapNetworkVolumeHistoryQuery, variables);
 
-  if (!response) return [];
-  if (
-    response.data.from !== variables.from ||
-    response.data.to !== variables.to ||
-    response.data.bucketSeconds !== variables.bucketSeconds
-  ) {
-    throw new Error('Indexer returned network volume for a different range');
-  }
-
-  return response.data.points.map(parseNetworkVolumePoint);
+  return parseNetworkVolumeHistory(response, variables);
 };
 
 /** Fetches network fee snapshots and fills sparse aggregate buckets from block-level fee data. */

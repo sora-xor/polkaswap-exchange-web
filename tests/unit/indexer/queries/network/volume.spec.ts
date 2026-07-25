@@ -1,10 +1,13 @@
 import { print } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { NETWORK_STATS_FILTERS } from '@/consts/snapshots';
+import { createStatsRange } from '@/features/misc/components/stats/range';
 import { IndexerType } from '@/indexer/queries/indexerConsts';
 import { fetchData } from '@/indexer/queries/network/volume';
 import { retryOnEmptyResult } from '@/indexer/queries/retry';
 import { SnapshotTypes } from '@/lib/soraneo-wallet/src/services/indexer/types';
+import { Timeframes } from '@/types/filters';
 
 const indexerMocks = vi.hoisted(() => ({
   currentIndexer: undefined as any,
@@ -25,6 +28,17 @@ vi.mock('@/indexer/queries/retry', () => ({
   }),
 }));
 
+const FIXED_NOW_MS = Date.UTC(2026, 6, 25, 12, 34, 56);
+const FIXED_NOW_SECONDS = FIXED_NOW_MS / 1000;
+const STATS_FILTER_CASES = [
+  { period: '24h', name: Timeframes.DAY, type: SnapshotTypes.HOUR, count: 24, bucketSeconds: 3_600 },
+  { period: '7d', name: Timeframes.WEEK, type: SnapshotTypes.HOUR, count: 24 * 7, bucketSeconds: 3_600 },
+  { period: '30d', name: Timeframes.MONTH, type: SnapshotTypes.DAY, count: 30, bucketSeconds: 86_400 },
+  { period: '3m', name: Timeframes.QUARTER, type: SnapshotTypes.DAY, count: 90, bucketSeconds: 86_400 },
+  { period: '6m', name: Timeframes.HALF_YEAR, type: SnapshotTypes.DAY, count: 180, bucketSeconds: 86_400 },
+  { period: '1y', name: Timeframes.YEAR, type: SnapshotTypes.DAY, count: 365, bucketSeconds: 86_400 },
+] as const;
+
 describe('network volume query', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -34,16 +48,16 @@ describe('network volume query', () => {
   it('requests authoritative volume for the exact range and preserves decimal values', async () => {
     indexerMocks.request.mockResolvedValue({
       data: {
-        from: 2_000,
-        to: 1_000,
+        from: 7_300,
+        to: 100,
         bucketSeconds: 3_600,
         points: [
           {
-            timestamp: 1_700,
+            timestamp: 100,
             volumeUSD: '9007199254740993.123456789',
           },
           {
-            timestamp: 1_600,
+            timestamp: 3_700,
             volumeUSD: '0.000000000000000001',
           },
         ],
@@ -51,7 +65,7 @@ describe('network volume query', () => {
     });
     indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
 
-    const result = await fetchData(false, 2_000, 1_000, SnapshotTypes.HOUR);
+    const result = await fetchData(false, 7_300, 100, SnapshotTypes.HOUR);
 
     expect(indexerMocks.request).toHaveBeenCalledTimes(1);
     const [query, variables] = indexerMocks.request.mock.calls[0]!;
@@ -65,35 +79,76 @@ describe('network volume query', () => {
     expect(queryText).toContain('timestamp');
     expect(queryText).toContain('volumeUSD');
     expect(variables).toEqual({
-      from: 2_000,
-      to: 1_000,
+      from: 7_300,
+      to: 100,
       bucketSeconds: 3_600,
     });
     expect(indexerMocks.fetchAllEntities).not.toHaveBeenCalled();
     expect(retryOnEmptyResult).not.toHaveBeenCalled();
     expect(result.map((item) => ({ timestamp: item.timestamp, value: item.value.toString() }))).toEqual([
       {
-        timestamp: 1_700_000,
+        timestamp: 100_000,
         value: '9007199254740993.123456789',
       },
       {
-        timestamp: 1_600_000,
+        timestamp: 3_700_000,
         value: '0.000000000000000001',
       },
     ]);
   });
+
+  it.each(STATS_FILTER_CASES)(
+    'requests complete current and previous $period stats periods against a fixed clock',
+    async ({ name, type, count, bucketSeconds }) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(FIXED_NOW_MS);
+      indexerMocks.request.mockImplementation(async (_query, variables) =>
+        createCompleteVolumeResponse(variables, '0')
+      );
+      indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+
+      try {
+        const filter = NETWORK_STATS_FILTERS.find((item) => item.name === name);
+        expect(filter).toMatchObject({ type, count });
+        if (!filter) throw new Error(`Missing network stats filter ${name}`);
+
+        const range = createStatsRange(Date.now(), bucketSeconds, count);
+        const periodSeconds = bucketSeconds * count;
+
+        expect(range).toEqual({
+          from: FIXED_NOW_SECONDS,
+          to: FIXED_NOW_SECONDS - periodSeconds,
+          previousFrom: FIXED_NOW_SECONDS - periodSeconds,
+          previousTo: FIXED_NOW_SECONDS - periodSeconds * 2,
+        });
+
+        const current = await fetchData(false, range.from, range.to, filter.type);
+        const previous = await fetchData(false, range.previousFrom, range.previousTo, filter.type);
+
+        expect(indexerMocks.request).toHaveBeenNthCalledWith(1, expect.any(Object), {
+          from: FIXED_NOW_SECONDS,
+          to: FIXED_NOW_SECONDS - periodSeconds,
+          bucketSeconds,
+        });
+        expect(indexerMocks.request).toHaveBeenNthCalledWith(2, expect.any(Object), {
+          from: FIXED_NOW_SECONDS - periodSeconds,
+          to: FIXED_NOW_SECONDS - periodSeconds * 2,
+          bucketSeconds,
+        });
+        expect(current).toHaveLength(count);
+        expect(previous).toHaveLength(count);
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
 
   it.each([
     [SnapshotTypes.HOUR, 3_600],
     [SnapshotTypes.DAY, 86_400],
     [SnapshotTypes.MONTH, 86_400],
   ])('maps %s volume history to %i-second buckets', async (type, bucketSeconds) => {
-    indexerMocks.request.mockImplementation(async (_query, variables) => ({
-      data: {
-        ...variables,
-        points: [],
-      },
-    }));
+    indexerMocks.request.mockImplementation(async (_query, variables) => createCompleteVolumeResponse(variables, '0'));
     indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
 
     await fetchData(false, 20_000, 10_000, type);
@@ -105,43 +160,100 @@ describe('network volume query', () => {
     });
   });
 
-  it('returns an empty array when authoritative volume history is empty or unavailable', async () => {
+  it('accepts explicit zero buckets as complete authoritative volume history', async () => {
     indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
-    indexerMocks.request
-      .mockResolvedValueOnce({
-        data: {
-          from: 2_000,
-          to: 1_000,
-          bucketSeconds: 3_600,
-          points: [],
-        },
-      })
-      .mockResolvedValueOnce(null);
+    indexerMocks.request.mockResolvedValue(
+      createCompleteVolumeResponse({ from: 7_300, to: 100, bucketSeconds: 3_600 }, '0')
+    );
 
-    await expect(fetchData(false, 2_000, 1_000, SnapshotTypes.HOUR)).resolves.toEqual([]);
-    await expect(fetchData(false, 2_000, 1_000, SnapshotTypes.HOUR)).resolves.toEqual([]);
+    const result = await fetchData(false, 7_300, 100, SnapshotTypes.HOUR);
+
+    expect(result.map((item) => item.value.toString())).toEqual(['0', '0']);
   });
 
-  it('maps invalid, non-finite, and negative volume values to zero', async () => {
+  it.each([null, undefined, {}, { data: null }, { errors: [{ message: 'coverage unavailable' }] }])(
+    'rejects unavailable or malformed top-level volume response %#',
+    async (response) => {
+      indexerMocks.request.mockResolvedValue(response);
+      indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+
+      await expect(fetchData(false, 3_700, 100, SnapshotTypes.HOUR)).rejects.toThrow(
+        'Indexer returned no authoritative network volume history'
+      );
+    }
+  );
+
+  it('propagates an indexer request error instead of synthesizing zero volume', async () => {
+    indexerMocks.request.mockRejectedValue(new Error('network volume coverage unavailable'));
+    indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+
+    await expect(fetchData(false, 3_700, 100, SnapshotTypes.HOUR)).rejects.toThrow(
+      'network volume coverage unavailable'
+    );
+  });
+
+  it.each([
+    'not-a-number',
+    'Infinity',
+    '-0.000000000000000001',
+    '1e2',
+    '01',
+    '1.1234567890123456789',
+    1,
+    null,
+    undefined,
+  ])('rejects malformed or negative network volume amount %j', async (volumeUSD) => {
+    indexerMocks.request.mockResolvedValue(
+      createCompleteVolumeResponse({ from: 3_700, to: 100, bucketSeconds: 3_600 }, volumeUSD)
+    );
+    indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+
+    await expect(fetchData(false, 3_700, 100, SnapshotTypes.HOUR)).rejects.toThrow(/network volume amount/);
+  });
+
+  it.each([
+    {
+      label: 'missing',
+      points: [{ timestamp: 100, volumeUSD: '1' }],
+      error: 'incomplete network volume buckets',
+    },
+    {
+      label: 'extra',
+      points: [
+        { timestamp: 100, volumeUSD: '1' },
+        { timestamp: 3_700, volumeUSD: '2' },
+        { timestamp: 7_300, volumeUSD: '3' },
+      ],
+      error: 'incomplete network volume buckets',
+    },
+    {
+      label: 'misaligned',
+      points: [
+        { timestamp: 100, volumeUSD: '1' },
+        { timestamp: 3_701, volumeUSD: '2' },
+      ],
+      error: 'malformed or misaligned network volume bucket',
+    },
+    {
+      label: 'duplicate',
+      points: [
+        { timestamp: 100, volumeUSD: '1' },
+        { timestamp: 100, volumeUSD: '2' },
+      ],
+      error: 'malformed or misaligned network volume bucket',
+    },
+  ])('rejects $label bucket coverage instead of filling synthetic zeroes', async ({ points, error }) => {
     indexerMocks.request.mockResolvedValue({
       data: {
-        from: 2_000,
-        to: 1_000,
-        bucketSeconds: 86_400,
-        points: [
-          { timestamp: 1_700, volumeUSD: 'not-a-number' },
-          { timestamp: 1_600, volumeUSD: 'Infinity' },
-          { timestamp: 1_500, volumeUSD: '-0.000000000000000001' },
-          { timestamp: 1_400, volumeUSD: undefined },
-        ],
+        from: 7_300,
+        to: 100,
+        bucketSeconds: 3_600,
+        points,
       },
     });
     indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
 
-    const result = await fetchData(false, 2_000, 1_000, SnapshotTypes.DAY);
-
-    expect(result.map((item) => item.value.toString())).toEqual(['0', '0', '0', '0']);
-    expect(result.map((item) => item.timestamp)).toEqual([1_700_000, 1_600_000, 1_500_000, 1_400_000]);
+    await expect(fetchData(false, 7_300, 100, SnapshotTypes.HOUR)).rejects.toThrow(error);
   });
 
   it('rejects volume points returned for different range metadata', async () => {
@@ -150,7 +262,7 @@ describe('network volume query', () => {
         from: 2_001,
         to: 1_000,
         bucketSeconds: 3_600,
-        points: [{ timestamp: 1_700, volumeUSD: '10' }],
+        points: [{ timestamp: 1_000, volumeUSD: '10' }],
       },
     });
     indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
@@ -257,6 +369,25 @@ describe('network volume query', () => {
     expect(indexerMocks.fetchAllEntities).toHaveBeenCalledTimes(1);
     expect(result.map((item) => item.value.toString())).toEqual(['11', '22']);
   });
+});
+
+type NetworkVolumeVariables = {
+  from: number;
+  to: number;
+  bucketSeconds: number;
+};
+
+const createCompleteVolumeResponse = (variables: NetworkVolumeVariables, volumeUSD: unknown) => ({
+  data: {
+    ...variables,
+    points: Array.from(
+      { length: Math.ceil((variables.from - variables.to) / variables.bucketSeconds) },
+      (_item, index) => ({
+        timestamp: variables.to + index * variables.bucketSeconds,
+        volumeUSD,
+      })
+    ),
+  },
 });
 
 const createIndexer = (type: unknown) => ({

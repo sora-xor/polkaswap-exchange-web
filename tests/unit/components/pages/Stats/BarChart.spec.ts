@@ -222,6 +222,31 @@ describe('BarChart', () => {
     }
   });
 
+  it('shows an error without publishing a current-only comparison when previous volume fails', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    fetchDataMock
+      .mockResolvedValueOnce([{ timestamp: Date.UTC(2026, 4, 15), value: new FPNumber(10) }])
+      .mockRejectedValueOnce(new Error('previous volume coverage unavailable'));
+
+    try {
+      const wrapper = mount(BarChart);
+
+      await flushPromises();
+      await nextTick();
+
+      expect(wrapper.find('.chart-skeleton-stub').attributes('data-error')).toBe('true');
+      const option = wrapper.findComponent({ name: 'VChartStub' }).props('option') as {
+        dataset: { source: Array<[number, number]> };
+      };
+      expect(option.dataset.source).toEqual([]);
+      expect(consoleError).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'previous volume coverage unavailable' })
+      );
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
   it('uses direct shared imports instead of the central lazy registry', () => {
     expect(barChartSource).not.toContain('lazyComponent(');
     expect(barChartSource).not.toContain('Components.');
