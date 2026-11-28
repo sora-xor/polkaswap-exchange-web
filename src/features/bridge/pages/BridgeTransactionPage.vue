@@ -71,36 +71,11 @@
         :label="t('bridgeTransaction.networkInfo.status')"
         :value="transactionStatus"
       ></info-line>
-      <div v-if="approvalDelayProgress" class="transaction-approval-delay" data-testid="bridge-approval-delay">
-        <div class="transaction-approval-delay__header">
-          <strong class="transaction-approval-delay__title">{{ t('bridgeTransaction.approvalDelay.title') }}</strong>
-          <span
-            v-if="approvalDelayProgress.remainingMs"
-            class="transaction-approval-delay__time"
-            data-testid="bridge-approval-delay-time"
-          >
-            {{ t('bridgeTransaction.approvalDelay.timeLeft', { time: approvalDelayTimeLeft }) }}
-          </span>
-        </div>
-        <progress
-          v-if="approvalDelayProgress.remainingMs"
-          class="transaction-approval-delay__bar"
-          max="100"
-          :value="approvalDelayProgress.percent"
-          :aria-label="t('bridgeTransaction.approvalDelay.title')"
-          :aria-valuetext="t('bridgeTransaction.approvalDelay.timeLeft', { time: approvalDelayTimeLeft })"
-        ></progress>
-        <div
-          v-else
-          class="transaction-approval-delay__bar transaction-approval-delay__bar--collecting"
-          role="progressbar"
-          :aria-label="t('bridgeTransaction.approvalDelay.collecting')"
-        >
-          <span class="transaction-approval-delay__pulse"></span>
-        </div>
-        <span class="transaction-approval-delay__description" role="status" aria-live="polite">
-          {{ approvalDelayDescription }}
-        </span>
+      <div v-if="isApprovalDelayShown" class="transaction-approval-delay" data-testid="bridge-approval-delay">
+        <strong class="transaction-approval-delay__title">{{ t('bridgeTransaction.approvalDelay.title') }}</strong>
+        <p class="transaction-approval-delay__description">
+          {{ t('bridgeTransaction.approvalDelay.description', { seconds: approvalDelaySeconds }) }}
+        </p>
       </div>
       <info-line :label="t('bridgeTransaction.networkInfo.date')" :value="txDate"></info-line>
       <info-line
@@ -280,7 +255,6 @@ import { type ExplorerLink, PageNames, TranslationConsts, ZeroStringValue } from
 import { resolveBridgeBackLocation } from '@/features/bridge/services/navigationHistory';
 import {
   buildBridgeAddressAriaLabel,
-  formatBridgeCountdown,
   isBridgeWaitingForSoraConfirmation,
   requiresBridgeExternalAccountMatch,
   requiresBridgeExternalNetworkMatch,
@@ -379,13 +353,9 @@ const isOutgoing = bridgeTransaction.isOutgoing;
 const externalNetworkId = bridgeTransaction.externalNetworkId;
 
 const externalBlockNumber = computed(() => bridgeStore.fees.externalBlockNumber);
-const { delayMs: approvalDelayMs, progress: approvalDelayProgress } = useEthBridgeApprovalDelay(tx);
-const approvalDelayTimeLeft = computed(() => formatBridgeCountdown(approvalDelayProgress.value?.remainingMs ?? 0));
-const approvalDelayDescription = computed(() =>
-  approvalDelayProgress.value?.remainingMs
-    ? t('bridgeTransaction.approvalDelay.description', { seconds: Math.round(approvalDelayMs.value / 1000) })
-    : t('bridgeTransaction.approvalDelay.collecting')
-);
+const { delaySeconds: approvalDelaySeconds } = useEthBridgeApprovalDelay(tx);
+/** The general signing-delay rule, for an outgoing Hashi transfer waiting for approvals; never beside a known failure. */
+const isApprovalDelayShown = computed(() => approvalDelaySeconds.value > 0 && !isTxFailed.value);
 const resumeRequested = ref(false);
 const transactionRequested = ref(false);
 const networkChangeRequested = ref(false);
@@ -1269,78 +1239,17 @@ $network-title-max-width: 250px;
     border-radius: var(--s-border-radius-small);
     background-color: var(--s-color-base-background);
     line-height: var(--s-line-height-mini);
-    text-align: left;
+    text-align: start;
 
-    &__header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: $inner-spacing-mini;
-    }
     &__title {
       text-transform: uppercase;
       font-weight: 600;
     }
-    &__time {
-      color: var(--s-color-base-content-secondary);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
     &__description {
+      margin: 0;
       color: var(--s-color-base-content-secondary);
       font-size: var(--s-font-size-mini);
     }
-    &__bar {
-      display: block;
-      width: 100%;
-      height: 8px;
-      margin: 0;
-      accent-color: var(--s-color-theme-accent);
-      border: 0;
-      border-radius: 8px;
-      overflow: hidden;
-      &::-webkit-progress-bar {
-        background: var(--s-color-base-border-secondary);
-      }
-      &::-webkit-progress-value {
-        background: var(--s-color-theme-accent);
-        transition: width 0.6s ease;
-      }
-      &::-moz-progress-bar {
-        background: var(--s-color-theme-accent);
-      }
-      &--collecting {
-        position: relative;
-        background: var(--s-color-base-border-secondary);
-      }
-    }
-    &__pulse {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 40%;
-      border-radius: inherit;
-      background: var(--s-color-theme-accent);
-      animation: approval-delay-collecting 1.6s ease-in-out infinite;
-    }
-  }
-}
-
-@keyframes approval-delay-collecting {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(250%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .transaction-approval-delay__pulse {
-    width: 100%;
-    animation: none;
-    opacity: 0.5;
   }
 }
 .header {

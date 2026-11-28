@@ -2180,9 +2180,7 @@
     "bridgeTransaction": {
         "allowToken": "Sta {AppName} toe om je {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "Handtekeningen van validators verzamelen...",
-            "description": "Bridge-validators wachten {seconds} seconden voordat ze een uitgaande overdracht ondertekenen. Dit is normaal: je overdracht wordt verwerkt.",
-            "timeLeft": "Nog ongeveer {time}",
+            "description": "Bridge-validators wachten minstens {seconds} seconden voordat ze een uitgaande overdracht ondertekenen.",
             "title": "Beveiligingsvertraging"
         },
         "approveToken": "Houd er rekening mee dat het slechts één keer nodig is om het token goed te keuren. Als uw extensie meerdere goedkeuringsverzoeken voor tokens heeft, moet u ervoor zorgen dat u alleen de laatste bevestigt en de rest afwijst.",

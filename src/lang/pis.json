@@ -2180,10 +2180,8 @@
     "bridgeTransaction": {
         "allowToken": "gohed {AppName} luksavve gohed luksavve {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "falom luksavve luksavve...",
-            "description": "luksavve wakaot {seconds} gohed raonem luksavve. raonem gohed falom.",
-            "timeLeft": "{time} gohed",
-            "title": "wakaot stakaon"
+            "description": "Olketa validator blong brij i weit {seconds} sekon o moa bifoa olketa saen long transaksen wea i go aot.",
+            "title": "Weit fo sefti"
         },
         "approveToken": "raonem falom gohed gohed raonem raonem luksavve luksavve gohed gohed token gohed. luksavve luksavve gohed raonem raonem token gohed stakaon, falom gohed luksavve raonem mekem tru gohed falom falom gohed wakaot gohed falom.",
         "blocksLeft": "{count} raonem gohed...",

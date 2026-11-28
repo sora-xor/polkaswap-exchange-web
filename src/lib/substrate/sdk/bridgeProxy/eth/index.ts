@@ -189,7 +189,9 @@ export class EthBridgeApi<T> extends ApiAccount<T> {
   }
 
   public async getSoraBlockHashByRequestHash(requestHash: string): Promise<string> {
-    const soraBlockNumber = await this.getRequestSubmissionHeight(requestHash);
+    const soraBlockNumber = (
+      await this.api.query.ethBridge.requestSubmissionHeight(this.externalNetwork, requestHash)
+    ).toNumber();
 
     const soraBlockHash = (await this.api.rpc.chain.getBlockHash(soraBlockNumber)).toString();
 
@@ -197,22 +199,21 @@ export class EthBridgeApi<T> extends ApiAccount<T> {
   }
 
   /**
-   * Returns the SORA block number at which a bridge request was registered
-   * @param requestHash Bridge request hash
-   */
-  public async getRequestSubmissionHeight(requestHash: string): Promise<number> {
-    return (await this.api.query.ethBridge.requestSubmissionHeight(this.externalNetwork, requestHash)).toNumber();
-  }
-
-  /**
-   * How long, in milliseconds, each bridge peer waits before signing an outgoing request.
-   * Runtimes without this delay do not expose the `outgoingApprovalDelayMs` constant; they return 0.
+   * How long, in milliseconds, each bridge peer waits before it signs an outgoing request: the
+   * runtime constant `ethBridge.outgoingApprovalDelayMs` (120,000 on SORA v2 mainnet spec 142) in the metadata
+   * the connected API object has loaded. It makes no RPC request and never throws: 0 when no API is
+   * attached, the runtime has no such constant, or its value is not a positive safe integer.
    */
   public getOutgoingApprovalDelayMs(): number {
-    const consts = this.api.consts.ethBridge as Record<string, { toNumber?: () => number } | undefined> | undefined;
-    const delay = consts?.outgoingApprovalDelayMs?.toNumber?.() ?? 0;
+    try {
+      const consts = this.maybeApi?.consts?.ethBridge as
+        Record<string, { toNumber?: () => number } | undefined> | undefined;
+      const delay = consts?.outgoingApprovalDelayMs?.toNumber?.();
 
-    return Number.isFinite(delay) && delay > 0 ? delay : 0;
+      return typeof delay === 'number' && Number.isSafeInteger(delay) && delay > 0 ? delay : 0;
+    } catch {
+      return 0;
+    }
   }
 
   public async getAssetKind(assetAddress: string): Promise<EthAssetKind | null> {

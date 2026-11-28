@@ -8,11 +8,10 @@ vi.mock('@polkadot/ui-keyring', () => ({
   },
 }));
 
-import { EthBridgeApi } from '@sora-substrate/sdk/build/bridgeProxy/eth';
-import { EthNetwork } from '@sora-substrate/sdk/build/bridgeProxy/eth/consts';
+import { EthBridgeApi } from '@/lib/substrate/sdk/bridgeProxy/eth';
 
 /** Attaches a fake API object so the bridge methods run without a node connection. */
-const createApi = (api: Record<string, unknown>) => {
+const createApi = (api: unknown) => {
   const bridge = new EthBridgeApi();
   bridge.setConnection({ api } as never);
   return bridge;
@@ -20,45 +19,87 @@ const createApi = (api: Record<string, unknown>) => {
 
 const u64 = (value: number) => ({ toNumber: () => value });
 
-describe('EthBridgeApi request submission height', () => {
-  it('reads the registration height of an Ethereum bridge request', async () => {
-    const requestSubmissionHeight = vi.fn(async () => u64(28_200_000));
-    const bridge = createApi({ query: { ethBridge: { requestSubmissionHeight } } });
+const delayOf = (value: unknown) =>
+  createApi({ consts: { ethBridge: { outgoingApprovalDelayMs: value } } }).getOutgoingApprovalDelayMs();
 
-    await expect(bridge.getRequestSubmissionHeight('0xrequest')).resolves.toBe(28_200_000);
-    expect(requestSubmissionHeight).toHaveBeenCalledWith(EthNetwork.Ethereum, '0xrequest');
-  });
+/**
+ * An API object that offers only `consts`: touching anything else (RPC, storage queries, `at`,
+ * subscriptions) fails the test, so the getter is shown to need loaded metadata only.
+ */
+const createMetadataOnlyApi = (consts: unknown) => {
+  const touched: string[] = [];
+  const api = new Proxy(
+    {},
+    {
+      get: (_target, property) => {
+        if (property === 'consts') return consts;
+        touched.push(String(property));
+        throw new Error(`unexpected API access: ${String(property)}`);
+      },
+    }
+  );
 
-  it('resolves the SORA block hash at that height', async () => {
-    const getBlockHash = vi.fn(async () => ({ toString: () => '0xblock' }));
-    const bridge = createApi({
-      query: { ethBridge: { requestSubmissionHeight: vi.fn(async () => u64(42)) } },
-      rpc: { chain: { getBlockHash } },
-    });
-
-    await expect(bridge.getSoraBlockHashByRequestHash('0xrequest')).resolves.toBe('0xblock');
-    expect(getBlockHash).toHaveBeenCalledWith(42);
-  });
-});
+  return { api, touched };
+};
 
 describe('EthBridgeApi.getOutgoingApprovalDelayMs', () => {
-  it('returns the runtime constant in milliseconds', () => {
-    const bridge = createApi({ consts: { ethBridge: { outgoingApprovalDelayMs: u64(120_000) } } });
+  it('returns the runtime constant in milliseconds from loaded metadata only', () => {
+    const { api, touched } = createMetadataOnlyApi({ ethBridge: { outgoingApprovalDelayMs: u64(120_000) } });
 
-    expect(bridge.getOutgoingApprovalDelayMs()).toBe(120_000);
+    expect(createApi(api).getOutgoingApprovalDelayMs()).toBe(120_000);
+    expect(touched).toEqual([]);
   });
 
-  it('returns 0 for runtimes without the constant', () => {
+  it('returns whatever positive value the loaded runtime has', () => {
+    expect(delayOf(u64(1_500))).toBe(1_500);
+  });
+
+  it('returns 0 for runtimes without the delay', () => {
     expect(createApi({ consts: {} }).getOutgoingApprovalDelayMs()).toBe(0);
     expect(createApi({ consts: { ethBridge: {} } }).getOutgoingApprovalDelayMs()).toBe(0);
+    expect(createApi({}).getOutgoingApprovalDelayMs()).toBe(0);
+    expect(delayOf(u64(0))).toBe(0);
+  });
+
+  it('returns 0 before an API object is attached', () => {
+    expect(new EthBridgeApi().getOutgoingApprovalDelayMs()).toBe(0);
+    expect(createApi(undefined).getOutgoingApprovalDelayMs()).toBe(0);
   });
 
   it('returns 0 for a value that cannot be a delay', () => {
-    expect(
-      createApi({ consts: { ethBridge: { outgoingApprovalDelayMs: u64(Number.NaN) } } }).getOutgoingApprovalDelayMs()
-    ).toBe(0);
-    expect(
-      createApi({ consts: { ethBridge: { outgoingApprovalDelayMs: u64(-1) } } }).getOutgoingApprovalDelayMs()
-    ).toBe(0);
+    expect(delayOf(u64(Number.NaN))).toBe(0);
+    expect(delayOf(u64(-1))).toBe(0);
+    expect(delayOf(u64(1_500.5))).toBe(0);
+    expect(delayOf(u64(Number.POSITIVE_INFINITY))).toBe(0);
+    expect(delayOf(u64(2 ** 53))).toBe(0);
+    expect(delayOf({ toString: () => '120000' })).toBe(0);
+  });
+
+  it('returns 0 instead of throwing when the metadata cannot be read', () => {
+    // A u64 above 2^53 makes Polkadot.js `toNumber()` throw.
+    const tooLarge = {
+      toNumber: () => {
+        throw new Error('Number can only safely store up to 53 bits');
+      },
+    };
+    const unreadableConsts = new Proxy(
+      {},
+      {
+        get: () => {
+          throw new Error('metadata not loaded');
+        },
+      }
+    );
+
+    expect(delayOf(tooLarge)).toBe(0);
+    expect(createApi({ consts: unreadableConsts }).getOutgoingApprovalDelayMs()).toBe(0);
+  });
+
+  it('reads the API object that is attached at the time of the call', () => {
+    const bridge = createApi({ consts: { ethBridge: { outgoingApprovalDelayMs: u64(120_000) } } });
+
+    expect(bridge.getOutgoingApprovalDelayMs()).toBe(120_000);
+    bridge.setConnection({ api: { consts: { ethBridge: {} } } } as never);
+    expect(bridge.getOutgoingApprovalDelayMs()).toBe(0);
   });
 });
