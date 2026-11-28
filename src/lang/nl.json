@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "Sta {AppName} toe om je {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "Handtekeningen van validators verzamelen...",
-            "description": "Bridge-validators wachten {seconds} seconden voordat ze een uitgaande overdracht ondertekenen. Dit is normaal: je overdracht wordt verwerkt.",
+            "collecting": "Nog steeds wachten op goedkeuring van de bridge",
+            "description": "Bridge-validators wachten minstens {seconds} seconden voordat ze een uitgaande overdracht ondertekenen.",
+            "finalizing": "Wachten tot het blok van de overdracht is gefinaliseerd",
+            "observedAt": "In behandeling bij blok {block}",
             "timeLeft": "Nog ongeveer {time}",
             "title": "Beveiligingsvertraging"
         },

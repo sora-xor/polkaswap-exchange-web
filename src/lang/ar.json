@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "اسمح لـ {AppName} باستخدام {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "جارٍ جمع توقيعات المدققين...",
-            "description": "ينتظر مدققو الجسر {seconds} ثانية قبل توقيع أي تحويل صادر. هذا متوقع: تحويلك قيد التنفيذ.",
+            "collecting": "لا يزال بانتظار موافقة الجسر",
+            "description": "ينتظر مدققو الجسر {seconds} ثانية على الأقل قبل توقيع أي تحويل صادر.",
+            "finalizing": "بانتظار اعتماد كتلة التحويل نهائيًا",
+            "observedAt": "قيد الانتظار عند الكتلة {block}",
             "timeLeft": "متبقٍ حوالي {time}",
             "title": "تأخير أمني"
         },

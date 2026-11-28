@@ -940,10 +940,11 @@ export default {
     blocksLeft: '{count} blocks left...',
     approvalDelay: {
       title: 'Security delay',
-      description:
-        'Bridge validators wait {seconds} seconds before they sign an outgoing transfer. This is expected: your transfer is in progress.',
+      description: 'Bridge validators wait at least {seconds} seconds before they sign an outgoing transfer.',
       timeLeft: 'About {time} left',
-      collecting: 'Collecting validator signatures...',
+      collecting: 'Still waiting for bridge approval',
+      finalizing: "Waiting for the transfer's block to be finalized",
+      observedAt: 'Pending at block {block}',
     },
     transactionHash: 'Transaction hash',
     networkInfo: {

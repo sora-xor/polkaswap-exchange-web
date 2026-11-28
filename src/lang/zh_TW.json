@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "允許 {AppName} 使用你的 {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "正在收集驗證者簽章...",
-            "description": "橋接驗證者會在簽署轉出交易前等待 {seconds} 秒。這是正常現象：您的轉帳正在進行中。",
+            "collecting": "仍在等待橋接核准",
+            "description": "橋接驗證者會在簽署轉出交易前至少等待 {seconds} 秒。",
+            "finalizing": "正在等待轉帳所在區塊最終確認",
+            "observedAt": "區塊 {block} 時仍待處理",
             "timeLeft": "約剩 {time}",
             "title": "安全延遲"
         },

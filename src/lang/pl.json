@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "Zezwól {AppName} na użycie Twojego {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "Zbieranie podpisów walidatorów...",
-            "description": "Walidatorzy mostu czekają {seconds} sekund, zanim podpiszą transfer wychodzący. To normalne: Twój transfer jest w toku.",
+            "collecting": "Nadal czekamy na zatwierdzenie przez most",
+            "description": "Walidatorzy mostu czekają co najmniej {seconds} sekund, zanim podpiszą transfer wychodzący.",
+            "finalizing": "Czekamy na sfinalizowanie bloku transferu",
+            "observedAt": "Oczekuje w bloku {block}",
             "timeLeft": "Pozostało około {time}",
             "title": "Opóźnienie bezpieczeństwa"
         },

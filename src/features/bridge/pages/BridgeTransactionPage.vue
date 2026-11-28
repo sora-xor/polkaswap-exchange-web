@@ -94,12 +94,15 @@
           v-else
           class="transaction-approval-delay__bar transaction-approval-delay__bar--collecting"
           role="progressbar"
-          :aria-label="t('bridgeTransaction.approvalDelay.collecting')"
+          :aria-label="approvalDelayWaitingText"
         >
           <span class="transaction-approval-delay__pulse"></span>
         </div>
         <span class="transaction-approval-delay__description" role="status" aria-live="polite">
           {{ approvalDelayDescription }}
+        </span>
+        <span class="transaction-approval-delay__observed" data-testid="bridge-approval-delay-observed">
+          {{ t('bridgeTransaction.approvalDelay.observedAt', { block: approvalDelayProgress.block }) }}
         </span>
       </div>
       <info-line :label="t('bridgeTransaction.networkInfo.date')" :value="txDate"></info-line>
@@ -381,10 +384,16 @@ const externalNetworkId = bridgeTransaction.externalNetworkId;
 const externalBlockNumber = computed(() => bridgeStore.fees.externalBlockNumber);
 const { delayMs: approvalDelayMs, progress: approvalDelayProgress } = useEthBridgeApprovalDelay(tx);
 const approvalDelayTimeLeft = computed(() => formatBridgeCountdown(approvalDelayProgress.value?.remainingMs ?? 0));
+/** Before finality the transfer's block is awaited; after the estimate only that it is still pending can be said. */
+const approvalDelayWaitingText = computed(() =>
+  approvalDelayProgress.value?.isFinalized
+    ? t('bridgeTransaction.approvalDelay.collecting')
+    : t('bridgeTransaction.approvalDelay.finalizing')
+);
 const approvalDelayDescription = computed(() =>
   approvalDelayProgress.value?.remainingMs
     ? t('bridgeTransaction.approvalDelay.description', { seconds: Math.round(approvalDelayMs.value / 1000) })
-    : t('bridgeTransaction.approvalDelay.collecting')
+    : approvalDelayWaitingText.value
 );
 const resumeRequested = ref(false);
 const transactionRequested = ref(false);
@@ -1289,6 +1298,11 @@ $network-title-max-width: 250px;
     &__description {
       color: var(--s-color-base-content-secondary);
       font-size: var(--s-font-size-mini);
+    }
+    &__observed {
+      color: var(--s-color-base-content-secondary);
+      font-size: var(--s-font-size-mini);
+      font-variant-numeric: tabular-nums;
     }
     &__bar {
       display: block;

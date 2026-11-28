@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "Erlaube {AppName}, deine {tokenSymbol} zu verwenden",
         "approvalDelay": {
-            "collecting": "Validatorsignaturen werden gesammelt...",
-            "description": "Die Bridge-Validatoren warten {seconds} Sekunden, bevor sie eine ausgehende Überweisung signieren. Das ist so vorgesehen: Ihre Überweisung wird bearbeitet.",
+            "collecting": "Bridge-Freigabe steht noch aus",
+            "description": "Die Bridge-Validatoren warten mindestens {seconds} Sekunden, bevor sie eine ausgehende Überweisung signieren.",
+            "finalizing": "Warten auf die Finalisierung des Blocks der Überweisung",
+            "observedAt": "Ausstehend bei Block {block}",
             "timeLeft": "Noch etwa {time}",
             "title": "Sicherheitsverzögerung"
         },

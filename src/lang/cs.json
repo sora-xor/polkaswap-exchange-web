@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "Povolit {AppName} používat vaše {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "Shromažďování podpisů validátorů...",
-            "description": "Validátoři bridge čekají {seconds} sekund, než podepíší odchozí převod. Je to očekávané: váš převod probíhá.",
+            "collecting": "Stále čekáme na schválení bridge",
+            "description": "Validátoři bridge čekají alespoň {seconds} sekund, než podepíší odchozí převod.",
+            "finalizing": "Čekáme na finalizaci bloku převodu",
+            "observedAt": "Čeká v bloku {block}",
             "timeLeft": "Zbývá přibližně {time}",
             "title": "Bezpečnostní prodleva"
         },

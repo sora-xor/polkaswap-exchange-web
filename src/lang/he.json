@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "אפשר ל{AppName} להשתמש ב{tokenSymbol} שלך",
         "approvalDelay": {
-            "collecting": "אוספים חתימות של המאמתים...",
-            "description": "מאמתי הגשר ממתינים {seconds} שניות לפני שהם חותמים על העברה יוצאת. זה צפוי: ההעברה שלך בתהליך.",
+            "collecting": "עדיין ממתינים לאישור הגשר",
+            "description": "מאמתי הגשר ממתינים לפחות {seconds} שניות לפני שהם חותמים על העברה יוצאת.",
+            "finalizing": "ממתינים לסופיות הבלוק של ההעברה",
+            "observedAt": "ממתין בבלוק {block}",
             "timeLeft": "נותרו כ-{time}",
             "title": "השהיית אבטחה"
         },

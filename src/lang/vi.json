@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "Cho phép {AppName} được dùng {tokenSymbol} của bạn",
         "approvalDelay": {
-            "collecting": "Đang thu thập chữ ký của validator...",
-            "description": "Các validator của cầu nối chờ {seconds} giây trước khi ký một giao dịch chuyển ra ngoài. Điều này là bình thường: giao dịch của bạn đang được xử lý.",
+            "collecting": "Vẫn đang chờ cầu nối phê duyệt",
+            "description": "Các validator của cầu nối chờ ít nhất {seconds} giây trước khi ký một giao dịch chuyển ra ngoài.",
+            "finalizing": "Đang chờ khối của giao dịch chuyển được hoàn tất",
+            "observedAt": "Đang chờ ở khối {block}",
             "timeLeft": "Còn khoảng {time}",
             "title": "Thời gian chờ bảo mật"
         },

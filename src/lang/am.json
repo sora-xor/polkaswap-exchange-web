@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "{AppName} የእርስዎን {tokenSymbol} እንዲጠቀም ይፍቀዱ",
         "approvalDelay": {
-            "collecting": "የአረጋጋጮች ፊርማዎች በመሰብሰብ ላይ...",
-            "description": "የድልድዩ አረጋጋጮች ወደ ውጭ የሚሄድ ዝውውርን ከመፈረማቸው በፊት {seconds} ሰከንድ ይጠብቃሉ። ይህ የሚጠበቅ ነው፤ ዝውውርዎ በሂደት ላይ ነው።",
+            "collecting": "አሁንም የድልድዩን ማጽደቅ በመጠበቅ ላይ",
+            "description": "የድልድዩ አረጋጋጮች ወደ ውጭ የሚሄድ ዝውውርን ከመፈረማቸው በፊት ቢያንስ {seconds} ሰከንድ ይጠብቃሉ።",
+            "finalizing": "የዝውውሩ ብሎክ የመጨረሻ ማረጋገጫ እስኪያገኝ በመጠበቅ ላይ",
+            "observedAt": "በብሎክ {block} ላይ በመጠባበቅ ላይ",
             "timeLeft": "በግምት {time} ቀርቷል",
             "title": "የደህንነት መዘግየት"
         },

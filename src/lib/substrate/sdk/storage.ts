@@ -107,4 +107,22 @@ export class AccountStorage<T = string> extends Storage<T> {
 
     super(namespace, legacyNamespaces);
   }
+
+  /**
+   * Returns the stored value as `get` would, without side effects: the current namespace's value,
+   * else the first legacy namespace's value, else ''. Unlike `get`, it never copies a legacy value to
+   * the current namespace, never removes the legacy key and dispatches no event.
+   * @param key Storage key within the account's namespaces
+   */
+  public peek(key: T): string {
+    if (typeof localStorage === 'undefined') return '';
+
+    for (const namespace of [this.namespace, ...this.legacyNamespaces]) {
+      const value = localStorage.getItem(makeStorageKey(namespace, key));
+
+      if (value !== null) return value;
+    }
+
+    return '';
+  }
 }

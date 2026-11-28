@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "Izinkan {AppName} untuk menggunakan {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "Mengumpulkan tanda tangan validator...",
-            "description": "Validator bridge menunggu {seconds} detik sebelum menandatangani transfer keluar. Ini memang wajar: transfer Anda sedang diproses.",
+            "collecting": "Masih menunggu persetujuan bridge",
+            "description": "Validator bridge menunggu setidaknya {seconds} detik sebelum menandatangani transfer keluar.",
+            "finalizing": "Menunggu blok transfer difinalisasi",
+            "observedAt": "Tertunda di blok {block}",
             "timeLeft": "Sekitar {time} lagi",
             "title": "Penundaan keamanan"
         },

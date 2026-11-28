@@ -189,7 +189,9 @@ export class EthBridgeApi<T> extends ApiAccount<T> {
   }
 
   public async getSoraBlockHashByRequestHash(requestHash: string): Promise<string> {
-    const soraBlockNumber = await this.getRequestSubmissionHeight(requestHash);
+    const soraBlockNumber = (
+      await this.api.query.ethBridge.requestSubmissionHeight(this.externalNetwork, requestHash)
+    ).toNumber();
 
     const soraBlockHash = (await this.api.rpc.chain.getBlockHash(soraBlockNumber)).toString();
 
@@ -197,19 +199,45 @@ export class EthBridgeApi<T> extends ApiAccount<T> {
   }
 
   /**
-   * Returns the SORA block number at which a bridge request was registered
+   * Returns the SORA block number at which a bridge request was registered, as stored in the state
+   * of block `blockHash`, or 0 when the request is not registered there. One storage read pinned to
+   * that block (`state_getStorage` with the block hash), on the API object that is current when the
+   * method is called. Because the read names its block, Polkadot.js never shares it with a
+   * latest-state read of the same storage item.
+   * @param blockHash SORA block hash whose state is read
    * @param requestHash Bridge request hash
    */
-  public async getRequestSubmissionHeight(requestHash: string): Promise<number> {
-    return (await this.api.query.ethBridge.requestSubmissionHeight(this.externalNetwork, requestHash)).toNumber();
+  public async getRequestSubmissionHeightAt(blockHash: string, requestHash: string): Promise<number> {
+    const apiAt = await this.api.at(blockHash);
+    const height = await apiAt.query.ethBridge.requestSubmissionHeight(this.externalNetwork, requestHash);
+
+    // A block number. Without the SDK type augmentation (checked-in tsconfig) the query is typed `Codec`.
+    return (height as typeof height & { toNumber: () => number }).toNumber();
+  }
+
+  /**
+   * Returns a bridge request's status as stored in the state of block `blockHash` (`toHuman()` of
+   * `ethBridge.requestStatuses`, as `getRequestStatus` returns it), or `null` without an entry. One
+   * storage read pinned to that block, on the API object that is current when the method is called.
+   * Unlike `getRequestStatus`, it never shares a request with a latest-state read of the same item.
+   * @param blockHash SORA block hash whose state is read
+   * @param requestHash Bridge request hash
+   */
+  public async getRequestStatusAt(blockHash: string, requestHash: string): Promise<BridgeTxStatus | null> {
+    const apiAt = await this.api.at(blockHash);
+    const status = await apiAt.query.ethBridge.requestStatuses(this.externalNetwork, requestHash);
+
+    return (status.toHuman() as BridgeTxStatus) || null;
   }
 
   /**
    * How long, in milliseconds, each bridge peer waits before signing an outgoing request.
    * Runtimes without this delay do not expose the `outgoingApprovalDelayMs` constant; they return 0.
+   * Reads loaded metadata of the API object that is current when the method is called; no RPC.
    */
   public getOutgoingApprovalDelayMs(): number {
-    const consts = this.api.consts.ethBridge as Record<string, { toNumber?: () => number } | undefined> | undefined;
+    const api = this.api;
+    const consts = api.consts.ethBridge as Record<string, { toNumber?: () => number } | undefined> | undefined;
     const delay = consts?.outgoingApprovalDelayMs?.toNumber?.() ?? 0;
 
     return Number.isFinite(delay) && delay > 0 ? delay : 0;

@@ -4,7 +4,7 @@ import {
   buildBridgeAddressAriaLabel,
   ETH_BRIDGE_APPROVAL_ALLOWANCE_MS,
   formatBridgeCountdown,
-  getEthBridgeApprovalDelayProgress,
+  getEthBridgeApprovalDelayEstimate,
   isBridgeWaitingForSoraConfirmation,
   requiresBridgeExternalAccountMatch,
   requiresBridgeExternalNetworkMatch,
@@ -138,34 +138,52 @@ describe('bridgeTransactionPage.utils', () => {
     ).toBe('Ethereum');
   });
 
-  describe('getEthBridgeApprovalDelayProgress', () => {
+  describe('getEthBridgeApprovalDelayEstimate', () => {
     const delayMs = 120_000;
     const totalMs = delayMs + ETH_BRIDGE_APPROVAL_ALLOWANCE_MS;
 
-    it('counts SORA blocks since registration against the delay plus the allowance', () => {
-      expect(getEthBridgeApprovalDelayProgress({ delayMs, submissionHeight: 100, currentBlockNumber: 100 })).toEqual({
+    it('counts SORA blocks since finality was seen against the delay plus the allowance', () => {
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 100 })).toEqual({
         percent: 0,
         remainingMs: totalMs,
       });
-      expect(getEthBridgeApprovalDelayProgress({ delayMs, submissionHeight: 100, currentBlockNumber: 110 })).toEqual({
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 110 })).toEqual({
         percent: 40,
         remainingMs: totalMs - 60_000,
       });
     });
 
+    it('never counts more time than passed between the two blocks arriving', () => {
+      // Ten blocks arrived within 12 s (a node catching up): only 12 s count.
+      expect(
+        getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 110, maxElapsedMs: 12_000 })
+      ).toEqual({ percent: 8, remainingMs: totalMs - 12_000 });
+      // Slower blocks than 6 s: the block count is the smaller one.
+      expect(
+        getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 110, maxElapsedMs: 90_000 })
+      ).toEqual({ percent: 40, remainingMs: totalMs - 60_000 });
+      // A current block that arrived before the start, or an unusable time, counts as no time.
+      expect(
+        getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 110, maxElapsedMs: -5 })
+      ).toEqual({ percent: 0, remainingMs: totalMs });
+      expect(
+        getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 110, maxElapsedMs: Number.NaN })
+      ).toEqual({ percent: 0, remainingMs: totalMs });
+    });
+
     it('stops at 100% with nothing remaining once the estimate has passed', () => {
-      expect(getEthBridgeApprovalDelayProgress({ delayMs, submissionHeight: 100, currentBlockNumber: 125 })).toEqual({
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 125 })).toEqual({
         percent: 100,
         remainingMs: 0,
       });
-      expect(getEthBridgeApprovalDelayProgress({ delayMs, submissionHeight: 100, currentBlockNumber: 5_000 })).toEqual({
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 5_000 })).toEqual({
         percent: 100,
         remainingMs: 0,
       });
     });
 
-    it('treats a live block behind the registration height as no progress', () => {
-      expect(getEthBridgeApprovalDelayProgress({ delayMs, submissionHeight: 100, currentBlockNumber: 90 })).toEqual({
+    it('treats a live block behind the start block as no progress', () => {
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 90 })).toEqual({
         percent: 0,
         remainingMs: totalMs,
       });
@@ -173,25 +191,21 @@ describe('bridgeTransactionPage.utils', () => {
 
     it('honours custom block time and allowance', () => {
       expect(
-        getEthBridgeApprovalDelayProgress({
+        getEthBridgeApprovalDelayEstimate({
           delayMs: 60_000,
-          submissionHeight: 10,
-          currentBlockNumber: 13,
+          startBlock: 10,
+          currentBlock: 13,
           blockTimeMs: 10_000,
           allowanceMs: 0,
         })
       ).toEqual({ percent: 50, remainingMs: 30_000 });
     });
 
-    it('returns null without a delay, a registration height or a live block', () => {
-      expect(
-        getEthBridgeApprovalDelayProgress({ delayMs: 0, submissionHeight: 100, currentBlockNumber: 110 })
-      ).toBeNull();
-      expect(getEthBridgeApprovalDelayProgress({ delayMs, submissionHeight: 0, currentBlockNumber: 110 })).toBeNull();
-      expect(getEthBridgeApprovalDelayProgress({ delayMs, submissionHeight: 100, currentBlockNumber: 0 })).toBeNull();
-      expect(
-        getEthBridgeApprovalDelayProgress({ delayMs: Number.NaN, submissionHeight: 100, currentBlockNumber: 110 })
-      ).toBeNull();
+    it('returns null without a delay, a start block or a live block', () => {
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs: 0, startBlock: 100, currentBlock: 110 })).toBeNull();
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 0, currentBlock: 110 })).toBeNull();
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs, startBlock: 100, currentBlock: 0 })).toBeNull();
+      expect(getEthBridgeApprovalDelayEstimate({ delayMs: Number.NaN, startBlock: 100, currentBlock: 110 })).toBeNull();
     });
   });
 

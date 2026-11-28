@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "Consenti a {AppName} di utilizzare il tuo {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "Raccolta delle firme dei validatori...",
-            "description": "I validatori del bridge attendono {seconds} secondi prima di firmare un trasferimento in uscita. È previsto: il tuo trasferimento è in corso.",
+            "collecting": "Ancora in attesa dell'approvazione del bridge",
+            "description": "I validatori del bridge attendono almeno {seconds} secondi prima di firmare un trasferimento in uscita.",
+            "finalizing": "In attesa della finalizzazione del blocco del trasferimento",
+            "observedAt": "In sospeso al blocco {block}",
             "timeLeft": "Circa {time} rimanenti",
             "title": "Ritardo di sicurezza"
         },

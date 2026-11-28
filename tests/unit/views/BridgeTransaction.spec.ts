@@ -75,7 +75,12 @@ const createMocks = () => {
   const failedState = ref(false);
   const successState = ref(false);
   const approvalDelayMs = ref(0);
-  const approvalDelayProgress = ref<{ percent: number; remainingMs: number } | null>(null);
+  const approvalDelayProgress = ref<{
+    block: number;
+    isFinalized: boolean;
+    percent: number;
+    remainingMs: number;
+  } | null>(null);
 
   const navigateToBridge = vi.fn();
   const viewHistory = vi.fn();
@@ -311,12 +316,23 @@ vi.mock('@/composables/useLoading', () => ({
   useLoading: () => ({ withParentLoading: mocks.withParentLoading }),
 }));
 
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-    tc: (key: string) => key,
-  }),
-}));
+vi.mock('@/composables/useTranslation', async () => {
+  const english = (await import('@/lang/en.json')).default as Record<string, any>;
+  /** Renders the approval-delay panel's English copy with its arguments, so its spec checks the text people read. */
+  const renderApprovalDelay = (key: string, args: Record<string, unknown> = {}): string => {
+    const message = key.split('.').reduce<any>((node, part) => node?.[part], english);
+
+    return typeof message === 'string' ? message.replace(/\{(\w+)\}/g, (_, name) => String(args[name])) : key;
+  };
+
+  return {
+    useTranslation: () => ({
+      t: (key: string, args?: Record<string, unknown>) =>
+        key.startsWith('bridgeTransaction.approvalDelay.') ? renderApprovalDelay(key, args) : key,
+      tc: (key: string) => key,
+    }),
+  };
+});
 
 vi.mock('@/utils', () => ({
   formatAddress: (value: string) => `formatted:${value}`,
@@ -1145,7 +1161,8 @@ describe(
       mocks.historyItem.value = transaction;
       mocks.externalNetworkType.value = 'Eth';
       mocks.approvalDelayMs.value = 120_000;
-      mocks.approvalDelayProgress.value = { percent: 40, remainingMs: 90_000 };
+      // The request's block is not finalized yet: no time is shown.
+      mocks.approvalDelayProgress.value = { block: 28_400_100, isFinalized: false, percent: 0, remainingMs: 0 };
       bridgeStore.history.internal = { [transaction.id]: transaction } as any;
       bridgeStore.history.id = transaction.id;
 
@@ -1153,23 +1170,48 @@ describe(
       await flushBridgePromises();
 
       const panel = wrapper.find('[data-testid="bridge-approval-delay"]');
+      const observed = () => panel.find('[data-testid="bridge-approval-delay-observed"]').text();
       expect(panel.exists(), wrapper.html()).toBe(true);
-      expect(panel.text()).toContain('bridgeTransaction.approvalDelay.title');
-      expect(panel.text()).toContain('bridgeTransaction.approvalDelay.description');
-      expect(panel.find('[data-testid="bridge-approval-delay-time"]').text()).toBe(
-        'bridgeTransaction.approvalDelay.timeLeft'
+      expect(panel.text()).toContain('Security delay');
+      expect(panel.find('progress').exists()).toBe(false);
+      expect(panel.find('[data-testid="bridge-approval-delay-time"]').exists()).toBe(false);
+      expect(panel.find('[role="progressbar"]').attributes('aria-label')).toBe(
+        "Waiting for the transfer's block to be finalized"
       );
+      expect(panel.find('[role="status"]').text()).toBe("Waiting for the transfer's block to be finalized");
+      expect(observed()).toBe('Pending at block 28400100');
+      expect(panel.text()).not.toMatch(/left|Bridge validators wait/);
+
+      // Finalized: the countdown and the delay.
+      mocks.approvalDelayProgress.value = { block: 28_400_110, isFinalized: true, percent: 40, remainingMs: 90_000 };
+      await nextTick();
+      expect(panel.find('[role="status"]').text()).toBe(
+        'Bridge validators wait at least 120 seconds before they sign an outgoing transfer.'
+      );
+      expect(panel.find('[data-testid="bridge-approval-delay-time"]').text()).toBe('About 1:30 left');
       const bar = panel.find('progress');
       expect(bar.attributes('max')).toBe('100');
       expect(bar.attributes('value')).toBe('40');
+      expect(bar.attributes('aria-label')).toBe('Security delay');
+      expect(bar.attributes('aria-valuetext')).toBe('About 1:30 left');
+      expect(observed()).toBe('Pending at block 28400110');
+      // A Pending status shows neither that the transfer is moving nor which signatures are missing.
+      expect(panel.text()).not.toMatch(/in progress|signatures/i);
 
       // After the estimate the bar keeps moving instead of freezing at 100%.
-      mocks.approvalDelayProgress.value = { percent: 100, remainingMs: 0 };
+      mocks.approvalDelayProgress.value = { block: 28_400_126, isFinalized: true, percent: 100, remainingMs: 0 };
       await nextTick();
       expect(panel.find('progress').exists()).toBe(false);
-      expect(panel.find('[role="progressbar"]').exists()).toBe(true);
+      const waitingBar = panel.find('[role="progressbar"]');
+      expect(waitingBar.exists()).toBe(true);
+      expect(waitingBar.attributes('aria-label')).toBe('Still waiting for bridge approval');
       expect(panel.find('[data-testid="bridge-approval-delay-time"]').exists()).toBe(false);
-      expect(panel.text()).toContain('bridgeTransaction.approvalDelay.collecting');
+      expect(panel.find('[role="status"]').text()).toBe('Still waiting for bridge approval');
+      expect(observed()).toBe('Pending at block 28400126');
+      expect(panel.text()).not.toContain('Bridge validators wait');
+      expect(panel.text()).not.toMatch(/in progress|signatures/i);
+      // The block number changes with every reading; only the state sentence is in the live region.
+      expect(panel.find('[role="status"]').text()).not.toContain('28400126');
 
       mocks.approvalDelayProgress.value = null;
       await nextTick();

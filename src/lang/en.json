@@ -2180,8 +2180,10 @@
     "bridgeTransaction": {
         "allowToken": "Allow {AppName} to use your {tokenSymbol}",
         "approvalDelay": {
-            "collecting": "Collecting validator signatures...",
-            "description": "Bridge validators wait {seconds} seconds before they sign an outgoing transfer. This is expected: your transfer is in progress.",
+            "collecting": "Still waiting for bridge approval",
+            "description": "Bridge validators wait at least {seconds} seconds before they sign an outgoing transfer.",
+            "finalizing": "Waiting for the transfer's block to be finalized",
+            "observedAt": "Pending at block {block}",
             "timeLeft": "About {time} left",
             "title": "Security delay"
         },

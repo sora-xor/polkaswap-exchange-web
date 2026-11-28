@@ -1,16 +1,29 @@
 import { BLOCK_PRODUCE_TIME_MS, ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 
 /**
- * Time added to the peers' signing delay for the request's block to finalize (peers start their
- * timers only then) and for the signatures to reach a block.
+ * Time added to the peers' signing delay, counted from the moment the page sees the request's block
+ * finalized: for peers that see the finalized block later than the page does, and for the
+ * signatures to reach a block.
  */
 export const ETH_BRIDGE_APPROVAL_ALLOWANCE_MS = 30_000;
 
-export type EthBridgeApprovalDelayProgress = {
+/** How far the wait for the peers' signatures has gone. */
+export type EthBridgeApprovalDelayEstimate = {
   /** Expected share of the wait that has passed, 0-100. */
   percent: number;
   /** Expected milliseconds until the peers have signed; 0 once that estimate has passed. */
   remainingMs: number;
+};
+
+/** What the transaction page's signing-delay panel shows. */
+export type EthBridgeApprovalDelayProgress = EthBridgeApprovalDelayEstimate & {
+  /** SORA block at which the request was last read as `Pending`; the panel names it. */
+  block: number;
+  /**
+   * Whether the request's block has been seen finalized. Until then there is no estimate:
+   * `percent` and `remainingMs` are 0, because the peers have not started their timers.
+   */
+  isFinalized: boolean;
 };
 
 const soraPendingStates = new Set<unknown>([ETH_BRIDGE_STATES.SORA_SUBMITTED, ETH_BRIDGE_STATES.SORA_PENDING]);
@@ -100,28 +113,34 @@ export function resolveBridgePendingNetworkName({
 }
 
 /**
- * Estimates how far an outgoing Hashi request is through the bridge peers' signing delay.
- * Elapsed time is counted in SORA blocks since the request was registered, so neither the
- * browser clock nor block timestamps are involved. Returns `null` when there is nothing to show:
- * no delay on the connected runtime, or an unknown request or block height.
+ * Estimates how far an outgoing Hashi request is through the bridge peers' signing delay, counted
+ * from `startBlock`: the best block at which the request's block was first seen finalized (peers
+ * start their timers only after finality). Elapsed time is the SORA blocks since then at
+ * `blockTimeMs` each, but never more than `maxElapsedMs` (the monotonic time between those two
+ * blocks' arrival), so blocks that arrive in a burst cannot make the estimate run faster than real
+ * time. Block timestamps and the wall-clock date are not used. Returns `null` when there is
+ * nothing to show: no delay on the connected runtime, or an unknown block.
  */
-export function getEthBridgeApprovalDelayProgress({
+export function getEthBridgeApprovalDelayEstimate({
   delayMs,
-  submissionHeight,
-  currentBlockNumber,
+  startBlock,
+  currentBlock,
+  maxElapsedMs = Number.POSITIVE_INFINITY,
   blockTimeMs = BLOCK_PRODUCE_TIME_MS,
   allowanceMs = ETH_BRIDGE_APPROVAL_ALLOWANCE_MS,
 }: {
   delayMs: number;
-  submissionHeight: number;
-  currentBlockNumber: number;
+  startBlock: number;
+  currentBlock: number;
+  maxElapsedMs?: number;
   blockTimeMs?: number;
   allowanceMs?: number;
-}): EthBridgeApprovalDelayProgress | null {
-  if (!(delayMs > 0 && submissionHeight > 0 && currentBlockNumber > 0 && blockTimeMs > 0)) return null;
+}): EthBridgeApprovalDelayEstimate | null {
+  if (!(delayMs > 0 && startBlock > 0 && currentBlock > 0 && blockTimeMs > 0)) return null;
 
   const totalMs = delayMs + Math.max(allowanceMs, 0);
-  const elapsedMs = Math.max(currentBlockNumber - submissionHeight, 0) * blockTimeMs;
+  const elapsedCapMs = Number.isNaN(maxElapsedMs) ? 0 : Math.max(maxElapsedMs, 0);
+  const elapsedMs = Math.min(Math.max(currentBlock - startBlock, 0) * blockTimeMs, elapsedCapMs);
   const remainingMs = Math.max(totalMs - elapsedMs, 0);
 
   return {
