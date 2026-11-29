@@ -19,13 +19,13 @@ import {
   assertGoalBundleValidationMetadata,
 } from '@/features/bot-trading/goal-bundle-metadata';
 vi.unmock('@polkadot/util-crypto');
-/** Full journal replays need the fixture's 60-second budget when the full suite is under resource contention. */
+/** Replay cases reverify multiple retained episodes before checking the result. */
 const FULL_STUDY_REPLAY_TIMEOUT_MS = 60_000;
 let base: Awaited<ReturnType<typeof createGoalBundleStudyFixture>>;
 beforeAll(async () => {
   // Use one finalized block per minute for both the original journal and its browser replay.
   base = await createGoalBundleStudyFixture(undefined, 1);
-}, 60000);
+}, 180_000); // Qualifies six complete episodes, then replays and exports the journal before the browser cases.
 const selectionBinding = (selection: GoalBundleStudySelection, requestSha256?: string) => ({
   indexSha256: selection.indexSha256,
   planSha256: selection.planSha256,
