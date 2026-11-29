@@ -2179,6 +2179,10 @@
     "bridgeText": "Bridge",
     "bridgeTransaction": {
         "allowToken": "Allow {AppName} to use your {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Bridge validators wait at least {seconds} seconds before they sign an outgoing transfer.",
+            "title": "Security delay"
+        },
         "approveToken": "Please note that it is only needed to approve the token once. If your extension has multiple token approval requests, make sure to only confirm the last one while rejecting the rest.",
         "blocksLeft": "{count} blocks left...",
         "for": " for ",

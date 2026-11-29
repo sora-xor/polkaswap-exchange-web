@@ -2179,6 +2179,10 @@
     "bridgeText": "Jembatan",
     "bridgeTransaction": {
         "allowToken": "Izinkan {AppName} untuk menggunakan {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Validator bridge menunggu setidaknya {seconds} detik sebelum menandatangani transfer keluar.",
+            "title": "Penundaan keamanan"
+        },
         "approveToken": "Harap dicatat bahwa itu hanya diperlukan untuk menyetujui token sekali. Jika ekstensi Anda memiliki beberapa permintaan persetujuan token, pastikan untuk hanya mengonfirmasi yang terakhir sambil menolak sisanya.",
         "blocksLeft": "{count} blok kiri...",
         "for": " untuk ",

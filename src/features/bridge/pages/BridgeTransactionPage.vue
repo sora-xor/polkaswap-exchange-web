@@ -71,6 +71,12 @@
         :label="t('bridgeTransaction.networkInfo.status')"
         :value="transactionStatus"
       ></info-line>
+      <div v-if="isApprovalDelayShown" class="transaction-approval-delay" data-testid="bridge-approval-delay">
+        <strong class="transaction-approval-delay__title">{{ t('bridgeTransaction.approvalDelay.title') }}</strong>
+        <p class="transaction-approval-delay__description">
+          {{ t('bridgeTransaction.approvalDelay.description', { seconds: approvalDelaySeconds }) }}
+        </p>
+      </div>
       <info-line :label="t('bridgeTransaction.networkInfo.date')" :value="txDate"></info-line>
       <info-line
         v-if="amount"
@@ -240,6 +246,7 @@ import { getTsFundingQuery } from '@/features/misc/lib/getTsFlow';
 import { useBridgeCore } from '@/composables/useBridgeCore';
 import { useBridgeTransaction } from '@/composables/useBridgeTransaction';
 import { useCopyAddress } from '@/composables/useCopyAddress';
+import { useEthBridgeApprovalDelay } from '@/composables/useEthBridgeApprovalDelay';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useLoading } from '@/composables/useLoading';
 import { useTranslation } from '@/composables/useTranslation';
@@ -346,6 +353,9 @@ const isOutgoing = bridgeTransaction.isOutgoing;
 const externalNetworkId = bridgeTransaction.externalNetworkId;
 
 const externalBlockNumber = computed(() => bridgeStore.fees.externalBlockNumber);
+const { delaySeconds: approvalDelaySeconds } = useEthBridgeApprovalDelay(tx);
+/** The general signing-delay rule, for an outgoing Hashi transfer waiting for approvals; never beside a known failure. */
+const isApprovalDelayShown = computed(() => approvalDelaySeconds.value > 0 && !isTxFailed.value);
 const resumeRequested = ref(false);
 const transactionRequested = ref(false);
 const networkChangeRequested = ref(false);
@@ -1220,6 +1230,26 @@ $network-title-max-width: 250px;
   &-approval-text {
     margin-top: $inner-spacing-medium;
     font-size: var(--s-font-size-mini);
+  }
+  &-approval-delay {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: $inner-spacing-mini;
+    padding: $inner-spacing-medium;
+    border-radius: var(--s-border-radius-small);
+    background-color: var(--s-color-base-background);
+    line-height: var(--s-line-height-mini);
+    text-align: start;
+
+    &__title {
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    &__description {
+      margin: 0;
+      color: var(--s-color-base-content-secondary);
+      font-size: var(--s-font-size-mini);
+    }
   }
 }
 .header {

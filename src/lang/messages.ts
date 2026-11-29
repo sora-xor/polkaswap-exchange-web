@@ -962,6 +962,10 @@ export default {
       waitingForConfirmation: 'Waiting for confirmation...',
     },
     blocksLeft: '{count} blocks left...',
+    approvalDelay: {
+      title: 'Security delay',
+      description: 'Bridge validators wait at least {seconds} seconds before they sign an outgoing transfer.',
+    },
     transactionHash: 'Transaction hash',
     networkInfo: {
       status: 'Status',

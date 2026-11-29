@@ -2179,6 +2179,10 @@
     "bridgeText": "ድልድይ",
     "bridgeTransaction": {
         "allowToken": "{AppName} የእርስዎን {tokenSymbol} እንዲጠቀም ይፍቀዱ",
+        "approvalDelay": {
+            "description": "የድልድዩ አረጋጋጮች ወደ ውጭ የሚሄድ ዝውውርን ከመፈረማቸው በፊት ቢያንስ {seconds} ሰከንድ ይጠብቃሉ።",
+            "title": "የደህንነት መዘግየት"
+        },
         "approveToken": "ቶከኑን አንድ ጊዜ ብቻ ማጽደቅ ያስፈልጋል። ብዙ ጥያቄዎች ካሉ መጨረሻውን ብቻ ያረጋግጡ እና ቀሪዎቹን ውድቅ ያድርጉ።",
         "blocksLeft": "{count} ብሎኮች ቀርተዋል...",
         "for": " ለ ",

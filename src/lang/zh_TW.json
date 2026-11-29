@@ -2179,6 +2179,10 @@
     "bridgeText": "橋接",
     "bridgeTransaction": {
         "allowToken": "允許 {AppName} 使用你的 {tokenSymbol}",
+        "approvalDelay": {
+            "description": "橋接驗證者會在簽署轉出交易前至少等待 {seconds} 秒。",
+            "title": "安全延遲"
+        },
         "approveToken": "請注意：每種代幣僅需核准一次。若外掛要求多次代幣核准，請僅確認最後一次並拒絕其餘請求。",
         "blocksLeft": "剩餘 {count} 個區塊...",
         "for": " 於 ",

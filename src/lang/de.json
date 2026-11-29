@@ -2179,6 +2179,10 @@
     "bridgeText": "Brücke",
     "bridgeTransaction": {
         "allowToken": "Erlaube {AppName}, deine {tokenSymbol} zu verwenden",
+        "approvalDelay": {
+            "description": "Die Bridge-Validatoren warten mindestens {seconds} Sekunden, bevor sie eine ausgehende Überweisung signieren.",
+            "title": "Sicherheitsverzögerung"
+        },
         "approveToken": "Bitte beachte, dass du den Token nur einmal genehmigen musst. Wenn deine Erweiterung mehrere Token-Genehmigungsanfragen hat, stell bitte sicher, dass du nur die Letzte bestätigst und die Übrigen ablehnst.",
         "blocksLeft": "{count} Blöcke übrig...",
         "for": " zu ",

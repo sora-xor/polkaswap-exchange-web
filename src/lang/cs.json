@@ -2179,6 +2179,10 @@
     "bridgeText": "Most",
     "bridgeTransaction": {
         "allowToken": "Povolit {AppName} používat vaše {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Validátoři bridge čekají alespoň {seconds} sekund, než podepíší odchozí převod.",
+            "title": "Bezpečnostní prodleva"
+        },
         "approveToken": "Upozorňujeme, že token je nutné schválit pouze jednou. Pokud má vaše rozšíření více žádostí o schválení tokenu, nezapomeňte potvrdit pouze poslední a zbytek odmítnout.",
         "blocksLeft": "Zbývá {count} bloků...",
         "for": " pro ",

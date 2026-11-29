@@ -2179,6 +2179,10 @@
     "bridgeText": "𒆜",
     "bridgeTransaction": {
         "allowToken": "𒉌𒁺 {AppName} 𒁕𒀭 𒉌𒁺 𒁕𒀭 {tokenSymbol}",
+        "approvalDelay": {
+            "description": "𒆜 𒄿𒌨: ≥ {seconds}″ 𒄷𒄷, 𒁹 𒉌𒌌 𒆠𒁲.",
+            "title": "𒄿𒆪 𒄷𒄷"
+        },
         "approveToken": "𒌷𒊭 𒅆𒀀 𒉌𒁺 𒉌𒁺 𒌷𒊭 𒌷𒊭 𒁕𒀭 𒁕𒀭 𒉌𒁺 𒉌𒁺 𒉌 𒉌𒁺. 𒁕𒀭 𒁕𒀭 𒉌𒁺 𒌷𒊭 𒌷𒊭 𒉌 𒉌𒁺 𒀭𒆠, 𒅆𒀀 𒉌𒁺 𒁕𒀭 𒌷𒊭 𒋼 𒉌𒁺 𒅆𒀀 𒅆𒀀 𒉌𒁺 𒊹𒌷 𒉌𒁺 𒅆𒀀.",
         "blocksLeft": "{count} 𒌷𒊭 𒉌𒁺...",
         "for": "𒁕𒀭",

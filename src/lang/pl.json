@@ -2179,6 +2179,10 @@
     "bridgeText": "Most",
     "bridgeTransaction": {
         "allowToken": "Zezwól {AppName} na użycie Twojego {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Walidatorzy mostu czekają co najmniej {seconds} sekund, zanim podpiszą transfer wychodzący.",
+            "title": "Opóźnienie bezpieczeństwa"
+        },
         "approveToken": "Pamiętaj, że wystarczy raz zatwierdzić token. Jeśli Twoje rozszerzenie otrzymuje wiele żądań o zatwierdzenie tokena, pamiętaj, by potwierdzić tylko ostatnią, a pozostałe odrzucić.",
         "blocksLeft": "pozostało {count} bloków...",
         "for": " do ",

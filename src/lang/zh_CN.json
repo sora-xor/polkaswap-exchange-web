@@ -2179,6 +2179,10 @@
     "bridgeText": "桥",
     "bridgeTransaction": {
         "allowToken": "允许 {AppName} 使用您的{tokenSymbol}",
+        "approvalDelay": {
+            "description": "桥接验证者会在签署转出交易前至少等待 {seconds} 秒。",
+            "title": "安全延迟"
+        },
         "approveToken": "请注意，只需要批准一次代币。如果您的扩展程序中有多个代币批准请求，请确保仅确认最后一个并拒绝其余请求。",
         "blocksLeft": "{count}个区块等待确认...",
         "for": " 给 ",
