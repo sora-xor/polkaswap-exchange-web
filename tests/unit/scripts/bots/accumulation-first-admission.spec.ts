@@ -1,6 +1,6 @@
 // @vitest-environment node
 /** Real capture/store/journal; invented RPC replies and explicitly synthetic admission receipts. No fitted model is read. */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -33,7 +33,16 @@ const H = 1785265200000,
 const sha = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex');
 const hash = (n: number) => `0x${n.toString(16).padStart(64, '0')}`;
 const root = path.resolve(fileURLToPath(new URL('../../../../', import.meta.url)));
-const roots: string[] = [];
+let pendingCleanup: Promise<void> | undefined;
+
+// An owner that resumes after its test times out must never invoke an actual admission worker.
+vi.mock('../../../../scripts/bots/accumulation-subprocess', async (importOriginal) => ({
+  ...(await importOriginal<typeof workers>()),
+  runAccumulationSubprocess: vi.fn(() => {
+    throw Error('worker outside an active admission case');
+  }),
+}));
+
 type Mode =
   | 'wait'
   | 'buy'
@@ -45,9 +54,7 @@ type Mode =
   | 'wall-rollback'
   | 'changed-prefix';
 
-let activeWork: Promise<void>;
-
-/** Keep the real journal writes alive through teardown if the runner times out a case. */
+/** Release mocks when Vitest finishes the case and keep its directory until its own writes settle. */
 function admissionCase(
   name: string,
   mode: Mode,
@@ -56,26 +63,40 @@ function admissionCase(
 ) {
   it(
     name,
-    () => {
-      activeWork = fixture(mode).then(verify);
-      return activeWork;
+    ({ onTestFinished, signal }) => {
+      if (pendingCleanup) throw Error('previous first-admission case is still draining');
+      let directory: string | undefined;
+      const work = (async () => {
+        directory = await fs.mkdtemp(path.join(os.tmpdir(), 'first-admission-test-'));
+        const state = await fixture(mode, await fs.realpath(directory), signal);
+        signal.throwIfAborted();
+        await verify(state);
+      })();
+      onTestFinished(() => {
+        vi.mocked(workers.runAccumulationSubprocess).mockReset();
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+        // This promise still owns only this directory if the drain exceeds Vitest's hook deadline.
+        pendingCleanup = work
+          .catch(() => {})
+          .then(async () => {
+            if (directory) await fs.rm(directory, { recursive: true, force: true });
+          })
+          .finally(() => {
+            pendingCleanup = undefined;
+          });
+        return pendingCleanup;
+      }, 60_000);
+      return work;
     },
     timeoutMs
   );
 }
 
-afterEach(async () => {
-  await activeWork.catch(() => {});
-  vi.useRealTimers();
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-  await Promise.all(roots.splice(0).map((p) => fs.rm(p, { recursive: true, force: true })));
-}, 60000);
-
 /** Prepare an independent acquired opening and durable journal directory for one scenario. */
-async function fixture(mode: Mode) {
-  const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'first-admission-test-')));
-  roots.push(base);
+async function fixture(mode: Mode, base: string, signal: AbortSignal) {
+  signal.throwIfAborted();
   let wall = H - 30000;
   let monotonicNs = 0n;
   vi.spyOn(Date, 'now').mockImplementation(() => {
@@ -208,6 +229,7 @@ async function fixture(mode: Mode) {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   const openingOwner = await prepareAccumulationOpeningCapture({
     baseDirectory: base,
+    signal,
     registrationBytes: openingBytes,
     expectedRegistrationSha256: sha(openingBytes),
     fetch: fetcher,
@@ -216,6 +238,7 @@ async function fixture(mode: Mode) {
   expect((await openingOwner.bootstrap()).status).toBe('bootstrapped');
   setWall(H - 3000);
   const acquired = await openingOwner.capture();
+  signal.throwIfAborted();
   vi.useRealTimers();
   expect(acquired.status).toBe('verified');
   if (acquired.status !== 'verified') throw Error('opening fixture failed');
@@ -272,15 +295,20 @@ async function fixture(mode: Mode) {
     ownedOpeningCapture: acquired,
     decisionCaptureOptions: {
       baseDirectory: base,
+      signal,
       registrationBytes: decisionBytes,
       expectedRegistrationSha256: sha(decisionBytes),
       fetch: fetcher,
     },
     journalDirectory: path.join(base, 'journal'),
   };
-  const actualWorker = workers.runAccumulationSubprocess;
+  const { runAccumulationSubprocess: actualWorker } = await vi.importActual<typeof workers>(
+    '../../../../scripts/bots/accumulation-subprocess'
+  );
+  signal.throwIfAborted();
   let admissions = 0;
-  vi.spyOn(workers, 'runAccumulationSubprocess').mockImplementation(async (request) => {
+  vi.mocked(workers.runAccumulationSubprocess).mockImplementation(async (request) => {
+    signal.throwIfAborted();
     if (request.runner === 'journal') {
       const result = await actualWorker(request);
       const input = JSON.parse(Buffer.from(request.input).toString());

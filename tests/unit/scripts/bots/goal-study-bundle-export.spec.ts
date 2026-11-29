@@ -1,7 +1,7 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it as baseTest } from 'vitest';
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { exportGoalStudyBundle, type GoalStudyBundleIndex } from '../../../../scripts/bots/goal-study-bundle-export';
 import { createGoalBundleReader, type GoalBundleManifest } from '@/features/bot-trading/goal-bundle-reader';
 import { createGoalStudyBundleReader } from '@/features/bot-trading/goal-study-bundle-reader';
@@ -16,8 +16,6 @@ import {
 } from '../../../../scripts/bots/goal-qualification-metadata-replay';
 
 let seed: Awaited<ReturnType<typeof bundleFixtureFiles>>;
-let caseDirectory: string;
-let f: Awaited<ReturnType<typeof cloneSeed>>;
 beforeAll(async () => {
   seed = await bundleFixtureFiles(await realpath(await mkdtemp(join(tmpdir(), 'goal-export-seed-'))));
   const collection = join(seed.base, 'collection');
@@ -69,16 +67,32 @@ beforeAll(async () => {
   // One finalized block per scheduled mark covers all 1,440 checks in each of the six exported episodes.
   await completeBundleFixture({ ...seed, blocksPerMinute: 1 });
 }, 180_000); // Qualifies and persists six complete 24-hour episodes before the first case.
-beforeEach(async () => {
-  caseDirectory = await realpath(await mkdtemp(join(tmpdir(), 'goal-export-case-')));
-  f = await cloneSeed(caseDirectory);
-});
 afterAll(async () => {
   if (seed) await rm(seed.base, { recursive: true, force: true });
 });
-afterEach(async () => {
-  if (caseDirectory) await rm(caseDirectory, { recursive: true, force: true });
+
+const it = baseTest.extend<{ f: Awaited<ReturnType<typeof cloneSeed>> }>({
+  f: async ({ signal, onTestFinished }, use) => {
+    const directory = await mkdtemp(join(tmpdir(), 'goal-export-case-'));
+    const cleanup = () => rm(directory, { recursive: true, force: true });
+    let fixture;
+    try {
+      fixture = await cloneSeed(await realpath(directory));
+      signal.throwIfAborted();
+    } catch (error) {
+      await cleanup();
+      throw error;
+    }
+    onTestFinished(cleanup);
+    await use(fixture);
+  },
 });
+
+// Resolve and check the clone under the setup hook's deadline, before timing the export itself.
+it.beforeEach(({ f }) => {
+  for (const file of Object.values(f.protocol.files)) expect(file.path.startsWith(f.base + sep)).toBe(true);
+});
+
 /** Give each case a writable copy with file bindings pointing at its own temporary directory. */
 async function cloneSeed(base: string) {
   await cp(seed.base, base, { recursive: true });
@@ -134,7 +148,9 @@ async function journal(path: string) {
   );
 }
 describe('completed study evidence export', () => {
-  it('reverifies the real synthetic journal and serves exact training bytes to the actual browser reader', async () => {
+  it('reverifies the real synthetic journal and serves exact training bytes to the actual browser reader', async ({
+    f,
+  }) => {
     const before = await journal(f.input.studyRoot);
     const result = await exportGoalStudyBundle(f.input);
     expect(await journal(f.input.studyRoot)).toEqual(before);
@@ -207,33 +223,35 @@ describe('completed study evidence export', () => {
     expect(await readFile(result.indexPath)).toEqual(bytes);
     expect(await journal(f.input.studyRoot)).toEqual(before);
   }, 120000);
-  it('rejects a modified frozen source before any output or study mutation', async () => {
+  it('rejects a modified frozen source before any output or study mutation', async ({ f }) => {
     const before = await journal(f.input.studyRoot);
     await writeFile(join(f.input.runDirectory, 'fixture.ts'), 'changed source');
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('source-changed');
     await absent(join(f.input.outputDirectory, 'index.json'));
     expect(await journal(f.input.studyRoot)).toEqual(before);
   });
-  it('rejects a changed metadata file without substituting new blocks', async () => {
+  it('rejects a changed metadata file without substituting new blocks', async ({ f }) => {
     await writeFile(f.protocol.files['blocks-training'].path, '[{"height":9}]');
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('metadata-changed');
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
-  it('refuses changed original collector responses rather than publishing a metadata digest without its source', async () => {
+  it('refuses changed original collector responses rather than publishing a metadata digest without its source', async ({
+    f,
+  }) => {
     await writeFile(join(f.base, 'collection', 'group-00000.batch-00000.json'), '{"changed":true}\n');
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('metadata-cache-raw-changed');
     await absent(join(f.input.outputDirectory, 'index.json'));
   }, 120000);
-  it('requires original collector inputs when the sealed study used a metadata cache', async () => {
+  it('requires original collector inputs when the sealed study used a metadata cache', async ({ f }) => {
     await unlink(f.protocol.files['raw-manifest'].path);
     await expect(exportGoalStudyBundle(f.input)).rejects.toMatchObject({ code: 'ENOENT' });
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
-  it('rejects an incorrect independent protocol pin', async () => {
+  it('rejects an incorrect independent protocol pin', async ({ f }) => {
     await expect(exportGoalStudyBundle({ ...f.input, protocolSha256: 'f'.repeat(64) })).rejects.toThrow('protocol-pin');
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
-  it('does not take an active owner lock or change its contents', async () => {
+  it('does not take an active owner lock or change its contents', async ({ f }) => {
     const lock = join(f.input.studyRoot, 'owner.json');
     await writeFile(lock, '{"kind":"operator-owned"}\n');
     const before = await journal(f.input.studyRoot);
@@ -241,7 +259,7 @@ describe('completed study evidence export', () => {
     expect(await journal(f.input.studyRoot)).toEqual(before);
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
-  it('refuses incomplete validation without creating another access or failure', async () => {
+  it('refuses incomplete validation without creating another access or failure', async ({ f }) => {
     const id = await episodeRequestId(f.study, 'validation', 1);
     const missing = join(f.study, `complete-${id}.json`);
     await unlink(missing);
@@ -250,7 +268,7 @@ describe('completed study evidence export', () => {
     expect(await journal(f.input.studyRoot)).toEqual(before);
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
-  it('rejects changed raw evidence even if the outer wrapper is valid JSON', async () => {
+  it('rejects changed raw evidence even if the outer wrapper is valid JSON', async ({ f }) => {
     const id = await episodeRequestId(f.study, 'training', 0);
     const path = join(f.study, `raw-${id}`, 'invented-raw.json');
     const raw = JSON.parse(await readFile(path, 'utf8'));
@@ -261,7 +279,7 @@ describe('completed study evidence export', () => {
     expect(await journal(f.input.studyRoot)).toEqual(before);
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
-  it('does not trust a self-consistent forged certificate summary', async () => {
+  it('does not trust a self-consistent forged certificate summary', async ({ f }) => {
     const path = join(f.input.runDirectory, 'certificate.json');
     const certificate = JSON.parse(await readFile(path, 'utf8'));
     certificate.validation[0].fills++;
@@ -272,18 +290,18 @@ describe('completed study evidence export', () => {
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow();
     await absent(join(f.input.outputDirectory, 'index.json'));
   }, 120000);
-  it('rejects a symlink to a source even when its bytes match', async () => {
+  it('rejects a symlink to a source even when its bytes match', async ({ f }) => {
     const path = join(f.input.runDirectory, 'fixture.ts');
     await unlink(path);
     await symlink(join(seed.runDirectory, 'fixture.ts'), path);
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('symlink');
   });
-  it('rejects output nested inside the authoritative study', async () => {
+  it('rejects output nested inside the authoritative study', async ({ f }) => {
     await expect(exportGoalStudyBundle({ ...f.input, outputDirectory: join(f.study, 'export') })).rejects.toThrow(
       'output-overlap'
     );
   });
-  it('honors cancellation without output', async () => {
+  it('honors cancellation without output', async ({ f }) => {
     const controller = new AbortController();
     controller.abort();
     await expect(exportGoalStudyBundle({ ...f.input, signal: controller.signal })).rejects.toThrow('aborted');
