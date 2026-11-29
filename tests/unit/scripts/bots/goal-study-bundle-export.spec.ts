@@ -1,11 +1,14 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { exportGoalStudyBundle, type GoalStudyBundleIndex } from '../../../../scripts/bots/goal-study-bundle-export';
 import { createGoalBundleReader, type GoalBundleManifest } from '@/features/bot-trading/goal-bundle-reader';
 import { createGoalStudyBundleReader } from '@/features/bot-trading/goal-study-bundle-reader';
-import { goalQualificationDigest as digest } from '@/features/bot-trading/goal-qualification';
+import {
+  goalQualificationDigest as digest,
+  type GoalQualificationEvaluationRequest,
+} from '@/features/bot-trading/goal-qualification';
 import { bundleCanonical, bundleFixtureFiles, bundleSha, completeBundleFixture } from './goal-study-bundle-fixtures';
 import {
   buildGoalMetadataReplayRawManifest,
@@ -13,7 +16,8 @@ import {
 } from '../../../../scripts/bots/goal-qualification-metadata-replay';
 
 let seed: Awaited<ReturnType<typeof bundleFixtureFiles>>;
-const homes: string[] = [];
+let caseDirectory: string;
+let f: Awaited<ReturnType<typeof cloneSeed>>;
 beforeAll(async () => {
   seed = await bundleFixtureFiles(await realpath(await mkdtemp(join(tmpdir(), 'goal-export-seed-'))));
   const collection = join(seed.base, 'collection');
@@ -62,17 +66,21 @@ beforeAll(async () => {
   Object.assign(seed.protocol, { caches: { training: cache('training'), validation: cache('validation') } });
   seed.protocolSha256 = bundleSha(bundleCanonical(seed.protocol));
   await writeFile(join(seed.runDirectory, 'protocol.json'), JSON.stringify(seed.protocol));
-  await completeBundleFixture(seed);
-}, 120000);
+  // One finalized block per scheduled mark covers all 1,440 checks in each of the six exported episodes.
+  await completeBundleFixture({ ...seed, blocksPerMinute: 1 });
+}, 180_000); // Qualifies and persists six complete 24-hour episodes before the first case.
+beforeEach(async () => {
+  caseDirectory = await realpath(await mkdtemp(join(tmpdir(), 'goal-export-case-')));
+  f = await cloneSeed(caseDirectory);
+});
 afterAll(async () => {
   if (seed) await rm(seed.base, { recursive: true, force: true });
 });
 afterEach(async () => {
-  for (const path of homes.splice(0)) await rm(path, { recursive: true, force: true });
+  if (caseDirectory) await rm(caseDirectory, { recursive: true, force: true });
 });
-async function fixture() {
-  const base = await realpath(await mkdtemp(join(tmpdir(), 'goal-export-case-')));
-  homes.push(base);
+/** Give each case a writable copy with file bindings pointing at its own temporary directory. */
+async function cloneSeed(base: string) {
   await cp(seed.base, base, { recursive: true });
   const protocol = structuredClone(seed.protocol);
   for (const file of Object.values(protocol.files)) file.path = file.path.replace(seed.base, base);
@@ -92,6 +100,23 @@ async function fixture() {
     },
   };
 }
+/**
+ * Identify a real journal record by episode, independent of directory ordering and temporary paths.
+ */
+async function episodeRequestId(
+  study: string,
+  phase: GoalQualificationEvaluationRequest['phase'],
+  episodeIndex: number
+) {
+  const accessFiles = (await readdir(study)).filter((name) => name.startsWith('access-'));
+  for (const name of accessFiles) {
+    const record: { request: GoalQualificationEvaluationRequest } = JSON.parse(
+      await readFile(join(study, name), 'utf8')
+    );
+    if (record.request.phase === phase && record.request.episodeIndex === episodeIndex) return digest(record.request);
+  }
+  throw new Error(`Missing fixture access for ${phase} episode ${episodeIndex}`);
+}
 async function absent(path: string) {
   await expect(readFile(path)).rejects.toMatchObject({ code: 'ENOENT' });
 }
@@ -110,8 +135,7 @@ async function journal(path: string) {
 }
 describe('completed study evidence export', () => {
   it('reverifies the real synthetic journal and serves exact training bytes to the actual browser reader', async () => {
-    const f = await fixture(),
-      before = await journal(f.input.studyRoot);
+    const before = await journal(f.input.studyRoot);
     const result = await exportGoalStudyBundle(f.input);
     expect(await journal(f.input.studyRoot)).toEqual(before);
     const bytes = await readFile(result.indexPath),
@@ -184,39 +208,33 @@ describe('completed study evidence export', () => {
     expect(await journal(f.input.studyRoot)).toEqual(before);
   }, 120000);
   it('rejects a modified frozen source before any output or study mutation', async () => {
-    const f = await fixture(),
-      before = await journal(f.input.studyRoot);
+    const before = await journal(f.input.studyRoot);
     await writeFile(join(f.input.runDirectory, 'fixture.ts'), 'changed source');
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('source-changed');
     await absent(join(f.input.outputDirectory, 'index.json'));
     expect(await journal(f.input.studyRoot)).toEqual(before);
   });
   it('rejects a changed metadata file without substituting new blocks', async () => {
-    const f = await fixture();
     await writeFile(f.protocol.files['blocks-training'].path, '[{"height":9}]');
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('metadata-changed');
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
   it('refuses changed original collector responses rather than publishing a metadata digest without its source', async () => {
-    const f = await fixture();
     await writeFile(join(f.base, 'collection', 'group-00000.batch-00000.json'), '{"changed":true}\n');
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('metadata-cache-raw-changed');
     await absent(join(f.input.outputDirectory, 'index.json'));
   }, 120000);
   it('requires original collector inputs when the sealed study used a metadata cache', async () => {
-    const f = await fixture();
     await unlink(f.protocol.files['raw-manifest'].path);
     await expect(exportGoalStudyBundle(f.input)).rejects.toMatchObject({ code: 'ENOENT' });
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
   it('rejects an incorrect independent protocol pin', async () => {
-    const f = await fixture();
     await expect(exportGoalStudyBundle({ ...f.input, protocolSha256: 'f'.repeat(64) })).rejects.toThrow('protocol-pin');
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
   it('does not take an active owner lock or change its contents', async () => {
-    const f = await fixture(),
-      lock = join(f.input.studyRoot, 'owner.json');
+    const lock = join(f.input.studyRoot, 'owner.json');
     await writeFile(lock, '{"kind":"operator-owned"}\n');
     const before = await journal(f.input.studyRoot);
     await expect(exportGoalStudyBundle(f.input)).rejects.toMatchObject({ code: 'EEXIST' });
@@ -224,30 +242,27 @@ describe('completed study evidence export', () => {
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
   it('refuses incomplete validation without creating another access or failure', async () => {
-    const f = await fixture();
-    const names = (await readdir(f.study)).filter((name) => name.startsWith('complete-'));
-    const missing = names.at(-1)!;
-    await unlink(join(f.study, missing));
+    const id = await episodeRequestId(f.study, 'validation', 1);
+    const missing = join(f.study, `complete-${id}.json`);
+    await unlink(missing);
     const before = await journal(f.input.studyRoot);
-    await expect(exportGoalStudyBundle(f.input)).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(exportGoalStudyBundle(f.input)).rejects.toMatchObject({ code: 'ENOENT', path: missing });
     expect(await journal(f.input.studyRoot)).toEqual(before);
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
   it('rejects changed raw evidence even if the outer wrapper is valid JSON', async () => {
-    const f = await fixture();
-    const rawDirectory = (await readdir(f.study)).find((name) => name.startsWith('raw-'))!;
-    const path = join(f.study, rawDirectory, 'invented-raw.json');
+    const id = await episodeRequestId(f.study, 'training', 0);
+    const path = join(f.study, `raw-${id}`, 'invented-raw.json');
     const raw = JSON.parse(await readFile(path, 'utf8'));
     raw.value.label = 'changed';
     await writeFile(path, bundleCanonical(raw) + '\n');
     const before = await journal(f.input.studyRoot);
-    await expect(exportGoalStudyBundle(f.input)).rejects.toThrow();
+    await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('raw-evidence-corrupt');
     expect(await journal(f.input.studyRoot)).toEqual(before);
     await absent(join(f.input.outputDirectory, 'index.json'));
   });
   it('does not trust a self-consistent forged certificate summary', async () => {
-    const f = await fixture(),
-      path = join(f.input.runDirectory, 'certificate.json');
+    const path = join(f.input.runDirectory, 'certificate.json');
     const certificate = JSON.parse(await readFile(path, 'utf8'));
     certificate.validation[0].fills++;
     const { certificateSha256: ignored, ...body } = certificate;
@@ -258,21 +273,18 @@ describe('completed study evidence export', () => {
     await absent(join(f.input.outputDirectory, 'index.json'));
   }, 120000);
   it('rejects a symlink to a source even when its bytes match', async () => {
-    const f = await fixture(),
-      path = join(f.input.runDirectory, 'fixture.ts');
+    const path = join(f.input.runDirectory, 'fixture.ts');
     await unlink(path);
     await symlink(join(seed.runDirectory, 'fixture.ts'), path);
     await expect(exportGoalStudyBundle(f.input)).rejects.toThrow('symlink');
   });
   it('rejects output nested inside the authoritative study', async () => {
-    const f = await fixture();
     await expect(exportGoalStudyBundle({ ...f.input, outputDirectory: join(f.study, 'export') })).rejects.toThrow(
       'output-overlap'
     );
   });
   it('honors cancellation without output', async () => {
-    const f = await fixture(),
-      controller = new AbortController();
+    const controller = new AbortController();
     controller.abort();
     await expect(exportGoalStudyBundle({ ...f.input, signal: controller.signal })).rejects.toThrow('aborted');
     await absent(join(f.input.outputDirectory, 'index.json'));

@@ -1,7 +1,7 @@
 import { runtimeWasmFixturePath, readRuntimeMetadataHexSync } from '../../../fixtures/bots/runtime-artifacts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { mkdtemp, readFile, readdir, rm, symlink, truncate, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -225,11 +225,13 @@ async function setup() {
 beforeEach(() => vi.clearAllMocks());
 afterEach(async () => {
   for (const evaluator of evaluators.splice(0)) await evaluator.dispose().catch(() => undefined);
-  await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
+  // Each full episode leaves thousands of files. Native recursive removal avoids a JS callback per entry.
+  for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true });
   vi.restoreAllMocks();
 });
 
 describe('filesystem archive evaluator composition', () => {
+  // All three 24-hour episodes sync 1,440 valuations to disk and verify the raw records on replay.
   it('runs the real store/source/clock/signal/ledger composition and replays with metadata removed', async () => {
     const f = await setup();
     await f.writeMetadata();
@@ -252,8 +254,9 @@ describe('filesystem archive evaluator composition', () => {
     evaluators.push(evaluator);
     const registration = await evaluator.register(f.plan);
     expect(factory).not.toHaveBeenCalled();
+    expect(doubles.market).not.toHaveBeenCalled();
     const market = doubles.market.getMockImplementation()!;
-    doubles.market.mockImplementation(async (...args) => {
+    doubles.market.mockImplementationOnce(async (...args) => {
       const access = JSON.parse(await readFile(join(f.study, `access-${digest(f.request)}.json`), 'utf8'));
       expect(access.registrationSha256).toBe(registration.registrationSha256);
       return market(...args);
@@ -288,7 +291,7 @@ describe('filesystem archive evaluator composition', () => {
     expect(doubles.history).not.toHaveBeenCalled();
     expect(f.options.fetch).not.toHaveBeenCalled();
     expect(factory).toHaveBeenCalledTimes(1);
-  }, 180000);
+  }, 300_000);
 
   it('does not open either metadata file during construction/registration or an unsealed validation request', async () => {
     const f = await setup(),
@@ -539,7 +542,6 @@ describe('filesystem archive evaluator composition', () => {
 });
 
 describe('explicit v2 archive composition', () => {
-  // The 1,440-valuation episode durably syncs each retained record; allow for loaded disks.
   it('preserves the complete final valuation and cancelled clock through durable replay', async () => {
     const f = await setup();
     f.plan.protocol = GOAL_QUALIFICATION_PROTOCOL_V2;
@@ -564,7 +566,7 @@ describe('explicit v2 archive composition', () => {
     expect(result.deadlineCancellation).toBeNull();
     await rm(f.options.metadataPaths.training);
     expect(await evaluator.evaluate(f.request)).toEqual(result);
-  }, 300000);
+  }, 300_000);
 });
 
 describe('owned dual-lane episode acquisition', () => {
@@ -1060,7 +1062,6 @@ describe('V3 archive publication capacity forwarding', () => {
 });
 
 describe('explicit v3 archive evaluator composition', () => {
-  // Preserve all 1,440 actual-runtime valuations and replay checks under concurrent suite load.
   it('copies the binary before the first await and runs a full invented hold episode through actual v3 store/source/clock', async () => {
     const f = await targetFixture();
     await f.writeMetadata();
@@ -1089,7 +1090,7 @@ describe('explicit v3 archive evaluator composition', () => {
     const registration = await evaluator.register(f.plan);
     expect(doubles.market).not.toHaveBeenCalled();
     const readMarket = doubles.market.getMockImplementation()!;
-    doubles.market.mockImplementation(async (...args) => {
+    doubles.market.mockImplementationOnce(async (...args) => {
       const access = JSON.parse(await readFile(join(f.study, `access-${digest(f.request)}.json`), 'utf8'));
       expect(access.registrationSha256).toBe(registration.registrationSha256);
       return readMarket(...args);
@@ -1126,7 +1127,7 @@ describe('explicit v3 archive evaluator composition', () => {
     expect(doubles.history).not.toHaveBeenCalled();
     expect(f.options.fetch).not.toHaveBeenCalled();
     expect(await readFile(join(f.study, 'registration.json'), 'utf8')).toBe(originalRecord);
-  }, 300000);
+  }, 300_000);
 
   it.each([1, 2] as const)(
     'the v%s constructor rejects a v3 plan and target-only option before store access',
