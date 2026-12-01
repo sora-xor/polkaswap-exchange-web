@@ -19,12 +19,13 @@ import {
   assertGoalBundleValidationMetadata,
 } from '@/features/bot-trading/goal-bundle-metadata';
 vi.unmock('@polkadot/util-crypto');
-/** Full journal replays need the fixture's 60-second budget when the full suite is under resource contention. */
+/** Replay cases reverify multiple retained episodes before checking the result. */
 const FULL_STUDY_REPLAY_TIMEOUT_MS = 60_000;
 let base: Awaited<ReturnType<typeof createGoalBundleStudyFixture>>;
 beforeAll(async () => {
-  base = await createGoalBundleStudyFixture();
-}, 60000);
+  // Use one finalized block per minute for both the original journal and its browser replay.
+  base = await createGoalBundleStudyFixture(undefined, 1);
+}, 180_000); // Qualifies six complete episodes, then replays and exports the journal before the browser cases.
 const selectionBinding = (selection: GoalBundleStudySelection, requestSha256?: string) => ({
   indexSha256: selection.indexSha256,
   planSha256: selection.planSha256,
@@ -33,85 +34,93 @@ const selectionBinding = (selection: GoalBundleStudySelection, requestSha256?: s
   ...(requestSha256 ? { requestSha256 } : {}),
 });
 describe('browser completed-study journal adapter', () => {
-  it('recomputes ordered episodes and exact original certificate through actual reader gates, then revokes owned admission', async () => {
-    const f = base.fork(),
-      seen: Readonly<GoalBundleStudyEpisodeContext>[] = [],
-      state = await f.create(async (context) => {
-        seen.push(context);
-        if (context.request.phase === 'training') expect(context.selection).toBeUndefined();
-        else
-          expect(() =>
-            assertGoalBundleStudySelection(
-              context.selection!,
-              selectionBinding(context.selection!, goalQualificationDigest(context.request))
-            )
-          ).not.toThrow();
+  it(
+    'recomputes ordered episodes and exact original certificate through actual reader gates, then revokes owned admission',
+    async () => {
+      const f = base.fork(),
+        seen: Readonly<GoalBundleStudyEpisodeContext>[] = [],
+        state = await f.create(async (context) => {
+          seen.push(context);
+          if (context.request.phase === 'training') expect(context.selection).toBeUndefined();
+          else
+            expect(() =>
+              assertGoalBundleStudySelection(
+                context.selection!,
+                selectionBinding(context.selection!, goalQualificationDigest(context.request))
+              )
+            ).not.toThrow();
+          return f.evidence(context);
+        });
+      const result = await state.study.reverify();
+      expect(result.certificate).toEqual(base.certificate);
+      expect(seen.map((c) => c.request.phase)).toEqual([
+        'training',
+        'training',
+        'training',
+        'training',
+        'validation',
+        'validation',
+      ]);
+      const capability = seen[4].selection!;
+      expect(Object.isFrozen(capability.selection)).toBe(true);
+      expect(() => assertGoalBundleStudySelection({ ...capability }, selectionBinding(capability))).toThrow('unowned');
+      expect(() =>
+        assertGoalBundleStudySelection(capability, { ...selectionBinding(capability), requestSha256: 'f'.repeat(64) })
+      ).toThrow('selection-binding');
+      await expect(state.study.reverify()).rejects.toThrow('already-attempted');
+      state.study.dispose();
+      expect(() => assertGoalBundleStudySelection(capability, selectionBinding(capability))).toThrow('unowned');
+    },
+    FULL_STUDY_REPLAY_TIMEOUT_MS
+  );
+  it(
+    'admits cached validation metadata only with the live selected capability and either exact selected request',
+    async () => {
+      const metadata = await createGoalBundleMetadataFixture({ partition: 'validation' }),
+        f = base.fork();
+      await expect(verifyGoalBundleMetadata(metadata.binding, { readArtifact: metadata.readArtifact })).rejects.toThrow(
+        'validation-unsupported'
+      );
+      let verified: Awaited<ReturnType<typeof verifyGoalBundleValidationMetadata>> | undefined,
+        last: GoalBundleStudySelection | undefined;
+      const state = await f.create(async (context) => {
+        if (context.selection) {
+          const binding = {
+              ...selectionBinding(context.selection, goalQualificationDigest(context.request)),
+              candidateSha256: context.request.candidateSha256,
+              requestSha256: goalQualificationDigest(context.request),
+            },
+            admission = { selection: context.selection, binding };
+          if (!verified)
+            verified = await verifyGoalBundleValidationMetadata(
+              metadata.binding,
+              { readArtifact: metadata.readArtifact },
+              admission
+            );
+          expect(() => assertGoalBundleValidationMetadata(verified, metadata.binding, admission)).not.toThrow();
+          last = context.selection;
+        }
         return f.evidence(context);
       });
-    const result = await state.study.reverify();
-    expect(result.certificate).toEqual(base.certificate);
-    expect(seen.map((c) => c.request.phase)).toEqual([
-      'training',
-      'training',
-      'training',
-      'training',
-      'validation',
-      'validation',
-    ]);
-    const capability = seen[4].selection!;
-    expect(Object.isFrozen(capability.selection)).toBe(true);
-    expect(() => assertGoalBundleStudySelection({ ...capability }, selectionBinding(capability))).toThrow('unowned');
-    expect(() =>
-      assertGoalBundleStudySelection(capability, { ...selectionBinding(capability), requestSha256: 'f'.repeat(64) })
-    ).toThrow('selection-binding');
-    await expect(state.study.reverify()).rejects.toThrow('already-attempted');
-    state.study.dispose();
-    expect(() => assertGoalBundleStudySelection(capability, selectionBinding(capability))).toThrow('unowned');
-  });
-  it('admits cached validation metadata only with the live selected capability and either exact selected request', async () => {
-    const metadata = await createGoalBundleMetadataFixture({ partition: 'validation' }),
-      f = base.fork();
-    await expect(verifyGoalBundleMetadata(metadata.binding, { readArtifact: metadata.readArtifact })).rejects.toThrow(
-      'validation-unsupported'
-    );
-    let verified: Awaited<ReturnType<typeof verifyGoalBundleValidationMetadata>> | undefined,
-      last: GoalBundleStudySelection | undefined;
-    const state = await f.create(async (context) => {
-      if (context.selection) {
-        const binding = {
-            ...selectionBinding(context.selection, goalQualificationDigest(context.request)),
-            candidateSha256: context.request.candidateSha256,
-            requestSha256: goalQualificationDigest(context.request),
-          },
-          admission = { selection: context.selection, binding };
-        if (!verified)
-          verified = await verifyGoalBundleValidationMetadata(
-            metadata.binding,
-            { readArtifact: metadata.readArtifact },
-            admission
-          );
-        expect(() => assertGoalBundleValidationMetadata(verified, metadata.binding, admission)).not.toThrow();
-        last = context.selection;
-      }
-      return f.evidence(context);
-    });
-    await state.study.reverify();
-    expect(verified!.provenance.kind).toBe('raw-verified-validation-callback-metadata-v1');
-    state.study.dispose();
-    const binding = {
-      ...selectionBinding(last!, last!.validationRequests[0]),
-      candidateSha256: last!.selection.candidateSha256,
-      requestSha256: last!.validationRequests[0],
-    };
-    expect(() => assertGoalBundleValidationMetadata(verified, metadata.binding, { selection: last!, binding })).toThrow(
-      'unowned'
-    );
-    const readArtifact = vi.fn(metadata.readArtifact);
-    await expect(
-      verifyGoalBundleValidationMetadata(metadata.binding, { readArtifact }, { selection: last!, binding })
-    ).rejects.toThrow('unowned');
-    expect(readArtifact).not.toHaveBeenCalled();
-  });
+      await state.study.reverify();
+      expect(verified!.provenance.kind).toBe('raw-verified-validation-callback-metadata-v1');
+      state.study.dispose();
+      const binding = {
+        ...selectionBinding(last!, last!.validationRequests[0]),
+        candidateSha256: last!.selection.candidateSha256,
+        requestSha256: last!.validationRequests[0],
+      };
+      expect(() =>
+        assertGoalBundleValidationMetadata(verified, metadata.binding, { selection: last!, binding })
+      ).toThrow('unowned');
+      const readArtifact = vi.fn(metadata.readArtifact);
+      await expect(
+        verifyGoalBundleValidationMetadata(metadata.binding, { readArtifact }, { selection: last!, binding })
+      ).rejects.toThrow('unowned');
+      expect(readArtifact).not.toHaveBeenCalled();
+    },
+    FULL_STUDY_REPLAY_TIMEOUT_MS
+  );
   it('does not open validation completion or episode bytes if training replay differs', async () => {
     const f = base.fork(),
       state = await f.create(async (context) => {
@@ -127,61 +136,75 @@ describe('browser completed-study journal adapter', () => {
       expect(f.requests.some((url) => url.includes(`/episodes/${entry.requestSha256}/`))).toBe(false);
     }
   });
-  it.each(['registration', 'claim', 'source', 'access', 'completion', 'receipt', 'selection', 'certificate'])(
-    'rejects re-pinned original %s inconsistencies without accepting saved outcomes',
-    async (kind) => {
-      const f = base.fork(),
-        first = f.index.episodes[0].requestSha256;
-      if (kind === 'registration')
-        f.editRoot('registration', (r) => {
-          r.registeredAt = 'changed';
-        });
-      if (kind === 'claim')
-        f.editRoot('study-claim', (r) => {
-          r.studyId = 'other';
-        });
-      if (kind === 'source')
-        f.editRoot('protocol', (r) => {
-          r.sources['fixture.ts'] = 'f'.repeat(64);
-        });
-      if (kind === 'access')
-        f.editRoot(`access-${first}`, (r) => {
-          r.selectionSha256 = 'f'.repeat(64);
-        });
-      if (kind === 'completion')
-        f.editRoot(`complete-${first}`, (r) => {
-          r.evidenceSha256 = 'f'.repeat(64);
-        });
-      if (kind === 'receipt')
-        f.editRoot(`complete-${first}`, (r) => {
-          r.rawEvidence[0].bytes++;
-          r.rawManifestSha256 = goalQualificationDigest(r.rawEvidence);
-        });
-      if (kind === 'selection')
-        f.editRoot('selection', (r) => {
-          r.trainingSha256 = 'f'.repeat(64);
-        });
-      if (kind === 'certificate')
-        f.editRoot('certificate', (r) => {
-          r.certificateSha256 = 'f'.repeat(64);
-        });
-      let state: Awaited<ReturnType<typeof f.create>> | undefined;
-      await expect(
-        (async () => {
-          state = await f.create();
-          await state.study.reverify();
-        })()
-      ).rejects.toThrow();
-      state?.study.dispose();
-      expect(
-        f.requests.some((url) =>
-          f.index.episodes
-            .filter((e) => e.phase === 'validation')
-            .some((e) => url.includes(`/episodes/${e.requestSha256}/`))
-        )
-      ).toBe(false);
-    }
-  );
+  for (const kind of [
+    'registration',
+    'claim',
+    'source',
+    'access',
+    'completion',
+    'receipt',
+    'selection',
+    'certificate',
+  ]) {
+    // The selection is checked only after replaying all four training episodes.
+    const timeout = kind === 'selection' ? FULL_STUDY_REPLAY_TIMEOUT_MS : undefined;
+    it(
+      `rejects re-pinned original ${kind} inconsistencies without accepting saved outcomes`,
+      async () => {
+        const f = base.fork(),
+          first = f.index.episodes[0].requestSha256;
+        if (kind === 'registration')
+          f.editRoot('registration', (r) => {
+            r.registeredAt = 'changed';
+          });
+        if (kind === 'claim')
+          f.editRoot('study-claim', (r) => {
+            r.studyId = 'other';
+          });
+        if (kind === 'source')
+          f.editRoot('protocol', (r) => {
+            r.sources['fixture.ts'] = 'f'.repeat(64);
+          });
+        if (kind === 'access')
+          f.editRoot(`access-${first}`, (r) => {
+            r.selectionSha256 = 'f'.repeat(64);
+          });
+        if (kind === 'completion')
+          f.editRoot(`complete-${first}`, (r) => {
+            r.evidenceSha256 = 'f'.repeat(64);
+          });
+        if (kind === 'receipt')
+          f.editRoot(`complete-${first}`, (r) => {
+            r.rawEvidence[0].bytes++;
+            r.rawManifestSha256 = goalQualificationDigest(r.rawEvidence);
+          });
+        if (kind === 'selection')
+          f.editRoot('selection', (r) => {
+            r.trainingSha256 = 'f'.repeat(64);
+          });
+        if (kind === 'certificate')
+          f.editRoot('certificate', (r) => {
+            r.certificateSha256 = 'f'.repeat(64);
+          });
+        let state: Awaited<ReturnType<typeof f.create>> | undefined;
+        await expect(
+          (async () => {
+            state = await f.create();
+            await state.study.reverify();
+          })()
+        ).rejects.toThrow();
+        state?.study.dispose();
+        expect(
+          f.requests.some((url) =>
+            f.index.episodes
+              .filter((e) => e.phase === 'validation')
+              .some((e) => url.includes(`/episodes/${e.requestSha256}/`))
+          )
+        ).toBe(false);
+      },
+      timeout
+    );
+  }
   it('rejects reordered training index entries before any episode raw data is opened', async () => {
     const f = base.fork();
     Object.assign(f.index, { episodes: [f.index.episodes[1], f.index.episodes[0], ...f.index.episodes.slice(2)] });

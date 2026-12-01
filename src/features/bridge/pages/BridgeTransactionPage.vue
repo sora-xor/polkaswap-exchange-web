@@ -71,6 +71,12 @@
         :label="t('bridgeTransaction.networkInfo.status')"
         :value="transactionStatus"
       ></info-line>
+      <div v-if="isApprovalDelayShown" class="transaction-approval-delay" data-testid="bridge-approval-delay">
+        <strong class="transaction-approval-delay__title">{{ t('bridgeTransaction.approvalDelay.title') }}</strong>
+        <p class="transaction-approval-delay__description">
+          {{ t('bridgeTransaction.approvalDelay.description', { seconds: approvalDelaySeconds }) }}
+        </p>
+      </div>
       <info-line :label="t('bridgeTransaction.networkInfo.date')" :value="txDate"></info-line>
       <info-line
         v-if="amount"
@@ -225,9 +231,9 @@
 </template>
 
 <script lang="ts" setup>
-import { Operation } from '@sora-substrate/sdk';
-import { KnownSymbols as KnownSymbolsEnum } from '@sora-substrate/sdk/build/assets/consts';
-import { BridgeNetworkType, BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { Operation } from '@/lib/substrate/sdk';
+import { KnownSymbols as KnownSymbolsEnum } from '@/lib/substrate/sdk/assets/consts';
+import { BridgeNetworkType, BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
@@ -240,6 +246,7 @@ import { getTsFundingQuery } from '@/features/misc/lib/getTsFlow';
 import { useBridgeCore } from '@/composables/useBridgeCore';
 import { useBridgeTransaction } from '@/composables/useBridgeTransaction';
 import { useCopyAddress } from '@/composables/useCopyAddress';
+import { useEthBridgeApprovalDelay } from '@/composables/useEthBridgeApprovalDelay';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useLoading } from '@/composables/useLoading';
 import { useTranslation } from '@/composables/useTranslation';
@@ -272,10 +279,10 @@ import {
 } from '@/utils/bridge/sub/reconciliation';
 import { hasSubBridgeIncomingSubmissionEvidence, hasSubBridgeIncomingTrackingEvidence } from '@/utils/bridge/sub/utils';
 
-import type { CodecString, IBridgeTransaction } from '@sora-substrate/sdk';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { SubHistory, SubNetwork } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
-import type { BridgeNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/types';
+import type { CodecString, IBridgeTransaction } from '@/lib/substrate/sdk';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { SubHistory, SubNetwork } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
+import type { BridgeNetworkId } from '@/lib/substrate/sdk/bridgeProxy/types';
 import type { Nullable } from '@/types/common';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
@@ -346,6 +353,9 @@ const isOutgoing = bridgeTransaction.isOutgoing;
 const externalNetworkId = bridgeTransaction.externalNetworkId;
 
 const externalBlockNumber = computed(() => bridgeStore.fees.externalBlockNumber);
+const { delaySeconds: approvalDelaySeconds } = useEthBridgeApprovalDelay(tx);
+/** The general signing-delay rule, for an outgoing Hashi transfer waiting for approvals; never beside a known failure. */
+const isApprovalDelayShown = computed(() => approvalDelaySeconds.value > 0 && !isTxFailed.value);
 const resumeRequested = ref(false);
 const transactionRequested = ref(false);
 const networkChangeRequested = ref(false);
@@ -1220,6 +1230,26 @@ $network-title-max-width: 250px;
   &-approval-text {
     margin-top: $inner-spacing-medium;
     font-size: var(--s-font-size-mini);
+  }
+  &-approval-delay {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: $inner-spacing-mini;
+    padding: $inner-spacing-medium;
+    border-radius: var(--s-border-radius-small);
+    background-color: var(--s-color-base-background);
+    line-height: var(--s-line-height-mini);
+    text-align: start;
+
+    &__title {
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    &__description {
+      margin: 0;
+      color: var(--s-color-base-content-secondary);
+      font-size: var(--s-font-size-mini);
+    }
   }
 }
 .header {

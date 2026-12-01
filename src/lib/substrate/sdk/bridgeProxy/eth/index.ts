@@ -1,7 +1,7 @@
 import first from 'lodash/fp/first';
 import { assert } from '@polkadot/util';
 import { map, combineLatest } from 'rxjs';
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import type { Observable } from '@polkadot/types/types';
 import type { BridgeTypesGenericNetworkId, EthBridgeRequestsOffchainRequest } from '@polkadot/types/lookup';
 
@@ -196,6 +196,24 @@ export class EthBridgeApi<T> extends ApiAccount<T> {
     const soraBlockHash = (await this.api.rpc.chain.getBlockHash(soraBlockNumber)).toString();
 
     return soraBlockHash;
+  }
+
+  /**
+   * How long, in milliseconds, each bridge peer waits before it signs an outgoing request: the
+   * runtime constant `ethBridge.outgoingApprovalDelayMs` (120,000 on SORA v2 mainnet spec 142) in the metadata
+   * the connected API object has loaded. It makes no RPC request and never throws: 0 when no API is
+   * attached, the runtime has no such constant, or its value is not a positive safe integer.
+   */
+  public getOutgoingApprovalDelayMs(): number {
+    try {
+      const consts = this.maybeApi?.consts?.ethBridge as
+        Record<string, { toNumber?: () => number } | undefined> | undefined;
+      const delay = consts?.outgoingApprovalDelayMs?.toNumber?.();
+
+      return typeof delay === 'number' && Number.isSafeInteger(delay) && delay > 0 ? delay : 0;
+    } catch {
+      return 0;
+    }
   }
 
   public async getAssetKind(assetAddress: string): Promise<EthAssetKind | null> {
