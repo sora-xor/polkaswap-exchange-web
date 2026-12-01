@@ -89,7 +89,9 @@ live network and noted that production has no live deployment yet; the
 Fearless extension's default Iroha network is the Taira testnet. Users must
 restore the words in their own wallet and compare the complete address before
 burning. A wallet password is not a BIP39 passphrase; this generator does not
-accept an additional BIP39 passphrase.
+accept an additional BIP39 passphrase. In Fearless, leave the derivation path
+blank: text after `///` in it becomes the BIP39 passphrase and gives a
+different address.
 
 ## Earlier recipients (`polkaswap-entropy-v1`)
 
