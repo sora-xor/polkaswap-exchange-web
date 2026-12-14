@@ -155,6 +155,40 @@ $icon-size: 42px;
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .el-menu-item:not(.is-disabled) {
+    &:focus-visible .icon-container {
+      transform: translateY(-2px);
+    }
+
+    @media (hover: hover) {
+      &:hover .icon-container {
+        transform: translateY(-2px);
+      }
+    }
+
+    &:active .icon-container {
+      transform: scale(0.9);
+    }
+
+    &.is-active .icon-container {
+      animation: sidebar-select var(--ps-motion-panel) var(--ps-motion-ease);
+    }
+  }
+}
+
+@keyframes sidebar-select {
+  from {
+    scale: 0.94;
+  }
+  45% {
+    scale: 1.04;
+  }
+  to {
+    scale: 1;
+  }
+}
+
 .sidebar-item-content__title {
   display: flex;
   align-items: center;

@@ -17,7 +17,6 @@ import {
 } from '../../scripts/bots/goal-acquisition-replay-fixture';
 vi.unmock('@polkadot/util-crypto');
 type Json = Record<string, any>;
-const encoded = (v: unknown) => new TextEncoder().encode(canonical(v)).length;
 const init = (body: string): RequestInit => ({
   method: 'POST',
   body,
@@ -126,8 +125,10 @@ async function fixture(retry = false) {
     observer: Awaited<ReturnType<ReturnType<typeof createGoalBundleContinuation>['prepare']>>,
     entries = values
   ) => {
-    for (const [name, value] of entries)
-      observer.observeChild({ name, sha256: digest(value), bytes: encoded(value) }, value);
+    for (const [name, value] of entries) {
+      const text = canonical(value);
+      observer.observeChild({ name, sha256: sha(text), bytes: new TextEncoder().encode(text).length }, value);
+    }
   };
   return { f, p, context, controller, values, observe, logicalBytes };
 }
@@ -246,23 +247,24 @@ describe('browser retained acquisition continuation', () => {
         bodySha256: sha(body),
       });
     setBody(f.values.get('acquisition-1-1-2')!.response, large.slice(rows[0].responseBody.length));
-    setBody(f.values.get('acquisition-1-1-3')!.response, large);
-    Object.assign(rows[1], { responseBody: large, responseSha256: sha(large), bytes: large.length });
+    const accepted = f.values.get('acquisition-1-1-3')!;
+    setBody(accepted.response, large);
+    Object.assign(rows[1], { responseBody: large, responseSha256: accepted.response.bodySha256, bytes: large.length });
     for (const requestIndex of [2, 3]) {
-      const attempt = structuredClone(f.values.get('acquisition-1-1-3')!);
-      const body = JSON.parse(attempt.request.body);
+      const body = JSON.parse(accepted.request.body);
       body.variables.after = `cursor-${requestIndex}`;
-      attempt.request.body = JSON.stringify(body);
-      Object.assign(attempt, {
+      const request = { ...accepted.request, body: JSON.stringify(body) };
+      f.values.set(`acquisition-1-${requestIndex}-1`, {
+        ...accepted,
+        request,
+        requestSha256: digest(request),
         requestIndex,
         attemptIndex: 1,
         carriedAttempts: 0,
         requestedAtMs: 14000 + requestIndex,
         completedAtMs: 14001 + requestIndex,
       });
-      attempt.requestSha256 = digest(attempt.request);
-      f.values.set(`acquisition-1-${requestIndex}-1`, attempt);
-      rows.push({ ...rows[1], requestBody: attempt.request.body });
+      rows.push({ ...rows[1], requestBody: request.body });
     }
     const completion = f.values.get('complete-source.json')!;
     completion.requests += 2;

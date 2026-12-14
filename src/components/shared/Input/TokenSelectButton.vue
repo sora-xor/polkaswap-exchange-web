@@ -4,6 +4,7 @@
       <component
         v-if="hasToken"
         :is="tokenLogoComponent"
+        :key="token?.address"
         :token="token"
         :first-token="tokens[0]"
         :second-token="tokens[1]"
@@ -23,7 +24,7 @@ import { useTranslation } from '@/composables/useTranslation';
 import { ObjectInit } from '@/consts';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
 
-import type { AccountAsset, Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountAsset, Asset } from '@/lib/substrate/sdk/assets/types';
 import WalletTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 
 /**
@@ -194,6 +195,27 @@ $baseClass: '.token-select-button';
       font-size: var(--s-icon-font-size-small);
       color: var(--s-color-base-content-primary);
     }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &__logo {
+      animation: token-arrive 360ms cubic-bezier(0.2, 1.55, 0.5, 1);
+    }
+
+    &__icon {
+      transition: translate 180ms ease;
+    }
+
+    &:enabled:is(:hover, :focus-visible) #{$baseClass}__icon {
+      translate: 0 2px;
+    }
+  }
+}
+
+@keyframes token-arrive {
+  from {
+    scale: 0.65;
+    rotate: -24deg;
   }
 }
 </style>

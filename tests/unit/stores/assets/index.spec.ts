@@ -1,8 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { EvmNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/evm/consts';
-import { LiberlandAssetType, SubNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { EvmNetworkId } from '@/lib/substrate/sdk/bridgeProxy/evm/consts';
+import { LiberlandAssetType, SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 
 import { ZeroStringValue } from '@/consts';
 import type { BridgeRegisteredAsset } from '@/stores/assets/types';
@@ -574,6 +574,63 @@ describe('useAssetsStore actions', () => {
         kind: 'evm',
       },
     });
+    expect(store.registeredAssetsFetching).toBe(false);
+  });
+
+  it.each([false, true])(
+    'keeps a pending Hashi registry authoritative across a wallet chain change (previous assets: %s)',
+    async (withPreviousAssets) => {
+      const store = useAssetsStore();
+      if (withPreviousAssets) {
+        store.setRegisteredAssets({ USDT: { address: '0xPrevious', decimals: 18, kind: 'evm' } });
+      }
+      web3StoreMock.networkType = BridgeNetworkType.Eth;
+      web3StoreMock.networkSelected = EvmNetworkId.EthereumMainnet;
+      web3StoreMock.isValidNetwork = false;
+      const fresh = { USDT: { address: '0xEthereum', decimals: 6, kind: 'Sidechain' } };
+      let resolveFetch!: (assets: Record<string, BridgeRegisteredAsset>[]) => void;
+      const response = new Promise<Record<string, BridgeRegisteredAsset>[]>((resolve) => {
+        resolveFetch = resolve;
+      });
+      const fetchSpy = vi.spyOn(store, 'fetchRegisteredAssetsFromNetwork').mockReturnValueOnce(response);
+
+      const load = store.getRegisteredAssets();
+      web3StoreMock.isValidNetwork = true;
+      await store.updateRegisteredAssets();
+      const stillLoading = store.registeredAssetsFetching;
+      resolveFetch([fresh]);
+      await load;
+
+      expect(store.registeredAssets).toEqual(fresh);
+      expect(stillLoading).toBe(true);
+      expect(store.registeredAssetsFetching).toBe(false);
+      expect(fetchSpy).toHaveBeenCalledOnce();
+    }
+  );
+
+  it('repeats only the enrichment of fresh Hashi rows when the wallet changes mid-lookup', async () => {
+    const store = useAssetsStore();
+    web3StoreMock.networkSelected = EvmNetworkId.EthereumMainnet;
+    const fetchSpy = vi
+      .spyOn(store, 'fetchRegisteredAssetsFromNetwork')
+      .mockResolvedValue([{ token: { address: '', decimals: 18, kind: 'Thischain' } }]);
+    let resolveAddress!: (address: string) => void;
+    const firstAddress = new Promise<string>((resolve) => {
+      resolveAddress = resolve;
+    });
+    web3StoreMock.getEvmTokenAddressByAssetId.mockReturnValueOnce(firstAddress).mockResolvedValueOnce('0xCurrent');
+    getTokenDecimalsMock.mockResolvedValueOnce(18).mockResolvedValueOnce(6);
+
+    const load = store.getRegisteredAssets();
+    await vi.waitFor(() => expect(web3StoreMock.getEvmTokenAddressByAssetId).toHaveBeenCalledOnce());
+    await store.updateRegisteredAssets();
+    await store.updateRegisteredAssets();
+    resolveAddress('0xObsolete');
+    await load;
+
+    expect(fetchSpy).toHaveBeenCalledOnce();
+    expect(web3StoreMock.getEvmTokenAddressByAssetId).toHaveBeenCalledTimes(2);
+    expect(store.registeredAssets).toEqual({ token: { address: '0xCurrent', decimals: 6, kind: 'Thischain' } });
     expect(store.registeredAssetsFetching).toBe(false);
   });
 

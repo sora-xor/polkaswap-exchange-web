@@ -71,6 +71,12 @@
         :label="t('bridgeTransaction.networkInfo.status')"
         :value="transactionStatus"
       ></info-line>
+      <div v-if="isApprovalDelayShown" class="transaction-approval-delay" data-testid="bridge-approval-delay">
+        <strong class="transaction-approval-delay__title">{{ t('bridgeTransaction.approvalDelay.title') }}</strong>
+        <p class="transaction-approval-delay__description">
+          {{ t('bridgeTransaction.approvalDelay.description', { seconds: approvalDelaySeconds }) }}
+        </p>
+      </div>
       <info-line :label="t('bridgeTransaction.networkInfo.date')" :value="txDate"></info-line>
       <info-line
         v-if="amount"
@@ -82,7 +88,7 @@
         :fiat-value="amountFiatValue"
       ></info-line>
       <info-line
-        v-if="amountReceived"
+        v-if="isTxCompleted && amountReceived"
         is-formatted
         value-can-be-hidden
         :label="t('receivedText')"
@@ -99,7 +105,7 @@
       ></info-line>
       <info-line
         v-if="!isDisplayOnlyRecoveredHistory"
-        is-formatted
+        :is-formatted="!isExternalFeeUnknown"
         :label="
           getNetworkText(
             t('bridgeTransaction.networkInfo.transactionFee'),
@@ -107,9 +113,9 @@
             txExternalNetworkFeeApproximation
           )
         "
-        :value="txExternalNetworkFeeFormatted"
-        :asset-symbol="nativeTokenSymbol"
-        :fiat-value="txExternalNetworkFeeFiatValue"
+        :value="isExternalFeeUnknown ? '—' : txExternalNetworkFeeFormatted"
+        :asset-symbol="isExternalFeeUnknown ? undefined : nativeTokenSymbol"
+        :fiat-value="isExternalFeeUnknown ? undefined : txExternalNetworkFeeFiatValue"
       ></info-line>
       <info-line
         v-if="txExternalTransferFeeNotZero"
@@ -214,7 +220,7 @@
       </template>
     </div>
     <s-button
-      v-if="txIsFinilized && !isTerminalBridgeRecovery && !requiresManualBridgeRecovery"
+      v-if="txIsFinilized && !isTerminalBridgeRecovery && !requiresManualBridgeRecovery && !isTerminalHashiFailure"
       class="s-typography-button--large"
       type="secondary"
       @click="navigateToBridge"
@@ -225,9 +231,9 @@
 </template>
 
 <script lang="ts" setup>
-import { Operation } from '@sora-substrate/sdk';
-import { KnownSymbols as KnownSymbolsEnum } from '@sora-substrate/sdk/build/assets/consts';
-import { BridgeNetworkType, BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { Operation } from '@/lib/substrate/sdk';
+import { KnownSymbols as KnownSymbolsEnum } from '@/lib/substrate/sdk/assets/consts';
+import { BridgeNetworkType, BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
@@ -240,6 +246,7 @@ import { getTsFundingQuery } from '@/features/misc/lib/getTsFlow';
 import { useBridgeCore } from '@/composables/useBridgeCore';
 import { useBridgeTransaction } from '@/composables/useBridgeTransaction';
 import { useCopyAddress } from '@/composables/useCopyAddress';
+import { useEthBridgeApprovalDelay } from '@/composables/useEthBridgeApprovalDelay';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useLoading } from '@/composables/useLoading';
 import { useTranslation } from '@/composables/useTranslation';
@@ -262,6 +269,8 @@ import {
   hasInsufficientXorForFee,
 } from '@/utils';
 import { isUnsignedTx } from '@/utils/bridge/common/utils';
+import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
+import { hasTerminalHashiFailure, hasUnknownHashiSubmission } from '@/utils/bridge/eth/recovery';
 import { areBridgeExternalAccountsEqual } from '@/utils/bridge/common/account';
 import { subBridgeApi } from '@/utils/bridge/sub/api';
 import {
@@ -272,10 +281,10 @@ import {
 } from '@/utils/bridge/sub/reconciliation';
 import { hasSubBridgeIncomingSubmissionEvidence, hasSubBridgeIncomingTrackingEvidence } from '@/utils/bridge/sub/utils';
 
-import type { CodecString, IBridgeTransaction } from '@sora-substrate/sdk';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { SubHistory, SubNetwork } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
-import type { BridgeNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/types';
+import type { CodecString, IBridgeTransaction } from '@/lib/substrate/sdk';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { SubHistory, SubNetwork } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
+import type { BridgeNetworkId } from '@/lib/substrate/sdk/bridgeProxy/types';
 import type { Nullable } from '@/types/common';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
@@ -346,6 +355,9 @@ const isOutgoing = bridgeTransaction.isOutgoing;
 const externalNetworkId = bridgeTransaction.externalNetworkId;
 
 const externalBlockNumber = computed(() => bridgeStore.fees.externalBlockNumber);
+const { delaySeconds: approvalDelaySeconds } = useEthBridgeApprovalDelay(tx);
+/** The general signing-delay rule, for an outgoing Hashi transfer waiting for approvals; never beside a known failure. */
+const isApprovalDelayShown = computed(() => approvalDelaySeconds.value > 0 && !isTxFailed.value);
 const resumeRequested = ref(false);
 const transactionRequested = ref(false);
 const networkChangeRequested = ref(false);
@@ -406,12 +418,35 @@ const txSoraNetworkFee = computed<CodecString>(() => tx.value?.soraNetworkFee ??
 const txSoraNetworkFeeFormatted = computed(() => formatCodecNumber(txSoraNetworkFee.value, xor.value?.decimals));
 const txSoraNetworkFeeFiatValue = computed(() => getFiatAmountByCodecString(txSoraNetworkFee.value));
 
-const txExternalNetworkFee = computed<CodecString>(() => tx.value?.externalNetworkFee ?? externalNetworkFee.value);
+/** A form quote belongs only to the matching unmined transfer. A missing fee never blocks historical recovery. */
+const txExternalNetworkFee = computed<CodecString>(() => {
+  const item = tx.value;
+  if (item?.externalNetworkFee != null) return item.externalNetworkFee;
+  if (!bridgeTransaction.isEvmTxType.value) return externalNetworkFee.value;
+  if (!item || item.externalBlockId || item.externalBlockHeight) return ZeroStringValue;
+  const form = bridgeStore.form;
+  const matchesQuote =
+    item.assetAddress === form.assetAddress &&
+    item.amount === form.amountSend &&
+    isOutgoing.value === form.isSoraToEvm &&
+    item.externalNetwork === web3Store.networkSelected &&
+    item.externalNetworkType === web3Store.networkType &&
+    areBridgeExternalAccountsEqual(item.to ?? '', web3Store.evmAddress ?? '') &&
+    bridgeStore.isExternalNetworkFeeReady;
+
+  return matchesQuote ? externalNetworkFee.value : ZeroStringValue;
+});
+const isExternalFeeUnknown = computed(() => {
+  if (!bridgeTransaction.isEvmTxType.value) return false;
+  const receipt = tx.value?.externalBlockId || tx.value?.externalBlockHeight;
+  if (receipt) return tx.value?.externalNetworkFee == null;
+  return !/^[1-9]\d*$/.test(txExternalNetworkFee.value ?? '');
+});
 const txExternalNetworkFeeFormatted = computed(() =>
   formatCodecNumber(txExternalNetworkFee.value, nativeTokenDecimals.value)
 );
 const txExternalNetworkFeeApproximation = computed(() => {
-  if (txExternalNetworkFeeFormatted.value === ZeroStringValue) return false;
+  if (isExternalFeeUnknown.value || txExternalNetworkFeeFormatted.value === ZeroStringValue) return false;
   return !tx.value?.externalNetworkFee;
 });
 const txExternalNetworkFeeFiatValue = computed(() =>
@@ -437,7 +472,9 @@ const txState = computed(() => tx.value?.transactionState ?? BridgeTxStatus.Pend
 
 const isTxFailed = computed(() => bridgeTransaction.formatter.isFailedState(tx.value));
 const isTxCompleted = computed(() => bridgeTransaction.formatter.isSuccessState(tx.value));
-const isTxWaiting = computed(() => bridgeTransaction.formatter.isWaitingForActionState(tx.value));
+const isTxWaiting = computed(
+  () => !hasTerminalHashiFailure(tx.value) && bridgeTransaction.formatter.isWaitingForActionState(tx.value)
+);
 const isTxPending = computed(() => !isTxFailed.value && !isTxCompleted.value);
 const bridgeRecoveryStatus = computed(
   () => ((tx.value as SubHistory | null)?.payload as SubBridgeRecoveryPayload | undefined)?.bridgeRecoveryStatus
@@ -479,7 +516,19 @@ const requiresManualBridgeRecovery = computed(() => {
     !hasSubBridgeIncomingTrackingEvidence(transaction)
   );
 });
+const isTerminalHashiFailure = computed(() => isTxFailed.value && hasTerminalHashiFailure(tx.value));
+const isSourceStatusCheck = computed(
+  () => isTxFailed.value && !isTerminalHashiFailure.value && hasUnknownHashiSubmission(tx.value)
+);
+const isClaimStatusCheck = computed(() =>
+  Boolean(
+    tx.value?.type === Operation.EthBridgeOutgoing &&
+    tx.value.transactionState === ETH_BRIDGE_STATES.EVM_REJECTED &&
+    tx.value.externalHash
+  )
+);
 const canResumeTracking = computed(() => {
+  if (isSourceStatusCheck.value || isClaimStatusCheck.value) return true;
   const transaction = tx.value as SubHistory | null;
 
   return Boolean(
@@ -492,6 +541,7 @@ const canResumeTracking = computed(() => {
 const hasRetry = computed(
   () =>
     !isDisplayOnlyRecoveredHistory.value &&
+    !isTerminalHashiFailure.value &&
     isTxFailed.value &&
     (txIsUnsigned.value || bridgeTransaction.isEvmTxType.value)
 );
@@ -531,7 +581,14 @@ const trackingRecoveryDescription = computed(() => {
   return t('bridgeTransaction.recovery.failedDescription');
 });
 const trackingRecoveryError = computed(() => {
-  if (resumeRequested.value || isTerminalBridgeRecovery.value || requiresManualBridgeRecovery.value) return '';
+  if (
+    resumeRequested.value ||
+    isTerminalBridgeRecovery.value ||
+    requiresManualBridgeRecovery.value ||
+    isSourceStatusCheck.value ||
+    isClaimStatusCheck.value
+  )
+    return '';
 
   const errorMessage = (tx.value as BridgeTransactionWithFailure | null)?.errorMessage;
   const fundingErrorKey = tonswapBridgeFailureTranslation(errorMessage, fundingPurpose.value ?? 'ts');
@@ -560,7 +617,8 @@ const headerIconClasses = computed(() => {
 });
 
 const transactionStatus = computed(() => {
-  if (txIsUnsigned.value || isTxWaiting.value || isSoraConfirmationPending.value) {
+  // A rejected Ethereum claim can still await a signature. A rejected source draft has failed.
+  if (isTxWaiting.value) {
     return t('bridgeTransaction.statuses.waitingForConfirmation');
   }
   if (canResumeTracking.value || requiresManualBridgeRecovery.value) {
@@ -571,6 +629,9 @@ const transactionStatus = computed(() => {
   }
   if (isTxCompleted.value) {
     return t('bridgeTransaction.statuses.done');
+  }
+  if (txIsUnsigned.value || isSoraConfirmationPending.value) {
+    return t('bridgeTransaction.statuses.waitingForConfirmation');
   }
 
   return `${t('bridgeTransaction.statuses.pending')}...`;
@@ -606,6 +667,7 @@ const isInsufficientXorForFee = computed(
 );
 
 const isInsufficientEvmNativeTokenForFee = computed(() => {
+  if (isExternalFeeUnknown.value) return false;
   const outgoing = bridgeTransaction.isOutgoing.value;
   return (
     ((txIsUnsigned.value && !outgoing) || (!txIsUnsigned.value && outgoing)) &&
@@ -633,7 +695,7 @@ const shouldMatchExternalAccount = computed(() =>
   })
 );
 const isAnotherExternalAddress = computed(() => {
-  if (!shouldMatchExternalAccount.value) return false;
+  if (isSourceStatusCheck.value || !shouldMatchExternalAccount.value) return false;
 
   return !areBridgeExternalAccountsEqual(txExternalAccount.value, currentExternalAccount.value);
 });
@@ -699,14 +761,12 @@ const parachainExplorerLinks = computed(() => {
 });
 
 const confirmationBlocksLeft = computed(() => {
-  if (
-    !(
-      bridgeTransaction.isEvmTxType.value &&
-      !bridgeTransaction.isOutgoing.value &&
-      bridgeTransaction.txExternalBlockNumber.value &&
-      externalBlockNumber.value
-    )
-  ) {
+  if (!(
+    bridgeTransaction.isEvmTxType.value &&
+    !bridgeTransaction.isOutgoing.value &&
+    bridgeTransaction.txExternalBlockNumber.value &&
+    externalBlockNumber.value
+  )) {
     return 0;
   }
 
@@ -844,12 +904,11 @@ function handleTransaction(withAutoStart = true, onSettled?: () => void): void {
 }
 
 /**
- * Restarts the status check for an incoming Substrate transfer with durable
- * attempt evidence. The bridge recovery path only uses the saved identifiers;
- * it never signs or submits a transfer from this action.
+ * Resume reads a saved Substrate or Hashi attempt. Any subsequent Ethereum
+ * signature requires a separate confirmation.
  */
 function handlePrimaryAction(): void {
-  if (isDisplayOnlyRecoveredHistory.value) return;
+  if (isDisplayOnlyRecoveredHistory.value || isTerminalHashiFailure.value) return;
   if (confirmationButtonDisabled.value) return;
   if (canResumeTracking.value && (resumeRequested.value || txInProcess.value)) return;
 
@@ -1220,6 +1279,26 @@ $network-title-max-width: 250px;
   &-approval-text {
     margin-top: $inner-spacing-medium;
     font-size: var(--s-font-size-mini);
+  }
+  &-approval-delay {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: $inner-spacing-mini;
+    padding: $inner-spacing-medium;
+    border-radius: var(--s-border-radius-small);
+    background-color: var(--s-color-base-background);
+    line-height: var(--s-line-height-mini);
+    text-align: start;
+
+    &__title {
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    &__description {
+      margin: 0;
+      color: var(--s-color-base-content-secondary);
+      font-size: var(--s-font-size-mini);
+    }
   }
 }
 .header {

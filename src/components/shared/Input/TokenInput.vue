@@ -13,7 +13,7 @@
     :disabled="disabled"
     :value="currentValue"
     :max="maxValue"
-    :decimals="decimals"
+    :decimals="inputDecimals"
     :delimiters="delimiters"
     v-bind="$attrs"
     @update:model-value="handleMainInput"
@@ -88,7 +88,7 @@
               autocomplete="off"
               :aria-label="fiatAmountLabel"
               :decimals="fiatInputDecimals"
-              :delimiters="$attrs.delimiters"
+              :delimiters="$attrs.delimiters ?? delimiters"
               :disabled="disabled"
               :max="maxFiatValueFormatted"
               :readonly="!isFiatEditable"
@@ -134,7 +134,7 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { useResizeObserver } from '@vueuse/core';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue';
 
@@ -145,8 +145,8 @@ import { ZeroStringValue } from '@/consts';
 import { useWalletStore } from '@/stores/wallet';
 import { formatDecimalDisplay } from '@/lib/soramitsu-ui/components/Input/amountDisplay';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { CodecString } from '@/lib/substrate/sdk';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { Nullable } from '@/types/common';
 import type SFloatInput from '@/lib/soramitsu-ui/components/Input/SFloatInput.vue';
 import WalletFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
@@ -179,6 +179,8 @@ const props = withDefaults(
     withSlider?: boolean;
     isFiatEditable?: boolean;
     sliderValue?: number;
+    /** Optional editing limit, independent of the balance's on-chain precision. */
+    decimals?: number;
     /** Fiat display precision while blurred; editing retains the token's canonical precision. */
     fiatDecimals?: number;
     withAddress?: boolean;
@@ -280,6 +282,9 @@ const decimals = computed(() => {
   return tokenDecimals ?? FPNumber.DEFAULT_PRECISION;
 });
 
+/** A bridge token may be less divisible on the other network. */
+const inputDecimals = computed(() => Math.min(decimals.value, props.decimals ?? decimals.value));
+
 const tokenPrice = computed(() => {
   const token = props.token;
   if (!token) return FPNumber.ZERO;
@@ -345,13 +350,18 @@ const setFiatValue = (value: string): void => {
   recalcValue(value);
 };
 
+/** Divide directly into whole token units so an intermediate rounded quote cannot add a unit. */
 const recalcValue = (value: string): void => {
-  const result =
-    !tokenPrice.value.isZero() && value
-      ? new FPNumber(value).div(exchangeRate.value).div(tokenPrice.value).toString()
-      : '';
+  const fiat = new FPNumber(value);
+  const price = tokenPrice.value.value.times(exchangeRate.value);
+  if (!value || !fiat.isFinity() || !price.isFinite() || !price.gt(0)) {
+    emit('update:modelValue', '');
+    return;
+  }
 
-  emit('update:modelValue', result);
+  const precision = inputDecimals.value;
+  const units = fiat.value.shiftedBy(precision).dividedToIntegerBy(price);
+  emit('update:modelValue', FPNumber.fromCodecValue(units.toFixed(0), precision).toString());
 };
 
 const handleFiatFocus = (): void => {
@@ -361,6 +371,7 @@ const handleFiatFocus = (): void => {
 
 const handleFiatBlur = (): void => {
   fiatFocus.value = false;
+  fiatValue.value = fiatAmount.value.isZero() ? '' : fiatAmount.value.toString();
 };
 
 const handleMax = (): void => {

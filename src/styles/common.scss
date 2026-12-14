@@ -1,5 +1,8 @@
 :root {
   --sidebar-width: #{$sidebar-max-width};
+  --ps-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ps-motion-panel: 240ms;
+  --ps-motion-fast: 140ms;
 }
 
 $font-weight-100: 'wght' 100;
@@ -970,12 +973,88 @@ a.external-link,
   transition-duration: 125ms !important;
 }
 
+// Dialogs teleport to the body. Keep the token picker’s more specific transform opt-out.
+@media (prefers-reduced-motion: no-preference) {
+  .s-modal__modal.s-modal__modal-transition-enter-active {
+    transition:
+      opacity var(--ps-motion-fast) ease-out,
+      transform var(--ps-motion-panel) var(--ps-motion-ease);
+  }
+
+  .s-modal__modal.s-modal__modal-transition-leave-active {
+    transition:
+      opacity var(--ps-motion-fast) ease-in,
+      transform var(--ps-motion-fast) ease-in;
+  }
+
+  .s-modal__modal.s-modal__modal-transition-enter-from {
+    transform: translateY(10px) scale(0.985);
+  }
+
+  .s-modal__modal.s-modal__modal-transition-leave-to {
+    transform: translateY(4px) scale(0.995);
+  }
+
+  .s-modal__overlay.s-modal__overlay-transition-enter-active,
+  .s-modal__overlay.s-modal__overlay-transition-leave-active {
+    transition: opacity var(--ps-motion-fast) ease-out;
+  }
+
+  .s-modal__overlay.s-modal__overlay-transition-enter-from,
+  .s-modal__overlay.s-modal__overlay-transition-leave-to {
+    opacity: 0;
+  }
+
+  .s-tabs .el-tabs__nav-wrap .el-tabs__item {
+    transition:
+      color var(--ps-motion-fast) ease,
+      background-color var(--ps-motion-fast) ease,
+      box-shadow var(--ps-motion-fast) ease,
+      opacity var(--ps-motion-fast) ease;
+  }
+
+  // Reuse the measured bar behind the labels. The original selected tab paints until measurement is ready.
+  .s-tabs.s-rounded:is(.responsive-tabs__tabs, .settings-tabs, .s-tabs--exchange) > .el-tabs__header {
+    .el-tabs__active-bar:not(.is-ready) {
+      display: none;
+    }
+
+    .el-tabs__active-bar.is-ready {
+      z-index: 0;
+      height: 100%;
+      border-radius: var(--s-border-radius-small);
+      background-color: var(--s-color-utility-surface);
+      box-shadow: var(--neu-tab-shadow, var(--s-shadow-element-pressed));
+
+      & ~ .el-tabs__item.is-active {
+        background-color: transparent;
+        box-shadow: none;
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  // Even a fractional duration on "all" can defer a disclosure or drawer until the next paint.
+  .transaction-details-inline-panel,
+  .transaction-details-inline .transaction-details-icon,
+  .app-menu,
+  .app-menu .app-sidebar,
+  .s-tabs .el-tabs__nav .el-tabs__active-bar.is-ready {
+    transition-property: none;
+  }
+
+  .s-modal__modal.s-modal__modal-transition-enter-from {
+    transform: none;
+  }
+
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

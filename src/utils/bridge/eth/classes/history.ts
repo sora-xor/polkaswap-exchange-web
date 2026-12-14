@@ -1,5 +1,5 @@
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { BridgeNetworkType, BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { FPNumber, Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { BridgeNetworkType, BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { ethers, EtherscanProvider } from 'ethers';
 
@@ -12,11 +12,12 @@ import { getEvmTransactionReceiptByHash, isOutgoingTransaction } from '@/utils/b
 import { ethBridgeApi } from '@/utils/bridge/eth/api';
 import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 import { getOutgoingClaimStatus, type OutgoingClaimStatus } from '@/utils/bridge/eth/claimStatus';
+import { hasUnknownHashiSubmission } from '@/utils/bridge/eth/recovery';
 import ethersUtil from '@/utils/ethers-util';
 
-import type { NetworkFeesObject } from '@sora-substrate/sdk';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
+import type { NetworkFeesObject } from '@/lib/substrate/sdk';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 import type { BlockTag } from 'ethers';
 
 type BridgeActionContext<TRootState = any, TRootGetters = any> = {
@@ -71,19 +72,6 @@ const getSoraHash = async (isOutgoing: boolean, requestHash: string) => {
 
 const getSoraNetworkFee = (isOutgoing: boolean, networkFees: NetworkFeesObject) => {
   return isOutgoing ? networkFees[Operation.EthBridgeOutgoing] : ZeroStringValue;
-};
-
-// [WARNING]: api.query.ethBridge storage usage
-const isSoraPartCompleted = async (isOutgoing: boolean, soraHash: string) => {
-  if (!isOutgoing) return true;
-
-  if (soraHash) {
-    const requestStatus = await ethBridgeApi.getRequestStatus(soraHash);
-
-    return requestStatus === BridgeTxStatus.Ready;
-  }
-
-  return false;
 };
 
 const getTransactionState = (
@@ -561,6 +549,22 @@ export class EthBridgeHistory {
     return timestamp ? timestamp * 1000 : Date.now();
   }
 
+  /** Require the configured Ethereum chain and a fresh, conclusive read before retrying a reverted claim. */
+  public async getOutgoingClaimStatus(
+    recipient: string,
+    requestHash: string,
+    network: number
+  ): Promise<OutgoingClaimStatus> {
+    if (network !== this.externalNetwork) return 'inconclusive';
+    return getOutgoingClaimStatus(
+      ethersUtil.getEthersInstance(),
+      network,
+      Object.values(this.contracts),
+      recipient,
+      requestHash
+    );
+  }
+
   public async findEthTxBySoraHash(
     accountAddress: string,
     hash: string,
@@ -573,13 +577,7 @@ export class EthBridgeHistory {
     // remains unsigned even when the explorer is unavailable. No wallet
     // connection or signature is requested by these provider reads.
     try {
-      claimStatus = await getOutgoingClaimStatus(
-        ethersUtil.getEthersInstance(),
-        this.externalNetwork,
-        contracts,
-        accountAddress,
-        hash
-      );
+      claimStatus = await this.getOutgoingClaimStatus(accountAddress, hash, this.externalNetwork);
       if (claimStatus === 'unclaimed') {
         return null;
       }
@@ -728,24 +726,39 @@ export class EthBridgeHistory {
         continue;
       }
 
+      const recoveredSubmission = hasUnknownHashiSubmission(localHistoryItem);
+      if (
+        recoveredSubmission &&
+        (localHistoryItem?.txId !== txId ||
+          historyElement.address !== localHistoryItem.from ||
+          historyElement.module !== 'ethBridge' ||
+          !blockId ||
+          typeof historyElement.execution?.success !== 'boolean')
+      )
+        continue;
+
       const soraHash = await getSoraHash(isOutgoing, requestHash);
       const asset = assetDataByAddress(assetAddress);
       const symbol = asset?.symbol;
       const soraNetworkFee = getSoraNetworkFee(isOutgoing, networkFees);
       const soraTimestamp = syncTimestamp * 1000;
-      const soraPartCompleted = await isSoraPartCompleted(isOutgoing, soraHash);
+      const sourceFailed = isOutgoing && historyElement.execution?.success === false;
+      const requestStatus =
+        isOutgoing && !sourceFailed && soraHash ? await ethBridgeApi.getRequestStatus(soraHash) : null;
+      const soraPartCompleted = requestStatus === BridgeTxStatus.Ready;
+      const requestFailed = requestStatus === BridgeTxStatus.Failed || requestStatus === BridgeTxStatus.Broken;
       let ethereumTx: ethers.TransactionResponse | null;
 
       try {
-        ethereumTx = isOutgoing
-          ? await this.findEthTxBySoraHash(sidechainAddress, soraHash, fromTimestamp)
-          : await this.findEthTxByEthereumHash(requestHash);
+        if (!isOutgoing) ethereumTx = await this.findEthTxByEthereumHash(requestHash);
+        else if (sourceFailed || requestFailed) ethereumTx = null;
+        else ethereumTx = await this.findEthTxBySoraHash(sidechainAddress, soraHash, fromTimestamp);
       } catch (error) {
         if (!isOutgoing) throw error;
         // Preserve existing broadcast evidence. New SORA rows can still be
         // restored and opened; the reducer checks for an Ethereum submission
         // again before offering a signature.
-        if (localHistoryItem) continue;
+        if (localHistoryItem && !recoveredSubmission) continue;
         ethereumTx = null;
       }
 
@@ -769,7 +782,12 @@ export class EthBridgeHistory {
       const evmTimestamp = await this.getEvmTimestamp(ethereumTx);
 
       const [startTime, endTime] = getTimes(isOutgoing, soraTimestamp, evmTimestamp);
-      const transactionState = getTransactionState(isOutgoing, soraPartCompleted, soraHash, ethereumTx);
+      const failedReceipt = isOutgoing && recieptData?.status === 0;
+      const transactionState = failedReceipt
+        ? ETH_BRIDGE_STATES.EVM_REJECTED
+        : !externalHash && (sourceFailed || requestFailed)
+          ? ETH_BRIDGE_STATES.SORA_REJECTED
+          : getTransactionState(isOutgoing, soraPartCompleted, soraHash, ethereumTx);
 
       const historyItemData = {
         txId,
@@ -792,11 +810,40 @@ export class EthBridgeHistory {
         externalNetworkType: BridgeNetworkType.Eth,
         externalNetworkFee,
         to,
+        ...(sourceFailed ? { status: TransactionStatus.Error } : {}),
+        ...(recoveredSubmission && historyElement.execution?.success === true
+          ? { status: TransactionStatus.Finalized, errorMessage: undefined }
+          : {}),
+        ...(requestFailed || recoveredSubmission
+          ? {
+              payload: {
+                ...localHistoryItem?.payload,
+                ...(requestFailed ? { hashiRequestFailure: requestStatus } : {}),
+                ...(recoveredSubmission ? { hashiReadOnlyRecovery: true } : {}),
+              },
+            }
+          : {}),
       };
 
       // update or create local history item
       let savedHistoryItem: EthHistory | null;
       if (localHistoryItem) {
+        // An active reconciliation or another tab may have recorded a new
+        // submission during the chain and explorer reads above.
+        if (isOutgoing && localHistoryItem.id) {
+          const latest = ethBridgeApi.history[localHistoryItem.id] as EthHistory | undefined;
+          if (
+            !latest ||
+            localHistoryItem.id in inProgressIds ||
+            latest.txId !== localHistoryItem.txId ||
+            latest.hash !== localHistoryItem.hash ||
+            latest.externalHash !== localHistoryItem.externalHash ||
+            latest.transactionState !== localHistoryItem.transactionState ||
+            latest.payload?.evmSubmission ||
+            (latest.payload?.hashiRevertedClaims && (!externalHash || recieptData?.status !== 1))
+          )
+            continue;
+        }
         savedHistoryItem = { ...localHistoryItem, ...historyItemData } as EthHistory;
         ethBridgeApi.saveHistory(savedHistoryItem);
       } else {
