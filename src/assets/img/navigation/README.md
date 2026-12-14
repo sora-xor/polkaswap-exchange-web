@@ -1,12 +1,10 @@
 # Navigation artwork
 
-`bots.svg` and `store.svg` are paired 24 × 24 monochrome icons: a cylindrical
-industrial droid and a structured handbag bearing the SORA mark. The droid uses
-a tapered crown, offset sensor lenses, vents, and a stepped mechanical collar.
-Its 1.6-unit outline leaves room for distinct details at the 28px sidebar size. The
-handbag uses rounded shoulders, a rolled handle, side piping, and a zipper pull.
-Its outline uses 1.8-unit strokes; both icons' secondary details use lighter
-1.2-unit strokes.
+`bots.svg` and `store.svg` are 24 × 24 monochrome icons displayed at 28px in the
+sidebar. The robot has a rounded head and a centered antenna. Its visor uses an
+even-odd cutout so the sidebar background shows through around the eyes in both
+themes. The handbag uses rounded shoulders, a rolled handle, side piping, and a
+zipper pull, with a 1.8-unit outline and 1.2-unit detail strokes.
 
 The Store badge uses the two visible `.st10` paths from `../networks/sora.svg`
 without changing their geometry. Only their scale and fill are adapted for the
