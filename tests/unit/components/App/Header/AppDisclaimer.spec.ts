@@ -166,4 +166,10 @@ describe('AppDisclaimer', () => {
     expect(appDisclaimerSource).toContain(':global(.s-modal__root.disclaimer-modal--nonblocking)');
     expect(appDisclaimerSource).toContain(':global(.s-modal__root.disclaimer-modal--nonblocking .s-modal__modal)');
   });
+
+  it('replaces the terms focus box with a marker only outside forced colors mode', () => {
+    const terms = appDisclaimerSource.split('&__text {')[1].split('&__summary {')[0];
+    expect(terms).toMatch(/@media \(forced-colors: none\)\s*\{\s*&:focus-visible\s*\{\s*outline: none !important;/);
+    expect(terms).toMatch(/&::before\s*\{[^}]*background-color: var\(--s-color-focus-ring\);/);
+  });
 });
