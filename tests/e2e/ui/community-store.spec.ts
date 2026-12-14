@@ -314,7 +314,14 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           }
           const storeIcon = page.locator('a[href="#/store"] .sidebar-item-content__logo');
           await expect(storeIcon).toHaveCount(1);
-          expect(await storeIcon.evaluate((element) => getComputedStyle(element).maskImage)).toContain('shopping-bag');
+          const mask = await storeIcon.evaluate((element) => getComputedStyle(element).maskImage);
+          const iconUrl = mask.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
+          expect(iconUrl).toBeTruthy();
+          const asset = new URL(iconUrl!, page.url());
+          expect(asset.origin).toBe(new URL(page.url()).origin);
+          const icon = await page.request.get(asset.href);
+          expect(icon.status()).toBe(200);
+          expect(await icon.body()).toEqual(await readFile('src/assets/img/navigation/store.svg'));
           await page.screenshot({ path: path.join(output, `${browserName}-${size.name}.png`), fullPage: true });
           await page.getByRole('button', { name: 'Label', exact: true }).click();
           await expect(page.locator('.tea-gallery img')).toHaveAttribute('src', /sencha-back.*\.jpg/);
