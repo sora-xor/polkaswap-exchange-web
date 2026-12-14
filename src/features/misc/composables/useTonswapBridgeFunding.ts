@@ -51,7 +51,7 @@ export type PreparedTonswapBridgeFunding = {
   assetAddress: string;
   externalAddress: string;
   externalDecimals: number;
-  /** Exact chain coefficient; Ethereum XOR natural units are divided by this on incoming transfers. */
+  /** Global chain coefficient. Hashi applies a factor of one for the current Thischain XOR registration. */
   denominator: string;
 };
 
@@ -153,7 +153,7 @@ export function useTonswapBridgeFunding() {
         if (request !== generation) return null;
         denominator = coefficient.toString();
         if (!coefficient.isFinity() || !/^[1-9]\d*$/.test(denominator)) return fail('denomination-unavailable');
-        // Use the same validated live coefficient that the existing bridge amount helpers consume.
+        // Preserve the global coefficient for assets that still require denomination.
         web3.$patch({ denominator: coefficient });
       }
       if (request !== generation) return null;

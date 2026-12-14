@@ -1,11 +1,11 @@
 import { FPNumber, Operation } from '@/lib/substrate/sdk';
-import { DAI, ETH, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { DAI, ETH, TBCD, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { BridgeNetworkType, BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { EvmNetworkId } from '@/lib/substrate/sdk/bridgeProxy/evm/consts';
 import { SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 import { EthAssetKind, EthCurrencyType } from '@/lib/substrate/sdk/bridgeProxy/eth/consts';
 import { createPinia, setActivePinia } from 'pinia';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { computed, markRaw, shallowRef } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { beforeTransactionSign } from '@/lib/soraneo-wallet/src/util';
@@ -1034,11 +1034,12 @@ describe('useBridgeStore', () => {
     }
   });
 
-  it('updates local form helpers and derived submit state', () => {
-    store.updateForm({ amountSend: '10', amountReceived: '9' });
+  it('updates local form helpers and derived submit state', async () => {
+    store.updateForm({ assetAddress: '0x02', amountSend: '10', amountReceived: '9' });
     store.setFocusedField(BridgeFocusedField.Received);
     store.toggleDirection();
-
+    expect(store.canSubmit).toBe(false);
+    await store.updateExternalNetworkFee();
     expect(store.canSubmit).toBe(true);
     expect(store.form.amountSend).toBe('10');
     expect(store.form.amountReceived).toBe('9');
@@ -1046,14 +1047,16 @@ describe('useBridgeStore', () => {
     expect(store.isSoraToEvm).toBe(false);
   });
 
-  it('does not allow submit for non-positive or non-finite form amounts', () => {
+  it('does not allow submit for non-positive or non-finite form amounts', async () => {
+    store.updateForm({ assetAddress: '0x02' });
     for (const amountSend of ['0', '-1', 'NaN', 'Infinity', '   ']) {
       store.updateForm({ amountSend });
-
+      await store.updateExternalNetworkFee();
       expect(store.canSubmit).toBe(false);
     }
 
     store.updateForm({ amountSend: '0.0000001' });
+    await store.updateExternalNetworkFee();
     expect(store.canSubmit).toBe(true);
   });
 
@@ -1520,6 +1523,8 @@ describe('useBridgeStore', () => {
       accountRecords: {},
     } as any;
 
+    store.updateForm({ assetAddress: '0x02', amountSend: '3', amountReceived: '3' });
+    await store.updateExternalNetworkFee();
     const generated = (await store.generateHistoryItem({
       payload: {
         moonpayId: 'moonpay-1',
@@ -1677,6 +1682,67 @@ describe('useBridgeStore', () => {
     expect(ethBridgeMock.handleTransaction).toHaveBeenCalledWith('tx-sign', expect.any(AbortSignal));
     expect(evmBridgeMock.handleTransaction).not.toHaveBeenCalled();
     expect(subBridgeMock.handleTransaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'unclaimed',
+    'pending',
+    'consumed',
+    'inconclusive',
+    'wallet changed',
+    'network changed',
+    'provider switched',
+    'new hash',
+    'closed',
+  ])('revalidates a reverted claim inside the submission lock before broadcasting (%s)', async (scenario) => {
+    const tx = {
+      id: 'retry-revert',
+      type: Operation.EthBridgeOutgoing,
+      externalNetwork: EvmNetworkId.EthereumSepolia,
+      externalNetworkType: BridgeNetworkType.Eth,
+      amount: '10',
+      assetAddress: '0x01',
+      to: '0xrecipient',
+      txId: '0xsigned',
+      hash: '0xapproved-request',
+      transactionState: 'EVM_SUBMITTED',
+      payload: { hashiRevertedClaims: ['0xrevert'] },
+    };
+    ethBridgeApiMock.history[tx.id] = tx;
+    await store.updateInternalHistory();
+    store.setHistoryId(tx.id);
+    outgoingSignerMock.getAddress.mockResolvedValue(tx.to);
+    const getOutgoingClaimStatus = vi.fn(async () => {
+      if (scenario === 'wallet changed') web3StoreMock.evmAddress = '0xother';
+      if (scenario === 'network changed') web3StoreMock.isValidNetwork = false;
+      if (scenario === 'provider switched')
+        ethersUtilMock.getEvmNetworkId.mockResolvedValue(EvmNetworkId.EthereumMainnet);
+      if (scenario === 'new hash') ethBridgeApiMock.history[tx.id] = { ...tx, externalHash: '0xnewer' };
+      if (scenario === 'closed') store.setHistoryId('');
+      return ['pending', 'consumed', 'inconclusive'].includes(scenario) ? scenario : 'unclaimed';
+    });
+    const history = { id: 'eth-history-instance', getOutgoingClaimStatus };
+    getEthBridgeHistoryInstanceMock.mockResolvedValueOnce(history);
+    const record = vi.fn();
+    const task = store.signEthBridgeOutgoingEvm(tx.id, record);
+    if (scenario === 'unclaimed') {
+      await expect(task).resolves.toEqual({ hash: '0xoutgoing-tx' });
+      expect(outgoingSignerMock.sendTransaction).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ chainId: tx.externalNetwork, from: tx.to, nonce: 7 })
+      );
+      expect(record).toHaveBeenCalledOnce();
+    } else {
+      const expected =
+        scenario === 'wallet changed'
+          ? 'account changed'
+          : scenario === 'network changed' || scenario === 'provider switched'
+            ? 'Change evm network in wallet'
+            : 'no longer available';
+      await expect(task).rejects.toThrow(expected);
+      expect(outgoingSignerMock.sendTransaction).not.toHaveBeenCalled();
+      expect(record).not.toHaveBeenCalled();
+    }
+    expect(getOutgoingClaimStatus).toHaveBeenCalledExactlyOnceWith(tx.to, tx.hash, tx.externalNetwork);
   });
 
   it('records the exact nonce-pinned outgoing EVM request before wallet broadcast', async () => {
@@ -2876,6 +2942,78 @@ describe('useBridgeStore', () => {
     expect(store.form.focusedField).toBe(BridgeFocusedField.Sended);
   });
 
+  it.each([true, false])('keeps Thischain XOR one-to-one in both fields (outgoing %s)', async (isSoraToEvm) => {
+    const externalAddress = '0x40fd72257597aa14c7231a7b1aaa29fce868f677';
+    store.fees.externalTransferFee = '0';
+    web3StoreMock.denominator = new FPNumber('100000000000000000000000000000000000000');
+    assetsStoreMock.registeredAssets = {
+      [XOR.address]: { address: externalAddress, decimals: 18, kind: EthAssetKind.Thischain },
+    };
+    assetsStoreMock.assetDataByAddress.mockReturnValue({ ...XOR, externalAddress, externalDecimals: 18 });
+    store.updateForm({ assetAddress: XOR.address, isSoraToEvm });
+
+    await store.setSendedAmount('5.000000000000000001');
+    expect(store.form.amountReceived).toBe('5.000000000000000001');
+    await store.setReceivedAmount('0.000000000000000001');
+    expect(store.form.amountSend).toBe('0.000000000000000001');
+  });
+
+  it.each([
+    [BridgeNetworkType.Eth, XOR.address, EthAssetKind.SidechainOwned, '500'],
+    [BridgeNetworkType.Eth, TBCD.address, EthAssetKind.Thischain, '500'],
+    [BridgeNetworkType.Evm, XOR.address, EthAssetKind.SidechainOwned, '5'],
+    [BridgeNetworkType.Sub, TBCD.address, EthAssetKind.Thischain, '5'],
+  ])('preserves %s conversion for %s registered as %s', async (networkType, assetAddress, kind, received) => {
+    store.fees.externalTransferFee = '0';
+    web3StoreMock.networkType = networkType;
+    web3StoreMock.denominator = new FPNumber('100');
+    assetsStoreMock.registeredAssets = { [assetAddress]: { address: '0xexternal', decimals: 18, kind } };
+    store.updateForm({ assetAddress, isSoraToEvm: true });
+
+    await store.setSendedAmount('5');
+    expect(store.form.amountReceived).toBe(received);
+    await store.setReceivedAmount(received);
+    expect(store.form.amountSend).toBe('5');
+  });
+
+  it.each(['setSendedAmount', 'setReceivedAmount'] as const)(
+    'clears an unrepresentable %s draft instead of rounding it when the selected token changes',
+    async (edit) => {
+      store.fees.externalTransferFee = '0';
+      walletStoreMock.assetsDataTable['0x02'].externalDecimals = 6;
+      await store[edit]('123456789012345678.123456789');
+      await store.setAssetAddress('0x02');
+      expect(store.form.amountSend).toBe('');
+      expect(store.form.amountReceived).toBe('');
+    }
+  );
+
+  it('preserves exact large amounts across a change to a six-decimal asset', async () => {
+    walletStoreMock.assetsDataTable['0x02'].externalDecimals = 6;
+    await store.setSendedAmount('123456789012345678.123456');
+    await store.setAssetAddress('0x02');
+    expect(store.form.amountSend).toBe('123456789012345678.123456');
+    expect(store.form.amountReceived).toBe('123456789012345678.123456');
+  });
+
+  it.each(['amountSend', 'amountReceived'] as const)(
+    'blocks a fresh draft with excess precision in %s without mutating history',
+    async (field) => {
+      walletStoreMock.assetsDataTable['0x01'].externalDecimals = 6;
+      store.updateForm({ amountSend: '1', amountReceived: '1', [field]: '1.0000001' });
+      expect(store.canSubmit).toBe(false);
+      await expect(store.generateHistoryItem()).rejects.toThrow(/precision/i);
+      expect(ethBridgeApiMock.generateHistoryItem).not.toHaveBeenCalled();
+    }
+  );
+
+  it('keeps explicit history amounts independent of a different token selected in the form', async () => {
+    walletStoreMock.assetsDataTable['0x01'].externalDecimals = 6;
+    store.updateForm({ amountSend: '1.0000001', amountReceived: '1.0000001' });
+    const history = { assetAddress: '0x02', amount: '2.00000001', amount2: '2.00000001' };
+    await expect(store.generateHistoryItem(history)).resolves.toMatchObject(history);
+  });
+
   it('updates asset selection and direction locally through the bridge facade', async () => {
     store.fees.externalTransferFee = '0';
 
@@ -2950,6 +3088,22 @@ describe('useBridgeStore', () => {
     ]);
     expect(store.balances.assetSenderBalance).toBe('11');
     expect(store.balances.assetRecipientBalance).toBe('44');
+  });
+
+  it.each([true, false])('keeps the cap current after direction changes from outgoing=%s', async (outgoing) => {
+    const limit = new BehaviorSubject('100');
+    vi.mocked(api.bridgeProxy.getCurrentTransferLimitObservable).mockReturnValue(limit);
+    store.updateForm({ isSoraToEvm: outgoing });
+    await store.updateOutgoingMaxLimit();
+    expect(store.balances.outgoingMaxLimit?.toString()).toBe('20');
+    await store.switchDirection();
+    limit.next('50');
+    if (outgoing) await store.switchDirection();
+    limit.next('30');
+    expect(store.isSoraToEvm).toBe(true);
+    expect(store.balances.outgoingMaxLimit?.toString()).toBe('6');
+    store.resetOutgoingMaxLimitSubscription();
+    limit.complete();
   });
 
   it('clears stale outgoing max limit and subscription when the asset has no bridge limit', async () => {
@@ -3532,6 +3686,77 @@ describe('useBridgeStore', () => {
     expect(store.fees.externalNetworkFee).toBe('9');
     expect(store.fees.externalTransferFee).toBe('0');
     expect(store.fees.soraNetworkFee).toBe('11');
+  });
+
+  it('prices the actual amount even before balances arrive and invalidates the estimate on edit', async () => {
+    store.updateForm({ assetAddress: '0x02', amountSend: '3', amountReceived: '3' });
+    store.balances.assetSenderBalance = null;
+    expect(store.isExternalNetworkFeeReady).toBe(false);
+    await store.updateExternalNetworkFee();
+    expect(getEthNetworkFeeMock.mock.calls[0] as unknown[]).toContain('3');
+    expect(store.isExternalNetworkFeeReady).toBe(true);
+    store.updateForm({ amountSend: '4' });
+    expect(store.isExternalNetworkFeeReady).toBe(false);
+    await expect(store.generateHistoryItem()).rejects.toThrow(/fee unavailable/);
+    await store.updateExternalNetworkFee();
+    expect(store.isExternalNetworkFeeReady).toBe(true);
+    store.toggleDirection();
+    expect(store.isExternalNetworkFeeReady).toBe(false);
+  });
+
+  it.each(['0', '-2', '1.5', 'NaN', '1e9', ' ', (2n ** 256n).toString()])(
+    'withdraws the previous price after a bad gas estimate of %s',
+    async (value) => {
+      store.updateForm({ assetAddress: '0x02', amountSend: '3' });
+      await store.updateExternalNetworkFee();
+      expect(store.isExternalNetworkFeeReady).toBe(true);
+      getEthNetworkFeeMock.mockResolvedValueOnce(value);
+      await store.updateExternalNetworkFee();
+      expect(store.isExternalNetworkFeeReady).toBe(false);
+      expect(store.fees.externalNetworkFee).toBe('0');
+    }
+  );
+
+  it('coalesces overlapping refreshes for a draft and ignores a late response for another amount', async () => {
+    const old = Promise.withResolvers<string>();
+    const next = Promise.withResolvers<string>();
+    getEthNetworkFeeMock.mockReturnValueOnce(old.promise).mockReturnValueOnce(next.promise);
+    store.updateForm({ assetAddress: '0x02', amountSend: '1' });
+    const pending = store.updateExternalNetworkFee();
+    const duplicate = store.updateExternalNetworkFee();
+    store.updateForm({ amountSend: '2' });
+    const newest = store.updateExternalNetworkFee();
+    old.resolve('111');
+    await Promise.all([pending, duplicate]);
+    expect(store.flags.externalNetworkFeeFetching).toBe(true);
+    expect(store.isExternalNetworkFeeReady).toBe(false);
+    next.resolve('222');
+    await newest;
+    expect(getEthNetworkFeeMock).toHaveBeenCalledTimes(2);
+    expect(store.fees.externalNetworkFee).toBe('222');
+    expect(store.isExternalNetworkFeeReady).toBe(true);
+    expect(store.flags.externalNetworkFeeFetching).toBe(false);
+  });
+
+  it('makes a stalled fee lookup retryable and ignores its late result', async () => {
+    vi.useFakeTimers();
+    try {
+      store.updateForm({ assetAddress: '0x02', amountSend: '3' });
+      const stalled = Promise.withResolvers<string>();
+      getEthNetworkFeeMock.mockReturnValueOnce(stalled.promise);
+      const pending = store.updateExternalNetworkFee();
+      await vi.advanceTimersByTimeAsync(15_000);
+      await pending;
+      expect(store.isExternalNetworkFeeReady).toBe(false);
+      expect(store.flags.externalNetworkFeeFetching).toBe(false);
+      await store.updateExternalNetworkFee();
+      stalled.resolve('9999');
+      await Promise.resolve();
+      expect(store.fees.externalNetworkFee).toBe('9');
+      expect(store.isExternalNetworkFeeReady).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('supplies the contract resolver required by incoming Ethereum fee estimation', async () => {

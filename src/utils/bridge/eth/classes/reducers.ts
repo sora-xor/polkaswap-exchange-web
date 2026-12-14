@@ -1,5 +1,3 @@
-import first from 'lodash/fp/first';
-
 import * as POLKASWAP_TYPES from '@/lib/soraneo-wallet/src/services/indexer/polkaswap/types';
 import { BridgeReducer } from '@/utils/bridge/common/classes';
 import type {
@@ -17,10 +15,17 @@ import {
 import { ethBridgeApi } from '@/utils/bridge/eth/api';
 import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 import type { EthBridgeHistory } from '@/utils/bridge/eth/classes/history';
-import { waitForApprovedRequest, waitForIncomingRequest } from '@/utils/bridge/eth/utils';
+import { withCrossTabEvmSubmissionLock } from '@/utils/bridge/eth/submissionLock';
+import {
+  HashiRequestFailure,
+  isUnsignedFromPart,
+  waitForApprovedRequest,
+  waitForIncomingRequest,
+} from '@/utils/bridge/eth/utils';
+import { hasTerminalHashiFailure, hasUnknownHashiSubmission } from '@/utils/bridge/eth/recovery';
 
-import { TransactionStatus, type IBridgeTransaction } from '@/lib/substrate/sdk';
-import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import { Operation, TransactionStatus, type IBridgeTransaction } from '@/lib/substrate/sdk';
+import { BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 import type { TransactionResponse } from 'ethers';
 
@@ -210,7 +215,12 @@ export class EthBridgeReducer extends BridgeReducer<EthHistory> {
       return false;
     }
 
-    if (await raceWithBridgeTrackingAbort(this.isFailedSubmittedEvmTx(transaction), signal)) {
+    // A discovered outgoing hash, even a revert, belongs to the receipt tracker.
+    // Only the separate status check can make a second claim possible.
+    if (
+      this.getTransaction(id).type !== Operation.EthBridgeOutgoing &&
+      (await raceWithBridgeTrackingAbort(this.isFailedSubmittedEvmTx(transaction), signal))
+    ) {
       return false;
     }
 
@@ -327,7 +337,10 @@ export class EthBridgeReducer extends BridgeReducer<EthHistory> {
         );
 
         if (transaction) {
-          if (await raceWithBridgeTrackingAbort(this.isFailedSubmittedEvmTx(transaction), signal)) {
+          if (
+            currentTransaction.type !== Operation.EthBridgeOutgoing &&
+            (await raceWithBridgeTrackingAbort(this.isFailedSubmittedEvmTx(transaction), signal))
+          ) {
             this.updateEvmSubmissionEvidence(id);
             return false;
           }
@@ -389,6 +402,9 @@ export class EthBridgeReducer extends BridgeReducer<EthHistory> {
         const restored = await this.waitForSubmittedEvmTxByEvidence(id, persistedEvidence, signal);
 
         if (restored) return;
+        if (tx.payload?.hashiRevertedClaims || tx.payload?.hashiReadOnlyRecovery) {
+          throw new Error('[Bridge]: Previous Ethereum submission was canceled. A new confirmation is required.');
+        }
       }
 
       if (!wasAlreadyInProgress && (await this.safelyRestoreSubmittedEvmTx(id, signal))) {
@@ -456,9 +472,11 @@ export class EthBridgeReducer extends BridgeReducer<EthHistory> {
     }
 
     const bridgeHistory = await raceWithBridgeTrackingAbort(this.getBridgeHistoryInstance(), signal);
-    const historyItem = first(
-      await raceWithBridgeTrackingAbort(bridgeHistory.fetchHistoryElements(from as string, 0, [soraTxId]), signal)
+    const historyItems = await raceWithBridgeTrackingAbort(
+      bridgeHistory.fetchHistoryElements(from as string, 0, [soraTxId]),
+      signal
     );
+    const historyItem = historyItems.find((item) => item.id === soraTxId);
 
     if (!historyItem?.blockHash) {
       return false;
@@ -471,6 +489,7 @@ export class EthBridgeReducer extends BridgeReducer<EthHistory> {
       txId: soraTxId,
       blockId: historyItem.blockHash,
       blockHeight: blockHeight ?? Number(historyItem.blockHeight),
+      ...(historyItem.execution?.success === false ? { status: TransactionStatus.Error } : {}),
       ...(requestHash ? { hash: requestHash } : {}),
     });
 
@@ -535,7 +554,7 @@ export class EthBridgeReducer extends BridgeReducer<EthHistory> {
   private throwIfOutgoingSoraTransactionFailed(id: string): void {
     const transaction = this.getTransaction(id);
 
-    if (transaction.status !== TransactionStatus.Error) return;
+    if (!hasTerminalHashiFailure(transaction)) return;
 
     const failure = transaction.errorMessage;
     const detail =
@@ -555,7 +574,7 @@ export class EthBridgeReducer extends BridgeReducer<EthHistory> {
    * A non-terminal provider failure must leave tracking pending, not require a
    * user to press Retry after the chain transaction has already succeeded.
    */
-  private async waitForOutgoingRequestHash(id: string, signal?: AbortSignal): Promise<void> {
+  protected async waitForOutgoingRequestHash(id: string, signal?: AbortSignal): Promise<void> {
     while (true) {
       throwIfBridgeTrackingAborted(signal);
       this.throwIfOutgoingSoraTransactionFailed(id);
@@ -626,9 +645,182 @@ export class EthBridgeReducer extends BridgeReducer<EthHistory> {
 }
 
 export class EthBridgeOutgoingReducer extends EthBridgeReducer {
+  /** Consent lasts for this reducer run only. Reloading a prepared retry must not ask the wallet to send. */
+  private confirmedRecoveredClaimId?: string;
+
+  /** Save only conclusive, terminal request failures. A frozen request can still change. */
+  private recordRequestFailure(id: string, error: unknown): never {
+    if (
+      error instanceof HashiRequestFailure &&
+      (error.status === BridgeTxStatus.Failed || error.status === BridgeTxStatus.Broken)
+    ) {
+      const current = this.getTransaction(id);
+      this.updateTransactionParams(id, { payload: { ...current.payload, hashiRequestFailure: error.status } });
+    }
+    throw error;
+  }
+
+  /**
+   * A send transport error preserves the signed hash, even on older clients.
+   * Look up that exact extrinsic once. An absent result leaves a read-only retry.
+   */
+  private async recoverSignedSource(id: string, signal?: AbortSignal): Promise<void> {
+    const tx = this.getTransaction(id);
+    if (!tx.from || !tx.txId) throw new Error('[Bridge]: Missing signed SORA transaction identity');
+    const history = await raceWithBridgeTrackingAbort(this.getBridgeHistoryInstance(), signal);
+    const elements = await raceWithBridgeTrackingAbort(history.fetchHistoryElements(tx.from, 0, [tx.txId]), signal);
+    const current = this.getTransaction(id);
+    if (current.txId !== tx.txId || current.from !== tx.from || !hasUnknownHashiSubmission(current)) {
+      throw createBridgeTrackingAbortError();
+    }
+    const found = elements.find((row) => row.id === tx.txId && row.module === 'ethBridge' && row.address === tx.from);
+    if (!found?.blockHash || typeof found.execution?.success !== 'boolean') {
+      throw new Error('[Bridge]: Signed SORA transaction status is not confirmed');
+    }
+    const requestHash = (found.data as POLKASWAP_TYPES.HistoryElementEthBridgeOutgoing)?.requestHash;
+    this.updateTransactionParams(id, {
+      blockId: found.blockHash,
+      blockHeight: Number(found.blockHeight),
+      status: found.execution.success ? TransactionStatus.Finalized : TransactionStatus.Error,
+      payload: { ...current.payload, hashiReadOnlyRecovery: true },
+      ...(found.execution.success && requestHash ? { hash: requestHash } : {}),
+      errorMessage: undefined,
+      endTime: undefined,
+    });
+  }
+
+  /**
+   * An explicit status check can retire a mined, reverted hash only after proving
+   * the claim remains unused. A subsequent user confirmation owns the new send.
+   */
+  private async checkRevertedClaim(tx: EthHistory, signal?: AbortSignal): Promise<boolean> {
+    const { id, externalNetwork, externalHash, hash, to } = tx;
+    if (!id || !externalHash || !externalNetwork || !hash || !to) return false;
+    const receipt = await raceWithBridgeTrackingAbort(getEvmTransactionReceiptByHash(externalHash), signal);
+    if (receipt?.status !== 0) return false;
+    if (!receipt.from || receipt.from.toLowerCase() !== to.toLowerCase() || this.getActiveTransaction()?.id !== id) {
+      return true;
+    }
+    const history = await raceWithBridgeTrackingAbort(this.getBridgeHistoryInstance(), signal);
+    await withCrossTabEvmSubmissionLock(`polkaswap:eth-bridge:evm-submit:${externalNetwork}:${id}`, async () => {
+      throwIfBridgeTrackingAborted(signal);
+      const status = await raceWithBridgeTrackingAbort(
+        history.getOutgoingClaimStatus(to, hash, externalNetwork),
+        signal
+      );
+      if (status !== 'unclaimed') return;
+      const current = ethBridgeApi.getHistory(id) as EthHistory | null;
+      if (
+        this.getActiveTransaction()?.id !== id ||
+        !current ||
+        current.type !== tx.type ||
+        current.transactionState !== ETH_BRIDGE_STATES.EVM_REJECTED ||
+        current.externalHash !== externalHash ||
+        current.externalNetwork !== externalNetwork ||
+        current.hash !== hash ||
+        current.to !== to ||
+        current.txId !== tx.txId ||
+        current.payload?.evmSubmission !== undefined
+      )
+        return;
+      const previous = current.payload?.hashiRevertedClaims ?? [];
+      if (!Array.isArray(previous)) return;
+      this.updateTransactionParams(id, {
+        externalHash: undefined,
+        externalBlockId: undefined,
+        externalBlockHeight: undefined,
+        externalNetworkFee: undefined,
+        errorMessage: undefined,
+        endTime: undefined,
+        payload: { ...current.payload, hashiRevertedClaims: [...new Set([...previous, externalHash])] },
+      });
+    });
+    return true;
+  }
+
+  /** Only the active, persisted draft may proceed after the wallet prompt or a wait for another tab. */
+  private async signSoraDraft(id: string, draft: EthHistory, signal?: AbortSignal): Promise<void> {
+    const { type, from, to, amount, assetAddress, externalNetwork } = draft;
+    const { accountPair, signer } = ethBridgeApi;
+    const assertCurrentDraft = () => {
+      throwIfBridgeTrackingAborted(signal);
+      const current = ethBridgeApi.getHistory(id) as EthHistory | null;
+      if (
+        this.getActiveTransaction()?.id !== id ||
+        ethBridgeApi.accountPair !== accountPair ||
+        ethBridgeApi.signer !== signer ||
+        !from ||
+        ethBridgeApi.address !== from ||
+        !current ||
+        current.id !== id ||
+        current.type !== type ||
+        current.transactionState !== ETH_BRIDGE_STATES.SORA_SUBMITTED ||
+        !isUnsignedFromPart(current) ||
+        current.from !== from ||
+        current.to !== to ||
+        current.amount !== amount ||
+        current.assetAddress !== assetAddress ||
+        current.externalNetwork !== externalNetwork
+      ) {
+        // A stale tracker must not overwrite another tab's submission or a replacement draft.
+        throw createBridgeTrackingAbortError();
+      }
+    };
+
+    await withCrossTabEvmSubmissionLock(`polkaswap:eth-bridge:sora-submit:${externalNetwork}:${id}`, async () => {
+      assertCurrentDraft();
+      try {
+        await this.beforeSign(id, ethBridgeApi);
+      } catch (error) {
+        // Dismissing a stale prompt must not mark another tab's signed transfer as rejected.
+        assertCurrentDraft();
+        throw error;
+      }
+      try {
+        assertCurrentDraft();
+        const asset = assetAddress && this.getAssetByAddress(assetAddress);
+        if (!asset || !to || !amount) throw createBridgeTrackingAbortError();
+        // The SDK reuses this row. Drop only the previous unsigned attempt's failure on approval.
+        if (draft.errorMessage && draft.status !== TransactionStatus.Error) {
+          this.updateTransactionParams(id, { errorMessage: undefined, endTime: undefined });
+        }
+        try {
+          await ethBridgeApi.transfer(asset, to, amount, id);
+        } catch (error) {
+          // The SDK persists the signed hash before sending. A lost response must not cause another signature.
+          if (!this.getTransaction(id).txId) throw error;
+        }
+      } finally {
+        if (!signer && accountPair && !accountPair.isLocked) accountPair.lock();
+      }
+      throwIfBridgeTrackingAborted(signal);
+    });
+  }
+
   async changeState(transaction: EthHistory, signal?: AbortSignal): Promise<void> {
     if (!transaction.id) throw new Error('[Bridge]: TX ID cannot be empty');
 
+    if (
+      hasTerminalHashiFailure(transaction) &&
+      (transaction.transactionState === ETH_BRIDGE_STATES.INITIAL ||
+        transaction.transactionState === ETH_BRIDGE_STATES.SORA_REJECTED ||
+        transaction.transactionState === ETH_BRIDGE_STATES.EVM_REJECTED ||
+        transaction.transactionState === ETH_BRIDGE_STATES.EVM_SUBMITTED)
+    ) {
+      if (transaction.transactionState !== ETH_BRIDGE_STATES.SORA_REJECTED) {
+        this.updateTransactionParams(transaction.id, { transactionState: ETH_BRIDGE_STATES.SORA_REJECTED });
+        this.removeTransactionFromProgress(transaction.id);
+      }
+      return;
+    }
+    if (
+      hasUnknownHashiSubmission(transaction) &&
+      transaction.transactionState !== ETH_BRIDGE_STATES.SORA_PENDING &&
+      !transaction.payload?.evmSubmission
+    ) {
+      this.updateTransactionParams(transaction.id, { transactionState: ETH_BRIDGE_STATES.SORA_PENDING });
+      return;
+    }
     switch (transaction.transactionState) {
       case ETH_BRIDGE_STATES.INITIAL:
       case ETH_BRIDGE_STATES.SORA_REJECTED: {
@@ -648,21 +840,7 @@ export class EthBridgeOutgoingReducer extends EthBridgeReducer {
 
             const tx = this.getTransaction(id);
 
-            // transaction not signed
-            if (!tx.txId) {
-              await this.beforeSign(id);
-              const asset = this.getAssetByAddress(tx.assetAddress as string) as RegisteredAccountAsset;
-              try {
-                await ethBridgeApi.transfer(asset, tx.to as string, tx.amount as string, id);
-              } catch (error) {
-                // The SDK persists the signed extrinsic hash before sending.
-                // If the RPC response is lost after node acceptance, preserve
-                // that evidence and reconcile read-only instead of signing a
-                // potentially duplicate transfer on Retry.
-                if (!this.getTransaction(id).txId) throw error;
-              }
-              throwIfBridgeTrackingAborted(signal);
-            }
+            if (isUnsignedFromPart(tx)) await this.signSoraDraft(id, tx, signal);
 
             // SORA_PENDING owns reconciliation. Advancing immediately avoids
             // treating a normal indexer delay as a failed signed transfer.
@@ -671,30 +849,48 @@ export class EthBridgeOutgoingReducer extends EthBridgeReducer {
       }
 
       case ETH_BRIDGE_STATES.SORA_PENDING: {
+        const readOnly = hasUnknownHashiSubmission(transaction) || transaction.payload?.hashiReadOnlyRecovery;
         return await this.handleState(transaction.id, {
-          nextState: ETH_BRIDGE_STATES.EVM_SUBMITTED,
+          nextState: readOnly ? ETH_BRIDGE_STATES.EVM_REJECTED : ETH_BRIDGE_STATES.EVM_SUBMITTED,
           rejectState: ETH_BRIDGE_STATES.SORA_REJECTED,
           handler: async (id: string) => {
+            if (hasUnknownHashiSubmission(transaction)) await this.recoverSignedSource(id, signal);
             await this.waitForOutgoingSoraPartSubmitted(id, signal);
             await this.waitForOutgoingRequestHash(id, signal);
 
             const tx = this.getTransaction(id);
 
-            const { to } = await waitForApprovedRequest(tx, signal);
+            const { to } = await waitForApprovedRequest(tx, signal).catch((error) =>
+              this.recordRequestFailure(id, error)
+            );
 
             throwIfBridgeTrackingAborted(signal);
             // Keep the original recipient so the Ethereum signing guard can
             // detect a mismatched proof instead of silently replacing it.
             if (!tx.to) this.updateTransactionParams(id, { to });
+            if (readOnly) this.removeTransactionFromProgress(id);
           },
         });
       }
 
       case ETH_BRIDGE_STATES.EVM_SUBMITTED: {
+        if (
+          (transaction.payload?.hashiRevertedClaims || transaction.payload?.hashiReadOnlyRecovery) &&
+          !transaction.externalHash &&
+          !getEvmSubmissionEvidence(transaction) &&
+          this.confirmedRecoveredClaimId !== transaction.id
+        ) {
+          this.updateTransactionParams(transaction.id, { transactionState: ETH_BRIDGE_STATES.EVM_REJECTED });
+          this.removeTransactionFromProgress(transaction.id);
+          return;
+        }
         return await this.handleState(transaction.id, {
           nextState: ETH_BRIDGE_STATES.EVM_PENDING,
           rejectState: ETH_BRIDGE_STATES.EVM_REJECTED,
-          handler: async (id: string) => await this.onEvmSubmitted(id, this.signExternalOutgoing, signal),
+          handler: async (id: string) =>
+            await this.onEvmSubmitted(id, this.signExternalOutgoing, signal).catch((error) =>
+              this.recordRequestFailure(id, error)
+            ),
         });
       }
 
@@ -711,6 +907,27 @@ export class EthBridgeOutgoingReducer extends EthBridgeReducer {
       }
 
       case ETH_BRIDGE_STATES.EVM_REJECTED: {
+        if (transaction.externalHash && (await this.checkRevertedClaim(transaction, signal))) return;
+        if (
+          !transaction.externalHash &&
+          (transaction.payload?.hashiRevertedClaims || transaction.payload?.hashiReadOnlyRecovery)
+        ) {
+          // The visible row may still say "Retry status check" after another
+          // tab finished recovery. Refresh that view without asking to sign.
+          const active = this.getActiveTransaction();
+          if (
+            !active ||
+            active.id !== transaction.id ||
+            active.externalHash ||
+            active.transactionState !== ETH_BRIDGE_STATES.EVM_REJECTED ||
+            active.hash !== transaction.hash ||
+            hasUnknownHashiSubmission(active)
+          ) {
+            this.updateHistory();
+            return;
+          }
+          this.confirmedRecoveredClaimId = transaction.id;
+        }
         return await this.handleState(transaction.id, {
           nextState: ETH_BRIDGE_STATES.EVM_SUBMITTED,
           rejectState: ETH_BRIDGE_STATES.EVM_REJECTED,

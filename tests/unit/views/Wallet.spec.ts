@@ -115,6 +115,14 @@ describe('Wallet view route syncing', () => {
     expect(syncWalletRouteMock).toHaveBeenCalledTimes(1);
   });
 
+  it('carries the selected token in a query supported by the static bridge route', async () => {
+    const wrapper = mountWalletView();
+    const assetId = '0x020004' + '0'.repeat(58);
+    wrapper.findComponent({ name: 'SoraWalletStub' }).vm.$emit('bridge', { address: assetId });
+    await flushPromises();
+    expect(pushMock).toHaveBeenCalledWith({ name: PageNames.Bridge, query: { assetId } });
+  });
+
   it('prepares swap store state and navigates to swap when wallet emits swap', async () => {
     const wrapper = mountWalletView();
 

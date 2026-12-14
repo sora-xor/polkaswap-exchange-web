@@ -2629,7 +2629,7 @@ describe('wallet store actions', () => {
     await walletStore.selectIndexer('polkaswap');
     walletStore.setSignTxDialogDisabled(true);
     walletStore.setAccountPassphrase({ address: 'alice', password: 'secret' });
-    await walletStore.beforeTransactionSign({ address: 'alice', accountPair, unlockPair } as any);
+    await walletStore.beforeTransactionSign({ address: 'alice', accountPair, unlockPair });
 
     expect(walletStore.alerts).toEqual([{ token: 'XOR' }]);
     expect(walletStore.allowTopUpAlert).toBe(true);

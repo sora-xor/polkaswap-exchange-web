@@ -8,6 +8,7 @@ import BridgeTransactionPage from '@/features/bridge/pages/BridgeTransactionPage
 import bridgeTransactionSource from '@/features/bridge/pages/BridgeTransactionPage.vue?raw';
 import { resolveBridgeBackLocation } from '@/features/bridge/services/navigationHistory';
 import en from '@/lang/en.json';
+import { TransactionStatus } from '@/lib/substrate/sdk';
 import { useBridgeStore } from '@/stores/bridge';
 import { useWeb3Store } from '@/stores/web3';
 import { SUB_BRIDGE_DISPLAY_ONLY_HISTORY_RECOVERY } from '@/utils/bridge/sub/reconciliation';
@@ -60,6 +61,7 @@ const createMocks = () => {
 
   const isValidNetwork = ref(true);
   const externalNativeBalance = ref('0');
+  const liveFee = ref('0');
   const isNativeTokenSelected = ref(false);
   const greaterThanMax = ref(false);
   const lowerThanMin = ref(false);
@@ -133,6 +135,7 @@ const createMocks = () => {
     xor,
     isValidNetwork,
     externalNativeBalance,
+    liveFee,
     isNativeTokenSelected,
     greaterThanMax,
     lowerThanMin,
@@ -230,7 +233,7 @@ vi.mock('@/composables/useBridgeCore', () => ({
     externalNativeBalance: mocks.externalNativeBalance,
     isNativeTokenSelected: mocks.isNativeTokenSelected,
     xor: mocks.xor,
-    externalNetworkFee: computed(() => mocks.historyItem.value?.externalNetworkFee ?? '0'),
+    externalNetworkFee: computed(() => mocks.liveFee.value),
     soraNetworkFee: computed(() => mocks.historyItem.value?.soraNetworkFee ?? '0'),
     getTransferMaxAmount: vi.fn(() => null),
     getTransferMinAmount: vi.fn(() => null),
@@ -965,6 +968,187 @@ describe(
       expect(bridgeStore.removeHistory).not.toHaveBeenCalled();
     });
 
+    it.each(['source', 'claim'])(
+      'offers only a requested status check for a signed %s with an uncertain outcome',
+      async (part) => {
+        const transaction = createTransaction({
+          type: 'EthBridgeOutgoing',
+          externalNetworkType: 'Eth',
+          transactionState: part === 'source' ? ETH_BRIDGE_STATES.SORA_REJECTED : ETH_BRIDGE_STATES.EVM_REJECTED,
+          status: part === 'source' ? TransactionStatus.Error : TransactionStatus.Finalized,
+          errorMessage: 'raw provider details',
+          to: `0x${'1'.repeat(40)}`,
+          hash: part === 'source' ? '' : '0xrequest',
+          externalHash: part === 'source' ? '' : '0xclaim',
+        });
+        mocks.historyItem.value = transaction;
+        mocks.failedState.value = true;
+        mocks.externalNetworkType.value = 'Eth';
+        mocks.insufficientNative.value = true;
+        useWeb3Store().evmAddress = part === 'source' ? '' : transaction.to;
+        bridgeStore.setHistoryTransaction(transaction.id, mocks.historyItem.value);
+        bridgeStore.history.id = transaction.id;
+
+        const wrapper = mountBridgeTransactionPage();
+        await flushBridgePromises();
+        expect(wrapper.text()).toContain('bridgeTransaction.statuses.trackingInterrupted');
+        expect(wrapper.text()).not.toContain('raw provider details');
+        expect(wrapper.text()).not.toContain('retryText');
+        expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();
+        const resume = wrapper
+          .findAll('button')
+          .find((button) => button.text() === 'bridgeTransaction.recovery.resume');
+        expect(resume?.attributes('disabled')).toBeUndefined();
+        await resume!.trigger('click');
+        await flushBridgePromises();
+        expect(bridgeStore.handleBridgeTransaction).toHaveBeenCalledExactlyOnceWith(transaction.id);
+        wrapper.unmount();
+        expect(bridgeStore.removeHistory).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each(['execution', 'Failed', 'Broken'])(
+      'keeps a terminal Hashi %s visible without offering another submission',
+      async (failure) => {
+        const transaction = createTransaction({
+          type: 'EthBridgeOutgoing',
+          externalNetworkType: 'Eth',
+          transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+          status: failure === 'execution' ? TransactionStatus.Error : TransactionStatus.Finalized,
+          blockId: 'source-block',
+          externalHash: '',
+          payload: failure === 'execution' ? {} : { hashiRequestFailure: failure },
+        });
+        mocks.historyItem.value = transaction;
+        mocks.failedState.value = true;
+        mocks.externalNetworkType.value = 'Eth';
+        bridgeStore.setHistoryTransaction(transaction.id, mocks.historyItem.value);
+        bridgeStore.history.id = transaction.id;
+
+        const wrapper = mountBridgeTransactionPage();
+        await flushBridgePromises();
+        expect(wrapper.text()).toContain('bridgeTransaction.statuses.failed');
+        expect(wrapper.text()).not.toContain('bridgeTransaction.recovery.resume');
+        expect(wrapper.text()).not.toContain('retryText');
+        expect(wrapper.text()).not.toContain('confirmTransactionText');
+        expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();
+        wrapper.unmount();
+        expect(bridgeStore.removeHistory).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each([
+      [undefined, '', '—'],
+      ['0', '', '—'],
+      ['123', '', 'formatted:123'],
+      ['0', 'mined', 'formatted:0'],
+      ['123', 'mined', 'formatted:123'],
+      [undefined, 'mined', '—'],
+    ])('shows fee %s for block %s as %s', async (fee, block, expected) => {
+      mocks.historyItem.value = createTransaction({
+        type: 'EthBridgeOutgoing',
+        externalNetworkFee: fee,
+        externalBlockId: block,
+      });
+      bridgeStore.setHistoryTransaction(mocks.historyItem.value.id, mocks.historyItem.value);
+      const wrapper = mountBridgeTransactionPage();
+      await flushBridgePromises();
+      const fees = wrapper.findAll('.info-line').filter((row) => row.text().includes('transactionFee'));
+      expect(fees.at(-1)?.text()).toContain(expected);
+      wrapper.unmount();
+    });
+
+    it.each(['amount', 'asset', 'direction', 'network', 'unavailable', 'matching'])(
+      'never borrows an unrelated form fee for a historical claim (%s)',
+      async (scenario) => {
+        const recipient = `0x${'1'.repeat(40)}`;
+        const transaction = createTransaction({
+          type: 'EthBridgeOutgoing',
+          to: recipient,
+          transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
+          externalNetworkType: 'Eth',
+          externalHash: '',
+          externalNetworkFee: undefined,
+        });
+        mocks.historyItem.value = transaction;
+        mocks.failedState.value = true;
+        mocks.waitingForActionState.value = true;
+        mocks.externalNetworkType.value = 'Eth';
+        mocks.liveFee.value = '98765';
+        mocks.insufficientNative.value = scenario !== 'matching';
+        const web3 = useWeb3Store();
+        web3.evmAddress = recipient;
+        web3.networkType = 'Eth' as never;
+        web3.networkSelected = scenario === 'network' ? 11155111 : 1;
+        bridgeStore.form.assetAddress = scenario === 'asset' ? '0xother' : transaction.assetAddress;
+        bridgeStore.form.amountSend = scenario === 'amount' ? '9' : transaction.amount;
+        bridgeStore.form.isSoraToEvm = scenario !== 'direction';
+        vi.spyOn(bridgeStore, 'isExternalNetworkFeeReady', 'get').mockReturnValue(scenario !== 'unavailable');
+        bridgeStore.setHistoryTransaction(transaction.id, mocks.historyItem.value);
+        bridgeStore.history.id = transaction.id;
+
+        const wrapper = mountBridgeTransactionPage();
+        await flushBridgePromises();
+        const fees = wrapper.findAll('.info-line').filter((row) => row.text().includes('transactionFee'));
+        expect(fees.at(-1)?.text()).toContain(scenario === 'matching' ? 'formatted:98765' : '—');
+        const confirm = wrapper.findAll('button').find((button) => button.text() === 'confirmTransactionText');
+        expect(confirm).toBeDefined();
+        expect(confirm?.attributes('disabled')).toBeUndefined();
+        expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();
+        wrapper.unmount();
+      }
+    );
+
+    it('reports a rejected VAL draft as failed and only retries that row on demand', async () => {
+      const transaction = createTransaction({
+        type: 'EthBridgeOutgoing',
+        externalNetworkType: 'Eth',
+        transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+        errorMessage: 'Transaction sign visibility store is unavailable.',
+        amount: '66800',
+        amount2: '66800',
+        to: `0x${'1'.repeat(40)}`,
+        txId: '',
+        hash: '',
+        externalHash: '',
+      });
+      mocks.historyItem.value = transaction;
+      mocks.failedState.value = true;
+      mocks.externalNetworkType.value = 'Eth';
+      useWeb3Store().evmAddress = transaction.to;
+      bridgeStore.setHistoryTransaction(transaction.id, mocks.historyItem.value);
+      bridgeStore.history.id = transaction.id;
+
+      const wrapper = mountBridgeTransactionPage();
+      await flushBridgePromises();
+
+      expect(wrapper.find('.header-icon--error').exists()).toBe(true);
+      expect(wrapper.text()).toContain('bridgeTransaction.statuses.failed');
+      expect(wrapper.text()).not.toContain('bridgeTransaction.statuses.waitingForConfirmation');
+      expect(wrapper.text()).not.toContain('receivedText');
+      expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();
+      const retry = wrapper.findAll('button').find((button) => button.text() === 'retryText');
+      expect(retry?.attributes('disabled')).toBeUndefined();
+      await retry!.trigger('click');
+      await flushBridgePromises();
+      expect(bridgeStore.handleBridgeTransaction).toHaveBeenCalledExactlyOnceWith(transaction.id);
+      wrapper.unmount();
+      expect(bridgeStore.removeHistory).not.toHaveBeenCalled();
+    });
+
+    it('shows the destination quote in the header and reports receipt only after the claim completes', async () => {
+      mocks.historyItem.value = createTransaction({ type: 'EthBridgeOutgoing', amount: '66800', amount2: '66800' });
+      bridgeStore.setHistoryTransaction(mocks.historyItem.value.id, mocks.historyItem.value);
+      const wrapper = mountBridgeTransactionPage();
+      await flushBridgePromises();
+      expect(wrapper.findAll('.header-details .formatted')[1].attributes('value')).toBe('formatted:66800');
+      expect(wrapper.text()).not.toContain('receivedText');
+      mocks.successState.value = true;
+      await nextTick();
+      expect(wrapper.text()).toContain('receivedText formatted:66800');
+      wrapper.unmount();
+    });
+
     it('shows a corrected persisted Ethereum amount at destination precision without retrying a rejected request', async () => {
       const recipient = `0x${'1'.repeat(40)}`;
       const transaction = createTransaction({
@@ -1008,6 +1192,8 @@ describe(
       await flushBridgePromises();
       expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();
       expect(wrapper.text()).toContain('confirmTransactionText');
+      expect(wrapper.text()).toContain('bridgeTransaction.statuses.waitingForConfirmation');
+      expect(wrapper.text()).not.toContain('bridgeTransaction.statuses.failed');
 
       wrapper.unmount();
     });

@@ -6,10 +6,11 @@ import type { Observable } from '@polkadot/types/types';
 import type { BridgeTypesGenericNetworkId, EthBridgeRequestsOffchainRequest } from '@polkadot/types/lookup';
 
 import { ApiAccount, isEthOperation } from '../../apiAccount';
-import { Operation } from '../../types';
+import { Operation, type AccountHistory, type HistoryItem } from '../../types';
 import { Messages } from '../../logger';
 import { getLockedAssets } from '../methods';
 import { BridgeNetworkType, BridgeTxStatus } from '../consts';
+import { EvmNetworkId } from '../evm/consts';
 import { EthNetwork } from './consts';
 import { assertRequest, formatRequest, formatApprovedRequest } from './methods';
 import type { EthAssetKind } from './consts';
@@ -17,11 +18,42 @@ import type { EthAsset, EthApprovedRequest, EthRequest, EthHistory } from './typ
 import type { EvmNetwork } from '../evm/types';
 import type { Asset } from '../../assets/types';
 
+/** Failed and Broken carry dispatch errors. Read the variant, never its object-shaped human rendering. */
+function requestStatus(value: { isSome: boolean; unwrap(): { type: string } }): BridgeTxStatus | null {
+  if (!value.isSome) return null;
+  const variant = value.unwrap().type;
+  return Object.values(BridgeTxStatus).find((status) => status === variant) ?? null;
+}
+
 export class EthBridgeApi<T> extends ApiAccount<T> {
   private externalNetwork: EthNetwork = EthNetwork.Ethereum;
 
   constructor() {
     super('ethBridgeHistory');
+  }
+
+  /** Earlier Hashi drafts could inherit a string network ID from the wallet settings. */
+  public override get history(): AccountHistory<HistoryItem> {
+    const history = super.history;
+    for (const [id, row] of Object.entries(history)) {
+      if (
+        (row.type !== Operation.EthBridgeIncoming && row.type !== Operation.EthBridgeOutgoing) ||
+        !('externalNetwork' in row) ||
+        row.externalNetworkType !== BridgeNetworkType.Eth
+      ) {
+        continue;
+      }
+      const network: unknown = row.externalNetwork;
+      if (network === String(EvmNetworkId.EthereumMainnet) || network === String(EvmNetworkId.EthereumSepolia)) {
+        history[id] = { ...row, externalNetwork: Number(network) };
+      }
+    }
+    return history;
+  }
+
+  /** Preserve the account storage writer while normalizing legacy IDs on read. */
+  public override set history(value: AccountHistory<HistoryItem>) {
+    super.history = value;
   }
 
   public prepareNetworkParam(_evmNetwork: EvmNetwork): BridgeTypesGenericNetworkId {
@@ -141,9 +173,7 @@ export class EthBridgeApi<T> extends ApiAccount<T> {
    * @returns BridgeRequest status
    */
   public async getRequestStatus(hash: string): Promise<BridgeTxStatus | null> {
-    return (
-      ((await this.api.query.ethBridge.requestStatuses(this.externalNetwork, hash)).toHuman() as BridgeTxStatus) || null
-    );
+    return requestStatus(await this.api.query.ethBridge.requestStatuses(this.externalNetwork, hash));
   }
 
   /**
@@ -152,9 +182,7 @@ export class EthBridgeApi<T> extends ApiAccount<T> {
    * @returns BridgeRequest status
    */
   public subscribeOnRequestStatus(hash: string): Observable<BridgeTxStatus | null> {
-    return this.apiRx.query.ethBridge
-      .requestStatuses(this.externalNetwork, hash)
-      .pipe(map((data) => (data.toHuman() as BridgeTxStatus) || null));
+    return this.apiRx.query.ethBridge.requestStatuses(this.externalNetwork, hash).pipe(map(requestStatus));
   }
 
   /**

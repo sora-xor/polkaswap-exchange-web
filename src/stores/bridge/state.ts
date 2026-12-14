@@ -44,10 +44,12 @@ export const buildInitialBridgeState = (): BridgeState => ({
     soraNetworkFee: ZeroStringValue,
     externalTransferFee: ZeroStringValue,
     externalNetworkFee: ZeroStringValue,
+    externalNetworkFeeKey: '',
     externalNativeBalance: ZeroStringValue,
     externalBlockNumber: 0,
   },
   flags: {
+    externalNetworkFeeFetching: false,
     balancesFetching: false,
     feesAndLockedFundsFetching: false,
     isSignTxDialogVisible: false,

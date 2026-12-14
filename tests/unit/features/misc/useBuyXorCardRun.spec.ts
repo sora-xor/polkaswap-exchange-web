@@ -132,6 +132,11 @@ beforeEach(() => {
   });
   mocks.bridge = reactive({
     historyRecord: {} as Record<string, any>,
+    form: { amountSend: '' },
+    isExternalNetworkFeeReady: true,
+    updateExternalNetworkFee: vi.fn(async () => {
+      mocks.bridge.form.amountSend = mocks.prepare.mock.calls.at(-1)?.[1];
+    }),
     generateHistoryItem: vi.fn(async (input: { payload: Record<string, string> }) => {
       const row = {
         id: 'row-1',
@@ -247,6 +252,20 @@ describe('Buy XOR card run with the temporary wallet', () => {
     expect(typeof policy).toBe('function');
     expect(run.stage.value).toBe('pay');
     expect(mocks.quote).not.toHaveBeenCalled();
+  });
+
+  it('does not create an unpriced guided draft after preparing the ETH amount', async () => {
+    const run = start();
+    await flushPromises();
+    useGetTsPlan('xor').rememberCardDraft({ deliveredEth: '0.0064', conversionEth: '0.00634' });
+    await flushPromises();
+    mocks.bridge.isExternalNetworkFeeReady = false;
+    mocks.balances.eth = 6_400_000_000_000_000n;
+    await run.refresh();
+    await flushPromises();
+    expect(mocks.bridge.updateExternalNetworkFee).toHaveBeenCalled();
+    expect(mocks.bridge.generateHistoryItem).not.toHaveBeenCalled();
+    expect(mocks.bridge.handleBridgeTransaction).not.toHaveBeenCalled();
   });
 
   it('waits for MoonPay, then sends the whole balance minus the fee reserve to SORA in one transfer', async () => {

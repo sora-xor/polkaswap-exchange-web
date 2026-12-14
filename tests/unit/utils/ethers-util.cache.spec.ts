@@ -133,25 +133,120 @@ describe('ethers-util memoization and TTL', () => {
     });
   });
 
+  it('refuses a cached or fresh gas price when the wallet differs from the selected chain', async () => {
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : '0xa'));
+    await expect(ethersUtil.getEvmGasPrice(5)).rejects.toThrow(/different network/);
+    await expect(ethersUtil.getEvmGasPrice(1)).resolves.toBe(1_500_000_013n);
+    await expect(ethersUtil.getEvmGasPrice(5)).rejects.toThrow(/different network/);
+  });
+
   it('getEvmGasPrice caches result within TTL', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(0));
 
-    testProvider.send.mockResolvedValue('0x3b9aca00'); // 1e9 wei
+    const gas = vi.fn().mockResolvedValue('0x3b9aca00');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : gas()));
 
-    const gp1 = await (ethersUtil as any).getEvmGasPrice();
-    const initialCalls = testProvider.send.mock.calls.length;
-    const gp2 = await (ethersUtil as any).getEvmGasPrice();
-    // No additional provider call should be made within TTL
-    expect(testProvider.send).toHaveBeenCalledTimes(initialCalls);
+    const gp1 = await ethersUtil.getEvmGasPrice();
+    const gp2 = await ethersUtil.getEvmGasPrice();
+    expect(gas).toHaveBeenCalledTimes(1);
+    expect(gp1).toBe(2_855_000_000n);
     expect(gp2).toBe(gp1);
 
     // Advance time beyond TTL (5s) to force refresh
     vi.setSystemTime(new Date(6000));
-    const gp3 = await (ethersUtil as any).getEvmGasPrice();
-    // After TTL, provider should be called at least one more time
-    expect(testProvider.send.mock.calls.length).toBeGreaterThan(initialCalls);
+    const gp3 = await ethersUtil.getEvmGasPrice();
+    expect(gas).toHaveBeenCalledTimes(2);
     expect(typeof gp3).toBe('bigint');
+  });
+
+  it('preserves every gas price bit beyond the safe integer range', async () => {
+    const wei = 0x20000000000001n;
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : '0x20000000000001'));
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe((wei * 1355n) / 1000n + 1_500_000_000n);
+    expect(testProvider.send).toHaveBeenCalledWith('eth_gasPrice', []);
+  });
+
+  it.each([
+    null,
+    undefined,
+    15,
+    1n,
+    '10',
+    '0x',
+    '0x0',
+    '0x01',
+    '0x-1',
+    '0x1g',
+    ' 0x1',
+    '0x1 ',
+    '0x1.5',
+    '0x1' + '0'.repeat(64),
+    '0x' + 'f'.repeat(64),
+  ])('rejects an invalid or overflowing gas price %s without caching it', async (invalid) => {
+    const gas = vi.fn().mockResolvedValueOnce(invalid).mockResolvedValueOnce('0xA');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : gas()));
+    await expect(ethersUtil.getEvmGasPrice()).rejects.toThrow();
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_013n);
+    expect(gas).toHaveBeenCalledTimes(2);
+  });
+
+  it('rechecks chain and provider identity even with a warm quote', async () => {
+    let chainId = '0x1';
+    const gas = vi.fn().mockResolvedValueOnce('0xA').mockResolvedValueOnce('0x14').mockResolvedValueOnce('0x1E');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? chainId : gas()));
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_013n);
+    chainId = '0xaa36a7';
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_027n);
+    ethersUtil.__setTestEthersProvider({ ...testProvider });
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_040n);
+    ethersUtil.__resetTestEthersProvider();
+    await expect(ethersUtil.getEvmGasPrice()).rejects.toThrow();
+  });
+
+  it('rejects a chain switch during eth_gasPrice without a wallet event', async () => {
+    let chainId = '0x1';
+    testProvider.send.mockImplementation((method: string) => {
+      if (method === 'eth_chainId') return chainId;
+      chainId = '0xaa36a7';
+      return '0xA';
+    });
+    await expect(ethersUtil.getEvmGasPrice()).rejects.toThrow();
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_013n);
+  });
+
+  it('discards a stale provider response after a new provider has quoted on the same chain', async () => {
+    const oldPrice = Promise.withResolvers<string>();
+    const gas = vi.fn().mockReturnValueOnce(oldPrice.promise).mockResolvedValue('0x14');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : gas()));
+    const pending = ethersUtil.getEvmGasPrice();
+    await vi.waitFor(() => expect(gas).toHaveBeenCalledTimes(1));
+    ethersUtil.__setTestEthersProvider({ ...testProvider });
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_027n);
+    oldPrice.resolve('0xA');
+    await expect(pending).rejects.toThrow();
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_027n);
+    expect(gas).toHaveBeenCalledTimes(2);
+  });
+
+  it('invalidates a quote after switching away and back or disconnecting, and removes event handlers', async () => {
+    const events = new Map<string, (value: unknown) => void>();
+    const raw = { on: events.set.bind(events), off: events.delete.bind(events) };
+    ethersUtil.__setTestEthersProvider(testProvider, raw);
+    const handlers = { onAccountChange: vi.fn(), onNetworkChange: vi.fn(), onDisconnect: vi.fn() };
+    const stop = await ethersUtil.watchEthereum(handlers);
+    const gas = vi.fn().mockResolvedValueOnce('0xA').mockResolvedValueOnce('0x14').mockResolvedValueOnce('0x1E');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : gas()));
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_013n);
+    events.get('chainChanged')?.('0xaa36a7');
+    events.get('chainChanged')?.('0x1');
+    expect(handlers.onNetworkChange).toHaveBeenLastCalledWith('0x1');
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_027n);
+    events.get('disconnect')?.({ code: 1013 });
+    expect(handlers.onDisconnect).toHaveBeenCalledWith({ code: 1013 });
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_040n);
+    stop();
+    expect(events.size).toBe(0);
   });
 
   it('binds ERC20 approval to the selected account after an account switch', async () => {

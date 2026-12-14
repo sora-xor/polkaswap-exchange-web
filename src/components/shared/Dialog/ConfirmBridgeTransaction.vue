@@ -47,12 +47,12 @@
 </template>
 
 <script setup lang="ts">
-import { CodecString } from '@/lib/substrate/sdk';
+import { FPNumber, type CodecString } from '@/lib/substrate/sdk';
 import { computed } from 'vue';
 
 import BridgeTransactionDetails from '@/features/bridge/components/TransactionDetails.vue';
 import { useLoading } from '@/composables/useLoading';
-import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { formatDecimalDisplay } from '@/lib/soramitsu-ui/components/Input/amountDisplay';
 import { useTranslation } from '@/composables/useTranslation';
 import { useNetworkFormatter } from '@/composables/useNetworkFormatter';
 import { ZeroStringValue } from '@/consts';
@@ -99,13 +99,17 @@ const props = withDefaults(
 const visible = defineModel<boolean>('visible', { default: false });
 
 const { t } = useTranslation();
-const { formatStringValue } = useFormattedAmount();
 const { getNetworkName, getNetworkIcon } = useNetworkFormatter();
 const { loading, withLoading } = useLoading();
 
 const confirmText = computed(() => props.confirmButtonText || t('confirmText'));
-const formattedAmountSend = computed(() => (props.amountSend ? formatStringValue(props.amountSend) : ''));
-const formattedAmountReceived = computed(() => (props.amountReceived ? formatStringValue(props.amountReceived) : ''));
+const delimiters = FPNumber.DELIMITERS_CONFIG;
+const formattedAmountSend = computed(() =>
+  formatDecimalDisplay(props.amountSend, delimiters.decimal, delimiters.thousand)
+);
+const formattedAmountReceived = computed(() =>
+  formatDecimalDisplay(props.amountReceived, delimiters.decimal, delimiters.thousand)
+);
 const tokenSymbol = computed(() => props.asset?.symbol ?? '');
 const networkName = computed(() =>
   getNetworkName(props.networkType as BridgeNetworkType, props.network as BridgeNetworkId)
@@ -147,6 +151,7 @@ async function handleConfirm(): Promise<void> {
 
   &-value {
     margin-right: $inner-spacing-medium;
+    overflow-wrap: anywhere;
   }
 
   .network-icon {

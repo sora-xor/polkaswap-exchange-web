@@ -112,7 +112,6 @@ vi.mock('@/consts/evm', () => ({
   SmartContracts: { ETH_BRIDGE: {}, ERC20: {} },
 }));
 vi.mock('@/utils', () => ({}));
-vi.mock('@/lib/substrate/sdk/bridgeProxy/eth/consts', () => ({}));
 vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
   XOR: { address: XOR_ADDRESS },
   TBCD: { address: TBCD_ADDRESS },
@@ -189,6 +188,12 @@ describe('bridge common utils', () => {
   it('isDenominatedAsset returns true for XOR and TBCD', () => {
     expect(isDenominatedAsset(XOR_ADDRESS)).toBe(true);
     expect(isDenominatedAsset(TBCD_ADDRESS)).toBe(true);
+  });
+
+  it('exempts only the current Thischain XOR registration from the Ethereum denomination', () => {
+    expect(isDenominatedAsset(XOR_ADDRESS, 'Thischain')).toBe(false);
+    expect(isDenominatedAsset(XOR_ADDRESS, 'SidechainOwned')).toBe(true);
+    expect(isDenominatedAsset(TBCD_ADDRESS, 'Thischain')).toBe(true);
   });
 
   it('isDenominatedAsset returns false for unknown asset', () => {
@@ -562,10 +567,7 @@ describe('bridge common utils', () => {
       onEvmTransactionPending('tx-id', () => ({ externalHash: '0xmissing' }) as any, updateTransaction)
     ).rejects.toThrow('[onEvmTransactionPending]: Ethereum transaction receipt not found, hash: 0xmissing.');
 
-    expect(updateTransaction).not.toHaveBeenCalledWith(
-      'tx-id',
-      expect.objectContaining({ externalHash: undefined })
-    );
+    expect(updateTransaction).not.toHaveBeenCalledWith('tx-id', expect.objectContaining({ externalHash: undefined }));
   });
 
   it('onEvmTransactionPending rejects failed EVM receipts after saving receipt metadata', async () => {

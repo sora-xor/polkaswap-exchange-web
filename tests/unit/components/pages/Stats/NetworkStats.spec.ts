@@ -160,6 +160,140 @@ describe('NetworkStats', () => {
     wrapper.unmount();
   });
 
+  it('gives the mainnet current period priority and shows its totals before activity or comparisons finish', async () => {
+    settingsStoreMock.state.soraNetwork = SoraNetwork.Prod;
+    const counts = {
+      accounts: new FPNumber(2),
+      transactions: new FPNumber(117),
+      bridgeIncomingTransactions: new FPNumber(6),
+      bridgeOutgoingTransactions: new FPNumber(3),
+    };
+    const current = Promise.withResolvers<typeof counts>();
+    const previous = Promise.withResolvers<typeof counts>();
+    const active = Promise.withResolvers<FPNumber>();
+    fetchDataMock.mockReturnValueOnce(current.promise).mockReturnValueOnce(previous.promise);
+    fetchActiveAccountsMock.mockReturnValueOnce(active.promise).mockResolvedValueOnce(new FPNumber(10));
+    const wrapper = mount(NetworkStats, {
+      global: { stubs: { 's-card': { template: '<div><slot /></div>' }, 's-tooltip': true, 's-icon': true } },
+    });
+    await flushPromises();
+    expect(fetchDataMock).toHaveBeenCalledTimes(1);
+    expect(fetchActiveAccountsMock).toHaveBeenCalledTimes(1);
+    expect(wrapper.findAll('.app-loading-overlay')).toHaveLength(5);
+    expect(wrapper.find('[data-testid="network-metric-unavailable"]').exists()).toBe(false);
+
+    current.resolve(counts);
+    await flushPromises();
+    expect(fetchDataMock).toHaveBeenCalledTimes(2);
+    const [[from, to], [previousFrom, previousTo]] = fetchDataMock.mock.calls;
+    expect(previousFrom).toBe(to);
+    expect(previousFrom - previousTo).toBe(from - to);
+    expect(fetchActiveAccountsMock.mock.calls).toEqual([
+      [from, to + 1],
+      [previousFrom, previousTo + 1],
+    ]);
+    expect(wrapper.findAll('.formatted-amount-stub').map((row) => row.text())).toEqual(['117', '2', '6', '3']);
+    expect(wrapper.findAll('.app-loading-overlay')).toHaveLength(1);
+    expect(wrapper.findAll('.stats-column')[1].find('.app-loading-overlay').exists()).toBe(true);
+    expect(wrapper.get('.stats-filter-stub').attributes('data-disabled')).toBe('false');
+    expect(wrapper.find('.price-change-stub').exists()).toBe(false);
+
+    active.resolve(new FPNumber(20));
+    await flushPromises();
+    expect(wrapper.findAll('.stats-column')[1].text()).toContain('20');
+    expect(wrapper.find('.app-loading-overlay').exists()).toBe(false);
+    expect(wrapper.find('.price-change-stub').exists()).toBe(false);
+    previous.resolve({ ...counts, transactions: new FPNumber(72) });
+    await flushPromises();
+    expect(wrapper.findAll('.price-change-stub')).toHaveLength(5);
+    expect(wrapper.get('.price-change-stub').text()).toBe('62.5');
+    wrapper.unmount();
+  });
+
+  it('discards slow activity and comparison replies after the endpoint changes', async () => {
+    settingsStoreMock.state.soraNetwork = SoraNetwork.Prod;
+    const counts = {
+      accounts: FPNumber.ZERO,
+      transactions: new FPNumber(50),
+      bridgeIncomingTransactions: FPNumber.ZERO,
+      bridgeOutgoingTransactions: FPNumber.ZERO,
+    };
+    const oldActivity = Promise.withResolvers<FPNumber>();
+    const oldComparison = Promise.withResolvers<typeof counts>();
+    fetchActiveAccountsMock.mockReturnValueOnce(oldActivity.promise);
+    fetchDataMock
+      .mockResolvedValueOnce(counts)
+      .mockReturnValueOnce(oldComparison.promise)
+      .mockResolvedValueOnce({ ...counts, transactions: new FPNumber(80) })
+      .mockRejectedValueOnce(new Error('Comparison unavailable'));
+    const wrapper = mount(NetworkStats, {
+      global: { stubs: { 's-card': { template: '<div><slot /></div>' }, 's-tooltip': true, 's-icon': true } },
+    });
+    await flushPromises();
+    expect(wrapper.find('[data-value="50"]').exists()).toBe(true);
+    settingsStoreMock.state.indexerEndpoint = 'https://indexer.example/graphql';
+    await flushPromises();
+    oldActivity.resolve(new FPNumber(9));
+    oldComparison.resolve(counts);
+    await flushPromises();
+    expect(wrapper.find('[data-value="80"]').exists()).toBe(true);
+    expect(wrapper.find('[data-value="50"]').exists()).toBe(false);
+    expect(wrapper.find('[data-value="9"]').exists()).toBe(false);
+    expect(wrapper.find('.price-change-stub').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('does not start a mainnet comparison for a disposed current period', async () => {
+    settingsStoreMock.state.soraNetwork = SoraNetwork.Prod;
+    const current = Promise.withResolvers<null>();
+    fetchDataMock.mockReturnValueOnce(current.promise);
+    const wrapper = mount(NetworkStats, {
+      global: { stubs: { 's-card': true, 's-tooltip': true, 's-icon': true } },
+    });
+    await flushPromises();
+    wrapper.unmount();
+    current.resolve(null);
+    await flushPromises();
+    expect(fetchDataMock).toHaveBeenCalledTimes(1);
+    expect(fetchDataMock.mock.calls[0][3].aborted).toBe(true);
+  });
+
+  it('shows a failed mainnet read and skips a comparison with no current counts', async () => {
+    settingsStoreMock.state.soraNetwork = SoraNetwork.Prod;
+    settingsStoreMock.state.nodeIsConnected = true;
+    fetchDataMock.mockRejectedValueOnce(new Error('Counts unavailable'));
+    fetchActiveAccountsMock.mockResolvedValueOnce(new FPNumber(12));
+    const wrapper = mount(NetworkStats, {
+      global: { stubs: { 's-card': { template: '<div><slot /></div>' }, 's-tooltip': true, 's-icon': true } },
+    });
+    await flushPromises();
+    expect(fetchDataMock).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('.app-loading-overlay').exists()).toBe(false);
+    expect(wrapper.findAll('[data-testid="network-metric-unavailable"]')).toHaveLength(5);
+    expect(wrapper.find('[data-value="12"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('clears the old network immediately and never starts its deferred comparison', async () => {
+    settingsStoreMock.state.soraNetwork = SoraNetwork.Prod;
+    settingsStoreMock.state.indexerEndpoint = 'https://indexer.example/graphql';
+    const oldCounts = Promise.withResolvers<null>();
+    fetchDataMock.mockReturnValueOnce(oldCounts.promise).mockRejectedValue(new Error('Network unavailable'));
+    const wrapper = mount(NetworkStats, {
+      global: { stubs: { 's-card': { template: '<div><slot /></div>' }, 's-tooltip': true, 's-icon': true } },
+    });
+    await flushPromises();
+    settingsStoreMock.state.soraNetwork = SoraNetwork.Test;
+    await flushPromises();
+    oldCounts.resolve(null);
+    await flushPromises();
+    expect(fetchDataMock.mock.calls.map((args) => args[4])).toEqual(['creation', 'participation', 'participation']);
+    expect(fetchDataMock.mock.calls[0][3].aborted).toBe(true);
+    expect(wrapper.find('.app-loading-overlay').exists()).toBe(false);
+    expect(wrapper.findAll('[data-testid="network-metric-unavailable"]')).toHaveLength(5);
+    wrapper.unmount();
+  });
+
   it('shows unavailable for account creation while preserving transaction statistics', async () => {
     fetchDataMock.mockResolvedValue({
       accounts: null,
@@ -284,6 +418,7 @@ describe('NetworkStats', () => {
   });
 
   it('withholds an observed account count when transaction history lacks coverage', async () => {
+    settingsStoreMock.state.nodeIsConnected = true;
     fetchDataMock.mockResolvedValue(null);
     fetchActiveAccountsMock.mockResolvedValueOnce(new FPNumber(12)).mockResolvedValueOnce(new FPNumber(8));
 

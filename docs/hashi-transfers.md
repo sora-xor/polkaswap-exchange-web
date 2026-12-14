@@ -1,0 +1,31 @@
+# Hashi transfers from SORA v2 to Ethereum
+
+An outgoing transfer starts with the SORA v2 wallet. The Ethereum claim follows the bridge approvals. A failure before the first signing prompt and a delay after submission need different checks.
+
+## Signing
+
+Use `bridgeStore.beforeTransactionSign(ethBridgeApi)` for the SORA v2 leg. The wallet store controls the built-in wallet prompt. `BridgeTransactionSignDialogMode.Bridge` is reserved for an external Substrate account. Extension signers continue to use their own wallet.
+
+The root wallet and Hashi APIs share a key pair. An interactive confirmation belongs to one request on that pair. Closing the dialog without confirming cancels the request, even if the pair was previously unlocked. The saved-password preference for users who disabled confirmation remains in effect.
+
+The outgoing reducer holds a Web Lock for the network and draft ID while checking the persisted draft, requesting confirmation and submitting. It rechecks the account, recipient, amount, asset, network and saved transaction evidence after the prompt. A signed row continues to tracking. For a report with a transaction ID or request hash, check that existing transfer before considering another submission.
+
+## Interpreting a failed transfer
+
+On the November 18 production build, an outgoing transfer from a built-in wallet requiring confirmation can stop with `Transaction sign visibility store is unavailable.` The wallet dialog never opens. A rejected source draft with no recorded ID can show both **Waiting for confirmation** and **Retry**. A dismissed wallet request can leave the same screen. The screen alone cannot establish either the cause or the chain outcome.
+
+The corrected transaction page shows **Transaction failed** for that rejected source draft. The header retains the destination amount. The **Received** row appears only after completion. Opening a failed draft does not start another transfer. Retry uses the same draft. A pending Ethereum claim can still require an explicit wallet action. If submission is uncertain, check Bridge History and the source wallet's activity for an existing transaction first.
+
+## Wallet and network changes
+
+Restore the enabled network's catalog ID. Hashi history also accepts the exact decimal strings for Ethereum mainnet and Sepolia saved by older clients. Reading these entries preserves the hashes and leaves storage untouched. A wallet change during a registry fetch refreshes token metadata against the newly fetched registry. The previous network's addresses and precision must never replace the new response.
+
+## Amounts
+
+For the current Ethereum `Thischain` XOR registration, the SORA v2 runtime applies a factor of one. The Ethereum token address may be populated after registry lookup, so use the registered kind. Apply the global coefficient to legacy XOR and TBCD as before. The Ethereum claim still uses the peer-signed amount and validates the recipient and currency.
+
+The bridge compares the requested amount with the spendable balance and transfer limit separately. Max respects both limits and stays hidden when balances are hidden. The review dialog displays all supplied digits of both amounts with locale separators.
+
+## Offline regression checks
+
+Run `yarn test:unit --project unit tests/unit/stores/bridge tests/unit/utils/bridge tests/unit/views/BridgeTransaction.spec.ts tests/unit/lib/soraneo-wallet/util/transactionSign.spec.ts tests/unit/lib/soraneo-wallet/components/SigningConfirmDialog.spec.ts tests/unit/stores/assets/index.spec.ts tests/unit/stores/web3/index.spec.ts tests/unit/lib/substrate/sdk/bridgeProxy/eth tests/unit/components/pages/Bridge tests/unit/components/shared/Dialog/ConfirmBridgeTransaction.spec.ts`. The integration tests exercise the Pinia wallet and bridge stores with a simulated signer. No funded wallet or external provider is required.

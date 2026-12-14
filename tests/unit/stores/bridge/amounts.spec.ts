@@ -6,12 +6,39 @@ import {
   calculateBridgeReceivedAmount,
   calculateBridgeOutgoingMaxLimit,
   calculateBridgeSendAmount,
+  getBridgeAmountDecimals,
+  hasBridgeAmountPrecision,
   isPositiveFiniteBridgeAmount,
 } from '@/stores/bridge/amounts';
 
 import type { SwapQuote } from '@/lib/substrate/liquidity-proxy/types';
 
 describe('bridge amount helpers', () => {
+  it('uses the smaller precision across the two networks, including indivisible assets', () => {
+    expect(getBridgeAmountDecimals({ decimals: 18, externalDecimals: 6 })).toBe(6);
+    expect(getBridgeAmountDecimals({ decimals: 8, externalDecimals: 18 })).toBe(8);
+    expect(getBridgeAmountDecimals({ decimals: 0, externalDecimals: 18 })).toBe(0);
+    expect(getBridgeAmountDecimals({ decimals: 18, externalDecimals: 0 })).toBe(0);
+    expect(getBridgeAmountDecimals(null)).toBe(FPNumber.DEFAULT_PRECISION);
+  });
+
+  it.each([
+    ['', 6, true],
+    [null, 6, true],
+    ['1.', 0, true],
+    ['1.000', 0, true],
+    ['1.001', 0, false],
+    ['123456789012345678.123456000', 6, true],
+    ['123456789012345678.123456001', 6, false],
+    ['0.0000000000000000001', 18, false],
+    ['1,234', 6, false],
+    ['1e-8', 6, false],
+    ['-1', 6, false],
+    ['0.01', -1, false],
+  ] as const)('checks the exact digits of %s at %s decimals', (amount, decimals, valid) => {
+    expect(hasBridgeAmountPrecision(amount, decimals)).toBe(valid);
+  });
+
   it('accepts only finite positive bridge amounts', () => {
     expect(isPositiveFiniteBridgeAmount('1')).toBe(true);
     expect(isPositiveFiniteBridgeAmount(' 0.000001 ')).toBe(true);
