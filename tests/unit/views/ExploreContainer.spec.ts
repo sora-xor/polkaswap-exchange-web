@@ -198,6 +198,13 @@ describe('ExploreContainer', () => {
     expect((wrapper.vm as any).isAccountItemsOnly).toBe(false);
   });
 
+  it('keeps search outside the animated results panel', async () => {
+    const wrapper = await mountComponent(PageNames.ExplorePools);
+    expect(wrapper.get('[data-route-panel]').find('.router-view-stub').exists()).toBe(true);
+    expect(wrapper.get('.search-stub').exists()).toBe(true);
+    expect(wrapper.get('[data-route-panel]').find('.search-stub').exists()).toBe(false);
+  });
+
   it('navigates to selected tab', async () => {
     const wrapper = await mountComponent(PageNames.ExploreTokens);
     await flushPromises();
