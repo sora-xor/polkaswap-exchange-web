@@ -2100,16 +2100,23 @@ onUnmounted(() => {
 /* Hero: the same glass, light and iridescent rim as the AI trading command center. */
 .discovery-light {
   position: absolute;
-  inset: -18px -10px auto;
+  inset: -18px 0 auto;
   height: 560px;
   z-index: -1;
+  overflow: clip;
   border-radius: 40px;
+  pointer-events: none;
+}
+/* Keep the drifting light inside its own layer so focus rings and chart controls remain visible. */
+.discovery-light::before {
+  content: '';
+  position: absolute;
+  inset: 0 -10px;
   background:
     radial-gradient(46% 38% at 10% 8%, var(--discovery-light), transparent 72%),
     radial-gradient(40% 34% at 86% 12%, color-mix(in srgb, var(--discovery-pink) 20%, transparent), transparent 70%),
     radial-gradient(44% 40% at 70% 66%, color-mix(in srgb, var(--discovery-violet) 16%, transparent), transparent 72%),
     radial-gradient(40% 30% at 18% 92%, color-mix(in srgb, var(--discovery-mint) 10%, transparent), transparent 70%);
-  pointer-events: none;
 }
 .discovery-glass {
   position: relative;
@@ -3732,7 +3739,7 @@ onUnmounted(() => {
   .discovery-hero::before {
     animation: discovery-sweep 7.5s cubic-bezier(0.45, 0, 0.2, 1) 0.6s infinite;
   }
-  .discovery-light {
+  .discovery-light::before {
     animation: discovery-drift 22s ease-in-out infinite alternate;
   }
   .discovery-hero,
