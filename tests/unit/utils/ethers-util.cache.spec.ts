@@ -1,3 +1,4 @@
+import { Contract, JsonRpcProvider, JsonRpcSigner } from 'ethers';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const { walletOverrides } = vi.hoisted(() => ({
@@ -28,7 +29,7 @@ vi.mock('@polkadot/util-crypto', () => ({
   decodeAddress: (_: string) => new Uint8Array(0),
 }));
 
-vi.mock('@sora-substrate/sdk', () => ({
+vi.mock('@/lib/substrate/sdk', () => ({
   FPNumber: { DEFAULT_PRECISION: 18, fromCodecValue: (v: string, _d: number) => ({ toString: () => v }) },
   Storage: class Storage {
     namespace?: string;
@@ -60,7 +61,7 @@ vi.mock('@sora-substrate/sdk', () => ({
     Failed: 'Failed',
   },
 }));
-vi.mock('@sora-substrate/sdk/build/bridgeProxy/consts', () => ({
+vi.mock('@/lib/substrate/sdk/bridgeProxy/consts', () => ({
   BridgeNetworkType: { Eth: 'Eth', Evm: 'Evm', Sub: 'Sub' },
   BridgeTxDirection: { Outgoing: 'Outgoing', Incoming: 'Incoming' },
   BridgeTxStatus: { Pending: 'Pending', Ready: 'Ready', Failed: 'Failed' },
@@ -100,7 +101,6 @@ const testProvider = {
 beforeEach(() => {
   vi.clearAllMocks();
   testProvider.send.mockReset();
-  (ethersUtil as any).__clearTokenContractCache?.();
   (ethersUtil as any).__clearTokenDecimalsCache?.();
   (ethersUtil as any).__setTestEthersProvider(testProvider, testProvider);
   (ethersUtil as any).__setContractFactory?.((address: string) => ({ __address: address }) as any);
@@ -133,45 +133,176 @@ describe('ethers-util memoization and TTL', () => {
     });
   });
 
+  it('refuses a cached or fresh gas price when the wallet differs from the selected chain', async () => {
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : '0xa'));
+    await expect(ethersUtil.getEvmGasPrice(5)).rejects.toThrow(/different network/);
+    await expect(ethersUtil.getEvmGasPrice(1)).resolves.toBe(1_500_000_013n);
+    await expect(ethersUtil.getEvmGasPrice(5)).rejects.toThrow(/different network/);
+  });
+
   it('getEvmGasPrice caches result within TTL', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(0));
 
-    testProvider.send.mockResolvedValue('0x3b9aca00'); // 1e9 wei
+    const gas = vi.fn().mockResolvedValue('0x3b9aca00');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : gas()));
 
-    const gp1 = await (ethersUtil as any).getEvmGasPrice();
-    const initialCalls = testProvider.send.mock.calls.length;
-    const gp2 = await (ethersUtil as any).getEvmGasPrice();
-    // No additional provider call should be made within TTL
-    expect(testProvider.send).toHaveBeenCalledTimes(initialCalls);
+    const gp1 = await ethersUtil.getEvmGasPrice();
+    const gp2 = await ethersUtil.getEvmGasPrice();
+    expect(gas).toHaveBeenCalledTimes(1);
+    expect(gp1).toBe(2_855_000_000n);
     expect(gp2).toBe(gp1);
 
     // Advance time beyond TTL (5s) to force refresh
     vi.setSystemTime(new Date(6000));
-    const gp3 = await (ethersUtil as any).getEvmGasPrice();
-    // After TTL, provider should be called at least one more time
-    expect(testProvider.send.mock.calls.length).toBeGreaterThan(initialCalls);
+    const gp3 = await ethersUtil.getEvmGasPrice();
+    expect(gas).toHaveBeenCalledTimes(2);
     expect(typeof gp3).toBe('bigint');
   });
 
-  it('getTokenContract is memoized per token address', async () => {
-    const firstContract = { __address: '0xABCdef' } as any;
-    const factoryMock = vi.fn(() => firstContract);
-    (ethersUtil as any).__setContractFactory(factoryMock);
+  it('preserves every gas price bit beyond the safe integer range', async () => {
+    const wei = 0x20000000000001n;
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : '0x20000000000001'));
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe((wei * 1355n) / 1000n + 1_500_000_000n);
+    expect(testProvider.send).toHaveBeenCalledWith('eth_gasPrice', []);
+  });
 
-    const a1 = await (ethersUtil as any).getTokenContract('0xABCdef');
-    expect(a1).toBe(firstContract);
+  it.each([
+    null,
+    undefined,
+    15,
+    1n,
+    '10',
+    '0x',
+    '0x0',
+    '0x01',
+    '0x-1',
+    '0x1g',
+    ' 0x1',
+    '0x1 ',
+    '0x1.5',
+    '0x1' + '0'.repeat(64),
+    '0x' + 'f'.repeat(64),
+  ])('rejects an invalid or overflowing gas price %s without caching it', async (invalid) => {
+    const gas = vi.fn().mockResolvedValueOnce(invalid).mockResolvedValueOnce('0xA');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : gas()));
+    await expect(ethersUtil.getEvmGasPrice()).rejects.toThrow();
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_013n);
+    expect(gas).toHaveBeenCalledTimes(2);
+  });
 
-    const throwingFactory = vi.fn(() => {
-      throw new Error('factory should not be used for cached contract');
+  it('rechecks chain and provider identity even with a warm quote', async () => {
+    let chainId = '0x1';
+    const gas = vi.fn().mockResolvedValueOnce('0xA').mockResolvedValueOnce('0x14').mockResolvedValueOnce('0x1E');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? chainId : gas()));
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_013n);
+    chainId = '0xaa36a7';
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_027n);
+    ethersUtil.__setTestEthersProvider({ ...testProvider });
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_040n);
+    ethersUtil.__resetTestEthersProvider();
+    await expect(ethersUtil.getEvmGasPrice()).rejects.toThrow();
+  });
+
+  it('rejects a chain switch during eth_gasPrice without a wallet event', async () => {
+    let chainId = '0x1';
+    testProvider.send.mockImplementation((method: string) => {
+      if (method === 'eth_chainId') return chainId;
+      chainId = '0xaa36a7';
+      return '0xA';
     });
-    (ethersUtil as any).__setContractFactory(throwingFactory);
+    await expect(ethersUtil.getEvmGasPrice()).rejects.toThrow();
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_013n);
+  });
 
-    const a2 = await (ethersUtil as any).getTokenContract('0xabcdef');
+  it('discards a stale provider response after a new provider has quoted on the same chain', async () => {
+    const oldPrice = Promise.withResolvers<string>();
+    const gas = vi.fn().mockReturnValueOnce(oldPrice.promise).mockResolvedValue('0x14');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : gas()));
+    const pending = ethersUtil.getEvmGasPrice();
+    await vi.waitFor(() => expect(gas).toHaveBeenCalledTimes(1));
+    ethersUtil.__setTestEthersProvider({ ...testProvider });
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_027n);
+    oldPrice.resolve('0xA');
+    await expect(pending).rejects.toThrow();
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_027n);
+    expect(gas).toHaveBeenCalledTimes(2);
+  });
 
-    expect(factoryMock).toHaveBeenCalledTimes(1);
-    expect(throwingFactory).not.toHaveBeenCalled();
-    expect(a2).toBe(a1);
+  it('invalidates a quote after switching away and back or disconnecting, and removes event handlers', async () => {
+    const events = new Map<string, (value: unknown) => void>();
+    const raw = { on: events.set.bind(events), off: events.delete.bind(events) };
+    ethersUtil.__setTestEthersProvider(testProvider, raw);
+    const handlers = { onAccountChange: vi.fn(), onNetworkChange: vi.fn(), onDisconnect: vi.fn() };
+    const stop = await ethersUtil.watchEthereum(handlers);
+    const gas = vi.fn().mockResolvedValueOnce('0xA').mockResolvedValueOnce('0x14').mockResolvedValueOnce('0x1E');
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? '0x1' : gas()));
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_013n);
+    events.get('chainChanged')?.('0xaa36a7');
+    events.get('chainChanged')?.('0x1');
+    expect(handlers.onNetworkChange).toHaveBeenLastCalledWith('0x1');
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_027n);
+    events.get('disconnect')?.({ code: 1013 });
+    expect(handlers.onDisconnect).toHaveBeenCalledWith({ code: 1013 });
+    await expect(ethersUtil.getEvmGasPrice()).resolves.toBe(1_500_000_040n);
+    stop();
+    expect(events.size).toBe(0);
+  });
+
+  it('binds ERC20 approval to the selected account after an account switch', async () => {
+    const firstAddress = '0x00000000000000000000000000000000000000a1';
+    const selectedAddress = '0x00000000000000000000000000000000000000b2';
+    const token = '0x00000000000000000000000000000000000000c3';
+    const spender = '0x00000000000000000000000000000000000000d4';
+    const firstSigner = new JsonRpcSigner(testProvider, firstAddress);
+    const selectedSigner = new JsonRpcSigner(testProvider, selectedAddress);
+    const abi = ['function approve(address spender,uint256 amount) returns (bool)'];
+    ethersUtil.__setContractFactory((address, _, signer) => new Contract(address, abi, signer));
+    testProvider.getSigner.mockResolvedValue(firstSigner);
+    const first = await ethersUtil.getTokenContract(token);
+    testProvider.getSigner.mockResolvedValue(selectedSigner);
+    const selected = await ethersUtil.getTokenContract(token);
+    expect(selected).not.toBe(first);
+    expect(selected.runner).toBe(selectedSigner);
+    // Retain ethers' real from-address validation while keeping all RPCs mocked.
+    testProvider.estimateGas = vi.fn(async () => 100000n);
+    testProvider.getRpcTransaction = JsonRpcProvider.prototype.getRpcTransaction;
+    testProvider.send.mockResolvedValueOnce(`0x${'ab'.repeat(32)}`);
+    const prepared = await selected.approve.populateTransaction(spender, 100n, { from: selectedAddress, chainId: 1 });
+    await expect(selectedSigner.sendUncheckedTransaction(prepared)).resolves.toBe(`0x${'ab'.repeat(32)}`);
+    expect(testProvider.send).toHaveBeenLastCalledWith('eth_sendTransaction', [
+      expect.objectContaining({
+        from: selectedAddress,
+        to: token,
+        chainId: '0x1',
+      }),
+    ]);
+  });
+
+  it('binds fresh ERC20 contracts to a replacement provider', async () => {
+    const firstSigner = { getAddress: vi.fn(async () => 'first') };
+    const replacementSigner = { getAddress: vi.fn(async () => 'replacement') };
+    testProvider.getSigner.mockResolvedValue(firstSigner);
+    const factory = vi.fn((address, _abi, signer) => ({ address, runner: signer }));
+    ethersUtil.__setContractFactory(factory as never);
+    const first = await ethersUtil.getTokenContract('0xToken');
+    ethersUtil.__setTestEthersProvider({ getSigner: async () => replacementSigner } as never);
+    const replacement = await ethersUtil.getTokenContract('0xToken');
+    expect(replacement).not.toBe(first);
+    expect(replacement.runner).toBe(replacementSigner);
+    expect(factory).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps ordinary same-account ERC20 requests available without retaining signer state', async () => {
+    const signer = { getAddress: vi.fn(async () => 'account') };
+    testProvider.getSigner.mockResolvedValue(signer);
+    const factory = vi.fn((address, _abi, currentSigner) => ({ address, runner: currentSigner }));
+    ethersUtil.__setContractFactory(factory as never);
+    const first = await ethersUtil.getTokenContract('0xToken');
+    const second = await ethersUtil.getTokenContract('0xToken');
+    expect(first.runner).toBe(signer);
+    expect(second.runner).toBe(signer);
+    expect(factory).toHaveBeenCalledTimes(2);
   });
 
   it('falls back safely when the selected network cache is corrupt', () => {

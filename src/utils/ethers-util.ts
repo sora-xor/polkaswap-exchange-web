@@ -1,6 +1,6 @@
 import { decodeAddress } from '@polkadot/util-crypto';
-import { FPNumber } from '@sora-substrate/sdk';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { ethers } from 'ethers';
 
 import { ZeroStringValue } from '@/consts';
@@ -11,8 +11,8 @@ import { PredefinedProvider } from '@/utils/connection/evm/providers';
 import { settingsStorage } from '@/utils/storage';
 import { parseStoredJson } from '@/utils/storageParsing';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import type { BridgeNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/types';
+import type { CodecString } from '@/lib/substrate/sdk';
+import type { BridgeNetworkId } from '@/lib/substrate/sdk/bridgeProxy/types';
 import type { ChainsProps } from '@walletconnect/ethereum-provider/dist/types/EthereumProvider';
 
 type ethersProvider = ethers.BrowserProvider;
@@ -20,13 +20,17 @@ type ethersProvider = ethers.BrowserProvider;
 let ethereumProvider!: any;
 let ethersInstance: ethersProvider | null = null;
 
-// Cache for ERC20 contract instances by token address (lowercased)
-const tokenContractCache = new Map<string, ethers.Contract>();
 // Cache for token decimals by token address (lowercased)
 const tokenDecimalsCache = new Map<string, number>();
-// TTL cache for gas price to reduce eth_gasPrice RPC spam
-let gasPriceCache: { value: bigint; ts: number } | null = null;
+let gasPriceCache: { provider: ethersProvider; chainId: bigint; value: bigint; ts: number } | null = null;
+let gasPriceSession = 0;
 const GAS_PRICE_TTL_MS = 5000; // 5 seconds
+
+/** Drop pending quotes as well as stored prices, including switches away and back to the same chain. */
+function invalidateGasPrice(): void {
+  gasPriceCache = null;
+  gasPriceSession += 1;
+}
 
 type ContractFactory = (
   contractAddress: string,
@@ -118,6 +122,7 @@ async function connectEvmProvider(appEvmProvider: AppEIPProvider, chainsProps: C
 }
 
 function disconnectEvmProvider(appEvmProvider?: Nullable<AppEIPProvider>): void {
+  invalidateGasPrice();
   // don't wait promise execution, that's for wallets lifecycle
   revokeWalletAccounts();
   try {
@@ -132,6 +137,7 @@ function disconnectEvmProvider(appEvmProvider?: Nullable<AppEIPProvider>): void 
 }
 
 function createWeb3Instance(provider: any) {
+  invalidateGasPrice();
   ethereumProvider = provider;
   // 'any' - because ethers throws errors after network switch
   ethersInstance = new ethers.BrowserProvider(ethereumProvider, 'any');
@@ -152,22 +158,20 @@ function getEthersInstance(): ethersProvider {
  * Should not be used in production code.
  */
 export function __setTestEthersProvider(provider: ethersProvider | null, rawProvider: any = provider): void {
+  invalidateGasPrice();
   ethereumProvider = rawProvider;
   ethersInstance = provider;
 }
 
 export function __resetTestEthersProvider(): void {
+  invalidateGasPrice();
   ethereumProvider = undefined as any;
   ethersInstance = null;
 }
 
-export function __clearTokenContractCache(): void {
-  tokenContractCache.clear();
-}
-
 export function __clearTokenDecimalsCache(): void {
   tokenDecimalsCache.clear();
-  gasPriceCache = null;
+  invalidateGasPrice();
 }
 
 export function __setContractFactory(factory: ContractFactory): void {
@@ -200,16 +204,11 @@ async function getContract(contractAddress: string, contractAbi: ethers.Interfac
 }
 
 /**
- * Return memoized ERC20 contract instance for the given token address.
+ * Bind each ERC20 request to the currently selected signer/provider. Contracts
+ * retain their signer, so caching them by token can reuse another account.
  */
 async function getTokenContract(tokenAddress: string): Promise<ethers.Contract> {
-  const key = tokenAddress?.toLowerCase?.() ?? tokenAddress;
-  const cached = tokenContractCache.get(key);
-  if (cached) return cached;
-
-  const contract = await getContract(tokenAddress, SmartContracts[SmartContractType.ERC20]);
-  tokenContractCache.set(key, contract);
-  return contract;
+  return getContract(tokenAddress, SmartContracts[SmartContractType.ERC20]);
 }
 
 /**
@@ -307,13 +306,23 @@ async function watchEthereum(cb: {
   onDisconnect: (error: any) => void;
 }): Promise<FnWithoutArgs> {
   const provider = ethereumProvider;
+  /** Discard prices before the network callback can request a new estimate. */
+  const onNetworkChange = (networkId: string) => {
+    if (provider === ethereumProvider) invalidateGasPrice();
+    cb.onNetworkChange(networkId);
+  };
+  /** Even temporary disconnections invalidate a wallet's last quote. */
+  const onDisconnect = (error: unknown) => {
+    if (provider === ethereumProvider) invalidateGasPrice();
+    cb.onDisconnect(error);
+  };
 
   if (provider) {
     const enable = ['on', 'addListener'].find((prop) => prop in provider) as string;
 
     provider[enable]('accountsChanged', cb.onAccountChange);
-    provider[enable]('chainChanged', cb.onNetworkChange);
-    provider[enable]('disconnect', cb.onDisconnect);
+    provider[enable]('chainChanged', onNetworkChange);
+    provider[enable]('disconnect', onDisconnect);
   }
 
   return function disconnect() {
@@ -321,8 +330,8 @@ async function watchEthereum(cb: {
       const disable = ['off', 'removeListener'].find((prop) => prop in provider) as string;
 
       provider[disable]('accountsChanged', cb.onAccountChange);
-      provider[disable]('chainChanged', cb.onNetworkChange);
-      provider[disable]('disconnect', cb.onDisconnect);
+      provider[disable]('chainChanged', onNetworkChange);
+      provider[disable]('disconnect', onDisconnect);
     }
   };
 }
@@ -455,19 +464,42 @@ async function getEvmNetworkId(): Promise<number> {
   return Number(network.chainId);
 }
 
-async function getEvmGasPrice(): Promise<bigint> {
-  const now = Date.now();
-  if (gasPriceCache && now - gasPriceCache.ts < GAS_PRICE_TTL_MS) {
-    return gasPriceCache.value;
+/** Parse a positive JSON-RPC quantity without passing through JavaScript number arithmetic. */
+function positiveRpcQuantity(value: unknown): bigint {
+  if (typeof value !== 'string' || !/^0x[1-9a-fA-F][0-9a-fA-F]{0,63}$/.test(value)) {
+    throw new Error('Invalid EVM quantity');
   }
-  const ethersInstance = getEthersInstance();
-  const priorityFee = BigInt('1500000000'); // 1.5 GWEI
-  const baseFeeHex = await ethersInstance.send('eth_gasPrice', []); // hex
-  const baseFee = BigInt(parseInt(baseFeeHex, 16));
-  const baseFeeMarket = (baseFee * BigInt(1355)) / BigInt(1000); // market rate like in Metamask
-  const gasPrice = baseFeeMarket + priorityFee;
+  return BigInt(value);
+}
 
-  gasPriceCache = { value: gasPrice, ts: now };
+/** Bind the quote to the wallet's current chain, including during an asynchronous network switch. */
+async function getEvmGasPrice(expectedChainId?: number): Promise<bigint> {
+  const provider = getEthersInstance();
+  const session = gasPriceSession;
+  // BrowserProvider in "any" mode can return the preceding network on its first getNetwork after a switch.
+  const chainId = positiveRpcQuantity(await provider.send('eth_chainId', []));
+  if (expectedChainId !== undefined && chainId !== BigInt(expectedChainId)) {
+    throw new Error('EVM wallet is on a different network');
+  }
+  if (session !== gasPriceSession || provider !== ethersInstance) throw new Error('EVM provider changed');
+  const now = Date.now();
+  const cached = gasPriceCache;
+  if (
+    cached?.provider === provider &&
+    cached.chainId === chainId &&
+    now >= cached.ts &&
+    now - cached.ts < GAS_PRICE_TTL_MS
+  ) {
+    return cached.value;
+  }
+  const baseFee = positiveRpcQuantity(await provider.send('eth_gasPrice', []));
+  const gasPrice = (baseFee * 1355n) / 1000n + 1_500_000_000n;
+  if (gasPrice > ethers.MaxUint256) throw new Error('EVM gas price exceeds uint256');
+  const currentChain = positiveRpcQuantity(await provider.send('eth_chainId', []));
+  if (session !== gasPriceSession || provider !== ethersInstance || currentChain !== chainId) {
+    throw new Error('EVM provider or network changed');
+  }
+  gasPriceCache = { provider, chainId, value: gasPrice, ts: now };
   return gasPrice;
 }
 
@@ -709,7 +741,6 @@ export default {
   storeSelectedBridgeType,
   __setTestEthersProvider,
   __resetTestEthersProvider,
-  __clearTokenContractCache,
   __clearTokenDecimalsCache,
   __setContractFactory,
   __resetContractFactory,

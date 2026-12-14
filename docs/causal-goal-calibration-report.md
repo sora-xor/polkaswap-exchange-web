@@ -7,8 +7,8 @@ only. It neither acquires data nor changes the frozen experiment. See the
 From the repository root:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/report-causal-goal-calibration.ts RUN_DIRECTORY > REPORT.json
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/report-causal-goal-calibration.ts RUN_DIRECTORY --markdown > REPORT.md
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/report-causal-goal-calibration.ts RUN_DIRECTORY > REPORT.json
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/report-causal-goal-calibration.ts RUN_DIRECTORY --markdown > REPORT.md
 ```
 
 Replace paths with the retained run directory and new output files. Exit 0 means

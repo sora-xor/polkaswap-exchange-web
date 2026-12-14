@@ -21,5 +21,5 @@ All inputs and completed outputs are detached and frozen. An unsafe object or in
 Synthetic verification:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-bootstrap-requests.spec.ts tests/unit/scripts/bots/accumulation-quote-transport.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-bootstrap-requests.spec.ts tests/unit/scripts/bots/accumulation-quote-transport.spec.ts
 ```
