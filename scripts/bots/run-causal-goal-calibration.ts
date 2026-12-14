@@ -270,7 +270,7 @@ const EXTRA = [
   'yarn.lock',
   'tsconfig.json',
   '.yarnrc.yml',
-  '.yarn/releases/yarn-4.10.3.cjs',
+  '.yarn/releases/yarn-4.18.1.cjs',
 ];
 export const CAUSAL_ACQUISITION_LIMITS = Object.freeze({
   warmupRequests: 2,

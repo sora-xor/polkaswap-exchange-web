@@ -21,7 +21,7 @@ node node_modules/tsx/dist/cli.mjs --tsconfig scripts/bots/tsconfig.accumulation
 Or run its bounded unit wrapper:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-standalone-runtime.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-standalone-runtime.spec.ts
 ```
 
 The wrapper uses an argument array, no shell, a minimal environment, a 10-second child timeout and a 64 KiB output bound. It requires exit zero, no signal, no unexpected stderr diagnostics, and the exact small JSON smoke receipt. Known warnings from the retained minimal synthetic metadata (missing Event/u16 lookup definitions) and Node 26/tsx deprecation are bounded and checked explicitly without suppressing them. This smoke-only allowance does not change the admission worker’s empty-stderr requirement. It does not inherit `NODE_OPTIONS`, tsx config overrides or the Vitest environment into the child.

@@ -52,8 +52,8 @@ describe('run-vitest-unit', () => {
   it('resolves the pinned Yarn release from .yarnrc.yml', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'run-vitest-unit-'));
     await mkdir(path.join(root, '.yarn', 'releases'), { recursive: true });
-    await writeFile(path.join(root, '.yarnrc.yml'), 'yarnPath: .yarn/releases/yarn-4.10.3.cjs\n', 'utf8');
+    await writeFile(path.join(root, '.yarnrc.yml'), 'yarnPath: .yarn/releases/yarn-4.18.1.cjs\n', 'utf8');
 
-    expect(resolveYarnEntry(root)).toBe(path.join(root, '.yarn', 'releases', 'yarn-4.10.3.cjs'));
+    expect(resolveYarnEntry(root)).toBe(path.join(root, '.yarn', 'releases', 'yarn-4.18.1.cjs'));
   });
 });

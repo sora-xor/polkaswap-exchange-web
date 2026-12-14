@@ -86,7 +86,7 @@ After approval, refresh finalized reserves and full-route quotes; prepare exact 
 
 ```sh
 node scripts/liquidity/native-xor-sizing.mjs output/tonswap-growth/native-xor-liquidity-sizing-2026-09-25.json
-node .yarn/releases/yarn-4.10.3.cjs vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/liquidity/native-xor-sizing.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/liquidity/native-xor-sizing.spec.ts
 ```
 
 The [script](../scripts/liquidity/native-xor-sizing.mjs) reads one finalized snapshot, validates genesis and asset precision, records reserves and metadata, and compares eight public quotes before calculating capital with integer arithmetic. It has a two-minute outer deadline and no wallet, signing, purchase-order or submission API. It writes local evidence only. [Tests](../tests/unit/scripts/liquidity/native-xor-sizing.spec.ts) cover exact units, deposit boundaries, sufficient reserves, invalid limits and refusal to extrapolate mismatched routing or fees. Scoped lint and focused tests pass.

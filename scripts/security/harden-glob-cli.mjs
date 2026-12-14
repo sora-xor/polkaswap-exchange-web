@@ -4,16 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 // SHA-256 of the original standalone distributables and their minified extglobOpen bindings.
-// Yarn 4.10.3 in this repo differs from the registry file by a pre-existing space removal.
 const bindings = new Map([
-  [
-    '3ab8877d4bfbbcfcc1b3514801a23290015dd6b5d0ec9974385bc319bf99b980',
-    ['it=(x,w)=>{', 'let P={...E[w],conditions:1,inner:""}', 't,g.index,w'],
-  ],
-  [
-    'cd71753d68307301d21034efaf20bd8eee81f9450af75f068477bf9011bb9ad4',
-    ['it=(x,w)=>{', 'let P={...E[w],conditions:1,inner:""}', 't,g.index,w'],
-  ],
   [
     'a28ad591febb769f939c11f82f89bacad0b0fac0c884d3b78fa2aaaee970907e',
     ['ft=(x,C)=>{', 'let P={...m[C],conditions:1,inner:""}', 't,d.index,C'],

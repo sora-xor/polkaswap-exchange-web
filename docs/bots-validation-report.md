@@ -11,5 +11,5 @@
 The focused component suite covers exact ranges, native theme tokens, absent playback controls, immutable completed evidence during subsequent progress, conditional purge markers, unavailable evidence, and signed financial summaries:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs test:unit tests/unit/features/bot-trading/ValidationReport.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs test:unit tests/unit/features/bot-trading/ValidationReport.spec.ts
 ```

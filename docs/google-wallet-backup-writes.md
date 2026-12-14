@@ -33,7 +33,7 @@ Official contracts: [GAPI request thenables and response objects](https://github
 Focused command:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs exec vitest run --config vitest.config.mjs --project unit tests/unit/lib/soraneo-wallet/services/google/api.spec.ts tests/unit/lib/soraneo-wallet/services/google/index.spec.ts tests/unit/lib/soraneo-wallet/services/google/wallet/accounts.spec.ts tests/unit/lib/soraneo-wallet/components/Connection/ConnectionView.spec.ts tests/unit/lib/soraneo-wallet/components/Connection/CreateAccount.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec vitest run --config vitest.config.mjs --project unit tests/unit/lib/soraneo-wallet/services/google/api.spec.ts tests/unit/lib/soraneo-wallet/services/google/index.spec.ts tests/unit/lib/soraneo-wallet/services/google/wallet/accounts.spec.ts tests/unit/lib/soraneo-wallet/components/Connection/ConnectionView.spec.ts tests/unit/lib/soraneo-wallet/components/Connection/CreateAccount.spec.ts
 ```
 
 Result on 2026-09-25: 5 suites / 54 tests passed; scoped ESLint passed. Logs: `output/tonswap-growth/google-backup-write-tests.log` and `google-backup-write-lint.log`. No full application suite or deployment was run for this isolated change.
