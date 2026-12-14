@@ -149,6 +149,8 @@ describe('ETH bridge utils', () => {
     expect(isUnsignedFromPart({ type: 'EthBridgeOutgoing' } as any)).toBe(true);
     expect(isUnsignedFromPart({ type: 'EthBridgeOutgoing', blockId: '0xblock' } as any)).toBe(false);
     expect(isUnsignedFromPart({ type: 'EthBridgeOutgoing', txId: '0xtx' } as any)).toBe(false);
+    expect(isUnsignedFromPart({ type: 'EthBridgeOutgoing', hash: '0xrequest' } as any)).toBe(false);
+    expect(isUnsignedFromPart({ type: 'EthBridgeOutgoing', externalHash: '0xclaim' } as any)).toBe(false);
     expect(isUnsignedFromPart({ type: 'EthBridgeIncoming' } as any)).toBe(true);
     expect(isUnsignedFromPart({ type: 'EthBridgeIncoming', externalHash: '0xexternal' } as any)).toBe(false);
   });
@@ -185,6 +187,13 @@ describe('ETH bridge utils', () => {
     ).toBe(false);
     expect(
       isWaitingForAction({ type: 'EthBridgeOutgoing', transactionState: ETH_BRIDGE_STATES.EVM_PENDING } as any)
+    ).toBe(false);
+    expect(
+      isWaitingForAction({
+        type: 'EthBridgeOutgoing',
+        transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
+        payload: { hashiRequestFailure: BridgeTxStatus.Broken },
+      } as never)
     ).toBe(false);
   });
 

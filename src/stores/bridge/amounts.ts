@@ -1,6 +1,7 @@
 import { FPNumber } from '@/lib/substrate/sdk';
 
 import type { CodecString } from '@/lib/substrate/sdk';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { SwapQuote } from '@/lib/substrate/liquidity-proxy/types';
 import type { Nullable } from '@/types/common';
 
@@ -11,6 +12,21 @@ export type BridgeCounterAmountParams = {
   isEthDenominatedAsset: boolean;
   isSoraToEvm: boolean;
   denominator: string | number;
+};
+
+/** Both sides of the form must be representable at the coarser of the two network precisions. */
+export const getBridgeAmountDecimals = (
+  asset?: Nullable<Pick<RegisteredAccountAsset, 'decimals' | 'externalDecimals'>>
+): number =>
+  Math.min(asset?.decimals ?? FPNumber.DEFAULT_PRECISION, asset?.externalDecimals ?? FPNumber.DEFAULT_PRECISION);
+
+/** Check the original digits before FPNumber can drop dust. Empty drafts and trailing zeroes are harmless. */
+export const hasBridgeAmountPrecision = (amount: Nullable<string> | undefined, decimals: number): boolean => {
+  if (amount == null || amount === '') return true;
+  if (!Number.isSafeInteger(decimals) || decimals < 0 || !/^\d+(?:\.\d*)?$/.test(amount)) return false;
+
+  const fraction = amount.split('.')[1] ?? '';
+  return !/[1-9]/.test(fraction.slice(decimals));
 };
 
 /**

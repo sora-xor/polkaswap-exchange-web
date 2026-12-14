@@ -203,6 +203,60 @@ describe('useWeb3Store', () => {
     expect(web3Store.denominator.toString()).toBe('1000000');
   });
 
+  it('restores a string Ethereum ID as the numeric chain ID expected by Hashi history', async () => {
+    const web3Store = useWeb3Store();
+    web3Store.ethBridgeEvmNetwork = EvmNetworkId.EthereumMainnet;
+    web3Store.evmProviderNetwork = EvmNetworkId.EthereumMainnet;
+    shared.getSelectedBridgeTypeMock.mockReturnValue(BridgeNetworkType.Eth);
+    shared.getSelectedNetworkMock.mockReturnValue('1');
+
+    await web3Store.restoreSelectedNetwork();
+
+    expect(web3Store.networkSelected).toBe(1);
+    expect(web3Store.isValidNetwork).toBe(true);
+    expect(shared.storeSelectedNetworkMock).toHaveBeenCalledWith(1);
+  });
+
+  it.each(['constructor', '__proto__', 'toString'])('ignores inherited network key %s in storage', async (id) => {
+    const web3Store = useWeb3Store();
+    shared.getSelectedBridgeTypeMock.mockReturnValue(BridgeNetworkType.Evm);
+    shared.getSelectedNetworkMock.mockReturnValue(id);
+
+    await web3Store.restoreSelectedNetwork();
+
+    expect(web3Store.networkType).toBe(BridgeNetworkType.Eth);
+    expect(web3Store.networkSelected).toBe(web3Store.ethBridgeEvmNetwork);
+    expect(shared.storeSelectedNetworkMock).toHaveBeenCalledWith(web3Store.ethBridgeEvmNetwork);
+  });
+
+  it.each([true, false])('restores a configured EVM network only when enabled (%s)', async (enabled) => {
+    const web3Store = useWeb3Store();
+    const id = EvmNetworkId.BinanceSmartChainMainnet;
+    web3Store.setEvmNetworksApp([id]);
+    if (enabled) web3Store.supportedApps[BridgeNetworkType.Evm][id] = {};
+    shared.getSelectedBridgeTypeMock.mockReturnValue(BridgeNetworkType.Evm);
+    shared.getSelectedNetworkMock.mockReturnValue(String(id));
+
+    await web3Store.restoreSelectedNetwork();
+
+    expect(web3Store.networkType).toBe(enabled ? BridgeNetworkType.Evm : BridgeNetworkType.Eth);
+    expect(web3Store.networkSelected).toBe(enabled ? id : web3Store.ethBridgeEvmNetwork);
+  });
+
+  it('preserves an enabled Substrate network ID when restoring storage', async () => {
+    const web3Store = useWeb3Store();
+    web3Store.setSubNetworkApps({ [SubNetworkId.Liberland]: true });
+    web3Store.supportedApps[BridgeNetworkType.Sub] = [SubNetworkId.Liberland];
+    shared.getSelectedBridgeTypeMock.mockReturnValue(BridgeNetworkType.Sub);
+    shared.getSelectedNetworkMock.mockReturnValue(SubNetworkId.Liberland);
+
+    await web3Store.restoreSelectedNetwork();
+
+    expect(web3Store.networkType).toBe(BridgeNetworkType.Sub);
+    expect(web3Store.networkSelected).toBe(SubNetworkId.Liberland);
+    expect(shared.storeSelectedNetworkMock).toHaveBeenCalledWith(SubNetworkId.Liberland);
+  });
+
   it('opens Liberland before supported bridge apps install the Sub node catalog', async () => {
     const openMock = vi.fn(async () => undefined);
     const stopMock = vi.fn(async () => undefined);

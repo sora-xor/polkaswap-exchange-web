@@ -40,7 +40,12 @@ let lastEvmBlockPollTs = 0;
  * Creates the bridge-owned sign dialog controller expected by wallet signing utilities.
  */
 export const createBridgeSignDialogController = (
-  store: BridgeRealtimeStoreLike
+  store: Pick<BridgeRealtimeStoreLike, 'flags' | 'setSignTxDialogVisibility'> & {
+    $subscribe: (
+      callback: (mutation: unknown, state: Pick<BridgeState, 'flags'>) => void,
+      options: { detached: boolean; flush: 'sync' }
+    ) => () => void;
+  }
 ): TransactionSignVisibilityController => {
   return {
     setVisibility: (visible: boolean) => {

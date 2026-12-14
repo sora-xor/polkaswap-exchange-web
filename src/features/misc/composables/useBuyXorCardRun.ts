@@ -268,6 +268,10 @@ export function useBuyXorCardRun(options: BuyXorCardRunOptions) {
       const prepared = await funding.prepareEthereumFunding(asset, amount);
       if (!isPurchaseActive(owner, account)) return;
       if (!prepared) return fail('send', 'bridge');
+      // The guided route has no mounted bridge form to refresh the fee after its prefill.
+      await bridge.updateExternalNetworkFee();
+      if (!isPurchaseActive(owner, account)) return;
+      if (!bridge.isExternalNetworkFeeReady || bridge.form.amountSend !== amount) return fail('send', 'bridge');
       const row = (await bridge.generateHistoryItem({
         payload: getTonswapBridgeFundingPayload('xor', asset),
       })) as EthHistory;

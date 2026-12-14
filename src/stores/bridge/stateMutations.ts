@@ -149,7 +149,10 @@ export const syncExternalTransferFeeCompat = (
 /**
  * Writes the external network fee.
  */
-export const syncExternalNetworkFeeCompat = (store: BridgeStateStoreLike, fee?: Nullable<CodecString>): CodecString => {
+export const syncExternalNetworkFeeCompat = (
+  store: Pick<BridgeState, 'fees'>,
+  fee?: Nullable<CodecString>
+): CodecString => {
   store.fees.externalNetworkFee = fee ?? ZeroStringValue;
 
   return store.fees.externalNetworkFee;

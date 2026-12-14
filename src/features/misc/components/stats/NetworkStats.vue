@@ -11,11 +11,11 @@
 
     <div class="stats-row">
       <div
-        v-for="{ title, tooltip, value, change } in statsColumns"
+        v-for="{ title, tooltip, value, change, pending } in statsColumns"
         :key="title"
         class="stats-column app-loading-overlay__host"
       >
-        <div v-if="loadingState" class="app-loading-overlay el-loading-mask">
+        <div v-if="pending" class="app-loading-overlay el-loading-mask">
           <div class="app-loading-overlay__spinner el-loading-spinner"></div>
         </div>
         <s-card size="small" border-radius="mini">
@@ -36,7 +36,9 @@
               :integer-only="!value.amount.includes(FPNumber.DELIMITERS_CONFIG.decimal)"
               symbol-as-decimal
             ></formatted-amount>
-            <span v-else data-testid="network-metric-unavailable">{{ t('footer.statistics.title.unavailable') }}</span>
+            <span v-else-if="!pending" data-testid="network-metric-unavailable">
+              {{ t('footer.statistics.title.unavailable') }}
+            </span>
             <price-change v-if="change" :value="change"></price-change>
           </div>
         </s-card>
@@ -114,13 +116,15 @@ import type { AmountWithSuffix } from '@/types/formats';
 import type { Nullable } from '@/types/common';
 import { calcPriceChange, formatAmountWithSuffix } from '@/utils';
 
-type NetworkSnapshot = NetworkCounts & { activeAccounts: FPNumber | null; archivedDays: ArchiveDayCounts[] };
+/** An undefined active count is still loading. Null means coverage or activity was unavailable. */
+type NetworkSnapshot = NetworkCounts & { activeAccounts: Nullable<FPNumber>; archivedDays: ArchiveDayCounts[] };
 
 type NetworkStatsColumn = {
   value: AmountWithSuffix | null;
   change: FPNumber | null;
   title: string;
   tooltip: string;
+  pending: boolean;
 };
 
 const props = withDefaults(
@@ -141,7 +145,7 @@ const hasResolvedData = ref(false);
 let pendingRead: AbortController | undefined;
 
 const parentLoading = computed(() => props.parentLoading);
-const { loading, withLoading, withParentLoading } = useLoading({ parentLoading });
+const { withParentLoading } = useLoading({ parentLoading });
 const { t, tc, TranslationConsts } = useTranslation();
 const settingsStore = useSettingsStore();
 const nodeIsConnected = computed(() => settingsStore.nodeIsConnected);
@@ -150,7 +154,7 @@ const indexerEndpoint = computed(() => {
 
   return type ? (settingsStore.indexers?.[type]?.endpoint ?? '') : '';
 });
-const loadingState = computed(() => parentLoading.value || loading.value || !hasResolvedData.value);
+const loadingState = computed(() => parentLoading.value || !hasResolvedData.value);
 
 const arrow = String.fromCodePoint(0x2192);
 const archivedFields = ['transactions', 'bridgeIncomingTransactions', 'bridgeOutgoingTransactions'] as const;
@@ -194,67 +198,65 @@ const statsColumns = computed<NetworkStatsColumn[]>(() => {
     return {
       title,
       tooltip,
+      pending: loadingState.value || current === undefined,
       value: current ? formatAmountWithSuffix(current) : null,
       change: current && previous ? calcPriceChange(current, previous) : null,
     } satisfies NetworkStatsColumn;
   });
 });
 
-/** Distinct counts from retained transactions need the same period’s transaction coverage. */
+/** Publish the four counters first. Only the active count waits for the separate activity read. */
 async function fetchPeriod(
+  target: typeof currData,
   from: number,
   to: number,
   type: SnapshotFilter['type'],
-  signal: AbortSignal
-): Promise<NetworkSnapshot> {
-  const [metrics, activity] = await Promise.allSettled([
-    readNetworkPeriodCounts(
-      from,
-      to,
-      type,
-      signal,
-      settingsStore.soraNetwork === SoraNetwork.Prod ? 'creation' : 'participation'
-    ),
-    // Account activity accepts an inclusive lower bound. The Stats period is (to, from].
-    fetchActiveAccounts(from, to + 1),
-  ]);
-  const period = metrics.status === 'fulfilled' ? metrics.value : null;
+  signal: AbortSignal,
+  metric: 'creation' | 'participation'
+): Promise<void> {
+  // Account activity accepts an inclusive lower bound. The Stats period is (to, from].
+  const activity = fetchActiveAccounts(from, to + 1).catch(() => null);
+  const period = await readNetworkPeriodCounts(from, to, type, signal, metric).catch(() => null);
+  if (signal.aborted) return;
   const counts = period?.counts;
-  return {
+  const snapshot: NetworkSnapshot = {
     transactions: counts?.transactions ?? null,
     accounts: counts?.accounts ?? null,
     bridgeIncomingTransactions: counts?.bridgeIncomingTransactions ?? null,
     bridgeOutgoingTransactions: counts?.bridgeOutgoingTransactions ?? null,
     archivedDays: period?.archivedDays ?? [],
-    activeAccounts:
-      period?.retainedTransactionsComplete && counts?.transactions && activity.status === 'fulfilled'
-        ? activity.value
-        : null,
+    activeAccounts: period?.retainedTransactionsComplete && counts?.transactions ? undefined : null,
   };
+  target.value = Object.freeze(snapshot);
+  if (snapshot.activeAccounts === undefined) {
+    void activity.then((activeAccounts) => {
+      if (!signal.aborted) target.value = Object.freeze({ ...snapshot, activeAccounts });
+    });
+  }
 }
 
-/** Refresh both periods together and discard obsolete results when the filter or endpoint changes. */
+/** Let other indexer requests run between the two mainnet account creation queries. */
 const updateData = async () => {
   pendingRead?.abort();
-  const controller = new AbortController();
-  pendingRead = controller;
-  await withLoading(async () => {
-    await withParentLoading(async () => {
-      const { type, count } = filter.value;
-      const { from, to, previousFrom, previousTo } = createStatsRange(Date.now(), SECONDS_IN_TYPE[type], count);
-      const [current, previous] = await Promise.all([
-        fetchPeriod(from, to, type, controller.signal),
-        fetchPeriod(previousFrom, previousTo, type, controller.signal),
-      ]);
-      if (controller.signal.aborted) return;
-      currData.value = Object.freeze(current);
-      prevData.value = Object.freeze(previous);
-      hasResolvedData.value =
-        nodeIsConnected.value ||
-        Boolean(indexerEndpoint.value) ||
-        columns.value.some(({ prop }) => current[prop] !== null) ||
-        current.archivedDays.length > 0;
-    });
+  pendingRead = new AbortController();
+  const { signal } = pendingRead;
+  currData.value = null;
+  prevData.value = null;
+  hasResolvedData.value = false;
+  await withParentLoading(async () => {
+    if (signal.aborted) return;
+    const { type, count } = filter.value;
+    const { from, to, previousFrom, previousTo } = createStatsRange(Date.now(), SECONDS_IN_TYPE[type], count);
+    const metric = settingsStore.soraNetwork === SoraNetwork.Prod ? 'creation' : 'participation';
+    const current = fetchPeriod(currData, from, to, type, signal, metric);
+    if (metric === 'participation') void fetchPeriod(prevData, previousFrom, previousTo, type, signal, metric);
+    await current;
+    if (signal.aborted || !currData.value) return;
+    const snapshot = currData.value;
+    const hasCounts = columns.value.some(({ prop }) => snapshot[prop] != null);
+    hasResolvedData.value =
+      nodeIsConnected.value || Boolean(indexerEndpoint.value) || hasCounts || snapshot.archivedDays.length > 0;
+    if (metric === 'creation' && hasCounts) void fetchPeriod(prevData, previousFrom, previousTo, type, signal, metric);
   });
 };
 
@@ -265,6 +267,7 @@ const changeFilter = (value: SnapshotFilter) => {
 
 watch(nodeIsConnected, (connected) => {
   if (!connected) {
+    pendingRead?.abort();
     hasResolvedData.value = false;
     return;
   }
@@ -274,8 +277,7 @@ watch(nodeIsConnected, (connected) => {
   }
 });
 
-watch(indexerEndpoint, (endpoint, previousEndpoint) => {
-  if (endpoint === previousEndpoint) return;
+watch([indexerEndpoint, () => settingsStore.soraNetwork], ([endpoint]) => {
   pendingRead?.abort();
   currData.value = null;
   prevData.value = null;

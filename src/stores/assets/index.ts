@@ -57,23 +57,27 @@ const buildInitialState = (): AssetsState => ({
   registeredAssetsFetching: false,
 });
 
-type RegisteredAssetsRequest = Readonly<{
-  id: number;
-  networkType: Nullable<BridgeNetworkType>;
-  networkSelected: unknown;
-}>;
+type RegisteredAssetsRequest = {
+  readonly kind: 'registry' | 'metadata';
+  readonly networkType: Nullable<BridgeNetworkType>;
+  readonly networkSelected: unknown;
+  refreshMetadata: boolean;
+};
 
 const registeredAssetsRequests = new WeakMap<object, RegisteredAssetsRequest>();
-let registeredAssetsRequestId = 0;
 
 /** Captures the network selection that owns a registry refresh. */
-const beginRegisteredAssetsRequest = (store: object): RegisteredAssetsRequest => {
+const beginRegisteredAssetsRequest = (
+  store: object,
+  kind: RegisteredAssetsRequest['kind']
+): RegisteredAssetsRequest => {
   const web3Store = useWeb3Store();
-  const request = Object.freeze({
-    id: ++registeredAssetsRequestId,
+  const request = {
+    kind,
     networkType: web3Store.networkType,
     networkSelected: web3Store.networkSelected,
-  });
+    refreshMetadata: false,
+  };
 
   registeredAssetsRequests.set(store, request);
   return request;
@@ -337,8 +341,9 @@ export const useAssetsStore = defineStore('assets', {
       registeredAssetsRequests.delete(this);
       this.$patch(buildInitialState());
     },
+    /** Keeps the network registry authoritative while the wallet connects or changes chains. */
     async getRegisteredAssets(): Promise<void> {
-      const request = beginRegisteredAssetsRequest(this);
+      const request = beginRegisteredAssetsRequest(this, 'registry');
       this.setRegisteredAssetsFetching(true);
 
       try {
@@ -346,11 +351,13 @@ export const useAssetsStore = defineStore('assets', {
         if (!isCurrentRegisteredAssetsRequest(this, request)) return;
 
         const assets = convertRegisteredAssets(registeredAssets);
-        const updated = await updateAssetsData(assets, request);
-
-        if (isCurrentRegisteredAssetsRequest(this, request)) {
-          this.setRegisteredAssets(updated);
-        }
+        // A provider change during enrichment invalidates only the metadata, not the registry.
+        do {
+          request.refreshMetadata = false;
+          const updated = await updateAssetsData(assets, request);
+          if (!isCurrentRegisteredAssetsRequest(this, request)) return;
+          if (!request.refreshMetadata) this.setRegisteredAssets(updated);
+        } while (request.refreshMetadata);
       } catch (error) {
         // Network APIs may be unavailable during boot (or in E2E stubs).
         // Fall back silently to an empty registry so the UI can still render.
@@ -376,8 +383,15 @@ export const useAssetsStore = defineStore('assets', {
           return [];
       }
     },
+    /** Coalesces wallet updates into a pending load instead of enriching the previous network's assets. */
     async updateRegisteredAssets(): Promise<void> {
-      const request = beginRegisteredAssetsRequest(this);
+      const pending = registeredAssetsRequests.get(this);
+      if (pending?.kind === 'registry' && this.registeredAssetsFetching) {
+        if (isCurrentRegisteredAssetsRequest(this, pending)) pending.refreshMetadata = true;
+        return;
+      }
+
+      const request = beginRegisteredAssetsRequest(this, 'metadata');
       this.setRegisteredAssetsFetching(true);
 
       try {

@@ -56,7 +56,10 @@ const createNetworkData = (id: string): NetworkData => ({
 const getSupportedAppsSpy = vi.fn();
 const restoreSelectedNetworkSpy = vi.fn();
 const getRegisteredAssetsSpy = vi.fn();
+const valAssetId = '0x020004' + '0'.repeat(58);
+const registry: Record<string, object> = {};
 const bridgeStoreMock = {
+  updateForm: vi.fn(),
   resetBlockUpdatesSubscription: vi.fn(),
   resetOutgoingMaxLimitSubscription: vi.fn(),
   setSignTxDialogVisibility: vi.fn(),
@@ -124,6 +127,8 @@ vi.mock('@/stores/bridge', () => ({
 
 vi.mock('@/stores/assets', () => ({
   useAssetsStore: () => ({
+    registeredAssets: registry,
+    assetDataByAddress: (id: string) => (id === valAssetId ? { symbol: 'VAL' } : null),
     getRegisteredAssets: (...args: unknown[]) => getRegisteredAssetsSpy(...args),
   }),
 }));
@@ -243,6 +248,7 @@ describe('BridgeContainer.vue', () => {
     setActivePinia(createPinia());
     guidedRoute.path = '/bridge';
     guidedRoute.query = {};
+    delete registry[valAssetId];
     prepareEthereumFundingSpy.mockReset().mockResolvedValue({ symbol: 'DAI' });
     cancelPreparationSpy.mockReset();
     fundingPreparing.value = false;
@@ -298,6 +304,49 @@ describe('BridgeContainer.vue', () => {
         trackLogin: trackLoginRef,
       };
     });
+  });
+
+  it('applies the wallet token only after network restoration and never replays an old amount on reconnect', async () => {
+    guidedRoute.query = { assetId: valAssetId, amount: '123', isIncoming: 'true' };
+    restoreSelectedNetworkSpy.mockImplementation(async () => {
+      registry[valAssetId] = {};
+    });
+    const wrapper = await mountBridgeContainer();
+    await subscriptionsArgs.startSubscriptions[2]();
+    await subscriptionsArgs.startSubscriptions[2]();
+    expect(bridgeStoreMock.updateForm).toHaveBeenCalledWith({
+      isSoraToEvm: true,
+      amountSend: '',
+      amountReceived: '',
+      focusedField: null,
+    });
+    expect(setAssetAddressSpy).toHaveBeenCalledExactlyOnceWith(valAssetId);
+    wrapper.unmount();
+  });
+
+  it('never preselects an unregistered wallet asset or accepts a malformed ID', async () => {
+    guidedRoute.query = { assetId: 'invalid' };
+    const wrapper = await mountBridgeContainer();
+    await subscriptionsArgs.startSubscriptions[2]();
+    expect(setAssetAddressSpy).not.toHaveBeenCalled();
+    guidedRoute.query = { assetId: valAssetId };
+    await subscriptionsArgs.startSubscriptions[2]();
+    expect(setAssetAddressSpy).toHaveBeenCalledExactlyOnceWith(undefined);
+    await nextTick();
+    expect(wrapper.find('[role="status"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('ignores a wallet preselection if the user leaves while the registry loads', async () => {
+    guidedRoute.query = { assetId: valAssetId };
+    registry[valAssetId] = {};
+    const wrapper = await mountBridgeContainer();
+    restoreSelectedNetworkSpy.mockImplementation(async () => {
+      guidedRoute.path = '/bridge/history';
+    });
+    await subscriptionsArgs.startSubscriptions[2]();
+    expect(setAssetAddressSpy).not.toHaveBeenCalled();
+    wrapper.unmount();
   });
 
   it('configures bridge subscription lifecycle actions', async () => {

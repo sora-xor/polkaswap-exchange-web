@@ -145,6 +145,7 @@ import TokenInput from '@/components/shared/Input/TokenInput.vue';
 import { useWalletStore } from '@/stores/wallet';
 import SFloatInput from '@/lib/soramitsu-ui/components/Input/SFloatInput.vue';
 import { getMaxValue } from '@/utils';
+import { updateFpNumberLocale } from '@/utils/fp-locale';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
@@ -184,6 +185,62 @@ describe('TokenInput', () => {
     decimals: 18,
     externalDecimals: 18,
   };
+
+  it.each([
+    ['de', '12,34', '1000000000000000000', 18, '12.34', '12,34'],
+    ['de', '1.234,56', '1000000000000000000', 18, '1234.56', '1.234,56'],
+    ['en', '1', '3000000000000000000', 6, '0.333333', '0.333333'],
+    ['en', '2', '3000000000000000000', 6, '0.666666', '0.666666'],
+    ['en', '1', '200000000000000000001', 6, '0.004999', '0.004999'],
+    ['en', '1', '3000000000000000000', 0, '0', '0'],
+    ['en', '5', '3000000000000000000', 0, '1', '1'],
+  ] as const)(
+    'converts %s fiat input %s without exceeding token precision (%s, %s)',
+    async (locale, amount, price, decimals, expectedAmount, display) => {
+      const original = { ...FPNumber.DELIMITERS_CONFIG };
+      try {
+        updateFpNumberLocale(locale);
+        priceState.codec = price;
+        Object.assign(useWalletStore(), { exchangeRate: 1 });
+        const current = ref('');
+        const harness = defineComponent({
+          setup: () => () =>
+            h(TokenInput, {
+              token: { ...token, externalDecimals: decimals },
+              decimals,
+              title: 'From',
+              modelValue: current.value,
+              'onUpdate:modelValue': (value: string) => {
+                current.value = value;
+              },
+            }),
+        });
+        const wrapper = mount(harness, {
+          global: {
+            components: { 's-float-input': SFloatInput },
+            stubs: { 's-slider': SliderStub, 'token-select-button': TokenSelectButtonStub },
+          },
+        });
+        const fiat = wrapper.get<HTMLInputElement>('input[aria-label="From amount in usd"]');
+        const main = wrapper.get<HTMLInputElement>('input[aria-label="From AAA amount"]');
+        await fiat.trigger('focus');
+        await fiat.setValue(amount);
+        await fiat.trigger('blur');
+        expect(current.value).toBe(expectedAmount);
+        expect(main.element.value).toBe(display);
+        if (locale === 'de') expect(fiat.element.value).toBe(display);
+        if (decimals === 0) expect(fiat.element.value).toBe(expectedAmount === '0' ? '' : '3.00');
+        await main.trigger('focus');
+        await main.setValue(locale === 'de' ? amount : '1.123456789');
+        await main.trigger('blur');
+        if (locale === 'de') expect(current.value).toBe(expectedAmount);
+        if (decimals === 6) expect(current.value).toBe('1.123456');
+        wrapper.unmount();
+      } finally {
+        Object.assign(FPNumber.DELIMITERS_CONFIG, original);
+      }
+    }
+  );
 
   it.each([
     ['123456789012345678.123456789012345678', '123,456,789,012,345,678.12'],

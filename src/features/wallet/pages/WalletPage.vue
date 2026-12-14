@@ -127,7 +127,7 @@ const handleLiquidity = async (asset: AccountAsset) => {
 };
 
 const handleBridge = (asset: AccountAsset) => {
-  vueRouter.push({ name: PageNames.Bridge, params: { address: asset.address } });
+  vueRouter.push({ name: PageNames.Bridge, query: { assetId: asset.address } });
 };
 </script>
 

@@ -723,6 +723,7 @@ export const useWeb3Store = defineStore('web3-legacy', {
         await Promise.allSettled([this.connectSelectedSubNetwork()]);
       }
     },
+    /** Restore only enabled catalog entries, using their typed IDs for bridge history. */
     async restoreSelectedNetwork(): Promise<void> {
       const { default: ethersUtil } = await loadEthersUtil();
       const rawType = ethersUtil.getSelectedBridgeType();
@@ -733,10 +734,11 @@ export const useWeb3Store = defineStore('web3-legacy', {
       const id = ethersUtil.getSelectedNetwork();
 
       if (type && id !== null && id !== undefined) {
-        const networkData = this.availableNetworks?.[type]?.[id];
+        const networks = this.availableNetworks[type];
+        const network = Object.hasOwn(networks, id) ? networks[id] : undefined;
 
-        if (!!networkData && !networkData.disabled) {
-          await this.selectExternalNetwork({ id, type });
+        if (network && !network.disabled) {
+          await this.selectExternalNetwork({ id: network.data.id, type });
           return;
         }
       }

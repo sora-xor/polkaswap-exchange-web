@@ -3,45 +3,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 const allowanceMock = vi.fn();
 const gasPriceMock = vi.fn();
 const isNativeTokenMock = vi.fn();
+const contractMock = vi.fn();
 
-vi.mock('@/lib/substrate/sdk', () => {
-  class MockFPNumber {
-    static DEFAULT_PRECISION = 18;
-
-    value: number;
-    precision: number;
-
-    constructor(value: number | string, precision = MockFPNumber.DEFAULT_PRECISION) {
-      this.value = Number(value);
-      this.precision = precision;
-    }
-
-    static fromCodecValue(value: string, decimals = MockFPNumber.DEFAULT_PRECISION) {
-      const divisor = 10 ** decimals;
-      return new MockFPNumber(Number(value) / divisor, decimals);
-    }
-
-    static isLessThan(a: MockFPNumber, b: MockFPNumber): boolean {
-      return a.value < b.value;
-    }
-
-    sub(other: MockFPNumber): MockFPNumber {
-      return new MockFPNumber(this.value - other.value, this.precision);
-    }
-
-    div(other: MockFPNumber): MockFPNumber {
-      return new MockFPNumber(this.value / other.value, this.precision);
-    }
-
-    mul(other: MockFPNumber): MockFPNumber {
-      return new MockFPNumber(this.value * other.value, this.precision);
-    }
-
-    toString(): string {
-      return this.value.toString();
-    }
-  }
-
+vi.mock('@/lib/substrate/sdk', async () => {
+  const { FPNumber } = await import('@/lib/substrate/math');
   class MockStorage {
     constructor(_: string) {}
     set() {}
@@ -52,7 +17,7 @@ vi.mock('@/lib/substrate/sdk', () => {
   }
 
   return {
-    FPNumber: MockFPNumber,
+    FPNumber,
     Storage: MockStorage,
     api: {
       setStorage: vi.fn(),
@@ -102,6 +67,8 @@ vi.mock('@/utils/bridge/eth/api', () => ({ ethBridgeApi: {} }));
 vi.mock('@/utils', () => ({ asZeroValue: (value: string) => Number(value) === 0 }));
 vi.mock('@/utils/ethers-util', () => ({
   default: {
+    accountAddressToHex: () => '0x' + '11'.repeat(32),
+    getContract: contractMock,
     getAllowance: allowanceMock,
     getEvmGasPrice: gasPriceMock,
     isNativeEvmTokenAddress: isNativeTokenMock,
@@ -119,6 +86,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  contractMock.mockReset();
   allowanceMock.mockReset();
   gasPriceMock.mockReset();
   isNativeTokenMock.mockReset();
@@ -150,14 +118,10 @@ describe('getEthNetworkFee edge cases', () => {
     gasPriceMock.mockResolvedValue(50n);
 
     const estimateGas = vi.fn().mockRejectedValue(new Error('fail'));
-    vi.spyOn(ethUtils, 'getIncomingEvmTransactionData').mockResolvedValue({
-      contract: {
-        runner: { estimateGas },
-        sendERC20ToSidechain: { populateTransaction: vi.fn().mockResolvedValue({}) },
-      },
-      method: 'sendERC20ToSidechain',
-      args: [],
-    } as any);
+    contractMock.mockResolvedValue({
+      runner: { estimateGas },
+      sendERC20ToSidechain: { populateTransaction: vi.fn().mockResolvedValue({}) },
+    });
 
     const result = await ethUtils.getEthNetworkFee(
       {
@@ -172,6 +136,40 @@ describe('getEthNetworkFee edge cases', () => {
       '0xuser'
     );
 
+    expect(estimateGas).toHaveBeenCalledOnce();
     expect(result).toBe(((53000n + 45000n) * 50n).toString());
   });
+
+  it.each([
+    [null, true, null, 26093n],
+    [{}, false, '0', 53000n + 45000n],
+    [{ estimateGas: async () => undefined }, false, '1', 53000n],
+    [{ estimateGas: async () => 0n }, false, '1', 53000n],
+    [{ estimateGas: async () => -1n }, false, '1', 53000n],
+    [{ estimateGas: async () => 1n << 256n }, false, '1', 53000n],
+    [{ estimateGas: async () => 87000n }, false, '0.999999999999999999', 87000n + 45000n],
+  ] as const)(
+    'uses the deposit gas limit for runner %o on native=%s with allowance %s',
+    async (runner, native, allowance, limit) => {
+      allowanceMock.mockResolvedValue(allowance);
+      gasPriceMock.mockResolvedValue(10n);
+      isNativeTokenMock.mockReturnValue(native);
+      const populateTransaction = vi.fn().mockResolvedValue({});
+      contractMock.mockResolvedValue({
+        runner,
+        [native ? 'sendEthToSidechain' : 'sendERC20ToSidechain']: { populateTransaction },
+      });
+      const result = await ethUtils.getEthNetworkFee(
+        { externalAddress: '0xabc', externalDecimals: 18 } as Parameters<typeof ethUtils.getEthNetworkFee>[0],
+        EthAssetKind.Sidechain,
+        () => '0xBridge',
+        '1',
+        false,
+        'sora',
+        '0xuser'
+      );
+      expect(populateTransaction).toHaveBeenCalledOnce();
+      expect(result).toBe((limit * 10n).toString());
+    }
+  );
 });

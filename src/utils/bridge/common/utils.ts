@@ -1,5 +1,6 @@
 import { isEthOperation, isEvmOperation, isSubstrateOperation } from '@/lib/substrate/sdk';
 import { XOR, TBCD } from '@/lib/substrate/sdk/assets/consts';
+import { EthAssetKind } from '@/lib/substrate/sdk/bridgeProxy/eth/consts';
 import { api as soraApi } from '@/lib/soraneo-wallet/src/api';
 import { ethers } from 'ethers';
 
@@ -20,8 +21,6 @@ import type { EvmHistory } from '@/lib/substrate/sdk/bridgeProxy/evm/types';
 import type { SubHistory } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
 import type { TransactionReplacedError, TransactionResponse } from 'ethers';
 
-const DenominatedAssets = [XOR.address, TBCD.address];
-
 type EvmReceiptMetadata = {
   fee: string;
   blockHash: string;
@@ -30,8 +29,12 @@ type EvmReceiptMetadata = {
   status?: number;
 };
 
-export const isDenominatedAsset = (assetId: string): boolean => {
-  return DenominatedAssets.includes(assetId);
+/**
+ * Hashi uses a factor of one for re-registered Thischain XOR in both directions.
+ * The registry kind survives Ethereum token-address enrichment, unlike an empty address.
+ */
+export const isDenominatedAsset = (assetId: string, ethAssetKind?: string): boolean => {
+  return assetId === TBCD.address || (assetId === XOR.address && ethAssetKind !== EthAssetKind.Thischain);
 };
 
 export const getEvmTransactionFee = (tx: ethers.TransactionResponse | ethers.TransactionReceipt) => {
@@ -109,9 +112,7 @@ const getEvmReceiptMetadata = (receipt: ethers.TransactionReceipt | null): EvmRe
   };
 };
 
-export const getEvmTransactionReceiptByHash = async (
-  transactionHash: string
-): Promise<EvmReceiptMetadata | null> => {
+export const getEvmTransactionReceiptByHash = async (transactionHash: string): Promise<EvmReceiptMetadata | null> => {
   try {
     const receipt = await ethersUtil.getEvmTransactionReceipt(transactionHash);
     const metadata = getEvmReceiptMetadata(receipt);

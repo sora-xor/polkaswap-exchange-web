@@ -32,11 +32,13 @@ export type BridgeFeesState = {
   soraNetworkFee: CodecString;
   externalTransferFee: CodecString;
   externalNetworkFee: CodecString;
+  externalNetworkFeeKey: string;
   externalNativeBalance: CodecString;
   externalBlockNumber: number;
 };
 
 export type BridgeFlagsState = {
+  externalNetworkFeeFetching: boolean;
   balancesFetching: boolean;
   feesAndLockedFundsFetching: boolean;
   isSignTxDialogVisible: boolean;
