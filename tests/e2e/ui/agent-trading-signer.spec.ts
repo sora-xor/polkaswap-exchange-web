@@ -233,7 +233,10 @@ async function openPrefilledWalletSend(page: Page, asset: WalletAssetSnapshot, a
 }
 
 async function submitPrefilledWalletSend(page: Page): Promise<void> {
-  const actionButton = page.locator('.wallet-send').getByRole('button', { name: /^Send$/ }).last();
+  const actionButton = page
+    .locator('.wallet-send')
+    .getByRole('button', { name: /^Send$/ })
+    .last();
   await expect(actionButton).toBeEnabled({ timeout: 20_000 });
   await actionButton.scrollIntoViewIfNeeded();
   await actionButton.click({ force: true });
@@ -395,9 +398,7 @@ async function waitForFinalizedLiveTransfer(
 
   const snapshot = await readLiveTransferDebugSnapshot(page);
 
-  throw new Error(
-    `Timed out waiting for finalized live transfer: ${JSON.stringify({ lastObservation, snapshot })}`
-  );
+  throw new Error(`Timed out waiting for finalized live transfer: ${JSON.stringify({ lastObservation, snapshot })}`);
 }
 
 async function waitForIndexerTransaction(page: Page, txId: string): Promise<Record<string, unknown>> {
