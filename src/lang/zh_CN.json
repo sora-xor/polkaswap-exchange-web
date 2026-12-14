@@ -196,6 +196,10 @@
     },
     "backText": "返回",
     "balanceText": "余额",
+    "blockArrivals": {
+        "description": "每个点代表这里收到的一个 SORA v2 区块。波形越宽，接收两个区块的时间间隔越长。",
+        "label": "区块接收时间"
+    },
     "blockNumberText": "区块数",
     "bots": {
         "above": "高于阈值时卖出",

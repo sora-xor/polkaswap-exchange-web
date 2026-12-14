@@ -196,6 +196,10 @@
     },
     "backText": "gohed",
     "balanceText": "balans",
+    "blockArrivals": {
+        "description": "Evri dot hem makem wanfala blok blong SORA v2 wea kam kasem hia. Sapos wev hem waed moa, taem bitwin tufala blok wea kam hem longfala moa.",
+        "label": "Taem olketa blok kam"
+    },
     "blockNumberText": "gohed gohed",
     "bots": {
         "above": "stakaon gohed wakaot",

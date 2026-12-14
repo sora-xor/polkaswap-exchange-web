@@ -196,6 +196,10 @@
     },
     "backText": "ወደ ኋላ",
     "balanceText": "ቀሪ መጠን",
+    "blockArrivals": {
+        "description": "እያንዳንዱ ነጥብ እዚህ የደረሰውን አንድ የSORA v2 ብሎክ ያሳያል። ማዕበሉ በሰፋ ቁጥር በብሎኮቹ መድረስ መካከል ያለው ጊዜ ይረዝማል።",
+        "label": "የብሎኮች መድረስ"
+    },
     "blockNumberText": "የብሎክ ቁጥር",
     "bots": {
         "above": "ከድንበር በላይ ይሸጡ",

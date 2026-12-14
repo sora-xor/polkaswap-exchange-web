@@ -9,9 +9,21 @@ const loading = ref(true);
 const menuVisibility = ref(true);
 const pageLoading = ref(true);
 const routeParentLoading = ref(false);
-const route = reactive<{ path: string; query: Record<string, unknown> }>({ path: '/swap', query: {} });
+const settings = reactive({
+  appConnection: { status: { connected: true, node: { address: 'node-a' } } },
+  soraNetwork: 'Test',
+  blockNumber: 0,
+  language: 'en',
+  isInternetConnectionEnabled: true,
+});
+const route = reactive<{ name: string; path: string; query: Record<string, unknown> }>({
+  name: 'Swap',
+  path: '/swap',
+  query: {},
+});
 
 vi.mock('vue-router', () => ({ useRoute: () => route }));
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => settings }));
 
 const goTo = vi.fn();
 const goToSwap = vi.fn();
@@ -32,6 +44,7 @@ vi.mock('@/app/shell/context', () => ({
     openProductDialog,
     pageLoading,
     routeParentLoading,
+    t: (key: string) => key,
     toggleMenu,
   }),
 }));
@@ -96,8 +109,14 @@ beforeEach(async () => {
   menuVisibility.value = true;
   pageLoading.value = true;
   routeParentLoading.value = false;
+  route.name = 'Swap';
   route.path = '/swap';
   route.query = {};
+  settings.blockNumber = 0;
+  settings.appConnection.status.connected = true;
+  settings.appConnection.status.node.address = 'node-a';
+  settings.soraNetwork = 'Test';
+  settings.isInternetConnectionEnabled = true;
   goTo.mockClear();
   goToSwap.mockClear();
   handleAppMenuClick.mockClear();
@@ -108,6 +127,40 @@ beforeEach(async () => {
 });
 
 describe('AppShellLayout', () => {
+  it('shares the active node trace between exchange routes and resets it on source changes or checkout', async () => {
+    const wrapper = mount(AppShellLayout, {
+      global: { stubs: { 'router-view': true, 's-scrollbar': true } },
+    });
+    const dots = () => wrapper.findAll('.block-wave__point').length;
+    expect(dots()).toBe(0);
+    settings.blockNumber = 100;
+    await nextTick();
+    expect(dots()).toBe(1);
+    route.name = 'Bridge';
+    route.path = '/bridge';
+    await nextTick();
+    expect(dots()).toBe(1);
+
+    for (const change of [
+      () => (settings.appConnection.status.node.address = 'node-b'),
+      () => (settings.soraNetwork = 'Dev'),
+      () => (settings.appConnection.status.connected = false),
+      () => (settings.isInternetConnectionEnabled = false),
+      () => (route.query = { campaign: 'tonswap', getTs: '1' }),
+    ]) {
+      change();
+      await nextTick();
+      expect(dots()).toBe(0);
+      settings.appConnection.status.connected = true;
+      settings.isInternetConnectionEnabled = true;
+      route.query = {};
+      settings.blockNumber++;
+      await nextTick();
+      expect(dots()).toBe(1);
+    }
+    wrapper.unmount();
+  });
+
   it('renders shell state from the app shell context', async () => {
     const wrapper = mount(AppShellLayout, {
       global: {
@@ -135,6 +188,19 @@ describe('AppShellLayout', () => {
     expect(wrapper.findComponent({ name: 'RouterViewStub' }).props('parentLoading')).toBe(false);
     expect(wrapper.findComponent({ name: 'AppDisclaimerStub' }).exists()).toBe(true);
     expect(wrapper.find('.app-main--swap').exists()).toBe(true);
+    const backdrop = wrapper.get('.exchange-backdrop');
+    expect(backdrop.attributes('aria-hidden')).toBe('true');
+    route.path = '/swap/XOR/PSWAP';
+    await nextTick();
+    expect(wrapper.get('.exchange-backdrop').element).toBe(backdrop.element);
+    route.name = 'Bridge';
+    route.path = '/bridge';
+    await nextTick();
+    expect(wrapper.get('.exchange-backdrop').element).toBe(backdrop.element);
+    route.name = 'BridgeTransaction';
+    route.path = '/bridge/transaction';
+    await nextTick();
+    expect(wrapper.find('.exchange-backdrop').exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'AppHeaderStub' }).props('checkout')).toBe(false);
     expect(wrapper.findComponent({ name: 'AppFooterStub' }).exists()).toBe(true);
     expect(wrapper.find('.app-main--checkout').exists()).toBe(false);
@@ -146,6 +212,7 @@ describe('AppShellLayout', () => {
     { path: '/bridge', query: { campaign: 'tonswap', getTs: '1' } },
     { path: '/bridge/transaction/123', query: { campaign: 'tonswap', getTs: '1' } },
   ])('keeps the routed content while hiding global navigation during checkout at $path', async (target) => {
+    route.name = target.path === '/get-ts' ? 'GetTs' : target.path === '/bridge' ? 'Bridge' : 'BridgeTransaction';
     route.path = target.path;
     route.query = target.query;
     const wrapper = mount(AppShellLayout, {
@@ -170,10 +237,12 @@ describe('AppShellLayout', () => {
     expect(wrapper.findComponent({ name: 'AppMenuStub' }).exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'AppFooterStub' }).exists()).toBe(false);
     expect(wrapper.find('.app-main--checkout').exists()).toBe(true);
+    expect(wrapper.find('.exchange-backdrop').exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'RouterViewStub' }).props('parentLoading')).toBe(false);
     expect(wrapper.findComponent({ name: 'AppDisclaimerStub' }).exists()).toBe(true);
 
     // Changing only the route must restore the regular shell without a remount.
+    route.name = 'Bridge';
     route.path = '/bridge';
     route.query = { campaign: 'tonswap' };
     await nextTick();
@@ -181,6 +250,7 @@ describe('AppShellLayout', () => {
     expect(wrapper.findComponent({ name: 'AppMenuStub' }).props('visible')).toBe(true);
     expect(wrapper.findComponent({ name: 'AppFooterStub' }).exists()).toBe(true);
     expect(wrapper.find('.app-main--checkout').exists()).toBe(false);
+    expect(wrapper.find('.exchange-backdrop').exists()).toBe(true);
     wrapper.unmount();
   });
 

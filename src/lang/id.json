@@ -196,6 +196,10 @@
     },
     "backText": "Kembali",
     "balanceText": "Saldo",
+    "blockArrivals": {
+        "description": "Setiap titik menandai satu blok SORA v2 yang diterima di sini. Makin lebar gelombang, makin lama jeda antarblok.",
+        "label": "Kedatangan blok"
+    },
     "blockNumberText": "Nomor blok",
     "bots": {
         "above": "Jual di atas ambang",

@@ -196,6 +196,10 @@
     },
     "backText": "Trở lại",
     "balanceText": "Số dư",
+    "blockArrivals": {
+        "description": "Mỗi chấm đánh dấu một khối SORA v2 nhận được tại đây. Sóng càng rộng thì thời gian giữa hai lần nhận khối càng dài.",
+        "label": "Thời điểm nhận khối"
+    },
     "blockNumberText": "Số block",
     "bots": {
         "above": "Bán trên ngưỡng",

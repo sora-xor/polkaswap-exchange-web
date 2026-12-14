@@ -196,6 +196,10 @@
     },
     "backText": "Indietro",
     "balanceText": "Bilancia",
+    "blockArrivals": {
+        "description": "Ogni punto indica un blocco SORA v2 ricevuto qui. Onde più larghe indicano intervalli più lunghi tra gli arrivi.",
+        "label": "Arrivo dei blocchi"
+    },
     "blockNumberText": "Numero di blocco",
     "bots": {
         "above": "Vendi sopra la soglia",

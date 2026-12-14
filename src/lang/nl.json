@@ -196,6 +196,10 @@
     },
     "backText": "Terug",
     "balanceText": "Saldo",
+    "blockArrivals": {
+        "description": "Elke stip staat voor een SORA v2-blok dat hier is ontvangen. Hoe breder de golf, hoe meer tijd er tussen twee ontvangsten zat.",
+        "label": "Ontvangst van blokken"
+    },
     "blockNumberText": "Bloknummer",
     "bots": {
         "above": "Verkopen boven de drempel",

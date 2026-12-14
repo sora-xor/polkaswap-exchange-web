@@ -196,6 +196,10 @@
     },
     "backText": "Zpět",
     "balanceText": "Zůstatek",
+    "blockArrivals": {
+        "description": "Každý bod označuje jeden zde přijatý blok SORA v2. Širší vlny značí delší prodlevy mezi příjmy bloků.",
+        "label": "Příjem bloků"
+    },
     "blockNumberText": "Číslo bloku",
     "bots": {
         "above": "Prodat nad prahem",

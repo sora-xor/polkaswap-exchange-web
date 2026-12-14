@@ -196,6 +196,10 @@
     },
     "backText": "Zurück",
     "balanceText": "Saldo",
+    "blockArrivals": {
+        "description": "Jeder Punkt steht für einen hier empfangenen SORA v2-Block. Je breiter die Welle, desto mehr Zeit lag zwischen zwei Eingängen.",
+        "label": "Blockeingang"
+    },
     "blockNumberText": "Blocknummer",
     "bots": {
         "above": "Oberhalb der Schwelle verkaufen",

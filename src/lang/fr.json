@@ -196,6 +196,10 @@
     },
     "backText": "Précédent",
     "balanceText": "Solde",
+    "blockArrivals": {
+        "description": "Chaque point représente un bloc SORA v2 reçu ici. Plus la vague est large, plus le délai entre deux arrivées est long.",
+        "label": "Arrivée des blocs"
+    },
     "blockNumberText": "Numéro de bloc",
     "bots": {
         "above": "Vendre au-dessus du seuil",

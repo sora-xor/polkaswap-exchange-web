@@ -196,6 +196,10 @@
     },
     "backText": "𓄿𓎛",
     "balanceText": "𓎛𓂋",
+    "blockArrivals": {
+        "description": "𓏤 = 𓄿𓎛 𓈖 𓋴𓅱𓂋𓄿 2 𓇍 𓂋 𓂝𓄿. 𓈗 ↔ ↑ → 𓇳 ↑.",
+        "label": "𓇍𓏏 𓈖 𓄿𓎛𓏥"
+    },
     "blockNumberText": "𓄿𓎛 𓄿𓎛",
     "bots": {
         "above": "𓂋𓏤𓈖 𓄿𓎛 𓉐𓏤",

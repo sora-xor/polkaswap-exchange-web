@@ -36,15 +36,12 @@
         @select="openSelectTokenDialog(true)"
       ></token-input>
 
-      <s-button
+      <direction-switch
         class="el-button--switch-tokens"
-        data-test-name="switchToken"
-        type="action"
-        icon="arrows-swap-90-24"
         :disabled="fixedPair || !areTokensSelected || submitting"
         :aria-label="t('ux.swap.reverseTokens')"
         @click="handleSwitchTokens"
-      ></s-button>
+      />
 
       <token-input
         data-test-name="swapTo"
@@ -202,6 +199,7 @@ import { swapReviewKey, type SwapReview } from '../../types/review';
 import type { GetTsPurpose } from '@/features/misc/lib/getTsFlow';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';
 import { isDefiniteGetTsSwapRejection } from '@/features/misc/lib/getTsSwapDraft';
+import DirectionSwitch from '@/components/shared/Input/DirectionSwitch.vue';
 import SelectToken from '@/components/shared/SelectAsset/SelectToken.vue';
 import { isSelectableAsset } from '@/components/shared/SelectAsset/utils';
 import { asZeroValue, debouncedInputHandler, getMaxValue, hasInsufficientBalance, isMaxButtonAvailable } from '@/utils';
@@ -1034,7 +1032,6 @@ onBeforeUnmount(() => {
   @include buttons;
   @include full-width-button('action-button');
   @include full-width-button('swap-details', 0);
-  @include vertical-divider('el-button--switch-tokens', $inner-spacing-medium);
 
   :deep(.base-widget-header) {
     flex-wrap: nowrap;

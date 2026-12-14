@@ -196,6 +196,10 @@
     },
     "backText": "返回",
     "balanceText": "餘額",
+    "blockArrivals": {
+        "description": "每個點代表這裡收到的一個 SORA v2 區塊。波形越寬，接收兩個區塊的時間間隔越長。",
+        "label": "區塊接收時間"
+    },
     "blockNumberText": "區塊編號",
     "bots": {
         "above": "高於閾值時賣出",

@@ -196,6 +196,10 @@
     },
     "backText": "Volver",
     "balanceText": "balance",
+    "blockArrivals": {
+        "description": "Cada punto indica un bloque de SORA v2 recibido aquí. Cuanto más ancha es la onda, más tiempo pasó entre dos llegadas.",
+        "label": "Llegada de bloques"
+    },
     "blockNumberText": "Número de bloque",
     "bots": {
         "above": "Vender por encima del umbral",

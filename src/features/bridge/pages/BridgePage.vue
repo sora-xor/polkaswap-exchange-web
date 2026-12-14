@@ -50,7 +50,10 @@
         >
           <template #title-append>
             <span class="input-title--network">{{ formatSelectedNetwork(isSoraToEvm) }}</span>
-            <i :class="`network-icon network-icon--${getNetworkIcon(isSoraToEvm ? 0 : networkSelected)}`"></i>
+            <i
+              :key="isSoraToEvm ? 0 : networkSelected"
+              :class="`network-icon network-icon--${getNetworkIcon(isSoraToEvm ? 0 : networkSelected)}`"
+            ></i>
             <bridge-node-icon
               v-if="isSubBridge && !isSoraToEvm"
               :connection="subConnection"
@@ -70,15 +73,12 @@
           ></bridge-account-panel>
         </token-input>
 
-        <s-button
+        <direction-switch
           class="s-button--switch"
-          data-test-name="switchToken"
-          type="action"
-          icon="arrows-swap-90-24"
           :disabled="isConfirmTxLoading"
           :aria-label="t('ux.swap.reverseTokens')"
           @click="switchDirection"
-        ></s-button>
+        />
 
         <token-input
           id="bridgeTo"
@@ -99,7 +99,10 @@
         >
           <template #title-append>
             <span class="input-title--network">{{ formatSelectedNetwork(!isSoraToEvm) }}</span>
-            <i :class="`network-icon network-icon--${getNetworkIcon(!isSoraToEvm ? 0 : networkSelected)}`"></i>
+            <i
+              :key="!isSoraToEvm ? 0 : networkSelected"
+              :class="`network-icon network-icon--${getNetworkIcon(!isSoraToEvm ? 0 : networkSelected)}`"
+            ></i>
             <bridge-node-icon
               v-if="isSubBridge && isSoraToEvm"
               :connection="subConnection"
@@ -318,6 +321,7 @@ import ConfirmBridgeTransactionDialog from '@/components/shared/Dialog/ConfirmBr
 import GenericPageHeader from '@/components/shared/GenericPageHeader.vue';
 import NetworkFeeWarningDialog from '@/components/shared/Dialog/NetworkFeeWarning.vue';
 import SelectNodeDialog from '@/components/App/Settings/Node/SelectNodeDialog.vue';
+import DirectionSwitch from '@/components/shared/Input/DirectionSwitch.vue';
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
 
 defineOptions({
@@ -945,11 +949,28 @@ watch(
 
   &-content {
     @include bridge-content;
-    @include vertical-divider('s-button--switch', $inner-spacing-medium);
     @include vertical-divider('s-divider-tertiary');
     @include buttons;
     @include full-width-button('el-button--next');
     padding: $inner-spacing-big $inner-spacing-big 32px;
+
+    @include mobile(true) {
+      padding-inline: $inner-spacing-medium;
+
+      :deep(.header--bridge) {
+        align-items: center;
+        gap: $inner-spacing-mini;
+
+        .page-header-title {
+          font-size: 20px;
+          line-height: 1.3;
+        }
+
+        .page-header-tooltip {
+          line-height: inherit;
+        }
+      }
+    }
 
     :deep(.el-card__body) {
       padding: 0 !important;
@@ -977,6 +998,10 @@ watch(
     .network-icon {
       width: calc(var(--s-size-small) / 2);
       height: calc(var(--s-size-small) / 2);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: network-arrive 400ms cubic-bezier(0.2, 1.55, 0.5, 1);
+      }
     }
 
     :deep(.token-input.is-disabled),
@@ -1029,6 +1054,13 @@ watch(
 
   &-limit-card {
     margin-top: $inner-spacing-medium;
+  }
+}
+
+@keyframes network-arrive {
+  from {
+    scale: 0.65;
+    translate: 0 5px;
   }
 }
 

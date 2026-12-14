@@ -196,6 +196,10 @@
     },
     "backText": "Wstecz",
     "balanceText": "Saldo",
+    "blockArrivals": {
+        "description": "Każda kropka oznacza odebrany tutaj blok SORA v2. Im szersza fala, tym dłuższy odstęp między kolejnymi blokami.",
+        "label": "Odbiór bloków"
+    },
     "blockNumberText": "Numer bloku",
     "bots": {
         "above": "Sprzedaj powyżej progu",

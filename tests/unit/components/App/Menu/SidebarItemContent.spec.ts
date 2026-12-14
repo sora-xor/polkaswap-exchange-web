@@ -75,6 +75,14 @@ describe('SidebarItemContent', () => {
     expect(wrapper.get('.s-icon-stub').attributes('data-tooltip')).toBe('Swap');
   });
 
+  it('limits press, focus and selection motion to enabled icons and honors motion preferences', () => {
+    const motion = sidebarItemContentSource.split('@media (prefers-reduced-motion: no-preference)')[1];
+    expect(motion).toContain('.el-menu-item:not(.is-disabled)');
+    expect(motion).toContain('&:focus-visible .icon-container');
+    expect(motion).toContain('&:active .icon-container');
+    expect(motion).toMatch(/&\.is-active \.icon-container\s*\{\s*animation: sidebar-select [^;]+;/);
+  });
+
   it('keeps the pill readable in both themes, never moves the row, and respects reduced motion', () => {
     expect(sidebarItemContentSource).toMatch(
       /\.sidebar-item-content__badge\s*\{[\s\S]*?background: var\(--s-color-action-text\);[\s\S]*?color: var\(--s-color-base-on-accent\);/
