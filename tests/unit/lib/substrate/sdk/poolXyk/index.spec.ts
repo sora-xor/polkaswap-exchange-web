@@ -12,6 +12,7 @@ vi.mock('@/lib/substrate/sdk/poolXyk/account', () => ({
 }));
 
 import { PoolXykModule } from '@/lib/substrate/sdk/poolXyk';
+import { Operation } from '@/lib/substrate/sdk/types';
 
 import type { Asset } from '@/lib/substrate/sdk/assets/types';
 
@@ -262,22 +263,34 @@ describe('PoolXykModule execution history', () => {
   const firstAsset = { address: 'base', symbol: 'BASE', decimals: 18 } as Asset;
   const secondAsset = { address: 'quote', symbol: 'QUOTE', decimals: 18 } as Asset;
 
+  /** Creates disconnected SDK dependencies for transaction construction without signing. */
   const createExecutionModule = () => {
     const pair = { address: 'signer-address' };
     const submitExtrinsic = vi.fn().mockResolvedValue(undefined);
     const depositExtrinsic = { kind: 'deposit' };
     const withdrawExtrinsic = { kind: 'withdraw' };
+    const registerExtrinsic = { kind: 'register' };
+    const initializeExtrinsic = { kind: 'initialize' };
+    const batchExtrinsic = { kind: 'batch' };
+    const batchAll = vi.fn(() => batchExtrinsic);
     const poolXyk = new PoolXykModule({
       account: { pair },
       api: {
+        rpc: {
+          tradingPair: { isPairEnabled: vi.fn().mockResolvedValue({ isTrue: false }) },
+        },
         tx: {
           poolXYK: {
             depositLiquidity: vi.fn(() => depositExtrinsic),
             withdrawLiquidity: vi.fn(() => withdrawExtrinsic),
+            initializePool: vi.fn(() => initializeExtrinsic),
           },
+          tradingPair: { register: vi.fn(() => registerExtrinsic) },
+          utility: { batchAll },
         },
       },
       assets: { addAccountAsset: vi.fn() },
+      dex: { poolBaseAssetsIds: [firstAsset.address] },
       submitExtrinsic,
     } as never);
 
@@ -289,7 +302,17 @@ describe('PoolXykModule execution history', () => {
       amountB: '2',
     });
 
-    return { poolXyk, pair, submitExtrinsic, depositExtrinsic, withdrawExtrinsic };
+    return {
+      poolXyk,
+      pair,
+      submitExtrinsic,
+      depositExtrinsic,
+      withdrawExtrinsic,
+      registerExtrinsic,
+      initializeExtrinsic,
+      batchExtrinsic,
+      batchAll,
+    };
   };
 
   it('uses a caller-provided history id when adding liquidity', async () => {
@@ -313,6 +336,29 @@ describe('PoolXykModule execution history', () => {
       withdrawExtrinsic,
       pair,
       expect.objectContaining({ id: 'intent-remove', type: expect.anything() })
+    );
+  });
+
+  it('uses a caller-provided history id for the pool-creation batch', async () => {
+    const {
+      poolXyk,
+      pair,
+      submitExtrinsic,
+      depositExtrinsic,
+      registerExtrinsic,
+      initializeExtrinsic,
+      batchExtrinsic,
+      batchAll,
+    } = createExecutionModule();
+    vi.spyOn(poolXyk, 'check').mockResolvedValue(false);
+
+    await poolXyk.create(firstAsset, secondAsset, '1', '2', '0.5', 'intent-create');
+
+    expect(batchAll).toHaveBeenCalledExactlyOnceWith([registerExtrinsic, initializeExtrinsic, depositExtrinsic]);
+    expect(submitExtrinsic).toHaveBeenCalledExactlyOnceWith(
+      batchExtrinsic,
+      pair,
+      expect.objectContaining({ id: 'intent-create', type: Operation.CreatePair })
     );
   });
 });
