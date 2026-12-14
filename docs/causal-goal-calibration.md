@@ -37,8 +37,8 @@ From the repository root, using Node 26 and the pinned Yarn release, replace
 `NEW_OUTPUT_DIRECTORY` with one new absolute directory whose parent exists:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/run-causal-goal-calibration.ts prepare NEW_OUTPUT_DIRECTORY
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/run-causal-goal-calibration.ts run NEW_OUTPUT_DIRECTORY > NEW_OUTPUT_DIRECTORY/process.log 2>&1
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/run-causal-goal-calibration.ts prepare NEW_OUTPUT_DIRECTORY
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/run-causal-goal-calibration.ts run NEW_OUTPUT_DIRECTORY > NEW_OUTPUT_DIRECTORY/process.log 2>&1
 ```
 
 `prepare` makes no network requests. It exclusively creates source snapshots and

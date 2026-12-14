@@ -27,7 +27,7 @@ The shared build-only `productionCspPlugin.mjs` also removes development loopbac
 
 The scoped `js-beautify/glob` and `editorconfig/minimatch` resolutions cross their consumers' declared major versions because the older versions remain vulnerable. `tests/unit/scripts/security/glob-consumers.spec.ts` exercises native consumer resolution, real CLI file selection, EditorConfig precedence and cancellation during filesystem traversal. Keep these regressions when changing or removing the overrides. The Polkadot RPC-provider update retains the bounded-subscription patch and its wallet connection tests.
 
-Yarn 4.18.1 is pinned in both the manifest and `.yarnrc.yml`. The former checked-in CLI remains for historical commands; it follows the current `yarnPath`. Lifecycle scripts and package-age selection retain their previous behavior. Git dependency sources have an empty allowlist; the current lockfile needs none.
+Yarn 4.18.1 is pinned in both the manifest and `.yarnrc.yml`. The website and Store tools use the same checked-in CLI. Lifecycle scripts and package-age selection retain their previous behavior. Git dependency sources have an empty allowlist; the current lockfile needs none.
 
 ## Picomatch remediation
 
@@ -35,7 +35,7 @@ On 18 November 2026 the original package still had no release fixing GHSA-fc5q-3
 
 The fork and local patch allow unbounded extglob repetition only for nonempty ASCII literals where no alternative is a prefix of another, ignoring case. A simple filename pattern containing one wildcard, such as `+(logo-*.svg)`, compiles without an outer repetition. Other repeated forms raise a syntax error before the matcher is built. The guard applies even when a caller disables the recursion limit.
 
-Rollup, Prettier, Playwright, tsx and the two checked-in Yarn executables also embed copies of the parser. Their patches restrict repeated extglobs to unambiguous literal alternatives. For example, `+(lib|src)` remains valid. Rejected patterns raise a syntax error before regex compilation. Ordinary glob patterns continue through the existing parser. When updating these tools, review each embedded copy and run the consumer regression tests. [CLI patch maintenance](../scripts/security/README.md)
+Rollup, Prettier, Playwright, tsx and the checked-in Yarn executable also embed copies of the parser. Their patches restrict repeated extglobs to unambiguous literal alternatives. For example, `+(lib|src)` remains valid. Rejected patterns raise a syntax error before regex compilation. Ordinary glob patterns continue through the existing parser. When updating these tools, review each embedded copy and run the consumer regression tests. [CLI patch maintenance](../scripts/security/README.md)
 
 The supplemental audit verifies the installed fork name, version and SHA-256 of the patched parser. It queries advisories for both the fork and its original upstream version. It reports this upstream advisory as addressed only for the reviewed parser, and fails on other upstream findings, any fork finding or changed parser bytes. The ordinary recursive Yarn audit runs independently. Both the full and production-only dependency audits passed after installation.
 

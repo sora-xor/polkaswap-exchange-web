@@ -51,7 +51,7 @@ Its preview is SDK-call metadata, not a SCALE-encoded transaction or signing aut
 
 ## Run the source build
 
-Use Node.js 26 and the repository-pinned Yarn 4.10.3. `npm install` is unsupported because dependencies use Yarn's `patch:` protocol. From the repository root:
+Use Node.js 26 and the repository-pinned Yarn 4.18.1. `npm install` is unsupported because dependencies use Yarn's `patch:` protocol. From the repository root:
 
 ```sh
 node --version

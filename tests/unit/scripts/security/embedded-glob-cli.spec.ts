@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { resolveYarnEntry } from '../../../../scripts/testing/run-vitest-unit.mjs';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const rejected = 'Repeated extglobs require unambiguous literal alternatives';
@@ -29,14 +31,22 @@ beforeEach(() => {
 afterEach(() => rmSync(cwd, { recursive: true, force: true }));
 
 describe('embedded CLI glob parsers', () => {
-  it.each([
-    ['4.10.3', 8],
-    ['4.18.1', 10],
-  ] as const)('keeps literal repeats and refuses overlapping alternatives in standalone Yarn %s', (version, format) => {
+  it('checks the same standalone Yarn used by the application and the operator tools', () => {
+    const releases = join(root, '.yarn', 'releases');
+    const archive = 'yarn-4.18.1.cjs';
+    expect(readdirSync(releases).filter((file) => file.endsWith('.cjs'))).toEqual([archive]);
+    for (const project of [root, join(root, 'tools', 'community-store')]) {
+      const manifest = JSON.parse(readFileSync(join(project, 'package.json'), 'utf8'));
+      expect(manifest.packageManager).toBe('yarn@4.18.1');
+      expect(resolveYarnEntry(project)).toBe(join(releases, archive));
+    }
+  });
+
+  it('keeps literal repeats and refuses overlapping alternatives in standalone Yarn', () => {
     writeFileSync(
       join(cwd, 'yarn.lock'),
       `__metadata:
-  version: ${format}
+  version: 10
   cacheKey: 10c0
 
 "safe-fixture@workspace:.":
@@ -46,7 +56,7 @@ describe('embedded CLI glob parsers', () => {
   linkType: soft
 `
     );
-    const yarn = join(root, '.yarn', 'releases', `yarn-${version}.cjs`);
+    const yarn = join(root, '.yarn', 'releases', 'yarn-4.18.1.cjs');
     const select = (pattern: string) =>
       runNode([yarn, 'workspaces', 'foreach', '-A', '--include', pattern, '--dry-run', 'exec', 'node', '--version']);
 
@@ -75,7 +85,6 @@ describe('embedded CLI glob parsers', () => {
       const root = process.argv[1];
       const { checkRepeatedExtglob, hardenGlobCli } = await import(pathToFileURL(join(root, 'scripts/security/harden-glob-cli.mjs')));
       for (const [file, call] of [
-        ['.yarn/releases/yarn-4.10.3.cjs', 't,g.index,w'],
         ['.yarn/releases/yarn-4.18.1.cjs', 't,d.index,C'],
         ['node_modules/tsx/dist/cli.mjs', 'f,R.index,ae'],
       ]) {

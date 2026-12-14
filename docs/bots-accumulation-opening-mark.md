@@ -21,5 +21,5 @@ This proves consistency under the supplied bindings, not actual acquisition prov
 Run the invented-metadata tests with:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-opening-mark.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-opening-mark.spec.ts
 ```

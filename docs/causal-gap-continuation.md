@@ -24,8 +24,8 @@ is reacquired; a missing interrupted response is explicitly ambiguous.
 After offline tests and source review, use a new absolute output directory:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/continue-causal-gap-calibration.ts prepare NEW_DIRECTORY
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/continue-causal-gap-calibration.ts run NEW_DIRECTORY
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/continue-causal-gap-calibration.ts prepare NEW_DIRECTORY
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/continue-causal-gap-calibration.ts run NEW_DIRECTORY
 ```
 
 Preparation has no network request. `registration.json` is a byte-identical copy
