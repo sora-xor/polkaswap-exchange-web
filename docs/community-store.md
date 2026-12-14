@@ -13,10 +13,10 @@ The static `/#/store` page implements a storefront for 100 g Shizuoka sencha thr
 1. **Product and storefront:** native Store navigation, responsive neumorphic page, custom showcase artwork, original front/back photos, tea description and brewing instructions.
 2. **Reusable payments:** Apache-2.0 Sora Pay core, custom element, wallet adapter, finalized verifier and private merchant relay. Versioned package bundled into the static build; no sibling-directory dependency.
 3. **Private ordering:** save before signing, opaque recovery capabilities, direct native XOR transfers, durable payment matching and automatic volunteer notifications.
-4. **Fulfillment:** buy on demand, Japan Post destination/weight pricing, private volunteer ownership, shipping review and full-XOR refunds when fulfillment is impossible.
+4. **Fulfillment:** buy on demand, Japan Post destination/weight pricing, private volunteer ownership, shipping review and refunds under each order’s saved fee policy.
 5. **Validation and rollout:** precise math and failure-path tests, all locale catalogs, build/browser checks, MOF capacity/private-storage check, notification configuration, internal purchase/shipment/refund rehearsal, then community pilot and IPFS/Bunny deployment.
 
-These goals are also tracked by the active Codex goal. Implementation does not by itself complete the operational launch gates below.
+The [September launch report](reports/community-store-worldwide-launch-2026-09-27.md) and [shipping matrix](community-store/shipping-destinations.md) document the original 203 destinations. The October review above supersedes that matrix. The [capacity policy](community-store/mof-capacity-policy.md) describes the pilot host at the time of the launch.
 
 ## Merchant policy
 
@@ -39,9 +39,13 @@ The September 25, 2026 MUFG snapshot publishes USD TTS 159.78 and TTB 157.78 at 
 - Japan Post EMS rates: <https://www.post.japanpost.jp/send/oversea/charge/list-ems/all_en.html>
 - Japan Post availability: <https://www.post.japanpost.jp/service/send/oversea/information/overview_en.html>
 
-Provider source snapshots include publication/fetch dates and source hashes. Japan Post availability is refreshed separately from prices; changes to carrier costs require an explicit merchant repricing decision and never alter the frozen XOR table automatically. Current carrier restrictions and partial-area destinations remain inquiries. Rates are not proof of food-import legality; every paid order enters shipping review before dispatch. Volunteers must check destination-specific food and organic-label rules, particularly US commercial food imports and EU organic imports.
+Provider snapshots preserve fetch dates and source hashes. The expanded catalog freezes each published tariff's JPY conversion upward to six XOR decimal places once; clipped destination limits still use the price of the tariff band that covers the parcel. Daily Japan Post checks update availability only: they cannot reprice existing bands, add a destination or replace a configured service. Restricted service acceptance is bound to its reviewed source revision, and a territory's own carrier row takes precedence over an alias. Unavailable or unreviewed restricted routes are omitted. Every paid order still enters shipping review; rates do not themselves establish food-import legality.
 
-There is no stock cap: tea is purchased on demand. **Weight estimate:** 100 g tea + 20 g sealed package per bag, plus 80 g outer packaging once per parcel. These are estimates, not measured weights. Weigh the packed sample in the rehearsal, then update configuration if needed. Maximum parcel weight is a carrier limit, not an inventory limit. If an order cannot be sourced or shipped, return all XOR received for that order including shipping to its verified payer; the merchant pays the outbound transaction fee. There is no promised fixed refund deadline.
+For the expanded merchant, the shipping table defines the offered destinations; the former Taiwan-only `approvedShippingCountries` list is removed. The generic relay still supports that optional allowlist and explicit country holds. The relay independently checks country, service band and packed weight before saving a new payable order. This change preserves saved orders, payment recovery and refunds. Check the latest destination decisions and carrier requirements before dispatch. The deployed **0.2.4** release passed **237 toolkit tests and 42 operational checks**. The **222-test** strict-build result remains historical evidence for the unchanged **0.2.2** frontend archive.
+
+There is no stock cap: tea is purchased on demand. **Weight estimate:** 100 g tea + 20 g sealed package per bag, plus 80 g outer packaging once per parcel. These are calculated estimates used for checkout, not measured weights. Volunteers confirm parcel weight before dispatch and resolve any carrier-band difference; physical weighing is not an additional launch approval gate. Maximum parcel weight is a carrier limit, not an inventory limit. For new orders under refund policy version 2 (`net-network-fee`), return the XOR received for tea and shipping to the verified payer, less the SORA fee for sending the refund. The original payment’s network fee was never received by the store and is non-refundable; never deduct it again. Version 1 (`full`) orders, including orders without a saved policy field, retain the full-XOR refund with the store paying the outgoing fee. There is no promised fixed refund deadline.
+
+Refund terms are snapshotted on each order and receipt; changing the catalog does not change existing orders. A new-policy refund has no payable amount until a trusted fee quote is saved. The receipt shows the latest transfer’s amount before fees, estimated or proven deduction, XOR returned, and any refund still due. If the finalized fee is below the estimate, the difference is returned in a separate fee-exempt transfer; an unproven fee cannot be deducted. A correction never incurs another customer deduction. Version 2 is configured on the private relay; both previously saved orders retain their original policy snapshots. A separately recorded customer agreement can amend one unsigned legacy refund. For this completed internal refund, the user expressly chose a fixed 0.11 XOR deduction and returned 5.343596 XOR from 5.453596 XOR received. The actual outbound fee of 0.100018412589707326 XOR is separate evidence; it was not deducted a second time, and this agreement does not alter the standard policy.
 
 ## Static integration
 
@@ -68,15 +72,11 @@ The browser's transaction hash is only a hint. Finalized successful on-chain evi
 
 The MOF node retains only 256 blocks of historical state. The Polkaswap configuration uses the existing approved OVH archive at `wss://mof2.sora.org` for missing historical state, preserving `wss://ws.mof.sora.org` as primary. Its block identity must agree with the primary finalized chain; unavailable or inconsistent history pauses new checkout without skipping the persisted scan cursor. A transaction hash from a customer is not a substitute for missing finalized history.
 
-## Versioned package
+## Versioned packages
 
-The separate repository is `/Users/takemiyamakoto/dev/sora-pay`; version 0.1.0 is vendored at `vendor/sora-pay/sora-pay-0.1.0.tgz` and locked by Yarn. Production builds require only this checkout and its locked package dependencies. Never substitute a `file:../sora-pay` or workspace link.
+The static site uses `vendor/sora-pay/sora-pay-0.2.2.tgz` with SHA-256 `096edc1cddd706902bde50ed83feb6b80c374caf9b692ead30899665d7842a4a`. The root Yarn lockfile pins the archive. The [completed refund report](reports/community-store-manual-refund-2026-09-27.md) documents the release and settlement checks.
 
-The current archive SHA-256 is `48f5c9ba3aa19ba5d1c484a3f8b8978b150acc69f2e979944a383a5ec94407ca`, with Yarn locator `334ddd`. Its historical support-package validation passed a strict build and 98 tests, including three package-exclusion regressions; its 117-file allowlist excluded private files, output artifacts and internal reports. That package source checkpoint is published for review in [sora-xor/sora-pay#1](https://github.com/sora-xor/sora-pay/pull/1), branch `codex/community-store-sora-pay`, commit `15b73a1941e76b5a8c71bc28844821347cd0e058`.
-
-The reusable reference at `examples/polkaswap/README.md` includes the complete Polkaswap wallet adapter and relay signing-lease flow. The current package supports Telegram-only merchant contact details; both merchant examples use `sora_xor` without a support email. That support checkpoint passed 98 toolkit tests; current source validation is recorded in the launch handoff. Earlier independent fresh-clone validation at `fdbe524` passed immutable installation, strict compilation and 94 tests; that evidence predates the support update and does not claim to reproduce the current package. Logs: `/tmp/sora-pay-fresh-source-validation.log` and `/tmp/sora-pay-fresh-source-validation.json`.
-
-The historical September 25 support update passed 37 Store tests and 13 translation tests, plus targeted lint. The production build passed in 22.16 seconds with entry `index-BwMnY41O.js` (`/tmp/community-store-support-build.log`). Four Chromium/WebKit checks passed in 15.8 seconds against the refreshed preview snapshot (`/tmp/community-store-support-browser-current.log`); screenshots were refreshed at that checkpoint. The served index was byte-identical to `dist/index.html`, SHA-256 `02f6eb46c3a4d2af26c9e857cc30e4ac5032a00184db088cde0ae82176d6e156`. These checks supersede the earlier browser evidence that used a stale preview. Current MOF state is recorded separately in the launch handoff.
+The [offline Store tools](../tools/community-store/README.md) use `vendor/sora-pay/sora-pay-0.2.5.tgz` with SHA-256 `914cf182d63b383bce694f054484e8ab4c582d0a2a5aa65116999f51a04b8e1a` and their own lockfile. The tools reproduce the September catalog from disabled examples. The website build excludes this package. Neither build needs a sibling checkout.
 
 For a future release, build and test Sora Pay, pack the new version, copy the archive into `vendor/sora-pay`, update the dependency using repository Yarn, and commit the new archive and lock entry. Run the store unit tests and production build against that exact archive.
 
@@ -120,7 +120,7 @@ At **12:36:32 UTC**, all **21 public HTTPS checks** passed: disabled checkout, e
 
 At this 12:36 UTC checkpoint, the frontend had `relayUrl:null` and no public storefront release, real order/payment/refund or volunteer notification had occurred. Private Telegram configuration and transport delivery subsequently passed; sustained enabled-service capacity and the real fulfillment/refund rehearsal remain outstanding. The first-enable procedure described at that checkpoint has since completed. Do not rerun it or reset the existing saved cursor; follow the current-state preservation rule above.
 
-## Launch checklist
+## Initial pilot launch checklist (completed checkpoint)
 
 - [x] Receiving account and public support contacts supplied.
 - [x] On-demand purchasing replaces inventory reservations for this merchant.
@@ -138,14 +138,21 @@ At this 12:36 UTC checkpoint, the frontend had `relayUrl:null` and no public sto
 - [x] Activate the hourly off-host backup job and verify its first scheduled restore; retain seven days of verified backups. Operation requires the operator Mac awake and logged in.
 - [x] Activate the persistent disabled relay and protected HTTPS namespace; update the backup environment revision and verify manual plus scheduled restores.
 - [x] Privately enable the merchant, verify controlled restart with saved identity/cursor, and deploy the postal-code fix with matching verified backups while public checkout stays gated.
-- [ ] Assess sustained enabled-service capacity before public activation.
+- [x] Deploy the new-order fee policy and subsequent Sora Pay 0.2.2 reconciliation update through bounded closed maintenance; preserve saved order terms and verify current-revision manual and independent scheduled backup restores.
+- [x] Remove serving-stack dependencies from backup restore, verify the real saved order in the existing background job within the original timeout, and retain safe failure diagnostics.
+- [x] Align the isolated release tools with the approved MOF/Bunny workflow and verify publisher, purge and mounted-UI checks offline.
+- [x] Complete bounded capacity/private-storage checks and deploy the persistent storage-admission guard. Recheck the 10 GiB reserve against the actual production/testnet CAR sizes before import.
 - [x] Configure the existing approved OVH archive and verify historical events plus durable restart/backfill 1,024 blocks behind MOF, including from the relay host.
-- [ ] Weigh a packed sample; confirm actual dispatch expectations, remaining seller/privacy disclosures and destination handling.
-- [ ] Run an access-restricted internal checkout rehearsal with a supported real wallet, actual notification, volunteer claim, procurement, shipment/tracking and signed refund; verify finalized refund evidence. Enable only that controlled rehearsal path while public checkout remains disabled.
-- [ ] After the rehearsal passes, activate public checkout, pin the relay URL in the frontend, rebuild and publish through the existing IPFS/MOF/Bunny runbook.
-- [ ] Validate saved Bunny origin, purge, verify production CID and WebKit with zero failed requests/console errors; review pilot fulfillment reliability before expansion.
+- [x] Select Taiwan as the pilot route. The deployed merchant uses its personal-use shipping policy without customer confirmation; the reviewed Taiwan handling is configured. Use calculated shipping weights for quotes; volunteers confirm parcel weight and customs requirements at dispatch.
+- [x] Complete the internal real-wallet purchase, volunteer notification/claim and finalized refund; verify the explicit 0.11 XOR agreement, 5.343596 XOR return, original payment/policy preservation and post-settlement encrypted restore.
+- [x] Accept the operator-confirmed shipment rehearsal on September 27. The initial confirmation supplied no country, carrier or tracking; Taiwan was subsequently selected and its reviewed route deployed.
+- [x] Explicitly limit the Taiwan pilot to desktop SORA wallets. The page gives this advisory; mobile-wallet signing is outside the pilot scope.
+- [x] Pass the full repository suite at frontend source `04064a63bb26f10875c32ff6eb59cebe7f5da997`: 777 files / 3,709 tests in 456.53 seconds. The 59 focused Store tests, 13 translations, build and 20 Chromium/WebKit cases also pass.
+- [x] Validate the Taiwan release with the proven 0.2.2 package, deploy the reviewed merchant configuration and ingress, and publish/import/pin both IPFS DAGs with the actual-CAR storage reserve checked.
+- [x] Save and purge Bunny, verify the production CID, warm required assets and pass official live Swap WebKit with zero failed requests/console errors.
+- [x] Verify live Chrome’s Taiwan total and ordinary terms, fresh-context Store WebKit with zero failed requests/console errors, all nine public API checks, and private recovery of the existing completed receipt.
 
-Deployment is authorized by the implementation request, but enabling payments requires a functioning private order/notification service. Do not represent the prelaunch static page as a live store. See `docs/ipfs-origin.md`, repository `AGENTS.md`, and Sora Pay `docs/relay.md` / `docs/providers.md` for exact procedures.
+The [launch handoff](reports/community-store-launch-handoff-2026-09-25.md) records the pilot. The [October review](reports/tea-shipping-audit-2026-09-29.md) documents the later checkout restrictions.
 
 ## Historical provisioning and operational checkpoints
 
