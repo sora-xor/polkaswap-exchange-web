@@ -50,7 +50,7 @@ Wallet choices are grouped as Built-in wallets and Browser and mobile wallets. E
 
 The Wallet asset view shows a loading state while the first account balance fetch is pending. It does not label a funded account as `$0` before that fetch settles; an empty account displays `$0` only after hydration. A same-account refresh keeps the previous balance snapshot visible until replacement data is ready.
 
-The disclaimer is at most 640px wide with 16px body text and 1.6 line height. It includes a short risk summary followed by the complete prior terms, links and fiat notice. Its acknowledgement footer stays within the viewport. Acceptance requires an unchecked checkbox, while stored approval and route visibility rules remain unchanged.
+The disclaimer is at most 640px wide with 16px body text and 1.6 line height. It includes a short risk summary followed by the complete prior terms, links and fiat notice. A short mark beside the text shows when the terms have keyboard focus. Forced colors mode retains the full focus outline. The acknowledgement footer stays within the viewport. Users must check the box to accept. Stored approval and route visibility rules remain unchanged.
 
 ## Internal interfaces
 
