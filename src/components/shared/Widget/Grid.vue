@@ -434,7 +434,8 @@ $line: var(--s-color-base-border-secondary);
 
   .vue-grid-item {
     transition-property: opacity, scale;
-    transition-duration: 0.3s;
+    transition-duration: var(--ps-motion-panel);
+    transition-timing-function: var(--ps-motion-ease);
     touch-action: none;
 
     &.vue-grid-placeholder {
@@ -472,11 +473,19 @@ $line: var(--s-color-base-border-secondary);
     background-repeat: repeat;
   }
 
-  // animation
-  .list-enter-from,
-  .list-leave-to {
-    opacity: 0;
-    transform: scale(0.8);
+  // Scale independently of grid positioning, and retire hidden widgets promptly.
+  @media (prefers-reduced-motion: no-preference) {
+    .list-enter-from,
+    .list-leave-to {
+      opacity: 0;
+      scale: 0.98;
+    }
+
+    .list-leave-active {
+      pointer-events: none;
+      transition-duration: var(--ps-motion-fast);
+      transition-timing-function: ease-in;
+    }
   }
 
   &.widgets-grid--editing {

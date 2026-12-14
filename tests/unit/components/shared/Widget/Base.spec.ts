@@ -215,6 +215,27 @@ describe('BaseWidget', () => {
     wrapper.unmount();
   });
 
+  it('reports a settled form on return to Swap even when the initial observer reading never changes', () => {
+    const onResize = vi.fn();
+    const bounds = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      if (this.classList.contains('s-card-stub')) return new DOMRect(0, 0, 585, 504);
+      return new DOMRect(0, 68, 585, 714);
+    });
+    try {
+      const wrapper = mountComponent({ id: 'swapForm', onResize }, { default: '<div>Fees</div>' });
+      flushAnimationFrame();
+      expect(onResize).toHaveBeenCalledWith('swapForm', { width: 585, height: 782 });
+      resizeObserverInstances.at(-1)?.callback([], {} as ResizeObserver);
+      flushAnimationFrame();
+      expect(onResize).toHaveBeenCalledOnce();
+      wrapper.unmount();
+    } finally {
+      bounds.mockRestore();
+    }
+  });
+
   it('reports required widget height from expanded content, not the stale widget box height', async () => {
     const onResize = vi.fn();
     const wrapper = mountComponent({ id: 'swapForm', onResize }, { default: '<div class="content">Body</div>' });

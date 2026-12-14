@@ -65,4 +65,13 @@ describe('AppMenu source', () => {
     expect(appMenuSource).toContain('filter: drop-shadow(-32px 0px 64px rgba(0, 0, 0, 0.1));');
     expect(appMenuSource).toContain('padding-left: $inner-spacing-mini; // for shadow');
   });
+
+  it('mirrors the selection rail and limits the mobile drawer transition to users who allow motion', () => {
+    expect(appMenuSource).toMatch(/\.sidebar-selection\s*\{[^}]+inset-inline-start:[^}]+pointer-events: none;/);
+    const motion = appMenuSource.split('@media (prefers-reduced-motion: no-preference)')[1];
+    expect(motion).toContain('visibility 0s linear var(--ps-motion-fast)');
+    expect(motion).toMatch(/&:not\(\.visible\)\s*\{[^}]+pointer-events: none;/);
+    expect(motion).toContain('transition: transform var(--ps-motion-fast) ease-in;');
+    expect(motion).toContain('transition: transform var(--ps-motion-panel) var(--ps-motion-ease);');
+  });
 });

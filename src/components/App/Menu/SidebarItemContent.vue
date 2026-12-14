@@ -172,17 +172,17 @@ $icon-size: 42px;
     }
 
     &.is-active .icon-container {
-      animation: sidebar-select 360ms ease-out;
+      animation: sidebar-select var(--ps-motion-panel) var(--ps-motion-ease);
     }
   }
 }
 
 @keyframes sidebar-select {
   from {
-    scale: 0.9;
+    scale: 0.94;
   }
   45% {
-    scale: 1.1;
+    scale: 1.04;
   }
   to {
     scale: 1;

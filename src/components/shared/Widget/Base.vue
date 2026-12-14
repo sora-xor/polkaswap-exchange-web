@@ -324,7 +324,8 @@ async function openPip(): Promise<void> {
 
 onMounted(() => {
   createContentObserver();
-  updateSize(getRequiredWidgetSize());
+  // On a return visit the fonts may already be ready, so the first measurement can also be the last.
+  handleContentResize();
 });
 
 onBeforeUnmount(() => {
