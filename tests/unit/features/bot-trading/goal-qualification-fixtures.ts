@@ -66,20 +66,24 @@ export function syntheticQualificationPlan(): GoalQualificationPlan {
     ],
   };
 }
+/** Build an entire synthetic day with a valuation every minute and consecutive finalized blocks. */
 export function syntheticQualificationEpisode(
   request: GoalQualificationEvaluationRequest,
-  plan: GoalQualificationPlan
+  plan: GoalQualificationPlan,
+  blocksPerMinute: 1 | 10 = 10
 ): GoalQualificationEpisodeEvidence {
   const events: (GoalQualificationValuation | GoalQualificationFill)[] = [];
-  const base = Math.floor(request.startAtMs / 60000) * 10;
+  const base = Math.floor(request.startAtMs / 60000) * blocksPerMinute;
+  const blockIntervalMs = 60000 / blocksPerMinute;
+  const blockCount = 1440 * blocksPerMinute;
   const buyOut = (2n * UNIT * 9940n) / 10000n,
     buyMin = (buyOut * 9950n) / 10000n;
   const sellOut = (((buyMin * 9940n) / 10000n) * 100n) / 96n;
   for (let i = 0; i < 1440; i++) {
     const at = request.startAtMs + i * 60000;
     const mark = {
-      blockHash: goalTestHash(base + i * 10 + 1),
-      blockNumber: base + i * 10 + 1,
+      blockHash: goalTestHash(base + i * blocksPerMinute + 1),
+      blockNumber: base + i * blocksPerMinute + 1,
       timestampMs: at,
       denominator: '1',
       kusdReserveCodec: goalTestCodec(100000),
@@ -117,8 +121,8 @@ export function syntheticQualificationEpisode(
     }
   }
   const clockEvents: GoalQualificationClockEvent[] = [];
-  for (let i = 0; i < 14400; i++) {
-    const at = request.startAtMs + i * 6000,
+  for (let i = 0; i < blockCount; i++) {
+    const at = request.startAtMs + i * blockIntervalMs,
       block = {
         height: base + i + 1,
         hash: goalTestHash(base + i + 1),
@@ -126,7 +130,8 @@ export function syntheticQualificationEpisode(
         timestampMs: at,
       };
     clockEvents.push({ kind: 'callback', arrivedAtMs: at, processedAtMs: at, block });
-    if (i % 10 === 0) clockEvents.push({ kind: 'complete', checkId: i / 10 + 1, atMs: at + 3000 });
+    if (i % blocksPerMinute === 0)
+      clockEvents.push({ kind: 'complete', checkId: i / blocksPerMinute + 1, atMs: at + 3000 });
   }
   clockEvents.push({ kind: 'deadline', atMs: request.endAtMs });
   const opening = {
@@ -137,8 +142,8 @@ export function syntheticQualificationEpisode(
   };
   const terminalMark = {
     ...opening.mark,
-    blockHash: goalTestHash(base + 14401),
-    blockNumber: base + 14401,
+    blockHash: goalTestHash(base + blockCount + 1),
+    blockNumber: base + blockCount + 1,
     timestampMs: request.endAtMs,
   };
   return {
@@ -149,10 +154,10 @@ export function syntheticQualificationEpisode(
       accountingAtMs: request.endAtMs,
       mark: terminalMark,
       successor: {
-        height: base + 14402,
-        hash: goalTestHash(base + 14402),
+        height: base + blockCount + 2,
+        hash: goalTestHash(base + blockCount + 2),
         parentHash: terminalMark.blockHash,
-        timestampMs: request.endAtMs + 6000,
+        timestampMs: request.endAtMs + blockIntervalMs,
       },
       evidenceSha256: goalTestSha(8001),
     },
@@ -170,12 +175,14 @@ export function syntheticQualificationEpisode(
     events,
   };
 }
+/** Evaluate full-day episodes at the requested block density, including every minute check. */
 export function syntheticQualificationEvaluator(
   plan = syntheticQualificationPlan(),
   mutate?: (
     request: GoalQualificationEvaluationRequest,
     evidence: GoalQualificationEpisodeEvidence
-  ) => GoalQualificationEpisodeEvidence
+  ) => GoalQualificationEpisodeEvidence,
+  blocksPerMinute: 1 | 10 = 10
 ) {
   const calls: string[] = [];
   const evaluator: GoalQualificationEvaluator = {
@@ -195,7 +202,7 @@ export function syntheticQualificationEvaluator(
     evaluate: async (request, selection) => {
       calls.push(`${request.phase}:${request.episodeIndex}`);
       if (request.phase === 'validation' && !selection) throw Error('Unsealed validation');
-      const evidence = syntheticQualificationEpisode(request, plan);
+      const evidence = syntheticQualificationEpisode(request, plan, blocksPerMinute);
       return mutate ? mutate(request, evidence) : evidence;
     },
     sealSelection: async (input) => {
