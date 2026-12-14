@@ -23,14 +23,16 @@
         <span>{{ t('explore.showOnly', { entities: t('explore.myPositions') }) }}</span>
       </div>
 
-      <router-view
-        v-bind="{
-          exploreQuery,
-          isAccountItemsOnly,
-          parentLoading,
-          ...$attrs,
-        }"
-      ></router-view>
+      <div data-route-panel>
+        <router-view
+          v-bind="{
+            exploreQuery,
+            isAccountItemsOnly,
+            parentLoading,
+            ...$attrs,
+          }"
+        ></router-view>
+      </div>
     </div>
   </div>
 </template>
@@ -132,8 +134,8 @@ const resetSearch = () => {
 $container-max: 100vw;
 $shadow-width: 30px;
 $container-shadow-paddings: 2 * $shadow-width;
-$container-max-width: calc($container-max - $container-shadow-paddings - 2 * var(--sidebar-width));
-$container-max-width--collapsed: calc($container-max - $container-shadow-paddings - 2 * $sidebar-collapsed-width);
+$container-max-width: calc($container-max - $container-shadow-paddings - var(--sidebar-width));
+$container-max-width--collapsed: calc($container-max - $container-shadow-paddings - $sidebar-collapsed-width);
 
 .container--explore {
   display: flex;
@@ -171,7 +173,8 @@ $container-max-width--collapsed: calc($container-max - $container-shadow-padding
     width: $explore-search-input-max-width;
     max-width: $explore-search-input-max-width;
     margin-left: $inner-spacing-medium;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
 
     .s-button--clear:focus {
       outline: none !important;

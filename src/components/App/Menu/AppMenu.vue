@@ -34,10 +34,18 @@
                 v-button
                 :key="item.title"
                 :index="item.index || item.title"
+                :aria-current="currentPath === (item.index || item.title) ? 'page' : undefined"
                 :disabled="item.disabled"
                 tabindex="0"
                 class="menu-item"
               >
+                <span
+                  v-if="currentPath === (item.index || item.title)"
+                  class="sidebar-selection"
+                  aria-hidden="true"
+                  @animationend="clearSelectionMotion"
+                  @animationcancel="clearSelectionMotion"
+                />
                 <app-sidebar-item-content
                   tag="a"
                   rel="nofollow noopener"
@@ -270,6 +278,33 @@ function resetSidebarScroll(): void {
   });
 }
 
+/** Forget the old position so switching motion preferences never replays a past navigation. */
+function clearSelectionMotion(event: AnimationEvent): void {
+  const marker = event.currentTarget as HTMLElement;
+  marker.classList.remove('is-moving');
+  marker.style.removeProperty('--sidebar-travel');
+}
+
+/** Use the moving marker's current position, including when a second navigation interrupts the first. */
+async function moveSelection(): Promise<void> {
+  const animate = window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches;
+  const from = animate
+    ? menuElement.value?.querySelector('.sidebar-selection')?.getBoundingClientRect().top
+    : undefined;
+  await nextTick();
+  const marker = menuElement.value?.querySelector<HTMLElement>('.sidebar-selection');
+  if (!marker) return;
+
+  // Keep the destination visible without resetting a scrolled menu or moving the page.
+  marker.parentElement?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  if (from === undefined) return;
+  const distance = from - marker.getBoundingClientRect().top;
+  if (distance) {
+    marker.style.setProperty('--sidebar-travel', `${distance}px`);
+    marker.classList.add('is-moving');
+  }
+}
+
 onMounted(() => {
   if (!menuElement.value) return;
 
@@ -286,12 +321,7 @@ onMounted(() => {
   nextTick(resetSidebarScroll);
 });
 
-watch(
-  () => route.fullPath,
-  () => {
-    nextTick(resetSidebarScroll);
-  }
-);
+watch(currentPath, moveSelection);
 
 watch(
   () => props.visible,
@@ -571,6 +601,8 @@ onBeforeUnmount(() => {
       position: fixed;
       right: 0;
       z-index: $app-above-loader-layer;
+      background-color: rgba(42, 23, 31, 0.1);
+      backdrop-filter: blur(4px);
 
       html[dir='rtl'] & {
         left: 0;
@@ -582,12 +614,33 @@ onBeforeUnmount(() => {
 
       &.visible {
         visibility: visible;
-        background-color: rgba(42, 23, 31, 0.1);
-        backdrop-filter: blur(4px);
 
         .app-sidebar {
           transform: translateX(0);
-          transition-duration: 0.2s;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          visibility 0s linear var(--ps-motion-fast),
+          opacity var(--ps-motion-fast) ease-out;
+
+        &:not(.visible) {
+          pointer-events: none;
+          interactivity: inert;
+          opacity: 0;
+        }
+
+        .app-sidebar {
+          transition: transform var(--ps-motion-fast) ease-in;
+        }
+
+        &.visible {
+          transition-delay: 0s;
+
+          .app-sidebar {
+            transition: transform var(--ps-motion-panel) var(--ps-motion-ease);
+          }
         }
       }
 
@@ -683,6 +736,8 @@ onBeforeUnmount(() => {
   }
 
   .el-menu-item {
+    position: relative;
+
     &,
     span,
     .icon-container,
@@ -734,6 +789,35 @@ onBeforeUnmount(() => {
         color: var(--s-color-action-text);
       }
     }
+  }
+}
+
+// Anchoring to the row keeps the marker centered through font, badge, width and direction changes.
+.sidebar-selection {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 2px;
+  margin-block: auto;
+  width: 4px;
+  height: 24px;
+  border-radius: 4px;
+  background-color: var(--s-color-action-text);
+  pointer-events: none;
+
+  @include large-mobile(true) {
+    inset-inline-start: -10px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &.is-moving {
+      animation: sidebar-travel var(--ps-motion-panel) var(--ps-motion-ease);
+    }
+  }
+}
+
+@keyframes sidebar-travel {
+  from {
+    transform: translateY(var(--sidebar-travel));
   }
 }
 </style>
