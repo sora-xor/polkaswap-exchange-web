@@ -2,23 +2,30 @@
   <div v-if="infoOnly" v-bind="attrs">
     <slot></slot>
   </div>
-  <div v-else-if="inline" class="transaction-details-inline" v-bind="attrs">
+  <div v-else-if="inline || inModal" ref="inlineDetails" class="transaction-details-inline" v-bind="attrs">
     <div
       :class="['transaction-details', { visible, disabled }]"
       :aria-expanded="String(visible)"
       v-button
-      @click="toggleInlineVisibility"
+      @click="visible = !visible"
     >
       <slot name="reference">
         <span>{{ t('transactionDetailsText') }}</span>
       </slot>
-      <s-icon :name="icon" size="16px" class="transaction-details-icon"></s-icon>
+      <s-icon name="arrows-chevron-bottom-24" size="16px" class="transaction-details-icon"></s-icon>
     </div>
-    <transition name="transaction-details-inline">
-      <div v-if="visible" class="transaction-details-inline-content">
-        <slot></slot>
+    <div
+      ref="panel"
+      class="transaction-details-inline-panel"
+      :class="{ visible, moving }"
+      :inert="visible ? undefined : true"
+    >
+      <div v-if="visible || moving" class="transaction-details-inline-row">
+        <div class="transaction-details-inline-content">
+          <slot></slot>
+        </div>
       </div>
-    </transition>
+    </div>
   </div>
   <span v-else v-bind="attrs">
     <s-popover-panel
@@ -42,30 +49,31 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, useAttrs, watch } from 'vue';
+import { computed, inject, nextTick, ref, useAttrs, watch } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
+import { MODAL_API_KEY } from '@/lib/soramitsu-ui/components/Modal/api';
 
 type Props = {
   /** Renders the details content directly without a disclosure trigger. */
   infoOnly?: boolean;
   /** Applies disabled styling and closes currently open details when set. */
   disabled?: boolean;
-  /** Renders details in normal document flow so parent widgets expand instead of showing an overlay. */
+  /** Expand in place even outside dialogs. Dialogs always keep the card in their own scroll area. */
   inline?: boolean;
 };
 
-const props = withDefaults(
-  defineProps<Props>(),
-  {
-    infoOnly: true,
-    disabled: false,
-    inline: false,
-  }
-);
+const props = withDefaults(defineProps<Props>(), {
+  infoOnly: true,
+  disabled: false,
+  inline: false,
+});
 
 const attrs = useAttrs();
-
+const inModal = inject(MODAL_API_KEY, null) !== null;
+const inlineDetails = ref<HTMLElement | null>(null);
+const panel = ref<HTMLElement | null>(null);
+const moving = ref(false);
 const visible = ref(false);
 
 watch(
@@ -81,9 +89,29 @@ const icon = computed(() => (visible.value ? 'arrows-chevron-top-24' : 'arrows-c
 
 const { t } = useTranslation();
 
-const toggleInlineVisibility = (): void => {
-  visible.value = !visible.value;
-};
+/** Keep one card through reversals and scroll dialogs only after the row reaches its full height. */
+watch(visible, async (open, _, onCleanup) => {
+  const element = panel.value;
+  if (!element) {
+    moving.value = false;
+    return;
+  }
+
+  let cancelled = false;
+  onCleanup(() => {
+    cancelled = true;
+  });
+  moving.value = true;
+  await nextTick();
+  const transitions = element.getAnimations?.();
+  if (transitions?.length) await Promise.allSettled(transitions.map((transition) => transition.finished));
+  if (cancelled) return;
+
+  moving.value = false;
+  if (inModal && open) {
+    inlineDetails.value?.scrollIntoView?.({ block: 'nearest' });
+  }
+});
 
 defineExpose({
   visible,
@@ -136,6 +164,33 @@ defineExpose({
 
 .transaction-details-inline {
   width: 100%;
+  scroll-margin-block: $inner-spacing-mini $inner-spacing-big;
+
+  .transaction-details.visible .transaction-details-icon {
+    transform: rotate(180deg);
+  }
+
+  &-panel {
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 0fr;
+    opacity: 0;
+
+    &.visible {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    // Clip only while moving so the open card keeps its shadow and focus outlines.
+    &.moving {
+      overflow: hidden;
+    }
+  }
+
+  &-row {
+    min-width: 0;
+    min-height: 0;
+  }
 
   &-content {
     @include popper-content;
@@ -144,17 +199,36 @@ defineExpose({
     margin-top: $inner-spacing-small;
   }
 
-  &-enter-active,
-  &-leave-active {
-    transition:
-      opacity 0.12s ease,
-      transform 0.12s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    &-panel {
+      transition:
+        grid-template-rows var(--ps-motion-panel) var(--ps-motion-ease),
+        opacity var(--ps-motion-fast) ease;
+    }
+
+    .transaction-details-icon {
+      transition:
+        color var(--ps-motion-fast) ease,
+        transform var(--ps-motion-panel) var(--ps-motion-ease);
+    }
+  }
+}
+
+.transaction-details-inline.info-line-container {
+  &,
+  .transaction-details-inline-content > :deep(.info-line-container:first-child) {
+    margin-top: 0;
+    padding-top: 0;
   }
 
-  &-enter-from,
-  &-leave-to {
-    opacity: 0;
-    transform: translateY(-4px);
+  @include mobile(true) {
+    .transaction-details-inline-content {
+      padding: $inner-spacing-mini;
+    }
+
+    :deep(.info-line) {
+      flex-wrap: wrap;
+    }
   }
 }
 </style>

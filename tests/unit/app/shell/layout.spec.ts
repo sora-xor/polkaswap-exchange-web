@@ -1,6 +1,9 @@
 import { mount } from '@vue/test-utils';
 import { defineComponent, nextTick, reactive, ref } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import shellSource from '@/app/shell/AppShell.vue?raw';
+import layoutSource from '@/app/shell/AppShellLayout.vue?raw';
 
 const appClasses = ref(['app-main', 'app-main--swap']);
 const effectiveDisclaimerVisibility = ref(true);
@@ -16,10 +19,12 @@ const settings = reactive({
   language: 'en',
   isInternetConnectionEnabled: true,
 });
-const route = reactive<{ name: string; path: string; query: Record<string, unknown> }>({
+const route = reactive({
   name: 'Swap',
   path: '/swap',
-  query: {},
+  query: {} as Record<string, unknown>,
+  hash: '',
+  matched: [{ path: '/swap' }],
 });
 
 vi.mock('vue-router', () => ({ useRoute: () => route }));
@@ -112,6 +117,8 @@ beforeEach(async () => {
   route.name = 'Swap';
   route.path = '/swap';
   route.query = {};
+  route.hash = '';
+  route.matched = [{ path: '/swap' }];
   settings.blockNumber = 0;
   settings.appConnection.status.connected = true;
   settings.appConnection.status.node.address = 'node-a';
@@ -126,7 +133,109 @@ beforeEach(async () => {
   AppShellLayout = (await import('@/app/shell/AppShellLayout.vue')).default;
 });
 
+afterEach(() => vi.restoreAllMocks());
+
+/** Exercise the real media-query listener and the shell's persistent scroll and route elements. */
+function mountNavigation() {
+  const preference = Object.assign(new EventTarget(), { matches: true });
+  const fallback = window.matchMedia.bind(window);
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
+    query === '(prefers-reduced-motion: no-preference)' ? (preference as MediaQueryList) : fallback(query)
+  );
+  const setScrollTop = vi.fn();
+  const wrapper = mount(AppShellLayout, {
+    global: {
+      stubs: {
+        'router-view': { template: '<div><input /><div data-route-panel /></div>' },
+        's-scrollbar': { methods: { setScrollTop }, template: '<div><slot /></div>' },
+      },
+    },
+  });
+  const cancel = vi.fn();
+  const animate = vi.fn(() => ({ cancel, playState: 'running' }));
+  const animatePanel = vi.fn(() => ({ cancel, playState: 'running' }));
+  Object.assign(wrapper.get('.app-content').element, { animate });
+  Object.assign(wrapper.get('[data-route-panel]').element, { animate: animatePanel });
+  return { wrapper, animate, animatePanel, cancel, setScrollTop, preference };
+}
+
 describe('AppShellLayout', () => {
+  it('keeps the Explore tab track clear of the desktop menu and delays only the route mask', () => {
+    expect(shellSource).toContain(".app-main[class*='app-main--explore/']");
+    expect(layoutSource).toMatch(
+      /prefers-reduced-motion: no-preference[\s\S]*\.app-body-scrollbar > \.app-loading-overlay\s*{\s*animation: route-loading [^;]*120ms backwards;/
+    );
+  });
+
+  it('keeps the search field and scroll position on edits, and only moves the results between sibling tabs', async () => {
+    const { wrapper, animate, animatePanel, cancel, setScrollTop } = mountNavigation();
+    route.path = '/swap/XOR/PSWAP';
+    await nextTick();
+    expect(animate).not.toHaveBeenCalled();
+    expect(setScrollTop).not.toHaveBeenCalled();
+
+    route.matched = [{ path: '/explore' }];
+    route.name = 'Explore/Tokens';
+    await nextTick();
+    expect(animate).toHaveBeenCalledOnce();
+    expect(setScrollTop).toHaveBeenCalledWith(0);
+    const input = wrapper.get('input');
+    await input.setValue('XOR');
+    route.query = { search: 'XOR' };
+    await nextTick();
+    expect(cancel).not.toHaveBeenCalled();
+    expect(setScrollTop).toHaveBeenCalledOnce();
+    expect(animatePanel).not.toHaveBeenCalled();
+
+    route.name = 'Explore/Pools';
+    await nextTick();
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(animatePanel).toHaveBeenCalledOnce();
+    expect(animate).toHaveBeenCalledOnce();
+    expect(wrapper.get('input').element).toBe(input.element);
+    expect(input.element.value).toBe('XOR');
+    wrapper.unmount();
+    expect(cancel).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancels motion when the preference changes and skips checkout and exchange surfaces', async () => {
+    const { wrapper, preference, animate, animatePanel, cancel, setScrollTop } = mountNavigation();
+    route.name = 'Bots';
+    route.path = '/bots';
+    route.matched = [{ path: '/bots' }];
+    await nextTick();
+    expect(animate).toHaveBeenCalledWith([{ opacity: 0.32 }, { opacity: 1 }], expect.any(Object));
+    preference.dispatchEvent(Object.assign(new Event('change'), { matches: false }));
+    await nextTick();
+    expect(cancel).toHaveBeenCalledOnce();
+    route.path = '/bots/lab';
+    await nextTick();
+    expect(setScrollTop).toHaveBeenCalledTimes(2);
+    preference.dispatchEvent(Object.assign(new Event('change'), { matches: true }));
+    await nextTick();
+    route.name = 'GetTs';
+    route.path = '/get-ts';
+    await nextTick();
+    route.name = 'Bridge';
+    route.path = '/bridge';
+    await nextTick();
+    expect(animate).toHaveBeenCalledOnce();
+    expect(animatePanel).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('leaves anchor navigation intact and supports browsers without Web Animations', async () => {
+    const { wrapper, setScrollTop } = mountNavigation();
+    Object.assign(wrapper.get('.app-content').element, { animate: undefined });
+    route.name = 'Store';
+    route.matched = [{ path: '/store' }];
+    route.hash = '#products';
+    await nextTick();
+    expect(setScrollTop).not.toHaveBeenCalled();
+    expect(wrapper.find('input').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it('shares the active node trace between exchange routes and resets it on source changes or checkout', async () => {
     const wrapper = mount(AppShellLayout, {
       global: { stubs: { 'router-view': true, 's-scrollbar': true } },

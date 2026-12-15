@@ -15,12 +15,14 @@
       ></s-tab>
     </s-tabs>
 
-    <router-view
-      v-bind="{
-        parentLoading,
-        ...$attrs,
-      }"
-    ></router-view>
+    <div data-route-panel>
+      <router-view
+        v-bind="{
+          parentLoading,
+          ...$attrs,
+        }"
+      ></router-view>
+    </div>
   </div>
 </template>
 

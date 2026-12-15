@@ -12,7 +12,17 @@ Swap header actions use matching 44px icon buttons. Page customization keeps its
 
 Transactions use compact headers, aligned numeric columns and a smaller token filter. Column headings stay on one line; narrow widgets scroll the table horizontally instead of breaking words or shrinking amounts. The empty state uses the localized “No transactions found” message, and pagination appears only when transactions exist.
 
-Toggling optional widgets preserves the form's measured height, so showing Transactions cannot restore an undersized default layout and clip the form. Automatic sizing alone still does not write a saved layout.
+The widget grid receives the first content measurement on every mount, including a return to Swap with fonts already loaded. Toggling optional widgets preserves the form's measured height, so showing Transactions cannot restore an undersized default layout and clip the form. Automatic sizing alone still does not write a saved layout.
+
+## Navigation and control motion
+
+`AppShellLayout` reveals the incoming page after Vue Router commits a navigation. The scroll area returns to the top unless the destination specifies an anchor. Changing token pairs, filters or query values keeps the current view and scroll position. Each Bots workspace has its own path and uses a fade to keep fixed overlays anchored to the viewport. Swap and Bridge animate their own surfaces, and purchase checkout skips the page effect.
+
+For sibling routes that share controls, wrap just the nested `router-view` in a stable `<div data-route-panel>`, as in Explore and Rewards. This keeps the tab strip and search field in place. Keep the router view unkeyed so editing a URL parameter preserves the form. Another navigation or a change to reduced motion cancels an in-progress reveal. Browsers without Web Animations show the destination immediately.
+
+The sidebar marker starts at its current position even when a second selection interrupts the first. The mobile drawer releases pointer input as soon as dismissal starts. The route loading mask intercepts pointer input immediately and fades in only if the import takes more than 120 ms. Announcements move only on manual navigation and follow the direction of the controls.
+
+Shared CSS uses `--ps-motion-panel` (240 ms) and `--ps-motion-ease` for panels and `--ps-motion-fast` (140 ms) for short fades and exits. Rounded tabs in Explore, settings and token selection move one measured highlight behind the labels. The token picker retains its fade-only entrance. Inline transaction details expand to their content height, reverse in place and stop accepting focus on close. In a dialog, the expanded card scrolls into view after it settles. Reduced motion skips the movement and removes transition delays.
 
 ## Exchange motion
 

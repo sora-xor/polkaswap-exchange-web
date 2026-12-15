@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, nextTick } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, nextTick, reactive } from 'vue';
 
 import { BotsIcon, PageNames, PolkamarktLogo, StoreBagIcon } from '@/consts';
 
@@ -35,7 +35,7 @@ const {
 }));
 
 vi.mock('vue-router', () => ({
-  useRoute: () => routeMock,
+  useRoute: () => reactive(routeMock),
 }));
 
 vi.mock('@/composables/useTranslation', () => ({
@@ -121,6 +121,10 @@ class ResizeObserverMock {
 }
 
 describe('AppMenu', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   beforeEach(() => {
     routerLoading.value = false;
     burnCampaign.isLive.value = false;
@@ -331,6 +335,65 @@ describe('AppMenu', () => {
     await wrapper.setProps({ visible: false });
 
     expect(wrapper.classes()).not.toContain('visible');
+  });
+
+  it('moves the route marker from its rendered position, even when navigation interrupts a slide', async () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    const route = reactive(routeMock);
+    const wrapper = mountComponent();
+    expect(wrapper.get('[aria-current="page"]').attributes('index')).toBe(PageNames.Swap);
+    expect(wrapper.get('.sidebar-selection').attributes('aria-hidden')).toBe('true');
+    const geometry = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValueOnce(new DOMRect(2, 80, 4, 24))
+      .mockReturnValueOnce(new DOMRect(2, 440.5, 4, 24))
+      .mockReturnValueOnce(new DOMRect(2, 220, 4, 24))
+      .mockReturnValueOnce(new DOMRect(2, 138, 4, 24));
+
+    route.name = PageNames.Bridge;
+    await nextTick();
+    await nextTick();
+    expect(wrapper.get('.sidebar-selection').attributes('style')).toContain('--sidebar-travel: -360.5px');
+    expect(wrapper.get('[aria-current="page"]').attributes('index')).toBe(PageNames.Bridge);
+
+    route.name = PageNames.BuyXor;
+    await nextTick();
+    await nextTick();
+    expect(geometry).toHaveBeenCalledTimes(4);
+    expect(wrapper.findAll('.sidebar-selection')).toHaveLength(1);
+    const marker = wrapper.get('.sidebar-selection');
+    expect(marker.attributes('style')).toContain('--sidebar-travel: 82px');
+    expect(marker.classes()).toContain('is-moving');
+    await marker.trigger('animationend');
+    expect(marker.classes()).not.toContain('is-moving');
+    expect(marker.attributes('style')).not.toContain('--sidebar-travel');
+  });
+
+  it('keeps selection and scrolling available with reduced motion and does not replay on child routes', async () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as MediaQueryList);
+    const route = reactive(routeMock);
+    const wrapper = mountComponent();
+    const bridgeRow = wrapper.get(`[index="${PageNames.Bridge}"]`).element as HTMLElement;
+    bridgeRow.scrollIntoView = vi.fn();
+    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
+
+    route.name = PageNames.Bridge;
+    await nextTick();
+    await nextTick();
+    const marker = wrapper.get('.sidebar-selection');
+    expect(marker.classes()).not.toContain('is-moving');
+    expect(bridgeRow.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    route.name = PageNames.BridgeTransaction;
+    await nextTick();
+    await nextTick();
+    expect(wrapper.get('.sidebar-selection').element).toBe(marker.element);
+    expect(bridgeRow.scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(measure).not.toHaveBeenCalled();
+
+    route.name = PageNames.GetTs;
+    await nextTick();
+    expect(wrapper.find('.sidebar-selection').exists()).toBe(false);
+    expect(wrapper.find('[aria-current="page"]').exists()).toBe(false);
   });
 
   it('applies the loading class from the app-owned router loading state', () => {
