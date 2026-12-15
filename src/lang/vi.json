@@ -4351,6 +4351,17 @@
         "velocity": "Tốc độ mã thông báo là số lần mã thông báo thay đổi tài khoản trung bình trong khoảng thời gian (tháng). Nó cho biết mức độ hoạt động giao dịch và tính thanh khoản.",
         "volume": "Khối lượng đề cập đến tổng số lượng tài sản đã được giao dịch hoặc trao đổi trên mạng trong một khoảng thời gian cụ thể. Khối lượng là một số liệu quan trọng để đo tính thanh khoản và hoạt động tổng thể của mạng."
     },
+    "tradeChart": {
+        "avgBuy": "Giá mua TB",
+        "avgClose": "Đóng cửa TB",
+        "avgSell": "Giá bán TB",
+        "buy": "Mua",
+        "closeHint": "Trung bình các mức giá đóng cửa đang hiển thị.",
+        "entry": "Giá vào",
+        "mySwaps": "Hoán đổi của tôi",
+        "scope": "Giá vào là giá mua đầu tiên trong 100 lượt hoán đổi gần nhất của bạn được lập chỉ mục cho cặp này. Giá mua và bán trung bình được tính theo trọng số khối lượng.",
+        "sell": "Bán"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

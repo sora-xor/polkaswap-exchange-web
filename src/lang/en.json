@@ -5147,6 +5147,17 @@
         "velocity": "Token velocity is the number of times token changes accounts during period (month) on average. It indicates the level of trading activity and liquidity.",
         "volume": "Volume refers to the total amount of assets that have been traded or exchanged on the network over a specific period of time. The volume is an important metric for measuring the liquidity and overall activity of the network."
     },
+    "tradeChart": {
+        "avgBuy": "Avg buy",
+        "avgClose": "Avg close",
+        "avgSell": "Avg sell",
+        "buy": "Buy",
+        "closeHint": "Average of the visible closing prices.",
+        "entry": "Entry",
+        "mySwaps": "My swaps",
+        "scope": "Entry is the first buy in your last 100 indexed swaps for this pair. Buy and sell averages are weighted by amount.",
+        "sell": "Sell"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

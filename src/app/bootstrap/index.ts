@@ -11,6 +11,7 @@ import { installConsoleWarningFilter } from '@/utils/consoleWarnings';
 import { installVueErrorHandler } from '@/utils/vueErrorHandler';
 import { updateDocumentTitle } from '@/utils/documentTitle';
 import { warmFirstPaintFonts } from '@/utils/fonts';
+import { prepareTelegramLaunch, shouldPrepareTelegramLaunch } from '@/utils/telegramLaunch';
 
 type AppShellModule = typeof import('@/app/shell/AppShell.vue');
 type AgentTradingModule = typeof import('@/features/agent-trading');
@@ -94,6 +95,9 @@ export function bootstrapApp(): VueApp {
  * first paint already has its final layout.
  */
 export async function prepareAppRuntime(app: VueApp): Promise<PreparedRuntime> {
+  // Importing the shell can also create the hash router, so wait before either import.
+  if (shouldPrepareTelegramLaunch()) await prepareTelegramLaunch();
+
   const [{ default: pinia }, { default: router }, { default: i18n, getLocale, setI18nLocale }] = await Promise.all([
     loadPinia(),
     loadRouter(),

@@ -894,6 +894,10 @@ const useBridgeStoreBase = defineStore('bridge', {
     historyLoading(state): Record<string, boolean> {
       return state.history.loading;
     },
+    /** Distinguishes an incomplete Ethereum history read from a successful empty response. */
+    ethHistoryFailed(state): boolean {
+      return state.history.ethFailed;
+    },
     waitingForApprove(state): Record<string, boolean> {
       return state.history.waitingForApprove;
     },
@@ -1232,6 +1236,7 @@ const useBridgeStoreBase = defineStore('bridge', {
 
       if (!request) return;
 
+      this.history.ethFailed = false;
       syncHistoryLoadingCompat(this, networkHistoryId, true);
 
       try {
@@ -1243,8 +1248,12 @@ const useBridgeStoreBase = defineStore('bridge', {
         };
 
         if (web3Store.networkType === BridgeNetworkType.Eth) {
-          const updateHistory = updateEthBridgeHistory(context as never);
-          await updateHistory(clearHistory, updateInternalHistory);
+          try {
+            const updateHistory = updateEthBridgeHistory(context as never);
+            await updateHistory(clearHistory, updateInternalHistory, request.isCurrent);
+          } catch {
+            if (request.isCurrent()) this.history.ethFailed = true;
+          }
         } else if (web3Store.networkType === BridgeNetworkType.Sub) {
           const updateHistory = updateSubBridgeHistory(context as never);
           await updateHistory(clearHistory, updateInternalHistory, request.isCurrent, request.signal);
@@ -2281,6 +2290,7 @@ const useBridgeStoreBase = defineStore('bridge', {
       this.history.id = initialState.history.id;
       this.history.internal = initialState.history.internal;
       this.history.loading = initialState.history.loading;
+      this.history.ethFailed = initialState.history.ethFailed;
       this.history.waitingForApprove = initialState.history.waitingForApprove;
       this.history.inProgressIds = initialState.history.inProgressIds;
       this.history.notificationData = initialState.history.notificationData;

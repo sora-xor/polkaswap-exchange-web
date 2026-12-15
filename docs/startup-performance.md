@@ -39,3 +39,13 @@ What the first page load downloads, and the rules that keep it small. The measur
    ```
 
    Repeat for `/#/bots`, `/#/store`, `/#/buy-xor` and `/#/get-ts`.
+
+## Telegram Mini App wallet startup
+
+Open the Polkaswap Mini App, then choose **Wallet → SORA Wallet → Import account** to recover a SORA v2 account from its 12-word phrase or encrypted JSON backup. Opening the website in an ordinary browser uses the browser wallet list.
+
+Telegram places launch parameters in the same URL fragment that Vue Router uses for navigation. On a Telegram launch, bootstrap gives the [Telegram SDK](https://core.telegram.org/bots/webapps#initializing-mini-apps) up to eight seconds to read the fragment before importing the router or shell. It then removes Telegram parameters while keeping the IPFS path, app route and unrelated parameters. On a native webview reload, the Telegram bridge allows the SDK to resume its own session.
+
+Only nonempty SDK initialization data selects the Mini App wallet UI. This does not authenticate an account or authorize signing. If the SDK is unavailable, browser wallets remain available. The desktop app continues to use SORA Wallet. Optional Telegram UI features and WalletConnect network setup run independently of local recovery.
+
+Run `yarn playwright test tests/e2e/ui/telegram-wallet.spec.ts` for the mobile Mini App and ordinary browser checks. The tests stub Telegram and network access and leave the recovery form empty.

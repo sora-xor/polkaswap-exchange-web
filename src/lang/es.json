@@ -4351,6 +4351,17 @@
         "velocity": "La velocidad del token es la cantidad de veces que el token cambia de cuenta durante un período (mes) en promedio. Indica el nivel de actividad comercial y liquidez.",
         "volume": "El volumen se refiere a la cantidad total de activos que se han negociado o intercambiado en la red durante un período de tiempo específico. El volumen es una métrica importante para medir la liquidez y la actividad general de la red."
     },
+    "tradeChart": {
+        "avgBuy": "Compra media",
+        "avgClose": "Cierre medio",
+        "avgSell": "Venta media",
+        "buy": "Compra",
+        "closeHint": "Media de los precios de cierre visibles.",
+        "entry": "Entrada",
+        "mySwaps": "Mis intercambios",
+        "scope": "La entrada es la primera compra de tus últimos 100 intercambios indexados para este par. Los precios medios de compra y venta se ponderan por cantidad.",
+        "sell": "Venta"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

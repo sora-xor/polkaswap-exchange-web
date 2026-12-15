@@ -4351,6 +4351,17 @@
         "velocity": "Tokensnelheid is het aantal keren dat token gemiddeld van account wisselt gedurende een periode (maand). Het geeft het niveau van handelsactiviteit en liquiditeit aan.",
         "volume": "Volume verwijst naar de totale hoeveelheid activa die gedurende een bepaalde periode op het netwerk is verhandeld of uitgewisseld. Het volume is een belangrijke maatstaf voor het meten van de liquiditeit en de algehele activiteit van het netwerk."
     },
+    "tradeChart": {
+        "avgBuy": "Gem. aankoop",
+        "avgClose": "Gem. slotkoers",
+        "avgSell": "Gem. verkoop",
+        "buy": "Koop",
+        "closeHint": "Gemiddelde van de zichtbare slotkoersen.",
+        "entry": "Instap",
+        "mySwaps": "Mijn swaps",
+        "scope": "De instap is de eerste aankoop in je laatste 100 geïndexeerde swaps voor dit paar. De gemiddelde aankoop- en verkoopprijzen zijn gewogen naar hoeveelheid.",
+        "sell": "Verkoop"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

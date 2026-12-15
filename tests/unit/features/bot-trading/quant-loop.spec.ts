@@ -22,6 +22,7 @@ import {
   type QuantCosts,
   type QuantMarket,
   type QuantProgress,
+  type QuantReplayCosts,
 } from '@/features/bot-trading/quant-loop';
 import {
   evaluateStrategyRules,
@@ -132,6 +133,9 @@ describe('generateQuantCandidates', () => {
 });
 
 describe('replayQuantCandidate', () => {
+  // A single dip triggers a buy at the rebound, then a full exit at the same 60 XOR / 48 PSWAP pool.
+  const roundTrip = [...Array<number>(24).fill(1000), 500, 1250, 1250];
+
   it('fills at the next hour with exact XYK output, fees and the protected fee reserve', () => {
     const parsed = parseQuantArchive(archive(dislocation()));
     const market = parsed.markets[0];
@@ -152,6 +156,78 @@ describe('replayQuantCandidate', () => {
     expect(sells.every((fill) => fill.timestamp > START + 212 * HOUR)).toBe(true);
     expect(Number(replay.returnPercent)).toBeGreaterThan(0);
     expect(Number(replay.maxImpactPercent)).toBeGreaterThan(0);
+  });
+
+  it('separates pool deductions from slippage and charges the quoted sell costs on marks and fills', () => {
+    const market = parseQuantArchive(archive(roundTrip)).markets[0];
+    const rule = candidate('reversion:24/20/5:2');
+    const costs: QuantReplayCosts = {
+      ...COSTS,
+      sellNetworkFeeXor: '0.200000000000000001',
+      sellSwapFeePercent: '1.3',
+    };
+    const closed = replayQuantCandidate(market, rule, 0, roundTrip.length, costs);
+    // Gross exit is 1.855415199873182745 XOR. Deduct the 1.3% pool fee before 0.5% slippage.
+    expect(closed.fills).toMatchObject([
+      { side: 'buy', output: '1.531697747951216363', fee: COSTS.networkFeeXor, swapFeeXor: '0.012' },
+      {
+        side: 'sell',
+        input: '1.531697747951216363',
+        output: '1.822138328263457212',
+        fee: costs.sellNetworkFeeXor,
+        swapFeeXor: '0.024120397598351376',
+        pnlPercent: '-22.75',
+      },
+    ]);
+    expect(closed.equity.at(-1)?.value).toBe('9.522117715673749885');
+    expect(closed.returnPercent).toBe('-4.77');
+    const open = replayQuantCandidate(market, rule, 0, roundTrip.length - 1, costs);
+    expect(open.equity.at(-1)?.value).toBe(closed.equity.at(-1)?.value);
+    expect(open.trades).toBe(1);
+    expect(open.fills).toEqual([closed.fills[0]]);
+  });
+
+  it('keeps the symmetric result when sell costs are omitted', () => {
+    const market = parseQuantArchive(archive(roundTrip)).markets[0];
+    const rule = candidate('reversion:24/20/5:2');
+    const replay = replayQuantCandidate(market, rule, 0, roundTrip.length, COSTS);
+    expect(replay.fills[1]).toMatchObject({ fee: COSTS.networkFeeXor, swapFeeXor: '0.011132491199239097' });
+    expect(replay.equity.at(-1)?.value).toBe('9.635020069951159277');
+    expect(replay).toEqual(
+      replayQuantCandidate(market, rule, 0, roundTrip.length, {
+        ...COSTS,
+        sellNetworkFeeXor: COSTS.networkFeeXor,
+        sellSwapFeePercent: COSTS.swapFeePercent,
+      })
+    );
+  });
+
+  it.each([
+    ['0.2', '1.8', ['buy', 'sell']],
+    ['1.7', '0.3', ['buy', 'sell']],
+    ['0.2', '1.800000000000000001', ['buy', 'buy']],
+  ] as const)(
+    'checks the 2 XOR reserve with %s XOR per buy and %s XOR per sell',
+    (networkFeeXor, sellNetworkFeeXor, sides) => {
+      const market = parseQuantArchive(archive([...roundTrip, 500, 1250, 1250])).markets[0];
+      const replay = replayQuantCandidate(market, candidate('reversion:24/20/5:2'), 0, market.timestamps.length, {
+        ...COSTS,
+        networkFeeXor,
+        sellNetworkFeeXor,
+      });
+      expect(replay.fills.map((fill) => fill.side)).toEqual(sides);
+    }
+  );
+
+  it('rejects invalid sell fees before replay', () => {
+    const market = parseQuantArchive(archive(roundTrip)).markets[0];
+    const rule = candidate('reversion:24/20/5:2');
+    expect(() => replayQuantCandidate(market, rule, 0, 1, { ...COSTS, sellSwapFeePercent: '100' })).toThrow(
+      'bots.errors.policy'
+    );
+    expect(() => replayQuantCandidate(market, rule, 0, 1, { ...COSTS, sellNetworkFeeXor: '-1' })).toThrow(
+      'bots.errors.amount'
+    );
   });
 
   it('never exceeds the 2 XOR network-fee budget', () => {

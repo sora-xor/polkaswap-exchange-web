@@ -4,7 +4,7 @@ import { defineComponent, h, ref, watch } from 'vue';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { resetQuantLoopCache, useQuantLoop, type QuantLoopDependencies } from '@/features/bot-trading/useQuantLoop';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
-import type { BotAsset } from '@/features/bot-trading/types';
+import type { BotAsset, BotDefinition } from '@/features/bot-trading/types';
 
 const BASE = '0x0200000000000000000000000000000000000000000000000000000000000000';
 const TOKEN = '0x0200050000000000000000000000000000000000000000000000000000000000';
@@ -17,7 +17,7 @@ const ASSETS: BotAsset[] = [
 ];
 
 /** Periodic thin-pool dislocations: a robust reversion edge the loop should find. */
-function archiveText(): string {
+function archiveText(end = 1700): string {
   const prices = Array.from({ length: 1600 }, (_value, index) =>
     index % 97 >= 80 && index % 97 < 88 ? 690 : index % 97 >= 88 && index % 97 < 96 ? 1120 : 1000
   );
@@ -33,7 +33,7 @@ function archiveText(): string {
       { address: TOKEN, symbol: 'PSWAP' },
     ],
     rows: prices.map((milli, index) => ({
-      timestamp: START + index * HOUR,
+      timestamp: START + (end - prices.length + 1 + index) * HOUR,
       denominator: '1',
       pools: { [TOKEN]: [depth.toString(), ((depth * 1000n) / BigInt(milli)).toString()] },
       metadata: { [BASE]: { symbol: 'XOR', decimals: 18 }, [TOKEN]: { symbol: 'PSWAP', decimals: 18 } },
@@ -42,6 +42,8 @@ function archiveText(): string {
 }
 
 const fees = {
+  genesisHash: `0x${'7e'.repeat(32)}`,
+  denominator: '1',
   networkFeeXor: '0.100020612589707326',
   swapFeePercent: '0.6',
 } as ResearchFeeSnapshot;
@@ -59,7 +61,7 @@ function harness(deps: Partial<QuantLoopDependencies>) {
         }),
         workerFactory: null,
         wait: async () => undefined,
-        now: () => START + 1700 * HOUR,
+        now: () => START + 1700 * HOUR + 10 * 60_000,
         ...deps,
       });
       watch(api.status, (status) => statuses.push(status), { immediate: true });
@@ -74,10 +76,10 @@ afterEach(() => resetQuantLoopCache());
 
 describe('useQuantLoop', () => {
   it('loads the archive, observes fees, researches and evaluates live signals', async () => {
-    const loadFees = vi.fn(async () => fees);
+    const loadFees = vi.fn(async (_bot: BotDefinition) => fees);
     const loadHistory = vi.fn(async () => ({
       candles: Array.from({ length: 120 }, (_value, index) => ({
-        timestamp: START + (1600 + index) * HOUR,
+        timestamp: START + (1581 + index) * HOUR,
         close: index === 119 ? '0.69' : '1',
       })),
       missing: 0,
@@ -94,7 +96,7 @@ describe('useQuantLoop', () => {
     expect(market.final).not.toBeNull();
     // The fee probe quotes XOR → token with the researched 2 XOR order size.
     expect(loadFees.mock.calls[0][0]).toMatchObject({ assetIn: { address: XOR.address }, strategy: { amount: '2' } });
-    expect(api().signals.value.PSWAP).toMatchObject({ source: 'live', observedAt: START + 1719 * HOUR });
+    expect(api().signals.value.PSWAP).toMatchObject({ source: 'live', observedAt: START + 1700 * HOUR });
     expect(api().progress.value?.phase).toBe('done');
   });
 
@@ -122,7 +124,36 @@ describe('useQuantLoop', () => {
     await flushPromises();
     const signal = api().signals.value.PSWAP;
     expect(signal.source).toBe('archive');
-    expect(signal.observedAt).toBe(START + 1599 * HOUR);
+    expect(signal.observedAt).toBe(START + 1700 * HOUR);
+  });
+
+  it('rejects an expired study, changed chain or denomination', async () => {
+    for (const [end, quote, key] of [
+      [1699, fees, 'stale'],
+      [1700, { ...fees, genesisHash: 'changed' }, 'network'],
+      [1700, { ...fees, denominator: '2' }, 'denomination'],
+    ] as const) {
+      const { api, wrapper } = harness({ fetchArchive: async () => archiveText(end), loadFees: async () => quote });
+      await api().start();
+      expect(api().error.value).toBe('bots.errors.' + key);
+      expect(api().result.value).toBeNull();
+      wrapper.unmount();
+    }
+  });
+
+  it('never labels a partial or future signal as live', async () => {
+    for (const offset of [-1, 1]) {
+      const { api, wrapper } = harness({
+        loadHistory: async () => ({
+          denominationVerified: true,
+          missing: 0,
+          candles: [{ timestamp: START + (1700 + offset) * HOUR, close: '1' }],
+        }),
+      });
+      await api().start();
+      expect(api().signals.value.PSWAP.source).toBe('archive');
+      wrapper.unmount();
+    }
   });
 
   it('reports archive failures without inventing a result', async () => {
@@ -155,6 +186,68 @@ describe('useQuantLoop', () => {
   });
 });
 
+describe('useQuantLoop practice markets', () => {
+  it('shares the completed study reserves without extra reads and withdraws them during reload and on disposal', async () => {
+    const fetchArchive = vi.fn(async () => archiveText());
+    const { api, wrapper } = harness({ fetchArchive });
+    const loop = api();
+    expect(loop.practiceMarket(TOKEN)).toBeNull();
+    await loop.start();
+    expect(loop.result.value?.markets[0].status).toBe('deploy');
+    const market = loop.practiceMarket(TOKEN);
+    expect(market?.asset.address).toBe(TOKEN);
+    expect(market?.xorReserves[0]).toBe(60n * E18);
+    expect(market?.timestamps.at(-1)).toBe(START + 1700 * HOUR);
+    expect(loop.practiceMarket(TOKEN)).toBe(market);
+    expect(loop.practiceMarket(BASE)).toBeNull();
+    expect(fetchArchive).toHaveBeenCalledTimes(1);
+
+    const reload = loop.start();
+    expect(loop.practiceMarket(TOKEN)).toBeNull();
+    await reload;
+    expect(loop.practiceMarket(TOKEN)).not.toBeNull();
+    expect(loop.practiceMarket(TOKEN)).not.toBe(market);
+    wrapper.unmount();
+    expect(loop.practiceMarket(TOKEN)).toBeNull();
+  });
+
+  it('allows watch markets without a selected strategy only through the publication deadline', async () => {
+    const flat = JSON.parse(archiveText());
+    for (const row of flat.rows) row.pools[TOKEN] = [(60n * E18).toString(), (60n * E18).toString()];
+    const now = vi.fn(() => START + 1701 * HOUR + 4 * 60_000 - 1);
+    const { api } = harness({ fetchArchive: async () => JSON.stringify(flat), now });
+    await api().start();
+    expect(api().result.value?.markets[0]).toMatchObject({ status: 'watch', final: null });
+    expect(api().practiceMarket(TOKEN)?.tokenReserves.at(-1)).toBe(60n * E18);
+    now.mockReturnValue(START + 1701 * HOUR + 4 * 60_000);
+    expect(api().practiceMarket(TOKEN)).toBeNull();
+  });
+
+  it('refuses a result from another archive or without a matching tested asset', async () => {
+    const { api } = harness({});
+    await api().start();
+    const loop = api();
+    const current = loop.result.value!;
+    const { archive } = current;
+    for (const change of [
+      { genesisHash: 'other' },
+      { denominator: '2' },
+      { generatedAt: archive.generatedAt + 1 },
+      { startAt: archive.startAt - HOUR },
+      { hours: archive.hours - 1 },
+      { endAt: archive.endAt - HOUR },
+    ]) {
+      loop.result.value = { ...current, archive: { ...archive, ...change } };
+      expect(loop.practiceMarket(TOKEN)).toBeNull();
+    }
+    const [market] = current.markets;
+    loop.result.value = { ...current, markets: [{ ...market, asset: { ...market.asset, decimals: 6 } }] };
+    expect(loop.practiceMarket(TOKEN)).toBeNull();
+    loop.result.value = { ...current, markets: [] };
+    expect(loop.practiceMarket(TOKEN)).toBeNull();
+  });
+});
+
 describe('useQuantLoop live signal refresh', () => {
   it('re-evaluates after each completed hour without overlapping requests, and stops on unmount', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
@@ -167,7 +260,8 @@ describe('useQuantLoop live signal refresh', () => {
             release = () => reject(new Error('bots.errors.history'));
           })
       );
-      const { wrapper, api } = harness({ loadHistory, now: () => Date.now() });
+      const fetchArchive = vi.fn().mockResolvedValueOnce(archiveText()).mockResolvedValue(archiveText(1701));
+      const { wrapper, api } = harness({ loadHistory, fetchArchive, now: () => Date.now() });
       const started = api().start();
       await vi.waitFor(() => expect(loadHistory).toHaveBeenCalledTimes(1));
       release!();
@@ -179,10 +273,13 @@ describe('useQuantLoop live signal refresh', () => {
       expect(second).toBe(first);
       release!();
       await first;
+      expect(api().result.value?.markets[0].walkForward?.endAt).toBe(START + 1700 * HOUR);
       const calls = loadHistory.mock.calls.length;
       // The next refresh runs after the next completed hour plus the indexer delay.
       await vi.advanceTimersByTimeAsync(55 * 60_000);
       await vi.waitFor(() => expect(loadHistory.mock.calls.length).toBeGreaterThan(calls));
+      expect(fetchArchive).toHaveBeenCalledTimes(2);
+      expect(api().result.value?.markets[0].walkForward?.endAt).toBe(START + 1701 * HOUR);
       release!();
       await vi.advanceTimersByTimeAsync(0);
       wrapper.unmount();

@@ -1,8 +1,8 @@
 /**
  * Runs the Strategy Studio.
  *
- * Order: fetch the bundled archive (page-relative, so IPFS prefixes work), load it into a
- * module worker (or this thread when workers are unavailable), observe the current network
+ * Order: fetch verified hourly history, load it into a module worker (or this thread
+ * when workers are unavailable), observe the current network
  * and pool fees from a finalized quote, then keep four views in step with the user's choice:
  * - `landscape`: a Tier 1 slice over the recipe's two axes, for the 3D landscape;
  * - `grid`: Tier 1 rows of the recipe's parameter grid, for the parallel view;
@@ -15,6 +15,7 @@
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, type Ref } from 'vue';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { parseQuantArchive, type QuantCosts } from './quant-loop';
+import { createQuantRefresh, quantCloseAt } from './quant-refresh';
 import {
   createStudioEngine,
   decodeStudioLink,
@@ -34,7 +35,8 @@ import {
   type StudioSeries,
   type StudioState,
 } from './quant-studio';
-import { fetchQuantArchiveText, quantProbeBot } from './useQuantLoop';
+import { fetchQuantArchiveText } from './quant-history';
+import { quantProbeBot } from './useQuantLoop';
 import type { StudioWorkerRequest, StudioWorkerResponse } from './quant-studio.worker';
 import type { ResearchFeeSnapshot } from './research-fees';
 import type { BotAsset, BotDefinition } from './types';
@@ -98,13 +100,13 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
       : null
   );
 
+  const clock = createQuantRefresh(now, reload);
+  let disposed = false;
   let generation = 0;
   let worker: Worker | null = null;
   let engine: StudioEngine | null = null;
-  /** In-thread engine after a worker failure; the archive is refetched from the HTTP cache. */
-  let fallback: Promise<StudioEngine> | null = null;
-  /** The archive text while the worker loads it, so a failure during loading needs no refetch. */
-  let loadingText: string | null = null;
+  /** Keep the worker's exact input for fallback, even if the hour changes mid-job. */
+  let workerArchive: string | null = null;
   let nextId = 0;
   const waiting = new Map<number, { resolve: (value: StudioWorkerResponse) => void; reject: (error: Error) => void }>();
   /** Key of the job currently in flight per view. */
@@ -169,23 +171,23 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
 
   /** Run one job in the worker, or in this thread after a worker failure. */
   async function execute(job: StudioJob): Promise<StudioJobResult> {
+    const version = generation;
     if (worker) {
       try {
         const response = await post({ id: ++nextId, type: 'job', job });
         if (response.type === 'result') return response.result;
         throw new Error(response.type === 'error' ? response.error : 'bots.errors.history');
       } catch (reason) {
-        if (!(reason instanceof Error) || reason.message !== 'worker') throw reason;
-        await useFallback();
+        if (stale(version) || !(reason instanceof Error) || reason.message !== 'worker') throw reason;
       }
     }
-    const active = engine ?? (fallback ? await fallback : null);
-    if (!active) throw new Error('bots.errors.history');
+    const active = engine ?? useFallback();
     if (job.type !== 'grid') return active.run(job);
     const builder = active.grid(job);
     let result = builder.step(FALLBACK_GRID_CHUNK);
     while (!result) {
       await paint();
+      if (stale(version)) throw new Error('bots.errors.stale');
       result = builder.step(FALLBACK_GRID_CHUNK);
     }
     return { type: 'grid', grid: result };
@@ -205,53 +207,53 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
     });
   }
 
-  /** Any worker failure moves every view to the identical in-thread engine. */
-  function useFallback(text?: string): Promise<StudioEngine> {
+  /** Reject outstanding requests so a failed worker can fall back and a superseded one cannot. */
+  function stopWorker(reason: 'worker' | 'bots.errors.stale'): void {
     worker?.terminate();
     worker = null;
-    for (const entry of waiting.values()) entry.reject(new Error('worker'));
+    for (const entry of waiting.values()) entry.reject(new Error(reason));
     waiting.clear();
-    fallback ??= engine
-      ? Promise.resolve(engine)
-      : Promise.resolve(text ?? loadingText ?? (deps.fetchArchive ?? fetchQuantArchiveText)()).then(
-          (archive) => (engine = createStudioEngine(parseQuantArchive(JSON.parse(archive) as unknown)))
-        );
-    return fallback;
+  }
+
+  /** Use the same hour and reserves for every view when workers are unavailable. */
+  function useFallback(): StudioEngine {
+    if (!workerArchive) throw new Error('bots.errors.history');
+    stopWorker('worker');
+    engine = createStudioEngine(parseQuantArchive(JSON.parse(workerArchive) as unknown));
+    workerArchive = null;
+    return engine;
   }
 
   async function load(text: string): Promise<StudioArchiveInfo> {
-    const inThread = () => {
-      engine = createStudioEngine(parseQuantArchive(JSON.parse(text) as unknown));
-      return engine.info;
-    };
+    workerArchive = text;
     if (deps.workerFactory === null || (deps.workerFactory === undefined && typeof Worker === 'undefined'))
-      return inThread();
+      return useFallback().info;
     try {
       worker = deps.workerFactory
         ? deps.workerFactory()
         : new Worker(new URL('./quant-studio.worker.ts', import.meta.url), { type: 'module' });
     } catch {
-      worker = null;
-      return inThread();
+      return useFallback().info;
     }
+    const active = worker;
     worker.onmessage = (event: MessageEvent<StudioWorkerResponse>) => {
+      if (worker !== active) return;
       const message = event.data;
       const entry = message && waiting.get(message.id);
       if (!entry) return;
       waiting.delete(message.id);
       entry.resolve(message);
     };
-    worker.onerror = () => void useFallback().catch(() => undefined);
-    loadingText = text;
+    worker.onerror = () => {
+      if (worker === active) stopWorker('worker');
+    };
     try {
       const response = await post({ id: ++nextId, type: 'load', archive: text });
       if (response.type === 'loaded') return response.info;
       throw new Error(response.type === 'error' ? response.error : 'bots.errors.history');
     } catch (reason) {
-      if (reason instanceof Error && reason.message !== 'worker') throw reason;
-      return (await useFallback(text)).info;
-    } finally {
-      loadingText = null;
+      if (!(reason instanceof Error) || reason.message !== 'worker') throw reason;
+      return useFallback().info;
     }
   }
 
@@ -284,16 +286,16 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
     throw failure;
   }
 
-  /** Load the archive and fees once; safe to call repeatedly. */
-  async function start(): Promise<void> {
-    if (status.value === 'loading' || status.value === 'fees' || status.value === 'ready') return;
+  /** Replace the whole study together, keeping the user's recipe, settings and eligible market. */
+  async function reload(): Promise<void> {
+    if (disposed || status.value === 'loading' || status.value === 'fees') return;
     const version = ++generation;
+    status.value = 'loading';
+    clearStudy();
     error.value = '';
     try {
-      status.value = 'loading';
       const text = await (deps.fetchArchive ?? fetchQuantArchiveText)();
       if (stale(version)) return;
-      // The text is not kept: the worker or the engine holds the parsed archive.
       const loaded = await load(text);
       if (stale(version)) return;
       info.value = loaded;
@@ -304,6 +306,10 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
       status.value = 'fees';
       const observed = await observeFees(version, await waitForAsset(version, loaded));
       if (stale(version)) return;
+      // Node readiness and fee retries can cross the next publication boundary.
+      if (loaded.endAt !== quantCloseAt(now())) throw new Error('bots.errors.stale');
+      if (observed.genesisHash !== loaded.genesisHash) throw new Error('bots.errors.network');
+      if (observed.denominator !== loaded.denominator) throw new Error('bots.errors.denomination');
       fees.value = observed;
       status.value = 'ready';
       refresh();
@@ -311,14 +317,20 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
       if (stale(version)) return;
       status.value = 'error';
       error.value = errorCode(reason);
+      clearStudy();
+    } finally {
+      if (!stale(version)) clock.schedule(status.value === 'ready');
     }
   }
 
-  /** Retry after an error, keeping the archive if it already loaded. */
+  /** The studio starts lazily when first shown. Only the clock replaces a ready study. */
+  async function start(): Promise<void> {
+    if (status.value !== 'ready') await reload();
+  }
+
+  /** Retry immediately without waiting for the automatic retry. */
   function retry(): void {
-    if (status.value !== 'error') return;
-    status.value = 'idle';
-    void start();
+    if (status.value === 'error') void reload();
   }
 
   function setMarket(symbol: string): void {
@@ -396,20 +408,33 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
     }
   }
 
-  /** Cancel pending work and release the worker; views stay as they are. */
-  function dispose(): void {
-    generation++;
-    worker?.terminate();
-    worker = null;
-    for (const entry of waiting.values()) entry.reject(new Error('bots.errors.stale'));
-    waiting.clear();
+  /** Invalidate all results and jobs tied to the previous hourly data, including hover replays. */
+  function clearStudy(): void {
+    stopWorker('bots.errors.stale');
+    workerArchive = null;
+    engine = null;
     inflight.clear();
+    applied.clear();
     probeInflight = false;
     probeWanted = null;
+    probeResult.value = null;
+    info.value = null;
+    fees.value = null;
+    jobError.value = '';
+    landscape.value = null;
+    grid.value = null;
+    series.value = null;
+    replay.value = null;
     (Object.keys(pending) as StudioJobType[]).forEach((type) => (pending[type] = false));
-    engine = null;
-    fallback = null;
-    if (status.value !== 'ready') status.value = 'idle';
+  }
+
+  /** Stop the refresh clock and prevent late reads from restarting the studio. */
+  function dispose(): void {
+    disposed = true;
+    generation++;
+    clock.dispose();
+    status.value = 'idle';
+    clearStudy();
   }
   onBeforeUnmount(dispose);
 

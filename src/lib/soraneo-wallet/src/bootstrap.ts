@@ -206,10 +206,15 @@ async function initWallet(options: WALLET_CONSTS.WalletInitOptions = {}): Promis
 
     try {
       await initWalletConnectWallet(api);
+    } catch (error) {
+      console.warn('[wallet] initWallet provider setup skipped', error);
+    }
+
+    try {
       await checkActiveAccount();
       walletStore.setIsMstAvailable(walletStore.accountSource === WALLET_CONSTS.AppWallet.FearlessWallet);
     } catch (error) {
-      console.warn('[wallet] initWallet provider setup skipped', error);
+      console.warn('[wallet] initWallet active account setup skipped', error);
     }
 
     // wait for finalization of network subscriptions (best effort).

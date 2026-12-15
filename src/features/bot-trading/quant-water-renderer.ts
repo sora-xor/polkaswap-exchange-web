@@ -340,14 +340,16 @@ vec3 surfaceNormal(vec3 p, vec4 drop, mat3 shape, vec4 lobe) {
 }
 
 // Entry distance along the ray, or -1. clearance is the surface gap at the closest approach.
-float enter(vec3 ro, vec3 rd, vec4 drop, mat3 shape, vec4 lobe, float reach, out float clearance, out float closest) {
+float enter(vec3 ro, vec3 rd, vec4 drop, mat3 shape, vec4 lobe, float reach, float pixel,
+            out float clearance, out float closest) {
   vec3 oc = ro - drop.xyz;
   float b = dot(oc, rd);
-  float bound = drop.w * reach;
-  float h = b * b - dot(oc, oc) + bound * bound;
   closest = -b;
+  // Include the antialiasing fringe in the search. Only the actual water surface can cover a pixel.
+  float bound = drop.w * reach + 0.5 * pixel * closest;
+  float h = b * b - dot(oc, oc) + bound * bound;
   if (h <= 0.0) {
-    clearance = sqrt(max(dot(oc, oc) - b * b, 0.0)) - bound;
+    clearance = 1e9;
     return -1.0;
   }
   float span = sqrt(h);
@@ -459,7 +461,7 @@ void main() {
   for (int i = 0; i < ${WATER_BUBBLE_COUNT}; i++) {
     float clearance;
     float closest;
-    float t = enter(ro, rd, u_bubble[i], u_shape[i], u_lobe[i], u_reach[i], clearance, closest);
+    float t = enter(ro, rd, u_bubble[i], u_shape[i], u_lobe[i], u_reach[i], pixel, clearance, closest);
     float depth = t > 0.0 ? t : closest;
     float coverage = clamp(0.5 - clearance / (pixel * depth), 0.0, 1.0);
     if (coverage > 0.0 && depth < best) {

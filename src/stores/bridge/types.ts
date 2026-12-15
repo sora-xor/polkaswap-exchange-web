@@ -49,6 +49,7 @@ export type BridgeHistoryState = {
   page: number;
   id: string;
   loading: Partial<Record<BridgeNetworkId, boolean>>;
+  ethFailed: boolean;
   waitingForApprove: Record<string, boolean>;
   inProgressIds: Record<string, boolean>;
   notificationData: Nullable<IBridgeTransaction>;

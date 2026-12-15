@@ -3,6 +3,7 @@ import { FPNumber } from '@/lib/substrate/sdk';
 import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { gql } from '@urql/core';
 import { readMarketPrice } from '@/lib/soraneo-wallet/src/services/indexer/marketPrice';
+import { StatsCoreNotReadyError } from '@/lib/soraneo-wallet/src/services/indexer/coreRefresh';
 
 import { isJsonRecord, parseIndexerJson } from '@/utils/indexerParsing';
 
@@ -147,9 +148,15 @@ export async function subscribeOnOrderBookUpdates(
   const dexId = Number(dex);
   const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
   const parseQuery = parseOrderBookResponse(dexId, baseAssetId, quoteAssetId);
-  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices())
-    ? ExactOrderBookDataQuery
-    : OrderBookDataQuery;
+  let exact: boolean;
+  try {
+    exact = await polkaswapIndexer.services.explorer.supportsExactPrices();
+  } catch (error) {
+    // Keep historical candles usable while Pi withholds live prices. Never fall back to a legacy quote here.
+    if (error instanceof StatsCoreNotReadyError) return null;
+    throw error;
+  }
+  const query = exact ? ExactOrderBookDataQuery : OrderBookDataQuery;
   const response = await polkaswapIndexer.services.explorer.request(query, { id: orderBookId });
 
   if (!response) return null;

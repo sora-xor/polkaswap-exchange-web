@@ -4351,6 +4351,17 @@
         "velocity": "La vélocité du jeton est le nombre de fois que le jeton change de compte au cours d'une période (mois) en moyenne. Il indique le niveau d'activité commerciale et de liquidité.",
         "volume": "Le volume fait référence au montant total des actifs qui ont été négociés ou échangés sur le réseau sur une période de temps spécifique. Le volume est une mesure importante pour mesurer la liquidité et l'activité globale du réseau."
     },
+    "tradeChart": {
+        "avgBuy": "Achat moyen",
+        "avgClose": "Clôture moy.",
+        "avgSell": "Vente moyenne",
+        "buy": "Achat",
+        "closeHint": "Moyenne des cours de clôture visibles.",
+        "entry": "Entrée",
+        "mySwaps": "Mes échanges",
+        "scope": "L’entrée correspond au premier achat parmi vos 100 derniers échanges indexés pour cette paire. Les prix moyens d’achat et de vente sont pondérés par les quantités.",
+        "sell": "Vente"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

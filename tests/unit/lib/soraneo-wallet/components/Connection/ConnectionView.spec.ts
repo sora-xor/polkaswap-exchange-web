@@ -1,5 +1,4 @@
-import { ref } from 'vue';
-import { flushPromises } from '@vue/test-utils';
+import { flushPromises, shallowMount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppWallet, LoginStep } from '@/lib/soraneo-wallet/src/consts';
 
@@ -31,14 +30,6 @@ vi.mock('@/lib/soraneo-wallet/src/composables/useNotification', () => ({
     t: (key: string) => key,
     withAppNotification: vi.fn((handler: () => Promise<unknown>) => handler()),
     withAppAlert: vi.fn((handler: () => Promise<unknown>) => handler()),
-  }),
-}));
-
-vi.mock('@/lib/soraneo-wallet/src/composables/useLoading', () => ({
-  useLoading: () => ({
-    loading: ref(false),
-    withLoading: vi.fn((handler: () => Promise<unknown>) => handler()),
-    withChainApi: vi.fn((_api: unknown, handler: () => Promise<unknown>) => handler()),
   }),
 }));
 
@@ -86,6 +77,9 @@ vi.mock('@/lib/soraneo-wallet/src/services/google/wallet', () => ({
 import ConnectionView, {
   getPreviousLoginStep,
 } from '@/lib/soraneo-wallet/src/components/Connection/ConnectionView.vue';
+import ExtensionList from '@/lib/soraneo-wallet/src/components/Connection/Step/ExtensionList.vue';
+import AccountList from '@/lib/soraneo-wallet/src/components/Connection/Step/AccountList.vue';
+import ImportAccount from '@/lib/soraneo-wallet/src/components/Connection/Step/ImportAccount.vue';
 
 describe('Wallet ConnectionView', () => {
   beforeEach(() => {
@@ -97,6 +91,29 @@ describe('Wallet ConnectionView', () => {
     getWalletMock.mockResolvedValue(undefined);
     accountUtils.subscribeToWalletAccounts.mockResolvedValue(() => undefined);
     prepareGoogleDriveWalletMock.mockResolvedValue(undefined);
+  });
+
+  it('keeps local recovery available while WalletConnect waits for the network', async () => {
+    const ready = Promise.withResolvers<void>();
+    const chainApi = { api: { ...baseProps.chainApi.api, isReady: ready.promise } };
+    const wrapper = shallowMount(ConnectionView, {
+      props: { ...baseProps, chainApi },
+      global: { renderStubDefaultSlot: true },
+    });
+    try {
+      await flushPromises();
+      wrapper.getComponent(ExtensionList).vm.$emit('select', { extensionName: AppWallet.Sora, installed: true });
+      await flushPromises();
+      wrapper.getComponent(AccountList).vm.$emit('import');
+      await flushPromises();
+      expect(wrapper.getComponent(ImportAccount).props()).toMatchObject({ jsonOnly: false, loading: false });
+      expect(walletStore.updateAvailableWallets).not.toHaveBeenCalled();
+      ready.resolve();
+      await flushPromises();
+      expect(walletStore.updateAvailableWallets).toHaveBeenCalledOnce();
+    } finally {
+      wrapper.unmount();
+    }
   });
 
   it('opens the existing Google account flow only when the caller explicitly requested that wallet', async () => {
@@ -346,10 +363,7 @@ describe('Wallet ConnectionView', () => {
       { emit: vi.fn() }
     );
 
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
-
+    await flushPromises();
     expect(prepareGoogleDriveWalletMock).toHaveBeenCalledTimes(1);
     expect(state.selectedWallet.value).toBeNull();
     expect(state.selectedWalletLoading.value).toBe(false);

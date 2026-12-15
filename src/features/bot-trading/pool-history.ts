@@ -39,10 +39,21 @@ export interface IndexedPoolHistoryWithEvidence {
   readonly boundaries: readonly IndexedPoolBoundaryEvidence[];
 }
 
+/** One completed hour in milliseconds with the exact XOR and token reserves at its closing block. */
+export interface IndexedQuantRow {
+  timestamp: number;
+  denominator: string;
+  pools: Record<string, [string, string]>;
+  blockHeight: number;
+  blockHash: string;
+  nextBlockHash: string;
+}
+
 interface PoolMark {
   /** Exact natural XOR/token ratio; divide once after composing both legs. */
   numerator: bigint;
   denominator: bigint;
+  reserves: [string, string] | null;
   boundary: string;
   evidence: IndexedPoolBoundaryEvidence;
 }
@@ -103,6 +114,7 @@ function mark(
 
   let numerator = 1n;
   let denominator = 1n;
+  let reserves: [string, string] | null = null;
   if (asset.address === XOR.address) {
     // Explicit null distinguishes new same-state evidence from a legacy USD row.
     if (asset.decimals !== XOR.decimals || proof.xorPool !== null) return null;
@@ -119,12 +131,14 @@ function mark(
     const base = reserve(pool.baseAssetReserves);
     const target = reserve(pool.targetAssetReserves);
     if (!base || !target) return null;
+    reserves = [base.toString(), target.toString()];
     numerator = base * 10n ** BigInt(asset.decimals);
     denominator = target * 10n ** BigInt(XOR.decimals);
   }
   return {
     numerator,
     denominator,
+    reserves,
     boundary: JSON.stringify([
       proof.blockHeight,
       proof.blockHash,
@@ -151,6 +165,116 @@ function mark(
       arrivalTimeKnown: false,
     }),
   };
+}
+
+/**
+ * Join one bounded page of completed hourly snapshots per asset, including the XOR reference.
+ * A Quant replay needs all markets at every step, so any gap or conflict rejects the whole page.
+ */
+export function parseIndexedQuantRows(
+  rows: ReadonlyMap<string, readonly IndexedPoolHistoryRow[]>,
+  assets: readonly BotAsset[],
+  context: IndexedPoolHistoryContext
+): IndexedQuantRow[] {
+  const { startAt, endAt, genesisHash, denominator } = context;
+  const start = startAt / 1000;
+  const end = endAt / 1000;
+  const hours = (end - start) / HOUR;
+  if (
+    !Number.isSafeInteger(startAt) ||
+    !Number.isSafeInteger(endAt) ||
+    startAt < 0 ||
+    startAt % (HOUR * 1000) !== 0 ||
+    endAt % (HOUR * 1000) !== 0 ||
+    hours < 1 ||
+    hours > 100 ||
+    typeof genesisHash !== 'string' ||
+    !HASH.test(genesisHash) ||
+    !reserve(denominator) ||
+    assets.length < 2 ||
+    rows.size !== assets.length ||
+    !rows.has(XOR.address) ||
+    new Set(assets.map((asset) => asset.address)).size !== assets.length
+  )
+    throw new Error('bots.errors.history');
+
+  const joined = new Map<number, { mark: PoolMark; pools: IndexedQuantRow['pools'] }>();
+  for (const asset of assets) {
+    const source = rows.get(asset.address);
+    if (
+      !Array.isArray(source) ||
+      source.length !== hours ||
+      !HASH.test(asset.address) ||
+      !Number.isSafeInteger(asset.decimals) ||
+      asset.decimals < 0 ||
+      asset.decimals > 36 ||
+      typeof asset.symbol !== 'string' ||
+      !asset.symbol ||
+      asset.symbol.length > 128 ||
+      (asset.address === XOR.address && asset.symbol !== XOR.symbol)
+    )
+      throw new Error('bots.errors.history');
+    const seen = new Set<number>();
+    for (const raw of source) {
+      const row = record(raw);
+      if (
+        !row ||
+        (typeof row.timestamp !== 'number' &&
+          (typeof row.timestamp !== 'string' || !/^(0|[1-9]\d{0,15})$/.test(row.timestamp))) ||
+        ('assetId' in row && row.assetId !== asset.address) ||
+        ('type' in row && row.type !== 'HOUR')
+      )
+        throw new Error('bots.errors.history');
+      const timestamp = Number(row.timestamp);
+      const opening = Math.floor(timestamp / HOUR) * HOUR;
+      if (
+        !Number.isSafeInteger(timestamp) ||
+        timestamp < start ||
+        timestamp >= end ||
+        ('id' in row && row.id !== `asset-${asset.address}-HOUR-${opening}`) ||
+        seen.has(opening)
+      )
+        throw new Error('bots.errors.history');
+      seen.add(opening);
+      const observation = mark(raw, asset, opening, context);
+      if (!observation) throw new Error('bots.errors.history');
+      const hour = joined.get(opening) ?? { mark: observation, pools: {} };
+      if (hour.mark.boundary !== observation.boundary) throw new Error('bots.errors.history');
+      if (observation.reserves) hour.pools[asset.address] = observation.reserves;
+      joined.set(opening, hour);
+    }
+  }
+
+  const result: IndexedQuantRow[] = [];
+  const heights = new Map<string, number>();
+  let previous: IndexedPoolBoundaryEvidence['successor'] | undefined;
+  for (let opening = start; opening < end; opening += HOUR) {
+    const hour = joined.get(opening);
+    if (!hour) throw new Error('bots.errors.history');
+    const { closing, successor, completedAtMs } = hour.mark.evidence;
+    for (const block of [closing, successor]) {
+      if (heights.has(block.hash) && heights.get(block.hash) !== block.height) throw new Error('bots.errors.history');
+      heights.set(block.hash, block.height);
+    }
+    if (
+      previous &&
+      (closing.height < previous.height ||
+        closing.timestampSeconds < previous.timestampSeconds ||
+        (closing.height === previous.height &&
+          (closing.hash !== previous.hash || closing.timestampSeconds !== previous.timestampSeconds)))
+    )
+      throw new Error('bots.errors.history');
+    result.push({
+      timestamp: completedAtMs,
+      denominator,
+      pools: hour.pools,
+      blockHeight: closing.height,
+      blockHash: closing.hash,
+      nextBlockHash: successor.hash,
+    });
+    previous = successor;
+  }
+  return result;
 }
 
 /**

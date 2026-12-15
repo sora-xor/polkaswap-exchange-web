@@ -4351,6 +4351,17 @@
         "velocity": "Die Token-Velocity ist die Anzahl der Token-Wechselkonten während eines Zeitraums (Monats) im Durchschnitt. Es zeigt das Niveau der Handelsaktivität und Liquidität an.",
         "volume": "Das Volumen bezieht sich auf die Gesamtmenge der Vermögenswerte, die über einen bestimmten Zeitraum im Netzwerk gehandelt oder ausgetauscht wurden. Das Volumen ist eine wichtige Kennzahl zur Messung der Liquidität und der Gesamtaktivität des Netzwerks."
     },
+    "tradeChart": {
+        "avgBuy": "Ø Kaufpreis",
+        "avgClose": "Ø Schlusskurs",
+        "avgSell": "Ø Verkaufspreis",
+        "buy": "Kauf",
+        "closeHint": "Durchschnitt der sichtbaren Schlusskurse.",
+        "entry": "Einstieg",
+        "mySwaps": "Meine Swaps",
+        "scope": "Der Einstieg ist der erste Kauf unter deinen letzten 100 indexierten Swaps für dieses Paar. Die durchschnittlichen Kauf- und Verkaufspreise sind nach Menge gewichtet.",
+        "sell": "Verkauf"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

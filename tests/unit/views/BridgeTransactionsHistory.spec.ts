@@ -2,6 +2,8 @@ import { mount } from '@vue/test-utils';
 import { nextTick, reactive, ref } from 'vue';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+
 const SearchInputStub = { name: 'SearchInputStub', template: '<input />' };
 const FormattedAmountStub = { name: 'FormattedAmountStub', template: '<span><slot /></span>' };
 const HistoryPaginationStub = {
@@ -18,14 +20,6 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
       SearchInput: SearchInputStub,
       FormattedAmount: FormattedAmountStub,
       HistoryPagination: HistoryPaginationStub,
-    },
-    WALLET_CONSTS: {
-      PaginationButton: {
-        Prev: 'prev',
-        Next: 'next',
-        First: 'first',
-        Last: 'last',
-      },
     },
   });
 });
@@ -48,7 +42,7 @@ const shared = (() => {
 
   const historyRef = ref<Record<string, any>>({});
   const networkHistoryLoading = ref(false);
-  const updateExternalHistoryMock = vi.fn(async () => undefined);
+  const updateExternalHistoryMock = vi.fn(async (): Promise<void> => undefined);
   const showHistoryMock = vi.fn();
   const setHistoryPageMock = vi.fn();
   const historyPage = ref(1);
@@ -60,7 +54,9 @@ const shared = (() => {
     registeredAssets,
     registeredAssetsFetching: false,
   });
+  const web3Store = reactive({ networkType: BridgeNetworkType.Sub });
   const bridgeStoreMock = reactive({
+    ethHistoryFailed: false,
     updateBridgeHistory: vi.fn(),
     get historyPage() {
       return historyPage.value;
@@ -89,6 +85,7 @@ const shared = (() => {
     historyPage,
     registeredAssets,
     assetsStore,
+    web3Store,
     bridgeStoreMock,
     networkHistoryId,
     historySourceKey,
@@ -150,6 +147,9 @@ beforeAll(async () => {
   }));
   vi.doMock('@/stores/assets', () => ({
     useAssetsStore: () => shared.assetsStore,
+  }));
+  vi.doMock('@/stores/web3', () => ({
+    useWeb3Store: () => shared.web3Store,
   }));
   vi.doMock('@/store', () => ({
     default: {},
@@ -217,7 +217,7 @@ const mountHistoryView = async () => {
       },
       directives: {
         button: () => undefined,
-        loading: () => undefined,
+        loading: (element, binding) => element.toggleAttribute('data-loading', Boolean(binding.value)),
       },
     },
   });
@@ -225,12 +225,25 @@ const mountHistoryView = async () => {
   await nextTick();
   await nextTick();
 
-  return wrapper;
+  return wrapper as typeof wrapper & {
+    vm: {
+      filteredHistoryItems: { id: string }[];
+      currentPage: number;
+      lastPage: number;
+      query: string;
+      handleResetSearch(): void;
+      handlePaginationClick(button: string): void;
+      refreshExternalHistory(clear: boolean): Promise<void>;
+      handleBack(): void;
+    };
+  };
 };
 
 const resetEnvironment = () => {
   shared.historyRef.value = {};
   shared.networkHistoryLoading.value = false;
+  shared.web3Store.networkType = BridgeNetworkType.Sub;
+  shared.bridgeStoreMock.ethHistoryFailed = false;
   shared.assetsStore.registeredAssetsFetching = false;
   Object.keys(shared.registeredAssets).forEach((address) => {
     delete shared.registeredAssets[address];
@@ -281,7 +294,7 @@ describe('BridgeTransactionsHistory.vue', () => {
 
     expect(wrapper.vm.query).toBe('');
     expect(wrapper.vm.currentPage).toBe(1);
-    expect(wrapper.vm.isLtrDirection).toBe(true);
+    expect(wrapper.vm.filteredHistoryItems.length).toBe(2);
     expect(shared.setHistoryPageMock).toHaveBeenCalledWith(1);
 
     wrapper.unmount();
@@ -290,6 +303,7 @@ describe('BridgeTransactionsHistory.vue', () => {
   it('shows the newest bridge transactions first on the current page', async () => {
     setHistoryItems([
       createHistoryItem('tx-older', { startTime: 100 }),
+      createHistoryItem('tx-undated', { startTime: undefined }),
       createHistoryItem('tx-newest', { startTime: 300 }),
       createHistoryItem('tx-middle', { startTime: 200 }),
     ]);
@@ -300,12 +314,13 @@ describe('BridgeTransactionsHistory.vue', () => {
       'tx-newest',
       'tx-middle',
       'tx-older',
+      'tx-undated',
     ]);
 
     wrapper.unmount();
   });
 
-  it('switches pagination direction when navigating to the last page', async () => {
+  it('shows only the remaining transactions on the last page and remembers the page', async () => {
     const items = Array.from({ length: 10 }, (_, index) =>
       createHistoryItem(`tx-${index}`, { startTime: index + 1, direction: index % 2 ? 'incoming' : 'outgoing' })
     );
@@ -313,16 +328,138 @@ describe('BridgeTransactionsHistory.vue', () => {
 
     const wrapper = await mountHistoryView();
 
-    wrapper.vm.currentPage = wrapper.vm.lastPage - 1;
-    await nextTick();
-
     wrapper.vm.handlePaginationClick(WALLET_CONSTS.PaginationButton.Next);
     await nextTick();
 
-    expect(wrapper.vm.isLtrDirection).toBe(false);
+    expect(wrapper.vm.filteredHistoryItems.map((item: { id: string }) => item.id)).toEqual(['tx-1', 'tx-0']);
     expect(wrapper.vm.currentPage).toBe(wrapper.vm.lastPage);
     expect(shared.setHistoryPageMock).toHaveBeenCalledWith(wrapper.vm.currentPage);
 
+    wrapper.unmount();
+  });
+
+  it('shows every transaction exactly once when a timestamp spans two pages', async () => {
+    const items = Array.from({ length: 10 }, (_, index) => createHistoryItem(`tx-${index}`, { startTime: 100 }));
+    setHistoryItems(items);
+    const wrapper = await mountHistoryView();
+    const firstPage = wrapper.vm.filteredHistoryItems;
+
+    wrapper.vm.handlePaginationClick(WALLET_CONSTS.PaginationButton.Last);
+    await nextTick();
+
+    const allPages = [...firstPage, ...wrapper.vm.filteredHistoryItems];
+    expect(allPages.map((item) => item.id)).toEqual(items.map((item) => item.id));
+
+    wrapper.vm.handlePaginationClick(WALLET_CONSTS.PaginationButton.Prev);
+    await nextTick();
+    expect(wrapper.vm.filteredHistoryItems).toEqual(firstPage);
+    wrapper.unmount();
+  });
+
+  it('does not repeat the first page when a search shrinks the current page', async () => {
+    setHistoryItems(
+      Array.from({ length: 17 }, (_, index) =>
+        createHistoryItem(`tx-${index}`, { startTime: index + 1, symbol: index < 10 ? 'AAA' : 'BBB' })
+      )
+    );
+    const wrapper = await mountHistoryView();
+    wrapper.vm.handlePaginationClick(WALLET_CONSTS.PaginationButton.Next);
+    await nextTick();
+    wrapper.vm.query = 'AAA';
+    await nextTick();
+
+    expect(wrapper.vm.currentPage).toBe(2);
+    expect(wrapper.vm.filteredHistoryItems.map((item: { id: string }) => item.id)).toEqual(['tx-1', 'tx-0']);
+    wrapper.unmount();
+  });
+
+  it('clamps a saved page after restoring a shorter history', async () => {
+    shared.historyPage.value = 4;
+    setHistoryItems(
+      Array.from({ length: 10 }, (_, index) => createHistoryItem(`tx-${index}`, { startTime: index + 1 }))
+    );
+    const wrapper = await mountHistoryView();
+
+    expect(wrapper.vm.currentPage).toBe(2);
+    expect(wrapper.vm.filteredHistoryItems.map((item: { id: string }) => item.id)).toEqual(['tx-1', 'tx-0']);
+    wrapper.unmount();
+  });
+
+  it('keeps Ethereum rows usable and disables restore during a background sync', async () => {
+    shared.web3Store.networkType = BridgeNetworkType.Eth;
+    shared.networkHistoryLoading.value = true;
+    setHistoryItems([createHistoryItem('tx-1')]);
+    let finishSync!: () => void;
+    shared.bridgeStoreMock.updateBridgeHistory.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finishSync = resolve;
+      })
+    );
+    const wrapper = await mountHistoryView();
+    try {
+      expect(shared.parentLoading.value).toBe(true);
+      expect(wrapper.get('.history-content').attributes('data-loading')).toBeUndefined();
+      expect(wrapper.get('.history-restore-btn').attributes('disabled')).toBeDefined();
+      await wrapper.get('.history-item').trigger('click');
+      expect(shared.showHistoryMock).toHaveBeenCalledWith('tx-1');
+      shared.networkHistoryLoading.value = false;
+      shared.bridgeStoreMock.ethHistoryFailed = true;
+      await nextTick();
+      expect(wrapper.find('.history-empty').exists()).toBe(false);
+      expect(wrapper.get('.history-restore-btn').attributes('disabled')).toBeUndefined();
+    } finally {
+      finishSync();
+      wrapper.unmount();
+    }
+  });
+
+  it('distinguishes loading, failure and a successful empty result on Ethereum and offers a retry', async () => {
+    shared.web3Store.networkType = BridgeNetworkType.Eth;
+    shared.assetsStore.registeredAssetsFetching = true;
+    const wrapper = await mountHistoryView();
+    expect(wrapper.get('[role="status"]').text()).toBe('mst.loading');
+    expect(wrapper.get('.history-restore-btn').attributes('disabled')).toBeDefined();
+
+    shared.assetsStore.registeredAssetsFetching = false;
+    shared.networkHistoryLoading.value = true;
+    await nextTick();
+    expect(wrapper.get('[role="status"]').text()).toBe('mst.loading');
+    expect(wrapper.text()).not.toContain('bridgeHistory.empty');
+
+    shared.networkHistoryLoading.value = false;
+    shared.bridgeStoreMock.ethHistoryFailed = true;
+    await nextTick();
+    expect(wrapper.get('[role="status"]').text()).toContain('swap.errorFetching');
+    expect(wrapper.get('.history-restore-btn').attributes('disabled')).toBeUndefined();
+    const retry = wrapper.get('.history-empty button');
+    expect(retry.text()).toBe('retryText');
+    await retry.trigger('click');
+    expect(shared.updateExternalHistoryMock).toHaveBeenCalledWith(false);
+
+    shared.bridgeStoreMock.ethHistoryFailed = false;
+    await nextTick();
+    expect(wrapper.get('.history-empty').text()).toBe('bridgeHistory.empty');
+    wrapper.unmount();
+  });
+
+  it('preserves the empty search result during an Ethereum sync and after a failed refresh', async () => {
+    shared.web3Store.networkType = BridgeNetworkType.Eth;
+    shared.networkHistoryLoading.value = true;
+    setHistoryItems([createHistoryItem('tx-1')]);
+    const wrapper = await mountHistoryView();
+    await wrapper.get('.search-input').setValue('other');
+    expect(wrapper.get('.history-empty').text()).toBe('bridgeHistory.empty');
+    shared.networkHistoryLoading.value = false;
+    shared.bridgeStoreMock.ethHistoryFailed = true;
+    await nextTick();
+    expect(wrapper.get('.history-empty').text()).toBe('bridgeHistory.empty');
+    wrapper.unmount();
+  });
+
+  it('ignores Ethereum failures on other bridge networks', async () => {
+    shared.bridgeStoreMock.ethHistoryFailed = true;
+    const wrapper = await mountHistoryView();
+    expect(wrapper.get('.history-empty').text()).toBe('bridgeHistory.empty');
     wrapper.unmount();
   });
 
@@ -343,6 +480,7 @@ describe('BridgeTransactionsHistory.vue', () => {
     await nextTick();
 
     expect(shared.parentLoading.value).toBe(true);
+    expect(wrapper.get('.history-content').attributes('data-loading')).toBeDefined();
 
     resolveRefresh();
     await refreshPromise;

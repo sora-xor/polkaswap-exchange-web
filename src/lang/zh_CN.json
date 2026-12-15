@@ -4351,6 +4351,17 @@
         "velocity": "Token velocity 是代币在一个时期（月）内平均更换账户的次数。它表明交易活动和流动性的水平。",
         "volume": "成交量是指在特定时间段内在网络上交易或兑换的资产总量。成交量是衡量网络流动性和整体活动的重要指标。"
     },
+    "tradeChart": {
+        "avgBuy": "买入均价",
+        "avgClose": "平均收盘价",
+        "avgSell": "卖出均价",
+        "buy": "买入",
+        "closeHint": "图表可见范围内收盘价的平均值。",
+        "entry": "入场价",
+        "mySwaps": "我的兑换",
+        "scope": "入场价为该交易对最近 100 笔已索引的个人兑换中首次买入的价格。买入和卖出均价按成交数量加权。",
+        "sell": "卖出"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

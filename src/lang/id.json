@@ -4351,6 +4351,17 @@
         "velocity": "Kecepatan token adalah rata-rata berapa kali token mengubah akun selama periode (bulan). Ini menunjukkan tingkat aktivitas perdagangan dan likuiditas.",
         "volume": "Volume mengacu pada jumlah total aset yang telah diperdagangkan atau dipertukarkan di jaringan selama periode waktu tertentu. Volume adalah metrik penting untuk mengukur likuiditas dan keseluruhan aktivitas jaringan."
     },
+    "tradeChart": {
+        "avgBuy": "Rerata beli",
+        "avgClose": "Rerata penutupan",
+        "avgSell": "Rerata jual",
+        "buy": "Beli",
+        "closeHint": "Rata-rata harga penutupan yang terlihat.",
+        "entry": "Harga masuk",
+        "mySwaps": "Swap saya",
+        "scope": "Harga masuk adalah harga pembelian pertama dari 100 swap terakhir Anda yang terindeks untuk pasangan ini. Rata-rata harga beli dan jual dibobot berdasarkan jumlah.",
+        "sell": "Jual"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

@@ -4351,6 +4351,17 @@
         "velocity": "token gohed raonem gohed gohed luksavve raonem token wakaot raonem wakaot luksavve (falom) gohed gohed. gohed raonem gohed stakaon luksavve gohed wakaot wakaot likwiditi.",
         "volume": "raonem luksavve luksavve gohed total hamas luksavve aset gohed falom falom stakaon luksavve luksavve gohed gohed netwok stakaon wakaot raonem luksavve luksavve gohed. gohed raonem raonem gohed falom falom luksavve gohed gohed likwiditi wakaot gohed wakaot luksavve gohed netwok."
     },
+    "tradeChart": {
+        "avgBuy": "Avarej baem",
+        "avgClose": "Avarej klos",
+        "avgSell": "Avarej salem",
+        "buy": "Baem",
+        "closeHint": "Avarej blong olketa klos praes wea iu lukim.",
+        "entry": "Stat praes",
+        "mySwaps": "Olketa senis blo mi",
+        "scope": "Stat praes hem praes wea iu baem fastaem insaed long las 100 senis blo iu wea olketa rekodem for tufala token ia. Avarej praes for baem an salem hem depend long hamas token iu senisim.",
+        "sell": "Salem"
+    },
     "transaction": {
         "amount": "falom",
         "amount2": "2",

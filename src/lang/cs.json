@@ -4351,6 +4351,17 @@
         "velocity": "Rychlost tokenu je průměrný počet změn účtů během období (měsíce). Udává úroveň obchodní aktivity a likvidity.",
         "volume": "Objem se vztahuje k celkovému množství aktiv, která byla zobchodována nebo vyměněna v síti za určité časové období. Objem je důležitou metrikou pro měření likvidity a celkové aktivity sítě."
     },
+    "tradeChart": {
+        "avgBuy": "Prům. nákup",
+        "avgClose": "Prům. závěr",
+        "avgSell": "Prům. prodej",
+        "buy": "Nákup",
+        "closeHint": "Průměr viditelných závěrečných cen.",
+        "entry": "Vstup",
+        "mySwaps": "Moje směny",
+        "scope": "Vstup je první nákup v posledních 100 indexovaných směnách tohoto páru na vašem účtu. Průměrné nákupní a prodejní ceny se váží podle množství.",
+        "sell": "Prodej"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",

@@ -1,6 +1,6 @@
 # Quant Loop: self-improving liquidity-shock bots
 
-`/#/bots` opens with **Ready-made bots**. In the browser, it researches rule strategies for every SORA market in the bundled archive. It then offers a bot only for the markets whose strategies made money in blind walk-forward tests. Going live uses the existing funding review and consent dialog; nothing in the loop signs, saves or starts a bot by itself.
+`/#/bots` opens with **Ready-made bots**. In the browser, it researches rule strategies for six SORA v2 markets using the latest verified hourly reserves. It then offers a bot only for the markets whose strategies made money in blind walk-forward tests. Going live uses the existing funding review and consent dialog; nothing in the loop signs, saves or starts a bot by itself.
 
 The page explains itself in three steps, which match the card actions from left to right:
 
@@ -28,7 +28,7 @@ Every swap pays a 0.6% pool fee and a fixed network fee of about 0.10002 XOR. Ea
 
 `quant-loop.ts` is pure and deterministic. It needs no wallet, provider key or network.
 
-1. **Data.** `parseQuantArchive` validates the bundled archive: hourly, contiguous rows that share one denominator, with u128 reserves. It rebuilds each XOR-paired market with its exact reserves. Closes are the same 36-decimal floors that the history loader produces.
+1. **Data.** `parseQuantArchive` validates the current study input with hourly, contiguous rows that share one denominator, with u128 reserves. It rebuilds each XOR-paired market with its exact reserves. Closes are the same 36-decimal floors that the history loader produces.
 2. **Costs.** The page observes the current network fee and pool fee from a finalized quote (`createResearchFeeLoader`). It retries while the node connects. Slippage of 0.5% is charged as a full cost on every fill, matching the rest of the bots workspace.
 3. **Liquidity gate.** Markets with a median XOR depth below 20 XOR are marked _too thin_ and are not simulated.
 4. **Candidates.** 672 rule strategies are generated per market. All of them use the live rule language (`strategy-rules.ts`), so any candidate can run unchanged in a bot.
@@ -77,7 +77,7 @@ These values only position lines (`QuantLoopResult.atlas`).
 
 ## Reference result
 
-This was run on the bundled archive with the frozen finalized fee observation in `tests/fixtures/bot-trading/mainnetFees20260914.json`. Live runs use the current fee observation, so their numbers can differ slightly.
+This historical regression was run on the bundled archive with the frozen finalized fee observation in `tests/fixtures/bot-trading/mainnetFees20260914.json`. Current studies use a rolling window and newly observed fees. The historical results below are only a regression reference.
 
 | Market           | Status      | Walk-forward (Jun 10 – Sep 19) | Max drawdown | Trades | Token price over the same hours |
 | ---------------- | ----------- | ------------------------------ | ------------ | ------ | ------------------------------- |
@@ -90,7 +90,7 @@ The loop ran 19,372 backtests. At the final selection, 125 candidates passed eve
 
 ## Live signals
 
-For each selected rule, `evaluateQuantSignal` runs the exact rule engine on the latest completed hourly closes. The closes come from `createPlaygroundHistoryLoader`, which merges indexer, archive and repair sources. This is the same evaluation a running bot performs. When live history is unavailable, the card evaluates the last archived closes and labels the result _Archived close_ with its date.
+For each selected rule, `evaluateQuantSignal` runs the exact rule engine on the latest completed hourly closes. The closes come from `createPlaygroundHistoryLoader`, which merges indexer, archive and repair sources. This is the same evaluation a running bot performs. If recent history is incomplete or out of date, the card shows the source date and withholds the live recommendation.
 
 The gauge shows the current distance from the rule's mean against the buy and sell triggers. It is display-only; the bot uses the exact evidence.
 
@@ -150,7 +150,7 @@ A larger budget would let the bot keep buying into a pool of a few dozen XOR, wh
 `components/quant/QuantCommandCenter.vue` composes:
 
 - `QuantGlassArt`: ray-traced WebGL water bubbles carrying the PSWAP, XOR and ETH coin logos printed around them in 3D (see _Water art_). The Discover hero uses it too.
-- The hero: the **Ready-made bots** heading, one plain paragraph and the three how-to steps. While the research runs, a one-line status and a progress bar replace the earlier six-stage pipeline and counters.
+- The hero: the **Ready-made bots** heading, one plain paragraph and the three how-to steps.
 - **Available bots**: one card per live-ready market with `QuantGauge`, the test result against holding the token, the biggest drop and the number of trades. It also shows the buy and sell rules in plain words, the trading cadence, the budget, the **Run for** session choice, and the actions **Paper trade**, **Go live** and **Swap**. Markets without a bot follow under **Other markets**, each with its reason.
 - **Results over time** (`QuantEquity`): chained walk-forward equity against the token's own price, with fold bands and fills. Each test period is listed with its result and trades.
 - **Strategies tested** (`QuantAtlasMap`): every candidate tested in the market shown under **Results over time**, as parallel coordinates (`QuantParallel`).
@@ -160,7 +160,9 @@ A larger budget would let the bot keep buying into a pool of a few dozen XOR, wh
   - The map prints no result numbers; positions come from the Tier 1 estimate (see _Strategy map data_).
 - **Trade results** (`QuantLattice`): a Galton board in which each out-of-sample sell drops into its realized after-fee result bin.
 
-All colours derive from native theme tokens through `color-mix`, so light and dark (Noir) themes need no separate palette. Glass uses `backdrop-filter` with the `-webkit-` prefix. Canvases read colours through hidden probe elements and pause when off-screen or hidden. With `prefers-reduced-motion`, they draw static frames.
+The heading, setup form, market panels and loading placeholders render at full opacity. The backdrop, borders and badges use static theme colours without blur filters. During research, **Available bots** shows a progress bar along the panel edge and a status in the space that will hold the verified close. Completing the study leaves the heading in place. The signal gauge animates only the opacity of the glow.
+
+**Trade results** animates a new set of sell outcomes once. Scrolling away and back, resizing and receiving equivalent data preserve the results. A resize repaints the canvas immediately. Reduced motion and the idle state draw settled results. The status and retry controls still report unavailable or stale history.
 
 `useQuantLoop.ts` runs the search in a module worker (`quant-loop.worker.ts`), with an identical in-thread fallback, and caches the result for the session.
 
@@ -171,7 +173,7 @@ All colours derive from native theme tokens through `color-mix`, so light and da
 - **Optics** (`quant-water-renderer.ts`). Each pixel traces wobbling water surfaces and shades them with exact Fresnel terms, refraction at index 1.334, one internal reflection and Beer–Lambert absorption. A studio key light plus the theme's pink and violet lights are reflected as softboxes.
 - **Global illumination.** The backdrop receives soft shadows, sphere ambient occlusion and caustics from all three lights. Caustics come from a table that `quant-water.ts` builds once per page by tracing light through a water ball lens. That takes a few tens of milliseconds and is deferred until after first paint. It covers red, green and blue indices, so caustic edges show dispersion.
 - **Coins** (`quant-water-coins.ts`). The PSWAP, XOR and ETH logos are rasterised from the bundled SVGs into one texture atlas. Each logo is printed around its bubble by an azimuthal projection. A turned-away print shows mirrored through the water, and light through the ink tints that bubble's caustic.
-- **Motion.** Bubbles drift and oscillate in the two lowest Rayleigh modes, and each coin sways about a near-vertical axis. A pointer swipe across a bubble pushes it and spins its coin, which then settles facing forward.
+- **Motion.** Bubbles drift and oscillate in the two lowest Rayleigh modes, and each coin sways about a near-vertical axis. A pointer swipe across a bubble pushes it and spins its coin, which then settles facing forward. Drawing and pointer tracking use the same centre limits, leaving room for the full wobbling rim at every canvas edge.
 - **Compositing.** The canvas is composited relative to the card behind it: open backdrop stays transparent, shadows scale the card, and highlights and caustics brighten it. Bubbles therefore take on the card's real tint and gradients. A host whose backdrop differs from the theme surface can set `--glass-art-backdrop`.
 - **Budget.** The canvas uses at most two device pixels per CSS pixel and about 0.6 megapixels, and draws at most 30 frames a second. The frame loop stops while the art is off-screen or the tab is hidden, after 60 s without input, and while the optional `paused` prop is set (pass `calm`). Reduced motion, Save-Data and devices with two or fewer cores or 2 GB or less of memory get one still frame.
 - **Fallback.** Without WebGL, high-precision shaders or a surviving context, the art shows static CSS drops with the same logos.
@@ -238,7 +240,13 @@ The indexer's hourly closes for XOR-ETH were stale during that period: its worke
 
 ## Refreshing the data
 
-The research covers the bundled archive. To extend it, rerun the read-only extractor described in `public/bot-history/README.md`, then rebuild. The loop picks up the new hours automatically.
+Ready-made bots and Strategy Studio use the same 1,008 completed hours. The first 21 days train the initial rules and the following 21 days measure performance in four successive tests. This six-week window fits entirely after the October 2026 SORA v2 halt. The historical March–September archive remains available for explicit historical studies and regression tests.
+
+Open Bots to load the latest study. The time beside **Available bots** is the last verified hour in UTC. **Results over time** includes markets that missed a qualification check, even if no strategy qualifies. No trading threshold changes with the refresh.
+
+`quant-history.ts` requests bounded pages of exact XOR pool reserves for VAL, PSWAP, DAI, ETH, XSTUSD and XST from the configured indexer. All seven assets including XOR must agree on the closing and successor blocks, genesis and denomination. The browser keeps one validated window in memory. Each update rechecks the previous boundary before appending new hours. A conflicting boundary discards the retained window.
+
+`quant-refresh.ts` refreshes the study, fees and signals four minutes after each hour. Returning to a suspended tab catches up immediately. Missing, unverified or stalled reads withdraw the study and trigger another attempt within five minutes. The browser never fills gaps with a previous price. No scheduled server job or IPFS rebuild is needed for new hours.
 
 ## Tests
 
@@ -259,3 +267,19 @@ The research covers the bundled archive. To extend it, rerun the read-only extra
 - `QuantAtlasMap.spec.ts` and `QuantParallel.spec.ts`: map data, rules in words, pinning and the studio link; brushing, picking and axis ranges.
 - `BotsPage.spec.ts`, _Quant Loop command center_: page wiring, the consent summary, the funding-short link, paper save and Swap navigation. The _My Bots_ and _Advanced_ header links are covered there too.
 - `controller.spec.ts`, _long-running session memory bounds_: activity, equity and chart observations stay capped over a 17.5-hour paper session.
+
+## Comparing a paper session
+
+In **Try a strategy**, choose the **Input token** to spend, the **Output token** to buy and the **Order size** per buy. Reverse the pair with the arrow button or by choosing the token already on the opposite side. The default is 2 XOR per buy over seven days. The test window also supports 1, 3 and 14 days.
+
+The selectors offer XOR and eligible tokens with matching wallet metadata and complete, sufficiently liquid hourly pool history in the current study. The estimate under the order uses the latest completed reserves, modeled pool fees, price impact and 0.5% slippage. The time is UTC. The count covers the chosen window. The displayed output excludes the separate XOR network fee. It is a historical simulation. The indexer supplies the pool observations, while the browser computes the fills.
+
+- **XOR input** uses the Studio sizes of 1, 2 or 3 XOR. Each rule starts with 10 virtual XOR including a protected 2 XOR network fee reserve. **Edit this strategy** opens the selected rules and order in Studio, whose links represent XOR-funded pairs only.
+- **Other inputs** use the latest reserves to find the amount worth one XOR, rounded down to two significant digits within the token's precision. Orders use one, two or three times this unit. Ten units fund the starting input balance, plus 2 XOR for fees. Changing the test window keeps the order fixed. The reserve is valued in the input token each hour. **Hold starting assets** shows how much that original allocation changed in value without trading.
+- **Cross-token orders** use both pools through XOR at the same verified hour. The model charges each pool's fee in XOR and applies slippage once to the final output. A reviewed combined route fee replaces both modeled deductions. When buying XOR, the bot can sell only the XOR it acquired in the simulation.
+
+The table compares the 11 fixed Strategy Studio recipes on the same completed hours. Earlier observations warm the indicators. Each rule starts afresh and fills at the next hourly pool state. Net change includes the estimated proceeds from selling remaining inventory after costs. The swap log and fee totals count only simulated fills. Sort by trades, network fees, biggest drop or net return. Selecting a row shows the individual trades and the output token's spot price change.
+
+**Paper trade** obtains fresh unsigned buy and sell quotes for the chosen pair and order, then recalculates the comparison. **Create paper bot** saves the reviewed rule, period and cost evidence as an idle paper bot in My Bots. Expired quotes, a change to either token or the order, or a new study require another review. These previews grant no trading authority.
+
+The command center's `practiceMarket` accessor reuses verified hourly reserves. `quant-practice-route.ts` calculates exact spot prices and swap outputs. `quant-practice.ts` computes comparisons and traces. `QuantPractice.vue` handles selection and review, and `quant-practice-paper.ts` checks both quoted paths and the paper allocation.

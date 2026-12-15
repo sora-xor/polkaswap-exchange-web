@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const persistedValues = vi.hoisted(() => ({
   account: new Map<string, string>(),
@@ -31,6 +31,28 @@ describe('wallet persisted state', () => {
     persistedValues.runtime.clear();
     persistedValues.settings.clear();
   });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('selects the built-in SORA wallet before optional Telegram services run', () => {
+    vi.stubGlobal('Telegram', { WebApp: { initData: 'synthetic' } });
+    expect(createAccountState().isDesktop).toBe(true);
+  });
+
+  it('preserves desktop wallet mode when Telegram is unavailable', () => {
+    vi.stubGlobal('navigator', { userAgent: 'Electron' });
+    expect(createAccountState().isDesktop).toBe(true);
+  });
+
+  it.each([undefined, '', '  ', true])(
+    'keeps browser wallets for an invalid Telegram initData value %s',
+    (initData) => {
+      vi.stubGlobal('Telegram', { WebApp: { initData } });
+      expect(createAccountState().isDesktop).toBe(false);
+    }
+  );
 
   it('uses safe account defaults when persisted JSON is malformed', () => {
     persistedValues.settings.set('book', '{');

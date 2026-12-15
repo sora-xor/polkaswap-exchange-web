@@ -2818,7 +2818,6 @@ onUnmounted(() => {
   }
 }
 .bots-top {
-  animation: workspace-enter 360ms ease both;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3723,7 +3722,6 @@ onUnmounted(() => {
 }
 @media (prefers-reduced-motion: reduce) {
   .bots-page,
-  .bots-top,
   .bots-view-tabs,
   .bot-modal,
   .runtime-strip.running i::after {

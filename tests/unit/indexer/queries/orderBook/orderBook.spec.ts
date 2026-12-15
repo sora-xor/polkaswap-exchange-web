@@ -2,6 +2,7 @@ import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { subscribeOnOrderBookUpdates } from '@/indexer/queries/orderBook/orderBook';
+import { StatsCoreNotReadyError } from '@/lib/soraneo-wallet/src/services/indexer/coreRefresh';
 
 const indexerMocks = vi.hoisted(() => ({
   currentIndexer: undefined as any,
@@ -18,6 +19,24 @@ describe('order book update subscription query', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     indexerMocks.currentIndexer = undefined;
+  });
+
+  it('withholds live updates during a price refresh without requesting a legacy quote', async () => {
+    const indexer = createIndexer('polkaswap');
+    indexerMocks.currentIndexer = indexer;
+    indexer.services.explorer.supportsExactPrices.mockRejectedValueOnce(new StatsCoreNotReadyError());
+    const handler = vi.fn();
+    await expect(subscribeOnOrderBookUpdates('0-base-quote', handler, vi.fn())).resolves.toBeNull();
+    expect(indexerMocks.request).not.toHaveBeenCalled();
+    expect(indexerMocks.createEntitySubscription).not.toHaveBeenCalled();
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('keeps unexpected subscription failures observable', async () => {
+    const indexer = createIndexer('polkaswap');
+    indexerMocks.currentIndexer = indexer;
+    indexer.services.explorer.supportsExactPrices.mockRejectedValueOnce(new Error('Unexpected failure'));
+    await expect(subscribeOnOrderBookUpdates('0-base-quote', vi.fn(), vi.fn())).rejects.toThrow('Unexpected failure');
   });
 
   it('requests the current Polkaswap order book state before subscribing to mutations', async () => {

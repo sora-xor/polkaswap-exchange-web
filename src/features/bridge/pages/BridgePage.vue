@@ -718,7 +718,6 @@ const switchDirection = async () => {
 const setAssetAddressAction = (value?: string) => bridgeStore.setAssetAddress(value);
 const generateHistoryItemAction = (history?: unknown) => bridgeStore.generateHistoryItem(history);
 const addAssetToAccountAssets = (address?: string) => walletStore.addAsset(address);
-const updateBridgeHistoryAction = () => bridgeStore.updateBridgeHistory();
 const setHistoryId = (id?: string) => bridgeStore.setHistoryId(id);
 const setSoraToEvmDirection = (value: boolean) => bridgeStore.updateForm({ isSoraToEvm: value });
 
@@ -909,6 +908,15 @@ const handleNextButtonClick = () => {
   }
 };
 
+/** Ethereum sync can span many pages. Keep the form and history shortcut available while the store tracks it. */
+const refreshBridgeHistory = () => {
+  if (networkType.value !== BridgeNetworkType.Eth) return withLoading(() => bridgeStore.updateBridgeHistory());
+
+  return bridgeStore.updateBridgeHistory().catch(() => {
+    console.warn('[Bridge] Unable to refresh Ethereum history');
+  });
+};
+
 const autoupdateRouteParams = async () => {
   const { address, amount, isIncoming } = route.params as {
     address?: string | string[];
@@ -932,11 +940,9 @@ const autoupdateRouteParams = async () => {
     if (typeof addressParam === 'string' && addressParam.length) {
       await updateAssetAddress(addressParam);
     }
-
-    if (isLoggedIn.value) {
-      await updateBridgeHistoryAction();
-    }
   });
+
+  if (isLoggedIn.value) await refreshBridgeHistory();
 };
 
 watch([fundingBlocked, isTxConfirmDisabled, reviewKey], ([blocked, disabled, key], [, , previousKey]) => {
@@ -955,7 +961,7 @@ watch(
   () => isLoggedIn.value,
   (loggedIn, previous) => {
     if (loggedIn && !previous) {
-      void withLoading(updateBridgeHistoryAction);
+      void refreshBridgeHistory();
     }
   }
 );

@@ -9,8 +9,8 @@
   >
     <div class="quant-light" aria-hidden="true" />
 
-    <header class="quant-hero quant-glass quant-iridescent quant-reveal" style="--reveal-order: 0">
-      <div class="quant-hero-copy">
+    <header class="quant-hero quant-glass quant-iridescent">
+      <div>
         <h2 :id="titleId" class="quant-title">{{ t('bots.quant.title') }}</h2>
         <p class="quant-subtitle">{{ t('bots.quant.intro') }}</p>
         <ol class="quant-steps" data-testid="quant-steps">
@@ -22,38 +22,13 @@
             </div>
           </li>
         </ol>
-        <p v-if="loop.status.value !== 'done'" class="quant-status" data-testid="quant-status" role="status">
-          <i :class="['quant-pulse', loop.status.value]" aria-hidden="true" />{{ statusText }}
-          <button
-            v-if="loop.status.value === 'error'"
-            type="button"
-            class="quant-link"
-            data-testid="quant-retry"
-            @click="loop.start()"
-          >
-            {{ t('bots.quant.retry') }}
-          </button>
-        </p>
       </div>
       <QuantGlassArt class="quant-art" :active="running" :paused="calm" />
     </header>
 
-    <div
-      v-if="running"
-      class="quant-progress"
-      role="progressbar"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      :aria-valuenow="Math.round(progressFraction * 100)"
-      :aria-label="t('bots.quant.progress')"
-    >
-      <span :style="{ transform: `scaleX(${Math.max(0.02, progressFraction)})` }" />
-    </div>
-
     <section
       v-if="hotMarket"
-      class="quant-banner quant-glass quant-iridescent quant-reveal"
-      style="--reveal-order: 1"
+      class="quant-banner quant-glass quant-iridescent"
       data-testid="quant-banner"
       role="status"
     >
@@ -91,14 +66,38 @@
       </div>
     </section>
 
-    <section
-      class="quant-panel quant-glass quant-radar quant-reveal"
-      style="--reveal-order: 2"
-      :aria-labelledby="`${titleId}-radar`"
-    >
+    <section class="quant-panel quant-glass quant-radar" :aria-labelledby="`${titleId}-radar`">
       <header class="quant-panel-heading">
         <h3 :id="`${titleId}-radar`">{{ t('bots.quant.radar.title') }}</h3>
+        <div class="quant-meta">
+          <p v-if="loop.status.value !== 'done'" class="quant-status" data-testid="quant-status" role="status">
+            <i :class="['quant-pulse', loop.status.value]" aria-hidden="true" />{{ statusText }}
+            <button
+              v-if="loop.status.value === 'error'"
+              type="button"
+              class="quant-link"
+              data-testid="quant-retry"
+              @click="loop.start()"
+            >
+              {{ t('bots.quant.retry') }}
+            </button>
+          </p>
+          <time v-else-if="result" data-testid="quant-close" :datetime="new Date(result.archive.endAt).toISOString()">
+            {{ formatClose(result.archive.endAt) }}
+          </time>
+        </div>
       </header>
+      <div
+        v-if="running"
+        class="quant-progress"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="Math.round(progressFraction * 100)"
+        :aria-label="t('bots.quant.progress')"
+      >
+        <span :style="{ transform: `scaleX(${Math.max(0.02, progressFraction)})` }" />
+      </div>
       <template v-if="!result">
         <p v-if="loop.status.value === 'error'" class="quant-empty">{{ statusText }}</p>
         <ul v-else class="quant-markets quant-skeletons" aria-hidden="true">
@@ -106,12 +105,11 @@
         </ul>
       </template>
       <template v-else>
-        <ul class="quant-markets">
+        <ul v-if="deployMarkets.length" class="quant-markets">
           <li
-            v-for="(market, index) in deployMarkets"
+            v-for="market in deployMarkets"
             :key="market.asset.address"
-            class="quant-market quant-market--deploy quant-reveal"
-            :style="{ '--reveal-order': index + 1 }"
+            class="quant-market quant-market--deploy"
             :data-testid="`quant-market-${market.asset.symbol}`"
           >
             <header class="quant-market-heading">
@@ -159,7 +157,7 @@
               <p class="quant-test-note" :data-testid="`quant-unit-${market.asset.symbol}`">{{ unitNote(market) }}</p>
             </section>
             <section
-              v-if="signalFor(market)"
+              v-if="signalFor(market)?.source === 'live'"
               class="quant-now"
               :class="{ 'quant-now--gauge': gaugeFor(market) }"
               :aria-labelledby="`${titleId}-now-${market.asset.symbol}`"
@@ -190,6 +188,9 @@
                 <p class="quant-now-source">{{ signalSource(market) }}</p>
               </div>
             </section>
+            <p v-else-if="signalFor(market)" class="quant-now-source">
+              {{ t('bots.quant.now.unavailable') }} {{ signalSource(market) }}
+            </p>
             <dl v-if="market.final" class="quant-rule" :aria-label="t('bots.quant.rule.label')">
               <div>
                 <dt>{{ t('bots.quant.rule.buy', { amount: market.final.candidate.amount }) }}</dt>
@@ -272,6 +273,21 @@
             </div>
           </li>
         </ul>
+        <p v-else class="quant-empty">{{ t('bots.discovery.noQualified') }}</p>
+      </template>
+      <QuantPractice
+        :study="result"
+        :fees="loop.fees.value"
+        :active="selected?.asset"
+        :choices="practiceChoices"
+        :assets="assets"
+        :read-market="loop.practiceMarket"
+        :load-fees="loadFees"
+        :busy="busy || !!preparing"
+        @select="selectedAddress = $event"
+        @paper="emit('paper', $event)"
+      />
+      <template v-if="result">
         <div v-if="idleMarkets.length" class="quant-other">
           <h4 :id="`${titleId}-other`">{{ t('bots.quant.otherMarkets') }}</h4>
           <ul class="quant-idle" :aria-labelledby="`${titleId}-other`">
@@ -291,7 +307,7 @@
                 {{
                   market.status === 'thin'
                     ? t('bots.quant.thinNote', { depth: formatNumber(market.medianXorDepth) })
-                    : t('bots.quant.watchNote')
+                    : t('bots.quant.atlas.rejected')
                 }}
               </span>
               <button
@@ -309,12 +325,7 @@
       </template>
     </section>
 
-    <section
-      v-if="selected?.walkForward"
-      class="quant-panel quant-glass quant-reveal"
-      style="--reveal-order: 3"
-      :aria-labelledby="`${titleId}-equity`"
-    >
+    <section v-if="selected?.walkForward" class="quant-panel quant-glass" :aria-labelledby="`${titleId}-equity`">
       <header class="quant-panel-heading">
         <h3 :id="`${titleId}-equity`">{{ t('bots.quant.equity.title') }}</h3>
         <div class="quant-tabs" role="tablist">
@@ -332,6 +343,36 @@
         </div>
       </header>
       <p class="quant-caption">{{ t('bots.quant.equity.caption', { symbol: selected.asset.symbol }) }}</p>
+      <section
+        v-if="selected.status === 'watch'"
+        class="quant-test"
+        :aria-labelledby="`${titleId}-watch`"
+        :data-testid="`quant-test-${selected.asset.symbol}`"
+      >
+        <h4 :id="`${titleId}-watch`" class="quant-block-title">{{ testPeriod(selected) }}</h4>
+        <dl class="quant-stats">
+          <div class="quant-stat">
+            <dt>{{ t('bots.quant.result') }}</dt>
+            <dd
+              class="quant-number"
+              :class="tone(selected.walkForward.returnPercent)"
+              :data-testid="`quant-return-${selected.asset.symbol}`"
+            >
+              {{ signed(selected.walkForward.returnPercent) }}
+            </dd>
+          </div>
+          <div class="quant-stat">
+            <dt>{{ t('bots.quant.priceChange', { symbol: selected.asset.symbol }) }}</dt>
+            <dd class="quant-number" :data-testid="`quant-hold-${selected.asset.symbol}`">
+              {{ signed(selected.walkForward.priceChangePercent) }}
+            </dd>
+          </div>
+          <div class="quant-stat">
+            <dt>{{ t('bots.quant.trades') }}</dt>
+            <dd>{{ selected.walkForward.trades }}</dd>
+          </div>
+        </dl>
+      </section>
       <QuantEquity
         :key="selected.asset.address"
         :points="selected.walkForward.equity"
@@ -353,11 +394,7 @@
     </section>
 
     <div class="quant-grid">
-      <section
-        class="quant-panel quant-glass quant-reveal"
-        style="--reveal-order: 4"
-        :aria-labelledby="`${titleId}-mesh`"
-      >
+      <section class="quant-panel quant-glass" :aria-labelledby="`${titleId}-mesh`">
         <header class="quant-panel-heading">
           <h3 :id="`${titleId}-mesh`">{{ t('bots.quant.mesh.title') }}</h3>
           <span v-if="result">{{ selectedAtlas ? `${selectedAtlas.market} · ${meshSummary}` : meshSummary }}</span>
@@ -370,17 +407,13 @@
           :paused="calm"
         />
       </section>
-      <section
-        class="quant-panel quant-glass quant-reveal"
-        style="--reveal-order: 5"
-        :aria-labelledby="`${titleId}-lattice`"
-      >
+      <section class="quant-panel quant-glass" :aria-labelledby="`${titleId}-lattice`">
         <header class="quant-panel-heading">
           <h3 :id="`${titleId}-lattice`">{{ t('bots.quant.lattice.title') }}</h3>
           <span v-if="selected">{{ `${selected.asset.symbol} · ${latticeSummary}` }}</span>
         </header>
         <p class="quant-caption">{{ t('bots.quant.lattice.caption') }}</p>
-        <QuantLattice :fills="selected?.walkForward?.fills ?? []" :scanning="running" />
+        <QuantLattice :fills="selected?.walkForward?.fills ?? emptyFills" :scanning="running" :paused="calm" />
       </section>
     </div>
 
@@ -405,6 +438,7 @@ import {
   QUANT_AMOUNTS,
   QUANT_CAPITAL_XOR,
   QUANT_FEE_BUDGET_XOR,
+  type QuantFill,
   type QuantMarketResult,
 } from '@/features/bot-trading/quant-loop';
 import {
@@ -421,6 +455,7 @@ import QuantGauge from './QuantGauge.vue';
 import QuantGlassArt from './QuantGlassArt.vue';
 import QuantLattice from './QuantLattice.vue';
 import QuantAtlasMap from './QuantAtlasMap.vue';
+import QuantPractice from './QuantPractice.vue';
 import type { PlaygroundSettings } from '@/features/bot-trading/playground';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
 import type { StrategyRules } from '@/features/bot-trading/strategy-rules';
@@ -451,6 +486,7 @@ const STEPS = ['choose', 'paper', 'live'] as const;
 const { t, language } = useTranslation();
 const titleId = useId();
 const loop = useQuantLoop(toRef(props, 'assets'), { loadFees: props.loadFees, loadHistory: props.loadHistory });
+const emptyFills: QuantFill[] = [];
 const result = computed(() => loop.result.value);
 const running = computed(() => ['idle', 'loading', 'fees', 'running'].includes(loop.status.value));
 const preparing = ref<string | null>(null);
@@ -502,6 +538,16 @@ const number = (value: number, digits = 0) =>
 const formatNumber = (value: number) => number(value, value < 10 ? 2 : 0);
 const formatDate = (timestamp: number) =>
   new Date(timestamp).toLocaleDateString(locale.value, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+/** Show the exact verified close beside the available strategies, even when none qualify. */
+const formatClose = (timestamp: number) =>
+  new Date(timestamp).toLocaleString(locale.value, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+    timeZoneName: 'short',
+  });
 /** BigNumber ROUND_HALF_UP: 43.49 shows as 43.5, as the exact replay result rounds. */
 const HALF_UP = 4;
 /** Exact percent with an explicit sign, one decimal, in the app language's decimal mark. */
@@ -559,6 +605,7 @@ const orderedMarkets = computed(() =>
 const deployMarkets = computed(() => orderedMarkets.value.filter((market) => market.status === 'deploy'));
 const idleMarkets = computed(() => orderedMarkets.value.filter((market) => market.status !== 'deploy'));
 const comparableMarkets = computed(() => orderedMarkets.value.filter((market) => market.walkForward));
+const practiceChoices = computed(() => comparableMarkets.value.map((market) => market.asset));
 const selected = computed(
   () =>
     comparableMarkets.value.find((market) => market.asset.address === selectedAddress.value) ??
@@ -579,7 +626,13 @@ const latticeSummary = computed(() => {
 
 const signalFor = (market: QuantMarketResult) => loop.signals.value[market.asset.symbol];
 /** The strongest ready market whose exact rule is in its buy zone right now. */
-const hotMarket = computed(() => deployMarkets.value.find((market) => signalFor(market)?.state === 'entry') ?? null);
+const hotMarket = computed(
+  () =>
+    deployMarkets.value.find((market) => {
+      const signal = signalFor(market);
+      return signal?.source === 'live' && signal.state === 'entry';
+    }) ?? null
+);
 /** Frequency and holding time from the tests, so users expect rare, multi-day trades. */
 function cadenceText(market: QuantMarketResult): string {
   const cadence = market.walkForward?.cadence;
@@ -629,7 +682,7 @@ function gaugeFor(market: QuantMarketResult) {
     }),
   };
 }
-/** "Past test, Jun 10 – Sep 19 (101 days)": the blind half of the archive that every result comes from. */
+/** Label the actual blind test period used for this market's results. */
 function testPeriod(market: QuantMarketResult): string {
   const run = market.walkForward!;
   return t('bots.quant.test.title', {
@@ -710,6 +763,7 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
     const name = t('bots.quant.botName', { symbol: market.asset.symbol });
     const template = createQuantBot(market, props.assets, name, Date.now());
     const fees = await props.loadFees(template, { slippagePercent: template.policy.slippagePercent });
+    if (result.value !== current) throw new Error('bots.errors.stale');
     const bot = createQuantBot(market, props.assets, name, Date.now(), fees);
     const payload: QuantDeployPayload = {
       bot,
@@ -752,18 +806,18 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
   isolation: isolate;
   display: grid;
   gap: 20px;
-  margin-bottom: 28px;
+  margin: 24px 0 28px;
   color: var(--q-ink);
   font-variant-numeric: tabular-nums;
   min-width: 0;
 }
 
-/* Global illumination: a key light plus pink and violet bounce light behind the glass. */
+/* This backdrop spans every market and chart. Keep it static and the panels free of backdrop filters. */
 .quant-light {
   position: absolute;
-  inset: -24px -12px;
+  inset: 0;
   z-index: -1;
-  border-radius: 40px;
+  border-radius: 28px;
   background:
     radial-gradient(48% 36% at 12% 6%, var(--q-light), transparent 72%),
     radial-gradient(40% 32% at 88% 14%, color-mix(in srgb, var(--q-pink) 20%, transparent), transparent 70%),
@@ -784,16 +838,22 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
   box-shadow:
     var(--q-raised),
     inset 0 1px 0 var(--q-light);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
 }
-/* Iridescent rim, masked to a one-pixel border. */
+/* Animating the gradient repaints the whole panel even though only the rim is visible. */
 .quant-iridescent::after {
   content: '';
   position: absolute;
   inset: 0;
   padding: 1.5px;
   border-radius: inherit;
+  background: conic-gradient(
+    from 210deg,
+    color-mix(in srgb, var(--q-pink) 65%, transparent),
+    color-mix(in srgb, var(--q-violet) 65%, transparent),
+    color-mix(in srgb, var(--q-mint) 45%, transparent),
+    color-mix(in srgb, var(--q-light) 90%, transparent),
+    color-mix(in srgb, var(--q-pink) 65%, transparent)
+  );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -863,14 +923,18 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
   color: var(--q-on-action);
   background: linear-gradient(120deg, var(--q-action), color-mix(in srgb, var(--q-action) 55%, var(--q-pink)));
 }
+/* The verified close replaces progress in place, keeping the panels below the heading still. */
+.quant-meta {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--q-muted);
+}
 .quant-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 16px 0 0;
-  font-size: 12px;
-  color: var(--q-muted);
+  margin: 0;
 }
 .quant-pulse {
   width: 8px;
@@ -879,21 +943,6 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
   background: var(--q-violet);
   &.error {
     background: var(--s-color-status-error, #f754a3);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .quant-pulse.idle,
-  .quant-pulse.loading,
-  .quant-pulse.fees,
-  .quant-pulse.running {
-    animation: quant-pulse 1.4s ease-in-out infinite;
-    animation-play-state: var(--quant-motion, running);
-  }
-}
-@keyframes quant-pulse {
-  50% {
-    box-shadow: 0 0 0 7px color-mix(in srgb, var(--q-violet) 0%, transparent);
-    transform: scale(1.3);
   }
 }
 .quant-art {
@@ -1311,9 +1360,11 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
 
 .quant-tabs {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 6px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 20px;
   background: var(--q-recess);
   box-shadow: var(--q-inset);
   button {
@@ -1451,49 +1502,11 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
   color: var(--q-muted);
 }
 
-/* ---------------------------------------------------------------------------------
- * Motion: entrance choreography, living light and live research feedback.
- * Every animation is opt-in for users without a reduced-motion preference.
- * ------------------------------------------------------------------------------- */
-@property --q-angle {
-  syntax: '<angle>';
-  initial-value: 210deg;
-  inherits: false;
-}
-.quant-iridescent::after {
-  background: conic-gradient(
-    from var(--q-angle),
-    color-mix(in srgb, var(--q-pink) 65%, transparent),
-    color-mix(in srgb, var(--q-violet) 65%, transparent),
-    color-mix(in srgb, var(--q-mint) 45%, transparent),
-    color-mix(in srgb, var(--q-light) 90%, transparent),
-    color-mix(in srgb, var(--q-pink) 65%, transparent)
-  );
-}
-.quant-hero::before {
-  content: '';
-  position: absolute;
-  inset: -30% -20%;
-  z-index: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 38%,
-    color-mix(in srgb, var(--q-light) 75%, transparent) 48%,
-    color-mix(in srgb, var(--q-pink) 10%, transparent) 52%,
-    transparent 62%
-  );
-  transform: translateX(-75%);
-  pointer-events: none;
-}
-.quant-hero-copy,
-.quant-art {
-  position: relative;
-  z-index: 1;
-}
+/* Research progress and loading placeholders. */
 .quant-progress {
-  position: relative;
-  height: 6px;
-  margin-top: -8px;
+  position: absolute;
+  inset: 0 26px auto;
+  height: 4px;
   border-radius: 999px;
   overflow: hidden;
   background: var(--q-recess);
@@ -1505,7 +1518,9 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
     border-radius: inherit;
     background: linear-gradient(90deg, var(--q-violet), var(--q-pink));
     box-shadow: 0 0 14px color-mix(in srgb, var(--q-pink) 55%, transparent);
-    transition: transform 400ms ease;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 250ms ease-out;
+    }
   }
 }
 .quant-skeleton {
@@ -1521,7 +1536,6 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
       color-mix(in srgb, var(--q-pink) 12%, var(--q-recess)) 50%,
       var(--q-recess) 100%
     );
-    background-size: 200% 100%;
     &:nth-child(1) {
       width: 40%;
       height: 22px;
@@ -1534,95 +1548,6 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
     &:nth-child(3) {
       width: 60%;
     }
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .quant-banner-dot {
-    animation: quant-blink 1.2s ease-in-out infinite;
-    animation-play-state: var(--quant-motion, running);
-  }
-  .quant-reveal {
-    animation: quant-reveal 820ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--reveal-order, 0) * 110ms);
-  }
-  .quant-iridescent::after {
-    animation: quant-rim 14s linear infinite;
-    animation-play-state: var(--quant-motion, running);
-  }
-  .quant-hero::before {
-    animation: quant-sweep 7.5s cubic-bezier(0.45, 0, 0.2, 1) 0.6s infinite;
-    animation-play-state: var(--quant-motion, running);
-  }
-  .quant-light {
-    animation: quant-drift 22s ease-in-out infinite alternate;
-    animation-play-state: var(--quant-motion, running);
-  }
-  .quant-skeleton span {
-    animation: quant-scan 1.6s linear infinite;
-    animation-play-state: var(--quant-motion, running);
-  }
-  .quant-market--deploy .quant-badge.deploy {
-    background-size: 200% 100%;
-    animation: quant-shine 3.2s ease-in-out infinite;
-    animation-play-state: var(--quant-motion, running);
-  }
-}
-@keyframes quant-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(22px) scale(0.98);
-    filter: blur(12px) saturate(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-@keyframes quant-rim {
-  to {
-    --q-angle: 570deg;
-  }
-}
-@keyframes quant-sweep {
-  0% {
-    transform: translateX(-75%);
-  }
-  55%,
-  100% {
-    transform: translateX(75%);
-  }
-}
-@keyframes quant-drift {
-  from {
-    transform: translate3d(-1.5%, -1%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(1.5%, 1.5%, 0) scale(1.05);
-  }
-}
-@keyframes quant-blink {
-  50% {
-    opacity: 0.35;
-    transform: scale(0.8);
-  }
-}
-@keyframes quant-shine {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-@keyframes quant-scan {
-  from {
-    background-position: 120% 0;
-  }
-  to {
-    background-position: -120% 0;
   }
 }
 

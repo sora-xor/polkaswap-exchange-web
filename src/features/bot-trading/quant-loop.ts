@@ -4,7 +4,7 @@
  * SORA XYK pools are thin: a single large swap can push a pool far from its recent
  * mean, and the price often stays dislocated until other traders return. The loop
  * searches rule strategies that supply liquidity into those dislocations, using the
- * bundled archive's exact hourly reserves for every simulated fill.
+ * verified hourly pool reserves for every simulated fill.
  *
  * Two tiers keep speed and money arithmetic separate:
  * - Tier 1 ranks every candidate with Float64 arithmetic. Floating-point values only
@@ -20,8 +20,6 @@
 import type { StrategyRules } from './strategy-rules';
 import type { BotAsset } from './types';
 
-/** Bundled archive path; relative so the static app also works under an IPFS prefix. */
-export const QUANT_ARCHIVE_URL = './bot-history/sora-mainnet-hourly-2026-03-01.json';
 /** Hypothetical research capital per market, in XOR, including the protected fee reserve. */
 export const QUANT_CAPITAL_XOR = '10';
 /** Protected network-fee reserve inside the research capital, in XOR. */
@@ -79,7 +77,7 @@ export interface QuantArchive {
   markets: QuantMarket[];
 }
 
-/** One rule candidate with an exact order size in XOR. */
+/** One rule candidate with an exact order size in the input token (XOR for the ready-made loop). */
 export interface QuantCandidate {
   id: string;
   family: QuantFamily;
@@ -95,14 +93,23 @@ export interface QuantCosts {
   slippagePercent: string;
 }
 
+/** Exact replay can use a separate exit quote. Each omitted sell rate defaults to its buy rate. */
+export interface QuantReplayCosts extends QuantCosts {
+  sellNetworkFeeXor?: string;
+  sellSwapFeePercent?: string;
+}
+
 export interface QuantFill {
   timestamp: number;
   side: 'buy' | 'sell';
   /** Natural decimal strings, derived from exact base units. */
   input: string;
   output: string;
+  /** Network fee in XOR, paid from the protected reserve. */
   fee: string;
-  /** Exact decision close used for sizing, in XOR per token. */
+  /** Pool fee in XOR already deducted from the swap, excluding slippage. Absent on older fills. */
+  swapFeeXor?: string;
+  /** Decision close used for sizing, in input units per output token. */
   price: string;
   /** Realized change of this fill against its cost basis, for sells; buys report 0. */
   pnlPercent: string;
@@ -111,7 +118,7 @@ export interface QuantFill {
 
 export interface QuantEquityPoint {
   timestamp: number;
-  /** Portfolio value in XOR, with inventory marked at its exact liquidation proceeds. */
+  /** Portfolio value in the input token, including the estimated proceeds of liquidating inventory. */
   value: string;
   /** Exact token close in XOR at the same hour; present on chained walk-forward points. */
   price?: string;
@@ -295,7 +302,7 @@ function natural(value: bigint, decimals: number): string {
 }
 
 /** Format numerator/denominator as a percentage with two decimals, truncated toward zero. */
-function percentOf(numerator: bigint, denominator: bigint, roundUp = false): string {
+export function percentOf(numerator: bigint, denominator: bigint, roundUp = false): string {
   if (denominator <= 0n) throw new Error('bots.errors.history');
   const scaled = numerator * HUNDRED * 100n;
   let hundredths = scaled / denominator;
@@ -333,7 +340,7 @@ function reserve(value: unknown): bigint {
 }
 
 /**
- * Validate the bundled archive and rebuild every XOR-paired market. Rows must be hourly,
+ * Validate the hourly archive and rebuild every XOR-paired market. Rows must be hourly,
  * ascending and share one denominator; a market is kept only when its pool exists in
  * every row, so simulated bars never bridge a gap.
  */
@@ -964,14 +971,20 @@ function select(
 
 interface ExactCosts {
   feeCodec: bigint;
+  sellFeeCodec: bigint;
   swap: { numerator: bigint; denominator: bigint };
+  sellSwap: { numerator: bigint; denominator: bigint };
   slippage: { numerator: bigint; denominator: bigint };
 }
 
-function exactCosts(costs: QuantCosts): ExactCosts {
+function exactCosts(costs: QuantReplayCosts): ExactCosts {
+  const feeCodec = units(costs.networkFeeXor, 18);
+  const swap = percentRational(costs.swapFeePercent);
   return {
-    feeCodec: units(costs.networkFeeXor, 18),
-    swap: percentRational(costs.swapFeePercent),
+    feeCodec,
+    sellFeeCodec: costs.sellNetworkFeeXor === undefined ? feeCodec : units(costs.sellNetworkFeeXor, 18),
+    swap,
+    sellSwap: costs.sellSwapFeePercent === undefined ? swap : percentRational(costs.sellSwapFeePercent),
     slippage: percentRational(costs.slippagePercent),
   };
 }
@@ -986,9 +999,11 @@ interface ExactState {
   signals: Map<string, Int8Array>;
 }
 const EXACT_CACHE_LIMIT = 512;
-const exactMemo = new WeakMap<QuantMarket, ExactState>();
+/** Exact rule evaluation only needs ordered prices, including prices across two indexed pools. */
+type QuantPrices = Pick<QuantMarket, 'closeUnits'>;
+const exactMemo = new WeakMap<QuantPrices, ExactState>();
 
-function exactState(market: QuantMarket, prefix?: bigint[]): ExactState {
+function exactState(market: QuantPrices, prefix?: bigint[]): ExactState {
   let state = exactMemo.get(market);
   if (!state) {
     state = { prefix: prefix ?? prefixSums(market), leaves: new Map(), signals: new Map() };
@@ -1021,7 +1036,7 @@ function lowerBound(numerators: bigint[], denominators: bigint[], numerator: big
  * 0 failed, 1 passed. Rolling windows keep exact bigint sums, so they never drift, and every
  * comparison cross-multiplies positive denominators exactly as `evaluateStrategyRules` does.
  */
-function exactLeafPasses(market: QuantMarket, leaf: Leaf, state: ExactState): Int8Array {
+function exactLeafPasses(market: QuantPrices, leaf: Leaf, state: ExactState): Int8Array {
   const key = leafKey(leaf);
   const cached = state.leaves.get(key);
   if (cached) return cached;
@@ -1165,7 +1180,7 @@ function exactLeafPasses(market: QuantMarket, leaf: Leaf, state: ExactState): In
 }
 
 /** Exact engine signal for every bar: 1 buy, 2 sell (exit wins), 0 hold, -1 not ready. */
-function exactSignals(market: QuantMarket, candidate: QuantCandidate, prefix?: bigint[]): Int8Array {
+export function exactSignals(market: QuantPrices, candidate: QuantCandidate, prefix?: bigint[]): Int8Array {
   const state = exactState(market, prefix);
   const key = JSON.stringify(candidate.rules);
   const cached = state.signals.get(key);
@@ -1201,8 +1216,8 @@ const keep = (value: bigint, rate: { numerator: bigint; denominator: bigint }) =
 /** XOR an exact XYK pool would pay for the whole inventory after pool fee, slippage and network fee. */
 function liquidation(tokens: bigint, x: bigint, t: bigint, exact: ExactCosts): bigint {
   if (tokens <= 0n) return 0n;
-  const out = keep(keep((tokens * x) / (t + tokens), exact.swap), exact.slippage);
-  return out > exact.feeCodec ? out - exact.feeCodec : 0n;
+  const out = keep(keep((tokens * x) / (t + tokens), exact.sellSwap), exact.slippage);
+  return out > exact.sellFeeCodec ? out - exact.sellFeeCodec : 0n;
 }
 
 /**
@@ -1214,7 +1229,7 @@ export function replayQuantCandidate(
   candidate: QuantCandidate,
   from: number,
   to: number,
-  costs: QuantCosts,
+  costs: QuantReplayCosts,
   prefix = prefixSums(market)
 ): QuantReplay {
   if (
@@ -1247,15 +1262,16 @@ export function replayQuantCandidate(
   for (let i = from; i < to; i++) {
     const x = market.xorReserves[i];
     const t = market.tokenReserves[i];
-    if (pending && fees + exact.feeCodec <= budget) {
+    const fee = pending?.side === 'sell' ? exact.sellFeeCodec : exact.feeCodec;
+    if (pending && fees + fee <= budget) {
       if (pending.side === 'buy' && xor - (budget - fees) >= amount) {
         const net = keep(amount, exact.swap);
         const out = keep((net * t) / (x + net), exact.slippage);
         if (out > 0n) {
-          xor -= amount + exact.feeCodec;
-          fees += exact.feeCodec;
+          xor -= amount + fee;
+          fees += fee;
           tokens += out;
-          costBasis += amount + exact.feeCodec;
+          costBasis += amount + fee;
           trades++;
           if (net * maxImpact.denominator > maxImpact.numerator * (x + net))
             maxImpact = { numerator: net, denominator: x + net };
@@ -1264,7 +1280,8 @@ export function replayQuantCandidate(
             side: 'buy',
             input: natural(amount, xorDecimals),
             output: natural(out, market.asset.decimals),
-            fee: natural(exact.feeCodec, xorDecimals),
+            fee: natural(fee, xorDecimals),
+            swapFeeXor: natural(amount - net, xorDecimals),
             price: natural(pending.price, 36),
             pnlPercent: '0.00',
             impactPercent: percentOf(net, x + net, true),
@@ -1276,10 +1293,11 @@ export function replayQuantCandidate(
         const lot = desired < tokens ? desired : tokens;
         if (lot > 0n) {
           const gross = (lot * x) / (t + lot);
-          const out = keep(keep(gross, exact.swap), exact.slippage);
+          const net = keep(gross, exact.sellSwap);
+          const out = keep(net, exact.slippage);
           const basis = (costBasis * lot) / tokens;
-          xor += out - exact.feeCodec;
-          fees += exact.feeCodec;
+          xor += out - fee;
+          fees += fee;
           tokens -= lot;
           costBasis -= basis;
           trades++;
@@ -1290,9 +1308,10 @@ export function replayQuantCandidate(
             side: 'sell',
             input: natural(lot, market.asset.decimals),
             output: natural(out, xorDecimals),
-            fee: natural(exact.feeCodec, xorDecimals),
+            fee: natural(fee, xorDecimals),
+            swapFeeXor: natural(gross - net, xorDecimals),
             price: natural(pending.price, 36),
-            pnlPercent: basis > 0n ? percentOf(out - exact.feeCodec - basis, basis) : '0.00',
+            pnlPercent: basis > 0n ? percentOf(out - fee - basis, basis) : '0.00',
             impactPercent: percentOf(lot, t + lot, true),
           });
         }
@@ -1324,7 +1343,7 @@ export function replayQuantCandidate(
 }
 
 /** Cumulative close sums: prefix[i] is the sum of the first i closes. */
-export function prefixSums(market: QuantMarket): bigint[] {
+export function prefixSums(market: QuantPrices): bigint[] {
   const prefix: bigint[] = [0n];
   for (const close of market.closeUnits) prefix.push(prefix[prefix.length - 1] + close);
   return prefix;
@@ -1335,7 +1354,7 @@ export function prefixSums(market: QuantMarket): bigint[] {
  * ---------------------------------------------------------------------------------------------- */
 
 /** Exact price change between two bars as a percentage string. */
-export function quantPriceChange(market: QuantMarket, from: number, to: number): string {
+export function quantPriceChange(market: QuantPrices, from: number, to: number): string {
   const start = market.closeUnits[from];
   return percentOf(market.closeUnits[to - 1] - start, start);
 }

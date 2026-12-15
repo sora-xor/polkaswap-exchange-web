@@ -12,6 +12,12 @@ import {
 import type { SnapshotItem } from '@/types/chart';
 
 describe('priceChart.utils', () => {
+  it('keeps the low and high in order on inverted markets and contains both observed endpoints', () => {
+    expect(dividePrices([1, 1, 1, 1], [2, 4, 1, 8])).toEqual([0.5, 0.25, 0.125, 1]);
+    expect(dividePrices([3, 6, 2, 8], [1, 2, 1, 4])).toEqual([3, 3, 2, 3]);
+    expect(dividePrices([0.3, 0.3, 0.3, 0.3], [0.1, 0.1, 0.1, 0.1])).toEqual([3, 3, 3, 3]);
+  });
+
   it('merges snapshot price arrays', () => {
     const base: SnapshotItem = {
       timestamp: 1000,

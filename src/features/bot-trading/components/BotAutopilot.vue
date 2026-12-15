@@ -1828,8 +1828,6 @@ function displayAmount(value: string, decimals: number): string {
     10px 10px 28px var(--s-shadow-color-dark, rgba(0, 0, 0, 0.1)),
     -8px -8px 22px var(--s-shadow-color-light-dark, rgba(255, 255, 255, 0.8)),
     inset 0 1px 0 var(--s-shadow-color-light-dark, rgba(255, 255, 255, 0.8));
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 .autopilot-header {
   display: grid;
@@ -1846,9 +1844,6 @@ function displayAmount(value: string, decimals: number): string {
   font-size: 13px;
   line-height: 1.55;
   color: var(--s-color-base-content-secondary);
-}
-.autopilot-stage {
-  animation: autopilot-appear 180ms ease-out;
 }
 h2 {
   font-size: clamp(26px, 4vw, 36px);
@@ -2188,16 +2183,6 @@ button:disabled {
   cursor: default;
   opacity: 0.45;
 }
-@keyframes autopilot-appear {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @keyframes autopilot-spin {
   to {
     transform: rotate(360deg);
@@ -2224,12 +2209,9 @@ button:disabled {
     border-radius: 0;
     background: none;
     box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .autopilot-stage,
   .autopilot-spinner {
     animation: none;
   }

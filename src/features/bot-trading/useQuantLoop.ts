@@ -1,8 +1,8 @@
 /**
  * Runs the Quant Loop for the bots command center.
  *
- * Order: fetch the bundled archive (page-relative, so IPFS prefixes work), observe the
- * current SORA network and pool fees from a finalized quote, search in a module worker
+ * Order: load current verified hourly reserves, observe the
+ * current SORA v2 network and pool fees from a finalized quote, search in a module worker
  * (or in this thread with paint yields), then evaluate each selected rule on the latest
  * completed closes exactly as a running bot would. Results are cached for the session
  * because they depend only on the archive and the observed fee rates.
@@ -11,7 +11,6 @@ import { onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { PLAYGROUND_DEFAULT_SETTINGS, type PlaygroundSettings } from './playground';
 import {
-  QUANT_ARCHIVE_URL,
   QUANT_CAPITAL_XOR,
   QUANT_FEE_BUDGET_XOR,
   parseQuantArchive,
@@ -19,9 +18,12 @@ import {
   type QuantArchive,
   type QuantCosts,
   type QuantLoopResult,
+  type QuantMarket,
   type QuantProgress,
 } from './quant-loop';
 import { evaluateQuantSignal, quantArchiveCandles, quantSignalWindow, type QuantSignal } from './quant-deploy';
+import { fetchQuantArchiveText } from './quant-history';
+import { createQuantRefresh, quantCloseAt } from './quant-refresh';
 import { createResearchBot } from './research';
 import type { QuantWorkerRequest, QuantWorkerResponse } from './quant-loop.worker';
 import type { ResearchFeeSnapshot } from './research-fees';
@@ -39,25 +41,13 @@ export interface QuantLoopDependencies {
   wait?: (ms: number) => Promise<void>;
 }
 
-const MAX_ARCHIVE_BYTES = 24 * 1024 * 1024;
 const HOUR = 3_600_000;
-/** Indexer publication delay after an hourly close. */
-const SIGNAL_DELAY_MS = 4 * 60_000;
 /** About two minutes of patience while a public node reconnects. */
 const FEE_ATTEMPTS = 30;
 const FEE_RETRY_MS = 4_000;
 const SLIPPAGE_PERCENT = '0.5';
-const cache = new Map<string, QuantLoopResult>();
-
-/** Read the static archive with the same limits as the history loader. */
-export async function fetchQuantArchiveText(): Promise<string> {
-  const response = await fetch(QUANT_ARCHIVE_URL, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok || Number(response.headers.get('content-length') || 0) > MAX_ARCHIVE_BYTES)
-    throw new Error('bots.errors.history');
-  const text = await response.text();
-  if (text.length > MAX_ARCHIVE_BYTES) throw new Error('bots.errors.history');
-  return text;
-}
+// One exact input and cost pair per session, even if the page runs for weeks.
+let cache: { text: string; costs: string; result: QuantLoopResult } | undefined;
 
 /** A plain XOR→token template; only its pair and order size are used for quotes and history. */
 export function quantProbeBot(asset: BotAsset, assets: BotAsset[], now: number): BotDefinition {
@@ -99,12 +89,34 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
   let archive: QuantArchive | null = null;
   let generation = 0;
   let worker: Worker | null = null;
-  // Live signals follow completed hours for as long as the page stays open.
-  let signalTimer: ReturnType<typeof setTimeout> | undefined;
-  let signalsAt = 0;
+  const clock = createQuantRefresh(now, start);
+  let disposed = false;
   let refreshing: Promise<void> | null = null;
 
   const stale = (version: number) => version !== generation;
+
+  /** Borrow the current study's exact reserves for paper simulations only. Callers must not mutate them. */
+  function practiceMarket(address: string): QuantMarket | null {
+    const current = result.value;
+    if (disposed || status.value !== 'done' || !current || !archive) return null;
+    const study = current.archive;
+    if (
+      study.endAt !== quantCloseAt(now()) ||
+      study.endAt !== archive.endAt ||
+      study.startAt !== archive.startAt ||
+      study.hours !== archive.hours ||
+      study.generatedAt !== archive.generatedAt ||
+      study.genesisHash !== archive.genesisHash ||
+      study.denominator !== archive.denominator
+    )
+      return null;
+    const tested = current.markets.find((market) => market.asset.address === address);
+    if (!tested || (tested.status !== 'watch' && tested.status !== 'deploy')) return null;
+    const source = archive.markets.find((market) => market.asset.address === address);
+    if (!source || source.asset.symbol !== tested.asset.symbol || source.asset.decimals !== tested.asset.decimals)
+      return null;
+    return source;
+  }
 
   /** Wait until the eligible token list contains a market to quote. */
   async function waitForAsset(version: number, parsed: QuantArchive): Promise<BotAsset> {
@@ -187,34 +199,16 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
   function refreshSignals(version = generation): Promise<void> {
     // Never overlap requests: a slow node must not stack refreshes during a long session.
     refreshing ??= evaluateSignals(version).finally(() => {
-      refreshing = null;
-      signalsAt = now();
+      if (!stale(version)) refreshing = null;
     });
     return refreshing;
   }
 
-  /** Re-evaluate shortly after each completed hour, once the indexer has published its close. */
-  function scheduleSignals(): void {
-    clearTimeout(signalTimer);
-    const at = now();
-    const next = Math.floor(at / HOUR) * HOUR + HOUR + SIGNAL_DELAY_MS;
-    signalTimer = setTimeout(
-      () => {
-        void refreshSignals().finally(scheduleSignals);
-      },
-      Math.max(60_000, next - at)
-    );
-  }
-
-  /** Throttled background tabs may miss an hour; catch up as soon as the page is visible again. */
-  function onVisibility(): void {
-    if (document.visibilityState === 'visible' && status.value === 'done' && now() - signalsAt >= HOUR)
-      void refreshSignals();
-  }
-
+  /** Only consecutive closes through the requested hour can produce a live signal. */
   async function evaluateSignals(version: number): Promise<void> {
     const current = result.value;
-    if (!current || !archive) return;
+    const study = archive;
+    if (!current || !study) return;
     const next: Record<string, QuantSignal> = {};
     await Promise.all(
       current.markets.map(async (market) => {
@@ -231,7 +225,17 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
               historyStartAt: window.startAt,
               historyEndAt: window.endAt,
             });
-            if (history.denominationVerified && history.candles.length) {
+            if (
+              history.denominationVerified &&
+              !history.missing &&
+              history.candles.length &&
+              (!history.identity ||
+                (history.identity.genesisHash === study.genesisHash &&
+                  history.identity.denominator === study.denominator)) &&
+              history.candles.every(
+                (candle, index, all) => candle.timestamp === window.endAt - (all.length - index - 1) * HOUR
+              )
+            ) {
               next[market.asset.symbol] = evaluateQuantSignal(candidate, history.candles, 'live');
               return;
             }
@@ -239,7 +243,7 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
             // Fall through to the dated archive evaluation below.
           }
         }
-        const source = archive!.markets.find((item) => item.asset.address === market.asset.address);
+        const source = study.markets.find((item) => item.asset.address === market.asset.address);
         next[market.asset.symbol] = source
           ? evaluateQuantSignal(candidate, quantArchiveCandles(source.closeUnits, source.timestamps), 'archive')
           : { state: 'unavailable', observedAt: null, deviation: null, source: 'archive' };
@@ -248,10 +252,17 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
     if (!stale(version)) signals.value = next;
   }
 
-  /** Start (or reuse) a loop run. Safe to call repeatedly; a newer call supersedes older work. */
+  /** Run the latest complete study. Discard results and recommendations from the preceding period together. */
   async function start(): Promise<void> {
+    if (disposed || ['loading', 'fees', 'running'].includes(status.value)) return;
     const version = ++generation;
     error.value = '';
+    progress.value = null;
+    result.value = null;
+    archive = null;
+    fees.value = null;
+    refreshing = null;
+    signals.value = {};
     try {
       status.value = 'loading';
       const text = await (deps.fetchArchive ?? fetchQuantArchiveText)();
@@ -262,27 +273,33 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
       const asset = await waitForAsset(version, parsed);
       const observed = await observeFees(version, asset);
       if (stale(version)) return;
+      if (observed.genesisHash !== parsed.genesisHash) throw new Error('bots.errors.network');
+      if (observed.denominator !== parsed.denominator) throw new Error('bots.errors.denomination');
       fees.value = observed;
       const costs: QuantCosts = {
         networkFeeXor: observed.networkFeeXor,
         swapFeePercent: observed.swapFeePercent,
         slippagePercent: SLIPPAGE_PERCENT,
       };
-      const key = JSON.stringify([parsed.generatedAt, parsed.genesisHash, costs]);
-      let computed = cache.get(key);
+      const key = JSON.stringify(costs);
+      let computed = cache?.text === text && cache.costs === key ? cache.result : undefined;
       if (!computed) {
         status.value = 'running';
         computed = await compute(version, text, parsed, costs);
         if (stale(version)) return;
-        cache.set(key, computed);
+        cache = { text, costs: key, result: computed };
       }
+      if (computed.archive.endAt !== quantCloseAt(now())) throw new Error('bots.errors.stale');
       result.value = computed;
       status.value = 'done';
+      clock.schedule(true);
       await refreshSignals(version);
-      if (!stale(version)) scheduleSignals();
     } catch (reason) {
       if (stale(version)) return;
+      result.value = null;
+      fees.value = null;
       status.value = 'error';
+      clock.schedule(false);
       error.value =
         reason instanceof Error && /^bots\.errors\.[\w-]+$/.test(reason.message)
           ? reason.message
@@ -292,13 +309,12 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
 
   /** Cancel pending work without discarding a completed, cached result. */
   function dispose(): void {
+    disposed = true;
     generation++;
     worker?.terminate();
     worker = null;
-    clearTimeout(signalTimer);
-    document.removeEventListener('visibilitychange', onVisibility);
+    clock.dispose();
   }
-  document.addEventListener('visibilitychange', onVisibility);
 
   // Newly eligible assets can enable live signals for markets that fell back to the archive.
   watch(
@@ -309,10 +325,10 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
   );
   onBeforeUnmount(dispose);
 
-  return { status, progress, result, fees, signals, error, start, refreshSignals, dispose };
+  return { status, progress, result, fees, signals, error, start, refreshSignals, practiceMarket, dispose };
 }
 
 /** Clear cached results; tests use this to isolate runs. */
 export function resetQuantLoopCache(): void {
-  cache.clear();
+  cache = undefined;
 }

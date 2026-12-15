@@ -164,6 +164,7 @@ vi.mock('@/app/router', () => ({
 }));
 
 import { bootstrapApp, mountApp, prepareAppRuntime } from '@/app/bootstrap';
+import { TELEGRAM_WEB_APP_SCRIPT_SRC } from '@/utils/telegramLaunch';
 
 describe('app bootstrap', () => {
   const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -189,6 +190,8 @@ describe('app bootstrap', () => {
 
   afterEach(() => {
     window.history.replaceState({}, '', '/');
+    vi.unstubAllGlobals();
+    document.querySelector(`script[src="${TELEGRAM_WEB_APP_SCRIPT_SRC}"]`)?.remove();
   });
 
   it('creates the app shell and installs global providers', () => {
@@ -213,6 +216,39 @@ describe('app bootstrap', () => {
     expect(chromeMocks.preloadAppShellChrome).toHaveBeenCalledTimes(1);
     expect(agentTradingMocks.installPolkaswapAgentApi).toHaveBeenCalledWith({ pinia: pluginMocks.pinia });
     expect(agentTradingMocks.registerPolkaswapWebMcpTools).toHaveBeenCalledWith(agentTradingMocks.agent);
+  });
+
+  it('lets Telegram read the original IPFS fragment before any router or shell imports', async () => {
+    vi.resetModules();
+    const { prepareAppRuntime: prepare } = await import('@/app/bootstrap');
+    const hash = '#tgWebAppData=synthetic%26test&tgWebAppVersion=8.0&tgWebAppPlatform=android';
+    window.history.replaceState({}, '', `/ipfs/example/?ipfs-check=1${hash}`);
+    const pending = prepare(appMocks.app as any);
+    const script = document.querySelector(`script[src="${TELEGRAM_WEB_APP_SCRIPT_SRC}"]`);
+    expect(script).toBeTruthy();
+    expect(window.location.hash).toBe(hash);
+    expect(shellMocks.loadAsyncImportWithRetry).not.toHaveBeenCalled();
+    expect(chromeMocks.preloadAppShellChrome).not.toHaveBeenCalled();
+
+    vi.stubGlobal('Telegram', { WebApp: { initData: 'synthetic' } });
+    script?.dispatchEvent(new Event('load'));
+    await pending;
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(
+      '/ipfs/example/?ipfs-check=1'
+    );
+    expect(appMocks.app.use).toHaveBeenCalledWith(routerMocks.router);
+  });
+
+  it('continues through the normal router when the Telegram script fails', async () => {
+    vi.resetModules();
+    const { prepareAppRuntime: prepare } = await import('@/app/bootstrap');
+    window.history.replaceState({}, '', '/#/wallet?asset=XOR&tgWebAppData=synthetic');
+    const pending = prepare(appMocks.app as any);
+    document.querySelector(`script[src="${TELEGRAM_WEB_APP_SCRIPT_SRC}"]`)?.dispatchEvent(new Event('error'));
+    await pending;
+    expect(window.location.hash).toBe('#/wallet?asset=XOR');
+    expect(appMocks.app.use).toHaveBeenCalledWith(routerMocks.router);
+    expect(document.querySelector(`script[src="${TELEGRAM_WEB_APP_SCRIPT_SRC}"]`)).toBeNull();
   });
 
   it('waits for the shell chrome before mounting so the first paint has the final layout', async () => {

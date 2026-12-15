@@ -4351,6 +4351,17 @@
         "velocity": "Szybkość tokena to średnia liczba zmian tokena na kontach w okresie (miesiącu). Wskazuje poziom aktywności handlowej i płynności.",
         "volume": "Wolumen odnosi się do całkowitej kwoty aktywów, którymi handlowano lub wymieniano w sieci w określonym czasie. Wolumen jest ważnym miernikiem do pomiaru płynności i ogólnej aktywności sieci."
     },
+    "tradeChart": {
+        "avgBuy": "Śr. zakup",
+        "avgClose": "Śr. zamknięcie",
+        "avgSell": "Śr. sprzedaż",
+        "buy": "Kupno",
+        "closeHint": "Średnia z widocznych cen zamknięcia.",
+        "entry": "Wejście",
+        "mySwaps": "Moje wymiany",
+        "scope": "Cena wejścia to cena pierwszego zakupu wśród 100 ostatnich zindeksowanych wymian tej pary na Twoim koncie. Średnie ceny kupna i sprzedaży są ważone ilością.",
+        "sell": "Sprzedaż"
+    },
     "transaction": {
         "amount": "@:amountText",
         "amount2": "@:amountText 2",
