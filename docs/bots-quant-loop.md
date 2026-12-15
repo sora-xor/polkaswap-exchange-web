@@ -126,7 +126,7 @@ When a live-ready market's exact rule is in its buy zone, a banner above the bot
 
 The page is built to stay open for a multi-day session:
 
-- **Calm mode.** Ambient motion (the iridescent rim, light sweep and drift, water bubbles, pulses) runs on arrival. After 60 seconds without pointer, keyboard, wheel, touch or scroll input, the page sets `--quant-motion: paused`. Every infinite animation reads that variable through `animation-play-state`, and the canvases (including the strategy map) stop scheduling animation frames. Any interaction wakes it.
+- **Calm mode.** The water bubbles and signal pulses can animate on arrival. After 60 seconds without pointer, keyboard, wheel, touch or scroll input, the page sets `--quant-motion: paused`. Every infinite animation reads that variable through `animation-play-state`, and the canvases (including the strategy map) stop scheduling animation frames. Any interaction wakes them.
 - **Live signals.** They refresh a few minutes after each completed hour and never overlap. A tab that was throttled in the background catches up when it becomes visible again.
 - **Cleanup.** Timers, observers and listeners are released on unmount.
 - **Bounded live engine.** The engine keeps per-bot, size-capped state: activity is capped at 200 entries, equity at 1,000 points and observations at 120. One history entry per bot refreshes hourly, and the research history cache holds at most 3 entries. `controller.spec.ts` (_long-running session memory bounds_) checks every cap.
@@ -270,7 +270,7 @@ Open Bots to load the latest study. The time beside **Available bots** is the la
 
 ## Comparing a paper session
 
-In **Try a strategy**, choose the **Input token** to spend, the **Output token** to buy and the **Order size** per buy. Reverse the pair with the arrow button or by choosing the token already on the opposite side. The default is 2 XOR per buy over seven days. The test window also supports 1, 3 and 14 days.
+In **Try a strategy**, choose the **Input token** to spend, the **Output token** to buy and the **Order size** per buy. Reverse the pair with the arrow button or by choosing the token already on the opposite side. The default is XOR → DAI when the verified DAI pool is eligible, with 2 XOR per buy. The initial window is 14 days for XOR → DAI when at least 21 days of verified hourly history are available, leaving a week for the indicators. Otherwise it is seven days. Choosing 1, 3, 7 or 14 days keeps that window across pair changes.
 
 The selectors offer XOR and eligible tokens with matching wallet metadata and complete, sufficiently liquid hourly pool history in the current study. The estimate under the order uses the latest completed reserves, modeled pool fees, price impact and 0.5% slippage. The time is UTC. The count covers the chosen window. The displayed output excludes the separate XOR network fee. It is a historical simulation. The indexer supplies the pool observations, while the browser computes the fills.
 
@@ -278,8 +278,286 @@ The selectors offer XOR and eligible tokens with matching wallet metadata and co
 - **Other inputs** use the latest reserves to find the amount worth one XOR, rounded down to two significant digits within the token's precision. Orders use one, two or three times this unit. Ten units fund the starting input balance, plus 2 XOR for fees. Changing the test window keeps the order fixed. The reserve is valued in the input token each hour. **Hold starting assets** shows how much that original allocation changed in value without trading.
 - **Cross-token orders** use both pools through XOR at the same verified hour. The model charges each pool's fee in XOR and applies slippage once to the final output. A reviewed combined route fee replaces both modeled deductions. When buying XOR, the bot can sell only the XOR it acquired in the simulation.
 
-The table compares the 11 fixed Strategy Studio recipes on the same completed hours. Earlier observations warm the indicators. Each rule starts afresh and fills at the next hourly pool state. Net change includes the estimated proceeds from selling remaining inventory after costs. The swap log and fee totals count only simulated fills. Sort by trades, network fees, biggest drop or net return. Selecting a row shows the individual trades and the output token's spot price change.
+XOR → DAI starts with **Smart**. **Super Smart** uses the same four strategies and adapts repeat purchases and exits to fees, realized gains and time left. **Super Smart · Dynamic** can increase a repeat order from settled gains. Each automatic view shows which rule admitted each buy. **Compare** runs all 37 choices side by side. Switching views keeps the starting size and test window. Changing strategies requires a fresh paper review.
 
-**Paper trade** obtains fresh unsigned buy and sell quotes for the chosen pair and order, then recalculates the comparison. **Create paper bot** saves the reviewed rule, period and cost evidence as an idle paper bot in My Bots. Expired quotes, a change to either token or the order, or a new study require another review. These previews grant no trading authority.
+XOR → DAI adds 26 single-position strategies to the 11 standard choices. They appear first in a fixed order, independent of recent results. Reversing the pair or choosing another token restores the standard set. The table compares every choice on the same completed hours. Earlier observations warm the indicators. Each rule starts afresh and fills at the next hourly pool state. Net change includes the estimated proceeds from selling remaining inventory after costs. The swap log and fee totals count only simulated fills. Each full round trip shows the change in XOR on the sale line after the original purchase, both network fees and swap costs. An open purchase has no realized result. Sort by trades, network fees, biggest drop or net return. For XOR → DAI, the last column shows net XOR and flags any unsold balance. Its tooltip shows the percentage return. Choose **XOR balance before selling DAI** to compare and sort by the amount of XOR actually held, including the unused fee reserve. Switch back to **Net change after costs** to include the estimated sale of open DAI. The earlier tests always compare total value with holding. Selecting a row shows the individual trades, any remaining inventory and the output token's spot price change. For an open XOR → DAI position, compare the XOR balance before selling with the estimated portfolio value. With XOR as the input, holding the starting balance earns zero XOR and the same-price round trip estimate includes both network fees, both pool fees, slippage and price impact.
+
+**Paper trade** obtains fresh unsigned buy and sell quotes for the chosen pair and order, then recalculates the comparison. Dynamic requests this review at its maximum size. **Create paper bot** saves the reviewed rule, period and cost evidence as an idle paper bot in My Bots. Expired quotes, a change to either token or the order, or a new study require another review. These previews grant no trading authority.
 
 The command center's `practiceMarket` accessor reuses verified hourly reserves. `quant-practice-route.ts` calculates exact spot prices and swap outputs. `quant-practice.ts` computes comparisons and traces. `QuantPractice.vue` handles selection and review, and `quant-practice-paper.ts` checks both quoted paths and the paper allocation.
+
+## XOR → DAI → XOR
+
+DAI is priced in XOR. For example, buying discounted DAI means spending XOR when one XOR can buy more DAI. The goal is to sell the DAI back for enough XOR to exceed the initial balance after both swaps. **Smart** is the initial selection for the verified XOR → DAI pair. The table gives the defaults. Averages include the completed signal close and span 168 hours unless stated otherwise.
+
+| Strategy | When it buys DAI |
+| --- | --- |
+| Smart | Uses Recovery range or Recovery swing. With more than five days left, Quiet range and Momentum range can also admit a buy together. |
+| Super Smart | Screens expensive openings, allows smaller repeat discounts after profitable sales and tightens bids as the deadline approaches. |
+| Super Smart · Dynamic | Adjusts opening size for market conditions. Can reinvest realized XOR gains up to a reviewed cap of 1.5 times the base. |
+| Recovery range | Checks recent prices against a longer recovery and initially asks for a higher sale price. |
+| Recovery swing | Allows a smaller late discount after large gains, with the same recovery and sale checks. |
+| Quiet range | Looks for a discount in a tight two-day range and requires more than 24 hours for the first buy. |
+| Quiet swing | Allows a later start and a smaller cushion after strong gains. |
+| Rebound range | Confirms a quiet recovery over two days and checks the wider price range before bidding on moderate daily moves. |
+| Rebound swing | Keeps the extra first bid available until 48 hours remain and can lower the cushion after strong gains. |
+| Momentum range | A short recovery can open an additional opportunity to buy if the price stays within the limits below. |
+| Momentum swing | A sustained rise can qualify a bid. Once enough XOR has been earned, it can accept smaller discounts later in the session. |
+| Reserve range | Strong two-way price movement or repeated highs can lower the required cushion. A new purchase late in a session also depends on the settled XOR balance. |
+| Reserve swing | The first purchase can also use a recent peak in a wider daily range. The same re-entry and sale rules apply. |
+| Session pulse | A moderate daily range allows a smaller cushion on the first purchase. The required sale output falls over time and can allow a loss near the deadline. |
+| Session swing | A recent high can also qualify in a wider range. The same deadline rules apply, including possible losses. |
+| Swing premium | The upper quartile covers the order and both fees with a cushion of up to 20% of the order. The sale must leave at least 8% after fees. |
+| Swing return | The same reference covers the order, both fees and up to 15% extra. A lower 2% sale target can release XOR sooner. |
+| Active range | The minimum DAI output covers the order and both fees at the upper quartile of recent prices, with a larger cushion during a wide daily range. New purchases stop once the settled XOR balance has grown 10%. |
+| Range switch | The minimum output passes a check against the average in a narrow range or a recent median or upper quartile in a wide range. It keeps looking for entries after a profitable sale. |
+| Two-way dip | DAI is more than 10% below its 48-hour average and below its 24-hour high. Its absolute 24-hour price change is less than half of the distance traveled across all 24 hourly changes. |
+| Rebound target | DAI is more than 10% below its 24-hour average. A simultaneous exit signal takes priority. |
+| Daily recovery | DAI is more than 10% below average and has gained more than 1% over the last 24 hours. |
+| Patient dip | DAI is more than 12.5% below its 192-hour average and upward moves account for under 40% of total movement over 48 hours. |
+| Oversold discount | DAI is more than 10% below average and upward moves account for under 20% of total price movement over 24 hours. |
+| Confirmed turn | DAI is more than 7.5% below average, the absolute 24-hour price change is under 20% of total movement, and DAI has risen over 1% in three hours. |
+| Deep pullback | DAI is more than 15% below average, upward moves account for under 40% of movement over 48 hours, and the absolute 24-hour change is under 40% of total movement. |
+
+All 26 round-trip strategies open one lot at a time, reserve both network fees and sell the lot in full. A paper bot waits for a continuous history ending at the latest completed hour. If the verified history has a gap in the required window, the scheduler retries after a minute without consuming the signal. Unverified denominations and failed requests still stop execution.
+
+### Smart
+
+Both **Try a strategy** and **Strategy Studio** start with Smart for the verified XOR → DAI pair when there is no explicit choice. A user can open the paper review directly. Saved bots retain their own strategies. Smart is deterministic and runs locally without an AI key. It never ranks strategies by their returns over the selected period.
+
+1. Apply the chosen price ceiling and freeze all price references at the same completed close. The default Recovery lookback is 168 hours. Quiet range uses up to 120 hours and Momentum range up to 144, each bounded by the selected lookback.
+2. At the quote, use Recovery range for the first buy. For a repeat use Recovery swing if both network fees together are at most 8% of the order. This leaves one percentage point inside the 9% allowance. Otherwise keep Recovery range. The swing rule differs only on qualifying late repeats after strong settled gains.
+3. With **more than 120 hours left**, allow a second path if **both** Quiet range and Momentum range accept the same offer. Each uses its own entry rules, with the same order, fees and settled XOR. The joint minimum is the larger of the two minimum DAI outputs in base units. The lower of this joint threshold and the Recovery minimum can qualify. Full-window blocks and the Recovery veto always apply. If both paths qualify, the log credits the Recovery rule once.
+4. All purchases share one balance, one fee reserve, one session deadline and at most one open lot. Normally a buy may use 95% of the approved price impact ceiling. On repeats use 90% when prior settled gains are below 10% of an order or combined network fees exceed 12%. A sale can use the full approved limit. Neither an open DAI valuation nor a future exit counts toward settled gains.
+5. Apply the [Recovery sale rules](#recovery-range-and-recovery-swing) to the whole lot regardless of how it was bought. No purchases are allowed in the last 12 hours. During the last six hours a sale can lose up to 25% of the order after fees. Unsold DAI can lose more.
+
+See the [Smart paper replay and limitations](reports/bots-xor-dai-smart.md). The overview and trade log show which rule accepted each historical purchase. A credit to a strategy does not show that the others would have refused it.
+
+### Super Smart
+
+Select **Super Smart** for an automatic paper strategy on the verified XOR → DAI pair. It keeps Smart’s fixed order size, four strategies, fee reserve and impact limits. Only completed observations enter the signal. The offer, costs and time remaining are checked again at execution.
+
+- Screen the first purchase when both network fees total more than 12% of the order. Screen repeats while settled gains after fees are below 25% of the order.
+- Compare every 24-hour move in the completed lookback with an allowance equal to the larger of 9% or the actual fee share, plus one percentage point. If fewer than one in ten moves covered this allowance, require the offer to cover the order, fees and three allowances at the lookback high.
+- A screened repeat must also cover the order and fees at the last close including settled gains, or cover the order, fees and one allowance at the daily high.
+- When the last 24 closes span less than 12% of their low, covering the order and both fees at the lookback’s upper quartile independently satisfies these initial checks.
+- Super Smart also counts each run of equal prices once. With at least 24 runs it can compare the typical price after a change with the typical hourly price. The full hourly history still determines time remaining, trends and eligibility.
+- For an opening with more than five days left, a quiet day, zero extra cushion and network fees strictly between 9% and 25% of the order, the upper quartile of those runs can cover the order and both fees. At the hourly upper quartile the shortfall may be at most 5% of the order.
+- A sustained price is the highest level supported by both closes of an adjacent hourly pair. In the same time and fee band, with at least 24 runs and no 25% cushion, a close at least as high as both 24 and 48 hours earlier allows a second opening test. The hourly upper quartile must cover costs. Two separate full days must each have sustained a price covering an extra 15% of the order. The ordinary screening floor still applies.
+- On a day spanning at least 12% of its low, openings with both network fees below 9% of the order must cover the order and its network allowance within 5% of the order at the sustained daily price. These openings, openings with fees above 12% and all repeat bids also face a stricter check following a drop of at least 30% over 48 hours. The sustained price in the last 12 closes must cover the allowance and an extra 10% of the order.
+- With more than 48 hours left, at least 25% of the order already earned and network fees at most 12%, Super Smart can reduce the Recovery discount. It checks the last close together with the lower quartile, the daily median early in the session, or the upper quartile during a quiet market with substantial gains and low costs. The trade log credits the corresponding Recovery strategy.
+- In the last 48 hours every repeat must cover the order and network allowance at the upper quartile and another 10% of the order at the daily high. A range of at least 50% rules out a repeat in the last day. Purchases stop with 12 hours left.
+- With more than 48 hours left, at least 60% earned, fees at most 12% and no 25% cushion, a repeat may also qualify by covering costs at the hourly upper quartile and an extra 10% at the median of the runs. Inside the last 48 hours, a decline since 48 hours earlier instead requires an extra 5% at the upper quartile of the runs when enough runs are available.
+- A repeat lot held for at least 12 hours can take a 5% net gain when the 24-hour rise reaches 5%, the daily range stays within 50% and prior net gains are between zero and 30% of the order, excluding 30%. Lower existing targets and the final six-hour settlement rules still apply.
+
+The comparisons use historical prices. A sale can lose XOR or fail to execute. Missing or non-hourly observations invalidate Super Smart backtests. See the [current price checks and cost tests](reports/bots-xor-dai-super-smart-duration.md), [price-change study](reports/bots-xor-dai-super-smart-events.md), [earlier repeat rules](reports/bots-xor-dai-super-smart-next.md) and [initial comparison with Smart](reports/bots-xor-dai-super-smart.md).
+
+### Super Smart · Dynamic
+
+Select **Super Smart · Dynamic** in **Try a strategy** or **Strategy Studio** for the verified XOR → DAI pair. The 1, 2 and 3 XOR bases have reviewed limits of 1.5, 3 and 4.5 XOR respectively. The first purchase can exceed the selected base by 17.5% before any gain. For example, a 2 XOR base can open at 2.35 XOR. Practice shows the base, ceiling and observed purchase range. Its same-price example uses the base. The saved paper strategy and its input policy both store the ceiling. Smart and fixed Super Smart are unchanged. Dynamic cannot sign a live trade.
+
+New paper reviews use [the Curve policy](reports/bots-xor-dai-super-smart-curve.md) (`super-smart-curve`). Studio links keep the `super-smart-flex` ID. Existing paper bots keep their reviewed rules from [the original Dynamic policy](reports/bots-xor-dai-super-smart-sizing.md), [the adaptive policy](reports/bots-xor-dai-super-smart-risk.md), [the previous loss controls](reports/bots-xor-dai-super-smart-guard.md), [the first variable opening](reports/bots-xor-dai-super-smart-edge.md), [Pulse](reports/bots-xor-dai-super-smart-pulse.md) or [Guarded](reports/bots-xor-dai-super-smart-guarded.md).
+
+Curve and Guarded check each proposed purchase against the remaining room for an 8% decline from peak equity. The estimate includes fees, slippage, lower liquidity on exit and recent two-hour price drops. After calculating the desired order, the bot can reduce it to the base, 75% or 50% of the base, or skip the purchase. Both network fees together must fit 25% of the order, or 15% for a reduced order. The bot checks that limit at the signal and again at the offered price. A price gap or failed sale can still cause a larger loss. See [how open DAI is valued](bots-guarded-liquidation.md) and the [forward comparison](bots-super-smart-forward.md).
+
+- The faster schedule requires a ceiling at most 3 XOR and both reviewed network fees totaling at most 12% of the base. Only on this schedule can a quiet opening use 117.5% of the base. The price must be at or below the median of distinct price runs, with 15% room to the hourly upper quartile and 20% room to sustained prices on two separate days. An enlarged opening must fit both 2.5% price impact and 85% of the reviewed impact limit.
+- Repeats can grow only from settled net XOR. The faster schedule starts with 60% of gains. It can release gains above a cushion of 3/16 of the base, up to two thirds of gains. The increase is capped at 40% of the base plus 1/12 of gains. If an immediate reversal at estimated unchanged pool depth would cost more than 4.5% of cash, the bot tries the base or less. Using more than 60% of gains requires two adjacent hourly closes supporting the current price. On a day with a range of at least 12%, two adjacent hourly closes must support a price 15% above the signal close or gains must cover 45% of the proposed order.
+- Otherwise use up to 75% of gains. Two adjacent hourly closes within the last 24 hours must be at least 20% above the signal close. Keep the base size when a 25% cushion applies and gains already reach half the base.
+- Both schedules round down in base units, respect the ceiling and require gains covering a quarter of an enlarged repeat. The fee reserve and open DAI are excluded. A decline of at least 30% over 48 hours or a lookback high at least twice the close blocks expansion. Each signal fixes one input. A rejected quote consumes the signal. All purchases must fit 85% of reviewed impact and stop with 12 hours left.
+- The late opening check applies with up to 122 hours left. At up to 126 hours, a positive one-day trend without a two-day recovery also needs full cost coverage at the second sustained daily high. With more time and a quiet recent market the bot can accept a bid that requires prices to rise beyond recent highs. See the [specific thresholds and limitations](reports/bots-xor-dai-super-smart-curve.md).
+- On the faster schedule a repeat with over a day left or a quiet opening in the last day can qualify when several historical prices support recovery. A single peak is insufficient. The [entry rules, sizing equations and measured risks](reports/bots-xor-dai-super-smart-pulse.md) include the additional checks on recovered markets and repeat bids near expiry.
+- Exits use the actual principal and purchase fee. On the faster schedule, a base repeat with 35% to under 50% of the order in prior gains and at most four days to sell from entry can take 3% net after a day in a rising market. Eligible enlarged lots held 12 through 24 hours can take 1.5% net on the faster schedule or 2% otherwise. On the faster schedule, prior gains of 40% of the principal allow a 5% target after 48 hours. Prior gains of 50% allow break-even in the last 96 hours. Earlier break-even and final settlement rules take priority.
+
+For a maximum up to 3 XOR and fees above 12% through 15% of base, a quiet base repeat with over five days left can accept up to 2% less DAI when two days of prices support a 3% net gain and the peak supports 20%. Prior gains must cover half the base. Base repeats in that fee range with the same time at purchase and enough gains can take 3% net after 48 hours. Earlier break-even and settlement checks take precedence.
+
+For a reviewed maximum up to 3 XOR and both network fees totaling at most 15% of the base, repeats at least 24 hours old can take 3% net when prior gains cover less than a quarter of the order. In the final six hours, lots under 36 hours old in this fee and size range still require break-even until two hours remain. On the faster schedule this wait can also apply to the first lot after 96 hours when prices are moving in a narrow range or still rising near the daily high. The final two hours retain the 25% loss allowance. Other older lots retain the full six-hour settlement window. A failed sale can leave DAI unsold and losses can exceed this allowance.
+
+### Recovery range and Recovery swing
+
+In **Bots → Try a strategy → XOR → DAI**, open **Compare** to select **Recovery range** on its own. Select **Recovery swing** to allow a smaller late discount after strong gains. These are paper strategies. Saved bots keep their own policy. See the [results, sensitivity checks and failure cases](reports/bots-xor-dai-recovery.md).
+
+Both build on [Quiet range and Quiet swing](#quiet-range-and-quiet-swing). They look for recovering prices after a drop and wait for a larger gain on a new position when time allows. Each version keeps the Quiet fee allowance, single full-lot sale, impact limits and fee reserve. All prices use completed signal closes. The clock and minimum quoted output are checked at execution. Ranges measure the high relative to the low. Moves compare the last close to the first in the stated window.
+
+**Every purchase.** With 120 hours or less left, reject a quote if the DAI would show at least a 15% gain at the full-window upper quartile but less than 40% at the full high. This checks whether a seemingly large discount might reflect a sudden price drop. Recovery also skips repeat purchases in the last 48 hours if the daily range is at least 50% and earlier gains are below 10% of one order. All buying stops with 12 hours left.
+
+**First purchase.** In the last 24 hours either version requires room for a 10% gain at the regular reference in addition to the usual bid. Earlier, these extra bids can qualify alongside the Quiet checks. Each row requires both value tests. A positive figure is the projected gain as a share of the order after deducting the entry allowance. A negative figure is an allowed shortfall. The allowance is the larger of both network fees together and 9% of the order. Only actual fees are charged. All upper quartiles use the full lookback, normally 168 hours.
+
+| Hours left | Price conditions | Required value at high | Required value at upper quartile |
+| --- | --- | --- | --- |
+| More than 24 | Daily range below 12%. Both 24- and 48-close moves at least +1% with the close in the top quarter of both ranges. Fees at most 12% combined. | −6% at the daily high | −15% |
+| More than 48 | Range below 12% over 48 closes and a nonnegative 72-close move. Fees at most 12% combined. | −6% at the daily high | −15% |
+| More than 120 | Nonflat daily range below 5% with the close in the top quarter | +50% at the full high | −15% |
+| More than 120 | Daily range below 12% with the usual quiet-day cushion waived and nonnegative 24- and 48-close moves | +10% at the full high | −5% |
+| More than 120 | Full range at least 100%. Daily range above 20% and below 50%. Fall of at least 15% over 48 closes and a close in the bottom daily quarter. Fees at most 12% combined. | +20% at the daily high | Break-even |
+
+**Repeat purchases.** When more than 48 and at most 96 hours remain, a regular quiet-day bid with nonnegative earlier gains can use a combined gain requirement of 15% instead of 30%. The 6% minimum for weak results and the 30% requirement on alternate bids still apply. On days with a range of at least 50%, the normal 25% cushion can drop to 18% with over 96 hours left if combined fees exceed 15% and settled gains reach 20%. With at most 96 hours left and gains of at least 25% but below 60%, that 25% cushion can drop to 20%. With gains of at least 60% in the last four days, Recovery swing can lower the quiet-day 15% cushion to 5%. Recovery range keeps 15%.
+
+**Sales.** During the first six hours of a lot, if more than 24 hours remain and earlier gains are below 30% of the order, require a 25% net gain after both fees. Otherwise the Quiet targets apply. Waiting for a larger sale can miss a profitable exit. In the final six hours a sale can lose up to 25% of an order. Unsold inventory can lose more.
+
+### Quiet range and Quiet swing
+
+In **Bots → Try a strategy**, choose XOR → DAI. Select **Quiet range** with a 2 XOR order and a 14-day session to reproduce the earlier comparison. **Quiet swing** can start later and accept a smaller cushion after strong gains. These paper strategies leave saved bots unchanged. See the [weekly results and the latest 14 days](reports/bots-xor-dai-quiet.md).
+
+Both use the [Rebound](#rebound-range-and-rebound-swing) fee allowance, impact limits, regular bid and sale rules. Quiet range needs more than 24 hours left for the first purchase. Quiet swing needs more than 12. Repeat purchases require more than 12 hours for either preset. These deadlines apply at the time of the quote. All reference prices come from completed closes through the signal hour. No rule assumes the next quote will reach a reference price.
+
+**First purchase.** Both can use the Rebound extra bid with more than 48 hours left. Where Rebound requires a 3% rise over 72 closes on a nonquiet day, these presets instead require the latest close to be at least the first of those 72. The top-quarter and wider-range checks still apply.
+
+When the range of the last 24 closes is below 12%, three more ways to qualify are available with more than 48 hours left. Each row requires the quoted minimum DAI to pass both value tests after allowing for the greater of the two network fees combined or 9% of the order. Percentages in the last two columns refer to the order, with the allowance added separately. The upper quartile uses the full lookback.
+
+| Condition | Value at the indicated high | Value at the upper quartile |
+| --- | --- | --- |
+| Range below 5% over 24 closes and below 12% over 48, with combined network fees at most 12% of the order | 94% at the 24-close high | 90% |
+| Rise of at least 5% over 72 closes | 106% at the 48-close high | 85% |
+| More than 96 hours left, a fall of at least 5% over 72 closes and the regular narrow-day cushion waived | 110% at the full lookback high | 95% |
+
+The first row allows a flat day. That purchase may require a price above the recent high to break even. For the last row, the cushion is waived if the price has recovered at least 10% from the low in the recent half of the window or the high in that half is at least 15% below the full high.
+
+**Repeat purchase.** After a fall of at least 10% over 72 closes, a new bid can use the latest signal price when more than 24 hours remain and settled gains are between zero inclusive and 60% of the order exclusive. The projected gain after the allowance must reach 5% of the order and at least 30% when combined with settled gains. With five days or less left and settled gains below 5%, **every** repeat bid must also show room for 6% at the regular reference price. After gains reach 60%, Quiet swing can reduce the 15% quiet-day cushion to 5% in the last four days. Quiet range keeps the full cushion.
+
+**Risk.** A lower bid requirement can admit a losing purchase. During the last six hours a sale can lose up to 25% of the order after fees. If no sale qualifies, the session ends with DAI and the loss can be larger.
+
+### Rebound range and Rebound swing
+
+For the previous comparison, select **Rebound range** with a 2 XOR order and a 14-day session. **Rebound swing** keeps the extra entry opportunity open a day longer and can accept a smaller discount after strong gains. See the [weekly results, fee sensitivity and latest 14 days](reports/bots-xor-dai-rebound.md). Selecting a new preset leaves existing paper bots unchanged.
+
+Both start with [Reserve range](#reserve-range-and-reserve-swing). Each bid uses the quoted minimum DAI after pool fees, slippage and price impact. For entry checks only, allow for the greater of both network fees or 9% of the order, rounded up to whole XOR base units. This keeps a minimum margin when fixed fees are small relative to the order. Only the actual network fee is deducted on each fill. Sale targets use the purchase fee paid and the quoted sale fee.
+
+For the first purchase, when the 24-close range is 12% to 20% inclusive, the full lookback range must reach 36%. If the daily range is also below 15% and the 48-close range is below 40%, require a 6% cushion on the regular bid. All ranges measure the high relative to the low, with DAI priced in XOR.
+
+An extra first bid can qualify with **more than 72 hours left for Range** or **more than 48 hours for Swing**. Check the clock at execution. Freeze the daily high and all price comparisons at the signal close. The following cases are evaluated in order.
+
+| Last 24 closes | Confirmation | Minimum value at the daily high, plus the entry cost allowance |
+| --- | --- | --- |
+| Nonflat range below 12% | Latest close at least as high as the first of 24 and at least 1% above the first of 48. It must be at least a quarter of the way up both ranges. Both fees together must be at most 12% of the order. | 94% of the order |
+| Range from 12% to 20% and 48-close range at least 40% | The wider move allows a bid at projected break-even | 100% |
+| Remaining ranges from 12% to below 36% | At least a 3% rise over 72 closes and a close in the top quarter of the 48-close range | 106% |
+
+Except in the projected break-even case, the extra bid must also cover 85% of the order plus the allowance at the full lookback upper quartile. A quiet-day purchase may require a rise beyond the daily high to break even. Flat days and ranges of 36% or more have only the regular bid.
+
+Later purchases follow [Momentum range and Momentum swing](#momentum-range-and-momentum-swing) respectively. With over 96 hours left and settled gains below 60% of the order, an additional quiet-day bid is available after a rise of at least 3% over 72 closes. At the 36-close high the projected gain after the allowance must reach 10% of the order, and at least 30% when combined with settled results. Previous losses count against that threshold.
+
+The Momentum sale rules apply with one change. For a repeat lot held at least 24 hours with earlier gains below 20% of the order, the 12% target falls to 3% until a lower deadline target applies. New buys stop with 12 hours left. **A sale in the last six hours can lose up to 25% of the order after fees. Open inventory can lose more.**
+
+Paper purchases may use up to 95% of the approved price impact limit. Sales can use the full limit. For example, a 6% limit admits a purchase at 5.7% impact and rejects one at 5.8%. Before review, historical replay uses the widest possible ceilings of 19% for a buy and 20% for a sale. A lower reviewed ceiling can change which trades execute.
+
+### Momentum range and Momentum swing
+
+In **Try a strategy**, select XOR → DAI, a 2 XOR order and 14 days. These paper strategies start with the [Reserve range](#reserve-range-and-reserve-swing) entry check. They can accept an additional first purchase when more than 96 hours remain. Only one position can be open. The deadline and fee budget still apply.
+
+DAI prices are in XOR. Compute each rise from the oldest to the newest completed close in the indicated window. The daily range is the percentage by which the highest of the last 24 closes exceeds the lowest. For these additional bids, ignore flat days. The daily high is a reference price. An actual sale may never reach it.
+
+| Condition for the additional first bid | Momentum range | Momentum swing |
+| --- | --- | --- |
+| Price over the full lookback | Below 110% of the oldest close | At the upper quartile, the offered DAI must cover 85% of the order plus both network fees |
+| Quiet day, range below 12% | At least a 2% rise over 24 closes | At least a 3% rise over 72 closes |
+| Wider day | Range below 40% and at least a 5% rise over 72 closes | Range below 50%, at least a 3% rise over 72 closes and a close in the top quarter of the 48-close price range |
+
+On a quiet day the close must be at least a quarter of the way up from the daily low. Both network fees together must be at most 12% of the order. The DAI offered at the daily high must cover at least 94% of the order plus both network fees. **The bot may need a rise above the previous high just to break even.** On wider days the minimum rises to 106% plus the fees. Every bid uses the quoted minimum after pool fees, impact and slippage.
+
+Both strategies normally use Reserve range for later purchases, including its check on settled profits in the last 96 hours. Once earlier sales have earned at least 60% of the order in XOR, the following changes apply.
+
+- With more than 96 hours left, use the high of the last 36 closes plus a 6% cushion on quiet days. On wider days require at least a 6% cushion at the usual reference.
+- With 96 hours or less left, Momentum range keeps the ordinary entry rules. Momentum swing lowers the quiet-day 15% cushion to 5%. The [cost comparison](reports/bots-xor-dai-momentum.md) shows why this can be risky.
+
+Sale targets are net of the actual purchase fee and the current sale fee. The first lot targets 10% for 18 hours, then accepts break-even. Later lots target 12%, dropping to 5% after 60 hours. Once earlier sales have earned at least 60% of the order, later lots drop to 5% after 48 hours and accept break-even with 96 hours or less left. Only earlier sales count toward this threshold. Restore the amount spent and fee paid on the open purchase to the current XOR balance, then subtract the initial allocation.
+
+In the last 36 hours a lot held for at least 24 hours can sell at break-even. In the last 12 hours, stop new purchases and accept break-even on any lot. **In the last six hours, the bot can accept a net loss of up to 25% of the order.** The deadline does not force a fill. Unsold DAI can lose more.
+
+### Reserve range and Reserve swing
+
+These paper strategies start with the same hourly quote request ceiling and narrow-day check as [Session pulse](#session-pulse-and-session-swing). Each bid uses a reference fixed at the signal close. At execution the minimum DAI output valued at that reference must cover the XOR order, the purchase and estimated sale network fees, and the following share of the order. The output already includes price impact, pool fees and slippage.
+
+| High relative to low over the last 24 completed closes | Reserve range | Reserve swing |
+| --- | --- | --- |
+| Below 112% | Full lookback upper quartile with the narrow-day waiver | Same |
+| 112% to 120% inclusive | Daily high plus 5%. Reduce to 4% when the upper quartile equals the high. On the first purchase use 2% instead if the sum of the 23 absolute hourly changes is at least twice the difference between high and low. | Same |
+| Above 120% and below 150% | Daily upper quartile plus 10% | For the first purchase only, use the daily high plus 8% if the full lookback peak occurred in the last 12 closes. Otherwise follow Reserve range. |
+| 150% or more | Daily upper quartile plus 25% | Same |
+
+Once a purchase has filled, the smaller first-purchase cushion cannot be used again. With **96 hours or less left**, later purchases must pass an additional check. Add the gain in XOR already held above the starting balance to the proposed lot’s value at the reference, then subtract the order and both fees. The result must cover 30% of the order. Earlier losses increase the minimum output. On a 2 XOR order with 0.20 XOR in total network fees and 0.15 XOR already earned, the reference value must be at least 2.65 XOR. This is a bid condition. The market may never return to that price.
+
+Each sale disposes of all DAI and counts both network fees. The gain targets apply to the original order.
+
+| Time or position | Minimum net result accepted |
+| --- | --- |
+| First lot | +10%, then break-even after holding 96 hours |
+| Later lots | +12%, then +5% after holding 60 hours |
+| Final 36 hours | Accept break-even on any lot after both fees. |
+| Final 12 hours | Stop new purchases. Keep checking sales. |
+| Final 6 hours | Accept a loss of up to 25% on the order. This supersedes the previous targets. |
+
+A paper bot checks the actual time after quoting. A replay uses the simulated fill time and each period's own deadline. A refused sale leaves the position open, so **unsold DAI can lose more than 25%**. The [historical comparison](reports/bots-xor-dai-reserves.md) separates changes in XOR held from the estimated value of unsold DAI.
+
+### Session pulse and Session swing
+
+These paper strategies check completed hourly closes. While flat, request a buy quote when the close is strictly below 150% of the 168-hour mean by default. Freeze the reference at this close. The minimum quoted DAI output, valued in XOR at the reference, must cover the order, the current purchase fee, the reviewed sale fee and the extra share of the order below. The upper quartile and narrow-day waiver follow [Swing premium](#swing-premium-and-swing-return).
+
+| High relative to low over the last 24 closes | Session pulse | Session swing |
+| --- | --- | --- |
+| Below 112% | Full lookback upper quartile plus 15% unless waived | Same |
+| 112% to 120% inclusive | Daily high plus 2% on the first purchase and 5% thereafter | Daily high plus 5% |
+| Above 120% and below 150% | Daily upper quartile plus 10% | Daily high plus 5% if the full lookback high occurred in the last 12 closes. Otherwise use the daily upper quartile plus 10%. |
+| 150% or more | Daily upper quartile plus 25% | Same |
+
+Only a completed purchase uses the first-purchase allowance. Skipped offers cost nothing. Each sale must return the order plus its paid purchase fee, the current sale fee and **12% of the order**. After holding this lot for 60 hours the gain target drops to **5%**.
+
+**Both can sell at a loss.** With 12 hours or less left, new purchases stop. With six hours or less left, a full sale may lose up to 25% of the order after fees. For a 2 XOR purchase and a network fee of 0.100020612589707326 XOR per swap, the three successive minimum sale outputs are 2.440041225179414652, 2.300041225179414652 and 1.700041225179414652 XOR. The comparison displays the initial minimum. Impact limits and minimum proceeds can still prevent a sale. Unsold DAI can lose more.
+
+The paper clock runs from session start. The bot checks time remaining again after obtaining a quote and cannot trade at expiry. Each historical period or validation fold has its own fixed end one hour after its final hourly observation. The test applies the clock at the simulated fill and uses only completed prices for the signal. Changing the test length can change earlier trades. See the [comparison and cost sensitivity](reports/bots-xor-dai-round-trips.md).
+
+### Swing premium and Swing return
+
+These paper strategies check a new buy quote each completed hour without a position if the latest close is strictly below the configured ceiling. The default ceiling is 150% of the 168-hour mean. This only determines when to request a quote.
+
+The reference is the upper quartile of completed closes, including the signal hour. Take the price at zero-based index `floor(3 × (count − 1) / 4)` in ascending order. Freeze that price before checking the quote. The minimum DAI output valued at this reference must cover the order, the current purchase fee, the reviewed sale fee and the extra percentage of the order shown below.
+
+| High relative to low over the last 24 closes | Reference window | Swing premium | Swing return |
+| --- | --- | --- | --- |
+| Below 112% | Full lookback | 15% unless waived | 15% unless waived |
+| At least 112% and below 150% | Last 24 closes | 15% | 15% |
+| At least 150% | Last 24 closes | 20% | 15% |
+
+On a narrow day, look at the most recent half of the window, normally 84 hours. Waive the extra 15% if the signal price has recovered at least 10% from that half's low or if its high is at most 85% of the full window's high. Both fees still have to be covered. A reference can remain out of reach.
+
+Once a lot is open, check the minimum proceeds of a full sale every completed hour. Require the order, the actual purchase fee, the current sale fee and a gain on the order of **8% for Swing premium** or **2% for Swing return**. For 2 XOR with a network fee of 0.100020612589707326 XOR each way, the minimums are 2.360041225179414652 and 2.240041225179414652 XOR. Both resume looking for purchases after a sale while time and the fee budget allow. Neither forces a sale at the end. See the [paper results and limitations](reports/bots-xor-dai-round-trips.md).
+
+### Active range and Range switch
+
+Both strategies are paper-only. While flat, they request a buy quote when the last completed hourly price is strictly below the configured ceiling. By default this is 150% of the 168-hour average. The ceiling controls when to request a quote. The following checks determine whether to buy.
+
+Freeze the reference at the signal close. The minimum quoted DAI output valued at that reference must cover the XOR order, the current buy network fee, the reviewed sell network fee and the entry cushion. Each percentage below is a share of the order. The minimum output already reflects the pool fee, slippage and price impact.
+
+| Last 24 completed closes | Active range | Range switch |
+| --- | --- | --- |
+| High below 115% of the low | Upper quartile of the configured window, no extra cushion | Mean of that window. Add 5% if the last 72 hourly changes were flat or upward moves made up at most 40% of total movement. |
+| High at least 115% of the low | Upper quartile of those 24 closes, plus 15% | Upper quartile if the price rose over five hours, otherwise the median. Use those 24 closes and add 15% in either case. |
+
+For a percentile, sort the closes in ascending order and take the zero-based index `floor((count − 1) × percentile / 100)`. This uses an observed price even for an even count. A recovery to that price is uncertain.
+
+With DAI in hand, both check the full sale every completed hour. Minimum XOR proceeds must cover the original order, its paid network fee, the current sell fee and a gain of **5% of the order for Active range** or **10% for Range switch**. For a 2 XOR buy with a network fee of 0.100020612589707326 XOR each way, the respective minimums are 2.300041225179414652 and 2.400041225179414652 XOR. Declining a quote costs nothing. The same limits on lot size, fees, impact and quote freshness apply as for Two-way dip.
+
+Active range stops opening positions when the settled XOR balance reaches 110% of the starting allocation including its fee reserve, or 11 XOR from 10. The bot checks again before accepting a buy quote. Estimated proceeds from unsold DAI never count toward the target. This rule neither forces a sale nor resets on a calendar boundary. Range switch can continue trading within its fee budget.
+
+### Checking the minimum output
+
+**Two-way dip** checks a fresh sale quote on every completed hour with an open position. **Rebound target** checks only when DAI is above its moving average or has gained more than 15% in 12 hours. Neither places a resting order. Both are restricted to paper trading.
+
+1. Record the mean in XOR per DAI at the signal. For a buy, value the minimum DAI output at that fixed mean. It must cover the order, the current buy network fee estimate, the reviewed sell network fee estimate and another 10% of the order. This buffer leaves room for exit costs and forecast error. The price may never return to the mean. Decline any lot larger than the full-sale limit set at creation.
+2. For a sale, require minimum XOR proceeds of at least the order plus the recorded purchase network fee, the new sale network fee estimate and 5% of the order. At 2 XOR and 0.100020612589707326 XOR per leg the minimum is 2.300041225179414652 XOR. Each completed sale must recover its own costs. There is no lower bound on the value of an open position.
+3. A rejected offer consumes the hourly signal with no trade and no charge. The comparison displays the number of skipped quotes and the sale minimum at the modeled fees. Price impact limits, reserve checks, quote freshness and other policy checks still apply.
+
+`quote-target.ts` computes the thresholds in base units, rounding up. The paper controller checks the SDK's exact minimum before booking the virtual swap. The SDK rounds the slippage deduction down before subtracting it. Historical pool replays conservatively round retained output down. These can differ by one base unit. The paper bot requests a quote after the completed close becomes available. The replay models that quote with the **next** hourly reserves. Neither path uses future prices to set the threshold.
+
+The paper wallet marks remaining tokens using reviewed sell costs and the latest price. The exact historical ledger uses the full position against each hour's reserves. Neither mark fabricates a sale or pays a network fee. The reviewed impact ceiling includes both observed quote directions, even for a zero-fill test, and remains capped at 20%. For all ten paper quote strategies, a valid quote above the impact limit skips the hour without a fill, a fee or a change in holdings. The next hour gets a fresh check. Invalid evidence and expired quotes still fail. The quote strategies keep their reviewed terms fixed. Create another paper bot to change those settings.
+
+### Strategies using paired buy and sell levels
+
+The five longer-window strategies consider selling the full lot when DAI rises more than 10% above the rolling average (7.5% for Patient dip) or gains more than 15% in 12 hours. This avoids repeated hourly purchases and a separate fee for selling a remainder. Existing position and spending limits still apply.
+
+Before buying, the simulation prices both swaps at the decision hour's reserves. It requires enough remaining fee budget for both directions. It then scales the estimated XOR proceeds by the ratio of the configured sell and buy levels on a common average. That estimate must strictly exceed the order plus both network fees. A paper bot uses the reviewed directional fees and impact for this check. A moving average can fall, momentum can trigger an early exit and the next fill price can change. A qualifying entry can lose XOR.
+
+Daily recovery and Patient dip also check the cost of the open purchase before acting on a sell signal. The historical replay uses that hour's full-lot pool proceeds after the sell fee, slippage, impact and network cost. These must cover the original order plus the buy network fee. Profit from a previous purchase cannot subsidize the current one. A passing signal still fills at the next hour, even if the price changes. A failed check can leave the bot holding DAI. The simulation always values remaining DAI at the estimated proceeds after exit costs.
+
+The paper engine retains the open purchase's paid network fee and clears it on sale. It estimates the exit from the completed close and the reviewed sell-side deductions. Editing the rules or policy invalidates the review. Without the required evidence, new entries stop and existing holdings can still exit on a normal sell signal. These two strategies are paper-only in My Bots. **Edit this strategy** opens Strategy Studio with the order, thresholds and position policy intact. A rules-only Strategy Lab link could lose that policy and is omitted for all 15.
+
+**Earlier tests** shows the preceding non-overlapping windows for the selected XOR → DAI row. Every complete earlier window with enough preceding history appears newest first. The summary counts periods ahead of and behind untouched XOR and periods without a fill. An open marker identifies results that depend on estimated liquidation. Each starts with fresh capital and uses the same size, costs, duration and liquidation convention. The displayed history does not enter the trading decision. See the [historical comparison](reports/bots-xor-dai-round-trips.md) for the earlier and recent results, higher costs, and a separate losing week.

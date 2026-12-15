@@ -8,6 +8,10 @@ with the current filters preserved.
 
 ## Market questions and odds
 
+- YES is green and NO is red on market cards, charts, trade tickets and shared
+  images. A thicker border marks the selected trade. For new outcome displays,
+  use `data-polkamarkt-outcome="YES"` or `"NO"` with `outcomes.css` and draw SVG
+  marks with `currentColor`. The PNG uses a fixed palette for its dark background.
 - Cards show the first question from the original market title, current YES/NO
   percentages, and market context. They do not paraphrase thresholds, dates, or
   other conditions. Titles without a safe question boundary remain intact.
@@ -38,6 +42,16 @@ Cards, detail labels and shares use one complementary rounding rule: round YES
 once, then display NO as its complement. Nonzero probabilities below 1% appear
 as `<1%` (and their complements as `>99%`). Historical snapshots retain their
 precision; detail labels prefer the current quote over an older snapshot.
+
+## Sharing a market
+
+**Share image** opens the device's share menu with a PNG of the market, a text
+summary and the market link. If the browser cannot share files, it copies the
+PNG to the clipboard or downloads it. **Download PNG** saves the image directly.
+
+**Share link on Telegram** and **Share link on X** open the selected service
+with the summary and market link ready to review. To include the chart, attach
+the downloaded PNG or choose the app from the **Share image** menu.
 
 ## Trading
 

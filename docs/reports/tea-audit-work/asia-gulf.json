@@ -99,7 +99,23 @@
       "docs/reports/tea-audit-work/asia-six-recovery/ae-mirsal-query-provenance.json",
       "docs/reports/tea-audit-work/asia-six-recovery/ae-query-bh-enactment-provenance.json"
     ],
-    "additionalOfficialReview": {
+    "decisionReviewTrigger": null,
+    "definitionReview": {
+      "actualCategory": "The product remains identifiable physical tea leaves after steaming, rolling, hot-air drying and finishing. Article1 expressly covers dead plants/parts; the Arabic original confirms that wording. This is a stronger textual dead-material inclusion than TC's plant-parts definition without a living qualification. It does not mean every chemically derived plant ingredient is necessarily a plant part.",
+      "affirmativeDuty": "Article1 agricultural consignment includes plants, plant products, or other regulated materials. Article5(2) then imposes certification on every imported/transit agricultural consignment. The final qualification concerning other regulated materials does not textually convert the separately enumerated plants limb into a future-designated-only category. Article3 limits application to cases specified by the Law and its executive regulations; Article5 is itself such an operative case. Article1's reference to a single certificate where appropriate describes consignment documentation and does not cancel the express all-consignment duty.",
+      "strongestContrary": "Article1 definitions apply unless context requires otherwise. The more specific manufactured-product limb regulates manufactured materials only when their nature/processing can introduce/spread pests. MAFF-described sencha manufacture plus ISPM32 Category1 tea is strong factual evidence of sufficient processing. Reading finished tea exclusively in that product limb avoids overlapping definitions and fits Article2 pest-prevention purpose and Article4(1)(i)/(o) standards-related duties. This is a plausible favorable reading, not dismissed simply because tea is unnamed. It nevertheless requires the independent explicit dead-plant-part limb to yield; no provision in the full Act states that allocation. The conservative proposal retains the express dead-parts wording rather than claiming technical pest risk proved.",
+      "designationCheck": "Article4 gives regulatory powers and Article14 permits further prohibitions/restrictions. Those powers are not the source of the proposed certificate duty; Article5(2) already supplies it directly for the defined consignment. Do not infer duty from mere enabling powers or customs tax-table absence.",
+      "exceptions": "Article5(5)(c) is an administrative power to cancel prescribed conditions based on risk within the listed Ministry measures; it does not state a self-executing manufactured-food exemption. Article27(2) preserves older regulations only so far as compatible. The saved JKI partial German translation of Decision248/2003 Article2 uses living plants, but cannot narrow the newer Act's express live/dead definition. Its Article15(5) personal exception concerns traveler permits and Article25 small-quantity certificate exception concerns carried fruit/cut flowers/bulbs/tubers; neither establishes an automatic Japan postal-tea waiver. That partial translation is supplementary, not proof of absence of every possible older rule.",
+      "japanGuidance": "Fresh original MAFF PDF page1 is dated21April2026 and has UAE Q*11 in the manufactured-green-tea column. Q means export with phytosanitary certificate; *11 warns some items may fall outside quarantine with neither permit nor certificate. JETRO August2025 separately states processed dried tea/matcha may be exempt subject to UAE confirmation; it predates the new Act. These are qualified corroboration, not an unconditional national duty or waiver.",
+      "privateFood": "Existing personal-food registration exemption and unaccompanied-personal-food guidance are preserved. Their quantity/category gaps are not used as an independent certificate barrier. No commercial food documentation list is imported into private-post scope.",
+      "confidence": "Moderate legal-scope inference supporting conservative operational exclusion; not a definitive tea-specific administrative determination.",
+      "comparisonWithTC": "Both laws have an independent broad plant-parts limb and an affirmative document duty, despite a separate manufactured-product risk limb. AE additionally says dead expressly. TC uses prior permit sections34–35; AE uses Article5(2) certificate. This supplies a substantive consistent distinction from BH/MV/KN/VC living-plant-plus-risk-manufacture regimes."
+    },
+    "independentPeerReview": {
+      "agent": "/root/tea_asia_finish",
+      "assessment": "Independently read current AE law previously; no further operative condition identified that defeats Article1 dead-part / consignment plus Article5(2) certificate chain. Contextual overlap and MAFF/JETRO possible exemptions are material contrary evidence, not a recovered controlling domestic waiver. Agrees moderate expressly conservative certificate-required leaf-part inference is defensible if applied consistently; no general permit conclusion."
+    },
+    "priorAdditionalOfficialReviewBeforeConservativeDecision": {
       "code": "AE",
       "outcome": "unresolved",
       "decisionChanged": false,
@@ -121,21 +137,14 @@
         "asia-six-recovery/ae-query-bh-enactment-provenance.json"
       ]
     },
-    "decisionReviewTrigger": null,
-    "definitionReview": {
-      "actualCategory": "The product remains identifiable physical tea leaves after steaming, rolling, hot-air drying and finishing. Article1 expressly covers dead plants/parts; the Arabic original confirms that wording. This is a stronger textual dead-material inclusion than TC's plant-parts definition without a living qualification. It does not mean every chemically derived plant ingredient is necessarily a plant part.",
-      "affirmativeDuty": "Article1 agricultural consignment includes plants, plant products, or other regulated materials. Article5(2) then imposes certification on every imported/transit agricultural consignment. The final qualification concerning other regulated materials does not textually convert the separately enumerated plants limb into a future-designated-only category. Article3 limits application to cases specified by the Law and its executive regulations; Article5 is itself such an operative case. Article1's reference to a single certificate where appropriate describes consignment documentation and does not cancel the express all-consignment duty.",
-      "strongestContrary": "Article1 definitions apply unless context requires otherwise. The more specific manufactured-product limb regulates manufactured materials only when their nature/processing can introduce/spread pests. MAFF-described sencha manufacture plus ISPM32 Category1 tea is strong factual evidence of sufficient processing. Reading finished tea exclusively in that product limb avoids overlapping definitions and fits Article2 pest-prevention purpose and Article4(1)(i)/(o) standards-related duties. This is a plausible favorable reading, not dismissed simply because tea is unnamed. It nevertheless requires the independent explicit dead-plant-part limb to yield; no provision in the full Act states that allocation. The conservative proposal retains the express dead-parts wording rather than claiming technical pest risk proved.",
-      "designationCheck": "Article4 gives regulatory powers and Article14 permits further prohibitions/restrictions. Those powers are not the source of the proposed certificate duty; Article5(2) already supplies it directly for the defined consignment. Do not infer duty from mere enabling powers or customs tax-table absence.",
-      "exceptions": "Article5(5)(c) is an administrative power to cancel prescribed conditions based on risk within the listed Ministry measures; it does not state a self-executing manufactured-food exemption. Article27(2) preserves older regulations only so far as compatible. The saved JKI partial German translation of Decision248/2003 Article2 uses living plants, but cannot narrow the newer Act's express live/dead definition. Its Article15(5) personal exception concerns traveler permits and Article25 small-quantity certificate exception concerns carried fruit/cut flowers/bulbs/tubers; neither establishes an automatic Japan postal-tea waiver. That partial translation is supplementary, not proof of absence of every possible older rule.",
-      "japanGuidance": "Fresh original MAFF PDF page1 is dated21April2026 and has UAE Q*11 in the manufactured-green-tea column. Q means export with phytosanitary certificate; *11 warns some items may fall outside quarantine with neither permit nor certificate. JETRO August2025 separately states processed dried tea/matcha may be exempt subject to UAE confirmation; it predates the new Act. These are qualified corroboration, not an unconditional national duty or waiver.",
-      "privateFood": "Existing personal-food registration exemption and unaccompanied-personal-food guidance are preserved. Their quantity/category gaps are not used as an independent certificate barrier. No commercial food documentation list is imported into private-post scope.",
-      "confidence": "Moderate legal-scope inference supporting conservative operational exclusion; not a definitive tea-specific administrative determination.",
-      "comparisonWithTC": "Both laws have an independent broad plant-parts limb and an affirmative document duty, despite a separate manufactured-product risk limb. AE additionally says dead expressly. TC uses prior permit sections34–35; AE uses Article5(2) certificate. This supplies a substantive consistent distinction from BH/MV/KN/VC living-plant-plus-risk-manufacture regimes."
-    },
-    "independentPeerReview": {
-      "agent": "/root/tea_asia_finish",
-      "assessment": "Independently read current AE law previously; no further operative condition identified that defeats Article1 dead-part / consignment plus Article5(2) certificate chain. Contextual overlap and MAFF/JETRO possible exemptions are material contrary evidence, not a recovered controlling domestic waiver. Agrees moderate expressly conservative certificate-required leaf-part inference is defensible if applied consistently; no general permit conclusion."
+    "additionalOfficialReview": {
+      "code": "AE",
+      "outcome": "not_supported",
+      "decisionChanged": false,
+      "reviewedAt": "2026-09-30",
+      "editorialReconciledAt": "2026-10-11",
+      "finding": "Not supported under the affirmative Article1 dead-plant-part / agricultural-consignment categories and Article5(2) certificate duty, applied conservatively to the actual physical sencha leaves. ISPM32 processing evidence and the risk-qualified manufactured-product definition support a contrary contextual construction, but do not expressly displace that independent category. The decision is not based merely on failure to find an exemption.",
+      "interpretationNote": "Current conservative physical dead-part interpretation and substantial manufactured-product contrary reading are set out in definitionReview. The earlier unresolved research pass is retained as priorAdditionalOfficialReviewBeforeConservativeDecision; no individual tea determination or new source reverification is claimed."
     }
   },
   {
@@ -389,11 +398,16 @@
   {
     "code": "JO",
     "status": "not_verified",
-    "rule": "Jordan’s 2021 Plant Quarantine Instructions Article 3 covers designated plants/products and requires agricultural release at both public and private postal centres. Article 8 requires an original phytosanitary certificate for covered imports, with exemptions only for products separately designated by ministerial decision. A current designation covering or exempting manufactured sencha was not found.",
-    "personalMailApplicability": "2021 Plant Quarantine Instructions Article 3 expressly includes public/private postal centres. The 2026 Tawasal personal-parcel consultation is confined to medicines, pharmaceutical products and specified infant foods; it does not establish ordinary-tea clearance requirements.",
+    "rule": "The actual organically advertised sencha falls within Jordan’s organic-product rules: Organic Agriculture Bylaw31/2024 Articles2–3 cover natural-person importers and processed products described as organic in labels, advertising or trade documents; Instructions ز/4 of2025 Article7 require organic certification and an import-licence application. The separate manufactured-tea phytosanitary classification remains unverified.",
+    "personalMailApplicability": "Conservative category interpretation for a paid 100 g organic-sencha parcel to a private consumer. Article7(a) governs imported organic products and the bylaw includes natural-person importers; no private-use, postal or quantity exception was found in all main provisions and annexes. Surrounding operator registration/facility/trading provisions are business-oriented, so this is not presented as an express tea-specific personal-post ruling.",
     "quantityLimit": null,
-    "authority": "Destination agricultural/food authority; Japan MAFF Plant Protection Station where cited",
+    "authority": "Jordan Ministry of Agriculture and Prime Ministry Official Gazette; UN FAOLEX host of primary Gazette bylaw facsimile",
     "evidenceUrls": [
+      "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/تعليمات_الزراعة_العضوية.pdf",
+      "https://www.moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/نظام_الزراعه_العضوية_رقم_31_لسنة_2024.pdf",
+      "https://pm.gov.jo/Ar/Pages/NewsPaperDetails/5999",
+      "https://faolex.fao.org/docs/pdf/jor232353.pdf",
+      "https://moa.gov.jo/AR/List/التعليمات",
       "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D8%A7%D8%AA_%D8%A7%D9%84%D8%AD%D8%AC%D8%B1_%D8%A7%D9%84%D9%86%D8%A8%D8%A7%D8%AA%D9%8A_%D9%84%D8%B3%D9%86%D8%A9_2021.pdf",
       "https://tawasal.gov.jo/Consultations/Public/1436/Guideline_for_the_Import_of_Personal_Parcels",
       "https://tawasal.gov.jo/api/Attachments/abbdf5ea-2ed0-4e01-ac56-23a9f5f6cfbf",
@@ -407,38 +421,54 @@
       "https://www.pm.gov.jo/Ar/Pages/NewsPaperDetails/5762",
       "https://www.moa.gov.jo/AR/List/%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86",
       "https://www.moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/دليل_العمليات_الزراعية_للعام_2024.pdf",
-      "https://www.ammonnews.net/article/653206"
+      "https://www.ammonnews.net/article/653206",
+      "https://www.ippc.int/en/countries/jordan/reportingobligation/2026/10/plant-quarantine-instructions-for-the-year-2021-hashemite-kingdom-of-jordan/",
+      "https://assets.ippc.int/static/media/uploads/files/reportingobligation/2026/10/05/تعليمات_الحجر_النباتي_لسنة_2021.pdf",
+      "https://www.ippc.int/en/countries/jordan/reportingobligation/2026/10/plant-quarantine-instructions-for-the-year-2021-english-translation-jordan/",
+      "https://assets.ippc.int/static/media/uploads/files/reportingobligation/2026/10/05/Plant_Quarantine_Regulations_1.pdf",
+      "https://www.moa.gov.jo/AR/List/القرارات",
+      "https://www.moa.gov.jo/AR/List/_دليل_العمليات",
+      "https://tradeportal.customs.gov.jo/menu/21",
+      "https://traderepository.customs.gov.jo/arabic/page5.html",
+      "https://traderepository.customs.gov.jo/arabic/page5.1.html",
+      "https://traderepository.customs.gov.jo/arabic/page5.2.html",
+      "https://asytrade.customs.gov.jo/traders-guide/?navbarActive=tools",
+      "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/الكتاب_السنوي_2011-0.pdf",
+      "https://www.moa.gov.jo/EBV4.0/Root_Storage/AR/EB_List_Page/خدمات_قطاع_الثروة_النباتية.pdf",
+      "https://tradeportal.customs.gov.jo/objective/915?embed=true&includeSearch=true&l=ar",
+      "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/تعليمات_مطابقة_مستوردات_المنتجات_الزراعية_ومدخلات_الانتاج.pdf"
     ],
-    "remainingQuestion": "The operative Article 3 commodity-designation decisions and Article 8(c) ministerial exception decisions, or another current general processing rule, sufficient to place finished sencha inside or outside the controlled class. The full 2021 instructions themselves no longer need recovery. No complete commodity/exemption list appears on any of the 13 pages.",
+    "remainingQuestion": "No-documents eligibility for the actual organically advertised SKU is resolved conservatively as not supported. Separate current2021 phytosanitary commodity/exception designations and2025 agricultural-conformity risk designations for manufactured sencha remain unestablished; they could add requirements but do not remove the independent organic certificate/licence requirement.",
     "researchAttempts": [
       "Read ministry’s 2021 instructions, Articles 3 and 8, including public/private post.",
       "Searched ministry tea certificate/exemption decisions in Arabic and English and JFDA personal-parcel guidance; no enacted finished-tea postal exemption identified.",
       "30 September final review: downloaded and read Tawasal consultation draft and response report. Draft scope under Medicine Import Instructions 2026 Article 16 is medicines, vitamins/minerals, natural pharmaceutical products and specified infant foods; Article 14 requires final pharmaceutical form. Removed its enactment status as an ordinary-tea research question.",
-      "Navigated official Jordan Customs integrated tariff through section 02/chapter 09 and retrieved HS09021000000: green tea in immediate packaging not exceeding 3 kg, duty 0%. Available detail links cover statistics, taxes, agreements and tariff tree; no plant-quarantine classification was published there. The 3 kg is a tariff packaging descriptor, not a personal import allowance.",
+      "Navigated official Jordan Customs integrated tariff through section 02/chapter 09 and retrieved HS 09021000000: green tea in immediate packaging not exceeding 3 kg, duty 0%. Available detail links cover statistics, taxes, agreements and tariff tree; no plant-quarantine classification was published there. The 3 kg is a tariff packaging descriptor, not a personal import allowance.",
       "Checked the official trade portal’s tea procedures; the listed tea route is export of locally purchased tea, not personal imports. Further Arabic searches of MOA, Customs and JFDA did not locate the current tea quarantine designation or ordinary-food personal postal exception.",
       "30 September bounded independent-food follow-up: Checked the official JFDA and Integrity Commission law indexes. Both list the 2015 Food Law, but direct requests returned HTTP 451 and the web index did not expose a usable official PDF link. Reviewed the published legal-text reproduction Articles 2-4, 11-16 and 29-33: inspection/fitness and special-food approval are distinct; the latter cannot automatically be applied to ordinary sencha. Article 12 delegates inspection/health procedures and Article 29 preserves older implementing rules. No origin certificate or private-postal waiver was inferred from those enabling provisions.",
-      "30 September fresh official publication route: current Prime Ministry Gazette5762 index explicitly links2021InstructionsG/12PlantQuarantine through public DocuWare document57362. The web retriever reached a client-only viewer without the document text; direct retrieval returnedHTTP451. The Ministry current laws index lists amended AgricultureLaw13/2015 but exposes no extractable download in the parsed page, and direct catalogue request also returned451. This is a specific inaccessible operative source route, not an absent-law inference.",
-      "Recovered complete AgricultureLaw13/2015 Arabic text from FAOLEX. Article2 defines plants broadly including leaves/other parts and products as plant-origin material retaining its botanical nature until consumption; Article6 ties measures to scientific/international standards with risk-analysis alternatives; Article25(b) requires quarantine formalities and permits ministerial exemptions. Unlike Bahrain/Maldives, this source does not provide a clear living-plants/risk-qualified manufactured-product boundary. No automatic ISPM32 exemption is inferred from the measure-setting duties. The FAO copy is not claimed to be the freshly recovered ministry consolidated/amended text.",
-      "Used an exact Arabic title/date search to locate a contemporaneous gazette facsimile at Ammon, downloaded all linked instruction-page images, and visually checked every page including Articles 3, 8, 11 and 37. Did not retry the official 451 file or DocuWare denial."
+      "30 September fresh official publication route: current Prime Ministry Gazette 5762 index explicitly links 2021 InstructionsG/12 PlantQuarantine through public DocuWare document 57362. The web retriever reached a client-only viewer without the document text; direct retrieval returnedHTTP 451. The Ministry current laws index lists amended AgricultureLaw 13/2015 but exposes no extractable download in the parsed page, and direct catalogue request also returned 451. This is a specific inaccessible operative source route, not an absent-law inference.",
+      "Recovered complete AgricultureLaw 13/2015 Arabic text from FAOLEX. Article 2 defines plants broadly including leaves/other parts and products as plant-origin material retaining its botanical nature until consumption; Article 6 ties measures to scientific/international standards with risk-analysis alternatives; Article 25(b) requires quarantine formalities and permits ministerial exemptions. Unlike Bahrain/Maldives, this source does not provide a clear living-plants/risk-qualified manufactured-product boundary. No automatic ISPM 32 exemption is inferred from the measure-setting duties. The FAO copy is not claimed to be the freshly recovered ministry consolidated/amended text.",
+      "Used an exact Arabic title/date search to locate a contemporaneous gazette facsimile at Ammon, downloaded all linked instruction-page images, and visually checked every page including Articles 3, 8, 11 and 37. Did not retry the official 451 file or DocuWare denial.",
+      "11 October official-source follow-up: Read the current ministry decisions and operations indexes, the current trade portal and its tea branch, and the live raw IPPC Jordan index. The live raw index exposed 5 October uploads absent from the web retriever older index. Downloaded complete Arabic and English PDFs, OCR-read all 15 English pages, extracted the complete Arabic text, and visually checked relevant Arabic and English pages. The tea portal branch remains export of locally purchased tea, not the requested Japan-to-private-consumer post route.",
+      "11October2026read full official Import Instructions109/2015 and complete published licensing/prohibited lists, then attempted the official JCAP green-tea Japan postal query. General licence/card rules narrow those questions, but mandatory consignee/dispatch fields prevent a document result; no phytosanitary exception inferred.",
+      "Read root customs/card/JCA P review, then performed new targeted official-domain Arabic searches for exempt/manufactured imported products and the plant-committee decision identifier. Read the actual2011 indexed passage and the newly surfaced service-catalogue metadata/partial text. Search results on tea in the trade portal remain explicitly locally purchased tea exports; pesticide/fertilizer certification is not applied to food. Did not blindly retry ministry451URLs, invent a consignee identifier or infer import permission from the old export statement.",
+      "12October recovered and read complete official seven-page agricultural conformity Instructions1/2025; visually verifiedArticle4 risk/designation scope. No commodity annex is present; this is a separate current conditional certificate program, not a finished-tea designation.",
+      "13 October: recovered full six-page2024 bylaw from FAOLEX, genuine20-page current2025 organic instructions from public ministry download, and original35-page Gazette via public viewer. Read all main provisions and all annex pages; visually cross-checked Article7. Evaluated business-context counterargument and natural-person/product/advertising scope. Actual organic SKU excluded conservatively under no-special-documents policy; separate phytosanitary status stays not_verified."
     ],
-    "reviewedAt": "2026-09-30",
-    "permitFreeDecision": "unresolved",
-    "permitFreeReason": "Current instructions require certificate/release documents only for designated covered products and allow separately designated exemptions. No current ministerial designation settling manufactured sencha was obtained. The public tariff confirms HS09021000000 retail green tea but provides tax/statistical details rather than a plant-quarantine determination. The 2026 personal-parcel draft addresses medicines/pharmaceutical forms and specified infant foods, so it cannot be used either to allow tea or impose a medicinal approval on it.",
+    "reviewedAt": "2026-10-13",
+    "permitFreeDecision": "not_supported",
+    "permitFreeReason": "Not supported for the store’s actual organically advertised SKU without special documents. The current organic instructions Article7(a) require imported organic products to carry organic-production certification; Article7(c) requires a licence application with the certificate and supporting records. The parent bylaw includes processed products, advertising and natural-person importers. Business-oriented surrounding provisions are acknowledged, but no personal-use exception was found. This independent organic requirement is sufficient for conservative exclusion while the separate phytosanitary designation remains unverified.",
     "permitFreeSources": [
-      "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D8%A7%D8%AA_%D8%A7%D9%84%D8%AD%D8%AC%D8%B1_%D8%A7%D9%84%D9%86%D8%A8%D8%A7%D8%AA%D9%8A_%D9%84%D8%B3%D9%86%D8%A9_2021.pdf",
-      "https://tawasal.gov.jo/Consultations/Public/1436/Guideline_for_the_Import_of_Personal_Parcels",
-      "https://tawasal.gov.jo/api/Attachments/abbdf5ea-2ed0-4e01-ac56-23a9f5f6cfbf",
-      "https://tawasal.gov.jo/api/Attachments/6a217327-bb72-4b8d-92eb-7f7ff6ef9479",
-      "https://services.customs.gov.jo/JCcits/sections.aspx",
-      "https://tradeportal.customs.gov.jo/",
-      "https://jfda.jo/Ar/List/القوانين",
-      "https://www.jiacc.gov.jo/Ar/List/القوانين",
-      "https://jordanianlaw.com/القوانين/قانـون-الغــذاء/"
+      "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/تعليمات_الزراعة_العضوية.pdf",
+      "https://www.moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/نظام_الزراعه_العضوية_رقم_31_لسنة_2024.pdf",
+      "https://pm.gov.jo/Ar/Pages/NewsPaperDetails/5999",
+      "https://faolex.fao.org/docs/pdf/jor232353.pdf",
+      "https://moa.gov.jo/AR/List/التعليمات"
     ],
-    "requiredDocument": "Original phytosanitary certificate and agricultural release if tea is designated as covered; current designation/exemption and separate ordinary personal-food procedure remain unresolved.",
-    "paperworkType": "unresolved_product_classification_or_personal_exemption",
-    "foodImportReview": "The official JFDA and Integrity Commission indexes list Food Law 30/2015. A published reproduction of the enacted law was reviewed: Article 4(c) concerns food inspection/fitness before entry; Article 14 prior approval addresses specially formulated foods, additives and supplements. Article 2 defines special foods by particular nutritional requirements. These provisions do not themselves prove that ordinary unfortified sencha requires an exporter health certificate. The reproduction is identified as such because official full-text download access failed; implementing ordinary-personal-food document rules remain unverified.",
-    "permitFreeReviewedAt": "2026-09-30",
+    "requiredDocument": "Recognized organic-production certificate and organic-product import licence/initial ministry approvals with label/traceability documents under Instructions ز/4 of2025 Article7. Whether a separate phytosanitary certificate is required for manufactured sencha remains unverified.",
+    "paperworkType": "organic_import_certificate_and_licence",
+    "foodImportReview": "For the actual organically advertised SKU, Instructions ز/4 of2025 Article7 independently require organic certification/import licensing, effective1 July2025. This supports exclusion under the no-special-documents policy. It does not convert the ordinary Food Law inspection provisions into an exporter health-certificate duty; the earlier ordinary-food and phytosanitary analysis is retained in the archived prior row and historical reviews.",
+    "permitFreeReviewedAt": "2026-10-13",
     "urls": [
       "https://www.moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/%D8%AF%D9%84%D9%8A%D9%84_%D8%A7%D9%84%D8%B9%D9%85%D9%84%D9%8A%D8%A7%D8%AA_2025.pdf",
       "https://services.customs.gov.jo/jccits/search_tariffcode.aspx?parent=090210"
@@ -448,18 +478,41 @@
       "jo-operations2025-full.txt",
       "jo-customs-tea.html"
     ],
-    "finding": "Recovered complete Agriculture 2025 operations manual on second download: 11,840,698 bytes; extracted full text. Printed 39–40 committee process checks prior commodity/origin conditions and risk assessment if none. Printed 436 business import licence process names fresh fruit/vegetables, nursery/seeds/raw timber; it is not a complete exemption for everything omitted. Exact customs tea page gives taxes, not quarantine exemption. Tradeportal tea results concern export.",
-    "remainingGap": "The operative Article 3 commodity-designation decisions and Article 8(c) ministerial exception decisions, or another current general processing rule, sufficient to place finished sencha inside or outside the controlled class. The full 2021 instructions themselves no longer need recovery. No complete commodity/exemption list appears on any of the 13 pages.",
-    "outcome": "unresolved",
-    "decisionChanged": false,
+    "finding": "Article7 creates an independent special-document requirement for the actual organically advertised SKU. Its broad imported-product wording and the parent bylaw natural-person/importer and advertising definitions support conservative exclusion under the store’s no-documents policy, even though manufactured-tea phytosanitary designation remains unresolved.",
+    "remainingGap": "No-documents eligibility for the actual organically advertised SKU is resolved conservatively as not supported. Separate current2021 phytosanitary commodity/exception designations and2025 agricultural-conformity risk designations for manufactured sencha remain unestablished; they could add requirements but do not remove the independent organic certificate/licence requirement.",
+    "outcome": "not_supported",
+    "decisionChanged": true,
     "evidenceFiles": [
       "docs/reports/tea-audit-work/asia-six-recovery/jo-agriculture2015-faolex.pdf",
       "docs/reports/tea-audit-work/asia-six-recovery/jo-agriculture2015-faolex.pdf.txt",
       "docs/reports/tea-audit-work/asia-six-recovery/jo-docuware-viewer.html",
       "docs/reports/tea-audit-work/asia-six-recovery/iq-jo-provenance.json",
-      "docs/reports/tea-audit-work/asia-six-recovery/ae-jo-source-route-provenance.json"
+      "docs/reports/tea-audit-work/asia-six-recovery/ae-jo-source-route-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-import-rules.html",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-licence-list.html",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-prohibited-list.html",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-jcap-guide.html",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-additional-source-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-customs-private-review.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/jordan-additional/jo-decision-search-results.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/jordan-additional/jo-exception-search-results.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/jordan-additional/jo-services2020-web-extract.json",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-annual2011-retrieval-limit.json",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry.pdf",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry.txt",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry-clean.txt",
+      "docs/reports/tea-audit-work/official-oct13-jordan/instructions2025-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-instructions-page-05.png",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-instructions-page-06.png",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-faolex.pdf",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-faolex.txt",
+      "docs/reports/tea-audit-work/official-oct13-jordan/reg2024-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-page-2.png",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-page-3.png",
+      "docs/reports/tea-audit-work/official-oct13-jordan/gazette-annex-observations.json",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-category-review-oct13.json"
     ],
-    "newFinding": "Recovered and visually read all 13 pages of the actual 2021 Plant Quarantine Instructions, Gazette pp.5637–5649, in a contemporaneous newspaper facsimile. This is the primary legal instrument reproduced by a secondary host, not reliance on the journalist’s summary. It corresponds to the official Gazette 5762 listing and is cited in the current ministry operations manual.",
+    "newFinding": "Article7 creates an independent special-document requirement for the actual organically advertised SKU. Its broad imported-product wording and the parent bylaw natural-person/importer and advertising definitions support conservative exclusion under the store’s no-documents policy, even though manufactured-tea phytosanitary designation remains unresolved.",
     "authorityCorroboration": [
       "https://www.pm.gov.jo/Ar/Pages/NewsPaperDetails/5762",
       "https://www.moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/دليل_العمليات_الزراعية_للعام_2024.pdf"
@@ -510,7 +563,7 @@
         "finding": "Repeals Plant Quarantine Instructions ز/19 of 2016 and amendments and conflicting instructions."
       }
     ],
-    "confidence": "High for recovered instrument wording; no outcome claim for finished tea.",
+    "confidence": "High for certificate/licence wording and the organic product/advertising definitions; moderate for applying the category to a private paid-mail order because no express personal-post ruling is published in the reviewed instruments. Conservative no-documents exclusion, not a blanket prohibition.",
     "sourceFiles": [
       "docs/reports/tea-audit-work/remaining-six-primary-review/jo-instructions2021-01.jpg",
       "docs/reports/tea-audit-work/remaining-six-primary-review/jo-instructions2021-02.jpg",
@@ -525,7 +578,38 @@
       "docs/reports/tea-audit-work/remaining-six-primary-review/jo-instructions2021-11.jpg",
       "docs/reports/tea-audit-work/remaining-six-primary-review/jo-instructions2021-12.jpg",
       "docs/reports/tea-audit-work/remaining-six-primary-review/jo-instructions2021-13.jpg",
-      "docs/reports/tea-audit-work/remaining-six-primary-review/jo-mirror-provenance.json"
+      "docs/reports/tea-audit-work/remaining-six-primary-review/jo-mirror-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-instructions-ar.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-instructions-ar.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-instructions-en.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-instructions-en-ocr.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-ar-publication.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-en-publication.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-ar-page02.png",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-ar-page05.png",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-en-page02.png",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-en-page05.png",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-ippc2026-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-tradeportal-menu21.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/jo-tradeportal-menu-links.json",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-conformity2025.pdf",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-conformity2025.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-conformity2025-scope.png",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-conformity2025-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/jo-conformity-category-review-oct12.json",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry.pdf",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry.txt",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry-clean.txt",
+      "docs/reports/tea-audit-work/official-oct13-jordan/instructions2025-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-instructions-page-05.png",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-instructions-page-06.png",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-faolex.pdf",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-faolex.txt",
+      "docs/reports/tea-audit-work/official-oct13-jordan/reg2024-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-page-2.png",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-page-3.png",
+      "docs/reports/tea-audit-work/official-oct13-jordan/gazette-annex-observations.json",
+      "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-category-review-oct13.json"
     ],
     "researchAttempt": "Used an exact Arabic title/date search to locate a contemporaneous gazette facsimile at Ammon, downloaded all linked instruction-page images, and visually checked every page including Articles 3, 8, 11 and 37. Did not retry the official 451 file or DocuWare denial.",
     "additionalOfficialReview": {
@@ -584,7 +668,7 @@
           "finding": "Repeals Plant Quarantine Instructions ز/19 of 2016 and amendments and conflicting instructions."
         }
       ],
-      "remainingGap": "The operative Article 3 commodity-designation decisions and Article 8(c) ministerial exception decisions, or another current general processing rule, sufficient to place finished sencha inside or outside the controlled class. The full 2021 instructions themselves no longer need recovery. No complete commodity/exemption list appears on any of the 13 pages.",
+      "remainingGap": "The operative Article3 commodity-designation decisions and Article8(c) ministerial exception decisions, or another current general processing rule, sufficient to place finished sencha inside or outside the controlled class. The complete official Arabic2021 instructions (16pages) and reference English translation (15pages) have been recovered; neither contains a complete commodity/exemption schedule. General customs licence/card exemptions do not resolve this agricultural classification.",
       "confidence": "High for recovered instrument wording; no outcome claim for finished tea.",
       "sourceFiles": [
         "remaining-six-primary-review/jo-instructions2021-01.jpg",
@@ -603,7 +687,224 @@
         "remaining-six-primary-review/jo-mirror-provenance.json"
       ],
       "researchAttempt": "Used an exact Arabic title/date search to locate a contemporaneous gazette facsimile at Ammon, downloaded all linked instruction-page images, and visually checked every page including Articles 3, 8, 11 and 37. Did not retry the official 451 file or DocuWare denial."
-    }
+    },
+    "name": "Jordan",
+    "additionalOfficialReviewOct11": {
+      "reviewedAt": "2026-10-11",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "mainArraysEdited": false,
+      "authorityContacts": false,
+      "liveChangesMade": false,
+      "code": "JO",
+      "finding": "Recovered complete official Arabic Instructions Z/12 of 2021 and the ministry-published English guidance translation from newly published NPPO IPPC uploads dated 5 October 2026. The controlling Arabic Articles 3(a), 3(b), 8(c), 11 and 37 confirm designated commodity scope, public/private postal coverage, ministerially designated certificate exceptions, arrival documents, and repeal of 2016 instructions. No commodity-designation or exception schedule is appended to either complete file.",
+      "sourceQualification": "The IPPC publication expressly says the English version is guidance/reference and Arabic prevails. The Arabic PDF is 16 pages; the English scan is 15 pages. The translation contains evident errors in other provisions, so the decisive Arabic wording was visually checked. Upload date is not enactment date.",
+      "researchAttempt": "Read the current ministry decisions and operations indexes, the current trade portal and its tea branch, and the live raw IPPC Jordan index. The live raw index exposed 5 October uploads absent from the web retriever older index. Downloaded complete Arabic and English PDFs, OCR-read all 15 English pages, extracted the complete Arabic text, and visually checked relevant Arabic and English pages. The tea portal branch remains export of locally purchased tea, not the requested Japan-to-private-consumer post route.",
+      "preciseRemainingEvidence": "The operative Article3 commodity-designation decisions and Article8(c) ministerial exception decisions, or another current general processing rule, sufficient to place finished sencha inside or outside the controlled class. The complete official Arabic2021 instructions (16pages) and reference English translation (15pages) have been recovered; neither contains a complete commodity/exemption schedule. General customs licence/card exemptions do not resolve this agricultural classification.",
+      "sources": [
+        "https://www.ippc.int/en/countries/jordan/reportingobligation/2026/10/plant-quarantine-instructions-for-the-year-2021-hashemite-kingdom-of-jordan/",
+        "https://assets.ippc.int/static/media/uploads/files/reportingobligation/2026/10/05/تعليمات_الحجر_النباتي_لسنة_2021.pdf",
+        "https://www.ippc.int/en/countries/jordan/reportingobligation/2026/10/plant-quarantine-instructions-for-the-year-2021-english-translation-jordan/",
+        "https://assets.ippc.int/static/media/uploads/files/reportingobligation/2026/10/05/Plant_Quarantine_Regulations_1.pdf",
+        "https://www.moa.gov.jo/AR/List/القرارات",
+        "https://www.moa.gov.jo/AR/List/_دليل_العمليات",
+        "https://tradeportal.customs.gov.jo/menu/21"
+      ],
+      "sourceFiles": [
+        "official-oct11-asia/jo-ippc2026-instructions-ar.pdf",
+        "official-oct11-asia/jo-ippc2026-instructions-ar.txt",
+        "official-oct11-asia/jo-ippc2026-instructions-en.pdf",
+        "official-oct11-asia/jo-ippc2026-instructions-en-ocr.txt",
+        "official-oct11-asia/jo-ippc2026-ar-publication.html",
+        "official-oct11-asia/jo-ippc2026-en-publication.html",
+        "official-oct11-asia/jo-ippc2026-ar-page02.png",
+        "official-oct11-asia/jo-ippc2026-ar-page05.png",
+        "official-oct11-asia/jo-ippc2026-en-page02.png",
+        "official-oct11-asia/jo-ippc2026-en-page05.png",
+        "official-oct11-asia/jo-ippc2026-provenance.json",
+        "official-oct11-asia/jo-tradeportal-menu21.html",
+        "official-oct11-asia/jo-tradeportal-menu-links.json"
+      ],
+      "notInferred": "The species/type designation remains a missing operative fact. Neither the current general certificate clause nor failure to locate the exception decision proves an affirmative certificate duty for all manufactured tea. No self-executing exemption from ISPM 32 or exporter preference not to obtain a certificate."
+    },
+    "customsPrivateReviewOct11": {
+      "reviewedAt": "2026-10-11",
+      "code": "JO",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "finding": "The official customs repository publishes Import Instructions109/2015 and attached licensing/prohibited lists. Article2 generally exempts goods from import licensing except the lists. The complete published List1 has no plain unfortified manufactured green tea entry; its agriculture entries are fresh/live/seeds and specified goods, and the food-agency entry concerns special foods, supplements and herbal products. List2 does not list this tea as prohibited. These are general licensing lists, not an Article3 plant-quarantine designation or Article8(c) certificate exception. Article16 expressly preserves other authorities' import conditions.",
+      "personalUse": "Article4(2.2) exempts a natural person's own-use goods up toJD10000annual value from importer-card requirements/import fines. This is an importer-card exemption, not an agricultural certificate exemption, not a per-parcel tea-weight limit, and not a finding about the customer's cumulative imports.",
+      "officialChecker": {
+        "url": "https://asytrade.customs.gov.jo/traders-guide/?navbarActive=tools",
+        "queryParameters": {
+          "hsCode": "09021000000",
+          "procedure": "4000",
+          "nationalProcedure": "000",
+          "origin": "JP",
+          "supply": "JP",
+          "transport": "5 (post)",
+          "hypotheticalValueJD": 5,
+          "representativeEntryOffice": "243 (Jerash postal office)"
+        },
+        "commodityHeadingLimit": "The HS heading retail-packaging<=3kg describes tariff classification; it is not a personal-use quantity allowance.",
+        "result": "Incomplete. Next exposed mandatory OfficeofDispatchExportCodeGen and ConsigneecodeGen fields; both remained empty and marked form_error. No required-documents result was returned. The documents area contained only headings and a disclaimer that results would not cover all regulatory requirements.",
+        "blocker": "A real consignee identifier is required by this checker. None was supplied or invented; no consignee-dependent query result or agricultural exemption is claimed.",
+        "sensitivity": "No private identifier, actual recipient details, permit application or order was entered. The5JD value and entry office are illustrative query choices, not an actual invoice or declared parcel.",
+        "temporaryBrowserTabClosed": true
+      },
+      "sources": [
+        "https://traderepository.customs.gov.jo/arabic/page5.html",
+        "https://traderepository.customs.gov.jo/arabic/page5.1.html",
+        "https://traderepository.customs.gov.jo/arabic/page5.2.html",
+        "https://asytrade.customs.gov.jo/traders-guide/?navbarActive=tools"
+      ],
+      "sourceFiles": [
+        "official-oct11-root/jo-import-rules.html",
+        "official-oct11-root/jo-licence-list.html",
+        "official-oct11-root/jo-prohibited-list.html",
+        "official-oct11-root/jo-jcap-guide.html",
+        "official-oct11-root/jo-additional-source-provenance.json"
+      ],
+      "remainingGap": "The operative Article3 plant-quarantine commodity-designation or Article8(c) exception decision for actual factory-manufactured sencha remains unestablished."
+    },
+    "sourceAssessment": "The current ministry public download yielded a genuine 20-page PDF containing all 15 main articles, including Article 7 certificate and licence requirements. Original Gazette 5999 page 3270 was visually cross-checked; all annex pages 21–35 contain production-material schedules with no private-import exception. The 2024 bylaw Gazette facsimile at FAOLEX supplies natural-person/importer and organic-advertising scope. Applying those broad provisions to this personal parcel is a conservative category interpretation; business-oriented operator, facility and trading clauses are contrary context. Prior HTTP 451 bodies named .pdf are not legal-text evidence. No separate manufactured-tea phytosanitary requirement or blanket tea prohibition is inferred.",
+    "additionalJordanFollowupOct11": {
+      "reviewedAt": "2026-10-11",
+      "code": "JO",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "mainArraysEdited": false,
+      "authorityContacts": false,
+      "finding": "No current Article3 designated-commodity decision or Article8(c) ministerial certificate-exception decision recovered for manufactured sencha. New targeted searches surfaced the official2011 committee report passage and a separate130-page plant-sector service catalogue. The former is about export certification, and the latter supplied partial indexed service text rather than a recovered current import category list.",
+      "exportPolicyQualification": "The2011 passage describes products that have left their botanical nature and ceased being pest pathways through treatment; it is not an unqualified statement that every manufactured plant-origin item is exempt. Its export-certificate issuance subject and date cannot substitute for an actual current2021 import designation or exception. It may be relevant technical/history evidence, but neither proves the particular sencha fits its category nor applies that category to import.",
+      "catalogueQualification": "The newly indexed plant-sector service catalogue is130PDFpages and includes pesticide and fertilizer procedures. The reader provided a partial excerpt with a defective/reversed Arabic text layer, not a complete read of all130pages. No whole-catalogue absence inference is made. No ministerial commodity/exception allocation was recovered from the actual material available.",
+      "customsPrivateRuleQualification": "Root actual Import Instructions109/2015 Article2 general licensing exception and Article4 natural-person own-use importer-card relief are favorable, with Article16 expressly preserving other authorities rules. Public JCAP requirements did not return a result without actual mandatory consignee identifiers. No private identifier was supplied or fabricated, and no general licence/card exception was represented as the plant-certificate exception.",
+      "requiredEvidence": "Current operative Article3 commodity-designation/Article8(c) exception decision, or another actual published general processing/botanical-category import rule that covers the fully manufactured tea. A generic rule suffices; no bespoke individual tea letter required.",
+      "sources": [
+        "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/الكتاب_السنوي_2011-0.pdf",
+        "https://www.moa.gov.jo/EBV4.0/Root_Storage/AR/EB_List_Page/خدمات_قطاع_الثروة_النباتية.pdf",
+        "https://tradeportal.customs.gov.jo/objective/915?embed=true&includeSearch=true&l=ar",
+        "https://traderepository.customs.gov.jo/arabic/page5.html"
+      ],
+      "sourceFiles": [
+        "official-oct11-asia/jordan-additional/jo-decision-search-results.json",
+        "official-oct11-asia/jordan-additional/jo-exception-search-results.json",
+        "official-oct11-asia/jordan-additional/jo-services2020-web-extract.json",
+        "official-oct11-root/jo-customs-private-review.json",
+        "official-oct11-root/jo-annual2011-retrieval-limit.json"
+      ],
+      "researchAttempt": "Read root customs/card/JCA P review, then performed new targeted official-domain Arabic searches for exempt/manufactured imported products and the plant-committee decision identifier. Read the actual2011 indexed passage and the newly surfaced service-catalogue metadata/partial text. Search results on tea in the trade portal remain explicitly locally purchased tea exports; pesticide/fertilizer certification is not applied to food. Did not blindly retry ministry451URLs, invent a consignee identifier or infer import permission from the old export statement."
+    },
+    "conformityCategoryReviewOct12": {
+      "code": "JO",
+      "reviewedAt": "2026-10-12",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "source": "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/تعليمات_مطابقة_مستوردات_المنتجات_الزراعية_ومدخلات_الانتاج.pdf",
+      "instrument": "Agricultural import conformity Instructions1/2025, Gazette5976 printed890,16February2025, effective publication",
+      "completePdfPages": 7,
+      "finding": "Article4 scopes the program to agricultural products/inputs determined on committee recommendation after risk analysis. Article5(c)(4) recommends the products subject to conformity to the Minister. Articles7–8 require approved-company tests/certificate, electronic delivery before arrival and border verification for covered consignments. The complete instrument contains no commodity-designation annex. It neither proves all manufactured tea needs a certificate nor supplies a private-post exemption. Separate2021 phytosanitary designation and any applicable2025 conformity designation remain relevant.",
+      "notInferred": [
+        "A standard abstract for tea does not establish a mandatory import certificate.",
+        "The1tonne-and-up service-fee table is not an express exemption for100g parcels.",
+        "An empty designation search or missing annex is not a waiver."
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct11-root/jo-conformity2025.pdf",
+        "docs/reports/tea-audit-work/official-oct11-root/jo-conformity2025.txt",
+        "docs/reports/tea-audit-work/official-oct11-root/jo-conformity2025-scope.png",
+        "docs/reports/tea-audit-work/official-oct11-root/jo-conformity2025-provenance.json"
+      ],
+      "liveChangesMade": false
+    },
+    "organicCategoryReviewOct13": {
+      "code": "JO",
+      "reviewedAt": "2026-10-13",
+      "outcome": "not_supported",
+      "decisionChanged": true,
+      "agriculturalClassification": "not_verified",
+      "scope": "Actual catalog SKU shizuoka-organic-sencha-100g, advertised as Shizuoka Organic Sencha, 100 g sealed processed Camellia sinensis; Japan-paid-postal shipment to a private consumer for own use. No permits, certificates, special registration or advance authority notice. Ordinary invoice/CN22 and arrival inspection allowed.",
+      "catalogEvidence": {
+        "file": "docs/reports/tea-audit-work/catalog.json",
+        "product": {
+          "id": "shizuoka-organic-sencha-100g",
+          "name": "Shizuoka Organic Sencha",
+          "grams": 100,
+          "packedGrams": 120,
+          "packagingGrams": 80,
+          "fulfillmentMode": "on-demand",
+          "priceXor": "1.759225",
+          "stockAvailable": null
+        }
+      },
+      "instruments": [
+        {
+          "name": "Organic Agriculture Bylaw 31/2024",
+          "made": "2024-05-12",
+          "effectiveRule": "Article1: thirty days after official Gazette publication. The current 2025 instructions expressly implement this bylaw.",
+          "gazettePages": "2783–2788",
+          "readCoverage": "All nine articles in six-page primary Gazette facsimile hosted by FAOLEX; visually checked definition and scope pages 2–3.",
+          "provisions": {
+            "Article2": "Operator includes a natural or legal person that produces, prepares, imports or markets an organic product. Organic agricultural products include fresh and manufactured plant/animal products.",
+            "Article3": "Applies to processed and unprocessed organic agricultural products where labels, advertising or commercial documents represent organic-production status; no personal-use or postal exception in the bylaw.",
+            "Articles8–9": "Authorizes implementing instructions and repeals Bylaw133/2016."
+          }
+        },
+        {
+          "name": "Organic Agriculture Instructions ز/4 of 2025 (also typeset 4/ز)",
+          "gazette": 5999,
+          "gazetteFirstPage": 3266,
+          "publicationDate": "2025-07-01",
+          "effectiveDate": "2025-07-01",
+          "effectiveBasis": "Article1 effective upon Gazette publication; ministry reprint header states 1 July 2025.",
+          "readCoverage": "All fifteen main articles in full 20-page ministry reprint; pp5–6 visually checked. Original Gazette page5 (printed3270) cross-checked. Every original annex page21–35 visually inspected.",
+          "provisions": {
+            "Article7a": "Imported organic products must carry an organic-production certificate meeting a recognized/equivalent certification route.",
+            "Article7b": "Other Jordanian laws remain applicable, explicitly agricultural and veterinary quarantine rules.",
+            "Article7c": "Importer applies for organic-product import licence after initial ministry approvals; documents include valid organic-production certificate and label image, with traceability records and sealed packaging.",
+            "Article15": "Annexes integral; repeals Organic Agriculture Instructions ز/5 of 2017."
+          }
+        }
+      ],
+      "decisionReason": "Article7 creates an independent special-document requirement for the actual organically advertised SKU. Its broad imported-product wording and the parent bylaw natural-person/importer and advertising definitions support conservative exclusion under the store’s no-documents policy, even though manufactured-tea phytosanitary designation remains unresolved.",
+      "interpretationAndContraryEvidence": "This is a published-category interpretation, not a tea-specific personal-post ruling. Several surrounding provisions are business-oriented: Article5 requires operator business registration/facility material, Article6 licenses establishments, Article10 controls production/storage and Article14 restricts trading after violations. Those provisions are material contrary context. However Article7(a) directly scopes imported organic products without a commercial-quantity qualifier, and the parent bylaw includes natural-person importers and organic advertising. No private-use/mail exception was found in the entire main text or all annexes. No general importer-card exemption is treated as an exemption from this independent organic requirement.",
+      "annexReview": "All 15 appended Gazette pages (21–35) cover production-material inclusion criteria and six permitted-material schedules (food additives, processing aids, fertilizers/soil, pest controls, bee-pest controls, cleaners/disinfectants); none establishes an import or private-use exception.",
+      "separateQuestionsRetained": "The current commodity designation/exception for finished sencha under 2021 Plant Quarantine Instructions Articles3/8 and any 2025 agricultural-conformity risk designation remain unestablished. No phytosanitary certificate requirement, blanket tea ban or processed-tea waiver is inferred. These do not need to be resolved to exclude the actual organic SKU under the independently applicable no-special-documents policy.",
+      "notInferred": [
+        "100 g is not an organic-import exemption.",
+        "HS090210 immediate-packaging up to3 kg is a tariff descriptor, not a personal allowance.",
+        "The natural-person own-use importer-card relief does not waive other authorities’ import conditions.",
+        "Removing the organic word from CN22 is not a workaround: published advertising is within the bylaw scope, and ordinary tea quarantine classification remains separate.",
+        "The organic-production certificate is not an ordinary commercial invoice or a phytosanitary certificate."
+      ],
+      "sourceQualification": "Decision rests on current Ministry of Agriculture instructions downloaded using the public ministry download link, their official Gazette original cross-check, and the 2024 Gazette bylaw facsimile at UN FAOLEX corroborated by the current ministry bylaw listing/2025 reference. A third-party text was only a discovery/comparison aid and is not decision authority. Older October12 files named .pdf were HTTP451 HTML bodies and are not legal-text evidence.",
+      "sources": [
+        "https://moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/تعليمات_الزراعة_العضوية.pdf",
+        "https://www.moa.gov.jo/ebv4.0/root_storage/ar/eb_list_page/نظام_الزراعه_العضوية_رقم_31_لسنة_2024.pdf",
+        "https://pm.gov.jo/Ar/Pages/NewsPaperDetails/5999",
+        "https://faolex.fao.org/docs/pdf/jor232353.pdf",
+        "https://moa.gov.jo/AR/List/التعليمات"
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry.pdf",
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry.txt",
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-instructions2025-ministry-clean.txt",
+        "docs/reports/tea-audit-work/official-oct13-jordan/instructions2025-provenance.json",
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-instructions-page-05.png",
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-instructions-page-06.png",
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-faolex.pdf",
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-faolex.txt",
+        "docs/reports/tea-audit-work/official-oct13-jordan/reg2024-provenance.json",
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-page-2.png",
+        "docs/reports/tea-audit-work/official-oct13-jordan/jo-organic-reg2024-page-3.png",
+        "docs/reports/tea-audit-work/official-oct13-jordan/gazette-annex-observations.json"
+      ],
+      "confidence": "High for certificate/licence wording and the organic product/advertising definitions; moderate for applying the category to a private paid-mail order because no express personal-post ruling is published in the reviewed instruments. Conservative no-documents exclusion, not a blanket prohibition.",
+      "mainArraysEdited": false,
+      "liveChangesMade": false,
+      "authorityContacts": false
+    },
+    "priorReviewArchive": "docs/reports/tea-audit-work/official-oct13-jordan/jo-before-organic-review.json"
   },
   {
     "code": "LB",

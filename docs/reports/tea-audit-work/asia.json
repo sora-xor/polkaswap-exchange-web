@@ -87,21 +87,29 @@
     "evidenceUrls": [
       "https://www.agriculture.gov.au/travelling/bringing-mailing-goods",
       "https://www.agriculture.gov.au/import/goods/plant-products/importing-plant-products-for-human-consumption",
-      "https://www.agriculture.gov.au/travelling/bringing-mailing-goods/mail"
+      "https://www.agriculture.gov.au/travelling/bringing-mailing-goods/mail",
+      "https://www.agriculture.gov.au/biosecurity-trade/import/goods/plant-products/importing-plant-products-for-human-consumption"
     ],
     "remainingQuestion": null,
     "researchAttempts": [
-      "Read the cited official rule and checked its product and import-channel scope."
+      "Read the cited official rule and checked its product and import-channel scope.",
+      "11 October 2026 re-read the current DAFF Bringing or mailing goods page: plain black/green tea from any country is allowed in new clean unopened packaging, free of live insects/contamination. Its mailing paragraph requires accurate postal descriptions. The 1 kg limit is stated for herbal blends, not the separate plain-green-tea entry.",
+      "11 October current DAFF plant-food page re-read using the web tool at its current biosecurity-trade path: pure Camellia black/green tea needs no permit or mandatory arrival biosecurity inspection; its general food-safety discussion and ingredient-specific herbal controls are not discarded or applied as a plain-tea quantity limit. Direct HTML download timed out; no raw snapshot claimed.",
+      "13 October 2026 current DAFF pages re-read through web: plain green tea from any country is allowed in clean new unopened packaging free of insects/contamination; postal labels must accurately describe the goods. The plant-food page separately states no import permit or mandatory biosecurity inspection for pure Camellia tea."
     ],
-    "reviewedAt": "2026-09-29",
+    "reviewedAt": "2026-10-13",
     "permitFreeDecision": "supported",
     "permitFreeReason": "The cited agricultural rule supports this finished retail tea without an import permit, phytosanitary certificate or special agricultural approval; ordinary postal/customs declarations and the stated product/quantity conditions remain.",
     "permitFreeSources": [
       "https://www.agriculture.gov.au/travelling/bringing-mailing-goods",
       "https://www.agriculture.gov.au/import/goods/plant-products/importing-plant-products-for-human-consumption",
-      "https://www.agriculture.gov.au/travelling/bringing-mailing-goods/mail"
+      "https://www.agriculture.gov.au/travelling/bringing-mailing-goods/mail",
+      "https://www.agriculture.gov.au/biosecurity-trade/import/goods/plant-products/importing-plant-products-for-human-consumption"
     ],
-    "permitFreeReviewedAt": "2026-09-30"
+    "permitFreeReviewedAt": "2026-10-13",
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct11-root/au-plant-food-provenance.json"
+    ]
   },
   {
     "code": "AZ",
@@ -239,7 +247,7 @@
     "code": "CK",
     "name": "Cook Islands",
     "status": "not_verified",
-    "rule": "The January 2021 biosecurity import specification currently linked by the official ministry Biosecurity page distinguishes PP29 dried herbs (all origins, no import permit or phytosanitary certificate, inspection) from PP23 dried plant material (all origins, import permit and fumigation/heat treatment). Other dried foods have their own separate entries; there is no blanket exemption for all dried retail foods. Tea is not named. Separately, Food Regulations 2014 regulation 18 provides a personal/family food-control exemption up to 5 kg per person for other foods; that food rule does not establish the applicable plant-biosecurity classification.",
+    "rule": "The January 2021 biosecurity import specification currently linked by the official ministry Biosecurity page distinguishes PP 29 dried herbs (all origins, no import permit or phytosanitary certificate, inspection) from PP 23 dried plant material (all origins, import permit and fumigation/heat treatment). Other dried foods have their own separate entries; there is no blanket exemption for all dried retail foods. Tea is not named. Separately, Food Regulations 2014 regulation 18 provides a personal/family food-control exemption up to 5 kg per person for other foods; that food rule does not establish the applicable plant-biosecurity classification.",
     "personalMailApplicability": "Both are commodity rules, but the appropriate classification for a personal mailed sencha pouch remains unconfirmed.",
     "quantityLimit": null,
     "authority": "Cook Islands Ministry of Agriculture Biosecurity",
@@ -258,26 +266,47 @@
       "https://agriculture.gov.ck/biosecurity/bio-security-act/",
       "https://assets.ippc.int/static/media/files/reportingobligation/2017/08/11/Cook_Islands_Biosecurity_Act_2008.pdf",
       "https://www.ippc.int/en/countries/cook-islands/reportingobligation/2017/08/biosecurity-act-2008/",
-      "https://agriculture.gov.ck/wp-content/uploads/2019/11/Biosecurity-Act-2008.pdf"
+      "https://agriculture.gov.ck/wp-content/uploads/2019/11/Biosecurity-Act-2008.pdf",
+      "https://www.ippc.int/en/countries/cook-islands/reportingobligation/4",
+      "https://environment.gov.ck/wp-content/uploads/2024/02/Biosecurity-Plan-for-Palmerston-Manihiki-and-Penrhyn.pdf",
+      "https://cook-islands.tradeportal.org/",
+      "https://cook-islands.tradeportal.org/procedure/55?l=en",
+      "https://cook-islands.tradeportal.org/procedure/56?l=en",
+      "https://faolex.fao.org/docs/pdf/cok180112.pdf",
+      "https://micor.agriculture.gov.au/plants/cook_islands_ck",
+      "https://micor.agriculture.gov.au/plants/cook_islands_ck/basil",
+      "https://faolex.fao.org/docs/pdf/cok229159.pdf",
+      "https://lrd.spc.int/work-areas/markets-for-livelihoods/biosecurity/plants/import-inspection-certification/mail-exchange/responsibilities",
+      "https://cookislandslaws.gov.ck/",
+      "https://cookislandslaws.gov.ck/api/display_pages/reg_LOCI_BIO_BPBIR26_REG3_htm",
+      "https://cookislandslaws.gov.ck/api/display_pages/part_LOCI_BIO_BFCPR25_SCH1_PT2_htm",
+      "https://cookislandslaws.gov.ck/api/display_pages/sect_LOCI_BIO_BIO08_S26_htm",
+      "https://cookislandslaws.gov.ck/api/display_pages/sect_LOCI_BIO_BIO08_S27_htm"
     ],
-    "remainingQuestion": "An applicable current specification or a general published meaning/category allocation that distinguishes PP29 dried herbs from PP23 dried plant material for manufactured infusion tea; alternatively an exhaustive register showing this type has no specification. No bespoke individual ruling is intrinsically necessary.",
+    "remainingQuestion": "The actual applicable import category/procedure in the2015 Ministry manual or another current general rule distinguishing food-grade manufactured infusion tea from PP23 dried plant material, or assigning it to PP29 dried herbs. A general category rule is sufficient; an individual tea letter is unnecessary. An exhaustive register would be another route, not an intrinsic requirement.",
     "researchAttempts": [
-      "Read the official full import specification and compared PP23 with PP29.",
+      "Read the official full import specification and compared PP 23 with PP 29.",
       "Searched official agriculture guidance for tea/processed-food or personal-mail exemption; no tea-specific answer found.",
       "Reviewed current MPI guidance dated 25 July 2025 and its section 1.2 New Zealand-origin scope; did not extend it to a Japan shipment.",
-      "Searched the agriculture authority and government trade portal for Camellia, manufactured tea and personal-post specifications; the PP23/PP29 classification remains missing. The trade-portal Food Regulations download returned HTTP 403 and is not relied on for a food exemption.",
-      "30 September independent scope reread: checked the complete 2020 biosecurity schedule, including PP23, PP26–29, PP31, PP33 and PP47–49. Specific dried fruit/herb/mushroom/vegetable concessions preclude inferring that every dried plant food automatically needs PP23 permission, but none names tea. Current ministry importing and electronic-register pages supply no additional tea or general processed-food waiver.",
-      "Retrieved the previously inaccessible Food Regulations 2014 from the official Ministry of Health host and read regulation 18, PDF pp.10–11. Other personal/family foods are limited to 5 kg, and larger quantities need Director approval. This is a food-control concession under the Ministry of Health framework; it is not a plant-biosecurity specification and does not expressly mention post. Source PDF/text saved as asia-sources/ck-food2014.*.",
+      "Searched the agriculture authority and government trade portal for Camellia, manufactured tea and personal-post specifications; the PP 23/PP 29 classification remains missing. The trade-portal Food Regulations download returned HTTP 403 and is not relied on for a food exemption.",
+      "30 September independent scope reread: checked the complete 2020 biosecurity schedule, including PP 23, PP 26–29, PP 31, PP 33 and PP 47–49. Specific dried fruit/herb/mushroom/vegetable concessions preclude inferring that every dried plant food automatically needs PP 23 permission, but none names tea. Current ministry importing and electronic-register pages supply no additional tea or general processed-food waiver.",
+      "Retrieved the previously inaccessible Food Regulations 2014 from the official Ministry of Health host and read regulation 18, PDF pp.10–11. Other personal/family foods are limited to 5 kg, and larger quantities need Director approval. This is a food-control concession under the Ministry of Health framework; it is not a plant-biosecurity specification and does not expressly mention post. Source PDF/text saved as asia-sources/ck-food 2014.*.",
       "30 September independent food-document review: reread Food Regulations 2014 regulations 16, 18–19 and 23–25. Regulation 16 advance notification concerns listed high-risk/regulatory-interest food imported for sale; regulation 18 provides the personal/family concession, and regulation 19 expressly makes general requirements subject to it. Regulations 23–25 allow product-identity checks and assessment of accompanying health/analysis certificates, but do not independently mandate a foreign certificate for every small private tea parcel. A reprocessing permit under regulation 19(4) was not applied to a finished ready-for-retail pouch. These provisions do not remove the unresolved postal scope/plant-category questions.",
-      "30 September final Pacific commodity pass: retrieved the ministry Biosecurity landing page and its January 2021 import specification, a newer current-linked document than the previously reviewed April 2020 PDF. Read the complete table and visually checked PDF page 4: PP23 dried plant material from any origin requires an import permit, no phytosanitary certificate, inspection, and pre-export fumigation/heat treatment; PP29 dried herbs from any origin requires neither permit nor phytosanitary certificate, but inspection and the prohibited-species condition apply. The document does not name tea or Camellia and has no blanket manufactured/dried-food waiver. Its processed-food entries therefore preserve the same unresolved tea-category question. PDF, extracted text and table image saved in pacific-final-source-review/ck-import-specification2021.*. The separate Ports Authority page contains only general cargo/quarantine guidance, not a tea waiver.",
-      "30 September independent legal-scope peer review: reread saved current-linked January 2021 specification PP23/PP29 and Food Regulations 2014 regulations 5, 18 and 19. PP29 is an affirmative permit-and-certificate exemption, which must not be overridden merely by calling tea dried plant material. The schedule supplies no definition placing Camellia tea within dried herbs. Regulation 18 uses personal imports and consumption by importer/family, without an express baggage-only restriction; narrowed the remaining question to the separate biosecurity category rather than demanding that the food concession explicitly mention post. No decision change.",
-      "30 September finished-tea definition review: Camellia sencha is plainly a manufactured plant food and ISPM32 Category 1 tea supports low pest risk. It does not establish that the local Herbs (dried) heading uses a broad infusion-leaf meaning rather than the narrower culinary/botanical category. The Act supplies a concrete reason why low risk alone does not settle entry: specification selection remains legally relevant for manufactured plant products. No supported or excluded decision should be forced from tea being unnamed. See pacific-finished-tea-definition-review/review-notes.json.",
+      "30 September final Pacific commodity pass: retrieved the ministry Biosecurity landing page and its January 2021 import specification, a newer current-linked document than the previously reviewed April 2020 PDF. Read the complete table and visually checked PDF page 4: PP 23 dried plant material from any origin requires an import permit, no phytosanitary certificate, inspection, and pre-export fumigation/heat treatment; PP 29 dried herbs from any origin requires neither permit nor phytosanitary certificate, but inspection and the prohibited-species condition apply. The document does not name tea or Camellia and has no blanket manufactured/dried-food waiver. Its processed-food entries therefore preserve the same unresolved tea-category question. PDF, extracted text and table image saved in pacific-final-source-review/ck-import-specification 2021.*. The separate Ports Authority page contains only general cargo/quarantine guidance, not a tea waiver.",
+      "30 September independent legal-scope peer review: reread saved current-linked January 2021 specification PP 23/PP 29 and Food Regulations 2014 regulations 5, 18 and 19. PP 29 is an affirmative permit-and-certificate exemption, which must not be overridden merely by calling tea dried plant material. The schedule supplies no definition placing Camellia tea within dried herbs. Regulation 18 uses personal imports and consumption by importer/family, without an express baggage-only restriction; narrowed the remaining question to the separate biosecurity category rather than demanding that the food concession explicitly mention post. No decision change.",
+      "30 September finished-tea definition review: Camellia sencha is plainly a manufactured plant food and ISPM 32 Category 1 tea supports low pest risk. It does not establish that the local Herbs (dried) heading uses a broad infusion-leaf meaning rather than the narrower culinary/botanical category. The Act supplies a concrete reason why low risk alone does not settle entry: specification selection remains legally relevant for manufactured plant products. No supported or excluded decision should be forced from tea being unnamed. See pacific-finished-tea-definition-review/review-notes.json.",
       "Act section 2 has a processing exception within plant material: manufacture must render the item nonviable, pest/disease-free and incapable of carrying them. But plant product separately and expressly includes any product manufactured wholly or partly from plants; regulated article includes all plant products. Consequently the former definition alone does not remove finished tea from the Act or specification system.",
-      "30 September additional primary review: The Act covers manufactured plant products; the narrower plant-material definition is not an exemption from the separate plant-product limb. Sections 25–26 require permits/certificates only where the applicable specification requires them. Section 27 is an affirmative advance written-application duty only for a type not already the subject of a specification. Current ministry-published PP29 (dried herbs) is no-permit/no-PC; PP23 (dried plant material) requires a permit. Those are genuinely competing general categories for finished infusion leaves, not merely absent literal tea naming. Recovered the complete 73-page Act directly from the current ministry Act-page link. Its PDF text layer uses faulty font encoding, while previously saved official IPPC text confirms the relevant provisions. Public WordPress media searches for import and tea returned 403; no alternate specification was retrieved and no access bypass attempted."
+      "30 September additional primary review: The Act covers manufactured plant products; the narrower plant-material definition is not an exemption from the separate plant-product limb. Sections 25–26 require permits/certificates only where the applicable specification requires them. Section 27 is an affirmative advance written-application duty only for a type not already the subject of a specification. Current ministry-published PP 29 (dried herbs) is no-permit/no-PC; PP 23 (dried plant material) requires a permit. Those are genuinely competing general categories for finished infusion leaves, not merely absent literal tea naming. Recovered the complete 73-page Act directly from the current ministry Act-page link. Its PDF text layer uses faulty font encoding, while previously saved official IPPC text confirms the relevant provisions. Public WordPress media searches for import and tea returned 403; no alternate specification was retrieved and no access bypass attempted.",
+      "11 October official-source follow-up: Read the current official Biosecurity, Importing, and Electronic Register pages through the web reader, confirmed the currently linked specification, and read the live IPPC legislation index. No new literal-tea or general manufacture rule recovered. Did not substitute a traveler guide or New Zealand-origin concession.",
+      "Read the complete current MoA commodity table again, compared plant/plant-material/plant-product definitions, followed newly surfaced official trade-portal biosecurity procedure55/56 and processed-food headings, and retrieved the official National Environment Service island Biosecurity Plan. The latter references the2015 Ministry manual for internal movements but is not itself a manufactured-tea import specification. No traveler or animal-product route substituted.",
+      "12October targeted official Ministry/SPC/tourism/customs category/manual queries recovered this additional original national strategy. No manufactured-tea allocation or operative exemption was recovered. Traveller articles, export posters, internal-only instructions and foreign-country herbs definitions were not substituted; old failed URLs were not retried.",
+      "13 October independent category pass: reread operative PP table and Act extracts, pursued local category/manual and new official Australian Micor routes. The current Micor country index has 27 cases and the relevant-looking basil case is fresh Ocimum only. No manufactured Camellia allocation recovered. This is bounded no-progress on the decisive category issue and is not a completed decision.",
+      "13 October renewed official-online search: the national 2019–2025 invasive-species strategy identifies a biosecurity manual revised in 2014 covering inward cargo, but does not reproduce its manufactured-food allocation. Newly accessible SPC country, plant and mail procedures defer to national import conditions and do not decide PP23 versus PP29. SPC distinguishes routine Permit to Land from advance Import Permit; no adverse paperwork requirement is inferred from an arrival form.",
+      "23 October 2026: recovered the official 2025 fees/charges/penalties regulations and schedules and the 2026 passenger-information regulations, together with current Act sections 2 and 25–28. They govern fees, penalties and passenger information; none assigns manufactured tea to PP23 or PP29. The current applicable commodity specification remains unresolved."
     ],
-    "reviewedAt": "2026-09-30",
+    "reviewedAt": "2026-10-13",
     "permitFreeDecision": "unresolved",
-    "permitFreeReason": "Camellia sencha is plainly a manufactured plant food and ISPM32 Category 1 tea supports low pest risk. It does not establish that the local Herbs (dried) heading uses a broad infusion-leaf meaning rather than the narrower culinary/botanical category. The Act supplies a concrete reason why low risk alone does not settle entry: specification selection remains legally relevant for manufactured plant products. No supported or excluded decision should be forced from tea being unnamed.",
+    "permitFreeReason": "Camellia sencha is plainly a manufactured plant food and ISPM 32 Category 1 tea supports low pest risk. It does not establish that the local Herbs (dried) heading uses a broad infusion-leaf meaning rather than the narrower culinary/botanical category. The Act supplies a concrete reason why low risk alone does not settle entry: specification selection remains legally relevant for manufactured plant products. No supported or excluded decision should be forced from tea being unnamed.",
     "permitFreeSources": [
       "https://agriculture.gov.ck/wp-content/uploads/2021/01/Update-Import-Specification-6-January-2021..pdf",
       "https://agriculture.gov.ck/biosecurity/",
@@ -292,9 +321,15 @@
       "https://www.maff.go.jp/j/pr/aff/2204/spe1_02.html",
       "https://agriculture.gov.ck/biosecurity/bio-security-act/",
       "https://assets.ippc.int/static/media/files/reportingobligation/2017/08/11/Cook_Islands_Biosecurity_Act_2008.pdf",
-      "https://www.ippc.int/en/countries/cook-islands/reportingobligation/2017/08/biosecurity-act-2008/"
+      "https://www.ippc.int/en/countries/cook-islands/reportingobligation/2017/08/biosecurity-act-2008/",
+      "https://www.ippc.int/en/countries/cook-islands/reportingobligation/4",
+      "https://environment.gov.ck/wp-content/uploads/2024/02/Biosecurity-Plan-for-Palmerston-Manihiki-and-Penrhyn.pdf",
+      "https://cook-islands.tradeportal.org/",
+      "https://cook-islands.tradeportal.org/procedure/55?l=en",
+      "https://cook-islands.tradeportal.org/procedure/56?l=en",
+      "https://faolex.fao.org/docs/pdf/cok180112.pdf"
     ],
-    "permitFreeReviewedAt": "2026-09-30",
+    "permitFreeReviewedAt": "2026-10-13",
     "paperworkType": "unresolved_product_classification",
     "requiredDocument": "If PP29 applies: ordinary inspection with no permit/certificate. If PP23 applies: advance import permit and prescribed fumigation/heat treatment. Tea category remains unverified. Food regulation 18 requires Director approval above its personal-food quantity allowance.",
     "foodImportReview": "No independent blanket special-document obligation established for the described private 100 g postal food order; this does not establish agricultural clearance.",
@@ -322,7 +357,13 @@
       "docs/reports/tea-audit-work/remaining-six-primary-review/ck-media-tea-403.html",
       "docs/reports/tea-audit-work/pacific-final-source-review/ck-import-specification2021.pdf",
       "docs/reports/tea-audit-work/pacific-finished-tea-definition-review/ck-act-official-web-extract.json",
-      "docs/reports/tea-audit-work/pacific-finished-tea-definition-review/ck-act-definitions-official-web-extract.json"
+      "docs/reports/tea-audit-work/pacific-finished-tea-definition-review/ck-act-definitions-official-web-extract.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/ck-ippc-current-legislation.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-ippc-current-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/initial-provenance.json",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ck-aquatic-strategy2018.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ck-aquatic-strategy2018.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/new-primary-provenance.json"
     ],
     "additionalOfficialReview": {
       "code": "CK",
@@ -348,6 +389,202 @@
         "pacific-finished-tea-definition-review/ck-act-official-web-extract.json",
         "pacific-finished-tea-definition-review/ck-act-definitions-official-web-extract.json"
       ]
+    },
+    "additionalOfficialReviewOct11": {
+      "reviewedAt": "2026-10-11",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "mainArraysEdited": false,
+      "authorityContacts": false,
+      "liveChangesMade": false,
+      "code": "CK",
+      "finding": "The current official ministry Biosecurity page still links the 6 January 2021 import specification. The named Electronic Biosecurity Register page publishes forms and the Act, but does not provide a general manufactured-tea category allocation. Current live IPPC records add no newer commodity rule. PP29 dried herbs versus PP23 dried plant material remains unresolved for finished Camellia infusion leaves.",
+      "researchAttempt": "Read the current official Biosecurity, Importing, and Electronic Register pages through the web reader, confirmed the currently linked specification, and read the live IPPC legislation index. No new literal-tea or general manufacture rule recovered. Did not substitute a traveler guide or New Zealand-origin concession.",
+      "preciseRemainingEvidence": "An applicable current specification or a general published meaning/category allocation that distinguishes PP 29 dried herbs from PP 23 dried plant material for manufactured infusion tea; alternatively an exhaustive register showing this type has no specification. No bespoke individual ruling is intrinsically necessary.",
+      "sources": [
+        "https://agriculture.gov.ck/biosecurity/",
+        "https://agriculture.gov.ck/biosecurity/importing/",
+        "https://agriculture.gov.ck/biosecurity/register-forms/",
+        "https://agriculture.gov.ck/wp-content/uploads/2021/01/Update-Import-Specification-6-January-2021..pdf",
+        "https://www.ippc.int/en/countries/cook-islands/reportingobligation/4"
+      ],
+      "sourceFiles": [
+        "official-oct11-asia/ck-ippc-current-legislation.html",
+        "official-oct11-asia/pacific-ippc-current-provenance.json",
+        "official-oct11-asia/initial-provenance.json"
+      ],
+      "notInferred": "The page calls itself an electronic register but its displayed links do not prove completeness of all commodity specifications. An unsuccessful tea search does not prove there is no specification and cannot alone trigger section 27. Low pest risk does not resolve the affirmative local PP23/PP29 selection."
+    },
+    "additionalPacificFollowupOct11": {
+      "reviewedAt": "2026-10-11",
+      "code": "CK",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "finding": "The currently linked PP23 and PP29 specifications remain actual competing general categories. Low pest-risk manufacturing evidence does not resolve the local dried-herbs heading. Plant-material manufacture exception does not erase the Act separate manufactured plant-product/plant limbs or its specification mechanism. New official environmental plan confirms the Ministry2015 Manual of Biosecurity Procedures reference; its content was not recovered. Current public trade portal has a processed-food navigation category, but the advertised biosecurity procedure pages return only the navigation/index and no operative tea/category rules. The index also includes animal-product import procedures, which cannot be applied to plant tea.",
+      "permitRule": "Sections25–26 make permit/certificate requirements specification-dependent. Section27 advance written application is mandatory only when the type has no existing specification. Not recovering the category/register is not proof of that premise.",
+      "remaining": "Current applicable scope/allocation of PP29 dried herbs versus PP23 dried plant material for fully manufactured Camellia infusion tea, or an actual exhaustive register establishing no specification exists. A general Ministry manual/category definition can suffice; no bespoke tea letter is necessary.",
+      "sources": [
+        "https://environment.gov.ck/wp-content/uploads/2024/02/Biosecurity-Plan-for-Palmerston-Manihiki-and-Penrhyn.pdf",
+        "https://cook-islands.tradeportal.org/",
+        "https://cook-islands.tradeportal.org/procedure/55?l=en",
+        "https://cook-islands.tradeportal.org/procedure/56?l=en"
+      ],
+      "sourceFiles": [
+        "official-oct11-asia/pacific-additional/ck-environment-internal-plan.pdf",
+        "official-oct11-asia/pacific-additional/ck-environment-internal-plan.txt",
+        "official-oct11-asia/pacific-additional/ck-environment-plan-provenance.json",
+        "official-oct11-asia/pacific-additional/ck-tradeportal-current.html",
+        "official-oct11-asia/pacific-additional/ck-tradeportal-links.json",
+        "official-oct11-asia/pacific-additional/ck-current-procedures-provenance.json",
+        "official-oct11-asia/pacific-additional/ck-permit-procedure.html",
+        "official-oct11-asia/pacific-additional/ck-land-clearance-procedure.html"
+      ],
+      "researchAttempt": "Read the complete current MoA commodity table again, compared plant/plant-material/plant-product definitions, followed newly surfaced official trade-portal biosecurity procedure55/56 and processed-food headings, and retrieved the official National Environment Service island Biosecurity Plan. The latter references the2015 Ministry manual for internal movements but is not itself a manufactured-tea import specification. No traveler or animal-product route substituted.",
+      "affirmativeGuidanceAssessment": {
+        "officialPage": "https://agriculture.gov.ck/biosecurity/importing/",
+        "actualScope": "The ministry current Importing page expressly requires permits for live animals and nursery stock, and generally tells importers to establish permitted entry. Its food paragraph does not prescribe an unqualified permit for all finished plant-origin foods. Current PP29 is an affirmative no-permit/no-PC rule, so it cannot be treated as though no relevant exception exists merely because the dried-tea allocation is unresolved.",
+        "feePage": "https://agriculture.gov.ck/products/",
+        "feeQualification": "The current service-fee table lists plant-whole/cuttings/seed permits; accompanied/unaccompanied food certificate entries are in its EXPORT PASSENGER section. A fee tariff/export service is not a universal domestic food-import certificate rule.",
+        "decision": "unresolved"
+      }
+    },
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ck-environment-internal-plan.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ck-environment-internal-plan.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ck-environment-plan-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ck-tradeportal-current.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ck-tradeportal-links.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ck-current-procedures-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ck-permit-procedure.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ck-land-clearance-procedure.html",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ck-aquatic-strategy2018.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ck-aquatic-strategy2018.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/new-primary-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-cook/micor-current-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-cook/micor-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-cook/ck-category-review-oct13.json",
+      "docs/reports/tea-audit-work/official-oct13-cook/ck-micor-official-web-read.json",
+      "docs/reports/tea-audit-work/official-oct13-pacific-online/ck-ki-new-public-source-review-oct13.json",
+      "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json"
+    ],
+    "sourceAssessment": "The currently linked PP23 and PP29 specifications remain actual competing general categories. Low pest-risk manufacturing evidence does not resolve the local dried-herbs heading. Plant-material manufacture exception does not erase the Act separate manufactured plant-product/plant limbs or its specification mechanism. New official environmental plan confirms the Ministry2015 Manual of Biosecurity Procedures reference; its content was not recovered. Current public trade portal has a processed-food navigation category, but the advertised biosecurity procedure pages return only the navigation/index and no operative tea/category rules. The index also includes animal-product import procedures, which cannot be applied to plant tea. The ministry current Importing page expressly requires permits for live animals and nursery stock, and generally tells importers to establish permitted entry. Its food paragraph does not prescribe an unqualified permit for all finished plant-origin foods. Current PP29 is an affirmative no-permit/no-PC rule, so it cannot be treated as though no relevant exception exists merely because the dried-tea allocation is unresolved. Recovered the complete official2018 National Strategy on Aquatic Biosecurity, prepared by the Cook Islands Ministry of Marine Resources with Pacific Community assistance. Table3/p9 (PDF15) identifies the2015 Ministry Manual of Biosecurity Procedures as covering incoming clearances, imports/export certification and internal movements. This corroborates that the manual can contain an applicable import category/procedure; it does not supply the manual itself or allocate manufactured tea between PP29 and PP23. Fully industrial steamed/rolled/dried tea differs from simply dried raw botanical material, but that technical fact does not establish the domestic PP29 dried-herbs scope. The Act also retains manufactured plant-product coverage. No current source was found that assigns this tea to the favorable PP29 class or otherwise makes an applicable no-document specification. No blanket permit conclusion follows either. A fresh independent pass found no operative rule resolving the PP23/PP29 classification. The current Australian official Micor index displays 27 Cook Islands commodity cases, but none allocates finished tea; its fresh-basil case concerns Ocimum basilicum and cannot be applied to manufactured Camellia. Micor is not the complete Cook Islands statutory register, so absence there does not trigger section 27. The existing favorable dried-herbs specification and adverse dried-plant-material specification remain competing categories. Ordinary manufacture and low pest risk do not themselves erase the Act’s separate manufactured plant-product limb. Keep unresolved without converting this bounded research attempt into a completed destination.",
+    "additionalPrimaryReviewOct12": {
+      "reviewedAt": "2026-10-12",
+      "retrievedInTimezone": "Asia/Tokyo",
+      "capturedAtUTC": "2026-10-11T15:17:58.638554+00:00",
+      "scope": "Paid one100g original factory-steamed, rolled and hot-air-dried plain Japanese Camellia sinensis tea by post to an individual for own consumption; no permits, certificates, special registration or advance agency notice; ordinary declaration, invoice and arrival inspection/release allowed.",
+      "mainArraysEdited": false,
+      "liveChangesMade": false,
+      "authorityContacts": false,
+      "code": "CK",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "newFinding": "Recovered the complete official2018 National Strategy on Aquatic Biosecurity, prepared by the Cook Islands Ministry of Marine Resources with Pacific Community assistance. Table3/p9 (PDF15) identifies the2015 Ministry Manual of Biosecurity Procedures as covering incoming clearances, imports/export certification and internal movements. This corroborates that the manual can contain an applicable import category/procedure; it does not supply the manual itself or allocate manufactured tea between PP29 and PP23.",
+      "categoryAssessment": "Fully industrial steamed/rolled/dried tea differs from simply dried raw botanical material, but that technical fact does not establish the domestic PP29 dried-herbs scope. The Act also retains manufactured plant-product coverage. No current source was found that assigns this tea to the favorable PP29 class or otherwise makes an applicable no-document specification. No blanket permit conclusion follows either.",
+      "preciseRemainingEvidence": "The actual applicable import category/procedure in the2015 Ministry manual or another current general rule distinguishing food-grade manufactured infusion tea from PP23 dried plant material, or assigning it to PP29 dried herbs. A general category rule is sufficient; an individual tea letter is unnecessary. An exhaustive register would be another route, not an intrinsic requirement.",
+      "sources": [
+        "https://faolex.fao.org/docs/pdf/cok180112.pdf"
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct12-pacific/ck-aquatic-strategy2018.pdf",
+        "docs/reports/tea-audit-work/official-oct12-pacific/ck-aquatic-strategy2018.txt",
+        "docs/reports/tea-audit-work/official-oct12-pacific/new-primary-provenance.json"
+      ],
+      "researchAttempt": "12October targeted official Ministry/SPC/tourism/customs category/manual queries recovered this additional original national strategy. No manufactured-tea allocation or operative exemption was recovered. Traveller articles, export posters, internal-only instructions and foreign-country herbs definitions were not substituted; old failed URLs were not retried.",
+      "notInferred": "No specification absence from an empty web search and no section27 duty from missing public records."
+    },
+    "independentCategoryReviewOct13": {
+      "code": "CK",
+      "reviewedAt": "2026-10-13",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "passClassification": "bounded no-progress on the decisive category question",
+      "scope": "Paid postal purchase from Japan of one original factory-sealed 100 g pouch of fully steamed, rolled, hot-air dried and finished plain Camellia sinensis sencha for private own consumption. No permits, certificates, registration or advance authority notice; routine arrival declaration, inspection and release allowed.",
+      "existingEvidenceActuallyRead": [
+        "Main CK row in asia.json, including prior searches and precise remaining evidence.",
+        "Complete extracted January 2021 specification table, with plant rows PP1–PP50 and PPF entries specifically compared.",
+        "Existing official NPPO web extracts for Biosecurity Act 2008 section 2 and sections 23–28. The reused Oct12 text file has broken font encoding and was not treated as readable statutory text."
+      ],
+      "findings": [
+        "PP23 requires a permit for dried plant material and PP29 waives permit and phytosanitary certificate for dried herbs. The table separately specifies dried fruits, mushrooms, tobacco and dried vegetables. It contains no generic all-processed-food exemption.",
+        "Section 2 narrows plant material for specified manufacturing effects, but plant product expressly covers products manufactured wholly or partly from plants, and regulated article covers plants and plant products. Thus manufacture alone does not remove tea from the specification framework.",
+        "Section 26(2)(c) limits requirements to reasonably necessary risk reduction and section 26(3) requires regard to international standards, but neither self-executes an ISPM32 permit waiver. Section 27 requires an advance application if the type or origin is not covered by a specification; missing research evidence is not proof of that statutory trigger.",
+        "A newly checked current Australian official Micor country page displays 27 Cook Islands cases, concerning fresh produce, sowing seed, nursery material and timber. It supplies no finished-tea category. This Australian export-requirements collection is not the exhaustive Cook Islands statutory register, so its missing tea row establishes neither permission nor prohibition.",
+        "The Micor basil entry, reviewed 18 July 2026 and referring to NPPO correspondence of 12 October 2018, expressly concerns fresh Ocimum basilicum. Its certificate conditions cannot classify dried manufactured Camellia tea."
+      ],
+      "newOfficialSources": [
+        {
+          "url": "https://micor.agriculture.gov.au/plants/cook_islands_ck",
+          "readMethod": "Web reader full country index, 63 lines, 27 of 27 displayed records",
+          "scopeLimit": "Official Australian exporter guidance; not a complete Cook Islands statutory import register."
+        },
+        {
+          "url": "https://micor.agriculture.gov.au/plants/cook_islands_ck/basil",
+          "readMethod": "Web reader full case, 133 lines",
+          "scopeLimit": "Fresh Ocimum basilicum only, not PP29 dried-herb allocation."
+        }
+      ],
+      "searchAudit": [
+        {
+          "target": "Local legal meaning of dried herbs / PP29 and applicable manufacturer categories",
+          "queries": [
+            "\"Cook Islands\" \"PP 29\"",
+            "\"Cook Islands\" \"manufactured\" \"herbs\" biosecurity",
+            "\"Cook Islands\" \"herbs\" \"Camellia\""
+          ],
+          "result": "No new operative category allocation; ignored commercial listings, foreign-country standards and unrelated hits."
+        },
+        {
+          "target": "Actual Ministry manual or import pamphlet",
+          "queries": [
+            "\"Cook Islands\" \"Manual of Biosecurity Procedures\" filetype:pdf",
+            "\"Cook Islands\" \"biosecurity manual\" \"2015\"",
+            "\"Cook Islands\" \"Bio-Import\" pamphlet"
+          ],
+          "result": "Existing manual references or export guidance resurfaced, not the manual or a new import rule. Known failed Ministry media API was not retried."
+        },
+        {
+          "target": "Independent official export-country record with Cook Islands NPPO source",
+          "queries": [
+            "site:micor.agriculture.gov.au/plants/cook_islands_ck \"Tea\"",
+            "site:micor.agriculture.gov.au \"Cook Islands\" \"Dried\" \"herbs\"",
+            "site:micor.agriculture.gov.au \"Cook Islands\" \"Manufactured\""
+          ],
+          "result": "Recovered current country index and fresh basil case, neither supplies the missing dried-tea category."
+        }
+      ],
+      "remainingQuestion": "The actual general meaning or allocation of PP29 dried herbs versus PP23 dried plant material for fully manufactured Camellia infusion leaves, or another applicable general specification. The 2015 Ministry Manual of Biosecurity Procedures remains unrecovered. No individual tea-named letter is intrinsically required.",
+      "sourceAssessment": "A fresh independent pass found no operative rule resolving the PP23/PP29 classification. The current Australian official Micor index displays 27 Cook Islands commodity cases, but none allocates finished tea; its fresh-basil case concerns Ocimum basilicum and cannot be applied to manufactured Camellia. Micor is not the complete Cook Islands statutory register, so absence there does not trigger section 27. The existing favorable dried-herbs specification and adverse dried-plant-material specification remain competing categories. Ordinary manufacture and low pest risk do not themselves erase the Act’s separate manufactured plant-product limb. Keep unresolved without converting this bounded research attempt into a completed destination.",
+      "notInferred": [
+        "No unlisted-product requirement from an unsuccessful search.",
+        "No categorical tea prohibition from PP23 while PP29 scope remains unresolved.",
+        "No permit waiver from tariff rates, observed trade flows, retail availability or traveler anecdotes.",
+        "No New Zealand-origin concession extended to Japan."
+      ],
+      "evidenceUrls": [
+        "https://micor.agriculture.gov.au/plants/cook_islands_ck",
+        "https://micor.agriculture.gov.au/plants/cook_islands_ck/basil"
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct13-cook/micor-current-provenance.json",
+        "docs/reports/tea-audit-work/official-oct13-cook/micor-provenance.json",
+        "docs/reports/tea-audit-work/official-oct13-cook/ck-micor-official-web-read.json"
+      ],
+      "mainRowsEdited": false,
+      "liveChangesMade": false,
+      "authorityContacts": false
+    },
+    "renewedOnlineReviewOct13": {
+      "evidenceFile": "docs/reports/tea-audit-work/official-oct13-pacific-online/ck-ki-new-public-source-review-oct13.json",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "authorityContactMade": false
+    },
+    "renewedOnlineReviewOct23": {
+      "evidenceFile": "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "authorityContactMade": false
     }
   },
   {
@@ -435,7 +672,17 @@
     "permitFreeReviewedAt": "2026-09-30",
     "paperworkType": "ordinary customs/biosecurity declaration and arrival inspection; no exporter certificate or advance import permit under the specified route",
     "quantityLimitKg": 2,
-    "quantityLimitBasis": "DHS Food Safety Standards 2022, 8.4.5: total of all other personal-consumption foods per person; other food in the shipment shares the 2 kg allowance."
+    "quantityLimitBasis": "DHS Food Safety Standards 2022, 8.4.5: total of all other personal-consumption foods per person; other food in the shipment shares the 2 kg allowance.",
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json"
+    ],
+    "sourceAssessment": "23 October 2026: current quarantine rules retain the manufactured hermetically sealed shelf-stable food exemption and dried-food inspection rule. The freshly downloaded DHS Food Safety Standards 2022, printed page 57, confirms a total 2 kg other-food allowance per person. Twenty 100 g pouches use the full allowance when no other foods are included.",
+    "restoredRouteReviewOct23": {
+      "file": "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json",
+      "decisionChanged": false,
+      "reviewedAt": "2026-10-23"
+    },
+    "packagingCondition": "The actual original factory pouch must be hermetically sealed and the tea shelf-stable without refrigeration. An ordinary closed or merely described-as-sealed pouch does not establish this condition. The cited exemption does not require a special manufacturer or exporter certificate."
   },
   {
     "code": "GE",
@@ -687,9 +934,29 @@
       "https://www.fao.org/gm-platform/browse-information/country-details/kiribati/en",
       "https://faolex.fao.org/docs/pdf/kir51665.pdf",
       "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Zdravje-rastlin/IZVOZ-rastline/mednarodni-standardi-ISPM/ISPM_32_2009_En_2015-12-22_PostCPM10_InkAmReformatted.pdf",
-      "https://kiribati.tradeportal.org/procedure/119/step/141"
+      "https://kiribati.tradeportal.org/procedure/119/step/141",
+      "https://www.melad.gov.ki/index.php?option=com_quix&view=page&id=78&Itemid=425",
+      "https://www.melad.gov.ki/index.php?option=com_quix&view=page&id=77&Itemid=469",
+      "https://www.melad.gov.ki/images/ald/applications/guide.pdf",
+      "https://www.melad.gov.ki/images/ald/applications/import.pdf",
+      "https://www.melad.gov.ki/images/ald/publication/import.pdf",
+      "https://www.ippc.int/en/countries/kiribati/reportingobligation/4",
+      "https://www.paclii.org/ki/legis/sub_leg/",
+      "https://www.cbd.int/doc/meetings/bs/cphtpiws-2017-01/official/cphtpiws-2017-01-02-en.pdf",
+      "https://melad.gov.ki/images/ald/publication/5-Year_Agriculture_Action_Framework_May_2022_For_Ereata_Lite.pdf",
+      "https://www.ecolex.org/fr/details/legislation/plants-ordinance-cap-72-lex-faoc051665/",
+      "https://www.fao.org/faolex/country-profiles/general-profile/en/?iso3=kir",
+      "https://www.fao.org/faolex/results/details/en/c/LEX-FAOC109232",
+      "https://faolex.fao.org/docs/pdf/kir109232.pdf",
+      "https://kiribati.tradeportal.org/Laws?l=gl",
+      "https://kiribati.tradeportal.org/Laws?l=gl&page=2",
+      "https://kiribati.tradeportal.org/Laws?l=gl&page=3",
+      "https://kiribati.tradeportal.org/Laws?l=gl&page=4",
+      "https://kiribati.tradeportal.org/media/Subsidiary%20legislation%20to%20Quarantine%20Ordinance.pdf",
+      "https://lrd.spc.int/work-areas/markets-for-livelihoods/biosecurity/plants/import-inspection-certification/mail-exchange/responsibilities",
+      "https://www.melad.gov.ki/"
     ],
-    "remainingQuestion": "Current section 26 specification/saved earlier instrument covering finished plant-origin foods, or the relevant complete register showing none exists and thus triggering section 27. ISPM32 tea risk evidence is relevant to the Director’s section26 assessment but does not remove the Act’s unconditional manufactured-product scope.",
+    "remainingQuestion": "Applicable current section26 specification, or a compatible former section6(2) notice/other general administrative decision still operating under107(2)–(4), sufficient to decide the finished-food document duties. A current general published processed-food allocation with operative authority would also suffice. Do not infer the section27 new-specification application premise from incomplete online records; a complete relevant register is only an alternative route.",
     "researchAttempts": [
       "Read MELAD incoming-mail and import-permit services.",
       "Downloaded Biosecurity Act 2011 and read the plant-product definition, sections 24–28 and the written-exemption mechanism in section 31.",
@@ -698,12 +965,19 @@
       "Checked the agriculture ministry’s newer website and Kiribati’s FAO country submission, which allocates prepacked processed-food inspection to Health; neither publishes a legal tea-specific biosecurity waiver.",
       "Continued exact tea/Camellia/import-specification searches; no published applicable specification or written exemption found.",
       "30 September independent scope reread: Act PDF pp.17–18 confirms unqualified manufactured-product and regulated-article definitions; pp.41–46 confirms conditional permit/certificate provisions and the no-existing-specification trigger for advance application. Section 80, p.91, provides for an office-based public register, so unsuccessful online searches cannot prove absence of a specification. Rechecked MELAD service text and the national FAO submission allocating processed/prepackaged food to Health; neither supplies the missing tea specification or a biosecurity waiver.",
-      "30 September independent food-document review: reread Food Regulations and Standards 2014 sections 53–64 in the FAO-hosted enacted text. Section 56 expressly exempts personal-consumption imports up to 10 kg from food-legislation requirements; section 57 permits identity-document checks for personal food. Sections 58–59 assess accompanying sanitary/analysis certificates and section 64 provides an inspector-issued arrival release permit. These provisions do not establish an advance foreign certificate or special registration obligation for every 100 g personal parcel; ordinary identity/arrival clearance is distinct from special advance paperwork. The existing biosecurity-specification gap remains unresolved. Saved text as pacific-food-sources/ki-food2014.*.",
+      "30 September independent food-document review: reread Food Regulations and Standards 2014 sections 53–64 in the FAO-hosted enacted text. Section 56 expressly exempts personal-consumption imports up to 10 kg from food-legislation requirements; section 57 permits identity-document checks for personal food. Sections 58–59 assess accompanying sanitary/analysis certificates and section 64 provides an inspector-issued arrival release permit. These provisions do not establish an advance foreign certificate or special registration obligation for every 100 g personal parcel; ordinary identity/arrival clearance is distinct from special advance paperwork. The existing biosecurity-specification gap remains unresolved. Saved text as pacific-food-sources/ki-food 2014.*.",
       "30 September bounded remaining-scope review: Biosecurity Act 2011 section 107(2)–(4) preserves compatible old subsidiary rules, treating relevant import-treatment provisions as section 26 specifications. The 1976 Plants Ordinance itself was repealed; its sections 6 and 14 depend on notices/permits and its two schedules are forms/export fees, not an applicable tea specification. The missing existing specification therefore may be a saved older instrument, not necessarily a new 2011 publication. No such operative tea notice was recovered.",
       "30 September definition/ISPM review: read full Act sections 2, 9, 24–31, 80 and 107 against the verified ISPM 32 Category 1 tea example. Section 26(3)(b) requires regard to international standards; it does not replace the import-specification mechanism or exclude manufactured plant products from section 2. ISPM 32 does not itself establish whether the existing Kiribati specification permits this parcel without special paperwork. No new request to inaccessible agriculture routes was made. Retained unresolved without adding a hypothetical food-law blocker.",
-      "30 September additional primary review: Biosecurity Act 2011 section 2 unconditionally includes manufactured plant products among regulated articles. Section 26 determines whether particular goods require a permit or PC, not a blanket permit rule. Section 27 expressly requires advance written application if the type has no specification. Sections 26(8), 79 and 80 provide a public register and office/Island Council inspection routes; electronic keeping is permissive. Compatible earlier instruments may survive through section 107. Re-read the full enacted statute including the public-register mechanism and current ministry incoming-mail/permit service page. The saved trade-portal procedure119/step141 is a meat workflow, not a general plant-food import specification. No public general processing exemption or complete online register was established; no repeated failed source routes pursued."
+      "30 September additional primary review: Biosecurity Act 2011 section 2 unconditionally includes manufactured plant products among regulated articles. Section 26 determines whether particular goods require a permit or PC, not a blanket permit rule. Section 27 expressly requires advance written application if the type has no specification. Sections 26(8), 79 and 80 provide a public register and office/Island Council inspection routes; electronic keeping is permissive. Compatible earlier instruments may survive through section 107. Re-read the full enacted statute including the public-register mechanism and current ministry incoming-mail/permit service page. The saved trade-portal procedure 119/step 141 is a meat workflow, not a general plant-food import specification. No public general processing exemption or complete online register was established; no repeated failed source routes pursued.",
+      "11 October official-source follow-up: Read all current-linked agriculture application, publication and legislation pages and downloaded the three advertised import PDFs. Confirmed the two country/commodity copies are byte-identical and the guide has its own narrow marine-sediment scope. Read the actual ministry Biosecurity and Plant Health page, which lists inspection of incoming mail and issuance of import permits without giving the finished-tea specification.",
+      "Rechecked the complete statutory conditional-document clauses against the actual public register mechanism and previously recovered ministry PDFs. A new regional legal-library subsidiary index request returned403 and supplies no operative saved notice. Did not infer prohibition from the missing country/table entry or import clearance from the GM-specific FAO national submission.",
+      "12October searched for saved former general notices/current register or manufactured-food conditions and recovered the former actual parent law. Neither its permit duty nor its favorable manufacture definition was falsely carried over wholesale to2011. No new operative notice from an exhausted legal-index route was assumed.",
+      "13October: read/visually verified complete CBD2017 legislation appendix and2022 domestic action plan. Neither the unverified2005 regulation title nor planned newregulation establishes current private-tea specification or its absence.",
+      "13 October bounded archival follow-up: traced one ECOLEX/FAOLEX legislative chain and recovered Legal Notice No. 2 of 1984 as a complete, visually verified Gazette scan. Its former section 11 Makin Island/babai domestic movement scope cannot establish a finished-tea import specification. The four-item FAO plant-law index is not the current statutory register; its omission of Biosecurity Regulations (2005) does not establish absence. Preserved the unresolved decision and the exact operative-specification dependency.",
+      "13 October renewed official-online search: retrieved all four official trade-law catalogue pages and the actual 1977 Quarantine Ordinance subsidiary PDF. Its human-health notices do not establish the missing plant-import specification. The catalogue is not an exhaustive statutory register. Newly accessible SPC regional mail procedures distinguish arrival release from advance import permits but do not establish a national section 26 specification or section 107 saved category.",
+      "23 October 2026: current ministry service and incoming-mail information still expose no applicable finished-food specification; the linked guide is the marine-sediment specification. The section 26 / saved section 107 instrument gap remains unresolved; absence from public search does not establish a section 27 application duty."
     ],
-    "reviewedAt": "2026-09-30",
+    "reviewedAt": "2026-10-13",
     "permitFreeDecision": "unresolved",
     "permitFreeReason": "Manufactured tea is within the Act’s unqualified plant-product/regulated-article definitions, but that alone does not establish a permit or certificate: sections 25–26 expressly condition those documents on commodity specifications. Failure to locate a specification online is not proof that none exists; section 80 makes the register available at the Director’s office and Island Council offices. Section 27 would require an unacceptable advance application only if there is no existing specification. Routine arrival clearance/inspection is not treated as a special-paperwork blocker. The published personal-food concession does not settle the missing biosecurity specification.",
     "permitFreeSources": [
@@ -715,9 +989,22 @@
       "https://agriculture.melad.gov.ki/",
       "https://www.fao.org/gm-platform/browse-information/country-details/kiribati/en",
       "https://faolex.fao.org/docs/pdf/kir51665.pdf",
-      "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Zdravje-rastlin/IZVOZ-rastline/mednarodni-standardi-ISPM/ISPM_32_2009_En_2015-12-22_PostCPM10_InkAmReformatted.pdf"
+      "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Zdravje-rastlin/IZVOZ-rastline/mednarodni-standardi-ISPM/ISPM_32_2009_En_2015-12-22_PostCPM10_InkAmReformatted.pdf",
+      "https://www.melad.gov.ki/index.php?option=com_quix&view=page&id=78&Itemid=425",
+      "https://www.melad.gov.ki/index.php?option=com_quix&view=page&id=77&Itemid=469",
+      "https://www.melad.gov.ki/images/ald/applications/guide.pdf",
+      "https://www.melad.gov.ki/images/ald/applications/import.pdf",
+      "https://www.melad.gov.ki/images/ald/publication/import.pdf",
+      "https://www.ippc.int/en/countries/kiribati/reportingobligation/4",
+      "https://www.paclii.org/ki/legis/sub_leg/",
+      "https://www.cbd.int/doc/meetings/bs/cphtpiws-2017-01/official/cphtpiws-2017-01-02-en.pdf",
+      "https://melad.gov.ki/images/ald/publication/5-Year_Agriculture_Action_Framework_May_2022_For_Ereata_Lite.pdf",
+      "https://www.ecolex.org/fr/details/legislation/plants-ordinance-cap-72-lex-faoc051665/",
+      "https://www.fao.org/faolex/country-profiles/general-profile/en/?iso3=kir",
+      "https://www.fao.org/faolex/results/details/en/c/LEX-FAOC109232",
+      "https://faolex.fao.org/docs/pdf/kir109232.pdf"
     ],
-    "permitFreeReviewedAt": "2026-09-30",
+    "permitFreeReviewedAt": "2026-10-13",
     "paperworkType": "unresolved_existing_biosecurity_specification",
     "requiredDocument": "Depends on the existing section 26 specification. A written advance specification application is mandatory under section 27 only if no specification exists; an exemption request under section 31 is special advance paperwork. Ordinary section 24 arrival clearance/inspection alone would be compatible with the store constraint.",
     "foodImportReview": "No independent blanket special-document obligation established for the described private 100 g postal food order; this does not establish agricultural clearance.",
@@ -743,7 +1030,31 @@
       "docs/reports/tea-audit-work/ki-to-definition-review/ki-act2011.pdf",
       "docs/reports/tea-audit-work/ki-to-definition-review/ki-act2011.txt",
       "docs/reports/tea-audit-work/official-online-recovery-2026-09-30/asia/ki-tradefood.html",
-      "docs/reports/tea-audit-work/official-online-recovery-2026-09-30/asia/ki-tradefood-links.json"
+      "docs/reports/tea-audit-work/official-online-recovery-2026-09-30/asia/ki-tradefood-links.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-78.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-77.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-89.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-import-guide.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-import-guide.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-permitted-country-commodities.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-permitted-country-commodities.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-publication-import.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-import-pdfs-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-resource-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/ki-ippc-current-legislation.html",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ki-plants-ordinance1976.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ki-plants-ordinance1976.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ki-old-manufactured-exception-p2.png",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ki-old-manufactured-exception-p3.png",
+      "docs/reports/tea-audit-work/official-oct12-pacific/new-primary-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation.pdf",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022.pdf",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-action2022-p40.png",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-cbd2017-p16.png"
     ],
     "additionalOfficialReview": {
       "code": "KI",
@@ -767,6 +1078,208 @@
         "official-online-recovery-2026-09-30/asia/ki-tradefood.html",
         "official-online-recovery-2026-09-30/asia/ki-tradefood-links.json"
       ]
+    },
+    "additionalOfficialReviewOct11": {
+      "reviewedAt": "2026-10-11",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "mainArraysEdited": false,
+      "authorityContacts": false,
+      "liveChangesMade": false,
+      "code": "KI",
+      "finding": "Recovered ministry currently linked Agriculture application/resource PDFs. The file labelled Import Permit guide is an actual marine-sediment specification, not a general plant-food guide. The commodities table covers fresh plant produce, animal products, livestock feed, timber, seed, aggregate, kava, and used clothes/furniture; it does not identify a manufactured-food category. The current live IPPC legislation index publishes no additional national specification.",
+      "researchAttempt": "Read all current-linked agriculture application, publication and legislation pages and downloaded the three advertised import PDFs. Confirmed the two country/commodity copies are byte-identical and the guide has its own narrow marine-sediment scope. Read the actual ministry Biosecurity and Plant Health page, which lists inspection of incoming mail and issuance of import permits without giving the finished-tea specification.",
+      "preciseRemainingEvidence": "Current section 26 specification/saved earlier instrument covering finished plant-origin foods, or the relevant complete register showing none exists and thus triggering section 27. ISPM 32 tea risk evidence is relevant to the Director’s section 26 assessment but does not remove the Act’s unconditional manufactured-product scope.",
+      "sources": [
+        "https://www.melad.gov.ki/index.php?option=com_quix&view=page&id=78&Itemid=425",
+        "https://www.melad.gov.ki/index.php?option=com_quix&view=page&id=77&Itemid=469",
+        "https://www.melad.gov.ki/images/ald/applications/guide.pdf",
+        "https://www.melad.gov.ki/images/ald/applications/import.pdf",
+        "https://www.melad.gov.ki/images/ald/publication/import.pdf",
+        "https://www.ippc.int/en/countries/kiribati/reportingobligation/4"
+      ],
+      "sourceFiles": [
+        "official-oct11-asia/ki-78.html",
+        "official-oct11-asia/ki-77.html",
+        "official-oct11-asia/ki-89.html",
+        "official-oct11-asia/ki-import-guide.pdf",
+        "official-oct11-asia/ki-import-guide.txt",
+        "official-oct11-asia/ki-permitted-country-commodities.pdf",
+        "official-oct11-asia/ki-permitted-country-commodities.txt",
+        "official-oct11-asia/ki-publication-import.pdf",
+        "official-oct11-asia/ki-import-pdfs-provenance.json",
+        "official-oct11-asia/ki-resource-provenance.json",
+        "official-oct11-asia/ki-ippc-current-legislation.html"
+      ],
+      "notInferred": "This concise table is not demonstrated to be an exhaustive section 26 register of all regulated articles. Japan or tea being absent therefore proves neither prohibition nor the section 27 no-existing-specification trigger. The marine-sediment advance notice/certificate rules are not applied to tea."
+    },
+    "additionalPacificFollowupOct11": {
+      "reviewedAt": "2026-10-11",
+      "code": "KI",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "finding": "The Act manufactured-product scope is unconditional, but document duties are conditional on section26 specifications. Section27 cannot be converted into an unconditional permit for all manufactured foods: it requires advance specification application only if none exists. The actual register may be kept at the Director/Island Council offices, and electronic publication is not compulsory. Current ministry one-page commodity/country table does not identify processed food and is not established as that exhaustive register. The publicly stated Health responsibility for prepacked processed foods does not repeal the plant-product scope.",
+      "permitRule": "Section26 determines permit/certificate/arrival requirements; section27 only applies to a type with no existing specification. Compatible older specifications can survive section107. Neither an unpublished office register nor no search result establishes nonexistence.",
+      "remaining": "Actual section26 specification or compatible saved notice that applies to this manufactured personal food; alternatively the relevant exhaustive public register demonstrating there is no existing specification. The latter would justify exclusion for the actual advance-application duty. Generic risk evidence alone is insufficient.",
+      "sources": [
+        "https://www.melad.gov.ki/images/ald/applications/import.pdf",
+        "https://www.melad.gov.ki/images/ald/applications/guide.pdf",
+        "https://faolex.fao.org/docs/pdf/kir147512.pdf",
+        "https://www.paclii.org/ki/legis/sub_leg/"
+      ],
+      "sourceFiles": [
+        "official-oct11-asia/pacific-additional/alternate-public-index-provenance.json",
+        "official-oct11-asia/pacific-additional/ki-paclii-subsidiary-index.html"
+      ],
+      "researchAttempt": "Rechecked the complete statutory conditional-document clauses against the actual public register mechanism and previously recovered ministry PDFs. A new regional legal-library subsidiary index request returned403 and supplies no operative saved notice. Did not infer prohibition from the missing country/table entry or import clearance from the GM-specific FAO national submission.",
+      "affirmativeGuidanceAssessment": {
+        "officialPage": "https://www.melad.gov.ki/index.php?option=com_quix&view=page&id=43&Itemid=380",
+        "actualScope": "Services Provided lists issuance of permits on plants, animals and products and risk assessment to determine conditions. This describes services/categories, not an affirmative instruction that every manufactured personal food requires a permit. The blank application form reminders govern the permit application route and cannot override Act25–26 specification-dependent duty. The guide PDF actually concerns marine sediments.",
+        "counterEvidence": "The published national FAO submission allocates prepackaged/processed foods to Health; it is not an enacted agricultural exemption, but further prevents confidently calling the generic service list an all-finished-food permit directive.",
+        "decision": "unresolved"
+      }
+    },
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/alternate-public-index-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/ki-paclii-subsidiary-index.html",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ki-plants-ordinance1976.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ki-plants-ordinance1976.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ki-old-manufactured-exception-p2.png",
+      "docs/reports/tea-audit-work/official-oct12-pacific/ki-old-manufactured-exception-p3.png",
+      "docs/reports/tea-audit-work/ki-to-definition-review/ki-act2011.pdf",
+      "docs/reports/tea-audit-work/ki-to-definition-review/ki-act2011.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/new-primary-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation.pdf",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022.pdf",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-action2022-p40.png",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-cbd2017-p16.png",
+      "docs/reports/tea-audit-work/official-oct13-kiribati/ki-infected-notice1984.pdf",
+      "docs/reports/tea-audit-work/official-oct13-kiribati/ki-infected-notice1984.txt",
+      "docs/reports/tea-audit-work/official-oct13-kiribati/ki-infected-notice1984-p1.png",
+      "docs/reports/tea-audit-work/official-oct13-kiribati/ki-faolex-notice-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-kiribati/ki-faolex-plants-index.xml",
+      "docs/reports/tea-audit-work/official-oct13-kiribati/ki-faolex-index-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/ki-regulation-development-review-oct13.json",
+      "docs/reports/tea-audit-work/official-oct13-pacific-online/ck-ki-new-public-source-review-oct13.json",
+      "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json"
+    ],
+    "sourceAssessment": "The 2011 Act includes manufactured plant products, but sections 25–26 make special documents depend on applicable specifications. Section 27 requires advance application only when no specification exists; an incomplete website cannot establish that premise. The statutory register may be maintained at Director and Island Council offices. The former Plants Ordinance manufacturing exception is favorable historical evidence, but the parent Ordinance was repealed; only compatible subsidiary instruments and prior decisions may survive under section 107. The CBD 2017 reference to Biosecurity Regulations (2005) and the 2022 plan to develop regulations do not supply an actual instrument or establish its absence. A newly recovered, visually verified 1984 Gazette notice concerns babai movements around Makin Island, not Japanese tea imports. The FAO topic index retains the repealed parent Ordinance and is not the current statutory register. No applicable manufactured-food specification or saved general allocation has been recovered.",
+    "additionalPrimaryReviewOct12": {
+      "reviewedAt": "2026-10-12",
+      "retrievedInTimezone": "Asia/Tokyo",
+      "capturedAtUTC": "2026-10-11T15:17:58.638554+00:00",
+      "scope": "Paid one100g original factory-steamed, rolled and hot-air-dried plain Japanese Camellia sinensis tea by post to an individual for own consumption; no permits, certificates, special registration or advance agency notice; ordinary declaration, invoice and arrival inspection/release allowed.",
+      "mainArraysEdited": false,
+      "liveChangesMade": false,
+      "authorityContacts": false,
+      "code": "KI",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "newFinding": "Recovered the complete former Plants Ordinance Cap72 (1976; published in the1977 revised laws) via FAOLEX. Section2 includes fresh/dried/treated parts but excludes manufactured articles demonstrated to the Chief Agricultural Officer to be incapable of carrying a plant disease/pest. Section6(1) requires permit or an applicable section6(2) notice, plus origin certificate; section5(2)/7 expressly cover mail. The current2011 Act107(1) repeals Cap72;107(2)–(4) preserve compatible subsidiary rules and qualifying prior decisions, not the repealed parent definition itself.",
+      "categoryAssessment": "The old manufacture exception is real favorable historical evidence and does not expressly require a bespoke advance certificate. It cannot be applied as current law merely because low-risk manufacturing would satisfy its rationale: the2011 Act unconditionally includes manufactured plant products and uses section26 specifications. An actual compatible former general notice/determination could survive under107; none is identified by the recovered parent Ordinance itself. The current GM-food responsibility allocation to Health is not an enacted biosecurity waiver.",
+      "preciseRemainingEvidence": "Applicable current section26 specification, or a compatible former section6(2) notice/other general administrative decision still operating under107(2)–(4), sufficient to decide the finished-food document duties. A current general published processed-food allocation with operative authority would also suffice. Do not infer the section27 new-specification application premise from incomplete online records; a complete relevant register is only an alternative route.",
+      "sources": [
+        "https://faolex.fao.org/docs/pdf/kir51665.pdf",
+        "https://faolex.fao.org/docs/pdf/kir147512.pdf"
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct12-pacific/ki-plants-ordinance1976.pdf",
+        "docs/reports/tea-audit-work/official-oct12-pacific/ki-plants-ordinance1976.txt",
+        "docs/reports/tea-audit-work/official-oct12-pacific/ki-old-manufactured-exception-p2.png",
+        "docs/reports/tea-audit-work/official-oct12-pacific/ki-old-manufactured-exception-p3.png",
+        "docs/reports/tea-audit-work/ki-to-definition-review/ki-act2011.pdf",
+        "docs/reports/tea-audit-work/ki-to-definition-review/ki-act2011.txt",
+        "docs/reports/tea-audit-work/official-oct12-pacific/new-primary-provenance.json"
+      ],
+      "visualVerification": "Read complete former11-page Ordinance and visually checked definition onPDF2–3. Re-read2011Act107 savings in retained complete primary text.",
+      "researchAttempt": "12October searched for saved former general notices/current register or manufactured-food conditions and recovered the former actual parent law. Neither its permit duty nor its favorable manufacture definition was falsely carried over wholesale to2011. No new operative notice from an exhausted legal-index route was assumed."
+    },
+    "regulationDevelopmentReviewOct13": {
+      "reviewedAt": "2026-10-13",
+      "retrievedAt": "2026-10-12",
+      "code": "KI",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "finding": "Complete CBD2017 workshop report appendix page16 names Biosecurity Regulations(2005), while the complete domestic Agriculture Strategy Action Framework2022–2026 page40 activity6.2.2 lists development of relevant Biosecurity Regulations as Planning, baseline0%. Both pages visually verified. The workshop list also retains the repealed Plant Ordinance and supplies no instrument text, number or current saving. The2022 plan concerns future development and does not establish that every former notice/specification is absent. These are concrete retrieval leads and limits, not contradictory operative commodity rules.",
+      "remainingEvidence": "Actual compatible prior subsidiary notice or current section26 commodity specification remains needed. Neither planning status nor an incomplete web register triggers the section27 no-specification application premise.",
+      "sources": [
+        "https://www.cbd.int/doc/meetings/bs/cphtpiws-2017-01/official/cphtpiws-2017-01-02-en.pdf",
+        "https://melad.gov.ki/images/ald/publication/5-Year_Agriculture_Action_Framework_May_2022_For_Ereata_Lite.pdf"
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation.pdf",
+        "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation.txt",
+        "docs/reports/tea-audit-work/official-oct11-root/ki-cbd-2017-legislation-provenance.json",
+        "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022.pdf",
+        "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022.txt",
+        "docs/reports/tea-audit-work/official-oct11-root/ki-agriculture-action2022-provenance.json",
+        "docs/reports/tea-audit-work/official-oct11-root/ki-action2022-p40.png",
+        "docs/reports/tea-audit-work/official-oct11-root/ki-cbd2017-p16.png"
+      ],
+      "liveChangesMade": false,
+      "authorityContactsMade": false
+    },
+    "archivalNoticeReviewOct13": {
+      "code": "KI",
+      "reviewedAt": "2026-10-13",
+      "capturedAtUTC": "2026-10-13T04:42:00.585378+00:00",
+      "scope": "Paid Japan-to-Kiribati postal purchase of one sealed 100 g original factory-steamed, rolled and hot-air-dried/finished plain Camellia sinensis sencha pack, sent to an individual for own consumption. No permits, foreign certificates, special registrations or special advance agency notice/approval. Ordinary invoice, postal declaration, arrival inspection/release and taxes allowed.",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "classification": "bounded no-progress on decisive import-specification question; new historical primary notice recovered",
+      "newArchivalRoute": "Followed the ECOLEX Plants Ordinance relationship to the FAOLEX Kiribati cultivated-plants index and its linked LEX-FAOC109232 record. Direct record page access failed; the FAO-hosted full-text PDF was recovered successfully. No retry of the exhausted PacLII route and no authority contact.",
+      "newPrimaryFinding": "Legal Notice No. 2, dated 5 January 1984 and printed in Kiribati Gazette Supplement No. 1 of 27 January 1984, declares Makin Island infected with Surinam cockroach under former Plant Ordinance section 11. It restricts babai plant and material movement out of Makin Island to other Kiribati islands or to them through Makin Island. The entire one-page scan was visually verified. It is not an external-import permission, finished-food specification, Japanese-origin tea rule or a section 6(2) general import notice.",
+      "currentEffectAssessment": "The current Biosecurity Act 2011 section 107(2)–(4) can preserve compatible subsidiary legislation and administrative decisions. This recovered notice is historical evidence of that possible source class, but its narrow internal movement scope does not determine this Japanese postal tea parcel. No claim is made that the 1984 notice itself remains current.",
+      "indexAssessment": "The FAO country-profile cultivated-plants query returned four records: Biosecurity Act 2011, Plants Ordinance Cap.72, Quarantine Ordinance Cap.85 and this 1984 notice. The query is a FAO topic index, not the section 79–80 statutory register. It even retains the expressly repealed Plants Ordinance despite its REPEALED:N search filter, so its absence of a 2005 regulation is not reliable evidence of nonexistence, repeal or lack of a saved/current specification.",
+      "named2005RegulationsAssessment": "The earlier CBD 2017 appendix title Biosecurity Regulations (2005) remains unverified as an enacted instrument: no actual text, gazette number, legal basis or current saved provision was recovered. The 2022 planning entry for new relevant regulations does not establish that all earlier instruments or decisions are absent. This bounded archival pass supplies neither an applicable 2005 provision nor proof that no existing specification exists.",
+      "section27Assessment": "Sections 25–26 condition special document obligations on an operative specification. Section 27 requires a written advance specification application only when the type has no existing specification. Neither this narrow 1984 notice, the FAO index, the CBD title nor the 2022 plan establishes that factual premise for finished Japanese sencha.",
+      "preciseRemainingEvidence": "The actual section 26 specification applicable to manufactured plain Camellia tea from Japan, or a compatible former section 6(2) notice/general administrative decision saved by section 107(2)–(4), that states the relevant permit/certificate duties. A valid general processed-food allocation would suffice; no bespoke tea-named waiver is required. Alternatively, a complete relevant current statutory-register record establishing that no applicable specification exists would support the section 27 advance-application outcome. The unverified 2005 regulations title alone cannot resolve this.",
+      "externalDependency": "Public access to the operative national biosecurity import specification or saved prior instrument, or complete relevant section 79–80 register evidence. The new FAO archive chain did not supply it. This is a missing legal-source dependency, not missing user authorization or a request for the volunteer store to obtain paperwork.",
+      "sources": [
+        "https://www.ecolex.org/fr/details/legislation/plants-ordinance-cap-72-lex-faoc051665/",
+        "https://www.fao.org/faolex/country-profiles/general-profile/en/?iso3=kir",
+        "https://www.fao.org/faolex/results/details/en/c/LEX-FAOC109232",
+        "https://faolex.fao.org/docs/pdf/kir109232.pdf",
+        "https://faolex.fao.org/docs/pdf/kir147512.pdf",
+        "https://www.cbd.int/doc/meetings/bs/cphtpiws-2017-01/official/cphtpiws-2017-01-02-en.pdf",
+        "https://melad.gov.ki/images/ald/publication/5-Year_Agriculture_Action_Framework_May_2022_For_Ereata_Lite.pdf"
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct13-kiribati/ki-infected-notice1984.pdf",
+        "docs/reports/tea-audit-work/official-oct13-kiribati/ki-infected-notice1984.txt",
+        "docs/reports/tea-audit-work/official-oct13-kiribati/ki-infected-notice1984-p1.png",
+        "docs/reports/tea-audit-work/official-oct13-kiribati/ki-faolex-notice-provenance.json",
+        "docs/reports/tea-audit-work/official-oct13-kiribati/ki-faolex-plants-index.xml",
+        "docs/reports/tea-audit-work/official-oct13-kiribati/ki-faolex-index-provenance.json",
+        "docs/reports/tea-audit-work/ki-to-definition-review/ki-act2011.txt",
+        "docs/reports/tea-audit-work/official-oct11-root/ki-regulation-development-review-oct13.json"
+      ],
+      "accessLimits": [
+        "ECOLEX parent relationship visible in official archive search-index output; direct parent page web retrieval returned timeout/403.",
+        "FAOLEX country profile read through web tool; its exact observed cultivated-plants query was downloaded as a complete 2603-byte XML result with four records.",
+        "FAOLEX linked LEX-FAOC109232 metadata page returned 403. Direct FAO PDF request succeeded: HTTP 200, 37004 bytes, SHA256 045a51083e233c9262de2a2e76f6ab5054b20c7d467ed624cea06dc3742606b6.",
+        "A full-record XML formatting attempt returned an error body. Preserved provenance marks it as failure, not legal text."
+      ],
+      "mainArraysEdited": false,
+      "liveChangesMade": false,
+      "authorityContactsMade": false,
+      "researchAttempt": "13 October bounded archival follow-up: traced one ECOLEX/FAOLEX legislative chain and recovered Legal Notice No. 2 of 1984 as a complete, visually verified Gazette scan. Its former section 11 Makin Island/babai domestic movement scope cannot establish a finished-tea import specification. The four-item FAO plant-law index is not the current statutory register; its omission of Biosecurity Regulations (2005) does not establish absence. Preserved the unresolved decision and the exact operative-specification dependency."
+    },
+    "renewedOnlineReviewOct13": {
+      "evidenceFile": "docs/reports/tea-audit-work/official-oct13-pacific-online/ck-ki-new-public-source-review-oct13.json",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "authorityContactMade": false
+    },
+    "renewedOnlineReviewOct23": {
+      "evidenceFile": "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "authorityContactMade": false
     }
   },
   {
@@ -887,7 +1400,8 @@
     "evidenceUrls": [
       "https://rmicourts.org/wp-content/uploads/2020/05/Plant-and-Animal-Quarantine-Regulations.pdf",
       "https://rminitijela.com/wp-content/uploads/2025/01/1966-0004_2.pdf",
-      "https://rminitijela.com/wp-content/uploads/2025/01/2010-0037_1.pdf"
+      "https://rminitijela.com/wp-content/uploads/2025/01/2010-0037_1.pdf",
+      "https://rmicourts.org/selected-regulations/"
     ],
     "remainingQuestion": "Confirm the actual manufacturer packaging is hermetically sealed; a loosely closed or resealable-only pouch is insufficient evidence.",
     "researchAttempts": [
@@ -903,7 +1417,17 @@
       "https://rminitijela.com/wp-content/uploads/2025/01/2010-0037_1.pdf"
     ],
     "permitFreeReviewedAt": "2026-09-30",
-    "paperworkType": "ordinary customs/biosecurity declaration and arrival inspection; no exporter certificate or advance import permit under the specified route"
+    "paperworkType": "ordinary customs/biosecurity declaration and arrival inspection; no exporter certificate or advance import permit under the specified route",
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json"
+    ],
+    "sourceAssessment": "23 October 2026: the judiciary-posted quarantine regulations retain the manufactured hermetically sealed shelf-stable food exemption and dried-food inspection rule. The judiciary identifies its copies as unofficial and says agency versions control. Fresh legislature-hosted enabling and food statutes supplied no new private-recipient certification requirement; no exhaustive unpublished-amendment check is claimed.",
+    "restoredRouteReviewOct23": {
+      "file": "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json",
+      "decisionChanged": false,
+      "reviewedAt": "2026-10-23"
+    },
+    "packagingCondition": "The actual original factory pouch must be hermetically sealed and the tea shelf-stable without refrigeration. An ordinary closed or merely described-as-sealed pouch does not establish this condition. The cited exemption does not require a special manufacturer or exporter certificate."
   },
   {
     "code": "MM",
@@ -1089,7 +1613,7 @@
     "quantityLimitBasis": "Explicit net-weight threshold in original Dhivehi section 4.1, independently read and visually checked. Fifty 100 g pouches = 5 kg net. Packaging is not included in this MFDA net limit. Other processed foods share the category allowance under the stated aggregate interpretation.",
     "quantitySourceReview": {
       "sourceUrl": "https://health.gov.mv/storage/uploads/XqP12zoB/xafwwjjj.pdf",
-      "sourceFile": "mv-food2025.pdf",
+      "sourceFile": "docs/reports/tea-audit-work/asia-six-recovery/mv-pg/mv-food2025.pdf",
       "section": "4.1, printed page4",
       "weightType": "net",
       "netGrams": 5000,
@@ -1319,8 +1843,8 @@
     "code": "PG",
     "name": "Papua New Guinea",
     "status": "not_verified",
-    "rule": "PNG’s current official authorities apply agricultural biosecurity import controls, but no current official commodity condition for sealed manufactured Camellia sinensis tea in personal post was located. The government confirms the Biosecurity Bill’s passage in June 2025 and current NPPO sources use PNG Biosecurity Authority. An old IPPC draft and unrelated tea-tree mulch conditions cannot establish this product’s current requirements. Separately, Food Sanitation Act 1991 section 30 limits advance food-import notification to imports for sale or business purposes; section 31 inspection does not establish a mandatory foreign certificate for this private parcel.",
-    "personalMailApplicability": "The evidence does not verify a personal-postal exemption or identify an applicable processed-tea permit/certificate condition.",
+    "rule": "The recovered Quarantine Act 1953 and Regulation 1956 establish a broad older plant-entry route: dead plant parts, expressly non-propagating dried plant products, an authorized origin certificate under regulation 77, and a permit for non-Australian imports under regulation 78. Factory sencha remains physical leaf material under that older category. However, the official June 4, 2025 government announcement expressly names both the 1953 Quarantine Act and 1997 NAQIA Act among laws repealed/replaced by the new Biosecurity Bill. Current procedural summaries continue plant-product and food permit controls, but the applicable present scope and saved requirements for manufactured private-post tea remain unsettled.",
+    "personalMailApplicability": "The older regulation expressly addresses postal plant goods in regulations 76 and 81; non-Australian mail inspection in 81(3) does not waive 77/78. The government WTO report 5.18 also describes document checks for post, based on September 29, 2025 interviews. Neither the routine postal inspection route nor the private-food notice exception establishes a current manufacturing or small-quantity agricultural exemption.",
     "quantityLimit": null,
     "authority": "PNG Biosecurity Authority / NAQIA; PNG Customs; Japan MAFF directory",
     "evidenceUrls": [
@@ -1341,9 +1865,24 @@
       "https://parliament.gov.pg/wp-json/parliament-pg/v1/get-bills?textSearch=2025",
       "https://www.aiib.org/en/projects/details/2026/_download/papua-new-guinea/draft_P001062_PNG-Environmental-and-Social-Matrix.pdf",
       "https://www.naqia.gov.pg/",
-      "https://www.gpo.gov.pg/"
+      "https://www.gpo.gov.pg/",
+      "https://www.wto.org/english/news_e/news_docs/S483_e.pdf",
+      "https://www.wto.org/english/news_e/news_docs/G483_e.pdf",
+      "https://www.dal.gov.pg/",
+      "https://www.ippc.int/en/countries/papua-new-guinea/reportingobligation/4",
+      "https://www.paclii.org/pg/legis/num_act/",
+      "https://www.customs.gov.pg/trade/infogeneral",
+      "https://faolex.fao.org/docs/pdf/png53730.pdf",
+      "https://faolex.fao.org/docs/pdf/png53731.pdf",
+      "https://natlex.ilo.org/dyn/natlex2/natlex2/files/download/110195/PNG110195.pdf",
+      "https://parliament.gov.pg/wp-json/parliament-pg/v1/get-bills?textSearch=quarantine",
+      "https://pdis.parliament.gov.pg/uploads/304",
+      "https://micor.agriculture.gov.au/plants/papua_new_guinea_pg/plant-based-flavouring",
+      "https://projects.worldbank.org/en/projects-operations/project-detail/P507527",
+      "https://documents.worldbank.org/curated/en/099121925162537080/pdf/P507527-f38f03de-5ffb-4c21-b947-1909c3b5ec28.pdf",
+      "https://documents.worldbank.org/curated/en/099081726214041217/pdf/P507527-8fd438a3-4cf2-4030-a6e8-49cd232023e0.pdf"
     ],
-    "remainingQuestion": "Enacted Biosecurity Act2025 definitions, entry-duty and transition provisions plus any preserved/current commodity specification or exemption for finished manufactured tea; no need for a tea-specific administrative letter if the general operative scope settles it.",
+    "remainingQuestion": "A current generally applicable definition and entry rule, or saved commodity conditions, deciding whether factory-manufactured dry Camellia leaves in private post require an import permit and origin certificate after the 2025 replacement. A general processing exemption or broad current inclusion rule can suffice; no bespoke tea clearance letter is intrinsically required.",
     "researchAttempts": [
       "Checked the Japan MAFF NPPO directory and the linked PNG quarantine authority.",
       "Searched the authority, Customs and MICOR for Camellia sinensis, tea, processed foods and personal imports.",
@@ -1351,14 +1890,19 @@
       "Checked the Prime Minister’s official June 2025 Biosecurity Bill passage announcement and current NPPO references; did not treat the 2017-uploaded draft as enacted law.",
       "Checked the postal prohibited/restricted list and PNG Customs references; food labelling provisions do not settle tea’s agricultural status.",
       "Rejected MPI guidance about small personal food quantities presented on an arrival card because it concerns passenger/animal-food imports rather than a mailed tea parcel. Repeated official tea/Camellia/processed-food searches did not locate current commodity conditions.",
-      "30 September independent food-law review: obtained the ICCC-hosted enacted Food Sanitation Act 1991. Section 30, printed p.17, limits advance import notification to food imported for sale or business purposes; section 31 provides examination of imported food. Sections 33–35 license prescribed businesses, not every private consumer. The current Customs food entry identifies labelling compliance under the 2007 Regulation, not a blanket private-parcel health/free-sale certificate. No independent mandatory special food document for this private sencha parcel was established, so the agricultural commodity gap remains unresolved. Saved primary Act as pacific-food-sources/pg-food1991.*.",
+      "30 September independent food-law review: obtained the ICCC-hosted enacted Food Sanitation Act 1991. Section 30, printed p.17, limits advance import notification to food imported for sale or business purposes; section 31 provides examination of imported food. Sections 33–35 license prescribed businesses, not every private consumer. The current Customs food entry identifies labelling compliance under the 2007 Regulation, not a blanket private-parcel health/free-sale certificate. No independent mandatory special food document for this private sencha parcel was established, so the agricultural commodity gap remains unresolved. Saved primary Act as pacific-food-sources/pg-food 1991.*.",
       "30 September bounded remaining-scope review: Retrieved the official National Trade Office PNGBA page and inspected its download links. It names the new authority but links the 1997 NAQIA Act; some displayed Act dates/titles are internally inconsistent. It supplies neither the enacted 2025 law nor a current Japanese tea specification. The 2017 draft was not substituted for enacted law.",
-      "Read the current PG row and previous tariff/food/source access trail. Recovered the newly migrated official Parliament page and public JavaScript. Followed its documented wp-json/parliament-pg/v1/get-bills endpoint and exact textSearch filter. Saved unfiltered and filtered official responses without authentication. Biosecurity/bio searches returned zero while a 2025 title search returned 39 records. Did not retry the already failed 509 tariff paths or apply business-food registration to a private parcel.",
-      "30 September additional primary review: New 2026 AIIB official project matrix confirms the Biosecurity Act2025 and reports implementing regulations and related instruments still under preparation, with completion targeted for end2026. It refers to disposal/destruction authority under the new Act and, transitionally, older animal/plant laws. This is institutional transition evidence, not the enacted import definition/tea requirement. Saved full AIIB matrix and text. Current NPPO-linked NAQIA HTTPS request fails because the certificate is expired; the government printer public home request returned406. The previously recovered live Parliament search remains negative for biosecurity despite returning other certified2025 acts; it was not re-queried. Targeted commencement/act-number search supplied no operative instrument."
+      "Read the current PG row and previous tariff/food/source access trail. Recovered the newly migrated official Parliament page and public JavaScript. Followed its documented wp-json/parliament-pg/v 1/get-bills endpoint and exact textSearch filter. Saved unfiltered and filtered official responses without authentication. Biosecurity/bio searches returned zero while a 2025 title search returned 39 records. Did not retry the already failed 509 tariff paths or apply business-food registration to a private parcel.",
+      "30 September additional primary review: New 2026 AIIB official project matrix confirms the Biosecurity Act 2025 and reports implementing regulations and related instruments still under preparation, with completion targeted for end 2026. It refers to disposal/destruction authority under the new Act and, transitionally, older animal/plant laws. This is institutional transition evidence, not the enacted import definition/tea requirement. Saved full AIIB matrix and text. Current NPPO-linked NAQIA HTTPS request fails because the certificate is expired; the government printer public home request returned 406. The previously recovered live Parliament search remains negative for biosecurity despite returning other certified 2025 acts; it was not re-queried. Targeted commencement/act-number search supplied no operative instrument.",
+      "11 October official-source follow-up: Read full official WTO S/483 and G/483 relevant provisions. Read the actual public Parliament application APIs again after the date advanced: unfiltered 550 records unchanged, Biosecurity and bio zero, quarantine returns the 2020 amendment. Public WordPress media search also returns none. Followed the new DAL publicly embedded read-only CMS queries for public documents and published policies/publications, recovering 46 public document records, seven published policies and one publication. No enacted Biosecurity Act appears in those lists. Public original-file storage requests returned error JSON, retained with correct error filenames; no authenticated account or denial bypass. Current live IPPC legislation index still supplies only the 2017 draft, not the new enacted law.",
+      "Followed new public numerical-statute library, current IPPC-listed HTTP NPPO site and official Customs general-import route, alongside a current DAFF commodity search. Numerical index and NPPOHTTP returned403; Customs TLS certificate is expired and verification was preserved. The DAFF tea-tree mulch result is Melaleuca timber, not Camellia beverage tea, and was not applied. Earlier full WTO and public Parliament/DAL evidence remains retained.",
+      "13 October independent review: read the older primary plant definition and complete relevant 1956 import Part IV, 1997 enforcement/functions provisions and WTO SPS passages. Opened the actual official Prime Minister June 4, 2025 repeal/replacement announcement and current NTO/DAFF pages. Recovered official Parliament API record for the 2020 amendment (certified April 9, 2020); indexed ILO primary section 2 expands the definition to dead/preserved plants. Original Parliament file returned 404; ILO binary and the API-supplied current file returned 403. No access denial bypass and no full scanned amendment reading claimed. Recommended source-only unresolved outcome rather than counting a conservative hold as completed current-law research.",
+      "13 October renewed official-online search: recovered four newer official World Bank project documents through the current v3 catalogue, including signed December 2025 agreements and an August 2026 implementation report. Credit 7947 Schedule 1 action 3 records submission of the Bill, not certification or commencement; the implementation report supplies no import or savings provision. These do not establish survival of the old tea duties or a new personal exemption.",
+      "23 October 2026 refresh: the Parliament catalogue and IPPC legislation index do not supply the operative 2025 commencement/savings provisions or current manufactured-tea category. Catalogue omission and customs simplification do not resolve agricultural document duties. No decision change."
     ],
-    "reviewedAt": "2026-09-30",
+    "reviewedAt": "2026-10-13",
     "permitFreeDecision": "unresolved",
-    "permitFreeReason": "No current official rule establishes ordinary-post-only admission for this finished tea. The unresolved issue is the specific classification or current source identified below; this is not a finding that all tea is prohibited. The missing source is PNG Biosecurity Authority’s current commodity specification/exemption for finished Japanese Camellia sinensis tea in personal postal parcels, including whether a recipient import permit or origin phytosanitary certificate is required.",
+    "permitFreeReason": "Keep this destination on hold under the store’s zero-special-documents constraint. The recovered older permit/certificate duties and current broad official permit account are substantial adverse evidence, so ordinary-post-only admission is not verified. The announced replacement of the exact parent Acts leaves the present legal continuity and commodity scope unresolved; a prudent store hold is not a completed finding that current tea permits or certificates are mandatory.",
     "permitFreeSources": [
       "https://www.maff.go.jp/pps/j/search/ekuni/oc/papua_new_guinea/index.html",
       "http://www.naqia.gov.pg",
@@ -1369,11 +1913,25 @@
       "https://iccc.gov.pg/wp-content/uploads/2023/07/Food-Sanitation-Act-1991.pdf",
       "https://customs.gov.pg/pdf/pages/prohibited_imports.pdf",
       "https://facilitation.nto.gov.pg/pngba/",
-      "https://facilitation.nto.gov.pg/download/national-agriculture-quarantine-and-inspection-authority-act-1997/"
+      "https://facilitation.nto.gov.pg/download/national-agriculture-quarantine-and-inspection-authority-act-1997/",
+      "https://www.wto.org/english/news_e/news_docs/S483_e.pdf",
+      "https://www.wto.org/english/news_e/news_docs/G483_e.pdf",
+      "https://parliament.gov.pg/bills-legislations/",
+      "https://parliament.gov.pg/wp-json/parliament-pg/v1/get-bills",
+      "https://www.dal.gov.pg/",
+      "https://www.ippc.int/en/countries/papua-new-guinea/reportingobligation/4",
+      "https://www.paclii.org/pg/legis/num_act/",
+      "https://www.customs.gov.pg/trade/infogeneral",
+      "https://faolex.fao.org/docs/pdf/png53730.pdf",
+      "https://faolex.fao.org/docs/pdf/png53731.pdf",
+      "https://natlex.ilo.org/dyn/natlex2/natlex2/files/download/110195/PNG110195.pdf",
+      "https://parliament.gov.pg/wp-json/parliament-pg/v1/get-bills?textSearch=quarantine",
+      "https://pdis.parliament.gov.pg/uploads/304",
+      "https://micor.agriculture.gov.au/plants/papua_new_guinea_pg/plant-based-flavouring"
     ],
-    "permitFreeReviewedAt": "2026-09-30",
+    "permitFreeReviewedAt": "2026-10-13",
     "paperworkType": "unresolved_product_classification",
-    "requiredDocument": "Unresolved: no defensible tea-specific determination of whether special import documents are required; ordinary postal/customs declarations alone are not yet verified.",
+    "requiredDocument": "Current special-document requirement unresolved. The recovered older route requires an origin plant-health certificate under Regulation 1956 section 77 and a non-Australia import permit under section 78; continued application to this finished personal tea parcel after the 2025 replacement is not established.",
     "foodImportReview": "No independent blanket special-document obligation established for the described private 100 g postal food order; this does not establish agricultural clearance.",
     "urls": [
       "https://www.aiib.org/en/projects/details/2026/_download/papua-new-guinea/draft_P001062_PNG-Environmental-and-Social-Matrix.pdf",
@@ -1385,7 +1943,7 @@
       "pg-prohibited-reg1973.pdf"
     ],
     "finding": "New 2026 AIIB official project matrix confirms the Biosecurity Act2025 and reports implementing regulations and related instruments still under preparation, with completion targeted for end2026. It refers to disposal/destruction authority under the new Act and, transitionally, older animal/plant laws. This is institutional transition evidence, not the enacted import definition/tea requirement.",
-    "remainingGap": "Full operative current commodity-control schedule and 2025 Biosecurity transition text sufficient to assess finished tea. No approval inferred from an unverified missing Qr marker.",
+    "remainingGap": "A current generally applicable definition and entry rule, or saved commodity conditions, deciding whether factory-manufactured dry Camellia leaves in private post require an import permit and origin certificate after the 2025 replacement. A general processing exemption or broad current inclusion rule can suffice; no bespoke tea clearance letter is intrinsically required.",
     "fileWarning": "Named PDF-extension files contain logged error HTML, not operative PDFs; see route-results provenance.",
     "outcome": "unresolved",
     "decisionChanged": false,
@@ -1401,10 +1959,38 @@
       "docs/reports/tea-audit-work/remaining-six-primary-review/pg-aiib2026-transition.txt",
       "docs/reports/tea-audit-work/remaining-six-primary-review/pg-aiib-provenance.json",
       "docs/reports/tea-audit-work/remaining-six-primary-review/pg-gazette-home.html",
-      "docs/reports/tea-audit-work/asia-six-recovery/mv-pg/pg-source-only-patch.json"
+      "docs/reports/tea-audit-work/asia-six-recovery/mv-pg/pg-source-only-patch.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-review2026.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-review2026.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-government2026.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-government2026.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-review2026-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-government2026-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-bills-current-index.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-current-bills-biosec.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-bills-biosecurity-alias.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-dal-public-documents.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-dal-published-policies.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-dal-published-publications.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-dal-public-library-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-dal-public-bundle-extracts.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-dal-book-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-ippc-current-legislation.html",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-1997-1956-linkage-review.json",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-act1953-2006.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-act1953-2006.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-reg1956-2006.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-reg1956-2006.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-naqia-act1997-nto.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-naqia-act1997-nto.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/pg-micor-processed-context-oct12.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/peer-pg-current-rule-continuity.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-parliament-quarantine-index.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-quarantine-amendment2020-parliament-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-quarantine-amendment2020-currentfile-provenance.json"
     ],
     "newSourceResult": "Saved full AIIB matrix and text. Current NPPO-linked NAQIA HTTPS request fails because the certificate is expired; the government printer public home request returned406. The previously recovered live Parliament search remains negative for biosecurity despite returning other certified2025 acts; it was not re-queried. Targeted commencement/act-number search supplied no operative instrument.",
-    "preciseRemainingEvidence": "Enacted Biosecurity Act2025 definitions, entry-duty and transition provisions plus any preserved/current commodity specification or exemption for finished manufactured tea; no need for a tea-specific administrative letter if the general operative scope settles it.",
+    "preciseRemainingEvidence": "A current generally applicable definition and entry rule, or saved commodity conditions, deciding whether factory-manufactured dry Camellia leaves in private post require an import permit and origin certificate after the 2025 replacement. A general processing exemption or broad current inclusion rule can suffice; no bespoke tea clearance letter is intrinsically required.",
     "contraryInterpretation": "Older broad import-permit guidance might continue, but the AIIB transition reference is about disposal/destruction and cannot prove all old import controls remain unchanged. The 2017 draft is not enacted text.",
     "confidence": "High that the new material does not establish clearance; no inferred prohibition.",
     "additionalOfficialReview": {
@@ -1429,6 +2015,318 @@
         "remaining-six-primary-review/pg-gazette-home.html",
         "asia-six-recovery/mv-pg/pg-source-only-patch.json"
       ]
+    },
+    "additionalOfficialReviewOct11": {
+      "reviewedAt": "2026-10-11",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "mainArraysEdited": false,
+      "authorityContacts": false,
+      "liveChangesMade": false,
+      "code": "PG",
+      "finding": "Recovered the complete official January 2026 WTO Secretariat review S/483 and PNG government report G/483, together with the migrated DAL public library. G/483 sections 5.16–5.18 cite NAQIA interviews on 29 September 2025: the passed law had not then been signed/promulgated; permits for most agricultural products and document checks expressly apply to post. S/483 sections 3.95–3.104 describe transitional subsidiary-rule preparation and broad plant-product/food permit procedures. These accounts do not supply the operative current manufactured-tea specification or complete enacted Act.",
+      "sourceQualification": "Historical interview status is not an October 2026 commencement finding. S/483 itself says drawn up on WTO Secretariat responsibility, with clarification sought from PNG; G/483 is PNG government policy statement. Institutional naming and summaries cannot replace enactment/commencement and saved-control text. The reports contain imprecise statute titles/dates, so no repeal or commencement is inferred.",
+      "researchAttempt": "Read full official WTO S/483 and G/483 relevant provisions. Read the actual public Parliament application APIs again after the date advanced: unfiltered 550 records unchanged, Biosecurity and bio zero, quarantine returns the 2020 amendment. Public WordPress media search also returns none. Followed the new DAL publicly embedded read-only CMS queries for public documents and published policies/publications, recovering 46 public document records, seven published policies and one publication. No enacted Biosecurity Act appears in those lists. Public original-file storage requests returned error JSON, retained with correct error filenames; no authenticated account or denial bypass. Current live IPPC legislation index still supplies only the 2017 draft, not the new enacted law.",
+      "preciseRemainingEvidence": "Enacted Biosecurity Act2025 definitions, entry-duty and transition provisions plus any preserved/current commodity specification or exemption for finished manufactured tea; no need for a tea-specific administrative letter if the general operative scope settles it.",
+      "sources": [
+        "https://www.wto.org/english/news_e/news_docs/S483_e.pdf",
+        "https://www.wto.org/english/news_e/news_docs/G483_e.pdf",
+        "https://parliament.gov.pg/bills-legislations/",
+        "https://parliament.gov.pg/wp-json/parliament-pg/v1/get-bills",
+        "https://www.dal.gov.pg/",
+        "https://www.ippc.int/en/countries/papua-new-guinea/reportingobligation/4"
+      ],
+      "sourceFiles": [
+        "official-oct11-asia/pg-wto-review2026.pdf",
+        "official-oct11-asia/pg-wto-review2026.txt",
+        "official-oct11-asia/pg-wto-government2026.pdf",
+        "official-oct11-asia/pg-wto-government2026.txt",
+        "official-oct11-asia/pg-wto-review2026-provenance.json",
+        "official-oct11-asia/pg-wto-government2026-provenance.json",
+        "official-oct11-asia/pg-bills-current-index.json",
+        "official-oct11-asia/pg-current-bills-biosec.json",
+        "official-oct11-asia/pg-bills-biosecurity-alias.json",
+        "official-oct11-asia/pg-dal-public-documents.json",
+        "official-oct11-asia/pg-dal-published-policies.json",
+        "official-oct11-asia/pg-dal-published-publications.json",
+        "official-oct11-asia/pg-dal-public-library-provenance.json",
+        "official-oct11-asia/pg-dal-public-bundle-extracts.json",
+        "official-oct11-asia/pg-dal-book-provenance.json",
+        "official-oct11-asia/pg-ippc-current-legislation.html"
+      ],
+      "notInferred": "General summaries that permits cover food/plant products coexist with references to most/certain goods, and do not identify whether manufactured personal sencha is excepted. A broad account is not an exhaustive specification. No decision change from general permits, record absence, draft law, agency renaming, or the small-parcel food concession."
+    },
+    "additionalPacificFollowupOct11": {
+      "reviewedAt": "2026-10-11",
+      "code": "PG",
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "finding": "No complete current2025 enacted Act, commencement instrument or manufactured-tea commodity specification recovered. Government WTO G/483 records that the passed law was not then promulgated, based on29September2025 interviews; it is not an October2026 status finding. Current2026 institutional reports referring to the Act do not supply its operative definitions/transition. The older broad permit account can reflect most/certain goods and does not independently decide a finished personal tea exception.",
+      "permitRule": "Current operative statute/specification still missing. No permit-free route and no affirmative manufactured-tea permit/certificate conclusion can be imposed from the2017 draft, old general summary, customs tariff duty/classification, agency renaming or record absence.",
+      "remaining": "Complete operative Biosecurity Act2025 and commencement/saved-control text plus a current applicable general commodity specification/exemption or complete preserved control scope deciding personal manufactured tea. A generic processing rule can suffice; no bespoke individual tea ruling is required.",
+      "sources": [
+        "https://www.paclii.org/pg/legis/num_act/",
+        "http://www.naqia.gov.pg",
+        "https://www.customs.gov.pg/trade/infogeneral",
+        "https://www.wto.org/english/news_e/news_docs/S483_e.pdf",
+        "https://www.wto.org/english/news_e/news_docs/G483_e.pdf"
+      ],
+      "sourceFiles": [
+        "official-oct11-asia/pacific-additional/alternate-public-index-provenance.json",
+        "official-oct11-asia/pacific-additional/pg-paclii-numerical-index.html",
+        "official-oct11-asia/pacific-additional/pg-ippc-listed-http.html",
+        "official-oct11-asia/pacific-additional/new-route-provenance.json"
+      ],
+      "researchAttempt": "Followed new public numerical-statute library, current IPPC-listed HTTP NPPO site and official Customs general-import route, alongside a current DAFF commodity search. Numerical index and NPPOHTTP returned403; Customs TLS certificate is expired and verification was preserved. The DAFF tea-tree mulch result is Melaleuca timber, not Camellia beverage tea, and was not applied. Earlier full WTO and public Parliament/DAL evidence remains retained.",
+      "affirmativeGuidanceAssessment": {
+        "officialSources": [
+          "https://www.wto.org/english/news_e/news_docs/S483_e.pdf",
+          "https://www.wto.org/english/news_e/news_docs/G483_e.pdf"
+        ],
+        "adverseStrength": "S/483 paragraph3.103 is substantial adverse official evidence: PNGBA requires permits for named categories including food/plant products. G/483 paragraph5.18 expressly covers post. A conservative food-permit category application is conceivable and should not be ignored just because the detailed Act is missing.",
+        "whyNotDefinite": "The accounts also use typically certain goods/most agricultural products and do not identify a complete manufactured-food/private-post scope or absence of applicable exception. G/483 relies on29September2025 interviews and is not proof of October2026 legal commencement or unchanged exemptions; current2026 institutional reports refer to the new Act without its operative transition. Direct current NPPO guidance was not obtained from the indexed/HTTP routes, and no universal finished-food duty was recovered.",
+        "decision": "unresolved",
+        "notClaimed": "No automatic tea waiver, and no absolute prohibition. The current official general permit account is retained as adverse evidence rather than discarded."
+      }
+    },
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/alternate-public-index-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/pg-paclii-numerical-index.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/pg-ippc-listed-http.html",
+      "docs/reports/tea-audit-work/official-oct11-asia/pacific-additional/new-route-provenance.json",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-1997-1956-linkage-review.json",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-act1953-2006.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-act1953-2006.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-reg1956-2006.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-reg1956-2006.txt",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-naqia-act1997-nto.pdf",
+      "docs/reports/tea-audit-work/official-oct12-pacific/pg-naqia-act1997-nto.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-review2026.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-review2026.txt",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-government2026.pdf",
+      "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-government2026.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/pg-micor-processed-context-oct12.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/peer-pg-current-rule-continuity.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-parliament-quarantine-index.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-quarantine-amendment2020-parliament-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-quarantine-amendment2020-currentfile-provenance.json",
+      "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-current-wb-legal-records-review-oct13.json",
+      "docs/reports/tea-audit-work/official-oct23-pg-va/review.json"
+    ],
+    "sourceAssessment": "The exact older duties are now recovered: Regulation 1956 sections 72, 77, 78 and 81 cover non-propagating dried plant material, origin certification, non-Australia permits and post. The 2020 amendment’s indexed primary section 2 text expressly includes dead or preserved plants; the official Parliament record dates certification to April 9, 2020, but the scanned file could not be retrieved for full inspection. Crucially, the official Prime Minister’s June 4, 2025 announcement names both the 1953 and 1997 Acts as repealed/replaced. WTO 2026 reports continuing plant-product/food permits and postal document checks, but their qualified scope and historical interviews do not prove the precise current tea classification or saving of the 1956 rules. Current DAFF guidance for processed seasoning confirms that processing is not a universal exemption, but it is not a tea rule. Retain the legal gap and an operational hold. Landing release is 1953 section 59 or 1997 section 69; 1997 section 59 concerns vessel papers.",
+    "independentCurrentRulePeerReviewOct13": {
+      "reviewedAt": "2026-10-13",
+      "capturedAtUTC": "2026-10-13T04:27:27.663711+00:00",
+      "reviewer": "/root/png_peer_oct13",
+      "code": "PG",
+      "question": "Can the recovered old law and current published procedural summaries establish a defensible present legal exclusion for a paid Japanese 100 g manufactured sencha parcel when no permit or certificate can be obtained?",
+      "conclusion": "A conservative store hold/exclusion is defensible, but the proposed legal status permit_required and the removal of the research gap are not sufficiently established. Retain the agricultural outcome unresolved until an actual current applicable general category rule or a defensible saving/replacement instrument is recovered. The positive old duties and current broad permit account are substantial adverse evidence; this is not an inference of clearance from uncertainty.",
+      "proposedLegalOutcome": "unresolved",
+      "proposedOperationalAction": "Do not dispatch under the zero-special-documents model while the current entry-law classification remains unsettled.",
+      "operationalActionIsCompletedLegalResearch": false,
+      "confidence": "High in the exact recovered older duty; moderate that the published control system still requires documents for this product; insufficient confidence in the statutory continuity to erase the disclosed current-law gap.",
+      "olderRuleVerified": [
+        "Quarantine Act 1953 section 2 in the 2006 reprint includes living or dead plant parts. Regulation 1956 front matter expressly identifies this Act as its parent.",
+        "Regulation 72 explicitly includes dried plant products for uses other than sowing, planting or propagation. This supports inclusion of actual dried leaf material and rebuts an assumption that the regulation concerns only planting material.",
+        "Regulation 77 requires an authorized origin-country plant-health certificate for all covered plant consignments. Regulation 78 requires a permit for plants from origins other than Australia. No general manufactured-food or personal-use exception appears in the recovered Part IV.",
+        "Regulation 76 deals with detention of postal goods. Regulation 81(3) requires inspection of non-Australian plant post before delivery; it does not purport to waive 77 or 78. Routine inspection is separate from the special origin certificate and import permit.",
+        "The 1997 Act section 2 also includes dead plant parts and post offices; section 5 functions include processed food. Section 122 enables regulations but is not itself an import-document duty or a saving of the 1956 Regulation."
+      ],
+      "currentEvidenceAssessment": [
+        {
+          "source": "https://www.wto.org/english/news_e/news_docs/S483_e.pdf",
+          "assessment": "The January 2026 Secretariat report 3.99-3.104 positively reports continuing permits for plants, plant products and food, and says other legislation remains or is amended. Its category account is qualified by typically/certain goods and accompanied by imprecise legal titles. It does not identify the exact preserved 1956 instrument or classify manufactured personal tea."
+        },
+        {
+          "source": "https://www.wto.org/english/news_e/news_docs/G483_e.pdf",
+          "assessment": "The government report 5.16-5.18 positively connects permit/document checking with post, but says most agricultural products. Footnoted September 29, 2025 interviews precede later implementation accounts. It does not decide the present scope of a manufactured-food exemption."
+        },
+        {
+          "source": "https://facilitation.nto.gov.pg/pngba/",
+          "assessment": "Read current live page October 13. It provides the actual 1997 Act download and names PNGBA, but its explanatory wrapper misnames several statutes and dates. Hosting an old law is not proof of current legal force or a saving provision."
+        },
+        {
+          "source": "https://micor.agriculture.gov.au/plants/papua_new_guinea_pg/plant-based-flavouring",
+          "assessment": "Official DAFF destination guidance, reviewed July 18, 2026, requires a permit and phytosanitary certificate for processed plant seasoning for consumption. It proves that processing does not automatically exempt every plant food under current practice. Different commodity, origin pathway and unspecified private-post coverage prevent treating it as a tea rule or proof that 1956 regulations survive."
+        },
+        {
+          "source": "https://www.pmnec.gov.pg/pm-marape-hails-83-0-passage-of-biosecurity-bill-2025-as-a-definingmoment-for-pngs-agricultural-future-sovereignty-and-trade/",
+          "assessment": "Read the actual official page, dated June 4, 2025. The announcement expressly names Quarantine Act 1953 and NAQIA Act 1997 among the laws repealed/replaced by the new Bill. It is not enacted text or proof of exact effective date, but it is affirmative adverse continuity evidence and must be weighed explicitly against the proposed historical-law bridge. Later 2026 implementation reports prevent treating the historical awaiting-certification state as current."
+        }
+      ],
+      "whyOperationalExclusionDoesNotCloseLegalGap": "The old rules are affirmative evidence and the current procedural summaries make a document-free clearance assumption inappropriate. However, an announced replacement of the exact parent Acts plus an unrecovered current scope is a material legal gap. One may choose not to offer shipping under those conditions without claiming that a current mandatory tea permit and certificate have been established. The user requested actual official rules, not only a risk policy.",
+      "preciseMissingEvidence": "Current generally applicable definition/entry requirements or saved commodity conditions that decide manufactured dry Camellia leaves in private post. This need not name tea individually or be a bespoke authority letter. Either a broad current rule covering the described product or a general automatic manufacturing exemption could settle the issue.",
+      "processingAssessment": "Factory steaming, rolling and drying make sencha a processed low-risk commodity; those facts do not themselves remove actual leaf parts from the older unconditional definition. International ISPM categorization alone is not an established domestic exemption. Conversely, the old definition cannot settle a new risk-based scope without evidence of continuity.",
+      "wordingRepairsIfRootSelectsConservativeDecision": [
+        "Label it a moderate operational inference under the currently published permit route; do not call it a verified 2026 statutory tea requirement, an absolute prohibition, or an individual clearance.",
+        "Explicitly retain the PM announcement naming repeal/replacement of both parent Acts, as well as the complete new Act/saving limitation.",
+        "Distinguish 1953 Act section 59 (landing permits) from 1997 Act section 69 (landing permits). Section 59 of the 1997 Act concerns vessel/aircraft papers.",
+        "Do not present the 2006 reprint plant definition as the last amendment: the 2020 Act section 2 replaces it with an expanded definition, including dead or preserved plants, as shown in indexed primary text. Full scanned-file retrieval was unsuccessful in this pass and is not claimed completed."
+      ],
+      "new2020PrimaryLead": {
+        "urls": [
+          "https://www.parliament.gov.pg/uploads/acts/Quarantine_%28Amendment%29_Act_2020_%28No._4_of_2020%29.pdf",
+          "https://natlex.ilo.org/dyn/natlex2/natlex2/files/download/110195/PNG110195.pdf",
+          "https://parliament.gov.pg/wp-json/parliament-pg/v1/get-bills?textSearch=quarantine",
+          "https://pdis.parliament.gov.pg/uploads/304"
+        ],
+        "finding": "Official migrated Parliament API identifies Quarantine (Amendment) Act 2020, number 04, certified April 9, 2020, and its public document link. Indexed ILO primary text for section 2 includes any plant part and a dead or preserved plant; this is compatible with, and broader in detail than, the old dead-parts scope.",
+        "accessLimits": "Original Parliament PDF URL returned 404. ILO binary returned 403; no retry or denial bypass. New document URL supplied by the public Parliament API also returned 403. Web PDF open recognized 13 pages but exposed no text; screenshot tool returned no image content usable for visual inspection. Thus no local PDF, full-page OCR, or visual verification is claimed.",
+        "localFiles": [
+          "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-parliament-quarantine-index.json",
+          "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-quarantine-amendment2020-parliament-provenance.json",
+          "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-quarantine-amendment2020-currentfile-provenance.json"
+        ]
+      },
+      "sourceReadScope": "Direct extracted primary-law text for decisive definitions and complete relevant import Part IV; 1997 functions/enforcement/regulation clauses; full relevant WTO SPS passages. Current web original NTO, PM and DAFF pages opened. Unrelated human-quarantine provisions were not reread exhaustively; full PDFs were not independently visually reviewed in this peer pass.",
+      "mainArraysEdited": false,
+      "liveChangesMade": false,
+      "authorityContacts": false,
+      "evidenceFiles": [
+        {
+          "path": "docs/reports/tea-audit-work/official-oct12-pacific/pg-proposed-not-supported-full-row.json",
+          "sha256": "23272b335673fb7aacdfa6e391243d1193de0d0ca0efdc9997476f0b7644e6a0"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct12-pacific/pg-1997-1956-linkage-review.json",
+          "sha256": "e46eead2ee73914acee572710c08bff6383ee081617592b635b91a2bb544c908"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-act1953-2006.pdf",
+          "sha256": "93653a0b2470fea114f61515e47e1512439464f58c34d31966eaaec71bf66473"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-act1953-2006.txt",
+          "sha256": "8c60b3ece671b4a91395b4f6db067afe030349ed7ba1db5e935e01bacf785c77"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-reg1956-2006.pdf",
+          "sha256": "f2b1d3fca4e1ccc7cebe61401fed55184f5edb69c17caed16e152752cdad9c82"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-reg1956-2006.txt",
+          "sha256": "d37713cd758cf4cc7f9c03e4f026ec8258c9bbcd36c8857e2771afad4cf15439"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct12-pacific/pg-naqia-act1997-nto.pdf",
+          "sha256": "baea2f903fdb1b5feb697d4ea2aa211a340e05f3ecab90f99a8cc887b63380d6"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct12-pacific/pg-naqia-act1997-nto.txt",
+          "sha256": "2e7ace590cf566b9667ed6a7053473bdb465c8ad1556e1a713de875665ebce71"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-review2026.pdf",
+          "sha256": "22a6347b90991cdc8b2abfdfd99b83c61486d07ae8f89200191c34fa32ac01d8"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-review2026.txt",
+          "sha256": "7e0f72c7484974f6e44e42c71f0207d87f3ae9d7226cb6e598c047c0d5ec25d6"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-government2026.pdf",
+          "sha256": "ceeaa4aa40d3f6603a58046e8f2188144f4d246622baded25ce7c66570125647"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-government2026.txt",
+          "sha256": "9c98afbc17803b93c19dd823fda3bd26e4df65e2e12da3a4a81b5564a0d0a266"
+        },
+        {
+          "path": "docs/reports/tea-audit-work/official-oct11-root/pg-micor-processed-context-oct12.json",
+          "sha256": "d1e0cc39bb476276b0866caa178db0b7cef2c359f5a7243eb9b05bb9e3669fb9"
+        }
+      ],
+      "priorInterimAssessment": "Initially regarded a moderate conservative exclusion as potentially adequate. Reading the actual PM statement naming repeal/replacement of both parent Acts strengthened the contrary continuity evidence; final recommendation retains the legal gap and permits an operational hold."
+    },
+    "historicalRuleRecoveryOct12": {
+      "reviewedAt": "2026-10-12",
+      "capturedAtUTC": "2026-10-11T15:20:11.407294+00:00",
+      "code": "PG",
+      "question": "Does the current NTO1997 Act itself establish the1956 Regulation import duty or prove its saving, and can current published-procedure evidence support a conservative no-documents exclusion independently of that unproved linkage?",
+      "conclusion": "The1997 Act does not itself prove the1956 Regulation remains in force or impose the exact foreign certificate/import permit. The separate1953 parent/1956 regulation supply those exact duties, while the1997 text corroborates the physical category and postal/enforcement framework. The alternative conservative exclusion is supportable only as an expressly moderate continued-published-procedure inference with currentness limits; it is not a proven2025 saving/repeal holding. A source-only unresolved alternative remains available if the root considers that continuity bridge insufficient.",
+      "actualParentage": [
+        {
+          "instrument": "Quarantine Regulation1956, Chapter234",
+          "fact": "Front matter expressly says made under QuarantineAct1953. Reprint incorporates amendments before25November2006 and in force at1July2001. It is not labelled a regulation made under the1997 NAQIA Act.",
+          "file": "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-reg1956-2006.pdf",
+          "url": "https://faolex.fao.org/docs/pdf/png53731.pdf"
+        },
+        {
+          "instrument": "National Agriculture Quarantine and Inspection AuthorityAct1997, No6",
+          "fact": "Read the complete current-hosted48printed-page text. Section122 delegates future regulations for plant/product entry, certificates and fees including fresh/processed food; it is enabling, not a self-contained import permit/certificate duty. Section118 obliges postal/customs officers to enforce this Act, not automatically another Act. No explicit provision in this recovered text saves1956 regulations or makes them1997 regulations. Section2 reproduces living/deadpart scope and includes postoffice asport.",
+          "file": "docs/reports/tea-audit-work/official-oct12-pacific/pg-naqia-act1997-nto.pdf",
+          "url": "https://facilitation.nto.gov.pg/download/national-agriculture-quarantine-and-inspection-authority-act-1997/"
+        },
+        {
+          "instrument": "QuarantineAct1953, Chapter234",
+          "fact": "Actual section2 dead-part plant definition supplies the parent scope forReg77/78. Section101 delegates regulations including entry conditions and certificate requirements. Section19 permits Gazette exemptions; this power is not proof that a tea exemption was made. Section59 landing permit is arrival authority and is not independently labelled an advance-application barrier.",
+          "file": "docs/reports/tea-audit-work/official-oct12-pacific/pg-quarantine-act1953-2006.pdf",
+          "url": "https://faolex.fao.org/docs/pdf/png53730.pdf"
+        }
+      ],
+      "operativeOlderRuleCategory": {
+        "literalScope": "Actual loose Camellia leaves remain dead plant parts after manufacture. Reg72 stored product explicitly covers dried plants/products for non-propagating uses. Thus a manufacturing exemption cannot be read directly into this unconditional physical definition just from low pest risk.",
+        "duties": "Reg77 origin authorized plant-health certificate;Reg78 import permit for nonAustralia plants. Reg73/74 actual arrival inspection/release does not itself waive those duties. Reg76 covers post andReg81(3) nonAustralia mail must be inspected before delivery. Neither81(3) nor clean packing79 states an exemption from77/78.",
+        "contrary": "Factory tea manufacture changes biological risk and may justify an actual general exemption under a later current rule; it does not physically eliminate the dried leaf parts or operate as a direct textual exception in the recovered older definition."
+      },
+      "currentnessEvidenceAndLimits": [
+        "Current NTO public download republishes1997 primary text, but wrapper metadata says lastupdated2023 and surrounding agency introduction contains inaccurate statute names. Mere hosting is not proof of current legal force; the full statute is used for exact historical category, not to validate every surrounding summary.",
+        "WTO S/483 January2026 paragraphs3.99–3.103 were compiled from information supplied by PNGauthorities: other laws remain/amended and existing import procedures require plant/product/food permits. Exact statute titles in that account are imprecise. This supplies current official procedural continuity evidence, not a conclusive identification of1956 regulations or unseen2025 saving clauses.",
+        "Government WTO G/483 paragraphs5.16–5.18 expressly describes documentary checks before release for air/sea/post and permits for most agriculturalproducts, not all food. Its footnotes155–157 rely on29September2025 NAQIA interviews. That date remains historical; the report cannot by itself proveOctober2026scope or unchanged exceptions.",
+        "G/4835.16 says PNG did not then apply Codex/IPPC standards, despite protocols being based on those systems. It is additional reason not to treatISPM32category1 as a domestic self-executing exemption. It is not claimed a current2026 nonmembership or rejection of all international standards.",
+        "WorldBank12November2025 program document55/printed17 explicitly reports approvedBiosecurityBill awaitingSpeaker certification. This is a later historical status than29September interviews, not a current noncommencement finding.",
+        "The2026 AIIB matrix reports2025 Act passage/implementation and regulations targetedend2026, with transition discussion specifically about destruction/disposal under older animal/plant laws. It does not save1956entryduties expressly. Neither passage, naming nor report summaries supply full commencement/repeal text."
+      ],
+      "whyConservativeAlternativeCanBeOffered": "There is now actual affirmative category/duty text, rather than a missing tea-specific web entry. Combined with the latest official published existing-procedure account and absence of a recovered affirmative overriding processing rule, a continued-route conservative operational inference is materially supportable. The conclusion does not rest solely on that absence, and substantial possible later override/currentness limits must stay visible. If continuity must be proven at statute level, keep source-onlyunresolved; no bespoke letter or intrinsically complete newAct demanded.",
+      "preciseEvidenceThatWouldChangeIt": "An actual current general published manufactured-food/postal exemption, a confirmed entry-law replacement excluding this factory leaf food, or a clear current instruction that the old77/78route no longer applies. Conversely an actual current continued77/78notice/specification would strengthen the conservative exclusion.",
+      "mainArraysEdited": false,
+      "liveChangesMade": false,
+      "authorityContacts": false,
+      "supportingSourceFiles": [
+        "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-review2026.pdf",
+        "docs/reports/tea-audit-work/official-oct11-asia/pg-wto-government2026.pdf",
+        "docs/reports/tea-audit-work/remaining-six-primary-review/pg-aiib2026-transition.pdf",
+        "docs/reports/tea-audit-work/official-oct12-pacific/pg-worldbank-growth-resilience2025.pdf"
+      ],
+      "currentInstitutionalContextJul2026": [
+        {
+          "date": "2026-07-24",
+          "source": "https://www.fao.org/papua-new-guinea/news/detail/papua-new-guinea-reaffirms-its-commitment-to-animal-health-biosecurity-and-one-health-at-the-launch-of-the-renewed-global-partnership-program-for-transboundary-animal-diseases-%28gpp-tads%29/en",
+          "finding": "Article displays24July2026, and describes ManagingDirectorKapo speaking on behalf ofAgricultureMinisterBoito at the24July event. He identifies the2025BiosecurityAct as providing a modern risk-based legislativeframework. This is real later government/NPPO institutional implementation context, not the complete enacted statute/commencement/saving text. It prevents presenting WorldBankNovember2025 awaiting-certification status as currentOctober2026noncommencement."
+        },
+        {
+          "date": "2026-07-18",
+          "source": "https://micor.agriculture.gov.au/plants/papua_new_guinea_pg/soil",
+          "finding": "Current AustralianDAFF MicorSOILconditions identify PNGBA and are explicitly reviewed18July2026 while citing20September2004NPPOrequirements for importpermit andPC. This demonstrates that some older commodityconditions continue in the maintained destination guidance after institutionrenaming. It is onlysoil/growingmedia, notCamelliatea, and cannot prove1956generalregulationssaved or a tea permit duty. Soil at90Cfor16hours/attestation is not substituted as tea manufacture."
+        }
+      ],
+      "supportingCurrentContextFiles": [
+        "docs/reports/tea-audit-work/official-oct12-pacific/pg-current-context-web-extract.json",
+        "docs/reports/tea-audit-work/official-oct12-pacific/png-current-context-provenance.json",
+        "docs/reports/tea-audit-work/official-oct12-pacific/pg-fao-minister-jul2026.html",
+        "docs/reports/tea-audit-work/official-oct12-pacific/pg-nto1997-definition.png"
+      ]
+    },
+    "sourceOnlyReviewOct13": {
+      "outcome": "unresolved",
+      "decisionChanged": false,
+      "reviewedAt": "2026-10-13",
+      "mainArraysEdited": false,
+      "newEvidence": "Exact older duties plus the explicitly adverse government announcement of replacement; indexed 2020 expanded plant definition and official certification metadata.",
+      "limitation": "No current entry-law saving or commodity rule inferred from publication, institutional renaming, historical status, unrelated seasoning conditions, or failed retrieval.",
+      "operationalAction": "Hold shipping without treating the hold as completed agricultural research."
+    },
+    "renewedOnlineReviewOct13": {
+      "evidenceFile": "docs/reports/tea-audit-work/official-oct13-pg-peer/pg-current-wb-legal-records-review-oct13.json",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "authorityContactMade": false
+    },
+    "renewedOnlineReviewOct23": {
+      "evidenceFile": "docs/reports/tea-audit-work/official-oct23-pg-va/review.json",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "authorityContactMade": false
     }
   },
   {
@@ -1517,7 +2415,8 @@
       "https://www.palaugov.pw/wp-content/uploads/2015/03/Plant-Animal-Quarantines-and-Regulation-with-Amendments.pdf",
       "https://bcbp.pw/?page_id=166",
       "https://faolex.fao.org/docs/pdf/pau155748.pdf",
-      "https://bcbp.pw/?page_id=3153"
+      "https://bcbp.pw/?page_id=3153",
+      "https://www.palaugov.pw/wp-content/uploads/2016/03/rppl-9-58-biosecurity-act.pdf"
     ],
     "remainingQuestion": "Verify the actual retail pouch is hermetically sealed and shelf-stable; a merely resealable bag does not establish this exemption.",
     "researchAttempts": [
@@ -1534,7 +2433,17 @@
       "https://bcbp.pw/?page_id=3153"
     ],
     "permitFreeReviewedAt": "2026-09-30",
-    "paperworkType": "ordinary customs/biosecurity declaration and arrival inspection; no exporter certificate or advance import permit under the specified route"
+    "paperworkType": "ordinary customs/biosecurity declaration and arrival inspection; no exporter certificate or advance import permit under the specified route",
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json"
+    ],
+    "sourceAssessment": "23 October 2026: freshly downloaded government rules retain the manufactured hermetically sealed shelf-stable food exemption and dried-food inspection rule. Biosecurity Act section 84 preserves those regulations pending replacement. Relevant passages were visually checked; the inaccessible July 2026 code index was not used as substantive evidence.",
+    "restoredRouteReviewOct23": {
+      "file": "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json",
+      "decisionChanged": false,
+      "reviewedAt": "2026-10-23"
+    },
+    "packagingCondition": "The actual original factory pouch must be hermetically sealed and the tea shelf-stable without refrigeration. An ordinary closed or merely described-as-sealed pouch does not establish this condition. The cited exemption does not require a special manufacturer or exporter certificate."
   },
   {
     "code": "SB",
@@ -1870,11 +2779,11 @@
   {
     "code": "WF",
     "name": "Wallis and Futuna",
-    "status": "not_verified",
-    "rule": "The 2026 French aviation information publication, GEN 1.4.2 for Wallis and Futuna, expressly covers goods and mail. It requires phytosanitary certificates for unmanufactured plant products and exempts loose/bulk tea from the import permit only. It does not establish whether steamed/dried tea in a sealed retail pouch falls within that tea category or outside the unmanufactured-product definition. The traveller processed-food concessions are not a postal exemption.",
-    "personalMailApplicability": "The published simplified conditions are expressly for arriving travellers. The 100 g tea customs allowance is not evidence of postal agricultural permission.",
+    "status": "conditional",
+    "rule": "Use only intact original factory-vacuum-packed retail pouches of plain 100 g Japanese sencha. The amended territorial plant-health framework reproduced as existing law in the official SPREP/PROTEGE legal review exempts vacuum-packed plant products from phytosanitary certificates (Délibération 43/CP/93, Article 4). The disjunctive exception does not also require heat sterilization. The 2026 official aviation goods/mail rules separately exempt loose/bulk tea from the import permit; Order 95-245 Article 3 likewise waives permits for products outside its specified lists. Factory sealing alone does not qualify as vacuum packaging. A separate Article 1 cooking exclusion is favorable but is not needed for this route, and brief sencha steaming is not claimed to establish legal heat sterilization. Declare the paid purchase accurately and allow ordinary arrival inspection.",
+    "personalMailApplicability": "The plant Article 4 exception applies to imported products generally, with no traveler-only limitation. Current AIP GEN 1.4.2 expressly concerns goods and mail and supplies the independent tea-permit waiver. Current SIVAP guidance calls for declarations on arrival or departure, and the territorial agricultural service describes food and plant inspections at the arrival of freight. No traveler allowance or gift-only concession is used.",
     "quantityLimit": null,
-    "authority": "Wallis and Futuna SIVAP; territorial administration",
+    "authority": "Wallis and Futuna territorial SIVAP/DSA; territorial plant-health deliberations and orders; French aviation information service; SPREP/PROTEGE official comparative legal publication",
     "evidenceUrls": [
       "https://www.wallis-et-futuna.gouv.fr/Demarches/Formalites-SIVAP-Service-de-l-Inspection-Veterinaire-Alimentaire-et-Phytosanitaire",
       "https://www.wallis-et-futuna.gouv.fr/content/download/12308/78812/file/MAJ%2010-2022_InformationVoyageursVersWF_versionV3FR%20avec%20formalit%C3%A9s%20entr%C3%A9e.pdf",
@@ -1886,9 +2795,14 @@
       "https://brb.sprep.org/sites/default/files/2025-03/Phase4-Rapport-final-revue-de-reglementation-mai-2022.pdf",
       "https://www.wallis-et-futuna.gouv.fr/contenu/telechargement/14584/119835/file/JOWF%20N%C2%B0%20714%20du%2031%20mai%202025%20.pdf",
       "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Zdravje-rastlin/IZVOZ-rastline/mednarodni-standardi-ISPM/ISPM_32_2009_En_2015-12-22_PostCPM10_InkAmReformatted.pdf",
-      "https://www.maff.go.jp/j/pr/aff/2204/spe1_02.html"
+      "https://www.maff.go.jp/j/pr/aff/2204/spe1_02.html",
+      "https://library.sprep.org/sites/default/files/2025-01/Phase4-Rapport-final-revue-de-reglementation-mai-2022.pdf",
+      "https://www.fao.org/4/ac647f/ac647f02.htm",
+      "https://www.wallis-et-futuna.gouv.fr/Actions-de-l-Etat/Agriculture-foret-et-peche",
+      "https://www.wallis-et-futuna.gouv.fr/layout/set/print/Demarches/Formalites-SIVAP-Service-de-l-Inspection-Veterinaire-Alimentaire-et-Phytosanitaire",
+      "https://www.assembleeterritoriale.wf/deliberations"
     ],
-    "remainingQuestion": "Current binding certificate scope and relation between the specific tea-in-bulk provision and unmanufactured-product definition; full current territorial plant-health consolidation or a published general manufactured-food postal rule. No contrary certificate exemption was established.",
+    "remainingQuestion": null,
     "researchAttempts": [
       "Read SIVAP import/declaration guidance and the referenced local phytosanitary regime.",
       "Read the official traveller sheet and distinguished its exemptions from postal imports.",
@@ -1897,11 +2811,14 @@
       "Checked the phytosanitary arrival-form update effective January 2026; it is expressly handed to airline passengers and provides no postal certificate exemption.",
       "Searched for current local Order 93-275 amendments or a retail-tea postal clarification; no applicable published clarification was located.",
       "30 September bounded legal-scope peer review: The current accessible AIP section includes mail. Its French wording covers living plants/parts and non-manufactured plant products, then expressly exempts tea in bulk from the import permit alone. It does not waive the phytosanitary certificate for that category. A sealed retail pouch does not by itself prove that loose tea is outside the tea-in-bulk expression; conversely, the specific tea exception makes it unsafe to infer that every manufactured tea is entirely outside scope. The retail/manufactured distinction remains unresolved in this text. Traveller sheets use an arrival declaration and cannot independently supply a postal waiver.",
-      "30 September independent definition review recovered SPREP 2022 full comparative report; existing-law column reproduces 95-245 Arts2–3 and default prior-permit waiver but no certificate waiver. Proposed new biosafety sections were not treated as enacted. Official Gazette 714, May 2025 indexedtext calls further import/export sections future proposals. Actual sencha manufacture and ISPM32 are favorable factual evidence; specific tea-in-bulk permit-only entry still prevents clean postal certificate exclusion. See wf-pm-definition-review/review-notes.json."
+      "30 September independent definition review recovered SPREP 2022 full comparative report; existing-law column reproduces 95-245 Arts 2–3 and default prior-permit waiver but no certificate waiver. Proposed new biosafety sections were not treated as enacted. Official Gazette 714, May 2025 indexedtext calls further import/export sections future proposals. Actual sencha manufacture and ISPM 32 are favorable factual evidence; specific tea-in-bulk permit-only entry still prevents clean postal certificate exclusion. See wf-pm-definition-review/review-notes.json.",
+      "11 October 2026 new full-source reading: visually verified the SPREP/PROTEGE existing-law columns on printed pages 73 and 124. Article 1 excludes cooked plant products; Article 4 independently waives phytosanitary certificates for frozen, deep-frozen, heat-sterilized OR vacuum-packed products. Earlier peer notes read the permit list but missed the certificate exception. No heat sterilization or vacuum packing is inferred from generic factory sealing.",
+      "11 October checked current territorial SIVAP/food operational pages, the official Assembly deliberation directory, and the May 2025 Gazette reform paragraph. The seven import/export/quarantine sections are explicitly future proposals in that Gazette; the 2026 AIP still states the tea-permit waiver for goods/mail. General food declaration/arrival-inspection duties are ordinary formalities under the user constraint. Complete food deliberation 25/AT/2001 remains unretrieved; no independent origin document is invented from its broad inspection title.",
+      "11 October procurement/dispatch assessment: generic catalog tea has no fixed supplier packaging. Select only the same plain sencha in original intact factory-vacuum pouches and verify the actual packaging before dispatch. This creates a permitted conditional route without assuming existing generic sealed pouches are vacuum packed."
     ],
-    "reviewedAt": "2026-09-30",
-    "permitFreeDecision": "unresolved",
-    "permitFreeReason": "Sencha’s processing and ISPM32 support the factual manufactured/nonliving classification. However, the explicit loose/bulk tea permit-only provision makes WF different from a jurisdiction with only a generic risk definition. A sealed retail pouch does not prove loose leaves are outside the tea-in-bulk expression. Traveller allowances do not settle mail. Current binding certificate scope and relation between the specific tea-in-bulk provision and unmanufactured-product definition; full current territorial plant-health consolidation or a published general manufactured-food postal rule. No contrary certificate exemption was established.",
+    "reviewedAt": "2026-10-11",
+    "permitFreeDecision": "supported",
+    "permitFreeReason": "A concrete operating route can meet the no-special-documents constraint: verify an original factory-vacuum retail pouch before dispatch, use the express Article 4 vacuum certificate exemption and the separately published goods/mail tea-permit exemption, and make truthful ordinary customs/arrival declarations. No reliance on a merely sealed pouch, a traveler concession, or an assumed sterilization treatment. Current official SIVAP/food operations require declaration and arrival inspection rather than specifying an unavailable origin document for this plain non-animal food. The broader food-control deliberation 25/AT/2001 was identified, but its complete text was not retrieved; this limitation is disclosed and is not converted into an invented certificate duty. The assessed operating route is one 100 g pouch; no statutory 100 g ceiling is claimed and larger carrier-capacity orders are not cleared by this assessment.",
     "permitFreeSources": [
       "https://www.wallis-et-futuna.gouv.fr/Demarches/Formalites-SIVAP-Service-de-l-Inspection-Veterinaire-Alimentaire-et-Phytosanitaire",
       "https://www.wallis-et-futuna.gouv.fr/content/download/12308/78812/file/MAJ%2010-2022_InformationVoyageursVersWF_versionV3FR%20avec%20formalit%C3%A9s%20entr%C3%A9e.pdf",
@@ -1913,11 +2830,39 @@
       "https://brb.sprep.org/sites/default/files/2025-03/Phase4-Rapport-final-revue-de-reglementation-mai-2022.pdf",
       "https://www.wallis-et-futuna.gouv.fr/contenu/telechargement/14584/119835/file/JOWF%20N%C2%B0%20714%20du%2031%20mai%202025%20.pdf",
       "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Zdravje-rastlin/IZVOZ-rastline/mednarodni-standardi-ISPM/ISPM_32_2009_En_2015-12-22_PostCPM10_InkAmReformatted.pdf",
-      "https://www.maff.go.jp/j/pr/aff/2204/spe1_02.html"
+      "https://www.maff.go.jp/j/pr/aff/2204/spe1_02.html",
+      "https://library.sprep.org/sites/default/files/2025-01/Phase4-Rapport-final-revue-de-reglementation-mai-2022.pdf",
+      "https://www.fao.org/4/ac647f/ac647f02.htm",
+      "https://www.wallis-et-futuna.gouv.fr/Actions-de-l-Etat/Agriculture-foret-et-peche",
+      "https://www.wallis-et-futuna.gouv.fr/layout/set/print/Demarches/Formalites-SIVAP-Service-de-l-Inspection-Veterinaire-Alimentaire-et-Phytosanitaire",
+      "https://www.assembleeterritoriale.wf/deliberations"
     ],
-    "permitFreeReviewedAt": "2026-09-30",
-    "paperworkType": "unresolved_product_classification",
-    "requiredDocument": "Unresolved: applicable plant-product scope and certificate/authorization treatment are not settled by the recovered current sources; ordinary postal/customs declarations alone are not yet verified."
+    "permitFreeReviewedAt": "2026-10-11",
+    "paperworkType": "ordinary_customs_and_arrival_declaration",
+    "requiredDocument": "Ordinary CN22/CN23/customs declaration and purchase invoice as applicable; arrival declaration/inspection. No special import permit or phytosanitary certificate for the specified original factory-vacuum tea route.",
+    "priorDecisionBefore20261011": {
+      "status": "not_verified",
+      "rule": "The 2026 French aviation information publication, GEN 1.4.2 for Wallis and Futuna, expressly covers goods and mail. It requires phytosanitary certificates for unmanufactured plant products and exempts loose/bulk tea from the import permit only. It does not establish whether steamed/dried tea in a sealed retail pouch falls within that tea category or outside the unmanufactured-product definition. The traveller processed-food concessions are not a postal exemption.",
+      "personalMailApplicability": "The published simplified conditions are expressly for arriving travellers. The 100 g tea customs allowance is not evidence of postal agricultural permission.",
+      "remainingQuestion": "Current binding certificate scope and relation between the specific tea-in-bulk provision and unmanufactured-product definition; full current territorial plant-health consolidation or a published general manufactured-food postal rule. No contrary certificate exemption was established.",
+      "permitFreeDecision": "unresolved",
+      "permitFreeReason": "Sencha’s processing and ISPM32 support the factual manufactured/nonliving classification. However, the explicit loose/bulk tea permit-only provision makes WF different from a jurisdiction with only a generic risk definition. A sealed retail pouch does not prove loose leaves are outside the tea-in-bulk expression. Traveller allowances do not settle mail. Current binding certificate scope and relation between the specific tea-in-bulk provision and unmanufactured-product definition; full current territorial plant-health consolidation or a published general manufactured-food postal rule. No contrary certificate exemption was established.",
+      "reviewedAt": "2026-09-30"
+    },
+    "quantityCondition": "The supported operating route assessed here is a single original 100 g pouch for personal consumption. This is an audit scope restriction, not a statutory 100 g ceiling. No statutory numeric personal tea allowance was recovered; the larger carrier maximum is not an assessed personal allowance.",
+    "packagingCondition": "MANDATORY: original manufacturer vacuum-packed 100 g retail pouch, intact and suitable for food, verified before dispatch. A sealed nitrogen-flushed pouch, an ordinary airtight pouch, or loose tea repacked by volunteers does not establish this exception. Retain the ordinary packaging description; do not obtain or promise a special certificate.",
+    "foodImportReview": "Current official SIVAP Formalités page names Délibération 25/AT/2001 (general sanitary/wholesomeness food control) and separately 26/AT/2001 (animal imports), and requires arrival/departure declaration for the goods in its scope. Current agricultural actions page describes food/plant/animal arrival inspection of air and maritime freight. The 2020 official Gazette quotation of 25/AT Article 4 is an inspection-power provision. No special exporter document for this plain plant food is prescribed in the recovered operational pages. Full 25/AT/2001 was not retrieved, so no claim is made that every provision was read. The 2022 feed-permit rules apply to livestock feed and are not applied to sencha for human consumption.",
+    "sourceAssessment": "Plant Article 4 and Article 1 are reproduced in the separately marked existing-law columns of a complete official intergovernmental SPREP/PROTEGE 2022 legal review, not newly enacted proposal text. The original fully consolidated territorial 1993/1995 instruments were not retrieved. Currentness is supported by the territorial SIVAP continuing reference to 93-275/43CP93, the 2026 AIP tea provision, and the official May 2025 Gazette statement that the proposed new import/export/quarantine sections remained for future activation. This is a source-backed conditional category assessment, not an individually issued authority clearance. AIP is a summary and does not purport to reproduce every certificate exception.",
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct11-french/wf-existing-article1.png",
+      "docs/reports/tea-audit-work/official-oct11-french/wf-existing-article4.png",
+      "docs/reports/tea-audit-work/official-oct11-french/primary-indexed-recovery.json",
+      "docs/reports/tea-audit-work/official-oct11-french/wf-current-gazette-status.json",
+      "docs/reports/tea-audit-work/official-oct11-french/wf-operational-food-evidence.json",
+      "docs/reports/tea-audit-work/wf-pm-definition-review/wf-sprep-review2022.pdf"
+    ],
+    "operatingMax100gBags": 1,
+    "operatingCapBasis": "Conservative scope of assessed single-pouch personal consignment; not a statutory quantity limit."
   },
   {
     "code": "WS",

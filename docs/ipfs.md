@@ -29,6 +29,10 @@ This guide documents how to prepare Polkaswap for an IPFS release, publish the b
    `marketing.json`, `whitelist.json`, and `blacklist.json`) with
    `?v=<build-version>`. Vite-emitted JS/CSS/image assets under `dist/assets/`
    keep their content-hashed filenames.
+   Keep the public release version in `package.json`. For builds from source
+   archives without Git metadata, set `VITE_APP_VERSION` to identify the build
+   in asset requests. The Info popup hides legacy dated deployment suffixes
+   such as `-migration-removal-20261031` and preserves release tags such as `-rc4`.
 4. (Optional) Start a local IPFS daemon if you plan to host the bundle yourself:
    ```bash
    ipfs daemon

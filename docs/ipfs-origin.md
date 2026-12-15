@@ -37,6 +37,106 @@ production origin was saved and purged; all five public WebKit routes passed.
 See the [release report](reports/deployment-2026-10-10.md) for complete evidence
 and the unit-validation status.
 
+The October 22 remove-liquidity layout release uses production root
+`bafybeicjwe24zlmugkwtmtue6ynybsyqfcnzfjyeipdbonsinv7gt2ig7i` and paired testnet root
+`bafybeice6og6ia5vtmx7bj4vnqjo6kotrqlplr6sse4pomwzwnqip2mumy`.
+Its build inputs preserve the October 10 deployed release except for the
+percentage input and slider layout fix. Both DAGs were imported separately,
+all 11 retained pins passed full integrity, and 410 public complete-body checks
+passed after the saved Bunny origin update and full cache purge. All five
+required candidate and public WebKit routes passed with zero failed requests
+and zero console errors. See the [release report](reports/deployment-2026-10-22.md).
+
+The October 24 dependency/security release uses production root
+`bafybeicqvi4opmxmxoqem73mtybdh4ka2ltx3wo7nlvr5k46tqypd3bxea` and paired testnet root
+`bafybeihezo3i5u3ohglt47rrjddcdy3ecacvooys3kze6mext5cwlyxshi`.
+Both DAGs were imported separately; all 13 retained pins passed full integrity.
+The isolated release preserves the shipped October 22 features and applies the
+security fixes. Bunny was updated and purged, 409 complete public body checks
+passed, and all five candidate/live WebKit routes reported zero failed requests
+and zero raw console errors. See the [release report](reports/deployment-2026-10-24.md).
+
+The October 25 password-policy release uses production root
+`bafybeictpwld4czgcwbzwxaegopxsgzeaax52mykee2scwa7wonhz7ja7u` and paired testnet root
+`bafybeielqxowawakjsw24xku3bivyj25wgqfra435zngplbqosqkqlrxma`.
+Both DAGs were imported separately, and all 15 retained pins passed full
+integrity. The release preserves the October 24 shipped assembly while enforcing
+the new-wallet password minimum and retaining existing-wallet recovery behavior.
+Bunny was updated and purged, 419 complete public body checks passed, and all
+five candidate/live WebKit routes passed with zero failed requests and zero raw
+console errors. See the [release report](reports/deployment-2026-10-25.md) for
+source provenance and encrypted-wallet compatibility checks.
+
+The October 27 Migration release uses production root
+`bafybeiaxyb5r5qddy7vbgt3cnizz4ynmvpxip27xsdvmdmd3gda7t2tkwe` and paired testnet root
+`bafybeif3gktu74srilnfn6b3l5mlb564wsuj27eyj4qbjpuzfjq6pj5sre`.
+Both DAGs were imported separately and passed full pin integrity. The release
+preserves the October 25 assembly and adds dual-signature migration intake.
+Bunny was updated and purged; 216 public complete-body checks and all six
+candidate/live WebKit routes passed with zero failed requests and console
+errors. The private migration relay runs separately on loopback port 5193;
+IPFS ports and data are unchanged. See the
+[release report](reports/deployment-2026-10-27.md) and
+[migration operations](account-migration.md).
+
+The later October 27 Migration review-signals release uses production root
+`bafybeibgcbjgo3fpglk33g5pt6u7d2t253l4ygc6qqtv6owe5tet7ijdum` and paired testnet root
+`bafybeifjkiqq2dhh7gjxd67pn7oj46hp52xsm64megx5h3jwsi43gpxduy`.
+Both were imported separately and passed full pin integrity. The exact deployed
+assembly and signed protocol are preserved; private browser/network references
+and approximate latency accompany Telegram submissions for human review.
+Bunny was saved and purged; 1,698 origin body checks, 373 public body checks and
+all six candidate/live WebKit routes passed. See the
+[release evidence](reports/deployment-2026-10-27-migration-review.md).
+
+The latest October 27 Migration wording release uses production root
+`bafybeibk6f4426cbgv3gvc7vpzd5rdjfxh75hd7udlir5kbvlvztidwbwe` and paired testnet root
+`bafybeifmove7norx3bribwy4xicrsbt3fzlfj6ddqe3uebmiatqnn6yotm`.
+It preserves the complete review-signals assembly and simplifies the page with
+Chrome/Fearless update guidance. Both DAGs were imported separately and passed
+full pin integrity. Bunny was saved and purged; 14 required origin body checks,
+373 public body checks and all six candidate/live WebKit routes passed. The
+private relay is unchanged. See the
+[release evidence](reports/deployment-2026-10-27-migration-copy.md).
+
+The latest October 27 old-account-signature release uses production root
+`bafybeicmmk7m4i2e7nn4rxgs4dx6zwj6vlw6jqnp5pidc5azpu3ydnzpni` and paired testnet root
+`bafybeic7sacvgutvn7dwog5xoe2joyp37ncxli4loulgwiqfg27o7hwijy`.
+New v2 requests need only the old account's signature; the compatible private
+relay still verifies retained v1 dual proofs. Both DAGs passed full pin integrity;
+14 origin bodies, 373 public bodies, all six candidate/live routes and both
+one-wallet browser flows passed. Bunny was saved and purged. Preserve the
+dual-version relay when rolling back a frontend after v2 requests are accepted.
+See the [release evidence](reports/deployment-2026-10-27-migration-old-only.md).
+
+The latest October 27 Chrome update-guidance release uses production root
+`bafybeiekp2dowy7vqr47hx66qvt3xfk5dhf6gvvz27szwxjgp2nngbmomm` and paired testnet root
+`bafybeibqhdw6u4nlfptkchtsmvhuqcsmmvof6dcewajsomjyr653ebt5pe`.
+The main Migration reminder now names Help → About Google Chrome for update
+checks. The old-account-only flow and private relay are unchanged. Both DAGs
+passed full pin integrity; 14 origin bodies, 373 public bodies and all six
+candidate/live routes passed. Bunny was saved and purged. See the
+[release evidence](reports/deployment-2026-10-27-migration-chrome-about.md).
+
+The October 29 Migration deadline release uses production root
+`bafybeigxwtbobqufsx7gal2zsmjou2s5jdhfilae24a6jjfxo53eqc25aq` and paired testnet root
+`bafybeic6qmakqglplllfa4fmqhl4ylca77wmpjjj5wgke3krrnsfum64om`.
+The page displays a countdown to Friday, 30 October 2026 at 09:00 Tokyo (UTC+9).
+It is informational: signing and submission remain available after the deadline,
+and the private country-enabled relay is unchanged. Both DAGs passed full pin
+integrity. Bunny was saved and purged; 14 origin bodies, 373 public bodies,
+all six candidate/live routes and desktop/mobile countdown checks passed.
+See the [release evidence](reports/deployment-2026-10-29-migration-deadline.md).
+
+The October 31 retirement release is production root
+`bafybeidl5t63m33xxxpaxeaovsidxvxykh74iuxh75bqyggenawqloso2q`, with testnet root
+`bafybeifmdx2m3o33bjh4g24x62q6w63mtstd2zvdpg75t3clsl4izoibsi`.
+Both are separately pinned and passed full integrity. Bunny was saved and purged;
+373 public bodies matched. Migration is absent and old bookmarks open Swap.
+The five active routes mount, but their usual error-free browser gate still fails
+on the pre-existing hard-fork RPC error. See the
+[retirement report](reports/deployment-2026-10-31-migration-removal.md).
+
 ## Service
 
 | Setting | Value |

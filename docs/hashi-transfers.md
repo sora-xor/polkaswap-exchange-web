@@ -20,6 +20,14 @@ The corrected transaction page shows **Transaction failed** for that rejected so
 
 Restore the enabled network's catalog ID. Hashi history also accepts the exact decimal strings for Ethereum mainnet and Sepolia saved by older clients. Reading these entries preserves the hashes and leaves storage untouched. A wallet change during a registry fetch refreshes token metadata against the newly fetched registry. The previous network's addresses and precision must never replace the new response.
 
+## Ethereum Bridge History
+
+Connect the SORA v2 account that sent or received the transfer, select Ethereum and open [Bridge History](https://polkaswap.io/#/bridge/history). Search by transaction or request hash. The refresh icon spins while older pages load. Existing transfers remain available during that time. **Restore history** reads from the beginning and preserves local drafts and broadcast evidence. **Retry** after a history read failure repeats a read without requesting a signature.
+
+History waits up to 30 seconds for the selected SORA v2 node to finish connecting. The outgoing query uses the SORA v2 signer. Incoming multisig records can identify the recipient only inside the call, so the client checks each page locally. The two queries run independently, with a 30-second limit per indexer page. A failed page, a repeated cursor or a change of account prevents the scan from advancing its checkpoint. The first successful scan replaces the old completion marker, which could have been written after a partial read.
+
+If Etherscan is unavailable, an incoming transfer can still appear when Pi supplies a successful settlement with the Ethereum hash and sender and the mapped SORA v2 request is complete. Missing Ethereum block times use the saved transfer time or the SORA v2 settlement time. Unknown fees stay unset. History refresh does not authorize a claim or resubmission.
+
 ## Amounts
 
 For the current Ethereum `Thischain` XOR registration, the SORA v2 runtime applies a factor of one. The Ethereum token address may be populated after registry lookup, so use the registered kind. Apply the global coefficient to legacy XOR and TBCD as before. The Ethereum claim still uses the peer-signed amount and validates the recipient and currency.

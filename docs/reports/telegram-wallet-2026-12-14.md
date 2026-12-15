@@ -1,0 +1,34 @@
+# Polkaswap Telegram wallet recovery, 14 December 2026
+
+Open the Polkaswap Mini App in Telegram and choose **Wallet → SORA Wallet → Import account**. The Spanish action is **Importar cuenta**. The existing import screen supports a 12-word recovery phrase and an encrypted JSON backup. A regular browser continues to offer external wallets.
+
+Polkaswap now waits for Telegram to read its launch data before the hash router takes over. It clears the launch parameters and keeps the requested route. Local recovery can open while WalletConnect is still starting. A missing or unresponsive SDK falls back to browser wallets after at most eight seconds. The SDK selects the interface only. Account unlocking and transaction authorization are unchanged.
+
+## Release identity
+
+| Network | Previous CIDv1 | Released CIDv1 |
+| --- | --- | --- |
+| Production | `bafybeiaj3hgmy7of3yjddi74rxpjpkvirevlklvdgjficykhrnfj4llnhy` | `bafybeiai5z7knw4td5dx6yl4sya7vsegxfiztq4y6pempxpdqaunyubm3e` |
+| Testnet | `bafybeigh7i2n2z232tb7elrody4dn4uynrwrljlowutacfsc5jw3sr64py` | `bafybeihpxajfioi354ripr2mhdcfnsm7syf6wq6rn4xlwbknqsg5i4iygi` |
+
+The [publisher receipt](../../output/playwright/telegram-release-20261214/publisher-receipt.json) records production CIDv0 `QmNwWtz129rL2DtkTFnKuEF9bAz3N9CwccvEqVTKxuknCp` and testnet CIDv0 `QmeUQwf2sEzRb4Jznr5HvWNxhDygQiUQS3TdyVKNuWPXE9`. Only the production origin `https://pi.soramitsu.io/ipfs/bafybeiai5z7knw4td5dx6yl4sya7vsegxfiztq4y6pempxpdqaunyubm3e` was selected for [polkaswap.io](https://polkaswap.io/), with host header `pi.soramitsu.io`.
+
+## Source and scope
+
+The [Bots practice release](bots-practice-2026-12-14.md) became public during preparation. Its production HTML and environment matched the retained release hashes before this build. The [source comparison](../../output/playwright/telegram-release-20261214/source-comparison.json) covers all 13,282 previous files. The [wallet patch](../../output/playwright/telegram-release-20261214/telegram.patch) touches five runtime files, six tests and one document. The release preserves the Bots and motion updates, Store configuration and bundled SORA Pay 0.2.2, SORA v2 endpoint configuration, Hashi and entitlement safeguards. Unrelated shared checkout edits were excluded.
+
+The frozen source is `/private/tmp/ps-telegram-release-20261214-source`. [Source replay](../../output/playwright/telegram-release-20261214/reconstruct-telegram.py) extracted Git commit `cb34418d9fc247a45e64ca4587f2481cbe059752` and applied the motion, Bots refresh, Bots practice and Telegram patches in order. All [13,283 file hashes matched](../../output/playwright/telegram-release-20261214/git-reproduced.json). The release folder retains the patch and [12-file archive](../../output/playwright/telegram-release-20261214/source-delta.tar.gz). Vite folded the Telegram launch code into the entry script, removing one separate chunk.
+
+## Verification
+
+- [Application tests](../../output/playwright/telegram-release-20261214/build-review.json) passed across 1,127 files with 11,892 tests. The 13 translation tests, lint on the patched source and tests, 16 operator tests and [script suite](../../output/playwright/telegram-release-20261214/script-review.json) with 3,651 tests passed.
+- [Offline mobile checks](../../output/playwright/telegram-release-20261214/probes/candidate/summary.json) passed 14 scenarios per engine in Chromium and WebKit. Disposable accounts created locally or recovered by phrase or encrypted JSON matched the expected public keys after reload. Incorrect passwords failed. The tests used a simulated Telegram SDK and no real credentials or transactions.
+- Node 26 and Yarn 4.18.1 ran the standard publisher with `IPFS_PUBLIC_GATEWAY_URL=https://pi.soramitsu.io` and the [feature checks](../../output/playwright/telegram-release-20261214/origin-feature-parity.json) intact. The two CAR files were transferred and imported separately on the approved offline Pi origin. [All 77 pins](../../output/playwright/telegram-release-20261214/origin-full-pin-verification.json) verified. Both previous roots remain pinned. [All 64 sampled origin responses](../../output/playwright/telegram-release-20261214/origin-complete-body-verification.json) matched, with no redirects.
+- The [candidate checks](../../output/playwright/telegram-release-20261214/candidate-approved.json) preceded the [Bunny update](../../output/playwright/telegram-release-20261214/bunny-release-saved.json) at 2026-12-14 23:00:52 JST and [purge](../../output/playwright/telegram-release-20261214/bunny-release-purged.json) at 2026-12-14 23:00:53 JST. Zone 5860217 retained its host settings, TLS verification, cache policy and both required edge rules. The first edge response had the prior root. The [next read](../../output/playwright/telegram-release-20261214/public-root-reads.jsonl) matched the production CID and HTML.
+- [Sequential warming and verification](../../output/playwright/telegram-release-20261214/warm/live/public-complete-body-summary.json) checked the entry assets and Swap dependencies first. All 934 files matched. The initial and closing root checks brought the total to 936 matching responses, with 0 retries during warming.
+- [Candidate](../../output/playwright/telegram-release-20261214/candidate/release-routes.json) and [public](../../output/playwright/telegram-release-20261214/live/release-routes.json) WebKit checks passed on Swap, Bots, Store, Buy XOR, Get TS, Wallet, Burn, Points, Bridge and Stats. The [final Swap check](../../output/playwright/telegram-release-20261214/final-title-verification.json) at 2026-12-14 23:07:42 JST showed `Swap - Polkaswap`, the expected root, zero failed requests and zero console errors.
+- [Spanish mobile checks](../../output/playwright/telegram-release-20261214/probes/public/summary.json) used 396 distinct static files retrieved from the public site and matched to the candidate. The Telegram and regular browser cases passed in both engines. The simulated Telegram launch reached the empty recovery form and JSON option. The [WebKit screenshot](../../output/playwright/telegram-release-20261214/probes/public/webkit-import-es.png) shows both actions. Both mobile engines drew a placeholder for the small icon beside **Importar cuenta**. Its label and action worked. The account list component is unchanged. These checks used no physical Telegram client.
+
+## Rollback
+
+Recheck the previous production root on the dedicated Pi gateway, restore its origin in Bunny and verify the host settings and edge rules. Purge the zone after confirming the save. Repeat the public file and browser checks. This would revert the Telegram startup fix. The [verification record](../../output/playwright/telegram-release-20261214/verified-release.json) retains hashes of the evidence for both builds.

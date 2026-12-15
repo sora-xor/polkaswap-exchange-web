@@ -1316,7 +1316,7 @@
     "code": "VA",
     "name": "Vatican",
     "status": "not_verified",
-    "rule": "Vatican Law LXXI of 1 October 2008 article 3 makes Italian law subsidiary and subject to reception by the competent Vatican authority. Article 12 receives particular subjects, including post and public health, but does not clearly establish the applicable agricultural plant-health rule for inbound Japanese tea. Postal service, duty relief and transit sources therefore do not establish a finished-tea exemption. Actual 2007 and 2025 customs protocols were subsequently recovered: neither establishes an Italian/EU plant-health reception rule; the 2025 protocol expressly preserves the separate legislation and disclaims legally binding international duties.",
+    "rule": "Vatican Law LXXI of 1 October 2008 article 3 makes Italian law subsidiary and subject to reception by the competent Vatican authority. Article 12 receives particular subjects, including post and public health, but does not clearly establish the applicable agricultural plant-health rule for inbound Japanese tea. Postal service, duty relief and transit sources therefore do not establish a finished-tea exemption. Actual 2007 and 2025 customs protocols were subsequently recovered: neither establishes an Italian/EU plant-health reception rule; the 2025 protocol expressly preserves the separate legislation and disclaims legally binding international duties. The complete current Fundamental Law of31July2026 was independently recovered: Articles19–20 allocate supplies, public health, postal and customs functions to the Governorate; Article25 replaces the2023 fundamental law immediately. It does not receive Italian/EU plant rules or establish a tea document requirement or exemption.",
     "personalMailApplicability": "Postal documentation confirms the service, but the material found did not address inbound personal tea consignments or identify the agricultural clearance rule.",
     "quantityLimit": null,
     "authority": "Vatican postal service; Vatican postal country return supplied to the UPU",
@@ -1333,21 +1333,38 @@
       "https://www.adm.gov.it/portale/documents/20182/6907210/Accordo+Italia+Vaticano.pdf/7809007b-38be-4201-85fb-43852a3e9664",
       "https://www.adm.gov.it/portale/documents/20182/219876727/27022025++Protocollo+collaborazione+tecnico+amministrativa+ADM+e+il+Governatorato+SCV.pdf/4230441b-bbe0-f5f2-131b-cf90e5b1fdc7?t=1747911929091",
       "https://www.adm.gov.it/portale/normativa-internazionale",
-      "https://www.adm.gov.it/portale/accordi-internazionali"
+      "https://www.adm.gov.it/portale/accordi-internazionali",
+      "https://www.vatican.va/content/leo-xiv/it/motu_proprio/documents/20260731-legge-fondamentale-scv.html",
+      "https://www.vaticanstate.va/it/stato-e-governo/legislazione-e-normativa/normativa-generale.html?download=297:legge-x-sui-diritti-segreteria-e-tabelle-diritti-segreteria-del-22-agosto-2025",
+      "https://www.vaticanstate.va/it/stato-e-governo/legislazione-e-normativa/normativa-generale.html?download=317:supplemento-leggi-e-disposizioni-dello-s-c-v",
+      "https://www.dsi.va/direzione/cenni-storici",
+      "https://www.dsi.va/direzione/funzioni-competenze",
+      "https://www.vaticanstate.va/it/component/finder/search.html?q=Arcangeli",
+      "https://www.vatican.va/archive/aas/index_sp.htm",
+      "https://www.vatican.va/archive/aas/documents/2022/aas-indice2022.pdf",
+      "https://www.vatican.va/archive/aas/documents/2023/acta-supplementum2023.pdf",
+      "https://www.vaticanstate.va/it/stato-e-governo/legislazione-e-normativa/normativa-generale.html?start=20",
+      "https://vaticanstate.va/it/stato-e-governo/legislazione-e-normativa/normativa-altre-materie.html",
+      "https://www.vaticanstate.va/it/le-direzioni/direzione-di-sanita-e-igiene.html"
     ],
-    "remainingQuestion": "The applicable Vatican plant-health rule, or an actual instrument receiving the relevant Italian agricultural rules, remains unestablished. The 2008 sources-of-law statute does not itself establish automatic application of the whole Italian/EU phytosanitary regime.",
+    "remainingQuestion": "Recover the operative 11 February 2022 DSI regulation, applicable food/plant import implementing provisions, or an actual Vatican instrument receiving relevant Italian agricultural law. The unresolved issue is whether those rules require special pre-dispatch documents for a paid 100 g manufactured-tea postal purchase for own use; institutional health competence and medicinal-product import authorization do not answer it.",
     "researchAttempts": [
       "Checked Vatican postal customs guidance and the destination’s UPU country return.",
       "Searched for applicable Vatican plant-health legislation or an agreement applying Italy’s dried-tea exemption; no authoritative link was established.",
-      "Rechecked current Vatican postal service terms, the state’s foundational personal-import/customs provisions and Lateran Treaty article20 on foreign-goods transit. These address service, taxation and transit rather than a tea agricultural exemption; no equivalent SPS agreement or inbound retail-tea rule was located.",
+      "Rechecked current Vatican postal service terms, the state’s foundational personal-import/customs provisions and Lateran Treaty article 20 on foreign-goods transit. These address service, taxation and transit rather than a tea agricultural exemption; no equivalent SPS agreement or inbound retail-tea rule was located.",
       "30 September final source review: read the official 2025 Vatican–Italy customs cooperation announcement and the 1930 customs convention, including Articles 1, 2, 4 and 8. Duty relief and customs transit including post do not establish an agricultural exemption or application of Italy/EU plant-health rules to direct Vatican personal imports. No applicable public tea classification was found.",
       "30 September bounded remaining-scope review: Recovered official Vatican Law LXXI of 1 October 2008. Article 3 makes Italian law subsidiary and subject to reception by the competent Vatican authority; article 12 lists particular subjects received, including post and public health. Those provisions do not clearly establish which Italian agricultural plant-health law applies to an inbound Japanese tea parcel. Existing postal/customs transit evidence does not fill that gap.",
-      "30 September fresh current-regulations recovery: Read complete official Decree DCLIX of8May2024 via the current Governorate portal. Its three articles reorganize customs-service control, budget and staff; it contains no substantive import or Italian plant-law reception provision. This does not close the independent agricultural scope.",
-      "30 September additional official primary recovery: downloaded the signed 15 February 2007 Italy–Vatican protocol and attached service instructions from ADM, and the full signed 27 February 2025 protocol with annexes. Visually read the scanned operative pages. The 2007 protocol concerns customs routing, controls, data and implementing instructions; service-instruction Art.1 places advance notices on the Governorate, for shipments above EUR1,000 or sensitive goods of any value, rather than an identified tea-exporter phytosanitary duty. The 2025 protocol Art.7(1) expressly denies international legally binding effect, Art.7(2) preserves the separate national laws and Italy's EU duties, and its Art.6 annexes concern customs training and cross-border cash declarations. No provision receives the Italian/EU plant-health regime or determines personal tea requirements. Complete sources preserved in french-va-primary-recovery/."
+      "30 September fresh current-regulations recovery: Read complete official Decree DCLIX of 8 May 2024 via the current Governorate portal. Its three articles reorganize customs-service control, budget and staff; it contains no substantive import or Italian plant-law reception provision. This does not close the independent agricultural scope.",
+      "30 September additional official primary recovery: downloaded the signed 15 February 2007 Italy–Vatican protocol and attached service instructions from ADM, and the full signed 27 February 2025 protocol with annexes. Visually read the scanned operative pages. The 2007 protocol concerns customs routing, controls, data and implementing instructions; service-instruction Art.1 places advance notices on the Governorate, for shipments above EUR 1,000 or sensitive goods of any value, rather than an identified tea-exporter phytosanitary duty. The 2025 protocol Art.7(1) expressly denies international legally binding effect, Art.7(2) preserves the separate national laws and Italy's EU duties, and its Art.6 annexes concern customs training and cross-border cash declarations. No provision receives the Italian/EU plant-health regime or determines personal tea requirements. Complete sources preserved in french-va-primary-recovery/.",
+      "11 October 2026 downloaded the complete current Fundamental Law31July2026 from the Vatican, HTTP200. Read Articles19–20 and25. It governs institutional competences and replaces2023 fundamental law; it supplies no agricultural-law reception or personal tea import permission. The separate2008 reception requirement remains unresolved.",
+      "12October recovered current official LawX2025 full19pages and current-index original1929supplement28pages. Read fee-law operative articles and postal TableV, historical LawV4–5; separate agricultural reception remains unresolved.",
+      "13 October: completed the DSI regulation lead by reading and downloading current official history/functions pages and checking the actual AAS public index and official site finder. The regulation is confirmed to exist and to have commenced, but its full operative text and private food/plant controls were not recovered. Corrected evidence treatment of older interview 404 bodies. General health competence and a separate medicinal import authorization are not a plain-tea duty or exemption.",
+      "13 October renewed official-online search: checked the second and final general-law index page, other-law and emergency-health categories, current Directorate page and the actual February/March 2022 AAS issue links. No operative private food/plant import provision was recovered. Publication-index omissions and targeted text searches are not proof of legal absence. The DSI regulation/reception question remains unresolved.",
+      "23 October 2026 refresh: the DSI pages still confirm the 2022 regulation without publishing the required operative food/plant clauses. Reopened government and AAS indexes expose no new governing provision in the routes checked. Institutional descriptions do not establish a tea exemption or prohibition. No decision change."
     ],
-    "reviewedAt": "2026-09-30",
+    "reviewedAt": "2026-10-13",
     "permitFreeDecision": "unresolved",
-    "permitFreeReason": "The applicable Vatican plant-health rule, or an actual instrument receiving the relevant Italian agricultural rules, remains unestablished. The 2008 sources-of-law statute does not itself establish automatic application of the whole Italian/EU phytosanitary regime. No specific tea prohibition is established; the route remains unverified.",
+    "permitFreeReason": "Recover the operative 11 February 2022 DSI regulation, applicable food/plant import implementing provisions, or an actual Vatican instrument receiving relevant Italian agricultural law. The unresolved issue is whether those rules require special pre-dispatch documents for a paid 100 g manufactured-tea postal purchase for own use; institutional health competence and medicinal-product import authorization do not answer it. No specific plain-tea prohibition is established; the route remains unverified.",
     "permitFreeSources": [
       "https://www.postevaticane.va/script-php/poste/PHPposte-invioPacchi/index.php",
       "https://guypost.gy/wp-content/uploads/2024/09/ListOfProhibitedArticles-updated.pdf",
@@ -1361,9 +1378,156 @@
       "https://www.adm.gov.it/portale/documents/20182/6907210/Accordo+Italia+Vaticano.pdf/7809007b-38be-4201-85fb-43852a3e9664",
       "https://www.adm.gov.it/portale/documents/20182/219876727/27022025++Protocollo+collaborazione+tecnico+amministrativa+ADM+e+il+Governatorato+SCV.pdf/4230441b-bbe0-f5f2-131b-cf90e5b1fdc7?t=1747911929091",
       "https://www.adm.gov.it/portale/normativa-internazionale",
-      "https://www.adm.gov.it/portale/accordi-internazionali"
+      "https://www.adm.gov.it/portale/accordi-internazionali",
+      "https://www.vatican.va/content/leo-xiv/it/motu_proprio/documents/20260731-legge-fondamentale-scv.html"
     ],
-    "permitFreeReviewedAt": "2026-09-30"
+    "permitFreeReviewedAt": "2026-10-13",
+    "evidenceFiles": [
+      "docs/reports/tea-audit-work/official-oct11-french/va-fundamental2026.html",
+      "docs/reports/tea-audit-work/official-oct11-french/new-primary-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/va-reception-precision.json",
+      "docs/reports/tea-audit-work/official-oct11-root/va-general-laws-oct12.html",
+      "docs/reports/tea-audit-work/official-oct11-root/va-general-laws-oct12-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/va-fees2025-lawX.pdf",
+      "docs/reports/tea-audit-work/official-oct11-root/va-fees2025-lawX.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/va-fees2025-lawX-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/va-current-supplement317.pdf",
+      "docs/reports/tea-audit-work/official-oct11-root/va-current-supplement317.txt",
+      "docs/reports/tea-audit-work/official-oct11-root/va-current-supplement317-provenance.json",
+      "docs/reports/tea-audit-work/official-oct11-root/va-current-customs-category-review-oct12.json",
+      "docs/reports/tea-audit-work/official-oct13-vatican/dsi-history.html",
+      "docs/reports/tea-audit-work/official-oct13-vatican/dsi-history.txt",
+      "docs/reports/tea-audit-work/official-oct13-vatican/dsi-functions.html",
+      "docs/reports/tea-audit-work/official-oct13-vatican/dsi-functions.txt",
+      "docs/reports/tea-audit-work/official-oct13-vatican/vatican-finder-health.html",
+      "docs/reports/tea-audit-work/official-oct13-vatican/vatican-finder-health.txt",
+      "docs/reports/tea-audit-work/official-oct13-vatican/retrieval-manifest.json",
+      "docs/reports/tea-audit-work/official-oct13-vatican/va-dsi-regulation-review-oct13.json",
+      "docs/reports/tea-audit-work/official-oct13-vatican/aas-supplement2023.pdf",
+      "docs/reports/tea-audit-work/official-oct13-vatican/aas-supplement2023.txt",
+      "docs/reports/tea-audit-work/official-oct13-vatican/online-followup/review.json",
+      "docs/reports/tea-audit-work/official-oct23-pg-va/review.json"
+    ],
+    "sourceOfLawPrecisionOct11": {
+      "reviewedAt": "2026-10-11",
+      "source": "https://www.ulsa.va/it/pubblicazioni/bollettini/bollettino-n--16---2008/atti-di-sua-santita-benedetto-xvi/leggi-sulle-fonti-del-diritto-1-ottobre-2008-n-lxxi.html",
+      "exactScope": "Article3 Italian subsidiary rules require competent reception and stated compatibility. Article12(1)(a) receives the listed Italian subjects as in force at this Law's commencement, including post and defence against infectious/contagious diseases. Article12(1)(b) separately mentions building/urban police and hygiene/public health legislation and local rules; its wording does not contain the same express temporal phrase as(a). It is inaccurate to describe every Article12 limb as an identical frozen list. Neither limb expressly names plant quarantine or clarifies how current Italian/EU agricultural rules apply to inbound tea.",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "notInferred": "Human public-health reception is not assumed equivalent to all agricultural plant-health legislation or current EU territorial application. Current postal guidance addresses outward service/customs declarations; UPUVA entry is a generic referral to the state customs website, not an agricultural prohibition or affirmative tea exception.",
+      "evidenceFiles": [
+        "docs/reports/tea-audit-work/remaining-scope-review/va-source-law2008.html",
+        "docs/reports/tea-audit-work/remaining-scope-review/va-source-law2008.txt",
+        "docs/reports/tea-audit-work/sources/upu-2025.txt"
+      ]
+    },
+    "currentCustomsCategoryReviewOct12": {
+      "code": "VA",
+      "reviewedAt": "2026-10-12",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "sourceIndex": "https://www.vaticanstate.va/it/stato-e-governo/legislazione-e-normativa/normativa-generale.html",
+      "finding": "The current official index newly provided LawX of22August2025 and the28-page original1929 supplement. LawX Article8/annexTableV sets current customs-service fees including foreign postal parcels; it took effect1September2025, customs fees1December2025. It establishes that foreign post has an ordinary customs-service category, rather than proving personal tea requires a special foreign certificate. The newly linked supplement is historical1929law text, not a2026consolidated plant-health law; originalLawV Articles4–5 distinguish state duty-free imports and Italy-purchased personal goods. Neither document receives Italian/EU plant-health rules or supplies a manufactured-tea category. Existing2008law-reception analysis remains unresolved.",
+      "notInferred": [
+        "A customs fee does not establish agricultural permission or a phytosanitary duty.",
+        "The EUR50 postal fee split is not a tea import allowance.",
+        "A current index link does not make every historical-law clause newly enacted."
+      ],
+      "sources": [
+        "https://www.vaticanstate.va/it/stato-e-governo/legislazione-e-normativa/normativa-generale.html?download=297:legge-x-sui-diritti-segreteria-e-tabelle-diritti-segreteria-del-22-agosto-2025",
+        "https://www.vaticanstate.va/it/stato-e-governo/legislazione-e-normativa/normativa-generale.html?download=317:supplemento-leggi-e-disposizioni-dello-s-c-v"
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct11-root/va-general-laws-oct12.html",
+        "docs/reports/tea-audit-work/official-oct11-root/va-general-laws-oct12-provenance.json",
+        "docs/reports/tea-audit-work/official-oct11-root/va-fees2025-lawX.pdf",
+        "docs/reports/tea-audit-work/official-oct11-root/va-fees2025-lawX.txt",
+        "docs/reports/tea-audit-work/official-oct11-root/va-fees2025-lawX-provenance.json",
+        "docs/reports/tea-audit-work/official-oct11-root/va-current-supplement317.pdf",
+        "docs/reports/tea-audit-work/official-oct11-root/va-current-supplement317.txt",
+        "docs/reports/tea-audit-work/official-oct11-root/va-current-supplement317-provenance.json"
+      ],
+      "liveChangesMade": false
+    },
+    "sourceAssessment": "The current official index newly provided LawX of22August2025 and the28-page original1929 supplement. LawX Article8/annexTableV sets current customs-service fees including foreign postal parcels; it took effect1September2025, customs fees1December2025. It establishes that foreign post has an ordinary customs-service category, rather than proving personal tea requires a special foreign certificate. The newly linked supplement is historical1929law text, not a2026consolidated plant-health law; originalLawV Articles4–5 distinguish state duty-free imports and Italy-purchased personal goods. Neither document receives Italian/EU plant-health rules or supplies a manufactured-tea category. Existing2008law-reception analysis remains unresolved. The current DSI history confirms that the new Directorate regulation took effect on 1 March 2022. Its current functions page establishes public-health/veterinary competence and specifically mentions import authorization for medicinal specialties; that does not establish a plain-tea permit. The official 2024 interview text visible in search cites regulation Articles 1–2 on jurisdiction and food supervision, but its direct URL is now 404 and the full regulation remains unrecovered. The older downloaded interview files are correctly labeled 404 responses. No operative private postal food or plant provision, tea exemption, or reception of the relevant Italian agricultural rules has been established. The decision remains unresolved rather than a prohibition.",
+    "directorateRegulationReviewOct13": {
+      "code": "VA",
+      "reviewedAt": "2026-10-13",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "scope": "Paid postal purchase from Japan of one original sealed 100 g pouch of fully factory manufactured plain Camellia sinensis sencha for private own consumption; no permits, foreign certificates, special registrations or advance authority notice.",
+      "newEvidence": [
+        {
+          "url": "https://www.dsi.va/direzione/cenni-storici",
+          "kind": "Current official directorate page; complete HTTP 200 body downloaded",
+          "finding": "The directorate itself confirms a new regulation promulgated ad experimentum on 11 February 2022 and entering into force on 1 March 2022. The page does not attach the full regulation or state personal food or plant import conditions."
+        },
+        {
+          "url": "https://www.dsi.va/direzione/funzioni-competenze",
+          "kind": "Current official directorate page; complete HTTP 200 body downloaded",
+          "finding": "The functions include public hygiene and veterinary health. A separate pharmaceutical function expressly concerns authorization to import medicinal specialties. This is not a rule about ordinary manufactured tea; the page does not establish a plant-health import duty or exemption."
+        },
+        {
+          "url": "https://vaticanstate.va/it/novita/611-a-colloquio-con-il-professor-andrea-arcangeli-direttore-della-direzione-di-sanita-e-igiene.html",
+          "kind": "Official interview text exposed by web search; direct page returns 404",
+          "finding": "The 6 September 2024 interview attributes public-health jurisdiction to regulation Article 1 and food supervision/veterinary functions to Article 2. This corroborates institutional competence, not private tea documentation. The regulation itself was not recovered."
+        },
+        {
+          "url": "https://vaticanstate.va/it/novita/2968-intervista-al-dott-gianni-lasaracina-coordinatore-dei-servizi-doganali-del-governatorato.html",
+          "kind": "Official interview text exposed by web search; direct page returns 404",
+          "finding": "The 4 November 2025 interview describes customs coordination, documentation and commodity compliance. It does not establish reception of all Italian or EU plant-health law or a manufactured-tea private import exception."
+        }
+      ],
+      "retrievalCorrection": "The Oct12 saved health2024 and customs2025 interview HTML files are 404 bodies, as their own provenance already records. They must not be described as downloaded full official interviews or full regulations. Current search-index interview text is labeled separately here. The new DSI history/functions source bodies were fully retrieved and checked.",
+      "concreteLeadAudit": [
+        "Read and downloaded the current official DSI history and functions pages. No regulation attachment is linked on either page.",
+        "Read the official Vatican AAS public index and opened its 2022 general index. No 2022 State-law supplement link is supplied there. Downloaded the listed 123-page 2023 supplement and checked its title and contents pages: it is the 5 January 2023 memorial issue for Benedict XVI, not a State-laws supplement. This is a retrieval limitation, not proof that the regulation was never published.",
+        "Tried direct indexed interview URLs and component/alias routes; these return 404. The current official finder query for Arcangeli returns four different 2026 articles, so it does not recover the 2024 interview or regulation.",
+        "Targeted official-domain searches for the regulation title and import/food terms found competence summaries, occupational safety, emergency COVID measures or unrelated sources, without the actual regulation."
+      ],
+      "remainingQuestion": "Recover the operative 11 February 2022 DSI regulation, applicable food/plant import implementing provisions, or an actual Vatican instrument receiving relevant Italian agricultural law. The unresolved issue is whether those rules require special pre-dispatch documents for a paid 100 g manufactured-tea postal purchase for own use; institutional health competence and medicinal-product import authorization do not answer it.",
+      "notInferred": [
+        "Medicinal-product authorization is not generalized to plain food tea.",
+        "Existence of a regulation or public-health competence does not itself require a permit or foreign certificate.",
+        "Missing public text or 404 responses are not a legal prohibition or a permit exemption.",
+        "Current Italian/EU tea treatment does not apply automatically to Vatican territory.",
+        "The 2025 customs fee schedule is not an agricultural permission."
+      ],
+      "sourceAssessment": "The current DSI history confirms that the new Directorate regulation took effect on 1 March 2022. Its current functions page establishes public-health/veterinary competence and specifically mentions import authorization for medicinal specialties; that does not establish a plain-tea permit. The official 2024 interview text visible in search cites regulation Articles 1–2 on jurisdiction and food supervision, but its direct URL is now 404 and the full regulation remains unrecovered. The older downloaded interview files are correctly labeled 404 responses. No operative private postal food or plant provision, tea exemption, or reception of the relevant Italian agricultural rules has been established. The decision remains unresolved rather than a prohibition.",
+      "evidenceUrls": [
+        "https://www.dsi.va/direzione/cenni-storici",
+        "https://www.dsi.va/direzione/funzioni-competenze",
+        "https://www.vaticanstate.va/it/component/finder/search.html?q=Arcangeli",
+        "https://www.vatican.va/archive/aas/index_sp.htm",
+        "https://www.vatican.va/archive/aas/documents/2022/aas-indice2022.pdf",
+        "https://www.vatican.va/archive/aas/documents/2023/acta-supplementum2023.pdf"
+      ],
+      "sourceFiles": [
+        "docs/reports/tea-audit-work/official-oct13-vatican/dsi-history.html",
+        "docs/reports/tea-audit-work/official-oct13-vatican/dsi-history.txt",
+        "docs/reports/tea-audit-work/official-oct13-vatican/dsi-functions.html",
+        "docs/reports/tea-audit-work/official-oct13-vatican/dsi-functions.txt",
+        "docs/reports/tea-audit-work/official-oct13-vatican/vatican-finder-health.html",
+        "docs/reports/tea-audit-work/official-oct13-vatican/vatican-finder-health.txt",
+        "docs/reports/tea-audit-work/official-oct13-vatican/retrieval-manifest.json",
+        "docs/reports/tea-audit-work/official-oct13-vatican/aas-supplement2023.pdf",
+        "docs/reports/tea-audit-work/official-oct13-vatican/aas-supplement2023.txt"
+      ],
+      "liveChangesMade": false,
+      "mainRowsEdited": false
+    },
+    "renewedOnlineReviewOct13": {
+      "evidenceFile": "docs/reports/tea-audit-work/official-oct13-vatican/online-followup/review.json",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "authorityContactMade": false
+    },
+    "renewedOnlineReviewOct23": {
+      "evidenceFile": "docs/reports/tea-audit-work/official-oct23-pg-va/review.json",
+      "decisionChanged": false,
+      "outcome": "unresolved",
+      "authorityContactMade": false
+    }
   },
   {
     "code": "XK",
