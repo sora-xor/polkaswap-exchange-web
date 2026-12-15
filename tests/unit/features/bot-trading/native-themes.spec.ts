@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import botsSource from '@/features/bot-trading/pages/BotsPage.vue?raw';
 import builderSource from '@/features/bot-trading/components/RuleBuilder.vue?raw';
 import playgroundSource from '@/features/bot-trading/components/BotPlayground.vue?raw';
+import discoverySource from '@/features/bot-trading/components/BotDiscovery.vue?raw';
+import studioSource from '@/features/bot-trading/components/quant/studio/QuantStudio.vue?raw';
 
 const SCOPE = 'data-v-native-theme-test';
 
@@ -33,6 +35,22 @@ describe('Bots native theme contract', () => {
   const bots = stylesheet(botsSource);
   const builder = stylesheet(builderSource);
   const playground = stylesheet(playgroundSource);
+
+  it('contains the animated discovery light and wraps long recipe labels on narrow screens', () => {
+    const discovery = stylesheet(discoverySource);
+    const studio = stylesheet(studioSource);
+    const light = `.discovery-light[${SCOPE}]`;
+    const animations: string[] = [];
+    discovery.walkDecls('animation', (decl) => {
+      if (decl.value.includes('discovery-drift') && decl.parent?.type === 'rule') animations.push(decl.parent.selector);
+    });
+    expect(animations).toEqual([`${light}::before`]);
+    expect(discovery.nodes.find((node) => node.type === 'rule' && node.selector === light)?.toString()).toContain(
+      'overflow: clip'
+    );
+    const recipe = studio.nodes.find((node) => node.type === 'rule' && node.selector === `.studio-recipe[${SCOPE}]`);
+    expect(recipe?.toString()).toContain('overflow-wrap: anywhere');
+  });
 
   it('inherits the app surface and input background without a separate dark palette', () => {
     expect(values(bots, '--bot-surface')).toEqual(['var(--s-color-utility-surface)']);

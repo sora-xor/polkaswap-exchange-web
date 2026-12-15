@@ -1,4 +1,4 @@
-import { Operation } from '@sora-substrate/sdk';
+import { Operation } from '@/lib/substrate/sdk';
 
 import pinia from '@/plugins/pinia';
 import { useAssetsStore } from '@/stores/assets';
@@ -6,14 +6,13 @@ import { useBridgeStore } from '@/stores/bridge';
 import { useWalletStore } from '@/stores/wallet';
 import { Bridge } from '@/utils/bridge/common/classes';
 import type { GetBridgeHistoryInstance, IBridgeConstructorOptions, SignExternal } from '@/utils/bridge/common/types';
-import { ethBridgeApi } from '@/utils/bridge/eth/api';
 import type { EthBridgeHistory } from '@/utils/bridge/eth/classes/history';
 import { EthBridgeOutgoingReducer, EthBridgeIncomingReducer } from '@/utils/bridge/eth/classes/reducers';
 import type { EthBridgeReducer } from '@/utils/bridge/eth/classes/reducers';
 import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 import { getTransaction as getEthBridgeTransaction, updateTransaction } from '@/utils/bridge/eth/utils';
 
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 
 interface EthBridgeConstructorOptions extends IBridgeConstructorOptions<EthHistory, EthBridgeReducer> {
   getBridgeHistoryInstance: GetBridgeHistoryInstance<EthBridgeHistory>;
@@ -56,7 +55,7 @@ const ethBridge: EthBridge = new Bridge({
   updateHistory: () => resolveBridgeStore().updateInternalHistory(),
   getActiveTransaction: () => resolveBridgeStore().activeTransaction as EthHistory,
   // transaction signing
-  beforeTransactionSign: (...args: any[]) => resolveBridgeStore().beforeTransactionSign(ethBridgeApi, ...args),
+  beforeTransactionSign: (signerApi, mode) => resolveBridgeStore().beforeTransactionSign(signerApi, mode),
   // custom
   getBridgeHistoryInstance: () => resolveBridgeStore().getEthBridgeHistoryInstance() as Promise<EthBridgeHistory>,
   signExternalOutgoing: (id, recordSubmission) =>

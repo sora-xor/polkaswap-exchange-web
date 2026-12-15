@@ -27,6 +27,6 @@ Unit tests cover exact route requirements, purpose separation, disabled source a
 Focused validation on 2026-09-25 UTC: both component suites passed, **25 tests**, including an attached-DOM focus regression for initial entry, Ethereum → SORA and SORA → ready. Scoped ESLint passed without output. Commands:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs exec vitest run --config vitest.config.mjs --project unit tests/unit/features/misc/GetTsWalletSetup.spec.ts tests/unit/features/misc/GetTsRouteRequirements.spec.ts
-node .yarn/releases/yarn-4.10.3.cjs exec eslint src/features/misc/components/burn/GetTsWalletSetup.vue src/features/misc/components/burn/GetTsRouteRequirements.vue tests/unit/features/misc/GetTsWalletSetup.spec.ts tests/unit/features/misc/GetTsRouteRequirements.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec vitest run --config vitest.config.mjs --project unit tests/unit/features/misc/GetTsWalletSetup.spec.ts tests/unit/features/misc/GetTsRouteRequirements.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec eslint src/features/misc/components/burn/GetTsWalletSetup.vue src/features/misc/components/burn/GetTsRouteRequirements.vue tests/unit/features/misc/GetTsWalletSetup.spec.ts tests/unit/features/misc/GetTsRouteRequirements.spec.ts
 ```

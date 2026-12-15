@@ -13,8 +13,24 @@ describe('soramitsu variables', () => {
     expect(source).toContain('transition-duration: 125ms !important;');
     const reducedMotion = source.split('@media (prefers-reduced-motion: reduce)')[1];
     expect(reducedMotion).toContain('transition-duration: 0.01ms !important;');
+    expect(reducedMotion).toContain('transition-delay: 0s !important;');
+    expect(reducedMotion).toContain('animation-delay: 0s !important;');
+    expect(reducedMotion).toMatch(
+      /\.transaction-details-inline-panel,[^{}]+\.app-sidebar,[^{}]+{\s*transition-property: none;/
+    );
     expect(reducedMotion).toContain('animation-iteration-count: 1 !important;');
     expect(reducedMotion).toContain('scroll-behavior: auto !important;');
+  });
+
+  it('limits dialog motion to transform and opacity and removes the default zoom for reduced motion', async () => {
+    const source = await readFile(path.resolve(__dirname, '../../../src/styles/common.scss'), 'utf8');
+    const [normal, reduced] = source.split('@media (prefers-reduced-motion: reduce)');
+    expect(normal).toMatch(
+      /\.s-modal__modal-transition-enter-active\s*{[^}]+opacity [^}]+transform var\(--ps-motion-panel\)/
+    );
+    expect(normal).toMatch(/\.s-modal__modal-transition-leave-active\s*{[^}]+transform var\(--ps-motion-fast\)/);
+    expect(normal).toMatch(/\.s-modal__overlay-transition-leave-active\s*{\s*transition: opacity /);
+    expect(reduced).toMatch(/\.s-modal__modal-transition-enter-from\s*{\s*transform: none;/);
   });
 
   it('keeps noir primary button text aligned with production palette', async () => {

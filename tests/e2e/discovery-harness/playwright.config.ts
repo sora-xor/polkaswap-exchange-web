@@ -14,7 +14,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'node .yarn/releases/yarn-4.10.3.cjs vite --config tests/e2e/discovery-harness/vite.config.mjs',
+    command: 'node .yarn/releases/yarn-4.18.1.cjs vite --config tests/e2e/discovery-harness/vite.config.mjs',
     cwd: process.cwd(),
     url: 'http://127.0.0.1:41879',
     reuseExistingServer: false,

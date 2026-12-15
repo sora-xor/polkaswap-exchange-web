@@ -21,7 +21,7 @@ All returned inputs, descriptors and outcomes are detached and deeply frozen. Ac
 Run the synthetic unit test with:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-quote-requests.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-quote-requests.spec.ts
 ```
 
 For a standalone caller, use the existing `scripts/bots/tsconfig.accumulation.json` with Node + tsx so the checked SORA library aliases resolve. The tests use invented metadata and amounts only; no model, market observation or network is read.

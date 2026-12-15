@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageNames } from '@/consts';
 
-vi.mock('@sora-substrate/sdk', async () => {
-  const actual = await vi.importActual<typeof import('@sora-substrate/sdk')>('@sora-substrate/sdk');
+vi.mock('@/lib/substrate/sdk', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/substrate/sdk')>('@/lib/substrate/sdk');
   const buckets = new Map<string, Record<string, string>>();
 
   class StorageStub {
@@ -196,6 +196,13 @@ describe('ExploreContainer', () => {
     const wrapper = await mountComponent(PageNames.ExploreTokens);
 
     expect((wrapper.vm as any).isAccountItemsOnly).toBe(false);
+  });
+
+  it('keeps search outside the animated results panel', async () => {
+    const wrapper = await mountComponent(PageNames.ExplorePools);
+    expect(wrapper.get('[data-route-panel]').find('.router-view-stub').exists()).toBe(true);
+    expect(wrapper.get('.search-stub').exists()).toBe(true);
+    expect(wrapper.get('[data-route-panel]').find('.search-stub').exists()).toBe(false);
   });
 
   it('navigates to selected tab', async () => {

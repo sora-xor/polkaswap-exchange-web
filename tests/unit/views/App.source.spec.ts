@@ -54,12 +54,18 @@ describe('App shell source', () => {
     expect(appShellSource).toContain('margin-left: 0;');
   });
 
-  it('keeps Bots and Polkamarkt wide desktop content out from under the sidebar', () => {
+  it('keeps wide desktop pages clear of the sidebar', () => {
     const desktopLayout = appShellSource.match(
       /@include desktop\s*\{\s*([^{}]+)\{\s*&\.app-main\s*\{\s*\.app-menu\s*\{/
     );
     expect(desktopLayout?.[1].split(',').map((selector) => selector.trim())).toEqual(
-      expect.arrayContaining(['.app-main--swap', '.app-main--bots', '.app-main--polkamarkt', '.app-main--vaults'])
+      expect.arrayContaining([
+        '.app-main--swap',
+        '.app-main--bots',
+        '.app-main--store',
+        '.app-main--polkamarkt',
+        '.app-main--vaults',
+      ])
     );
   });
 

@@ -50,7 +50,10 @@
         >
           <template #title-append>
             <span class="input-title--network">{{ formatSelectedNetwork(isSoraToEvm) }}</span>
-            <i :class="`network-icon network-icon--${getNetworkIcon(isSoraToEvm ? 0 : networkSelected)}`"></i>
+            <i
+              :key="isSoraToEvm ? 0 : networkSelected"
+              :class="`network-icon network-icon--${getNetworkIcon(isSoraToEvm ? 0 : networkSelected)}`"
+            ></i>
             <bridge-node-icon
               v-if="isSubBridge && !isSoraToEvm"
               :connection="subConnection"
@@ -70,15 +73,12 @@
           ></bridge-account-panel>
         </token-input>
 
-        <s-button
+        <direction-switch
           class="s-button--switch"
-          data-test-name="switchToken"
-          type="action"
-          icon="arrows-swap-90-24"
           :disabled="isConfirmTxLoading"
           :aria-label="t('ux.swap.reverseTokens')"
           @click="switchDirection"
-        ></s-button>
+        />
 
         <token-input
           id="bridgeTo"
@@ -99,7 +99,10 @@
         >
           <template #title-append>
             <span class="input-title--network">{{ formatSelectedNetwork(!isSoraToEvm) }}</span>
-            <i :class="`network-icon network-icon--${getNetworkIcon(!isSoraToEvm ? 0 : networkSelected)}`"></i>
+            <i
+              :key="!isSoraToEvm ? 0 : networkSelected"
+              :class="`network-icon network-icon--${getNetworkIcon(!isSoraToEvm ? 0 : networkSelected)}`"
+            ></i>
             <bridge-node-icon
               v-if="isSubBridge && isSoraToEvm"
               :connection="subConnection"
@@ -138,6 +141,29 @@
           </p>
         </template>
 
+        <div
+          v-if="
+            areAccountsConnected &&
+            isValidNetwork &&
+            isRegisteredAsset &&
+            !isZeroAmountSend &&
+            (invalidPrecision || (feeUnavailable && !isZeroAmountReceived))
+          "
+          class="bridge-fee-warning"
+          role="status"
+        >
+          <span v-if="invalidPrecision">{{ t('getTs.preview.reason.invalid-amount') }}</span>
+          <span v-else-if="estimatingFee">{{ t('communityStore.widget.estimating') }}</span>
+          <template v-else>
+            <span>{{
+              t('provider.messages.notAvailable', { name: [networkName, t('networkFeeText')].join(' ') })
+            }}</span>
+            <s-button type="text" data-test-name="retryFee" @click="bridgeStore.updateExternalNetworkFee()">
+              {{ t('retryText') }}
+            </s-button>
+          </template>
+        </div>
+
         <s-button
           v-if="areAccountsConnected"
           class="el-button--next s-typography-button--large"
@@ -156,7 +182,7 @@
           <template v-else-if="!isRegisteredAsset">
             {{ t('bridge.notRegisteredAsset', { assetSymbol }) }}
           </template>
-          <template v-else-if="isZeroAmountSend">
+          <template v-else-if="isZeroAmountSend || invalidPrecision">
             {{ t('buttons.enterAmount') }}
           </template>
           <template v-else-if="isZeroAmountReceived">
@@ -192,7 +218,7 @@
           ></bridge-limit-card>
 
           <bridge-transaction-details
-            v-if="!isZeroAmountReceived && isRegisteredAsset"
+            v-if="!feeUnavailable && !isZeroAmountReceived && isRegisteredAsset"
             class="info-line-container"
             :asset="asset"
             :native-token="nativeToken"
@@ -256,9 +282,9 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { KnownSymbols as KnownSymbolsEnum } from '@sora-substrate/sdk/build/assets/consts';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
+import { KnownSymbols as KnownSymbolsEnum } from '@/lib/substrate/sdk/assets/consts';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -277,13 +303,14 @@ import { useTokenSelect } from '@/composables/useTokenSelect';
 import { useLoading } from '@/composables/useLoading';
 import { useAssetsStore } from '@/stores/assets';
 import { useBridgeStore } from '@/stores/bridge';
+import { getBridgeAmountDecimals, hasBridgeAmountPrecision } from '@/stores/bridge/amounts';
 import { useWeb3Store } from '@/stores/web3';
 import { useWalletStore } from '@/stores/wallet';
 import { useSettingsStore } from '@/stores/settings';
 import { parseTonswapBridgeFundingQuery } from '@/features/misc/composables/useTonswapBridgeFunding';
 import { useTonswapBridgeLiquidity } from '@/features/misc/composables/useTonswapBridgeLiquidity';
 import TonswapLiquidityCheck from '@/features/misc/components/burn/TonswapLiquidityCheck.vue';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 import { getTonswapBridgeFundingPayload } from '@/features/misc/lib/tonswapBridgeLiquidity';
 import { getTsFundingQuery, parseGetTsFundingPurpose } from '@/features/misc/lib/getTsFlow';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';
@@ -298,7 +325,7 @@ import {
   isXorAccountAsset,
 } from '@/utils';
 import { isDenominatedAsset as isDenominatedAssetUtil } from '@/utils/bridge/common/utils';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { NodesConnection } from '@/utils/connection';
 import type { Nullable } from '@/types/common';
 import AppBrowserMstBridgeWarning from '@/components/App/BrowserNotification/MstBridgeWarning.vue';
@@ -318,6 +345,7 @@ import ConfirmBridgeTransactionDialog from '@/components/shared/Dialog/ConfirmBr
 import GenericPageHeader from '@/components/shared/GenericPageHeader.vue';
 import NetworkFeeWarningDialog from '@/components/shared/Dialog/NetworkFeeWarning.vue';
 import SelectNodeDialog from '@/components/App/Settings/Node/SelectNodeDialog.vue';
+import DirectionSwitch from '@/components/shared/Input/DirectionSwitch.vue';
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
 
 defineOptions({
@@ -418,7 +446,8 @@ const senderName = computed(() => bridgeStore.senderName);
 const recipientName = computed(() => bridgeStore.recipientName);
 const isRegisteredAsset = computed(() => bridgeStore.isRegisteredAsset);
 const autoselectedAssetAddress = computed(() => bridgeStore.autoselectedAssetAddress);
-const isAssetSelectionAvailable = computed(() => !autoselectedAssetAddress.value);
+// A rejected Wallet shortcut must still allow manual selection on a single-token network.
+const isAssetSelectionAvailable = computed(() => !autoselectedAssetAddress.value || !asset.value);
 const hasWaitingForActionTx = computed(() => bridgeStore.hasWaitingForActionTx);
 const balancesFetching = computed(() => bridgeStore.flags.balancesFetching);
 const feesAndLockedFundsFetching = computed(() => bridgeStore.flags.feesAndLockedFundsFetching);
@@ -474,12 +503,36 @@ const isDenominatedAsset = computed(() => isDenominatedAssetUtil(asset.value?.ad
 
 const networkName = computed(() => formatNetworkShortName(false));
 
-const amountDecimals = computed(() => {
-  const internal = asset.value?.decimals ?? FPNumber.DEFAULT_PRECISION;
-  const external = asset.value?.externalDecimals ?? FPNumber.DEFAULT_PRECISION;
+const amountDecimals = computed(() => getBridgeAmountDecimals(asset.value));
+const invalidPrecision = computed(
+  () =>
+    !hasBridgeAmountPrecision(amountSend.value, amountDecimals.value) ||
+    !hasBridgeAmountPrecision(amountReceived.value, amountDecimals.value)
+);
+const feeUnavailable = computed(() => !isSubBridge.value && !bridgeStore.isExternalNetworkFeeReady);
+const feeDebouncing = ref(false);
+const estimatingFee = computed(
+  () => feeUnavailable.value && (feeDebouncing.value || bridgeStore.flags.externalNetworkFeeFetching)
+);
 
-  return Math.min(internal, external);
-});
+/** Reprice a draft after typing stops, independently of balance and block notifications. */
+watch(
+  () => bridgeStore.externalNetworkFeeKey,
+  (key, previous, onCleanup) => {
+    feeDebouncing.value = false;
+    if (!key) {
+      if (previous && !isSubBridge.value) void bridgeStore.updateExternalNetworkFee();
+      return;
+    }
+    feeDebouncing.value = true;
+    const timer = setTimeout(() => {
+      feeDebouncing.value = false;
+      void bridgeStore.updateExternalNetworkFee();
+    }, 250);
+    onCleanup(() => clearTimeout(timer));
+  },
+  { immediate: true }
+);
 
 const getBalance = (fromSora = true): Nullable<FPNumber> => {
   if (!(asset.value && (isRegisteredAsset.value || fromSora))) {
@@ -507,7 +560,7 @@ const transferMinAmount = computed(() => getTransferMinAmount(isSoraToEvm.value)
 const transferableAmount = computed(() => {
   if (!(asset.value && isRegisteredAsset.value && areAccountsConnected.value)) return FPNumber.ZERO;
 
-  const fee = isSoraToEvm.value ? soraNetworkFee.value : externalNetworkFee.value;
+  const fee = isSoraToEvm.value ? soraNetworkFee.value : feeUnavailable.value ? '0' : externalNetworkFee.value;
 
   const minBalance = FPNumber.fromCodecValue(assetExternalMinBalance.value, asset.value.externalDecimals);
   const maxBalance = getMaxBalance(asset.value, fee, {
@@ -528,7 +581,9 @@ const maxValue = computed(() => {
   return amount.dp(amountDecimals.value).toString();
 });
 
-const isMaxAvailable = computed(() => !asZeroValue(maxValue.value) && maxValue.value !== amountSend.value);
+const isMaxAvailable = computed(
+  () => !walletStore.shouldBalanceBeHidden && !asZeroValue(maxValue.value) && maxValue.value !== amountSend.value
+);
 
 const isGreaterThanMaxAmount = computed(() =>
   isGreaterThanTransferMaxAmountFn(amountSend.value, asset.value, isSoraToEvm.value, isRegisteredAsset.value)
@@ -541,7 +596,7 @@ const isLowerThanMinAmount = computed(() =>
 const isInsufficientBalance = computed(() => {
   if (!(asset.value && isRegisteredAsset.value && sender.value)) return false;
 
-  return FPNumber.gt(FPNumber.fromNatural(amountSend.value || '0'), FPNumber.fromNatural(maxValue.value || '0'));
+  return FPNumber.gt(FPNumber.fromNatural(amountSend.value || '0'), transferableAmount.value.dp(amountDecimals.value));
 });
 
 const isInsufficientXorForFee = computed(() => {
@@ -551,8 +606,8 @@ const isInsufficientXorForFee = computed(() => {
   return hasInsufficientXorForFee(xorAsset, soraNetworkFee.value);
 });
 
-const isInsufficientNativeTokenForFee = computed(() =>
-  hasInsufficientNativeTokenForFee(externalNativeBalance.value, externalNetworkFee.value)
+const isInsufficientNativeTokenForFee = computed(
+  () => !feeUnavailable.value && hasInsufficientNativeTokenForFee(externalNativeBalance.value, externalNetworkFee.value)
 );
 
 const formattedSoraNetworkFee = computed(() => getStringFromCodec(soraNetworkFee.value));
@@ -567,6 +622,7 @@ const formattedExternalMinBalance = computed(() =>
 );
 
 const isAssetSelected = computed(() => Boolean(asset.value));
+const assetSymbol = computed(() => asset.value?.symbol ?? '');
 
 const limitCardAmount = computed(() => {
   const limit = isGreaterThanMaxAmount.value ? transferMaxAmount.value : transferMinAmount.value;
@@ -608,6 +664,8 @@ const isTxConfirmDisabled = computed(
     !isValidNetwork.value ||
     isZeroAmountSend.value ||
     isZeroAmountReceived.value ||
+    invalidPrecision.value ||
+    feeUnavailable.value ||
     isInsufficientXorForFee.value ||
     isInsufficientNativeTokenForFee.value ||
     isInsufficientBalance.value ||
@@ -673,7 +731,7 @@ const getProviderIcon = (isSoraNetwork = false): string => {
 };
 
 const handleMaxValue = async () => {
-  if (!maxValue.value) return;
+  if (!isMaxAvailable.value) return;
   await setSendedAmount(maxValue.value);
 };
 
@@ -743,7 +801,7 @@ const waitOnExternalFeeWarningConfirmation = async (): Promise<void> => {
 };
 
 const confirmTransaction = async () => {
-  if (props.fundingPreparationBlocked || !guidedLiquidity.isAllowed()) return;
+  if (isTxConfirmDisabled.value || props.fundingPreparationBlocked || !guidedLiquidity.isAllowed()) return;
   const fundingPurpose = guidedLiquidity.guided.value ? guidedLiquidity.purpose.value : null;
   const fundingContext = guidedLiquidity.contextKey.value;
   const fundingAmount = amountSend.value;
@@ -784,7 +842,24 @@ const confirmTransaction = async () => {
   }
 };
 
+/** A confirmation covers only the draft and fees the user reviewed. */
+const reviewKey = computed(() =>
+  JSON.stringify([
+    bridgeStore.externalNetworkFeeKey,
+    amountSend.value,
+    amountReceived.value,
+    externalNetworkFee.value,
+    soraNetworkFee.value,
+    asset.value?.address,
+    networkSelected.value,
+    sender.value,
+    recipient.value,
+  ])
+);
+
 const handleConfirmButtonClick = async () => {
+  if (isTxConfirmDisabled.value) return;
+  const reviewed = reviewKey.value;
   if (isMST.value) {
     showMSTWarning.value = true;
     return;
@@ -804,6 +879,7 @@ const handleConfirmButtonClick = async () => {
     isWarningExternalFeeDialogConfirmed.value = false;
   }
 
+  if (reviewed !== reviewKey.value || isTxConfirmDisabled.value) return;
   await confirmOrExecute(confirmTransaction);
 };
 
@@ -863,8 +939,8 @@ const autoupdateRouteParams = async () => {
   });
 };
 
-watch(fundingBlocked, (blocked) => {
-  if (blocked) confirmDialogVisible.value = false;
+watch([fundingBlocked, isTxConfirmDisabled, reviewKey], ([blocked, disabled, key], [, , previousKey]) => {
+  if (blocked || disabled || key !== previousKey) confirmDialogVisible.value = false;
 });
 
 watch(
@@ -887,6 +963,21 @@ watch(
 
 <style lang="scss">
 .bridge {
+  &-fee-warning {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 40px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+
+    button {
+      flex-shrink: 0;
+    }
+  }
+
   &-content > .el-card__body {
     display: flex;
     flex-direction: column;
@@ -945,11 +1036,28 @@ watch(
 
   &-content {
     @include bridge-content;
-    @include vertical-divider('s-button--switch', $inner-spacing-medium);
     @include vertical-divider('s-divider-tertiary');
     @include buttons;
     @include full-width-button('el-button--next');
     padding: $inner-spacing-big $inner-spacing-big 32px;
+
+    @include mobile(true) {
+      padding-inline: $inner-spacing-medium;
+
+      :deep(.header--bridge) {
+        align-items: center;
+        gap: $inner-spacing-mini;
+
+        .page-header-title {
+          font-size: 20px;
+          line-height: 1.3;
+        }
+
+        .page-header-tooltip {
+          line-height: inherit;
+        }
+      }
+    }
 
     :deep(.el-card__body) {
       padding: 0 !important;
@@ -977,6 +1085,10 @@ watch(
     .network-icon {
       width: calc(var(--s-size-small) / 2);
       height: calc(var(--s-size-small) / 2);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: network-arrive 400ms cubic-bezier(0.2, 1.55, 0.5, 1);
+      }
     }
 
     :deep(.token-input.is-disabled),
@@ -1029,6 +1141,13 @@ watch(
 
   &-limit-card {
     margin-top: $inner-spacing-medium;
+  }
+}
+
+@keyframes network-arrive {
+  from {
+    scale: 0.65;
+    translate: 0 5px;
   }
 }
 

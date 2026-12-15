@@ -36,15 +36,12 @@
         @select="openSelectTokenDialog(true)"
       ></token-input>
 
-      <s-button
+      <direction-switch
         class="el-button--switch-tokens"
-        data-test-name="switchToken"
-        type="action"
-        icon="arrows-swap-90-24"
         :disabled="fixedPair || !areTokensSelected || submitting"
         :aria-label="t('ux.swap.reverseTokens')"
         @click="handleSwitchTokens"
-      ></s-button>
+      />
 
       <token-input
         data-test-name="swapTo"
@@ -169,8 +166,8 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber, Operation, type CodecString, type NetworkFeesObject } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber, Operation, type CodecString, type NetworkFeesObject } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
@@ -202,15 +199,16 @@ import { swapReviewKey, type SwapReview } from '../../types/review';
 import type { GetTsPurpose } from '@/features/misc/lib/getTsFlow';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';
 import { isDefiniteGetTsSwapRejection } from '@/features/misc/lib/getTsSwapDraft';
+import DirectionSwitch from '@/components/shared/Input/DirectionSwitch.vue';
 import SelectToken from '@/components/shared/SelectAsset/SelectToken.vue';
 import { isSelectableAsset } from '@/components/shared/SelectAsset/utils';
 import { asZeroValue, debouncedInputHandler, getMaxValue, hasInsufficientBalance, isMaxButtonAvailable } from '@/utils';
 import { DifferenceStatus, getDifferenceStatus, getVisibleSwapTokenBalance } from '@/utils/swap';
 
-import type { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
-import type { Distribution } from '@sora-substrate/liquidity-proxy/build/types';
-import type { AccountAsset, Asset } from '@sora-substrate/sdk/build/assets/types';
-import type { SwapQuoteData } from '@sora-substrate/sdk/build/swap/types';
+import type { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import type { Distribution } from '@/lib/substrate/liquidity-proxy/types';
+import type { AccountAsset, Asset } from '@/lib/substrate/sdk/assets/types';
+import type { SwapQuoteData } from '@/lib/substrate/sdk/swap/types';
 import type { Subscription } from 'rxjs';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
@@ -1034,7 +1032,6 @@ onBeforeUnmount(() => {
   @include buttons;
   @include full-width-button('action-button');
   @include full-width-button('swap-details', 0);
-  @include vertical-divider('el-button--switch-tokens', $inner-spacing-medium);
 
   :deep(.base-widget-header) {
     flex-wrap: nowrap;

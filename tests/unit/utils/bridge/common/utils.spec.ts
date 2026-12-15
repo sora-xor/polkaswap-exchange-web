@@ -77,7 +77,7 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
 });
 
 // Avoid pulling in the SDK and its polkadot deps in tests
-vi.mock('@sora-substrate/sdk', () => ({
+vi.mock('@/lib/substrate/sdk', () => ({
   isEthOperation: isEthOperationMock,
   isEvmOperation: isEvmOperationMock,
   isSubstrateOperation: isSubstrateOperationMock,
@@ -100,20 +100,19 @@ vi.mock('@sora-substrate/sdk', () => ({
     Failed: 'Failed',
   },
 }));
-vi.mock('@sora-substrate/sdk/build/bridgeProxy/consts', () => ({
+vi.mock('@/lib/substrate/sdk/bridgeProxy/consts', () => ({
   BridgeNetworkType: { Eth: 'Eth', Evm: 'Evm', Sub: 'Sub' },
   BridgeTxDirection: { Outgoing: 'Outgoing', Incoming: 'Incoming' },
   BridgeTxStatus: { Pending: 'Pending', Ready: 'Ready', Failed: 'Failed' },
 }));
-vi.mock('@sora-substrate/sdk/build/bridgeProxy/evm/consts', () => ({ EvmNetworkId: { EthereumMainnet: 1 } }));
+vi.mock('@/lib/substrate/sdk/bridgeProxy/evm/consts', () => ({ EvmNetworkId: { EthereumMainnet: 1 } }));
 vi.mock('@/consts/evm', () => ({
   KnownEthBridgeAsset: { Other: 'Other', XOR: 'XOR', VAL: 'VAL' },
   SmartContractType: { EthBridge: 'ETH_BRIDGE', ERC20: 'ERC20' },
   SmartContracts: { ETH_BRIDGE: {}, ERC20: {} },
 }));
 vi.mock('@/utils', () => ({}));
-vi.mock('@sora-substrate/sdk/build/bridgeProxy/eth/consts', () => ({}));
-vi.mock('@sora-substrate/sdk/build/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
   XOR: { address: XOR_ADDRESS },
   TBCD: { address: TBCD_ADDRESS },
   XSTUSD: { address: 'xstusd' },
@@ -189,6 +188,12 @@ describe('bridge common utils', () => {
   it('isDenominatedAsset returns true for XOR and TBCD', () => {
     expect(isDenominatedAsset(XOR_ADDRESS)).toBe(true);
     expect(isDenominatedAsset(TBCD_ADDRESS)).toBe(true);
+  });
+
+  it('exempts only the current Thischain XOR registration from the Ethereum denomination', () => {
+    expect(isDenominatedAsset(XOR_ADDRESS, 'Thischain')).toBe(false);
+    expect(isDenominatedAsset(XOR_ADDRESS, 'SidechainOwned')).toBe(true);
+    expect(isDenominatedAsset(TBCD_ADDRESS, 'Thischain')).toBe(true);
   });
 
   it('isDenominatedAsset returns false for unknown asset', () => {
@@ -562,10 +567,7 @@ describe('bridge common utils', () => {
       onEvmTransactionPending('tx-id', () => ({ externalHash: '0xmissing' }) as any, updateTransaction)
     ).rejects.toThrow('[onEvmTransactionPending]: Ethereum transaction receipt not found, hash: 0xmissing.');
 
-    expect(updateTransaction).not.toHaveBeenCalledWith(
-      'tx-id',
-      expect.objectContaining({ externalHash: undefined })
-    );
+    expect(updateTransaction).not.toHaveBeenCalledWith('tx-id', expect.objectContaining({ externalHash: undefined }));
   });
 
   it('onEvmTransactionPending rejects failed EVM receipts after saving receipt metadata', async () => {

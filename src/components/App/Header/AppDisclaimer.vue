@@ -190,11 +190,29 @@ watch(disclaimerVisibility, (visible) => {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-right: 12px;
+    padding-inline-end: 12px;
     font-size: 16px;
     font-weight: 400;
     line-height: 1.6;
     color: var(--s-color-base-content-primary);
+
+    // The modal focuses the terms on open. Anchor the marker to the dialog so it stays put during scroll.
+    @media (forced-colors: none) {
+      &:focus-visible {
+        outline: none !important;
+
+        &::before {
+          content: '';
+          position: absolute;
+          margin-inline-start: -10px;
+          margin-block-start: 3px;
+          width: 3px;
+          height: 20px;
+          border-radius: 2px;
+          background-color: var(--s-color-focus-ring);
+        }
+      }
+    }
 
     h3 {
       font-size: 16px;

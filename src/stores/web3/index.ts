@@ -1,7 +1,7 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { defineStore, type Pinia } from 'pinia';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { SubNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 
 import type { AppWallet } from '@/consts';
 import { api as soraApi } from '@/lib/soraneo-wallet/src/api';
@@ -24,9 +24,9 @@ import {
   getProvidersList,
 } from '@/utils/connection/evm/providers';
 
-import type { EvmNetwork } from '@sora-substrate/sdk/build/bridgeProxy/evm/types';
-import type { SubNetwork } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
-import type { BridgeNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/types';
+import type { EvmNetwork } from '@/lib/substrate/sdk/bridgeProxy/evm/types';
+import type { SubNetwork } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
+import type { BridgeNetworkId } from '@/lib/substrate/sdk/bridgeProxy/types';
 
 type ExternalNetworkSelection = {
   id: BridgeNetworkId | SubNetwork;
@@ -723,6 +723,7 @@ export const useWeb3Store = defineStore('web3-legacy', {
         await Promise.allSettled([this.connectSelectedSubNetwork()]);
       }
     },
+    /** Restore only enabled catalog entries, using their typed IDs for bridge history. */
     async restoreSelectedNetwork(): Promise<void> {
       const { default: ethersUtil } = await loadEthersUtil();
       const rawType = ethersUtil.getSelectedBridgeType();
@@ -733,10 +734,11 @@ export const useWeb3Store = defineStore('web3-legacy', {
       const id = ethersUtil.getSelectedNetwork();
 
       if (type && id !== null && id !== undefined) {
-        const networkData = this.availableNetworks?.[type]?.[id];
+        const networks = this.availableNetworks[type];
+        const network = Object.hasOwn(networks, id) ? networks[id] : undefined;
 
-        if (!!networkData && !networkData.disabled) {
-          await this.selectExternalNetwork({ id, type });
+        if (network && !network.disabled) {
+          await this.selectExternalNetwork({ id: network.data.id, type });
           return;
         }
       }
