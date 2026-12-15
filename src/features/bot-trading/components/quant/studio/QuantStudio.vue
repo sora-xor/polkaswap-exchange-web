@@ -1045,6 +1045,7 @@ defineExpose({ studio });
   }
 }
 .studio-recipe {
+  overflow-wrap: anywhere;
   svg {
     width: 34px;
     height: 17px;
