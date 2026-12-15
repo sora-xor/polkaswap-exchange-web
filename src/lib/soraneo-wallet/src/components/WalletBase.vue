@@ -19,17 +19,20 @@
 
         <h3 v-if="showHeader" class="base-title_text">
           {{ title }}
-          <s-tooltip
-            v-if="tooltip"
-            class="base-title_tooltip"
-            popper-class="info-tooltip base-title_tooltip-popper"
-            border-radius="mini"
-            :content="tooltip"
-            placement="right"
-            tabindex="-1"
-          >
-            <s-icon name="info-16" size="18px"></s-icon>
-          </s-tooltip>
+          <template v-if="tooltip">
+            <!-- Keep the icon on its own line without making the whole line a hover target. -->
+            <br />
+            <s-tooltip
+              wrapper-tag="s-icon"
+              name="info-16"
+              size="18px"
+              class="base-title_tooltip"
+              popper-class="info-tooltip base-title_tooltip-popper"
+              :content="tooltip"
+              placement="right"
+              tabindex="-1"
+            />
+          </template>
         </h3>
 
         <div class="base-title_action">
@@ -157,8 +160,9 @@ defineExpose({
 .base.s-card.s-size-big > .el-card__body {
   padding: 0;
 }
-.base-title_tooltip-popper.neumorphic.info-tooltip {
-  max-width: 165px;
+.base-title_tooltip-popper .s-tooltip__body {
+  // Leave room for half the centered icon (9px), the popover gap and the viewport inset (8px each).
+  max-width: min(480px, calc(50vw - 25px));
 }
 </style>
 
@@ -218,6 +222,10 @@ $button-size: var(--s-size-medium);
       line-height: var(--s-line-height-small);
       font-weight: 300;
       letter-spacing: var(--s-letter-spacing-mini);
+
+      :deep(.base-title_tooltip) {
+        cursor: pointer;
+      }
     }
     &_back {
       position: absolute;
@@ -233,12 +241,6 @@ $button-size: var(--s-size-medium);
       position: absolute;
       top: 0;
       right: 0;
-    }
-    &_tooltip {
-      margin-top: auto;
-      margin-bottom: auto;
-      margin-left: var(--s-basic-spacing);
-      cursor: pointer;
     }
   }
 }

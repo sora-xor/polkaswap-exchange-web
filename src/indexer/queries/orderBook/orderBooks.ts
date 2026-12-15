@@ -60,19 +60,14 @@ const parseOrderBookEntity = (item: OrderBookEntity): OrderBookWithStats => {
 export async function fetchOrderBooks(assets?: Asset[]): Promise<Nullable<OrderBookWithStats[]>> {
   const ids = assets?.map((item) => item.address) ?? [];
   const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
-  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices())
-    ? ExactPolkaswapOrderBooksQuery
-    : PolkaswapOrderBooksQuery;
+  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices()) ? ExactPolkaswapOrderBooksQuery : PolkaswapOrderBooksQuery;
 
   return retryOnEmptyResult(
     () =>
       fetchByAssetIds(ids, (batch) => {
         const filter = batch.length ? { baseAssetId: { in: batch } } : undefined;
         return polkaswapIndexer.services.explorer.fetchAllEntities(
-          query,
-          { filter },
-          parseOrderBookEntity,
-          marketRequestOptions
+          query, { filter }, parseOrderBookEntity, marketRequestOptions
         );
       }),
     (value) => !value?.length

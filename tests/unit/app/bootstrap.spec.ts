@@ -251,6 +251,29 @@ describe('app bootstrap', () => {
     expect(document.querySelector(`script[src="${TELEGRAM_WEB_APP_SCRIPT_SRC}"]`)).toBeNull();
   });
 
+  it('starts shell downloads before provider imports resolve without delaying initial navigation', async () => {
+    vi.resetModules();
+    const { prepareAppRuntime: prepareFreshRuntime } = await import('@/app/bootstrap');
+    let releaseShell!: () => void;
+    const shellPending = new Promise<void>((resolve) => {
+      releaseShell = resolve;
+    });
+    chromeMocks.preloadAppShellChrome.mockReturnValueOnce(shellPending);
+
+    const prepared = prepareFreshRuntime(appMocks.app as any);
+    expect(appMocks.app.use).not.toHaveBeenCalled();
+    expect(chromeMocks.preloadAppShellChrome).toHaveBeenCalledTimes(1);
+    expect(shellMocks.loadAsyncImportWithRetry.mock.calls.some(([load]) => String(load).includes('AppShell.vue'))).toBe(
+      true
+    );
+    await vi.waitFor(() => expect(appMocks.app.use).toHaveBeenCalledWith(routerMocks.router));
+    expect(agentTradingMocks.installPolkaswapAgentApi).not.toHaveBeenCalled();
+
+    releaseShell();
+    await prepared;
+    expect(agentTradingMocks.installPolkaswapAgentApi).toHaveBeenCalledTimes(1);
+  });
+
   it('waits for the shell chrome before mounting so the first paint has the final layout', async () => {
     let resolveChrome!: () => void;
     chromeMocks.preloadAppShellChrome.mockReturnValueOnce(

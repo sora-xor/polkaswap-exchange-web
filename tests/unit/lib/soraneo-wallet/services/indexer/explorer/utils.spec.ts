@@ -27,10 +27,8 @@ describe('indexer explorer utils', () => {
   it('reads the full exact map including small and zero quotes and never falls back on a missing mark', () => {
     const map = { tiny: '0.000000000340941693', zero: '0', bad: '-1' };
     for (const pricesExact of [map, JSON.stringify(map)]) {
-      expect(parsePriceStreamUpdate({ pricesExact, data: '{"stale":"42"}' } as never)).toEqual({
-        tiny: '340941693',
-        zero: '0',
-      });
+      expect(parsePriceStreamUpdate({ pricesExact, data: '{"stale":"42"}' } as never))
+        .toEqual({ tiny: '340941693', zero: '0' });
     }
     expect(parsePriceStreamUpdate({ pricesExact: null, data: '{"stale":"42"}' } as never)).toBeNull();
     expect(parsePriceStreamUpdate({ pricesExact: {}, data: '{"stale":"42"}' } as never)).toEqual({});

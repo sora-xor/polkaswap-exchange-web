@@ -298,6 +298,21 @@ describe('Get TS checkout', () => {
     expect(restored.text()).not.toContain('getTs.cardCompleted');
     expect(restored.text()).toContain('getTs.cardResumeDescription');
   });
+  it('keeps a card handoff on the conversion step when only the USD formatting changes', async () => {
+    setup('card', 'source');
+    shared.ctx!.plan.value.cardDraft = { deliveredEth: '0.02', conversionEth: '0.017' };
+    const w = mountPage();
+    w.getComponent({ name: 'GetTsPlanPreview' }).vm.$emit('update:amount', '100.00');
+    await flushPromises();
+    await button(w, 'getTs.continuePlan').trigger('click');
+    await button(w, 'getTs.walletsContinue').trigger('click');
+    expect(w.find('[data-test-name="getTsBuyCard"]').exists()).toBe(false);
+    expect(w.getComponent({ name: 'TonswapConversionPanel' }).props()).toMatchObject({
+      paymentAmount: '0.017',
+      ethBudget: '0.02',
+    });
+    expect(shared.ctx!.moonpay.setDialogVisibility).not.toHaveBeenCalled();
+  });
   it('restores ETH units for a new card purchase after manually choosing USDT conversion', async () => {
     setup('card', 'fund');
     shared.ctx!.plan.value.cardDraft = { deliveredEth: '0.02', conversionEth: '0.017' };
@@ -879,6 +894,67 @@ describe('Get TS checkout', () => {
     expect(panel.props('paymentAmount')).toBe('0.');
   });
 
+  it.each(['unresolved', 'cancelled'])('handles %s signing after retrying a failed swap', async (outcome) => {
+    setup('sora', 'swap');
+    const reference = '0x' + 'a'.repeat(64);
+    const w = mountPage();
+    await flushPromises();
+    shared.ctx!.plan.value.references.swap = reference;
+    w.getComponent({ name: 'SwapFormWidget' }).vm.$emit('submitted', { expectedXor: '2', transactionHash: reference });
+    shared.ctx!.swapProgress.value = { state: 'failed', reference } as { state: string };
+    await flushPromises();
+    await button(w, 'getTs.reviewSwapAgain').trigger('click');
+    const form = w.getComponent({ name: 'SwapFormWidget' });
+    form.vm.$emit('preparing', true);
+    shared.ctx!.plan.value = {
+      ...shared.ctx!.plan.value,
+      references: {},
+      swapDraft: {
+        id: 'purchase-swap:ts:123e4567-e89b-42d3-a456-426614174000',
+        amount: '10',
+        contextHash: '0x' + 'd'.repeat(64),
+      },
+    };
+    shared.ctx!.swapProgress.value = { state: 'pending' };
+    await flushPromises();
+    expect(w.findComponent({ name: 'SwapFormWidget' }).exists()).toBe(true);
+    if (outcome === 'cancelled') {
+      delete shared.ctx!.plan.value.swapDraft;
+      shared.ctx!.swapProgress.value = { state: 'idle' };
+      form.vm.$emit('preparing', false);
+      await flushPromises();
+      expect(w.findComponent({ name: 'SwapFormWidget' }).exists()).toBe(true);
+      expect(w.text()).not.toContain('getTs.swapSubmitted');
+      return;
+    }
+    form.vm.$emit('preparing', false);
+    await flushPromises();
+    expect(w.findComponent({ name: 'SwapFormWidget' }).exists()).toBe(false);
+    expect(w.text()).toContain('getTs.swapProgress.unavailable');
+    const late = '0x' + 'b'.repeat(64);
+    shared.ctx!.plan.value = { ...shared.ctx!.plan.value, swapDraft: undefined, references: { swap: late } };
+    shared.ctx!.swapProgress.value = { state: 'pending', reference: late } as { state: string };
+    await flushPromises();
+    expect(w.findComponent({ name: 'SwapFormWidget' }).exists()).toBe(false);
+    expect(w.text()).toContain('getTs.swapProgress.pending');
+  });
+
+  it('withdraws a failed swap retry when the connected account cannot verify that failure', async () => {
+    setup('sora', 'swap');
+    const reference = '0x' + 'a'.repeat(64);
+    shared.ctx!.plan.value.references.swap = reference;
+    shared.ctx!.swapProgress.value = { state: 'failed', reference } as { state: string };
+    const w = mountPage();
+    await flushPromises();
+    await button(w, 'getTs.reviewSwapAgain').trigger('click');
+    expect(w.findComponent({ name: 'SwapFormWidget' }).exists()).toBe(true);
+    shared.ctx!.internal.soraAddress.value = 'new-account';
+    shared.ctx!.swapProgress.value = { state: 'unavailable', reference } as { state: string };
+    await flushPromises();
+    expect(w.findComponent({ name: 'SwapFormWidget' }).exists()).toBe(false);
+    expect(w.text()).toContain('getTs.swapProgress.unavailable');
+  });
+
   it('takes an Ethereum DAI plan directly to the bridge review', async () => {
     setup('ethereum', 'wallets');
     shared.ctx!.plan.value.paymentAsset = 'dai-ethereum';
@@ -1060,7 +1136,7 @@ describe('Get TS checkout', () => {
     expect(shared.ctx!.track).toHaveBeenCalledWith('conversion', hash);
     expect(w.text()).toContain('getTs.conversionProgress.pending');
     expect(w.findComponent({ name: 'TonswapConversionPanel' }).exists()).toBe(false);
-    expect(w.get(`a[href="https://etherscan.io/tx/${hash}"]`).exists()).toBe(true);
+    expect(w.find(`a[href="https://etherscan.io/tx/${hash}"]`).exists()).toBe(true);
     await button(w, 'getTs.checkStatus').trigger('click');
     expect(shared.ctx!.refresh).toHaveBeenCalled();
     expect(w.text()).not.toContain('getTs.conversionConfirmed');

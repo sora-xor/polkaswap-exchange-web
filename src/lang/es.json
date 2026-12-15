@@ -117,6 +117,8 @@
     "amountText": "Cantidad",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Activos ocultos",
+        "hide": "Ocultar activo",
         "receive": "Recibir {symbol}",
         "remove": "Eliminar el Activo",
         "select": "Escoja un activo"
@@ -745,6 +747,7 @@
             "noData": "Esperando datos del mercado",
             "noSignal": "Sin señal de operación",
             "paused": "Operaciones pausadas",
+            "quoteSkipped": "La cotización no alcanzó el objetivo. No hubo intercambio ni comisión.",
             "scheduled": "Compra programada",
             "sessionPaused": "Sesión pausada. Reanuda con datos actuales y nuevo consentimiento.",
             "started": "Sesión simulada iniciada",
@@ -752,7 +755,8 @@
             "threshold": "Umbral de precio alcanzado",
             "trade": "Intercambio",
             "warmup": "Recopilando suficientes velas cerradas",
-            "continued": "Sesión reanudada"
+            "continued": "Sesión reanudada",
+            "breakEven": "Se mantiene la posición: vender ahora dejaría al bot por debajo de su presupuesto inicial."
         },
         "export": "Exportar",
         "externalSigning": "Tu cartera externa solicitará una firma para cada operación.",
@@ -1235,7 +1239,8 @@
                 "stepConfirm": "Marca la casilla y empieza. El bot solo puede hacer intercambios dentro de estos límites.",
                 "stepPassword": "Introduce la contraseña de tu cartera",
                 "stepWallet": "Aprueba cada intercambio en tu cartera",
-                "title": "Operar en real con el bot de {symbol}"
+                "title": "Operar en real con el bot de {symbol}",
+                "untested": "No se ha probado con datos históricos. El bot solo usa precios en tiempo real y se mantiene dentro de estos límites."
             },
             "disclaimer": "Resultados simulados con datos de los pools de SORA del {start} al {end}, usando las comisiones actuales ({fee} XOR de comisión de red, {swap}% de comisión del pool) y un 0,5% de deslizamiento. Los resultados pasados no garantizan rentabilidades futuras.",
             "drawdown": "Mayor caída",
@@ -1265,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Listo",
                 "thin": "Pool demasiado pequeño",
-                "watch": "Sin bot"
+                "watch": "Sin bot",
+                "live": "Solo en tiempo real"
             },
             "mesh": {
                 "summary": "Aprobadas: {robust} · descartadas: {killed}",
@@ -1350,9 +1356,20 @@
                 "neutralAbove": "El precio está en {value} frente a su media de {window} h. El bot compra en {threshold} o más.",
                 "warmup": "Todavía no hay suficientes precios recientes para comprobar la regla.",
                 "unavailable": "Los precios recientes no están disponibles en este momento."
+            },
+            "live": {
+                "title": "Sin prueba con datos históricos",
+                "pool": "El pool tiene ahora {xor} XOR y {token} {symbol}",
+                "note": "Este pool es demasiado nuevo para una prueba con datos históricos. El bot usa precios en tiempo real: compra {symbol} tras una fuerte caída del precio y vende cuando el precio se recupera.",
+                "dip": "Comprar tras una caída de",
+                "costs": "Cada swap cuesta unos {fee} XOR, más un {swap}% de comisión del pool.",
+                "roundTrip": "El umbral de venta cubre los costes de comprar y vender: alrededor de un {cost}% entre impacto en el precio y comisiones.",
+                "breakEven": "Solo vende si, después de comisiones, el bot sigue por encima de su presupuesto inicial."
             }
         },
         "studio": {
+            "activeRangeTarget": "Al precio de referencia, la cantidad ofrecida en la compra debe cubrir el importe de la orden y ambas comisiones, más un 15 % si el rango diario alcanza el 15 %. Vende el lote completo con una ganancia neta de al menos el 5 %. Deja de comprar cuando el saldo de XOR supera en al menos un 10 % el saldo inicial. Las posiciones abiertas pueden perder valor.",
+            "adaptiveTarget": "Solo las ganancias ya cobradas pueden financiar órdenes más grandes. La reserva para comisiones se mantiene aparte. Las compras usan como máximo el 85 % del límite de impacto en el precio. Si el máximo por orden no supera los 3 XOR y las dos comisiones de red suman como máximo el 12 % del importe inicial, cada aumento puede usar hasta el 70 % de las ganancias, con un tope del 45 % del importe inicial. En posiciones de órdenes ampliadas que se mantienen entre 12 y 24 horas, el bot puede aceptar una ganancia neta del 1,5 % en ese caso o del 2 % en los demás. Los controles de precio pueden impedir una compra. Las caídas desde máximos pueden superar las estimaciones.",
             "botName": "{idea} · {symbol}",
             "calculating": "Calculando…",
             "chart": {
@@ -1375,7 +1392,17 @@
                 "summary": "Compras: {buys}, ventas: {sells} en ambas mitades.",
                 "title": "Precio y operaciones"
             },
+            "costGuard": "Omite la compra si los costes estimados superan la diferencia entre los niveles de compra y venta.",
+            "curveTarget": "La primera orden puede usar un 17,5 % más de capital antes de obtener ganancias. El bot solo permite este aumento si el impacto en el precio no supera el 2,5 %. Los aumentos posteriores se financian solo con ganancias ya cobradas. La reserva para comisiones se mantiene aparte. Las compras usan como máximo el 85 % del límite de impacto en el precio. Puede haber pérdidas.",
+            "dynamicMaximum": "Importe máximo por orden",
+            "dynamicRange": "Orden base {base} XOR · Máximo {max} XOR",
+            "dynamicRecoveryTarget": "En días tranquilos, al calcular el valor al precio de referencia puede faltar hasta un 6 % del importe de la orden para cubrir la orden y las comisiones. Durante las primeras 6 horas de cada lote, el objetivo neto es del 25 % si quedan más de 24 horas y las ganancias previas son inferiores al 30 % del importe de la orden. En los demás casos, tras descontar comisiones, el primer lote busca un 10 % durante 18 horas y luego cubrir costes. Los siguientes buscan un 12 %, luego un 5 %, un 3 % o cubrir costes. Deja de comprar cuando quedan 12 horas. En las últimas 6 horas puede vender con una pérdida de hasta el 25 % del importe de la orden. Los tokens sin vender pueden perder más. Al evaluar una compra se prevé al menos el 9 % del importe de la orden para comisiones. Solo se cobran las comisiones reales.",
+            "dynamicTarget": "Cada aumento se limita a la ganancia neta de las ventas completadas y no puede superar el 50 % del importe inicial. Nunca se usan DAI sin vender para ampliar una orden. La reserva para comisiones se mantiene aparte. Las compras usan como máximo el 85 % del límite de impacto en el precio. Si el bot mantiene entre 12 y 24 horas una posición abierta con una orden ampliada, puede aceptar una ganancia del 2 % tras descontar las comisiones.",
+            "earlierTests": "Pruebas anteriores de {days} días",
+            "edgeTarget": "La primera orden puede usar un 15 % más de capital antes de obtener ganancias. El bot solo permite este aumento si el impacto en el precio no supera el 2,5 %. Los aumentos posteriores se financian solo con ganancias ya cobradas. La reserva para comisiones se mantiene aparte. Las compras usan como máximo el 85 % del límite de impacto en el precio. Puede haber pérdidas.",
             "fairness": "La primera mitad sirve para ajustar y la segunda para comprobar. Si cambias los ajustes hasta que la segunda mitad salga bien, ya no es una comprobación justa. Los resultados pasados no garantizan rentabilidades futuras.",
+            "fixedTerms": "Crea un nuevo bot de simulación para cambiar estos ajustes revisados.",
+            "guardedTarget": "El bot puede reducir las órdenes al 75 % o al 50 % del importe base, o saltárselas. El presupuesto de riesgo del 8 % se calcula sobre el valor máximo de la cartera y solo se aplica a nuevas compras. Las pérdidas pueden ser mayores. Si la venta está bloqueada o no está disponible, la posición se valora en cero. Solo las ventas completadas aumentan el saldo disponible de XOR.",
             "idea": "Idea de estrategia",
             "intro": "Elige un mercado y una idea, y ajusta sus reglas con datos históricos de los pools de SORA. Todas las vistas muestran la misma elección: haz clic en una columna del gráfico 3D, arrastra las líneas del gráfico de precios o filtra las líneas del último gráfico.",
             "labImportInvalid": "Este borrador de Strategy Studio no es válido o los metadatos de sus tokens no están disponibles. Vuelve a abrirlo desde Studio antes de ejecutar experimentos.",
@@ -1390,9 +1417,12 @@
                 "title": "Resultados por ajuste"
             },
             "loading": "Cargando datos históricos de los pools…",
+            "lotCost": "Espera a que el importe estimado de la venta cubra esta compra y ambas comisiones de red. La venta real aún puede generar pérdidas en XOR.",
             "market": "Mercado",
+            "momentumTarget": "En días tranquilos, al valorar la primera compra al máximo diario puede faltar hasta un 6 % del importe de la orden para cubrir la orden y las comisiones. Tras descontar comisiones, el primer lote busca un 10 % durante 18 horas y luego cubrir costes. Los siguientes buscan un 12 % y, al acercarse el final, un 5 % o cubrir costes. Deja de comprar cuando quedan 12 horas. En las últimas 6 horas puede vender con una pérdida de hasta el 25 % del importe de la orden. Los tokens sin vender pueden perder más.",
             "newIdea": "Nueva",
             "openLab": "Abrir en el Laboratorio de estrategias",
+            "openLot": "Sigue abierta",
             "outcomes": {
                 "first": "Primera mitad",
                 "holding": "Tiempo en posición",
@@ -1413,6 +1443,7 @@
                 "amount": "Tamaño de la orden",
                 "average": "Media para vender",
                 "buy": "Compra bajo la media",
+                "ceiling": "Máximo sobre la media",
                 "choppy": "Proporción en una dirección",
                 "choppyWindow": "Oscilación en",
                 "drop": "Tamaño de la caída",
@@ -1431,14 +1462,32 @@
                 "percentile": "Horas más inusuales",
                 "pull": "Fuerza de atracción",
                 "pullWindow": "Atracción medida en",
+                "rise": "Subida mínima en 24 horas",
                 "rsiWindow": "Movimientos en",
                 "sell": "Venta sobre la media",
                 "window": "Media de"
             },
+            "positionOpen": "Aún conserva {amount} {symbol}. El resultado incluye el coste estimado de la venta.",
+            "positionUnpriced": "Aún conserva {amount} {symbol}. Como los límites del bot impiden vender toda la posición, se contabiliza como 0 XOR en el resultado.",
+            "quoteTarget": "Al precio medio de la señal, la cantidad mínima recibida al comprar debe cubrir el importe de la orden, ambas comisiones de red y un margen del 10 %. Tras descontar ambas comisiones, la venta debe aportar al menos un 5 % más que el importe de la orden. La posición puede seguir abierta y perder valor.",
+            "rangeSwitchTarget": "Al precio de referencia, la cantidad ofrecida en la compra debe cubrir el importe de la orden y ambas comisiones, con hasta un 15 % adicional en mercados débiles o más volátiles. Vende el lote completo con una ganancia neta de al menos el 10 %. Las posiciones abiertas pueden perder valor.",
+            "reboundTarget": "En días tranquilos, al calcular el valor al precio de referencia puede faltar hasta un 6 % del importe de la orden para cubrir la orden y las comisiones. Tras descontar comisiones, el primer lote busca un 10 % durante 18 horas y luego cubrir costes. Los siguientes buscan un 12 %, luego un 5 %, un 3 % o cubrir costes. Deja de comprar cuando quedan 12 horas. En las últimas 6 horas puede vender con una pérdida de hasta el 25 % del importe de la orden. Los tokens sin vender pueden perder más. Al evaluar una compra se prevé al menos el 9 % del importe de la orden para comisiones. Solo se cobran las comisiones reales. Las compras simuladas usan como máximo el 95 % del límite de impacto en el precio.",
             "recipes": {
+                "active-range": {
+                    "idea": "Usa el cuartil superior de los precios recientes para comprar con más frecuencia. Si el rango se amplía, pasa a usar las últimas 24 horas.",
+                    "name": "Rango activo"
+                },
+                "base": {
+                    "idea": "Compra una vez tras una fuerte caída cuando cede la presión vendedora. Vuelve a cambiar toda la posición por XOR si el precio repunta de golpe o se recupera por encima de la media.",
+                    "name": "Retroceso profundo"
+                },
                 "breakout": {
                     "idea": "Compra cuando el precio marca un nuevo máximo y vende cuando marca un nuevo mínimo.",
                     "name": "Nuevo máximo"
+                },
+                "daily": {
+                    "idea": "Compra una vez por debajo de la media si el precio ha subido en las últimas 24 horas. Intenta vender si el precio repunta de golpe o vuelve a superar la media.",
+                    "name": "Recuperación diaria"
                 },
                 "dip": {
                     "idea": "Compra cuando el precio cae bastante por debajo de su media reciente y vende cuando se recupera. Los bots listos para usar siguen esta idea.",
@@ -1452,17 +1501,45 @@
                     "idea": "Compra caídas solo cuando el precio ha vuelto hace poco hacia su media después de cada movimiento.",
                     "name": "Mercado que rebota"
                 },
+                "exhaustion": {
+                    "idea": "Compra una vez cuando el precio está muy por debajo de su media y predominan las caídas recientes. Vuelve a cambiar toda la posición por XOR si el precio repunta de golpe o se recupera por encima de la media.",
+                    "name": "Descuento por sobreventa"
+                },
+                "momentum-range": {
+                    "idea": "Tras una subida breve, la primera compra al inicio de la sesión puede usar el máximo diario si el precio está por debajo del 110 % del precio inicial del período analizado y el rango diario es inferior al 40 %.",
+                    "name": "Rango con impulso"
+                },
+                "momentum-swing": {
+                    "idea": "Una subida de al menos el 3 % en tres días puede permitir la primera compra. En rangos más amplios, el precio debe acercarse al máximo de los dos últimos días. Tras grandes ganancias, puede volver a comprar con un margen menor al final de la sesión.",
+                    "name": "Oscilación con impulso"
+                },
                 "oversold": {
                     "idea": "Compra cuando casi todos los movimientos recientes del precio fueron a la baja y vende cuando el precio vuelve a estar por encima de su media.",
                     "name": "Rebote por sobreventa"
+                },
+                "patient": {
+                    "idea": "Compra una vez muy por debajo de la media si las pérdidas superan las ganancias en 48 horas. Intenta vender si el precio repunta de golpe o vuelve a superar la media.",
+                    "name": "Compra paciente"
                 },
                 "peak": {
                     "idea": "Compra cuando el precio está muy por debajo de su máximo reciente y vende cuando se recupera hasta su media.",
                     "name": "Muy por debajo del máximo"
                 },
+                "quiet-range": {
+                    "idea": "Busca descuentos cuando los precios se mantienen en un rango estrecho durante dos días. Para la primera compra deben quedar más de 24 horas. Mantiene un margen mayor tras grandes ganancias.",
+                    "name": "Rango tranquilo"
+                },
+                "quiet-swing": {
+                    "idea": "También opera en períodos tranquilos. Puede comprar más tarde y aceptar descuentos menores tras grandes ganancias.",
+                    "name": "Oscilación tranquila"
+                },
                 "range": {
                     "idea": "Compra caídas solo mientras el precio va de un lado a otro en lugar de moverse en una dirección.",
                     "name": "Caída en mercado lateral"
+                },
+                "range-switch": {
+                    "idea": "Si el rango es estrecho, compra en las caídas por debajo de la media. Si el precio oscila mucho, usa la mediana o el cuartil superior de las últimas 24 horas.",
+                    "name": "Cambio de rango"
                 },
                 "rare-drop": {
                     "idea": "Compra solo cuando la caída de esta hora está entre las mayores de las últimas horas y el precio está bastante por debajo de su media.",
@@ -1472,20 +1549,87 @@
                     "idea": "Compra en la caída y vende cuando el precio se recupera o en cuanto sube de golpe.",
                     "name": "Rebote rápido"
                 },
+                "rebound-range": {
+                    "idea": "En días tranquilos comprueba si el precio se ha recuperado en dos días antes de usar el máximo diario. Las ofertas adicionales para la primera compra requieren que queden más de 72 horas.",
+                    "name": "Rango de rebote"
+                },
+                "rebound-swing": {
+                    "idea": "Permite ofertas adicionales para la primera compra hasta que queden 48 horas. Tras grandes ganancias, puede volver a comprar con un margen menor al final de la sesión.",
+                    "name": "Oscilación de rebote"
+                },
+                "rebound-target": {
+                    "idea": "Compra por debajo de la media. Comprueba si puede vender cuando el precio repunta de golpe o vuelve a superar la media.",
+                    "name": "Objetivo de rebote"
+                },
+                "recovery-range": {
+                    "idea": "Busca señales de recuperación cuando los precios se estabilizan. Si queda poco tiempo, deja pasar algunos descuentos grandes. Tras grandes ganancias, mantiene un margen mayor.",
+                    "name": "Rango de recuperación"
+                },
+                "recovery-swing": {
+                    "idea": "Busca señales de recuperación cuando los precios se estabilizan. Tras grandes ganancias, puede volver a comprar con un descuento menor.",
+                    "name": "Oscilación de recuperación"
+                },
+                "reserve-range": {
+                    "idea": "Usa los máximos recientes y los cuartiles superiores. Con un rango diario del 12–20 %, las subidas y bajadas pueden reducir al 2 % el margen de la primera compra.",
+                    "name": "Rango con reserva"
+                },
+                "reserve-swing": {
+                    "idea": "Sigue las reglas de «Rango con reserva». Si el rango diario supera el 20 % y se mantiene por debajo del 50 %, un máximo reciente puede permitir la primera compra con un margen del 8 %.",
+                    "name": "Oscilación con reserva"
+                },
+                "session-pulse": {
+                    "idea": "Usa los máximos recientes y los cuartiles superiores. Con un rango diario del 12–20 %, la primera compra requiere un margen del 2 % tras descontar comisiones. Las siguientes requieren un 5 %.",
+                    "name": "Pulso de sesión"
+                },
+                "session-swing": {
+                    "idea": "Usa los máximos recientes y los cuartiles superiores. Con un rango diario del 12–20 % o un nuevo máximo en un rango mayor, cada compra requiere un margen del 5 % tras descontar comisiones.",
+                    "name": "Oscilación de sesión"
+                },
+                "smart": {
+                    "idea": "Combina «Rango de recuperación» y «Oscilación de recuperación» en un bot de simulación. Al inicio de la sesión, «Rango tranquilo» y «Rango con impulso» también pueden activar una compra si ambas dan la señal. Las cuatro estrategias comparten saldo y presupuesto de comisiones.",
+                    "name": "Inteligente"
+                },
                 "steady-dip": {
                     "idea": "Como «Comprar la caída», pero ignora las caídas si el precio ha bajado mucho en la última semana.",
                     "name": "Caída en semana tranquila"
                 },
+                "super-smart": {
+                    "idea": "Combina cuatro estrategias. Tras vender con ganancias, puede volver a comprar con un descuento menor. Endurece los requisitos de compra al final de la sesión y, si el mercado sube, puede reducir al 5 % el objetivo de ganancia de las siguientes ventas. Puede haber pérdidas.",
+                    "name": "Superinteligente"
+                },
+                "super-smart-flex": {
+                    "idea": "En días tranquilos con un soporte de precio sólido, la primera orden puede superar el importe base en un 15 %. Las órdenes posteriores pueden usar las ganancias ya cobradas y alcanzar hasta 1,5 veces el importe base. Las operaciones más grandes pueden aumentar las pérdidas.",
+                    "name": "Superinteligente · Dinámico"
+                },
+                "swing-premium": {
+                    "idea": "Usa el cuartil superior de los precios recientes. Cuando el rango diario alcanza el 12 %, solo usa las últimas 24 horas. A partir del 50 %, exige un descuento mayor.",
+                    "name": "Prima por oscilación"
+                },
+                "swing-return": {
+                    "idea": "Usa el cuartil superior de los precios recientes. Cuando el rango diario alcanza el 12 %, solo usa las últimas 24 horas.",
+                    "name": "Retorno por oscilación"
+                },
                 "trend": {
                     "idea": "Compra cuando el precio sube por encima de su media y vende cuando vuelve a caer por debajo.",
                     "name": "Seguir la tendencia"
+                },
+                "turn": {
+                    "idea": "Espera una caída, un periodo lateral y una pequeña subida antes de comprar una vez. Vuelve a cambiar toda la posición por XOR si el precio repunta de golpe o se recupera por encima de la media.",
+                    "name": "Giro confirmado"
+                },
+                "two-way": {
+                    "idea": "Compra por debajo de la media si el precio ha subido y bajado en las últimas 24 horas. Cada hora comprueba si puede vender toda la posición.",
+                    "name": "Caída tras oscilaciones"
                 }
             },
+            "recoveryTarget": "En días tranquilos, al calcular el valor al precio de referencia puede faltar hasta un 6 % del importe de la orden para cubrir la orden y las comisiones. Durante las primeras 6 horas de cada lote, el objetivo neto es del 25 % si quedan más de 24 horas y las ganancias previas son inferiores al 30 % del importe de la orden. En los demás casos, tras descontar comisiones, el primer lote busca un 10 % durante 18 horas y luego cubrir costes. Los siguientes buscan un 12 %, luego un 5 %, un 3 % o cubrir costes. Deja de comprar cuando quedan 12 horas. En las últimas 6 horas puede vender con una pérdida de hasta el 25 % del importe de la orden. Los tokens sin vender pueden perder más. Al evaluar una compra se prevé al menos el 9 % del importe de la orden para comisiones. Solo se cobran las comisiones reales. Las compras simuladas usan como máximo el 95 % del límite de impacto en el precio.",
+            "reserveTarget": "Tras descontar comisiones, el primer lote busca ganar un 10 % y tras 96 horas acepta cubrir costes. Los siguientes buscan un 12 % y tras 60 horas un 5 %. En las últimas 96 horas se endurecen los requisitos para volver a comprar. Cuando quedan 36 horas, basta con cubrir los costes. Deja de comprar cuando quedan 12 horas. En las últimas 6 horas puede vender con una pérdida de hasta el 25 % del importe de la orden. Los tokens sin vender pueden perder más.",
             "result": {
                 "first": "Primera mitad",
                 "second": "Segunda mitad",
                 "title": "Tu estrategia"
             },
+            "roundTripCost": "Coste estimado de volver a cambiar al mismo precio",
             "rule": {
                 "drawdownBelow": "Precio vs. máximo de {window} h por debajo de {value}%",
                 "efficiencyBelow": "Menos del {value}% de los movimientos en {window} h fue en una dirección",
@@ -1494,12 +1638,21 @@
                 "rsiBelow": "Las subidas son menos del {value}% de los movimientos en {window} h",
                 "sellAny": "Vender cuando se cumpla alguna de estas condiciones"
             },
+            "saleMinimum": "Importe mínimo de la venta",
+            "sessionMinimum": "Importe mínimo inicial de la venta",
+            "sessionTarget": "Deja de comprar cuando quedan 12 horas. Busca ganar un 12 % del importe de la orden tras descontar comisiones y un 5 % tras mantener el lote 60 horas. En las últimas 6 horas puede vender con una pérdida de hasta el 25 % del importe de la orden. Los tokens sin vender pueden perder más.",
+            "shieldTarget": "Cada aumento se limita a la ganancia neta de las ventas completadas y no puede superar el 50 % del importe inicial. La reserva para comisiones se mantiene aparte. Las compras usan como máximo el 85 % del límite de impacto en el precio. En las últimas 72 horas se aplican controles adicionales a las compras repetidas. Si el bot mantiene una posición ampliada entre 12 y 24 horas, puede aceptar una ganancia neta del 1,5 % si el límite por orden no supera los 3 XOR y las dos comisiones de red juntas no superan el 12 % del importe inicial. En los demás casos puede aceptar el 2 %. Puede haber pérdidas.",
+            "skippedQuotes": "Cotizaciones omitidas",
+            "smartTarget": "Para las siguientes compras, «Inteligente» usa «Oscilación de recuperación» si las dos comisiones de red suman como máximo el 8 % del importe de la orden. En caso contrario usa «Rango de recuperación».",
             "steps": {
                 "check": "Comprueba la segunda mitad",
                 "paper": "Pruébala en simulación",
                 "pick": "Elige un mercado y una idea",
                 "tune": "Ajústala con la primera mitad"
             },
+            "superSmartTarget": "Hay controles adicionales en la primera compra si las comisiones de red suman más del 12 % del importe de la orden y en las siguientes si la ganancia neta acumulada es inferior al 25 % de ese importe. Al evaluar el descuento, «Superinteligente» cuenta una sola vez cada serie de cierres consecutivos idénticos. Esto puede adelantar compras o impedir nuevas compras al final de la sesión si el mercado cae. También comprueba qué niveles de precio se mantuvieron en dos cierres horarios consecutivos. Si el precio cae un 30 % o más en 48 horas, endurece los requisitos de compra.",
+            "swingPremiumTarget": "Al precio de referencia, la oferta de compra debe cubrir el importe de la orden y ambas comisiones, más un margen de hasta el 20 %. Vende el lote completo si, tras descontar las comisiones, recibe al menos un 8 % más que el importe de la orden. Mientras se espera ese precio, la posición puede seguir abierta con pérdidas.",
+            "swingReturnTarget": "Compra solo si al precio de referencia la oferta cubre el importe de la orden y ambas comisiones. Por lo general exige un 15 % adicional. Vende el lote completo si, tras descontar las comisiones, recibe al menos un 2 % más que el importe de la orden. La posición puede seguir abierta y perder valor.",
             "title": "Crea tu propio bot",
             "units": {
                 "hours": "{value} h",
@@ -1507,7 +1660,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Saldo de XOR antes de vender {symbol}"
         },
         "receiveToken": "Token de negociación",
         "research": {
@@ -1654,7 +1808,8 @@
             "validationNote": "Cada prueba sigue a su ventana de entrenamiento con una vela de separación y capital nuevo. La búsqueda de parámetros solo ve datos de entrenamiento. Ajustar repetidamente las reglas tras ver los resultados puede sobreajustar el conjunto de prueba; reserva un periodo nuevo para la evaluación final.",
             "validationTitle": "Validación cruzada",
             "validationWalkForward": "Validación progresiva",
-            "verifiedHistory": "Historial real del mercado"
+            "verifiedHistory": "Historial real del mercado",
+            "liveData": "Precios en tiempo real · sin probar"
         },
         "resume": "Reanudar",
         "reusableCapital": "Capital de negociación reutilizable",
@@ -2436,19 +2591,19 @@
                 "dismiss": "Descartar guía",
                 "receiptError": "No se pudo descargar el recibo. Inténtalo de nuevo. El registro de tu quema no ha cambiado."
             },
+            "burnMore": "Quemar más",
+            "more": "Cómo funciona",
             "how": {
                 "enter": "Introduce los XOR que quieres quemar y revisa la estimación de TS.",
                 "burn": "Quémalos. Los XOR desaparecen para siempre.",
                 "claim": "Reclama tus TS en tonswap.org en el lanzamiento con la misma billetera."
             },
-            "more": "Cómo funciona",
             "steps": {
                 "sent": "Enviada",
                 "included": "En un bloque",
                 "final": "Definitiva",
                 "reserved": "TS reservados"
-            },
-            "burnMore": "Quemar más"
+            }
         },
         "sent": "Quema enviada. Tus totales se actualizan cuando el bloque sea definitivo."
     },
@@ -3794,7 +3949,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Descargar PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3802,10 +3957,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Compartir imagen",
+            "telegram": "Compartir enlace en Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Compartir enlace en X"
         },
         "sparkline": {
             "ariaLabel": "SI {yes} / NO {no}",
@@ -4321,6 +4477,7 @@
     "swap": {
         "confirmSwap": "Confirmar el intercambio",
         "errorFetching": "Error en la obtención de los datos",
+        "fiatValueChange": "Cambio de valor en moneda fiduciaria",
         "insufficientAmount": "Cantidad insuficiente de {tokenSymbol}",
         "insufficientLiquidity": "Liquidez insuficiente",
         "liquidityProviderFee": "Comisión del proveedor de Liquidez",
@@ -4337,7 +4494,9 @@
     },
     "swapText": "Intercambiar",
     "tokens": {
-        "assetId": "ID del Activo"
+        "assetId": "ID del Activo",
+        "assetOrder": "Primero los tokens nativos por ID de activo y luego los demás por símbolo",
+        "rowOrderHint": "Las filas se numeran según el orden actual. Selecciona # para ver primero los tokens nativos ordenados por ID de activo y luego los demás por símbolo."
     },
     "tooltips": {
         "accounts": "Las cuentas son direcciones digitales que contienen los activos de los usuarios en la red. Cada cuenta está asociada con una dirección pública única y una clave privada que le permite al usuario acceder y administrar sus activos.",

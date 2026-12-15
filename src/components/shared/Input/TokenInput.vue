@@ -421,18 +421,14 @@ defineExpose({
 });
 
 watch(
-  fiatAmount,
-  (amount) => {
-    if (fiatFocus.value) return;
+  [fiatAmount, currency],
+  ([amount, unit], [, previousUnit]) => {
+    // Preserve edits within a currency. A unit switch always reprices the existing token draft.
+    if (fiatFocus.value && unit === previousUnit) return;
     fiatValue.value = amount.isZero() ? '' : amount.toString();
   },
   { immediate: true }
 );
-
-// A display-currency change must not reinterpret or clear a canonical token draft.
-watch(currency, () => {
-  if (fiatFocus.value) setFiatValue(fiatValue.value);
-});
 </script>
 
 <style lang="scss">

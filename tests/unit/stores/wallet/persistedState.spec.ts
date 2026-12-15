@@ -82,6 +82,21 @@ describe('wallet persisted state', () => {
     expect(state.accountPasswordTimeout).toBe(DefaultPassphraseTimeout);
   });
 
+  it.each([
+    ['', 'dai'],
+    ['DAI', 'dai'],
+    ['XOR', 'xor'],
+    ['jpy', 'jpy'],
+    ['invalid', 'dai'],
+  ])('restores the supported display currency for "%s" with a lowercase DAI base', (saved, expected) => {
+    persistedValues.settings.set('currency', saved);
+
+    const state = createSettingsState();
+
+    expect(state.currency).toBe(expected);
+    expect(state.fiatExchangeRateObject).toEqual({ dai: 1 });
+  });
+
   it('uses safe wallet-setting defaults when persisted values are corrupt', () => {
     persistedValues.settings.set('alerts', '{');
     persistedValues.settings.set('allowTopUpAlerts', '{');
@@ -100,6 +115,24 @@ describe('wallet persisted state', () => {
     expect(state.shouldBalanceBeHidden).toBe(false);
     expect(state.feeMultiplier).toBe(0);
     expect(state.runtimeVersion).toBe(0);
+  });
+
+  it('retains valid price alerts alongside corrupt rows without restoring unusable thresholds', () => {
+    const valid = { token: 'rETH', price: '0.000000000000000001', once: false, type: 'raise', wasNotified: true };
+    persistedValues.settings.set(
+      'alerts',
+      JSON.stringify([
+        null,
+        { ...valid, token: 123 },
+        { ...valid, type: 'unknown' },
+        { ...valid, price: '-1' },
+        valid,
+        { ...valid, once: 'false' },
+        { ...valid, wasNotified: 'true' },
+      ])
+    );
+
+    expect(createSettingsState().alerts).toEqual([valid]);
   });
 
   it('uses enabled transaction dialogs when persisted flags are corrupt', () => {

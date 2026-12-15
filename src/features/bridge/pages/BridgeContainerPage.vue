@@ -33,7 +33,7 @@ import { useWeb3Connection } from '@/composables/useWeb3Connection';
 import { useAssetsStore } from '@/stores/assets';
 import { useBridgeStore } from '@/stores/bridge';
 import { useWeb3Store } from '@/stores/web3';
-import { delay } from '@/utils/promise';
+import { delay } from '@/utils/timing';
 import { useTranslation } from '@/composables/useTranslation';
 import { parseGetTsFundingPurpose } from '@/features/misc/lib/getTsFlow';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';

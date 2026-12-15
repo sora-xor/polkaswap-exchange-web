@@ -444,7 +444,8 @@ export class NodesConnection {
   public async closeConnection() {
     this.clearReconnectTimer();
 
-    if (!this.connection.api) {
+    // A pending runtime import can be cancelled before a provider exists.
+    if (!this.connection.api && !this.connection.loading) {
       this.unregisterActiveConnection();
       this.touchStatus();
       return;

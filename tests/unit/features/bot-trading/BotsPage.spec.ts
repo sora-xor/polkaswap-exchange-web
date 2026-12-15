@@ -31,6 +31,9 @@ const mocks = vi.hoisted(() => ({
   createAi: vi.fn(),
   runs: null as unknown as {
     items: { value: Array<{ id: string; state: string }> };
+    busy: { value: boolean };
+    failure: { value: null };
+    stateOf: (item: BotDefinition) => string;
     pause: ReturnType<typeof vi.fn>;
     resume: ReturnType<typeof vi.fn>;
     stop: ReturnType<typeof vi.fn>;
@@ -252,7 +255,9 @@ describe('BotsPage', () => {
   beforeEach(async () => {
     router = createRouter({
       history: createMemoryHistory(),
-      routes: botTradingRoutes.map((route) => ({ ...route, component: {} })),
+      routes: botTradingRoutes.map(({ path, name, redirect }) =>
+        redirect ? { path, redirect } : { path, name, component: {} }
+      ),
     });
     await router.push('/bots/lab');
     await router.isReady();
@@ -874,6 +879,37 @@ describe('BotsPage', () => {
     wrapper.unmount();
   });
 
+  it('labels a saved live-only bot as untested instead of created from a backtest', async () => {
+    const live = {
+      ...bot(),
+      research: {
+        version: 1 as const,
+        source: 'live' as const,
+        testedAt: 3,
+        startAt: 1,
+        endAt: 2,
+        coverage: 1,
+        validation: 'none' as const,
+        trainPercent: 50,
+        folds: 2,
+        optimized: false,
+        returnPercent: '0',
+        drawdownPercent: '0',
+        trades: 0,
+      },
+    };
+    state.bots.value = [live];
+    state.selectedId.value = 'bot-1';
+    await router.push('/bots/my-bots?bot=bot-1');
+    const wrapper = render();
+    const saved = wrapper.get('[data-testid="saved-research"]');
+    expect(saved.get('h3').text()).toBe('bots.research.liveData');
+    expect(saved.text()).not.toContain('bots.research.createdFrom');
+    expect(saved.get('[data-testid="saved-research-untested"]').text()).toBe('bots.quant.consent.untested');
+    expect(saved.text()).not.toContain('bots.research.studyReturn');
+    wrapper.unmount();
+  });
+
   it('does not substitute another bot for a record absent from this browser', async () => {
     state.bots.value = [bot()];
     state.selectedId.value = 'bot-1';
@@ -1058,6 +1094,62 @@ describe('BotsPage', () => {
     expect(state.stopBot).toHaveBeenCalledWith('bot-1');
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     expect(state.startBot).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('keeps cost-aware buybacks in paper mode with their position policy intact', async () => {
+    const existing = bot();
+    existing.strategy = {
+      ...existing.strategy,
+      kind: 'rules',
+      positionMode: 'round-trip',
+      exitFloor: 'lot-cost',
+      rules: {
+        version: 1,
+        entry: { operator: 'all', conditions: [{ kind: 'trend', window: 2, direction: 'below' }] },
+        exit: { operator: 'all', conditions: [{ kind: 'trend', window: 2, direction: 'above' }] },
+      },
+    };
+    state.bots.value = [existing];
+    state.selectedId.value = existing.id;
+    const wrapper = render();
+    expect(wrapper.get('[data-testid="mode"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('[data-testid="bot-edit-rules"]').exists()).toBe(false);
+    expect(wrapper.get('.bot-inspector').text()).toContain('bots.studio.lotCost');
+    await wrapper.get('.bot-inspector form').trigger('submit');
+    await flushPromises();
+    expect(state.updateBot.mock.calls.at(-1)?.[0]).toMatchObject({
+      mode: 'paper',
+      strategy: { positionMode: 'round-trip', exitFloor: 'lot-cost' },
+    });
+    wrapper.unmount();
+  });
+
+  it('keeps reviewed quote terms read-only even while a bot is idle', async () => {
+    const existing = bot();
+    existing.strategy = {
+      ...existing.strategy,
+      kind: 'rules',
+      positionMode: 'round-trip',
+      exitFloor: 'quote-target',
+      rules: {
+        version: 1,
+        entry: {
+          operator: 'all',
+          conditions: [{ kind: 'deviation', window: 48, direction: 'below', threshold: '-10' }],
+        },
+        exit: null,
+      },
+    };
+    state.bots.value = [existing];
+    state.selectedId.value = existing.id;
+    const wrapper = render();
+    expect(wrapper.get('.bot-inspector fieldset').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.bot-inspector').text()).toContain('bots.studio.fixedTerms');
+    expect(wrapper.find('[data-testid="bot-edit-rules"]').exists()).toBe(false);
+    await wrapper.get('.bot-inspector form').trigger('submit');
+    await flushPromises();
+    expect(state.updateBot).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 
@@ -1679,7 +1771,9 @@ describe('BotsPage', () => {
     router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        ...botTradingRoutes.map((route) => ({ ...route, component: BotsPage })),
+        ...botTradingRoutes.map(({ path, name, redirect }) =>
+          redirect ? { path, redirect } : { path, name, component: BotsPage }
+        ),
         { path: '/outside', component: { template: '<div data-testid="outside-route">Outside</div>' } },
       ],
     });
@@ -1800,7 +1894,7 @@ describe('BotsPage', () => {
       await flushPromises();
       await wrapper.get('[data-testid="autopilot-watch-resume"]').trigger('click');
       await flushPromises();
-      expect(wrapper.get('[data-testid="autopilot-watching"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="autopilot-watching"]').exists()).toBe(true);
       expect(wrapper.findComponent({ name: 'BotAutopilot' }).props('error')).toBe(localizedCause);
       const active = wrapper.get('[data-testid="autopilot-watch-error"]');
       expect(active.text()).toContain(localizedCause);
@@ -1965,6 +2059,39 @@ describe('BotsPage', () => {
       wrapper.unmount();
     });
 
+    it('says a live-only bot is untested instead of showing test results', async () => {
+      mocks.translate.mockImplementation((key: string, params?: Record<string, unknown>) =>
+        params ? `${key} ${JSON.stringify(params)}` : key
+      );
+      await router.push('/bots');
+      const wrapper = render();
+      const base = quantPayload();
+      const payload = {
+        ...base,
+        research: {
+          ...base.research,
+          source: 'live' as const,
+          validation: 'none' as const,
+          trainPercent: 50,
+          folds: 2,
+          optimized: false,
+          returnPercent: '0',
+          drawdownPercent: '0',
+          trades: 0,
+        },
+        cadence: { episodes: 0, daysPerEpisode: null, holdHours: null, lastEntryAt: null },
+      };
+      wrapper.getComponent({ name: 'QuantCommandCenter' }).vm.$emit('live', payload);
+      await flushPromises();
+      const summary = wrapper.get('[data-testid="quant-consent"]');
+      expect(wrapper.get('[data-testid="quant-consent-untested"]').text()).toBe('bots.quant.consent.untested');
+      expect(summary.text()).not.toContain('bots.quant.consent.evidence');
+      expect(wrapper.find('[data-testid="quant-consent-cadence"]').exists()).toBe(false);
+      expect(summary.text()).toContain('bots.quant.consent.sessionDays {"count":7}');
+      expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
     it('links to Buy XOR when the wallet cannot fund the selected bot', async () => {
       router.addRoute({ path: '/buy-xor', name: 'BuyXor', component: {} });
       state.previewLiveFunding.mockResolvedValueOnce({
@@ -2021,7 +2148,9 @@ describe('BotsPage initial public eligibility visibility', () => {
   beforeEach(async () => {
     router = createRouter({
       history: createMemoryHistory(),
-      routes: botTradingRoutes.map((route) => ({ ...route, component: {} })),
+      routes: botTradingRoutes.map(({ path, name, redirect }) =>
+        redirect ? { path, redirect } : { path, name, component: {} }
+      ),
     });
     await router.push('/bots');
     await router.isReady();

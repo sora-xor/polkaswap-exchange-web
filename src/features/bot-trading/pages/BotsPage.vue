@@ -191,8 +191,9 @@
     </p>
     <div v-if="workspaceView !== 'simple' && workspaceView !== 'bots' && activeBots.length" class="playground-sessions">
       <div v-for="bot in activeBots" :key="bot.id">
-        <strong>{{ bot.name }}</strong
-        ><span>{{ t(`bots.status.${runtimePresentation(bot).state}`) }} · {{ runtimePresentation(bot).detail }}</span>
+        <strong>{{ bot.name }}</strong><span
+          >{{ t(`bots.status.${runtimePresentation(bot).state}`) }} · {{ runtimePresentation(bot).detail }}</span
+        >
         <button v-if="bot.status === 'running'" @click="run(() => pauseBot(bot.id))">{{ t('bots.pause') }}</button>
         <button @click="run(() => stopBot(bot.id))">{{ t('bots.stop') }}</button>
       </div>
@@ -300,8 +301,7 @@
                 data-testid="pause"
                 @click="run(() => pauseBot(selectedBot.id))"
               >
-                {{ t('bots.pause') }}</button
-              ><button
+                {{ t('bots.pause') }}</button><button
                 v-else-if="canContinueSelected"
                 class="primary"
                 data-testid="start"
@@ -342,8 +342,7 @@
             <span v-if="selectedBot.goal"
               >{{ t('bots.durationMinutes') }}: {{ selectedBot.policy.sessionDurationMs / 60000 }}</span
             >
-            <span>{{ t('bots.sessionExpiry') }}</span
-            ><strong>{{
+            <span>{{ t('bots.sessionExpiry') }}</span><strong>{{
               selectedBot.sessionExpiresAt ? time(selectedBot.sessionExpiresAt) : t('bots.noSession')
             }}</strong
             ><span v-if="selectedBot.mode === 'live' && externalWallet">{{ t('bots.externalSigning') }}</span>
@@ -379,7 +378,9 @@
             </template>
           </div>
           <section v-if="selectedBot.research" class="saved-research" data-testid="saved-research">
-            <h3>
+            <!-- A live-only bot was never backtested, so it is not "created from a backtest". -->
+            <h3 v-if="selectedBot.research.source === 'live'">{{ t('bots.research.liveData') }}</h3>
+            <h3 v-else>
               {{ t('bots.research.createdFrom') }} ·
               {{
                 t(
@@ -391,7 +392,10 @@
                 )
               }}
             </h3>
-            <p>
+            <p v-if="selectedBot.research.source === 'live'" data-testid="saved-research-untested">
+              {{ t('bots.quant.consent.untested') }}
+            </p>
+            <p v-else>
               {{ t(selectedGoalResearch ? 'bots.research.meanGoalReturn' : 'bots.research.studyReturn') }}:
               {{ selectedBot.research.returnPercent }}% · {{ t('bots.research.studyValidation') }}:
               {{
@@ -407,26 +411,21 @@
           </section>
           <div class="metrics-strip">
             <div>
-              <span>{{ t('bots.netPnl') }}</span
-              ><strong
+              <span>{{ t('bots.netPnl') }}</span><strong
                 >{{ netPnl }}<small>{{ selectedBot.assetIn.symbol }}</small></strong
               >
             </div>
             <div>
-              <span>{{ t('bots.netReturn') }}</span
-              ><strong>{{ returnPercent }}<small>%</small></strong>
+              <span>{{ t('bots.netReturn') }}</span><strong>{{ returnPercent }}<small>%</small></strong>
             </div>
             <div>
-              <span>{{ t('bots.drawdown') }}</span
-              ><strong>{{ drawdownPercent }}<small>%</small></strong>
+              <span>{{ t('bots.drawdown') }}</span><strong>{{ drawdownPercent }}<small>%</small></strong>
             </div>
             <div>
-              <span>{{ t('bots.swaps') }}</span
-              ><strong>{{ selectedBot.portfolio.trades }}</strong>
+              <span>{{ t('bots.swaps') }}</span><strong>{{ selectedBot.portfolio.trades }}</strong>
             </div>
             <div>
-              <span>{{ t('bots.networkFees') }}</span
-              ><strong
+              <span>{{ t('bots.networkFees') }}</span><strong
                 >{{ natural(selectedBot.portfolio.feesPaidCodec, selectedBot.policy.feeAsset.decimals)
                 }}<small>{{ selectedBot.policy.feeAsset.symbol }}</small></strong
               >
@@ -476,8 +475,9 @@
               </div>
             </div>
             <div class="chart-footer">
-              <span>{{ chartValues.length ? time(chartValues[0].timestamp) : '—' }}</span
-              ><span>{{ chartValues.length ? time(chartValues[chartValues.length - 1].timestamp) : '—' }}</span>
+              <span>{{ chartValues.length ? time(chartValues[0].timestamp) : '—' }}</span><span>{{
+                chartValues.length ? time(chartValues[chartValues.length - 1].timestamp) : '—'
+              }}</span>
             </div>
           </div>
           <section class="holdings-section">
@@ -487,8 +487,7 @@
             </div>
             <div class="holdings-list">
               <div v-for="asset in portfolioAssets" :key="asset.address">
-                <span class="asset-letter">{{ asset.symbol.slice(0, 1) }}</span
-                ><strong>{{ asset.symbol }}</strong
+                <span class="asset-letter">{{ asset.symbol.slice(0, 1) }}</span><strong>{{ asset.symbol }}</strong
                 ><span>{{ natural(selectedBot.portfolio.holdings[asset.address] || '0', asset.decimals) }}</span>
               </div>
             </div>
@@ -530,8 +529,9 @@
                   .slice(0, 50)"
                 :key="event.id"
               >
-                <time>{{ time(event.timestamp) }}</time
-                ><span class="event-kind" :class="event.kind">{{ t(`bots.events.${event.kind}`) }}</span>
+                <time>{{ time(event.timestamp) }}</time><span class="event-kind" :class="event.kind">{{
+                  t(`bots.events.${event.kind}`)
+                }}</span>
                 <div>
                   <p>{{ message(event.message) }}</p>
                   <code v-if="event.txHash" :title="event.txHash">{{ event.txHash }}</code>
@@ -545,12 +545,15 @@
             <div class="section-heading">
               <h3>{{ t('bots.settings') }}</h3>
             </div>
-            <p v-if="settingsLocked && !busy" class="field-note">{{ t('bots.stopToEdit') }}</p>
-            <fieldset :disabled="settingsLocked">
+            <p v-if="editor.strategy.exitFloor === 'quote-target'" class="field-note">
+              {{ quoteTerms(t, editor.strategy.quotePolicy) }} {{ t('bots.studio.fixedTerms') }}
+            </p>
+            <p v-else-if="settingsLocked && !busy" class="field-note">{{ t('bots.stopToEdit') }}</p>
+            <fieldset :disabled="settingsLocked || editor.strategy.exitFloor === 'quote-target'">
               <label>{{ t('bots.name') }}<input v-model="editor.name" maxlength="64" required /></label
               ><label
                 >{{ t('bots.mode')
-                }}<select v-model="editor.mode" data-testid="mode">
+                }}<select v-model="editor.mode" :disabled="editor.strategy.exitFloor === 'lot-cost'" data-testid="mode">
                   <option value="paper">{{ t('bots.modes.paper') }}</option>
                   <option value="live">{{ t('bots.modes.live') }}</option>
                 </select></label
@@ -586,8 +589,9 @@
                   }}
                 </p>
               </details>
+              <p v-if="editor.strategy.exitFloor === 'lot-cost'" class="field-note">{{ t('bots.studio.lotCost') }}</p>
               <router-link
-                v-if="editor.strategy.kind === 'rules' && editor.strategy.rules"
+                v-if="editor.strategy.kind === 'rules' && editor.strategy.rules && !editor.strategy.positionMode"
                 :to="{
                   name: PageNames.Bots,
                   params: { section: 'lab' },
@@ -597,8 +601,10 @@
                 >{{ t('bots.rules.title') }} ↗</router-link
               >
               <label
-                >{{ t('bots.tradeAmount') }} · {{ selectedBot.assetIn.symbol
-                }}<input v-model="editor.strategy.amount" inputmode="decimal" required
+                >{{
+                  t(isDynamicPolicy(editor.strategy.quotePolicy) ? 'bots.studio.dynamicMaximum' : 'bots.tradeAmount')
+                }}
+                · {{ selectedBot.assetIn.symbol }}<input v-model="editor.strategy.amount" inputmode="decimal" required
               /></label>
               <label
                 >{{ t('bots.lab.intervalBlocks')
@@ -828,8 +834,7 @@
           />
           <form v-else-if="modal === 'create'" data-testid="create-form" @submit.prevent="submitCreate">
             <p class="paper-setup-note">
-              <strong>{{ t('bots.uxWorkspace.paperSimulation') }}</strong
-              >{{ t('bots.uxWorkspace.paperSetupNote') }}
+              <strong>{{ t('bots.uxWorkspace.paperSimulation') }}</strong>{{ t('bots.uxWorkspace.paperSetupNote') }}
             </p>
             <label
               >{{ t('bots.name') }}<input v-model="draft.name" data-testid="bot-name" maxlength="64" required
@@ -928,7 +933,14 @@
                   }}
                 </li>
               </ul>
-              <p class="quant-consent-evidence">
+              <p
+                v-if="startIntent.research.source === 'live'"
+                class="quant-consent-evidence"
+                data-testid="quant-consent-untested"
+              >
+                {{ t('bots.quant.consent.untested') }}
+              </p>
+              <p v-else class="quant-consent-evidence">
                 {{
                   t('bots.quant.consent.evidence', {
                     return: startIntent.research.returnPercent,
@@ -1239,6 +1251,7 @@
 </template>
 
 <script setup lang="ts">
+import { isDynamicPolicy, quoteTerms } from '@/features/bot-trading/quote-target';
 import { FPNumber } from '@/lib/substrate/math';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, useId, watch } from 'vue';
 import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router';
@@ -2026,23 +2039,25 @@ async function savePlayground(
 }
 /** Save only configurable fields over the current bot so portfolio refreshes cannot be overwritten. */
 async function saveSettings(): Promise<void> {
-  if (!editor.value || !selectedBot.value) return;
   await run(async () => {
+    const selected = selectedBot.value;
+    const draft = editor.value;
+    if (!draft || !selected || draft.id !== selected.id || selected.strategy.exitFloor === 'quote-target') return;
     const next = {
-      ...selectedBot.value,
-      name: editor.value!.name,
-      mode: editor.value!.mode,
-      strategy: { ...editor.value!.strategy, intervalMs: editedIntervalMs() },
-      provider: editor.value!.provider,
-      model: editor.value!.model,
-      endpoint: editor.value!.endpoint,
-      goal: editor.value!.goal,
+      ...selected,
+      name: draft.name,
+      mode: draft.mode,
+      strategy: { ...draft.strategy, intervalMs: editedIntervalMs() },
+      provider: draft.provider,
+      model: draft.model,
+      endpoint: draft.endpoint,
+      goal: draft.goal,
       policy: {
-        ...editor.value!.policy,
+        ...draft.policy,
         sessionDurationMs: sessionMinutes.value * 60000,
         maxTradeCodec: {
-          [selectedBot.value!.assetIn.address]: toCodec(maxInput.value, selectedBot.value!.assetIn.decimals),
-          [selectedBot.value!.assetOut.address]: toCodec(maxOutput.value, selectedBot.value!.assetOut.decimals),
+          [selected.assetIn.address]: toCodec(maxInput.value, selected.assetIn.decimals),
+          [selected.assetOut.address]: toCodec(maxOutput.value, selected.assetOut.decimals),
         },
       },
     };

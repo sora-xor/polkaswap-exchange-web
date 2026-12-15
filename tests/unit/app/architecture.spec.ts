@@ -31,7 +31,6 @@ const deletedBridgeCompatImports = new Set([
   '@/stores/router/sync',
 ]);
 const allowedViewImports = new Set(['@/views/Sccp.vue']);
-const allowedViewPrefixes = ['@/views/utils/', '@/views/Explore/poolsTable'];
 const allowedModuleViewImports = new Set(['@/modules/pool/views/Pool.vue']);
 const routerHelperFiles = [
   path.join(srcRoot, 'router', 'index.ts'),
@@ -55,33 +54,6 @@ const deletedRuntimeFiles = [
   path.join(srcRoot, 'components', 'App', 'BrowserNotification', 'MSTWarningBridge.vue'),
   path.join(scriptsRoot, 'refactors', 'lazyWalletCore.mjs'),
   path.join(scriptsRoot, 'refactors', 'lazyWalletCoreVue.mjs'),
-  path.join(srcRoot, 'views', 'AddLiquidity.vue'),
-  path.join(srcRoot, 'views', 'AssetOwnerContainer.vue'),
-  path.join(srcRoot, 'views', 'Bridge.vue'),
-  path.join(srcRoot, 'views', 'BridgeContainer.vue'),
-  path.join(srcRoot, 'views', 'BridgeTransaction.vue'),
-  path.join(srcRoot, 'views', 'BridgeTransactionsHistory.vue'),
-  path.join(srcRoot, 'views', 'Burn.vue'),
-  path.join(srcRoot, 'views', 'CedeStore.vue'),
-  path.join(srcRoot, 'views', 'DepositOptions.vue'),
-  path.join(srcRoot, 'views', 'DepositTxHistory.vue'),
-  path.join(srcRoot, 'views', 'Explore', 'Books.vue'),
-  path.join(srcRoot, 'views', 'Explore', 'Container.vue'),
-  path.join(srcRoot, 'views', 'Explore', 'Demeter.vue'),
-  path.join(srcRoot, 'views', 'Explore', 'Pools.vue'),
-  path.join(srcRoot, 'views', 'Explore', 'Tokens.vue'),
-  path.join(srcRoot, 'views', 'OrderBook.vue'),
-  path.join(srcRoot, 'views', 'PointSystem.vue'),
-  path.join(srcRoot, 'views', 'PointSystemV2.vue'),
-  path.join(srcRoot, 'views', 'PointSystemWrapper.vue'),
-  path.join(srcRoot, 'views', 'ReferralBonding.vue'),
-  path.join(srcRoot, 'views', 'ReferralProgram.vue'),
-  path.join(srcRoot, 'views', 'Rewards.vue'),
-  path.join(srcRoot, 'views', 'RewardsTabs.vue'),
-  path.join(srcRoot, 'views', 'StakingContainer.vue'),
-  path.join(srcRoot, 'views', 'Stats.vue'),
-  path.join(srcRoot, 'views', 'Swap.vue'),
-  path.join(srcRoot, 'views', 'Wallet.vue'),
   path.join(srcRoot, 'modules', 'dashboard', 'views', 'AssetOwner.vue'),
   path.join(srcRoot, 'modules', 'dashboard', 'views', 'AssetOwnerDetails.vue'),
   path.join(srcRoot, 'modules', 'pool', 'views', 'PoolContainer.vue'),
@@ -158,10 +130,7 @@ const collectImports = (source: string): string[] =>
 const hasDeletedBoundaryImport = (specifier: string): boolean => {
   const normalized = specifier.replaceAll('\\', '/');
   const normalizedPath = normalized.split('?')[0] ?? normalized;
-  const isDeletedViewImport =
-    normalizedPath.startsWith('@/views/') &&
-    !allowedViewImports.has(normalizedPath) &&
-    !allowedViewPrefixes.some((prefix) => normalizedPath.startsWith(prefix));
+  const isDeletedViewImport = normalizedPath.startsWith('@/views/') && !allowedViewImports.has(normalizedPath);
   const isDeletedModuleViewImport =
     normalizedPath.includes('/views/') &&
     normalizedPath.startsWith('@/modules/') &&
@@ -183,6 +152,13 @@ const hasDeletedBoundaryImport = (specifier: string): boolean => {
 };
 
 describe('direct-import architecture guards', () => {
+  it('keeps migrated pages and helpers out of src/views', async () => {
+    const files = await collectFiles(path.join(srcRoot, 'views'), (file) => runtimeFilePattern.test(file));
+    const unexpected = files.filter((file) => hasDeletedBoundaryImport(`@/${path.relative(srcRoot, file)}`));
+
+    expect(unexpected.map(relativeToRepo)).toEqual([]);
+  });
+
   it('removes all deleted runtime boundary files', async () => {
     const featureFiles = await collectFiles(path.join(srcRoot, 'features'), (file) => runtimeFilePattern.test(file));
     const legacyFiles = featureFiles.filter((file) => file.includes(`${path.sep}legacy${path.sep}`));

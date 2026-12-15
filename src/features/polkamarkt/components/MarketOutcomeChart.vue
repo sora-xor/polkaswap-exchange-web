@@ -6,11 +6,11 @@
   >
     <div class="market-outcome-chart__summary">
       <div class="market-outcome-chart__legend">
-        <span class="market-outcome-chart__chip market-outcome-chart__chip--yes">
+        <span class="market-outcome-chart__chip" data-polkamarkt-outcome="YES">
           <i />
           {{ t('polkamarkt.outcomes.yes') }} {{ formatMarketProbability(currentYes, false, '--') }}
         </span>
-        <span class="market-outcome-chart__chip market-outcome-chart__chip--no">
+        <span class="market-outcome-chart__chip" data-polkamarkt-outcome="NO">
           <i />
           {{ t('polkamarkt.outcomes.no') }} {{ formatMarketProbability(currentYes, true, '--') }}
         </span>
@@ -26,12 +26,6 @@
           class="market-outcome-chart__svg"
           preserveAspectRatio="none"
         >
-          <defs>
-            <linearGradient :id="yesGradientId" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0%" stop-color="var(--s-color-theme-accent-hover)" />
-              <stop offset="100%" stop-color="var(--s-color-theme-accent)" />
-            </linearGradient>
-          </defs>
           <rect
             data-testid="market-history-plot"
             class="market-outcome-chart__plot"
@@ -56,13 +50,14 @@
             v-for="series in outcomeSeries"
             :key="series.outcome"
             :data-testid="`market-history-series-${series.outcome.toLowerCase()}`"
-            :opacity="series.outcome === 'YES' ? 1 : 0.82"
+            :data-polkamarkt-outcome="series.outcome"
           >
             <path
               v-if="series.path"
               :d="series.path"
               fill="none"
-              :stroke="series.shadow"
+              stroke="currentColor"
+              stroke-opacity="0.12"
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="10"
@@ -73,24 +68,20 @@
               :data-testid="`market-history-line-${series.outcome.toLowerCase()}`"
               :d="series.path"
               fill="none"
-              :stroke="series.stroke"
+              stroke="currentColor"
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="4"
             />
-          </g>
-
-          <template v-for="series in outcomeSeries" :key="`${series.outcome}-points`">
             <circle
               v-for="(point, index) in sortedPoints"
               :key="`${series.outcome}-${point.id}`"
               :cx="pointX(index, sortedPoints.length)"
               :cy="pointY(series.values[index] ?? point.probability)"
               :r="index === sortedPoints.length - 1 ? 4.5 : 3"
-              :fill="series.dot"
-              :opacity="series.outcome === 'YES' ? 0.95 : 0.72"
+              fill="currentColor"
             />
-          </template>
+          </g>
         </svg>
 
         <span
@@ -107,6 +98,7 @@
           v-for="series in outcomeSeries"
           :key="`${series.outcome}-label`"
           class="market-outcome-chart__series-label"
+          :data-polkamarkt-outcome="series.outcome"
           :data-testid="`market-history-label-${series.outcome.toLowerCase()}`"
           :style="seriesLabelStyle(series.labelY)"
           aria-hidden="true"
@@ -132,6 +124,7 @@ import { computed } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
 import { formatMarketProbability, parseProbability } from '../lib/markets';
+import '../outcomes.css';
 
 import type { MarketHistoryPoint, PolkamarktMarket, TicketOutcome } from '../types';
 
@@ -149,7 +142,6 @@ const CHART_PADDING = 24;
 const PLOT_WIDTH = CHART_WIDTH - CHART_PADDING * 2;
 const PLOT_HEIGHT = CHART_HEIGHT - CHART_PADDING * 2;
 const gridValues = [25, 50, 75] as const;
-const yesGradientId = `polkamarkt-yes-line-${Math.random().toString(36).slice(2)}`;
 
 const pointX = (index: number, count: number): number =>
   count <= 1 ? CHART_WIDTH - CHART_PADDING : CHART_PADDING + (index / (count - 1)) * PLOT_WIDTH;
@@ -248,9 +240,6 @@ const outcomeSeries = computed(() => [
     path: toLinePath(yesValues.value),
     current: currentYes.value,
     labelY: currentLabelY.value.YES ?? CHART_PADDING,
-    stroke: `url(#${yesGradientId})`,
-    shadow: 'rgba(248, 8, 123, 0.16)',
-    dot: 'var(--s-color-theme-accent)',
   },
   {
     outcome: 'NO' as const,
@@ -258,9 +247,6 @@ const outcomeSeries = computed(() => [
     path: toLinePath(noValues.value),
     current: currentNo.value,
     labelY: currentLabelY.value.NO ?? CHART_HEIGHT - CHART_PADDING,
-    stroke: 'var(--s-color-base-content-primary)',
-    shadow: 'var(--s-color-base-border-primary)',
-    dot: 'var(--s-color-base-content-primary)',
   },
 ]);
 </script>
@@ -295,9 +281,9 @@ const outcomeSeries = computed(() => [
     gap: $inner-spacing-tiny;
     min-height: 28px;
     padding: 0 $inner-spacing-mini;
-    border: 1px solid var(--s-color-base-border-secondary);
+    border: 1px solid currentColor;
     border-radius: 999px;
-    color: var(--s-color-base-content-secondary);
+    background: color-mix(in srgb, currentColor 6%, transparent);
     font-weight: 700;
     font-size: var(--s-font-size-mini);
 
@@ -306,16 +292,6 @@ const outcomeSeries = computed(() => [
       height: 8px;
       border-radius: 50%;
       background: currentColor;
-    }
-
-    &--yes {
-      color: var(--s-color-theme-accent);
-      border-color: var(--s-color-theme-accent);
-      background: rgba(248, 8, 123, 0.08);
-    }
-
-    &--no {
-      color: var(--s-color-base-content-primary);
     }
   }
 
@@ -359,7 +335,6 @@ const outcomeSeries = computed(() => [
 
   &__series-label {
     position: absolute;
-    color: var(--s-color-base-content-primary);
     font-size: 13px;
     font-weight: 800;
     line-height: 1;

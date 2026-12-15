@@ -671,6 +671,14 @@ describe('NodesConnection reconnect behavior', () => {
     expect(storage.get('node')).toBe(JSON.stringify(nodeB));
   });
 
+  it('cancels a node connection that is still loading the RPC client', async () => {
+    const pending = createConnection();
+    const connection = toConnection(pending, { api: null, loading: true });
+    const nodes = new NodesConnection(toStorage(createStorage()), connection);
+    await nodes.closeConnection();
+    expect(pending.close).toHaveBeenCalledTimes(1);
+  });
+
   it('unregisters active connection tracking even when close() throws', async () => {
     NodesConnection.maxActiveConnections = 1;
 

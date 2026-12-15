@@ -4,11 +4,20 @@ import { filter, firstValueFrom, map, timeout } from 'rxjs';
 
 import { DefaultSlippageTolerance } from '@/consts';
 import { api as walletApi } from '@/lib/soraneo-wallet/src/api';
-import { getCurrentIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { getWallet } from '@/lib/soraneo-wallet/src/services/wallet';
+import { isBalanceCodec } from '@/lib/soraneo-wallet/src/util/assetAmount';
 import { KnownAssets, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { isTransferRecipient, transferUnits } from '@/lib/substrate/sdk/assets/transfer';
 import { DexId } from '@/lib/substrate/sdk/dex/consts';
+import {
+  checkedDepositQuote,
+  depositCounterpart,
+  depositUnits,
+  MIN_BASE_DEPOSIT,
+} from '@/lib/substrate/sdk/poolXyk/deposit';
+import { withdrawalMinimum, withdrawalOutput } from '@/lib/substrate/sdk/poolXyk/withdrawal';
 import { Operation } from '@/lib/substrate/sdk/types';
+import { loadAsyncImportWithRetry } from '@/shared/asyncImport';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
@@ -126,7 +135,7 @@ import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
 import type { Asset } from '@/lib/substrate/sdk/assets/types';
 import type { SwapQuoteData } from '@/lib/substrate/sdk/swap/types';
 import type { HistoryItem } from '@/lib/substrate/sdk/types';
-import type { getCurrentIndexer as getCurrentIndexerType } from '@/lib/soraneo-wallet/src/services/indexer';
+import type { PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import type { Wallet } from '@/lib/soraneo-wallet/src/services/wallet/types';
 import type { Pinia } from 'pinia';
 
@@ -141,7 +150,7 @@ export type AgentTradingDependencies = {
   getWalletStore: () => WalletStore;
   getAssetsStore: () => AssetsStore;
   getWalletProvider: (source: string) => Promise<Wallet>;
-  getIndexer?: () => ReturnType<typeof getCurrentIndexerType>;
+  getIndexer?: () => PolkaswapIndexer | Promise<PolkaswapIndexer>;
   delay: (ms: number) => Promise<void>;
   now: () => number;
 };
@@ -252,6 +261,7 @@ const COMMON_ASSET_SYMBOLS = ['XOR', 'VAL', 'PSWAP', 'XSTUSD', 'XST', 'KUSD'] as
 
 const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Keeps the history client off the synchronous browser API installation path. */
 export function createAgentTradingDependencies(pinia?: Pinia): AgentTradingDependencies {
   return {
     api: walletApi,
@@ -259,7 +269,12 @@ export function createAgentTradingDependencies(pinia?: Pinia): AgentTradingDepen
     getWalletStore: () => useWalletStore(pinia),
     getAssetsStore: () => useAssetsStore(pinia),
     getWalletProvider: getWallet,
-    getIndexer: getCurrentIndexer,
+    getIndexer: async () => {
+      const { getCurrentIndexer } = await loadAsyncImportWithRetry(
+        () => import('@/lib/soraneo-wallet/src/services/indexer')
+      );
+      return getCurrentIndexer();
+    },
     delay,
     now: () => Date.now(),
   };
@@ -340,29 +355,22 @@ const getNaturalFromCodec = (value: unknown, decimals: number): string => {
 
 const getCodecFromNatural = (value: string, decimals: number): string => new FPNumber(value, decimals).toCodecString();
 
-/** Rejects transfer amounts that would be rounded or erased by the asset's codec conversion. */
-const getExactTransferCodec = (value: string, decimals: number): string => {
-  const amount = normalizeNaturalAmount(value);
-  if (!Number.isSafeInteger(decimals) || decimals < 0 || decimals > 255) {
-    throw agentError('INVALID_AMOUNT', 'Transfer asset precision is invalid.');
+/** Reject unavailable or invalid pool data before deriving a deposit from reserves. */
+const depositPoolBalances = (state: PoolState) => {
+  if (
+    ![state.pair.assetA, state.pair.assetB].every(
+      ({ decimals }) => Number.isInteger(decimals) && decimals > 0 && decimals <= 18
+    ) ||
+    ![state.reserveACodec, state.reserveBCodec, state.totalSupplyCodec].every(isBalanceCodec)
+  ) {
+    throw agentError('POOL_UNAVAILABLE', 'Invalid pool balances or precision.');
   }
-
-  const codec = getCodecFromNatural(amount, decimals);
-  const canonicalAmount = amount.includes('.') ? amount.replace(/0+$/, '').replace(/\.$/, '') : amount;
-  if (!/^[1-9]\d*$/.test(codec) || getNaturalFromCodec(codec, decimals) !== canonicalAmount) {
-    throw agentError('INVALID_AMOUNT', 'Transfer amount must be exactly representable in asset units.', {
-      amount,
-      decimals,
-    });
-  }
-  return codec;
+  return {
+    reserveA: BigInt(state.reserveACodec),
+    reserveB: BigInt(state.reserveBCodec),
+    supply: BigInt(state.totalSupplyCodec),
+  };
 };
-
-const getSlippageMultiplier = (slippageTolerance: string): FPNumber =>
-  new FPNumber('1').sub(new FPNumber(slippageTolerance).div(new FPNumber('100')));
-
-const applySlippageToNatural = (value: string, slippageTolerance: string): string =>
-  new FPNumber(value).mul(getSlippageMultiplier(slippageTolerance)).toString();
 
 const safeRatio = (numerator: string, denominator: string): string => {
   const denominatorFp = new FPNumber(denominator);
@@ -1419,6 +1427,36 @@ export function createPolkaswapAgentApi(
     return deepFreeze(cloneSerializable(prepared));
   };
 
+  /** Check the displayed recipient, token and amount against both parts of the stored transfer authorization. */
+  const matchesTransferReview = (transfer: AgentPreparedTransfer): boolean => {
+    const { asset, to, amount, amountMeta, preview, envelope } = transfer;
+    if (!asset || !amountMeta || !preview?.args) return false;
+    const quote = { asset, to, amount, amountCodec: amountMeta.codec };
+    const args = { asset: asset.address, to, amount };
+    return (
+      canonicalizeAgentIntent(quote) === canonicalizeAgentIntent(envelope.quote) &&
+      canonicalizeAgentIntent(args) === canonicalizeAgentIntent(envelope.call.args) &&
+      canonicalizeAgentIntent(preview.args) === canonicalizeAgentIntent(envelope.call.args) &&
+      canonicalizeAgentIntent(amountMeta) ===
+        canonicalizeAgentIntent(toAssetAmount(asset as Asset, amount, amountMeta.codec))
+    );
+  };
+
+  /** A token metadata refresh must never change the number of units sent for a reviewed natural amount. */
+  const matchesTransferAsset = (
+    transfer: Pick<AgentPreparedTransfer, 'asset' | 'amount' | 'amountMeta'>,
+    asset: Asset
+  ): boolean => {
+    const units = transferUnits(transfer.amount, asset.decimals);
+    return (
+      asset.address === transfer.asset.address &&
+      asset.symbol === transfer.asset.symbol &&
+      asset.decimals === transfer.asset.decimals &&
+      units > 0n &&
+      units.toString() === transfer.amountMeta.codec
+    );
+  };
+
   const revalidatePreparedIntent = async (record: StoredPreparedIntent): Promise<AgentIntentRevalidation> => {
     const { prepared } = record;
     const { envelope } = prepared;
@@ -1434,11 +1472,21 @@ export function createPolkaswapAgentApi(
     ]);
 
     if (quoteDigest !== envelope.quoteDigest) reasons.push('quote-digest-mismatch');
-    if (record.action === 'swap') {
-      const { quoteDigest: outerDigest, ...outerQuote } = (prepared as AgentPreparedSwap).quote;
+    const transfer = record.action === 'transfer' ? (prepared as AgentPreparedTransfer) : null;
+    if (transfer && !matchesTransferReview(transfer)) {
+      throw agentError('INTENT_INTEGRITY_FAILED', 'The transfer review no longer matches the prepared call.', {
+        valid: false,
+        requiresReapproval: true,
+        reasons: ['quote-digest-mismatch'],
+      });
+    }
+    if (transfer && !isTransferRecipient(transfer.to, envelope.signer.address)) reasons.push('invalid-recipient');
+    if (record.action === 'swap' || record.action === 'add-liquidity') {
+      const { quoteDigest: outerDigest, ...outerQuote } = (prepared as AgentPreparedSwap | AgentPreparedAddLiquidity)
+        .quote;
       if (
         outerDigest !== envelope.quoteDigest ||
-        (await createAgentDigest('swap.quote', outerQuote)) !== envelope.quoteDigest
+        (await createAgentDigest(`${record.action}.quote`, outerQuote)) !== envelope.quoteDigest
       )
         reasons.push('quote-digest-mismatch');
     }
@@ -1489,6 +1537,9 @@ export function createPolkaswapAgentApi(
 
     for (const balance of prepared.requiredBalances ?? []) {
       const asset = await resolveAssetRef(createAssetContext(), { address: balance.asset.address }, 'requiredBalance');
+      if (transfer && balance.asset.address === transfer.asset.address && !matchesTransferAsset(transfer, asset)) {
+        reasons.push('transfer-asset-changed');
+      }
       const poolPosition =
         balance.reason === 'pool-token'
           ? deps.api.poolXyk.accountLiquidity?.find((position) => position.address === balance.asset.address)
@@ -1528,6 +1579,23 @@ export function createPolkaswapAgentApi(
     };
   };
 
+  /** Enforce the same review, fee and balance constraints across asynchronous wallet prompts. */
+  const requireCurrentReview = async (record: StoredPreparedIntent): Promise<AgentIntentRevalidation> => {
+    const revalidation = await revalidatePreparedIntent(record);
+    if (!revalidation.valid) {
+      const expired = revalidation.reasons.includes('time-expired') || revalidation.reasons.includes('block-expired');
+      const integrity = revalidation.reasons.some(
+        (reason) => reason.endsWith('digest-mismatch') || reason === 'fee-ceiling-invalid'
+      );
+      throw agentError(
+        integrity ? 'INTENT_INTEGRITY_FAILED' : expired ? 'INTENT_EXPIRED' : 'INTENT_MISMATCH',
+        'Prepared intent no longer matches the reviewed execution context; prepare it again.',
+        revalidation
+      );
+    }
+    return revalidation;
+  };
+
   const getPreparedForExecution = async (
     action: AgentIntentAction,
     intentId: string,
@@ -1556,20 +1624,7 @@ export function createPolkaswapAgentApi(
       });
     }
 
-    const revalidation = await revalidatePreparedIntent(record);
-    if (!revalidation.valid) {
-      const expired = revalidation.reasons.includes('time-expired') || revalidation.reasons.includes('block-expired');
-      const integrity = revalidation.reasons.some(
-        (reason) => reason.endsWith('digest-mismatch') || reason === 'fee-ceiling-invalid'
-      );
-      throw agentError(
-        integrity ? 'INTENT_INTEGRITY_FAILED' : expired ? 'INTENT_EXPIRED' : 'INTENT_MISMATCH',
-        'Prepared intent no longer matches the reviewed execution context; prepare it again.',
-        revalidation
-      );
-    }
-
-    return { record, revalidation };
+    return { record, revalidation: await requireCurrentReview(record) };
   };
 
   const canExecuteWith = (warnings: AgentWarning[], requiredBalances: AgentRequiredBalance[]): boolean =>
@@ -1707,9 +1762,13 @@ export function createPolkaswapAgentApi(
       );
   };
 
-  const lookupIndexerTransactions = async (variables: Record<string, unknown>): Promise<HistoryItem[]> => {
+  /** Use the same indexer that produced a recovery or subscription filter. */
+  const lookupIndexerTransactions = async (
+    variables: Record<string, unknown>,
+    resolvedIndexer?: PolkaswapIndexer
+  ): Promise<HistoryItem[]> => {
     try {
-      const indexer = deps.getIndexer?.();
+      const indexer = resolvedIndexer ?? (await deps.getIndexer?.());
       const response = await indexer?.services.explorer.account.getHistory(variables);
       const transactions = response?.nodes ?? [];
       const historyItems: HistoryItem[] = [];
@@ -1936,7 +1995,7 @@ export function createPolkaswapAgentApi(
     record: AgentIdempotencyRecord,
     limit: number
   ): Promise<HistoryItem[]> => {
-    const indexer = deps.getIndexer?.();
+    const indexer = await deps.getIndexer?.();
     if (!indexer) return [];
 
     const address = record.preview?.signer.address || getStatus().wallet.address;
@@ -1947,11 +2006,7 @@ export function createPolkaswapAgentApi(
       operations: getRecoveryOperations(record.action),
     });
 
-    return lookupIndexerTransactions({
-      filter,
-      first: limit,
-      orderBy: HISTORY_ELEMENTS_ORDER_BY_NEWEST,
-    });
+    return lookupIndexerTransactions({ filter, first: limit, orderBy: HISTORY_ELEMENTS_ORDER_BY_NEWEST }, indexer);
   };
 
   const normalizeRecoveryLimit = (limit: unknown): number => {
@@ -2067,15 +2122,18 @@ export function createPolkaswapAgentApi(
     }
   };
 
+  /** Review and submit the chain-formatted AccountId so the recipient matches the SDK history record. */
   const normalizeRecipientAddress = (address: unknown): string => {
-    const recipient = `${address ?? ''}`.trim();
+    const recipient = typeof address === 'string' ? address.trim() : '';
     if (!recipient) {
       throw agentError('INVALID_RECIPIENT', 'Recipient address is required.');
     }
 
+    if (!isTransferRecipient(recipient, deps.api.accountPair?.address)) {
+      throw agentError('INVALID_RECIPIENT', 'Recipient address is invalid.');
+    }
     try {
-      deps.api.formatAddress(recipient);
-      return recipient;
+      return deps.api.formatAddress(recipient);
     } catch (error) {
       throw agentError('INVALID_RECIPIENT', 'Recipient address is invalid.', { address: recipient, cause: error });
     }
@@ -2112,7 +2170,10 @@ export function createPolkaswapAgentApi(
     const pair = await resolvePoolPair(request);
     const exists = await deps.api.poolXyk
       .check(pair.storageAssetA.address, pair.storageAssetB.address)
-      .catch(() => false);
+      .catch(() => null);
+    if (typeof exists !== 'boolean') {
+      throw agentError('POOL_UNAVAILABLE', 'Unable to verify whether the pool exists.');
+    }
     const [storageReserves, totalSupplyCodec] = exists
       ? await Promise.all([
           deps.api.poolXyk.getReserves(pair.storageAssetA.address, pair.storageAssetB.address),
@@ -2251,6 +2312,7 @@ export function createPolkaswapAgentApi(
     }
   };
 
+  /** Keep desired amounts, minima and minted LP shares in the same codec units as the SDK. */
   const buildAddLiquidityQuote = async (request: AgentAddLiquidityRequest): Promise<InternalAddLiquidityQuote> => {
     const settingsStore = deps.getSettingsStore();
     const state = await getPoolState({ assetA: request.assetA, assetB: request.assetB });
@@ -2258,11 +2320,11 @@ export function createPolkaswapAgentApi(
       request.slippageTolerance,
       `${settingsStore.slippageTolerance || DefaultSlippageTolerance}`
     );
-    const allowPoolCreation = Boolean(request.allowPoolCreation);
-    let amountA = normalizeOptionalNaturalAmount(request.amountA);
-    let amountB = normalizeOptionalNaturalAmount(request.amountB);
+    const allowPoolCreation = request.allowPoolCreation === true;
+    const requestedA = normalizeOptionalNaturalAmount(request.amountA);
+    const requestedB = normalizeOptionalNaturalAmount(request.amountB);
 
-    if (!(amountA || amountB)) {
+    if (!(requestedA || requestedB)) {
       throw agentError('INVALID_AMOUNT', 'Provide amountA, amountB, or both.');
     }
 
@@ -2284,46 +2346,51 @@ export function createPolkaswapAgentApi(
           supportedBaseAssets: poolBaseAssetIds,
         });
       }
-      if (!(amountA && amountB)) {
+      if (!(requestedA && requestedB)) {
         throw agentError('INVALID_AMOUNT', 'New pool creation requires both amountA and amountB.');
       }
-    } else {
-      const reserveA = getNaturalFromCodec(state.reserveACodec, state.pair.assetA.decimals);
-      const reserveB = getNaturalFromCodec(state.reserveBCodec, state.pair.assetB.decimals);
-
-      if ((!amountA && new FPNumber(reserveB).isZero()) || (!amountB && new FPNumber(reserveA).isZero())) {
-        throw agentError('POOL_UNAVAILABLE', 'Pool reserves are empty; provide both amounts or create the pool.', {
-          reserveA,
-          reserveB,
-        });
-      }
-
-      if (!amountA && amountB) {
-        amountA = new FPNumber(amountB).mul(new FPNumber(reserveA)).div(new FPNumber(reserveB)).toString();
-      }
-      if (amountA && !amountB) {
-        amountB = new FPNumber(amountA).mul(new FPNumber(reserveB)).div(new FPNumber(reserveA)).toString();
-      }
     }
 
-    if (!(amountA && amountB)) {
-      throw agentError('INVALID_AMOUNT', 'Unable to derive both liquidity amounts.');
+    const { assetA, assetB, isStorageReversed } = state.pair;
+    const { reserveA, reserveB, supply } = depositPoolBalances(state);
+    if ((!requestedA || !requestedB) && (!reserveA || !reserveB)) {
+      throw agentError('POOL_UNAVAILABLE', 'Pool reserves are empty; provide both amounts or create the pool.');
     }
-
-    const amountACodec = getCodecFromNatural(amountA, state.pair.assetA.decimals);
-    const amountBCodec = getCodecFromNatural(amountB, state.pair.assetB.decimals);
-    const minAmountA = applySlippageToNatural(amountA, slippageTolerance);
-    const minAmountB = applySlippageToNatural(amountB, slippageTolerance);
-    const poolTokenDecimals = state.poolToken?.decimals ?? 18;
-    const [mintedLiquidityCodec = ZERO_CODEC] = deps.api.poolXyk.estimatePoolTokensMinted(
-      state.pair.assetA,
-      state.pair.assetB,
-      amountA,
-      amountB,
-      state.reserveACodec,
-      state.reserveBCodec,
-      state.totalSupplyCodec
+    let desiredA = requestedA ? depositUnits(requestedA, assetA.decimals) : 0n;
+    let desiredB = requestedB ? depositUnits(requestedB, assetB.decimals) : 0n;
+    if (!requestedA) desiredA = depositCounterpart(desiredB, reserveB, reserveA);
+    if (!requestedB) desiredB = depositCounterpart(desiredA, reserveA, reserveB);
+    const deposit = isStorageReversed
+      ? checkedDepositQuote(desiredB, desiredA, reserveB, reserveA, supply, slippageTolerance)
+      : checkedDepositQuote(desiredA, desiredB, reserveA, reserveB, supply, slippageTolerance);
+    if (!deposit) throw agentError('INVALID_AMOUNT', 'Deposit amounts cannot satisfy the pool limits.');
+    if (deposit.base < MIN_BASE_DEPOSIT) {
+      // Only a current provider may top up below the initial deposit minimum.
+      ensureWalletReady();
+      const balance = await firstValueFrom(
+        deps.api.poolXyk
+          .getAccountPoolBalanceObservable(state.pair.storageAssetA.address, state.pair.storageAssetB.address)
+          .pipe(timeout({ first: normalizeTimeoutMs(undefined) }))
+      ).catch(() => undefined);
+      if (balance !== null && !isBalanceCodec(balance)) {
+        throw agentError('POOL_UNAVAILABLE', 'Unable to verify the current pool position.');
+      }
+      if (!balance || !BigInt(balance)) {
+        throw agentError('INVALID_AMOUNT', 'The deposit is below the minimum for a new provider.');
+      }
+    }
+    const amountAMeta = toAssetAmountFromCodec(assetA, desiredA.toString());
+    const amountBMeta = toAssetAmountFromCodec(assetB, desiredB.toString());
+    const minAmountAMeta = toAssetAmountFromCodec(
+      assetA,
+      (isStorageReversed ? deposit.minimumTarget : deposit.minimumBase).toString()
     );
+    const minAmountBMeta = toAssetAmountFromCodec(
+      assetB,
+      (isStorageReversed ? deposit.minimumBase : deposit.minimumTarget).toString()
+    );
+    const poolTokenDecimals = state.poolToken?.decimals ?? 18;
+    const mintedLiquidityCodec = deposit.minted.toString();
     const mintedLiquidity = getNaturalFromCodec(mintedLiquidityCodec, poolTokenDecimals);
     const totalSupply = getNaturalFromCodec(state.totalSupplyCodec, poolTokenDecimals);
     const resultingSupply = new FPNumber(totalSupply).add(new FPNumber(mintedLiquidity));
@@ -2344,18 +2411,18 @@ export function createPolkaswapAgentApi(
     const quotePayload = {
       pool: toAgentPoolInfo(state),
       createsPool: !state.exists,
-      amountA,
-      amountB,
-      amountACodec,
-      amountBCodec,
-      amountAMeta: toAssetAmount(state.pair.assetA, amountA, amountACodec),
-      amountBMeta: toAssetAmount(state.pair.assetB, amountB, amountBCodec),
-      minAmountA,
-      minAmountB,
-      minAmountACodec: getCodecFromNatural(minAmountA, state.pair.assetA.decimals),
-      minAmountBCodec: getCodecFromNatural(minAmountB, state.pair.assetB.decimals),
-      minAmountAMeta: toAssetAmount(state.pair.assetA, minAmountA),
-      minAmountBMeta: toAssetAmount(state.pair.assetB, minAmountB),
+      amountA: amountAMeta.value,
+      amountB: amountBMeta.value,
+      amountACodec: amountAMeta.codec,
+      amountBCodec: amountBMeta.codec,
+      amountAMeta,
+      amountBMeta,
+      minAmountA: minAmountAMeta.value,
+      minAmountB: minAmountBMeta.value,
+      minAmountACodec: minAmountAMeta.codec,
+      minAmountBCodec: minAmountBMeta.codec,
+      minAmountAMeta,
+      minAmountBMeta,
       mintedLiquidity,
       mintedLiquidityCodec,
       mintedLiquidityMeta: state.poolToken ? toAssetAmountFromCodec(state.poolToken, mintedLiquidityCodec) : null,
@@ -2382,6 +2449,7 @@ export function createPolkaswapAgentApi(
     }
   };
 
+  /** Quote the same two integer outputs and minimums that the XYK withdrawal call encodes. */
   const buildRemoveLiquidityQuote = async (
     request: AgentRemoveLiquidityRequest
   ): Promise<InternalRemoveLiquidityQuote> => {
@@ -2409,7 +2477,15 @@ export function createPolkaswapAgentApi(
       throw agentError('INVALID_AMOUNT', 'Provide liquidityAmount or percent.');
     }
 
-    const poolTokenDecimals = state.poolToken?.decimals ?? 18;
+    if (
+      !state.poolToken ||
+      ![state.pair.assetA, state.pair.assetB, state.poolToken].every(
+        ({ decimals }) => Number.isInteger(decimals) && decimals > 0 && decimals <= 18
+      )
+    ) {
+      throw agentError('POOL_UNAVAILABLE', 'Withdrawal requires divisible assets.');
+    }
+    const poolTokenDecimals = state.poolToken.decimals;
     let liquidityAmount = requestedLiquidityAmount;
 
     if (requestedPercent) {
@@ -2427,50 +2503,52 @@ export function createPolkaswapAgentApi(
         .toString();
     }
 
-    if (!liquidityAmount) {
+    if (!liquidityAmount || /[1-9]/.test((liquidityAmount.split('.')[1] ?? '').slice(poolTokenDecimals))) {
       throw agentError('INVALID_AMOUNT', 'Unable to derive liquidity amount.');
     }
 
-    const liquidityAmountCodec = getCodecFromNatural(liquidityAmount, poolTokenDecimals);
-    const [storageAmountACodec = ZERO_CODEC, storageAmountBCodec = ZERO_CODEC] =
-      deps.api.poolXyk.estimateTokensRetrieved(
-        liquidityAmountCodec,
-        state.storageReserveACodec,
-        state.storageReserveBCodec,
-        state.totalSupplyCodec,
-        state.pair.storageAssetA.decimals,
-        state.pair.storageAssetB.decimals
-      );
-    const amountACodec = state.pair.isStorageReversed ? storageAmountBCodec : storageAmountACodec;
-    const amountBCodec = state.pair.isStorageReversed ? storageAmountACodec : storageAmountBCodec;
-    const amountA = getNaturalFromCodec(amountACodec, state.pair.assetA.decimals);
-    const amountB = getNaturalFromCodec(amountBCodec, state.pair.assetB.decimals);
-    const minAmountA = applySlippageToNatural(amountA, slippageTolerance);
-    const minAmountB = applySlippageToNatural(amountB, slippageTolerance);
+    if (
+      ![state.reserveACodec, state.reserveBCodec, state.totalSupplyCodec].every((value) => /^\d{1,39}$/.test(value))
+    ) {
+      throw agentError('POOL_UNAVAILABLE', 'Invalid pool balances.');
+    }
     const totalSupply = getNaturalFromCodec(state.totalSupplyCodec, poolTokenDecimals);
     const totalSupplyFp = new FPNumber(totalSupply);
     if (totalSupplyFp.isZero()) {
       throw agentError('POOL_UNAVAILABLE', 'Pool total supply is zero.');
     }
+    const liquidityAmountCodec = getCodecFromNatural(liquidityAmount, poolTokenDecimals);
+    const burn = BigInt(liquidityAmountCodec);
+    const supply = BigInt(state.totalSupplyCodec);
+    const outputA = withdrawalOutput(burn, BigInt(state.reserveACodec), supply);
+    const outputB = withdrawalOutput(burn, BigInt(state.reserveBCodec), supply);
+    if (!outputA || !outputB) throw agentError('INVALID_AMOUNT', 'Withdrawal must return both assets.');
+    const minimumA = withdrawalMinimum(outputA, slippageTolerance);
+    const minimumB = withdrawalMinimum(outputB, slippageTolerance);
+    if (!minimumA || !minimumB) throw agentError('INVALID_SLIPPAGE', 'Invalid withdrawal slippage tolerance.');
+    const amountAMeta = toAssetAmountFromCodec(state.pair.assetA, outputA.toString());
+    const amountBMeta = toAssetAmountFromCodec(state.pair.assetB, outputB.toString());
+    const minAmountAMeta = toAssetAmountFromCodec(state.pair.assetA, minimumA.toString());
+    const minAmountBMeta = toAssetAmountFromCodec(state.pair.assetB, minimumB.toString());
     const shareOfPool = new FPNumber(liquidityAmount).div(totalSupplyFp).mul(new FPNumber('100')).toString();
     const quotePayload = {
       pool: toAgentPoolInfo(state),
       liquidityAmount,
       liquidityAmountCodec,
-      liquidityAmountMeta: state.poolToken ? toAssetAmountFromCodec(state.poolToken, liquidityAmountCodec) : null,
+      liquidityAmountMeta: toAssetAmountFromCodec(state.poolToken, liquidityAmountCodec),
       percentOfPosition: requestedPercent,
-      amountA,
-      amountB,
-      amountACodec,
-      amountBCodec,
-      amountAMeta: toAssetAmountFromCodec(state.pair.assetA, amountACodec),
-      amountBMeta: toAssetAmountFromCodec(state.pair.assetB, amountBCodec),
-      minAmountA,
-      minAmountB,
-      minAmountACodec: getCodecFromNatural(minAmountA, state.pair.assetA.decimals),
-      minAmountBCodec: getCodecFromNatural(minAmountB, state.pair.assetB.decimals),
-      minAmountAMeta: toAssetAmount(state.pair.assetA, minAmountA),
-      minAmountBMeta: toAssetAmount(state.pair.assetB, minAmountB),
+      amountA: amountAMeta.value,
+      amountB: amountBMeta.value,
+      amountACodec: amountAMeta.codec,
+      amountBCodec: amountBMeta.codec,
+      amountAMeta,
+      amountBMeta,
+      minAmountA: minAmountAMeta.value,
+      minAmountB: minAmountBMeta.value,
+      minAmountACodec: minAmountAMeta.codec,
+      minAmountBCodec: minAmountBMeta.codec,
+      minAmountAMeta,
+      minAmountBMeta,
       shareOfPool,
       slippageTolerance,
       warnings: [],
@@ -2496,6 +2574,8 @@ export function createPolkaswapAgentApi(
 
   const prepareAddLiquidity = async (request: AgentAddLiquidityRequest): Promise<AgentPreparedAddLiquidity> => {
     try {
+      ensureNodeReady();
+      const verifyContext = capturePreparationContext();
       const { quote, state } = await buildAddLiquidityQuote(request);
       const fee = getFeeEstimate(quote.createsPool ? Operation.CreatePair : Operation.AddLiquidity);
       const requiredBalances = await mergeRequiredBalances([
@@ -2542,7 +2622,8 @@ export function createPolkaswapAgentApi(
           fees: [fee],
           requiredBalances,
           warnings,
-        }
+        },
+        verifyContext
       );
     } catch (error) {
       throw normalizeAgentError(error);
@@ -3257,6 +3338,17 @@ export function createPolkaswapAgentApi(
     }
   };
 
+  /** Re-read the pair in the order and at the amounts approved in the prepared call. */
+  const reviewDeposit = async (prepared: AgentPreparedResult): Promise<InternalAddLiquidityQuote> =>
+    buildAddLiquidityQuote({
+      assetA: { address: readCallString(prepared, 'assetA') },
+      assetB: { address: readCallString(prepared, 'assetB') },
+      amountA: readCallString(prepared, 'amountA'),
+      amountB: readCallString(prepared, 'amountB'),
+      slippageTolerance: readCallString(prepared, 'slippageTolerance'),
+      allowPoolCreation: prepared.envelope.call.sdkCall === 'api.poolXyk.create',
+    });
+
   const hasMaterialQuoteChange = async (record: StoredPreparedIntent): Promise<boolean> => {
     const request = record.prepared.envelope.request;
 
@@ -3274,14 +3366,7 @@ export function createPolkaswapAgentApi(
     }
 
     if (record.action === 'add-liquidity') {
-      const fresh = await buildAddLiquidityQuote({
-        assetA: { address: `${request.assetA ?? ''}` },
-        assetB: { address: `${request.assetB ?? ''}` },
-        amountA: `${request.amountA ?? ''}`,
-        amountB: `${request.amountB ?? ''}`,
-        slippageTolerance: `${request.slippageTolerance ?? ''}`,
-        allowPoolCreation: Boolean(request.createsPool),
-      });
+      const fresh = await reviewDeposit(record.prepared);
       return fresh.quote.quoteDigest !== record.prepared.envelope.quoteDigest;
     }
 
@@ -3388,7 +3473,8 @@ export function createPolkaswapAgentApi(
         try {
           await deps.getWalletStore().beforeTransactionSign(deps.api as never);
           assertExecutionContext(record.prepared.envelope);
-          const result = await submit(record.prepared, revalidation, () => {
+          const finalReview = action === 'transfer' ? await requireCurrentReview(record) : revalidation;
+          const result = await submit(record.prepared, finalReview, () => {
             assertExecutionContext(record.prepared.envelope);
             submissionStarted = true;
           });
@@ -3396,7 +3482,7 @@ export function createPolkaswapAgentApi(
           persistPreparedIntent({
             ...pendingRecord,
             status: 'submitted',
-            prepared: { ...record.prepared, revalidation } as AgentPreparedResult,
+            prepared: { ...record.prepared, revalidation: finalReview } as AgentPreparedResult,
             updatedAt: deps.now(),
           });
           return completed;
@@ -3518,12 +3604,17 @@ export function createPolkaswapAgentApi(
     try {
       ensureNodeReady();
 
+      const verifyContext = capturePreparationContext();
+      const to = normalizeRecipientAddress(request.to);
+      const requestedAmount = normalizeNaturalAmount(request.amount);
       const context = createAssetContext();
       const asset = await resolveAssetRef(context, request.asset, 'asset');
-      const amount = normalizeNaturalAmount(request.amount);
-      const to = normalizeRecipientAddress(request.to);
+      const units = transferUnits(requestedAmount, asset.decimals);
+      if (!units) throw agentError('INVALID_AMOUNT', 'Transfer amount cannot be encoded at this token precision.');
+      const amountCodec = units.toString();
+      const amount = getNaturalFromCodec(amountCodec, asset.decimals);
+      const reviewed = { asset: toAgentAsset(asset), amount, amountMeta: toAssetAmount(asset, amount, amountCodec) };
       const fee = getFeeEstimate(Operation.Transfer);
-      const amountCodec = getExactTransferCodec(amount, asset.decimals);
       const requiredBalances = await mergeRequiredBalances([
         { asset: asset as Asset, amountCodec, reason: 'transfer-amount' },
         { asset: getXorAsset(), amountCodec: fee.amountCodec, reason: 'network-fee' },
@@ -3543,24 +3634,30 @@ export function createPolkaswapAgentApi(
         },
         `Transfer ${amount} ${asset.symbol} to ${to}`
       );
-      const transferQuote = {
-        asset: toAgentAsset(asset),
-        to,
-        amount,
-        amountCodec,
-      };
+      const transferQuote = { asset: reviewed.asset, to, amount, amountCodec };
 
-      return await registerPreparedIntent('transfer', transferQuote, transferQuote, preview, [fee], {
-        canExecute: canExecuteWith(warnings, requiredBalances),
-        asset: toAgentAsset(asset),
-        to,
-        amount,
-        amountMeta: toAssetAmount(asset as Asset, amount, amountCodec),
+      return await registerPreparedIntent(
+        'transfer',
+        transferQuote,
+        transferQuote,
         preview,
-        fees: [fee],
-        requiredBalances,
-        warnings,
-      });
+        [fee],
+        {
+          canExecute: canExecuteWith(warnings, requiredBalances),
+          ...reviewed,
+          to,
+          preview,
+          fees: [fee],
+          requiredBalances,
+          warnings,
+        },
+        () => {
+          verifyContext();
+          if (!matchesTransferAsset(reviewed, asset)) {
+            throw agentError('NETWORK_CONTEXT_UNAVAILABLE', 'Transfer asset changed during preparation.');
+          }
+        }
+      );
     } catch (error) {
       throw normalizeAgentError(error);
     }
@@ -3577,8 +3674,14 @@ export function createPolkaswapAgentApi(
         );
         const to = readCallString(prepared, 'to');
         const amount = readCallString(prepared, 'amount');
-        // Persisted intents from an earlier release must obey the same exact-unit boundary.
-        getExactTransferCodec(amount, asset.decimals);
+        if (!matchesTransferAsset(transfer, asset)) {
+          throw agentError('INTENT_MISMATCH', 'Transfer asset changed before submission; prepare again.', {
+            ...revalidation,
+            valid: false,
+            requiresReapproval: true,
+            reasons: ['transfer-asset-changed'],
+          });
+        }
         beforeSubmit();
         await deps.api.assets.simpleTransfer(asset, to, amount, prepared.intentId);
         const history = deps.api.getHistory(prepared.intentId);
@@ -3602,10 +3705,17 @@ export function createPolkaswapAgentApi(
     try {
       return await executePrepared('add-liquidity', request, async (prepared, revalidation, beforeSubmit) => {
         const liquidity = prepared as AgentPreparedAddLiquidity;
-        const [assetA, assetB] = await Promise.all([
-          resolveAssetRef(createAssetContext(), { address: readCallString(prepared, 'assetA') }, 'assetA'),
-          resolveAssetRef(createAssetContext(), { address: readCallString(prepared, 'assetB') }, 'assetB'),
-        ]);
+        // The wallet prompt may outlast the reviewed reserves or even the absence of a pool.
+        const fresh = await reviewDeposit(prepared).catch(() => null);
+        if (!fresh || fresh.quote.quoteDigest !== prepared.envelope.quoteDigest) {
+          throw agentError('INTENT_MISMATCH', 'The prepared quote could not be revalidated; prepare a new intent.', {
+            ...revalidation,
+            valid: false,
+            requiresReapproval: true,
+            reasons: [fresh ? 'market-quote-changed' : 'market-revalidation-failed'],
+          });
+        }
+        const { assetA, assetB } = fresh.state.pair;
         const amountA = readCallString(prepared, 'amountA');
         const amountB = readCallString(prepared, 'amountB');
         const slippageTolerance = readCallString(prepared, 'slippageTolerance');
@@ -3756,33 +3866,34 @@ export function createPolkaswapAgentApi(
       ensureWalletReady();
 
       const state = await getPoolState({ assetA: request.assetA, assetB: request.assetB });
-      const fee = getFeeEstimate(Operation.AddLiquidity);
+      const { reserveA, reserveB } = depositPoolBalances(state);
+      const operation = state.exists ? Operation.AddLiquidity : Operation.CreatePair;
+      const fee = getFeeEstimate(operation);
       const [maxA, maxB] = await Promise.all([
-        getMaxAmountAfterFee(state.pair.assetA, Operation.AddLiquidity),
-        getMaxAmountAfterFee(state.pair.assetB, Operation.AddLiquidity),
+        getMaxAmountAfterFee(state.pair.assetA, operation),
+        getMaxAmountAfterFee(state.pair.assetB, operation),
       ]);
-      let amountA = maxA.amount;
-      let amountB = maxB.amount;
+      let amountA = BigInt(maxA.amountCodec);
+      let amountB = BigInt(maxB.amountCodec);
       const warnings: AgentWarning[] = [...maxA.warnings, ...maxB.warnings];
 
       if (state.exists) {
-        const reserveA = getNaturalFromCodec(state.reserveACodec, state.pair.assetA.decimals);
-        const reserveB = getNaturalFromCodec(state.reserveBCodec, state.pair.assetB.decimals);
-        if (new FPNumber(reserveA).isZero() || new FPNumber(reserveB).isZero()) {
-          amountA = '0';
-          amountB = '0';
+        if (!reserveA || !reserveB) {
+          amountA = 0n;
+          amountB = 0n;
           warnings.push({
             code: 'LOW_LIQUIDITY',
             severity: 'warning',
             message: 'Pool reserves are empty.',
           });
+        } else if (amountA * reserveB <= amountB * reserveA) {
+          amountB = depositCounterpart(amountA, reserveA, reserveB);
         } else {
-          const maxBFromA = new FPNumber(amountA).mul(new FPNumber(reserveB)).div(new FPNumber(reserveA));
-          if (FPNumber.lte(maxBFromA, new FPNumber(amountB))) {
-            amountB = maxBFromA.toString();
-          } else {
-            amountA = new FPNumber(amountB).mul(new FPNumber(reserveA)).div(new FPNumber(reserveB)).toString();
-          }
+          amountA = depositCounterpart(amountB, reserveB, reserveA);
+        }
+        if (!amountA || !amountB) {
+          amountA = 0n;
+          amountB = 0n;
         }
       } else {
         warnings.push({
@@ -3795,10 +3906,10 @@ export function createPolkaswapAgentApi(
       return {
         assetA: toAgentAsset(state.pair.assetA),
         assetB: toAgentAsset(state.pair.assetB),
-        amountA,
-        amountB,
-        amountACodec: getCodecFromNatural(amountA, state.pair.assetA.decimals),
-        amountBCodec: getCodecFromNatural(amountB, state.pair.assetB.decimals),
+        amountA: getNaturalFromCodec(amountA, state.pair.assetA.decimals),
+        amountB: getNaturalFromCodec(amountB, state.pair.assetB.decimals),
+        amountACodec: amountA.toString(),
+        amountBCodec: amountB.toString(),
         fees: [fee],
         warnings,
       };
@@ -3991,7 +4102,7 @@ export function createPolkaswapAgentApi(
           });
         }
 
-        const indexer = deps.getIndexer?.();
+        const indexer = await deps.getIndexer?.();
         const accountModule = indexer?.services.explorer.account;
         if (!indexer?.historyElementsFilter || !accountModule?.createHistorySubscription) {
           throw agentError('AGENT_API_UNAVAILABLE', 'Indexer transaction subscriptions are unavailable.');
@@ -4010,11 +4121,10 @@ export function createPolkaswapAgentApi(
         });
 
         if (subscriptionRequest.includeExisting) {
-          const transactions = await lookupIndexerTransactions({
-            filter,
-            first: limit,
-            orderBy: HISTORY_ELEMENTS_ORDER_BY_NEWEST,
-          });
+          const transactions = await lookupIndexerTransactions(
+            { filter, first: limit, orderBy: HISTORY_ELEMENTS_ORDER_BY_NEWEST },
+            indexer
+          );
 
           for (const transaction of transactions.reverse()) {
             emitTransaction(transaction, true);

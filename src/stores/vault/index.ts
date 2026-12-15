@@ -11,7 +11,12 @@ import { delay, areEqual } from '@/utils';
 import { subscribeAndWaitForFirst, TokenBalanceSubscriptions } from '@/utils/subscriptions';
 import type { ClosedVault } from '@/modules/vault/types';
 
-import type { AccountBalance, AccountAsset, Asset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type {
+  AccountBalance,
+  AccountAsset,
+  Asset,
+  RegisteredAccountAsset,
+} from '@/lib/substrate/sdk/assets/types';
 import type { BorrowTaxes, Collateral, StablecoinInfo, Vault } from '@/lib/substrate/sdk/kensetsu/types';
 import type { Subscription } from 'rxjs';
 
@@ -23,6 +28,7 @@ const stablecoinInfosSubscriptionGeneration = new WeakMap<object, number>();
 const accountVaultsSubscriptionGenerations = new WeakMap<object, number>();
 const closedVaultsRequestGenerations = new WeakMap<object, number>();
 const collateralSubscriptionGenerations = new WeakMap<object, number>();
+const collateralRefreshes = new WeakMap<object, { started: number; settled: number }>();
 
 /** Invalidates account-bound vault work before a reset or replacement. */
 const nextAccountGeneration = (generations: WeakMap<object, number>, store: object): number => {
@@ -305,13 +311,18 @@ export const useVaultStore = defineStore('vault-legacy', {
         this.accountVaults = updatedVaults;
       }, DEBT_INTERVAL_MS);
     },
-    /** Rejects collateral responses after the stream that requested them has been reset. */
+    /** Keep block refreshes in order, even when reads take longer than the block interval. */
     async requestCollaterals(): Promise<void> {
       const generation = collateralSubscriptionGenerations.get(this);
-      const isCurrent = (): boolean => generation === collateralSubscriptionGenerations.get(this);
+      const refreshes = collateralRefreshes.get(this) ?? { started: 0, settled: 0 };
+      collateralRefreshes.set(this, refreshes);
+      const request = ++refreshes.started;
+      const isCurrent = (): boolean =>
+        generation === collateralSubscriptionGenerations.get(this) && request >= refreshes.settled;
       try {
         const newCollaterals = await api.kensetsu.getCollaterals();
         if (!isCurrent()) return;
+        refreshes.settled = request;
 
         if (areEqual(this.collaterals, newCollaterals)) {
           return;
@@ -320,7 +331,9 @@ export const useVaultStore = defineStore('vault-legacy', {
         this.collaterals = { ...newCollaterals };
         await this.subscribeOnAverageCollateralPrices();
       } catch {
-        if (isCurrent()) this.collaterals = {};
+        if (!isCurrent()) return;
+        refreshes.settled = request;
+        this.collaterals = {};
       }
     },
     /** Starts network collateral updates only while this subscription lifecycle remains active. */

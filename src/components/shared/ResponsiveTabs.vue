@@ -5,8 +5,10 @@
       popper-class="responsive-tabs__dropdown-menu"
       type="button"
       placement="bottom-start"
-      trigger="hover"
-      :append-to-body="false"
+      trigger="click"
+      role="button"
+      aria-haspopup="menu"
+      :disabled="disabled"
       button-type="link"
       :size="size"
       @select="handleTabChange"
@@ -92,7 +94,9 @@ $icon-size: 22px;
 .el-dropdown-menu.el-popper.responsive-tabs {
   &__dropdown-menu {
     background-color: var(--s-color-utility-body);
-    border-color: var(--s-color-base-border-secondary);
+    border: 1px solid var(--s-color-base-border-secondary);
+    border-radius: var(--s-border-radius-small);
+    box-shadow: var(--s-shadow-surface);
     .popper__arrow {
       display: none;
     }
@@ -104,6 +108,7 @@ $icon-size: 22px;
       &:not(.is-disabled):not(.selected) {
         &:hover,
         &:focus {
+          background-color: var(--s-color-utility-surface);
           &,
           & i {
             color: var(--s-color-base-content-secondary);
@@ -168,6 +173,8 @@ $icon-size: 22px;
       color: var(--s-color-base-content-secondary);
       display: flex;
       align-items: center;
+      padding: 0 $inner-spacing-small;
+      cursor: pointer;
     }
   }
 }

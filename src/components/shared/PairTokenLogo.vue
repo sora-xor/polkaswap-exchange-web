@@ -48,7 +48,7 @@ const computedClasses = computed(() => {
 .pair-logo {
   position: relative;
   display: inline-block;
-  margin-right: $inner-spacing-mini;
+  margin-inline-end: $inner-spacing-mini;
   flex-shrink: 0;
 
   .token-logo {

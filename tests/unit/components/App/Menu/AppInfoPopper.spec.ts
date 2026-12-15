@@ -4,8 +4,14 @@ import { defineComponent, nextTick, useAttrs } from 'vue';
 
 import AppInfoPopper from '@/components/App/Menu/AppInfoPopper.vue';
 import appInfoPopperSource from '@/components/App/Menu/AppInfoPopper.vue?raw';
-import { Links, SocialNetworkLinks, app } from '@/consts';
+import { Links, SocialNetworkLinks } from '@/consts';
 import SPopoverPanel from '@/lib/soramitsu-ui/components/Popover/SPopoverPanel';
+
+// Reproduce the package metadata inherited by the December 2026 production build.
+vi.mock('../../../../../package.json', async (importOriginal) => {
+  const { default: pkg } = await importOriginal<{ default: typeof import('../../../../../package.json') }>();
+  return { default: { ...pkg, version: '1.46.0-migration-removal-20261031' } };
+});
 
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
@@ -81,7 +87,7 @@ describe('AppInfoPopper', () => {
     ]);
     expect(appInfo?.textContent).toContain('Swap tokens from different networks');
     expect(appInfo?.textContent).toContain(`Get SORA Wallet`);
-    expect(appInfo?.textContent).toContain(`${app.name} v${app.version}`);
+    expect(appInfo?.querySelector('.app-info__versions')?.textContent).toBe('Polkaswap v1.46.0');
 
     const actionButton = document.body.querySelector('.app-info-link--product.s-button') as HTMLButtonElement;
     actionButton.click();
@@ -104,9 +110,7 @@ describe('AppInfoPopper', () => {
 
   it('keeps the info popover aligned with noir theme tokens', () => {
     expect(appInfoPopperSource).toContain(":root[data-theme='dark'] .app-info-popper.el-popover.el-popper");
-    expect(appInfoPopperSource).toContain(
-      ":root[design-system-theme='dark'] .app-info-popper.el-popover.el-popper"
-    );
+    expect(appInfoPopperSource).toContain(":root[design-system-theme='dark'] .app-info-popper.el-popover.el-popper");
     expect(appInfoPopperSource).toContain('background: var(--s-color-utility-surface);');
     expect(appInfoPopperSource).toContain('box-shadow: var(--s-shadow-dialog);');
     expect(appInfoPopperSource).toContain('color: var(--s-color-base-content-primary);');

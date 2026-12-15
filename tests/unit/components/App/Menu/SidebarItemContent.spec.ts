@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
+import botsArtwork from '@/assets/img/navigation/bots.svg?raw';
 import SidebarItemContent from '@/components/App/Menu/SidebarItemContent.vue';
 import sidebarItemContentSource from '@/components/App/Menu/SidebarItemContent.vue?raw';
 
@@ -37,6 +38,23 @@ describe('SidebarItemContent', () => {
       '--sidebar-item-logo: url(/assets/pm_logo.svg);'
     );
     expect(wrapper.find('.s-icon-stub').exists()).toBe(false);
+  });
+
+  it('keeps the Bots mask legible at sidebar size with a filled head and a cutout visor', () => {
+    const svg = new DOMParser().parseFromString(botsArtwork, 'image/svg+xml').documentElement;
+
+    expect(svg.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(svg.getAttribute('fill')).toBe('currentColor');
+    expect(svg.querySelector('circle')?.getAttribute('cx')).toBe('12');
+    const head = svg.querySelector('path[fill-rule="evenodd"]');
+    expect(head?.getAttribute('d')?.match(/M/g)).toHaveLength(2);
+    expect(sidebarItemContentSource).toMatch(/\.sidebar-item-content__logo\s*\{[^}]*width: 28px;\s*height: 28px;/);
+  });
+
+  it('mirrors the icon inset and keeps spacing between the icon and label in both directions', () => {
+    expect(sidebarItemContentSource).toMatch(/\.sidebar-item-content\s*\{[^}]*column-gap: \$inner-spacing-small;/);
+    expect(sidebarItemContentSource).toMatch(/\.icon-container\s*\{[^}]*padding-inline-start: 1px;/);
+    expect(sidebarItemContentSource).not.toMatch(/margin-(left|right):/);
   });
 
   it('renders branded SVG masks as a single design-system color in every state', () => {

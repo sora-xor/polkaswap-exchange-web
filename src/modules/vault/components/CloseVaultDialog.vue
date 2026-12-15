@@ -53,7 +53,12 @@
         <p class="vault-close__error-message p3">
           {{ t('kensetsu.requiredAmountWithSlippageDescription', { tokenSymbol: debtSymbol, amount: formattedDiff }) }}
         </p>
-        <s-button type="primary" class="s-typography-button--large vault-close__button" @click.prevent="openSwap">
+        <s-button
+          v-if="swapLink"
+          type="primary"
+          class="s-typography-button--large vault-close__button"
+          @click.prevent="openSwap"
+        >
           <ExternalLink
             class="vault-close__error-link s-typography-button--large"
             tabindex="-1"
@@ -95,6 +100,7 @@ import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useNotification } from '@/composables/useNotification';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
+import { buildRouteTokens } from '@/shared/navigation/useSelectedTokensRoute';
 import { useAssetsStore } from '@/stores/assets';
 import { useWalletStore } from '@/stores/wallet';
 import { getAssetBalance } from '@/utils';
@@ -139,7 +145,6 @@ const { showAppAlert } = useNotification();
 const walletStore = useWalletStore();
 const assetsStore = useAssetsStore();
 
-const swapLink = normalizeHashHref('/#/swap/XOR/KUSD');
 const xorSymbol = XOR.symbol;
 
 const networkFees = computed(() => walletStore.networkFees as NetworkFeesObject | undefined);
@@ -148,6 +153,14 @@ const accountXor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
 const vault = computed(() => props.vault as Nullable<Vault>);
 const lockedAsset = computed(() => props.lockedAsset as Nullable<RegisteredAccountAsset>);
 const debtAsset = computed(() => props.debtAsset as Nullable<RegisteredAccountAsset>);
+
+/** Only offer a swap for the current debt token, using its address if the symbol is ambiguous. */
+const swapLink = computed(() => {
+  const asset = debtAsset.value;
+  if (!asset?.address || asset.address === XOR.address) return '';
+  const target = buildRouteTokens(asset, walletStore.whitelistIdsBySymbol);
+  return normalizeHashHref(`/#/swap/XOR/${encodeURIComponent(target)}`);
+});
 
 const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.CloseVault] ?? ZeroStringValue);
 const fpNetworkFee = computed(() => getFPNumberFromCodec(networkFee.value));
@@ -234,7 +247,8 @@ const handleCloseVault = async () => {
 };
 
 const openSwap = () => {
-  const win = window.open(swapLink, '_blank', 'noopener,noreferrer');
+  if (!swapLink.value) return;
+  const win = window.open(swapLink.value, '_blank', 'noopener,noreferrer');
   if (win) {
     win.opener = null;
     win.focus();

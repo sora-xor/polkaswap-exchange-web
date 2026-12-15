@@ -66,6 +66,8 @@ describe('asset token stats query', () => {
     expect(result['asset-a']?.velocity.toString()).toBe('1.25');
   });
 
+
+
   it('keeps token-native precision and distinguishes missing marks from true zero liquidity and exact zero prices', async () => {
     indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
     indexerMocks.currentIndexer.services.explorer.supportsExactPrices.mockResolvedValue(true);
@@ -78,9 +80,7 @@ describe('asset token stats query', () => {
         parse({ ...createAssetEntity('zero', '1', '1', '0'), priceUSDExact: '0' }),
       ];
     });
-    const result = await fetchTokensData(
-      ['tiny', 'unknown', 'empty', 'zero'].map((address) => ({ address, decimals: 2 })) as never
-    );
+    const result = await fetchTokensData(['tiny', 'unknown', 'empty', 'zero'].map(address => ({ address, decimals: 2 })) as never);
     expect(result.tiny.priceUSD?.toCodecString()).toBe('340941693');
     expect(result.tiny.tvlUSD?.toString()).toBe('0.00000000042617711625');
     expect(result.unknown.tvlUSD).toBeNull();
@@ -98,7 +98,8 @@ describe('asset token stats query', () => {
     await expect(fetchTokensData([{ address: 'asset-a' }] as any)).resolves.toEqual({});
     expect(indexerMocks.fetchAllEntities).not.toHaveBeenCalled();
   });
-});
+
+  });
 
 const createIndexer = (type: unknown) => ({
   type,

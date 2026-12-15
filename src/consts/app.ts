@@ -1,7 +1,12 @@
 import pkg from '../../package.json';
 
+/** Hide dated deployment labels in the Info popup while retaining release candidates such as 1.46.0-rc4. */
+export function getAppDisplayVersion(version: string): string {
+  return version.replace(/-[a-z]+(?:-[a-z]+)*-\d{8}$/, '');
+}
+
 export const app = {
-  version: pkg.version,
+  version: getAppDisplayVersion(pkg.version),
   name: 'Polkaswap',
   email: 'jihoon@tutanota.de',
   title: 'Polkaswap — The DEX for the Interoperable Future.',

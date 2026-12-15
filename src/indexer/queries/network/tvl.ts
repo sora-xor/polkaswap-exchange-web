@@ -1,3 +1,6 @@
+import type { FPNumber } from '@/lib/substrate/math';
+import { readMarketPrice } from '@/lib/soraneo-wallet/src/services/indexer/marketPrice';
+import { marketRequestOptions } from '@/indexer/queries/asset/batches';
 import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { retryOnEmptyResult } from '@/indexer/queries/retry';
 import { resolveNetworkHistorySnapshotType } from '@/indexer/queries/network/snapshotType';
@@ -11,7 +14,7 @@ import type {
 
 export type ChartData = {
   timestamp: number;
-  value: number;
+  value: FPNumber | null;
 };
 
 const PolkaswapNetworkTvlQuery = gql<ConnectionQueryResponse<NetworkSnapshotEntity>>`
@@ -24,7 +27,6 @@ const PolkaswapNetworkTvlQuery = gql<ConnectionQueryResponse<NetworkSnapshotEnti
           { type: { equalTo: $type } }
           { timestamp: { lessThanOrEqualTo: $from } }
           { timestamp: { greaterThanOrEqualTo: $to } }
-          { liquidityUSD: { greaterThan: "0" } }
         ]
       }
     ) {
@@ -42,15 +44,19 @@ const PolkaswapNetworkTvlQuery = gql<ConnectionQueryResponse<NetworkSnapshotEnti
   }
 `;
 
-const parse = (node: NetworkSnapshotEntity): ChartData => {
-  const value = +node.liquidityUSD;
-
-  return {
-    timestamp: +node.timestamp * 1000,
-    value: Number.isFinite(value) ? value : 0,
-  };
+/** Keep an explicit gap if the indexer has no valid positive liquidity reading for this time. */
+const parse = (node: NetworkSnapshotEntity): ChartData | null => {
+  if (
+    (typeof node?.timestamp !== 'string' && typeof node?.timestamp !== 'number') ||
+    !/^\d+$/.test(String(node.timestamp))
+  )
+    return null;
+  const timestamp = Number(node.timestamp) * 1000;
+  if (!Number.isSafeInteger(timestamp)) return null;
+  return { timestamp, value: readMarketPrice(undefined, node.liquidityUSD) };
 };
 
+/** A missing response is retryable, while a complete empty result has no observations. */
 export async function fetchData(from: number, to: number, type: SnapshotTypes): Promise<ChartData[]> {
   const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
   const requestType = resolveNetworkHistorySnapshotType(type);
@@ -59,10 +65,12 @@ export async function fetchData(from: number, to: number, type: SnapshotTypes): 
       polkaswapIndexer.services.explorer.fetchAllEntities(
         PolkaswapNetworkTvlQuery,
         { from, to, type: requestType },
-        parse
+        parse,
+        marketRequestOptions
       ),
     (value) => !value?.length
   );
 
-  return data ?? [];
+  if (!data) throw new Error('TVL query failed');
+  return data.filter((item): item is ChartData => item !== null);
 }

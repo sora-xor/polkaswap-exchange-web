@@ -15,8 +15,7 @@
       </div>
       <ol class="studio-steps" data-testid="studio-steps">
         <li v-for="(step, index) in STEPS" :key="step">
-          <span aria-hidden="true">{{ index + 1 }}</span
-          >{{ t(`bots.studio.steps.${step}`) }}
+          <span aria-hidden="true">{{ index + 1 }}</span>{{ t(`bots.studio.steps.${step}`) }}
         </li>
       </ol>
     </header>
@@ -60,7 +59,7 @@
         <span :id="`${titleId}-idea`" class="studio-label">{{ t('bots.studio.idea') }}</span>
         <div class="studio-recipes" role="radiogroup" :aria-labelledby="`${titleId}-idea`">
           <button
-            v-for="recipe in STUDIO_RECIPES"
+            v-for="recipe in recipes"
             :key="recipe.id"
             type="button"
             role="radio"
@@ -75,7 +74,14 @@
           </button>
         </div>
       </div>
-      <p class="studio-idea" data-testid="studio-idea">{{ t(`bots.studio.recipes.${state.recipe}.idea`) }}</p>
+      <p class="studio-idea" data-testid="studio-idea">
+        {{ t(`bots.studio.recipes.${state.recipe}.idea`) }}
+        <template v-if="recipe.exitFloor === 'quote-target'">
+          <span v-for="key in quoteTermKeys(recipe.quotePolicy)" :key="key">{{ t(key) }}</span>
+        </template>
+        <template v-else-if="recipe.positionMode">{{ t('bots.studio.costGuard') }}</template>
+        <template v-if="recipe.exitFloor === 'lot-cost'">{{ ' ' + t('bots.studio.lotCost') }}</template>
+      </p>
     </div>
 
     <div class="studio-main">
@@ -159,7 +165,10 @@
         <p v-if="cadenceText" class="studio-cadence" data-testid="studio-cadence">{{ cadenceText }}</p>
         <dl v-if="candidate" class="studio-rule" :aria-label="t('bots.quant.rule.label')">
           <div>
-            <dt>{{ t('bots.quant.rule.buy', { amount: state.values.amount }) }}</dt>
+            <dt v-if="isDynamicPolicy(candidate.quotePolicy)" data-testid="studio-dynamic-range">
+              {{ t('bots.studio.dynamicRange', { base: state.values.amount, max: candidate.amount }) }}
+            </dt>
+            <dt v-else>{{ t('bots.quant.rule.buy', { amount: state.values.amount }) }}</dt>
             <dd v-for="(leaf, index) in candidate.rules.entry.conditions" :key="`entry-${index}`">
               {{ leafText(leaf) }}
             </dd>
@@ -212,15 +221,21 @@
           </div>
         </div>
         <p v-if="prepareError" class="studio-error" role="alert">{{ t(prepareError) }}</p>
+        <p v-if="review" data-testid="studio-review" class="studio-note" role="status">
+          {{ t('bots.lab.createBotNote') }}
+        </p>
         <div class="studio-actions">
           <button type="button" class="studio-primary" data-testid="studio-paper" :disabled="!canPaper" @click="paper">
-            {{ preparing ? t('bots.quant.preparing') : t('bots.quant.paper') }}
+            {{ t(preparing ? 'bots.quant.preparing' : review ? 'bots.uxWorkspace.newPaperBot' : 'bots.quant.paper') }}
           </button>
           <RouterLink v-if="labLink" class="studio-link" data-testid="studio-lab" :to="labLink"
             >{{ t('bots.studio.openLab') }} ↗</RouterLink
           >
-          <span v-else class="studio-link" aria-disabled="true">{{ t('bots.studio.openLab') }}</span>
+          <span v-else-if="!recipe.positionMode" class="studio-link" aria-disabled="true">{{ t('bots.studio.openLab') }}</span>
         </div>
+        <p v-if="recipe.exitFloor === 'quote-target'" class="studio-note" data-testid="studio-paper-duration">
+          {{ t('bots.quant.consent.sessionDays', { count: STUDIO_QUOTE_DAYS }) }}
+        </p>
         <p class="studio-note">{{ t('bots.studio.fairness') }}</p>
       </aside>
     </div>
@@ -292,8 +307,12 @@
         t('bots.quant.disclaimer', {
           start: formatDate(info.startAt),
           end: formatDate(info.endAt),
-          fee: Number(studio.costs.value.networkFeeXor).toFixed(4),
-          swap: String(Number(studio.costs.value.swapFeePercent)),
+          fee: review
+            ? review.fees.networkFeeXor + ' / ' + review.fees.sellNetworkFeeXor
+            : studio.costs.value.networkFeeXor,
+          swap: review
+            ? review.fees.swapFeePercent + ' / ' + review.fees.sellSwapFeePercent
+            : studio.costs.value.swapFeePercent,
         })
       }}
     </p>
@@ -301,10 +320,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, toRef, useId, watch } from 'vue';
+import { assertPaperRoute } from '@/features/bot-trading/quant-practice-paper';
+import { isDynamicPolicy, isSmartPolicy, quoteTermKeys } from '@/features/bot-trading/quote-target';
+import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, toRef, useId, watch } from 'vue';
 import { routeLocationKey } from 'vue-router';
 import { useTranslation } from '@/composables/useTranslation';
 import { PageNames } from '@/consts/navigation';
+import { quantCloseAt } from '@/features/bot-trading/quant-refresh';
+import { assertExperimentEvidence } from '@/features/bot-trading/research-runner';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { createStudioLabHandoff, encodeLabStudyHandoff } from '@/features/bot-trading/strategy-lab-handoff';
 import {
@@ -315,8 +338,9 @@ import {
   type StudioHalf,
   type StudioParam,
   type StudioRecipeId,
+  type StudioReplay,
 } from '@/features/bot-trading/quant-studio';
-import { studioPaperPayload, createStudioBot } from '@/features/bot-trading/quant-studio-deploy';
+import { STUDIO_QUOTE_DAYS, studioPaperPayload, createStudioBot } from '@/features/bot-trading/quant-studio-deploy';
 import { useQuantStudio } from '@/features/bot-trading/useQuantStudio';
 import QuantParallel from './QuantParallel.vue';
 import QuantSignalChart from './QuantSignalChart.vue';
@@ -356,6 +380,32 @@ const GLYPHS: Record<StudioRecipeId, string> = {
   elastic: 'M2 12C8 4 10 20 16 12S24 4 30 12S38 20 46 12',
   trend: 'M2 20L12 16L20 17L30 9L38 10L46 3M2 18L46 6',
   breakout: 'M2 14L10 12L18 15L26 12L32 13L46 2M2 10H46',
+  smart: 'M2 8L10 18L18 10L25 14L36 3H46M36 3V12M31 20H46',
+  'super-smart-flex': 'M2 9L10 17L17 9L24 13L34 3H46M2 21H16L23 16H33V11H46',
+  'super-smart': 'M2 8L9 18L17 10L24 14L35 3H45M2 20H23L32 11H45M39 17L42 20L46 15',
+  'recovery-range': 'M2 4L13 17L21 12L27 15L39 5H46M2 20H46',
+  'recovery-swing': 'M2 6L10 16L16 9L23 19L30 12L35 15L46 3M39 3H46V10',
+  'quiet-range': 'M2 6H46M2 18H46M2 13L11 10L20 14L30 9L38 13L46 8',
+  'quiet-swing': 'M2 16L11 13L20 17L28 13L34 14L45 3M37 3H45V11',
+  'rebound-range': 'M2 18H46M2 5L12 16L21 8L30 13L40 3L46 6',
+  'rebound-swing': 'M2 8L12 20L22 6L30 14L44 2M35 2H44V11',
+  'momentum-range': 'M2 17H46M2 12L10 9L18 15L28 6L36 11L46 3',
+  'momentum-swing': 'M2 20L11 11L19 17L30 4L38 9L46 2M26 19H45',
+  'reserve-range': 'M2 5H46M2 19H46M3 12L11 16L19 8L27 15L35 7L45 11',
+  'reserve-swing': 'M2 19H46M2 15L11 8L19 13L27 3L36 15L45 6',
+  'session-pulse': 'M2 12H8L13 5L18 19L25 4L31 16L36 10H41M44 3V21',
+  'session-swing': 'M2 8L9 16L15 12L21 19L29 4L35 12L41 6M44 3V21',
+  'swing-premium': 'M2 9L9 14L15 6L23 20L31 11L37 13L46 3M24 5H46',
+  'swing-return': 'M2 8L12 17L19 10L26 20L33 12L39 16L46 9M22 11H46',
+  'range-switch': 'M2 7L11 12L18 8L25 19L33 16L40 6L46 8M2 15H18M29 11H46',
+  'active-range': 'M2 15L9 6L16 18L24 6L32 17L39 6L46 12M2 4H46M2 20H46',
+  'two-way': 'M2 4L10 13L17 8L24 20L31 14L37 16L46 5M25 7H46',
+  'rebound-target': 'M2 6L14 13L22 20L30 17L38 7L46 4M2 10H46',
+  daily: 'M2 6L10 12L16 9L23 19L31 15L38 10L46 4M23 22H46',
+  patient: 'M2 5L12 14L19 10L26 18L34 18L40 15L46 6M2 9H46',
+  exhaustion: 'M2 4L10 9L15 8L22 16L27 15L32 20L39 12L46 4M2 16H46',
+  turn: 'M2 5L12 16L19 13L24 18L29 14L36 14L46 4M24 21L30 17',
+  base: 'M2 4L10 8L18 20L25 17L31 20L37 17L46 5M16 21H38',
 };
 /** Recipes whose shared parameter keys need a more specific label. */
 const LABEL_OVERRIDES: Partial<Record<StudioRecipeId, Record<string, string>>> = {
@@ -380,17 +430,32 @@ const prepareError = ref('');
 const status = computed(() => studio.status.value);
 const info = computed(() => studio.info.value);
 const state = computed(() => studio.state.value);
+const recipes = computed(() =>
+  studio.smartMarket.value ? STUDIO_RECIPES : STUDIO_RECIPES.filter((item) => !isSmartPolicy(item.id))
+);
 const recipe = computed(() => studioRecipe(state.value.recipe));
 const landscape = computed(() =>
   studio.landscape.value?.recipe === state.value.recipe ? studio.landscape.value : null
 );
 const series = computed(() => (studio.series.value?.recipe === state.value.recipe ? studio.series.value : null));
-const replay = computed(() => studio.replay.value);
+const review = shallowRef<{ replay: StudioReplay; fees: ResearchFeeSnapshot } | null>(null);
+const replay = computed(() => review.value?.replay ?? studio.replay.value);
 const grid = computed(() => studio.grid.value);
 const candidate = computed(() => studioCandidate(state.value));
-/** The shown replay belongs to the current choice (otherwise it is dimmed until the new one lands). */
-const replayCurrent = computed(() => replay.value?.candidate.id === candidate.value.id && !studio.pending.replay);
 const symbol = computed(() => studio.market.value);
+// Candidate IDs omit both the market and the policy version behind a stable recipe link.
+const replayMarket = ref(symbol.value);
+watch(studio.replay, () => (replayMarket.value = symbol.value), { flush: 'sync' });
+/** Require the current policy and maximum even when a previous replay has the same link. */
+function matchesSelection(result: StudioReplay): boolean {
+  const expected = candidate.value;
+  const actual = result.candidate;
+  return actual.id === expected.id && actual.quotePolicy === expected.quotePolicy && actual.amount === expected.amount;
+}
+const replayCurrent = computed(
+  () =>
+    replayMarket.value === symbol.value && !!replay.value && matchesSelection(replay.value) && !studio.pending.replay
+);
 const markets = computed(() => info.value?.markets ?? []);
 const axisSelection = computed(() => ({
   x: state.value.values[recipe.value.axes[0]],
@@ -618,13 +683,31 @@ function onRange(key: string, event: Event): void {
 
 const asset = computed(() => {
   const market = info.value?.markets.find((item) => item.symbol === symbol.value);
-  return market ? props.assets.find((item) => item.address === market.address) : undefined;
+  if (!market?.tradable) return undefined;
+  return props.assets.find(
+    (item) => item.address === market.address && item.symbol === market.symbol && item.decimals === market.decimals
+  );
 });
 const canPaper = computed(
   () => status.value === 'ready' && replayCurrent.value && !!asset.value && !preparing.value && !props.busy
 );
+let paperVersion = 0;
+let reviewExpiry: ReturnType<typeof setTimeout> | undefined;
+/** A quote belongs to one uninterrupted selection, even if the user later restores it. */
+function invalidatePaper(): void {
+  paperVersion++;
+  clearTimeout(reviewExpiry);
+  review.value = null;
+  preparing.value = false;
+  prepareError.value = '';
+}
+watch([state, symbol, info, studio.replay, replayCurrent, status, asset, () => props.busy], invalidatePaper, {
+  flush: 'sync',
+});
 /** Carry the selected market and nominal study controls, without importing dated fee observations. */
 const labLink = computed(() => {
+  // The Lab draft cannot represent the position sizing and exit floor of round-trip recipes.
+  if (recipe.value.positionMode) return undefined;
   const archive = info.value;
   const target = asset.value;
   const input = props.assets.find((entry) => entry.address === XOR.address);
@@ -656,6 +739,7 @@ async function paper(): Promise<void> {
   const archive = info.value;
   const target = asset.value;
   if (!current || !archive || !target || !canPaper.value) return;
+  const version = ++paperVersion;
   preparing.value = true;
   prepareError.value = '';
   try {
@@ -664,24 +748,56 @@ async function paper(): Promise<void> {
       symbol: target.symbol,
     });
     const template = createStudioBot(target, current, props.assets, name, Date.now());
-    const fees = await props.loadFees(template, { slippagePercent: template.policy.slippagePercent });
-    emit(
-      'paper',
-      studioPaperPayload(
-        target,
-        current,
-        props.assets,
-        name,
-        fees,
-        { genesisHash: archive.genesisHash, denominator: archive.denominator },
-        Date.now()
-      )
-    );
+    const approved = review.value;
+    const fees =
+      approved?.fees ?? (await props.loadFees(template, { slippagePercent: template.policy.slippagePercent }));
+    if (version !== paperVersion) return;
+    const now = Date.now();
+    if (
+      current.second.endAt !== archive.endAt ||
+      archive.endAt !== quantCloseAt(now) ||
+      fees.queriedAt < archive.endAt ||
+      (fees.finalizedAt !== undefined && fees.finalizedAt < archive.endAt)
+    )
+      throw new Error('bots.errors.stale');
+    const identity = { genesisHash: archive.genesisHash, denominator: archive.denominator };
+    assertExperimentEvidence(template, { identity, denominationVerified: true, candles: [], missing: 0 }, fees, now);
+    if (isSmartPolicy(current.candidate.quotePolicy)) {
+      assertPaperRoute(fees, template.assetIn, target);
+      const estimate = studio.costs.value;
+      if (
+        !approved &&
+        (fees.networkFeeXor !== estimate?.networkFeeXor ||
+          fees.sellNetworkFeeXor !== estimate.networkFeeXor ||
+          fees.swapFeePercent !== estimate.swapFeePercent ||
+          fees.sellSwapFeePercent !== estimate.swapFeePercent)
+      ) {
+        // A different return-leg fee can switch the entry rule. Show the repriced result before saving.
+        const priced = await studio.reviewReplay(fees);
+        if (version !== paperVersion) return;
+        const finished = Date.now();
+        if (
+          !matchesSelection(priced) ||
+          priced.second.endAt !== archive.endAt ||
+          archive.endAt !== quantCloseAt(finished) ||
+          fees.expiresAt <= finished
+        )
+          throw new Error('bots.errors.stale');
+        review.value = { replay: priced, fees };
+        reviewExpiry = setTimeout(invalidatePaper, fees.expiresAt - finished);
+        return;
+      }
+    }
+    const payload = studioPaperPayload(target, current, props.assets, name, fees, identity, now);
+    if (approved) invalidatePaper();
+    emit('paper', payload);
   } catch (reason) {
+    if (version !== paperVersion) return;
+    if (review.value) invalidatePaper();
     prepareError.value =
       reason instanceof Error && /^bots\.errors\.[\w-]+$/.test(reason.message) ? reason.message : 'bots.errors.quote';
   } finally {
-    preparing.value = false;
+    if (version === paperVersion) preparing.value = false;
   }
 }
 
@@ -758,6 +874,7 @@ onMounted(() => {
   intersection.observe(root.value);
 });
 onBeforeUnmount(() => {
+  invalidatePaper();
   clearTimeout(idleTimer);
   intersection?.disconnect();
   WAKE_EVENTS.forEach((type) => document.removeEventListener(type, wake, { capture: true }));
@@ -928,7 +1045,6 @@ defineExpose({ studio });
   }
 }
 .studio-recipe {
-  overflow-wrap: anywhere;
   svg {
     width: 34px;
     height: 17px;
@@ -950,6 +1066,10 @@ defineExpose({ studio });
   }
 }
 .studio-idea {
+  span {
+    display: block;
+    margin-top: 6px;
+  }
   margin: 0;
   color: var(--st-muted);
   line-height: 1.5;

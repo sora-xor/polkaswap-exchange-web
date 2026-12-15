@@ -1,4 +1,5 @@
 import { FPNumber } from '@/lib/substrate/sdk';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -28,6 +29,8 @@ const registeredAsset = {
 describe('asZeroValue', () => {
   it('treats invalid, empty, and numeric zero inputs as zero-like', () => {
     expect(asZeroValue('not-a-number')).toBe(true);
+    expect(asZeroValue(Infinity)).toBe(true);
+    expect(asZeroValue(undefined)).toBe(true);
     expect(asZeroValue('')).toBe(true);
     expect(asZeroValue('0')).toBe(true);
     expect(asZeroValue(0)).toBe(true);
@@ -88,6 +91,18 @@ describe('formatAssetBalance', () => {
 
   it('formats external balances with external decimals', () => {
     expect(formatAssetBalance(registeredAsset as any, { internal: false })).toBe('7.654321');
+  });
+
+  it('keeps unavailable external balances distinct from zero even when a bonded balance exists', () => {
+    const options = { internal: false, isBondedBalance: true, formattedZero: '-' };
+    const asset = { ...accountAsset, externalDecimals: 6 } as RegisteredAccountAsset;
+    expect(getAssetBalance(asset, options)).toBe('0');
+    expect(formatAssetBalance(asset, options)).toBe('-');
+    asset.externalBalance = '0';
+    expect(formatAssetBalance(asset, options)).toBe('0');
+    asset.externalBalance = '0x0f4240';
+    expect(getAssetBalance(asset, options)).toBe('1000000');
+    expect(formatAssetBalance(asset, options)).toBe('1');
   });
 
   it('uses the configured fallback for missing assets, empty balances, and hidden zero balances', () => {

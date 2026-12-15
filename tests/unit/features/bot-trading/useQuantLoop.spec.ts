@@ -48,12 +48,12 @@ const fees = {
   swapFeePercent: '0.6',
 } as ResearchFeeSnapshot;
 
-function harness(deps: Partial<QuantLoopDependencies>) {
+function harness(deps: Partial<QuantLoopDependencies>, assets: BotAsset[] = ASSETS) {
   const statuses: string[] = [];
   let api!: ReturnType<typeof useQuantLoop>;
   const component = defineComponent({
     setup() {
-      api = useQuantLoop(ref(ASSETS), {
+      api = useQuantLoop(ref(assets), {
         fetchArchive: async () => archiveText(),
         loadFees: vi.fn(async () => fees),
         loadHistory: vi.fn(async () => {
@@ -289,5 +289,119 @@ describe('useQuantLoop live signal refresh', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('useQuantLoop live-only markets', () => {
+  const ETH = '0x0200070000000000000000000000000000000000000000000000000000000000';
+  const XST = '0x0200090000000000000000000000000000000000000000000000000000000000';
+  const LIVE_ASSETS: BotAsset[] = [
+    ...ASSETS,
+    { address: ETH, symbol: 'ETH', decimals: 18 },
+    { address: XST, symbol: 'XST', decimals: 18 },
+  ];
+
+  /** PSWAP is deep throughout; ETH and XST held under 1 XOR for the whole archive, as before October 2026. */
+  function liveArchive(): string {
+    const archive = JSON.parse(archiveText());
+    archive.assets.push({ address: ETH, symbol: 'ETH' }, { address: XST, symbol: 'XST' });
+    for (const row of archive.rows) {
+      row.pools[ETH] = [((83n * E18) / 100n).toString(), ((2n * E18) / 1000n).toString()];
+      row.pools[XST] = [((9n * E18) / 10n).toString(), (300n * E18).toString()];
+      row.metadata[ETH] = { symbol: 'ETH', decimals: 18 };
+      row.metadata[XST] = { symbol: 'XST', decimals: 18 };
+    }
+    return JSON.stringify(archive);
+  }
+
+  it('offers an archive-thin market that is deep now, with its recent closes and chain identity', async () => {
+    const loadDepth = vi.fn(async (asset: BotAsset) =>
+      asset.address === ETH ? { xor: '103.861388', token: '0.24634' } : { xor: '14.15', token: '2327502370' }
+    );
+    const identity = { genesisHash: `0x${'7e'.repeat(32)}`, denominator: '1' };
+    const loadHistory = vi.fn(async (bot: { assetOut: { address: string } }, _settings: unknown) => {
+      if (bot.assetOut.address !== ETH) throw new Error('bots.errors.history');
+      return {
+        candles: Array.from({ length: 48 }, (_value, index) => ({
+          timestamp: START + (1652 + index) * HOUR,
+          close: index === 47 ? '346' : '421.6',
+        })),
+        missing: 0,
+        denominationVerified: true,
+        identity,
+      };
+    });
+    const { api } = harness({ fetchArchive: async () => liveArchive(), loadDepth, loadHistory }, LIVE_ASSETS);
+    await api().start();
+    await flushPromises();
+    const markets = api().result.value!.markets;
+    expect(markets.find((market) => market.asset.symbol === 'ETH')?.status).toBe('thin');
+    expect(Object.keys(api().live.value)).toEqual(['ETH']);
+    expect(api().practiceMarket(ETH)).toBeNull();
+    expect(api().practiceMarket(XST)).toBeNull();
+    expect(api().live.value.ETH).toMatchObject({
+      asset: { address: ETH, symbol: 'ETH' },
+      depth: { xor: '103.861388', token: '0.24634' },
+      identity,
+    });
+    expect(api().live.value.ETH.candles).toHaveLength(48);
+    // The live window ends at the last completed hour and covers the 24-hour rule twice over.
+    const settings = loadHistory.mock.calls.find(([bot]) => bot.assetOut.address === ETH)![1] as {
+      historyStartAt: number;
+      historyEndAt: number;
+    };
+    expect(settings.historyEndAt - settings.historyStartAt).toBe(48 * HOUR);
+    // A pool still under the gate is only reported with its current depth.
+    expect(api().depths.value).toMatchObject({ ETH: { xor: '103.861388' }, XST: { xor: '14.15' } });
+    expect(loadDepth).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the previous live offer when a later depth read fails, marked stale', async () => {
+    let fail = false;
+    const loadDepth = vi.fn(async () => {
+      if (fail) throw new Error('offline');
+      return { xor: '103.861388', token: '0.24634' };
+    });
+    const loadHistory = vi.fn(async () => ({
+      candles: [{ timestamp: START + 1699 * HOUR, close: '421.6' }],
+      missing: 0,
+      denominationVerified: true,
+    }));
+    const { api } = harness({ fetchArchive: async () => liveArchive(), loadDepth, loadHistory }, LIVE_ASSETS);
+    await api().start();
+    await flushPromises();
+    expect(api().live.value.ETH).toMatchObject({ stale: false, observedAt: START + 1700 * HOUR + 10 * 60_000 });
+    expect(api().live.value.ETH.candles).toHaveLength(1);
+    fail = true;
+    await api().refreshSignals();
+    expect(api().live.value.ETH).toMatchObject({ stale: true, depth: { xor: '103.861388' } });
+    expect(api().depths.value.XST).toEqual({ xor: '103.861388', token: '0.24634' });
+  });
+
+  it('marks closes older than two hours stale and re-reads one market before a review', async () => {
+    let lastClose = START + 1697 * HOUR;
+    const loadDepth = vi.fn(async () => ({ xor: '103.861388', token: '0.24634' }));
+    const loadHistory = vi.fn(async () => ({
+      candles: [{ timestamp: lastClose, close: '421.6' }],
+      missing: 0,
+      denominationVerified: true,
+    }));
+    const { api } = harness({ fetchArchive: async () => liveArchive(), loadDepth, loadHistory }, LIVE_ASSETS);
+    await api().start();
+    await flushPromises();
+    // The harness clock is START + 1700 h: a close from three hours ago is too old to trade on.
+    expect(api().live.value.ETH.stale).toBe(true);
+    await expect(api().refreshLiveMarket('ETH')).rejects.toThrow('bots.errors.stale');
+    lastClose = START + 1699 * HOUR;
+    const reads = loadDepth.mock.calls.length;
+    const fresh = await api().refreshLiveMarket('ETH');
+    expect(loadDepth.mock.calls.length).toBe(reads + 1);
+    expect(fresh).toMatchObject({ stale: false, candles: [{ timestamp: START + 1699 * HOUR }] });
+    expect(api().live.value.ETH).toEqual(fresh);
+    // A pool that fell under the gate is withdrawn rather than prepared.
+    loadDepth.mockResolvedValueOnce({ xor: '12', token: '0.03' });
+    await expect(api().refreshLiveMarket('ETH')).rejects.toThrow('bots.errors.amount');
+    expect(api().live.value.ETH).toBeUndefined();
+    await expect(api().refreshLiveMarket('ETH')).rejects.toThrow('bots.errors.config');
   });
 });

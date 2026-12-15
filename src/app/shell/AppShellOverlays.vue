@@ -8,7 +8,7 @@
   <app-browser-notifs-enable-dialog
     v-if="showWalletOverlays && showBrowserNotifPopup"
     v-model:visible="showBrowserNotifPopup"
-    @set-dark-page="setDarkPage"
+    :set-prompt-visibility="setDarkPage"
   ></app-browser-notifs-enable-dialog>
   <app-browser-notifs-blocked-dialog
     v-if="showWalletOverlays && showBrowserNotifBlockedPopup"

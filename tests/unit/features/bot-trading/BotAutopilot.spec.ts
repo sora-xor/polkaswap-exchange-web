@@ -1447,6 +1447,20 @@ describe('BotAutopilot', () => {
     expect(wrapper.emitted('start')).toBeUndefined();
   });
 
+  it('keeps each token chip a labelled native select and excludes the starting token from the target', async () => {
+    const wrapper = render({ assets: [XOR, VAL, KUSD] });
+    const chips = wrapper.findAll('.autopilot-field .dropdown-chip--token');
+    expect(chips).toHaveLength(2);
+    for (const chip of chips) {
+      const select = chip.get<HTMLSelectElement>('select').element;
+      expect(select.labels).toHaveLength(1);
+      expect(select.required).toBe(true);
+      expect(chip.get('.dropdown-chip__icon').attributes('aria-hidden')).toBe('true');
+    }
+    await chips[0].get('select').setValue(KUSD.address);
+    expect(chips[1].findAll('option').map((option) => option.text())).toEqual(['XOR', 'VAL']);
+  });
+
   it('shows a plain budget label until an input token is selected', async () => {
     const wrapper = render({ assets: [], walletConnected: false });
     const budgetLabel = () =>

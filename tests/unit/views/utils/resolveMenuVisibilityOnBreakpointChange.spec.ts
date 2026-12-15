@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveMenuVisibilityOnBreakpointChange } from '@/views/utils/resolveMenuVisibilityOnBreakpointChange';
+import { resolveMenuVisibilityOnBreakpointChange } from '@/app/shell/policies/resolveMenuVisibilityOnBreakpointChange';
 
 describe('resolveMenuVisibilityOnBreakpointChange', () => {
   it('keeps menu closed when it is already hidden', () => {

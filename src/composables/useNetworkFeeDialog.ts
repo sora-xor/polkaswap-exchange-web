@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 
-import { delay } from '@/utils/promise';
+import { delay } from '@/utils/timing';
 
 /**
  * Tracks the state of the network-fee warning modal for the composable-based

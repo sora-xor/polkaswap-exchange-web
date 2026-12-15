@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { reactive } from 'vue';
 
 import { PageNames } from '@/consts';
 
@@ -108,9 +109,9 @@ const settingsStoreMock = vi.hoisted(() => ({
   menuCollapsed: false,
 }));
 
-const walletStoreMock = vi.hoisted(() => ({
+const walletStoreMock = reactive({
   isLoggedIn: true,
-}));
+});
 
 vi.mock('@/stores/settings', () => ({
   __esModule: true,
@@ -157,8 +158,10 @@ const mountComponent = async (routeName = PageNames.ExploreTokens, attrs: Record
             '<input class="switch-stub" type="checkbox" :checked="modelValue" @change="$emit(\'update:modelValue\', $event.target.checked)" />',
         },
         'router-view': {
+          props: ['isAccountItemsOnly'],
           emits: ['forwarded'],
-          template: '<button class="router-view-stub" @click="$emit(\'forwarded\')">route</button>',
+          template:
+            '<button class="router-view-stub" :data-account-only="isAccountItemsOnly" @click="$emit(\'forwarded\')">route</button>',
         },
       },
       directives: {
@@ -200,9 +203,27 @@ describe('ExploreContainer', () => {
 
   it('keeps search outside the animated results panel', async () => {
     const wrapper = await mountComponent(PageNames.ExplorePools);
+
     expect(wrapper.get('[data-route-panel]').find('.router-view-stub').exists()).toBe(true);
-    expect(wrapper.get('.search-stub').exists()).toBe(true);
+    expect(wrapper.get('.explore-container-dropdown').find('.search-stub').exists()).toBe(true);
     expect(wrapper.get('[data-route-panel]').find('.search-stub').exists()).toBe(false);
+  });
+
+  it('shows public pools after logout without losing the saved positions filter', async () => {
+    storageMock.wallet.get.mockReturnValue('true');
+    const wrapper = await mountComponent(PageNames.ExplorePools);
+    const filterValue = () => wrapper.get('.router-view-stub').attributes('data-account-only');
+
+    expect(filterValue()).toBe('true');
+    walletStoreMock.isLoggedIn = false;
+    await flushPromises();
+    expect(wrapper.find('.switch-stub').exists()).toBe(false);
+    expect(filterValue()).toBe('false');
+
+    walletStoreMock.isLoggedIn = true;
+    await flushPromises();
+    expect(filterValue()).toBe('true');
+    expect(storageMock.wallet.set).not.toHaveBeenCalled();
   });
 
   it('navigates to selected tab', async () => {

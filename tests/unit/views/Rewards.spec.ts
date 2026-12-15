@@ -492,6 +492,39 @@ describe('Rewards.vue', () => {
     });
   });
 
+  it('waits for a current fee before allowing a claim and accepts a quoted zero', async () => {
+    isLoggedInRef.value = true;
+    rewardsStoreMock.rewardsAvailable = true;
+    rewardsStoreMock.fee = '';
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    const action = wrapper.get('[data-test-name="LoginAndGet"]');
+    expect(action.attributes('disabled')).toBeDefined();
+    rewardsStoreMock.fee = '0';
+    await flushPromises();
+    expect(action.attributes('disabled')).toBeUndefined();
+  });
+
+  it('stops when the external account changes during the provider check', async () => {
+    isLoggedInRef.value = true;
+    evmAddressRef.value = '0xold';
+    rewardsStoreMock.rewardsAvailable = true;
+    rewardsStoreMock.externalRewardsSelected = true;
+    const connected = Promise.withResolvers<boolean>();
+    checkAccountIsConnectedMock.mockReturnValueOnce(connected.promise);
+    const wrapper = mountComponent();
+    await flushPromises();
+    expect(getExternalRewardsMock).toHaveBeenCalledWith('0xold');
+
+    await wrapper.get('[data-test-name="LoginAndGet"]').trigger('click');
+    expect(checkAccountIsConnectedMock).toHaveBeenCalledWith('0xold');
+    evmAddressRef.value = '0xnew';
+    connected.resolve(true);
+    await flushPromises();
+    expect(claimRewardsMock).not.toHaveBeenCalled();
+  });
+
   it('updates selected internal rewards through computed setter', async () => {
     rewardsStoreMock.internalRewards = { amount: '1' } as any;
     rewardsStoreMock.internalRewardsAvailable = true;

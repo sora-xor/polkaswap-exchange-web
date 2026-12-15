@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ValidationsList } from '@soramitsu-ui/ui/components/TextField/types';
 import { STATUS_ICONS_MAP_16, IconEye, IconEyeOff, IconStatusSuccess16 } from '../icons';
-import { computed } from 'vue';
+import { computed, useModel } from 'vue';
 import type { StyleValue } from 'vue';
 import type { Status } from '@soramitsu-ui/ui/types';
 import type { MaybeElementRef } from '@vueuse/core';
@@ -43,6 +43,7 @@ interface Props {
    * v-model driven value
    */
   modelValue?: string;
+  modelModifiers?: Partial<Record<string, true>>;
 
   /**
    * Will be used if `label` slot is omitted
@@ -126,7 +127,6 @@ interface Props {
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<Props>(), {
-  multiline: false,
   password: false,
   disabled: false,
   counter: false,
@@ -139,7 +139,8 @@ const emit = defineEmits<Emits>();
 
 const slots = defineSlots<TextFieldSlots>();
 
-const model = defineModel<string | undefined>();
+// Strict sync needs the original parent prop even while the local model has a pending edit.
+const model = useModel(props, 'modelValue');
 
 const displayedValue = computed(() => (props.noModelValueStrictSync ? model.value : props.modelValue));
 

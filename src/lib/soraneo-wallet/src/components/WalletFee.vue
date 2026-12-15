@@ -36,7 +36,7 @@ const formatValue = (value: FPNumber): string => {
   return value.isFinity() ? value.toLocaleString() : value.toString();
 };
 
-const formattedValue = computed(() => formatValue(props.value));
+const formattedValue = computed(() => props.value.toLocaleString(XOR.decimals));
 
 const formattedFiatValue = computed(() => {
   const value = getFPNumberFiatAmountByFPNumber(props.value);

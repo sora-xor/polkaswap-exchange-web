@@ -29,4 +29,13 @@ describe('bridge navigation history', () => {
 
     expect(resolveBridgeBackLocation()).toBe('/bridge/history');
   });
+
+  it('ignores equivalent hash routes but preserves a different query string', () => {
+    const currentRoute = '/#/bridge/transaction?id=1';
+    window.history.replaceState({ back: 'https://localhost/#bridge/transaction?id=1' }, '', currentRoute);
+    expect(resolveBridgeBackLocation()).toBeNull();
+
+    window.history.replaceState({ back: '#bridge/transaction?id=2' }, '', currentRoute);
+    expect(resolveBridgeBackLocation()).toBe('/bridge/transaction?id=2');
+  });
 });

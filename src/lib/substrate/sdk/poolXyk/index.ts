@@ -7,18 +7,17 @@ import type { ITuple } from '@polkadot/types-codec/types';
 import type { u128 } from '@polkadot/types-codec';
 
 import { poolAccountIdFromAssetPair } from './account';
+import { MIN_BASE_DEPOSIT, depositMinimum, depositQuote, depositUnits } from './deposit';
+import { MAX_POOL_BALANCE, withdrawalMinimum, withdrawalOutput } from './withdrawal';
 import { DexId } from '../dex/consts';
 import { Messages } from '../logger';
+import { assertTransactionSigningContext } from '../transactionSigningContext';
 import { Operation } from '../types';
 import { toAssetId } from '../assets';
 import { XOR } from '../assets/consts';
 import type { Api } from '../api';
 import type { AccountLiquidity } from './types';
 import type { Asset, AccountAsset } from '../assets/types';
-
-function isBaseAssetId<T>(root: Api<T>, address: string) {
-  return root.dex.baseAssetsIds.includes(address);
-}
 
 const isChameleon = (first: string, second: string, isCreateOperation = false) => {
   if (isCreateOperation) return false;
@@ -27,6 +26,11 @@ const isChameleon = (first: string, second: string, isCreateOperation = false) =
 
   return first === baseChameleonAssetId && chameleonTargets.includes(second);
 };
+
+/** Estimate and submit in the same DEX order, even when the caller selected the target first. */
+function isDepositBase<T>(root: Api<T>, first: string, second: string, creating = false): boolean {
+  return root.dex.baseAssetsIds.includes(first) || isChameleon(first, second, creating);
+}
 
 function serializeLPKey(liquidity: Partial<AccountLiquidity>): string {
   if (!(liquidity.firstAddress && liquidity.secondAddress)) {
@@ -43,14 +47,28 @@ function deserializeLPKey(key: string): Partial<AccountLiquidity> | null {
   return { firstAddress, secondAddress };
 }
 
+/** The chain's u128 already represents codec units. Reject missing or malformed values. */
 function toReserve(value: u128): CodecString {
-  return new FPNumber(value).toCodecString();
+  const units = value?.toString();
+  assert(isPoolBalance(units), 'Invalid pool balance.');
+  return units;
+}
+
+/** Require unsigned codec units before converting a reserve or issuance to an integer. */
+function isPoolBalance(value: unknown): value is CodecString {
+  return typeof value === 'string' && /^\d{1,39}$/.test(value) && BigInt(value) <= MAX_POOL_BALANCE;
+}
+
+/** Parse a decimal without accepting exponent notation or truncating nonzero fractional units. */
+function withdrawalUnits(value: NumberLike, decimals: number): bigint {
+  const text = String(value);
+  const match = /^\d{1,39}(?:\.(\d*))?$/.exec(text);
+  assert(match && !/[1-9]/.test((match[1] ?? '').slice(decimals)), 'Invalid withdrawal amount or precision.');
+  return BigInt(FPNumber.fromNatural(text, decimals).toCodecString());
 }
 
 function parseReserves(reserves: ITuple<[u128, u128]>): [CodecString, CodecString] {
-  if (!reserves || reserves.length !== 2) {
-    return ['0', '0'];
-  }
+  assert(reserves?.length === 2, 'Invalid pool reserves.');
   return [toReserve(reserves[0]), toReserve(reserves[1])];
 }
 
@@ -114,10 +132,8 @@ export class PoolXykModule<T> {
    */
   public async check(firstAssetAddress: string, secondAssetAddress: string): Promise<boolean> {
     const props = await this.root.api.query.poolXYK.properties(firstAssetAddress, secondAssetAddress);
-    if (!props?.isSome) {
-      return false;
-    }
-    return true;
+    assert(typeof props?.isSome === 'boolean', 'Pool properties unavailable.');
+    return props.isSome;
   }
 
   public getAccountPoolBalanceObservable(firstAddress: string, secondAddress: string): Observable<string | null> {
@@ -127,7 +143,8 @@ export class PoolXykModule<T> {
 
     return this.root.apiRx.query.poolXYK.poolProviders(poolAccount, this.root.account.pair.address).pipe(
       map((result) => {
-        if (!result?.isSome) return null;
+        assert(typeof result?.isSome === 'boolean', 'Pool data unavailable.');
+        if (!result.isSome) return null;
 
         return toReserve(result.value);
       })
@@ -139,7 +156,8 @@ export class PoolXykModule<T> {
 
     return this.root.apiRx.query.poolXYK.totalIssuances(poolAccount).pipe(
       map((result) => {
-        if (!result?.isSome) return null;
+        assert(typeof result?.isSome === 'boolean', 'Pool data unavailable.');
+        if (!result.isSome) return null;
 
         return toReserve(result.value);
       })
@@ -151,7 +169,8 @@ export class PoolXykModule<T> {
 
     const result = await this.root.api.query.poolXYK.totalIssuances(poolAccount);
 
-    if (!result?.isSome) return null;
+    assert(typeof result?.isSome === 'boolean', 'Pool data unavailable.');
+    if (!result.isSome) return null;
 
     return toReserve(result.value);
   }
@@ -167,7 +186,8 @@ export class PoolXykModule<T> {
   ): Observable<string[] | null> {
     return this.root.apiRx.query.poolXYK.properties(firstAssetAddress, secondAssetAddress).pipe(
       map((result) => {
-        if (!result?.isSome) return null;
+        assert(typeof result?.isSome === 'boolean', 'Pool data unavailable.');
+        if (!result.isSome) return null;
 
         return result.value.map((accountId) => accountId.toString());
       })
@@ -220,40 +240,30 @@ export class PoolXykModule<T> {
   }
 
   /**
-   * Estimate tokens retrieved.
-   * Also it returns the total supply as `result[2]`
-   * @param amount
+   * Estimate nominal holdings in each reserve's own codec units. Multiplying
+   * first avoids rounding away small positions. The LP units cancel out.
+   * @param amount Pool token balance in codec units
    * @param firstTotal Reserve A from `getReserves()[0]`
    * @param secondTotal Reserve B from `getReserves()[1]`
    * @param totalSupply Total issuance of pool
-   * @param firstAssetDecimals If it's not set then request about asset info will be performed
-   * @param secondAssetDecimals If it's not set then request about asset info will be performed
+   * @param _firstAssetDecimals Retained for compatibility with existing SDK callers.
+   * @param _secondAssetDecimals Retained for compatibility with existing SDK callers.
    */
   public estimateTokensRetrieved(
-    // firstAssetAddress: string,
-    // secondAssetAddress: string,
     amount: CodecString,
     firstTotal: CodecString,
     secondTotal: CodecString,
     totalSupply: CodecString,
-    firstAssetDecimals?: number,
-    secondAssetDecimals?: number
+    _firstAssetDecimals?: number,
+    _secondAssetDecimals?: number
   ): Array<CodecString> {
-    // [DECIMALS] actually, we don't need to use decimals here, so, we don't need to send these requests
-    // firstAssetDecimals = firstAssetDecimals ?? (await this.getAssetInfo(firstAssetAddress)).decimals
-    // secondAssetDecimals = secondAssetDecimals ?? (await this.getAssetInfo(secondAssetAddress)).decimals
-    const a = FPNumber.fromCodecValue(firstTotal, firstAssetDecimals);
-    const b = FPNumber.fromCodecValue(secondTotal, secondAssetDecimals);
-    if (a.isZero() && b.isZero()) {
-      return ['0', '0'];
-    }
-    const pIn = FPNumber.fromCodecValue(amount);
-    const pts = FPNumber.fromCodecValue(totalSupply);
-    const ptsFirstAsset = FPNumber.fromCodecValue(totalSupply, firstAssetDecimals);
-    const ptsSecondAsset = FPNumber.fromCodecValue(totalSupply, secondAssetDecimals);
-    const aOut = pIn.mul(a).div(ptsFirstAsset);
-    const bOut = pIn.mul(b).div(ptsSecondAsset);
-    return [aOut.toCodecString(), bOut.toCodecString(), pts.toCodecString()];
+    if (![amount, firstTotal, secondTotal, totalSupply].every(isPoolBalance)) return ['0', '0'];
+    const shares = BigInt(amount);
+    const supply = BigInt(totalSupply);
+    const a = BigInt(firstTotal);
+    const b = BigInt(secondTotal);
+    if (!supply || shares > supply || (!a && !b)) return ['0', '0'];
+    return [((shares * a) / supply).toString(), ((shares * b) / supply).toString(), supply.toString()];
   }
 
   /**
@@ -275,20 +285,20 @@ export class PoolXykModule<T> {
     secondTotal: CodecString,
     totalSupply: CodecString
   ): Array<CodecString> {
-    const aIn = new FPNumber(firstAmount, firstAsset.decimals);
-    const bIn = new FPNumber(secondAmount, secondAsset.decimals);
-    const a = FPNumber.fromCodecValue(firstTotal, firstAsset.decimals);
-    const b = FPNumber.fromCodecValue(secondTotal, secondAsset.decimals);
-    const poolToken = this.getInfo(firstAsset.address, secondAsset.address);
-    const poolTokenDecimals = poolToken?.decimals ?? FPNumber.DEFAULT_PRECISION;
-    if (a.isZero() && b.isZero()) {
-      const inaccuracy = new FPNumber('0.000000000000001');
-      const minted = aIn.mul(bIn).sqrt().sub(inaccuracy);
-      return [new FPNumber(minted.toString(), poolTokenDecimals).toCodecString()];
-    }
-    const pts = FPNumber.fromCodecValue(totalSupply, poolTokenDecimals);
-    const result = FPNumber.min(pts.mul(aIn).div(a), pts.mul(bIn).div(b));
-    return [result.toCodecString(), pts.toCodecString()];
+    if (![firstTotal, secondTotal, totalSupply].every(isPoolBalance)) return ['0'];
+    if (!firstAsset.address || !secondAsset.address || firstAsset.address === secondAsset.address) return ['0'];
+    const baseFirst = isDepositBase(this.root, firstAsset.address, secondAsset.address);
+    if (!baseFirst && !isDepositBase(this.root, secondAsset.address, firstAsset.address)) return ['0'];
+    const a = depositUnits(firstAmount, firstAsset.decimals);
+    const b = depositUnits(secondAmount, secondAsset.decimals);
+    const reserveA = BigInt(firstTotal);
+    const reserveB = BigInt(secondTotal);
+    const supply = BigInt(totalSupply);
+    const quote = baseFirst
+      ? depositQuote(a, b, reserveA, reserveB, supply)
+      : depositQuote(b, a, reserveB, reserveA, supply);
+    const minted = quote?.minted.toString() ?? '0';
+    return reserveA || reserveB ? [minted, supply.toString()] : [minted];
   }
 
   /** Registers teardown before the first emission so an account switch can cancel pending LP queries. */
@@ -370,12 +380,8 @@ export class PoolXykModule<T> {
     secondAmount: NumberLike,
     isCreateOperation = false
   ): Array<any> {
-    const isFirstBaseAsset = isBaseAssetId(this.root, firstAsset.address);
-    const isSecondBaseAsset = isBaseAssetId(this.root, secondAsset.address);
-    const isFirstChameleon = isChameleon(firstAsset.address, secondAsset.address, isCreateOperation);
-    const isSecondChameleon = isChameleon(secondAsset.address, firstAsset.address, isCreateOperation);
-    const isFirstAssetSuitable = isFirstBaseAsset || isFirstChameleon;
-    const isSecondAssetSuitable = isSecondBaseAsset || isSecondChameleon;
+    const isFirstAssetSuitable = isDepositBase(this.root, firstAsset.address, secondAsset.address, isCreateOperation);
+    const isSecondAssetSuitable = isDepositBase(this.root, secondAsset.address, firstAsset.address, isCreateOperation);
 
     assert(isFirstAssetSuitable || isSecondAssetSuitable, Messages.xorOrXstIsRequired);
 
@@ -410,29 +416,17 @@ export class PoolXykModule<T> {
     balance: CodecString | null,
     totalSupply: CodecString | null
   ): AccountLiquidity | null {
-    if (!(balance && Number(balance) && totalSupply)) return null;
+    // A newer deposit balance can temporarily exceed the previous issuance.
+    // Returning null here would unsubscribe before the supply catches up.
+    if (!isPoolBalance(balance) || !BigInt(balance) || !isPoolBalance(totalSupply)) return null;
 
     const { decimals, symbol, name } = this.getInfoByPoolAccount(poolAccount);
-    // [DECIMALS] actually, we don't need to use decimals here, so, we don't need to send these requests
-    // const [{ decimals: decimals1 }, { decimals: decimals2 }] = await Promise.all([
-    //   this.root.assets.getAssetInfo(firstAddress),
-    //   this.root.assets.getAssetInfo(secondAddress)
-    // ]);
-    const decimals1 = decimals;
-    const decimals2 = decimals;
     const [reserveA, reserveB] = reserves;
-    const [balanceA, balanceB] = this.estimateTokensRetrieved(
-      balance,
-      reserveA,
-      reserveB,
-      totalSupply,
-      decimals1,
-      decimals2
-    );
+    const [balanceA, balanceB] = this.estimateTokensRetrieved(balance, reserveA, reserveB, totalSupply);
 
     const fpBalance = FPNumber.fromCodecValue(balance, decimals);
     const pts = FPNumber.fromCodecValue(totalSupply, decimals);
-    const poolShare = fpBalance.div(pts).mul(FPNumber.HUNDRED).toString() || '0';
+    const poolShare = fpBalance.gt(pts) ? '0' : fpBalance.div(pts).mul(FPNumber.HUNDRED).toString();
 
     return {
       address: poolAccount,
@@ -441,8 +435,8 @@ export class PoolXykModule<T> {
       firstBalance: balanceA,
       secondBalance: balanceB,
       symbol,
-      decimals: decimals1,
-      decimals2,
+      decimals,
+      decimals2: decimals,
       balance,
       name,
       poolShare,
@@ -572,18 +566,26 @@ export class PoolXykModule<T> {
     DEXId = DexId.XOR
   ) {
     assert(this.root.account, Messages.connectWallet);
-    const firstAmountNum = new FPNumber(firstAmount, firstAsset.decimals);
-    const secondAmountNum = new FPNumber(secondAmount, secondAsset.decimals);
-    const slippage = new FPNumber(Number(slippageTolerance) / 100);
+    assert(
+      firstAsset.address && secondAsset.address && firstAsset.address !== secondAsset.address,
+      'Invalid deposit pair.'
+    );
+    const base = depositUnits(firstAmount, firstAsset.decimals);
+    const target = depositUnits(secondAmount, secondAsset.decimals);
+    assert(base && target, 'Invalid deposit amount or precision.');
+    const minimumBase = depositMinimum(base, slippageTolerance);
+    const minimumTarget = depositMinimum(target, slippageTolerance);
+    assert(minimumBase && minimumTarget, 'Slippage must be between 0.01 and 10 percent.');
     return {
+      base,
       args: [
         DEXId,
         firstAsset.address,
         secondAsset.address,
-        firstAmountNum.toCodecString(),
-        secondAmountNum.toCodecString(),
-        firstAmountNum.sub(firstAmountNum.mul(slippage)).toCodecString(),
-        secondAmountNum.sub(secondAmountNum.mul(slippage)).toCodecString(),
+        base.toString(),
+        target.toString(),
+        minimumBase.toString(),
+        minimumTarget.toString(),
       ],
     };
   }
@@ -623,7 +625,7 @@ export class PoolXykModule<T> {
       DEXId
     );
 
-    this.root.assets.addAccountAsset(secondAsset.address);
+    this.root.assets.addAccountAsset(targetAsset.address);
 
     return this.root.submitExtrinsic(
       (this.root.api.tx.poolXYK as any).depositLiquidity(...params.args),
@@ -660,9 +662,6 @@ export class PoolXykModule<T> {
 
     const baseAssetAllowed = this.root.dex.poolBaseAssetsIds.includes(baseAsset.address);
     assert(baseAssetAllowed, Messages.pairBaseAssetNotAllowed);
-    const exists = await this.check(baseAsset.address, targetAsset.address);
-    assert(!exists, Messages.pairAlreadyCreated);
-
     const params = this.calcAddTxParams(
       baseAsset,
       targetAsset,
@@ -671,16 +670,17 @@ export class PoolXykModule<T> {
       slippageTolerance,
       DEXId
     );
-    return {
-      pairCreationArgs: [DEXId, baseAsset.address, targetAsset.address],
-      addLiquidityArgs: params.args,
-      baseAssetAmount,
-      targetAssetAmount,
-    };
+    assert(params.base >= MIN_BASE_DEPOSIT, 'Initial base deposit is below the pool minimum.');
+    const pairCreationArgs = [DEXId, baseAsset.address, targetAsset.address];
+    const exists = await this.check(baseAsset.address, targetAsset.address);
+    assert(!exists, Messages.pairAlreadyCreated);
+    return { pairCreationArgs, addLiquidityArgs: params.args };
   }
 
   /**
    * Create token pair if user is the first liquidity provider and pair is not created.
+   * Recheck the approved signer and network after each asynchronous preparation step.
+   * Direct SDK callers without an active review must still keep the same pair and API.
    * Before it you should check liquidity
    * (`checkLiquidity()` -> `false`).
    *
@@ -703,11 +703,30 @@ export class PoolXykModule<T> {
   ): Promise<T> {
     assert(this.root.account, Messages.connectWallet);
 
+    const pair = this.root.account.pair;
+    const api = this.root.api;
+    const history = {
+      ...(historyId ? { id: historyId } : {}),
+      type: Operation.CreatePair,
+      symbol: firstAsset.symbol,
+      assetAddress: firstAsset.address,
+      symbol2: secondAsset.symbol,
+      asset2Address: secondAsset.address,
+      amount: `${firstAmount}`,
+      amount2: `${secondAmount}`,
+      decimals: firstAsset.decimals,
+      decimals2: secondAsset.decimals,
+    };
     const params = await this.calcCreateTxParams(firstAsset, secondAsset, firstAmount, secondAmount, slippageTolerance);
+    assertTransactionSigningContext(this.root);
+    assert(this.root.account?.pair === pair && this.root.api === api, Messages.provideAccountPair);
     const [dexId, baseAddress, targetAddress] = params.pairCreationArgs;
-    const isPairAlreadyCreated = await this.root.api.rpc.tradingPair.isPairEnabled(dexId, baseAddress, targetAddress);
+    const isPairAlreadyCreated = await api.rpc.tradingPair.isPairEnabled(dexId, baseAddress, targetAddress);
+    assertTransactionSigningContext(this.root);
+    assert(this.root.account?.pair === pair && this.root.api === api, Messages.provideAccountPair);
 
     const transactions: Array<any> = [];
+    assert(typeof isPairAlreadyCreated?.isTrue === 'boolean', 'Trading pair status unavailable.');
     if (!isPairAlreadyCreated.isTrue) {
       transactions.push((this.root.api.tx.tradingPair as any).register(...params.pairCreationArgs));
     }
@@ -718,20 +737,11 @@ export class PoolXykModule<T> {
       ]
     );
 
-    this.root.assets.addAccountAsset(secondAsset.address);
-
-    return this.root.submitExtrinsic(this.root.api.tx.utility.batchAll(transactions), this.root.account.pair, {
-      ...(historyId ? { id: historyId } : {}),
-      type: Operation.CreatePair,
-      symbol: firstAsset.symbol,
-      assetAddress: firstAsset.address,
-      symbol2: secondAsset.symbol,
-      asset2Address: secondAsset.address,
-      amount: `${params.baseAssetAmount}`,
-      amount2: `${params.targetAssetAmount}`,
-    });
+    this.root.assets.addAccountAsset(targetAddress);
+    return this.root.submitExtrinsic(api.tx.utility.batchAll(transactions), pair, history);
   }
 
+  /** Calculate withdrawal bounds from the pallet output, rounding the allowed loss down to whole units. */
   private calcRemoveTxParams(
     firstAsset: Asset | AccountAsset,
     secondAsset: Asset | AccountAsset,
@@ -746,13 +756,22 @@ export class PoolXykModule<T> {
     const isChameleonPair = isChameleon(firstAsset.address, secondAsset.address);
 
     const poolToken = this.getInfo(isChameleonPair ? XOR.address : firstAsset.address, secondAsset.address);
-    const desired = new FPNumber(desiredMarker, poolToken?.decimals);
-    const reserveA = FPNumber.fromCodecValue(firstTotal, firstAsset.decimals);
-    const reserveB = FPNumber.fromCodecValue(secondTotal, secondAsset.decimals);
-    const pts = FPNumber.fromCodecValue(totalSupply, poolToken?.decimals);
-    const desiredA = desired.mul(reserveA).div(pts);
-    const desiredB = desired.mul(reserveB).div(pts);
-    const slippage = new FPNumber(Number(slippageTolerance) / 100);
+    assert(poolToken && firstAsset.address !== secondAsset.address, 'Invalid withdrawal pair.');
+    assert(
+      [firstAsset, secondAsset, poolToken].every(
+        ({ decimals }) => Number.isInteger(decimals) && decimals > 0 && decimals <= 18
+      ),
+      'Withdrawal requires divisible assets.'
+    );
+    assert([firstTotal, secondTotal, totalSupply].every(isPoolBalance), 'Invalid pool balances.');
+    const desired = withdrawalUnits(desiredMarker, poolToken.decimals);
+    const supply = BigInt(totalSupply);
+    const desiredA = withdrawalOutput(desired, BigInt(firstTotal), supply);
+    const desiredB = withdrawalOutput(desired, BigInt(secondTotal), supply);
+    assert(desiredA > 0n && desiredB > 0n, 'Withdrawal must return both assets.');
+    const minimumA = withdrawalMinimum(desiredA, slippageTolerance);
+    const minimumB = withdrawalMinimum(desiredB, slippageTolerance);
+    assert(minimumA > 0n && minimumB > 0n, 'Slippage must be between 0.01 and 10 percent.');
     const dexId = this.root.dex.getDexId(firstAsset.address);
     // The order of args is important
     return {
@@ -760,13 +779,13 @@ export class PoolXykModule<T> {
         dexId,
         firstAsset.address,
         secondAsset.address,
-        desired.toCodecString(),
-        desiredA.sub(desiredA.mul(slippage)).toCodecString(),
-        desiredB.sub(desiredB.mul(slippage)).toCodecString(),
+        desired.toString(),
+        minimumA.toString(),
+        minimumB.toString(),
       ],
       // amountA, amountB - without slippage (for initial history)
-      amountA: desiredA.toString(),
-      amountB: desiredB.toString(),
+      amountA: FPNumber.fromCodecValue(desiredA, firstAsset.decimals).toString(),
+      amountB: FPNumber.fromCodecValue(desiredB, secondAsset.decimals).toString(),
     };
   }
 

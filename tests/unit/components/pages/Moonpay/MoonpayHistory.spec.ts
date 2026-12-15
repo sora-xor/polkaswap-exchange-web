@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { watch } from 'vue';
 
 import MoonpayHistory from '@/features/deposit/components/moonpay/MoonpayHistory.vue';
 import { MoonpayTransactionStatus } from '@/utils/moonpay';
@@ -32,12 +33,13 @@ async function createContext() {
     get currencies() {
       return state.moonpay.currencies;
     },
-    getTransactions: vi.fn(async () => undefined),
+    getTransactions: vi.fn(async (_clear?: boolean) => undefined),
     getCurrencies: vi.fn(async () => undefined),
   });
 
   const loadingRef = ref(false);
   const isLoggedInRef = ref(true);
+  const soraAddressRef = ref('cn-first');
   const settingsStore = reactive({ libraryTheme: 'light' });
   const web3Store = reactive({ isValidNetwork: true });
   const moonpayApiMock = {
@@ -49,13 +51,14 @@ async function createContext() {
   const prepareMoonpayTxForBridgeTransferMock = vi.fn(async () => undefined);
   const getBridgeHistoryItemByMoonpayIdMock = vi.fn(() => bridgeTransactionRef.value);
   const changeEvmNetworkProvidedMock = vi.fn();
+  const connectEvmWallet = vi.fn();
   const withApiMock = vi.fn(async (handler: () => unknown | Promise<unknown>) => {
     loadingRef.value = true;
     await handler();
     loadingRef.value = false;
   });
 
-  const bridgeTransactionRef = ref(null);
+  const bridgeTransactionRef = ref<EthHistory | null>(null);
   const evmAddressRef = ref('0xabc');
 
   const reset = () => {
@@ -65,6 +68,7 @@ async function createContext() {
     web3Store.isValidNetwork = true;
     loadingRef.value = false;
     isLoggedInRef.value = true;
+    soraAddressRef.value = 'cn-first';
     bridgeTransactionRef.value = null;
     evmAddressRef.value = '0xabc';
     initMoonpayApiMock.mockClear();
@@ -73,6 +77,7 @@ async function createContext() {
     prepareMoonpayTxForBridgeTransferMock.mockClear();
     getBridgeHistoryItemByMoonpayIdMock.mockClear();
     changeEvmNetworkProvidedMock.mockClear();
+    connectEvmWallet.mockClear();
     withApiMock.mockClear();
     moonpayStore.getTransactions.mockClear();
     moonpayStore.getCurrencies.mockClear();
@@ -85,6 +90,8 @@ async function createContext() {
     web3Store,
     loadingRef,
     isLoggedInRef,
+    soraAddressRef,
+    connectEvmWallet,
     moonpayApiMock,
     initMoonpayApiMock,
     prepareEvmNetworkMock,
@@ -192,8 +199,10 @@ vi.mock('@/composables/useMoonpayBridge', async () => {
       showHistory: ctx.showHistoryMock,
       prepareMoonpayTxForBridgeTransfer: ctx.prepareMoonpayTxForBridgeTransferMock,
       getBridgeHistoryItemByMoonpayId: ctx.getBridgeHistoryItemByMoonpayIdMock,
+      internalWallet: { soraAddress: ctx.soraAddressRef, isLoggedIn: ctx.isLoggedInRef },
       walletConnect: {
         evmAddress: ctx.computed(() => ctx.evmAddressRef.value),
+        connectEvmWallet: ctx.connectEvmWallet,
         changeEvmNetworkProvided: ctx.changeEvmNetworkProvidedMock,
       },
       moonpayApi: ctx.computed(() => ctx.moonpayApiMock),
@@ -226,6 +235,85 @@ afterEach(() => {
 });
 
 describe('MoonpayHistory.vue', () => {
+  it('loads the new account after the store retires a pending previous request', async () => {
+    const ctx = await getContext();
+    const previous = Promise.withResolvers<undefined>();
+    const requests: string[] = [];
+    let fetching = false;
+    ctx.moonpayStore.getTransactions
+      .mockImplementationOnce(async () => {
+        requests.push(ctx.soraAddressRef.value);
+        fetching = true;
+        // Pinia installs its synchronous invalidation watcher after the component's account watcher.
+        watch(
+          ctx.soraAddressRef,
+          () => {
+            fetching = false;
+          },
+          { flush: 'sync', once: true }
+        );
+        return previous.promise;
+      })
+      .mockImplementationOnce(async () => {
+        if (!fetching) requests.push(ctx.soraAddressRef.value);
+      });
+    mountComponent();
+    await vi.runAllTimersAsync();
+    expect(requests).toEqual(['cn-first']);
+    ctx.soraAddressRef.value = 'cn-second';
+    await vi.runAllTimersAsync();
+    previous.resolve(undefined);
+    await vi.runAllTimersAsync();
+    expect(requests).toEqual(['cn-first', 'cn-second']);
+  });
+
+  it.each(['connect', 'account change', 'status change', 'duplicate click'])(
+    'binds the details action to the selected purchase during %s',
+    async (scenario) => {
+      const ctx = await getContext();
+      ctx.state.moonpay.transactions = [
+        {
+          id: 'order',
+          walletAddress: '0xabc',
+          status: MoonpayTransactionStatus.Completed,
+          updatedAt: '2025-01-01T00:00:00Z',
+        } as unknown as MoonpayTransaction,
+      ];
+      const wrapper = mountComponent();
+      await vi.runAllTimersAsync();
+      await wrapper.get('.moonpay-history-item').trigger('click');
+      if (scenario === 'connect') {
+        ctx.evmAddressRef.value = '';
+        await wrapper.vm.$nextTick();
+        const button = wrapper.get('button.moonpay-details-button');
+        expect(button.text()).toBe('connectWalletText');
+        expect(button.attributes('disabled')).toBeUndefined();
+        await button.trigger('click');
+        expect(ctx.connectEvmWallet).toHaveBeenCalledTimes(1);
+      } else if (scenario === 'account change') {
+        ctx.soraAddressRef.value = 'cn-second';
+        await vi.runAllTimersAsync();
+        expect(wrapper.find('.moonpay-details-button').exists()).toBe(false);
+        expect(ctx.moonpayStore.getTransactions).toHaveBeenCalledTimes(2);
+        expect(ctx.moonpayStore.getTransactions).toHaveBeenLastCalledWith(true);
+      } else if (scenario === 'status change') {
+        ctx.state.moonpay.transactions[0].status = MoonpayTransactionStatus.Failed;
+        await wrapper.vm.$nextTick();
+        expect(wrapper.find('.moonpay-details-button').exists()).toBe(false);
+      } else {
+        const wait = Promise.withResolvers<undefined>();
+        ctx.prepareMoonpayTxForBridgeTransferMock.mockReturnValueOnce(wait.promise);
+        const button = wrapper.get('.moonpay-details-button');
+        await button.trigger('click');
+        await button.trigger('click');
+        wait.resolve(undefined);
+        expect(ctx.prepareMoonpayTxForBridgeTransferMock).toHaveBeenCalledTimes(1);
+        return;
+      }
+      expect(ctx.prepareMoonpayTxForBridgeTransferMock).not.toHaveBeenCalled();
+    }
+  );
+
   it('initialises moonpay data on mount', async () => {
     const ctx = await getContext();
 
@@ -291,6 +379,8 @@ describe('MoonpayHistory.vue', () => {
       quoteCurrencyAmount: 0.5,
     } as unknown as MoonpayTransaction;
 
+    ctx.state.moonpay.transactions = [item];
+    await vi.runAllTimersAsync();
     (wrapper.vm as unknown as { navigateToDetails: (item: MoonpayTransaction) => void }).navigateToDetails(item);
     await wrapper.vm.$nextTick();
     await (wrapper.vm as unknown as { handleTransaction: () => Promise<void> }).handleTransaction();
@@ -313,6 +403,8 @@ describe('MoonpayHistory.vue', () => {
       quoteCurrencyAmount: 0.5,
     } as unknown as MoonpayTransaction;
 
+    ctx.state.moonpay.transactions = [item];
+    await vi.runAllTimersAsync();
     (wrapper.vm as unknown as { navigateToDetails: (item: MoonpayTransaction) => void }).navigateToDetails(item);
     await wrapper.vm.$nextTick();
     await (wrapper.vm as unknown as { handleTransaction: () => Promise<void> }).handleTransaction();

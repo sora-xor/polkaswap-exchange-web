@@ -5,8 +5,14 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const pointSystemV2Path = path.resolve(__dirname, '../../../src/features/rewards/pages/PointSystemV2Page.vue');
-const taskCardPath = path.resolve(__dirname, '../../../src/features/rewards/components/point-system/TaskCard.vue');
-const pointCardPath = path.resolve(__dirname, '../../../src/features/rewards/components/point-system/PointCard.vue');
+const taskCardPath = path.resolve(
+  __dirname,
+  '../../../src/features/rewards/components/point-system/TaskCard.vue'
+);
+const pointCardPath = path.resolve(
+  __dirname,
+  '../../../src/features/rewards/components/point-system/PointCard.vue'
+);
 const firstTxCardPath = path.resolve(
   __dirname,
   '../../../src/features/rewards/components/point-system/FirstTxCard.vue'

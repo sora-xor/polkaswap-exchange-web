@@ -25,6 +25,7 @@
           type="button"
           :aria-pressed="outcome === 'YES'"
           :class="{ active: outcome === 'YES' }"
+          data-polkamarkt-outcome="YES"
           data-testid="trade-ticket-outcome-yes"
           @click="outcome = 'YES'"
         >
@@ -38,6 +39,7 @@
           type="button"
           :aria-pressed="outcome === 'NO'"
           :class="{ active: outcome === 'NO' }"
+          data-polkamarkt-outcome="NO"
           data-testid="trade-ticket-outcome-no"
           @click="outcome = 'NO'"
         >
@@ -221,11 +223,11 @@
         <div class="trade-ticket__balances">
           <div>
             <span>{{ t('polkamarkt.ticket.walletYes') }}</span>
-            <strong>{{ yesSharesDisplay }}</strong>
+            <strong data-polkamarkt-outcome="YES">{{ yesSharesDisplay }}</strong>
           </div>
           <div>
             <span>{{ t('polkamarkt.ticket.walletNo') }}</span>
-            <strong>{{ noSharesDisplay }}</strong>
+            <strong data-polkamarkt-outcome="NO">{{ noSharesDisplay }}</strong>
           </div>
           <p v-if="shareBalanceStatus" class="trade-ticket__balance-status">{{ shareBalanceStatus }}</p>
           <p v-if="indexedPositionSummary" class="trade-ticket__balance-status trade-ticket__balance-status--secondary">
@@ -238,15 +240,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 
 import { useInternalConnect } from '@/composables/useInternalConnect';
 import { useNotification } from '@/composables/useNotification';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { api } from '@/lib/soraneo-wallet/src/api';
+import { transactionOutcome } from '@/lib/soraneo-wallet/src/composables/transactionHistory';
 import { KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
-import { Operation, TransactionStatus } from '@/lib/substrate/sdk/types';
+import { Operation } from '@/lib/substrate/sdk/types';
 import { useWalletStore } from '@/stores/wallet';
 import {
   applySlippageMinimum,
@@ -263,6 +266,7 @@ import {
 } from '../lib/markets';
 import { isDpmMarket } from '../lib/pricingCurve';
 import PricingCurvePositionChart from './PricingCurvePositionChart.vue';
+import '../outcomes.css';
 
 import type { CodecString } from '@/lib/substrate/sdk';
 import type { AccountPosition, PolkamarktMarket, TicketOutcome, TradeMode } from '../types';
@@ -291,6 +295,7 @@ type TicketReceiptAction = TradeMode | 'claimMarket' | 'claimCreatorFees';
 type TicketReceipt = {
   status: TicketReceiptStatus;
   action: TicketReceiptAction;
+  generation?: number;
   outcome?: TicketOutcome;
   amount?: string;
   amountSymbol?: string;
@@ -322,7 +327,8 @@ const claimableLoading = ref(false);
 const claimableError = ref('');
 const networkFee = ref<CodecString | null>(null);
 const creatorClaimNetworkFee = ref<CodecString | null>(null);
-const receipt = ref<TicketReceipt | null>(null);
+// A pending receipt owns its result only until it is replaced or its wallet disconnects.
+const receipt = shallowRef<TicketReceipt | null>(null);
 
 const isConnectedSource = isLoggedIn as unknown as MaybeValue<boolean>;
 const accountAddressSource = soraAddress as unknown as MaybeValue<string | undefined>;
@@ -508,6 +514,14 @@ const activeDpmQuote = computed(() => {
   return key && dpmQuoteKey.value === key ? dpmQuote.value : null;
 });
 
+/** Match the runtime's echoed terms and require a positive output before estimating or signing. */
+function matchesTradeQuote<T extends BuyQuote | SellQuote>(quote: T | null, amount: CodecString): quote is T {
+  if (!quote || quote.marketId !== marketId.value || quote.outcome !== runtimeOutcome.value) return false;
+  const [input, output] =
+    'sharesOut' in quote ? [quote.collateralIn, quote.sharesOut] : [quote.sharesIn, quote.collateralOut];
+  return isPositiveCodec(input) && BigInt(input) === BigInt(amount) && isPositiveCodec(output);
+}
+
 const disabledReason = computed(() => {
   if (!marketId.value && marketId.value !== 0) return t('polkamarkt.ticket.noChainMarket');
   if (hasPendingEarlyReport.value) {
@@ -628,6 +642,7 @@ function assertCurrentSubmission(
     isDisposed ||
     !isConnected.value ||
     !terms.account ||
+    api.address !== terms.account ||
     unavailable ||
     JSON.stringify(terms) !== JSON.stringify(captureSubmissionTerms())
   ) {
@@ -756,21 +771,12 @@ function receiptTransactionId(transaction?: HistoryItem): string | undefined {
 }
 
 /**
- * Maps wallet history statuses to the smaller status set shown by the trade ticket.
+ * The wallet checks dispatch errors at finalization. Inclusion is still pending.
  */
 function receiptStatusFromTransaction(transaction?: HistoryItem): TicketReceiptStatus {
-  const status = transaction?.status as TransactionStatus | undefined;
-  const failedStatuses = [TransactionStatus.Error, TransactionStatus.Invalid, TransactionStatus.Usurped];
-  const confirmedStatuses = [TransactionStatus.InBlock, TransactionStatus.Finalized];
-
-  if (status && failedStatuses.includes(status)) {
-    return 'failed';
-  }
-
-  if (status && confirmedStatuses.includes(status)) {
-    return 'confirmed';
-  }
-
+  const result = transactionOutcome(transaction?.status);
+  if (result === 'error') return 'failed';
+  if (result === 'success') return 'confirmed';
   return 'submitted';
 }
 
@@ -785,6 +791,7 @@ function buildTradeReceipt(
   return {
     status,
     action,
+    generation: refreshRequestId,
     outcome: outcome.value,
     ...options,
   };
@@ -841,15 +848,16 @@ function clearInputsForReceipt(receiptState: TicketReceipt): void {
 let confirmedReceiptHistoryId: string | undefined;
 
 /**
- * Refreshes market/account data once a submitted transaction reaches an accepted chain state.
+ * Refresh balances on finalization without discarding a newer draft.
  */
 async function handleConfirmedReceipt(receiptState: TicketReceipt): Promise<void> {
   const receiptKey = receiptState.historyId ?? receiptState.transactionId ?? String(receiptState.submittedAt ?? '');
   if (receiptKey && confirmedReceiptHistoryId === receiptKey) return;
 
   confirmedReceiptHistoryId = receiptKey;
-  clearInputsForReceipt(receiptState);
+  if (receiptState.generation === refreshRequestId) clearInputsForReceipt(receiptState);
   emit('submitted');
+  if ((mode.value === 'buy' || isReportMode.value) && claimable.value) void refreshClaimable();
   await refreshQuote();
 }
 
@@ -976,10 +984,9 @@ async function refreshQuote(): Promise<void> {
           outcome: runtimeOutcome.value,
           collateralIn: collateralCodec.value,
         });
-        if (requestId !== refreshRequestId) return;
+        if (requestId !== refreshRequestId || !matchesTradeQuote(nextQuote, amount)) return;
         dpmQuote.value = nextQuote;
-        dpmQuoteKey.value = nextQuote ? quoteKey : null;
-        if (!nextQuote) return;
+        dpmQuoteKey.value = quoteKey;
 
         const fee = await api.polkamarkt.estimateBuyTradeNetworkFee({
           marketId: marketId.value,
@@ -994,10 +1001,9 @@ async function refreshQuote(): Promise<void> {
           outcome: runtimeOutcome.value,
           sharesIn: sharesCodec.value,
         });
-        if (requestId !== refreshRequestId) return;
+        if (requestId !== refreshRequestId || !matchesTradeQuote(nextQuote, amount)) return;
         dpmQuote.value = nextQuote;
-        dpmQuoteKey.value = nextQuote ? quoteKey : null;
-        if (!nextQuote) return;
+        dpmQuoteKey.value = quoteKey;
 
         const fee = await api.polkamarkt.estimateSellTradeNetworkFee({
           marketId: marketId.value,
@@ -1084,6 +1090,7 @@ async function submit(): Promise<void> {
 
   if (
     isDisposed ||
+    receipt.value !== pendingReceipt ||
     terms.account !== accountAddress.value ||
     terms.marketId !== marketId.value ||
     terms.network !== soraNetwork.value
@@ -1131,6 +1138,7 @@ async function submitClaim(action: 'market' | 'fees'): Promise<void> {
 
   if (
     isDisposed ||
+    receipt.value !== pendingReceipt ||
     terms.account !== accountAddress.value ||
     terms.marketId !== marketId.value ||
     terms.network !== soraNetwork.value
@@ -1309,7 +1317,6 @@ onBeforeUnmount(() => {
       border: 1px solid var(--s-color-base-border-secondary);
       border-radius: var(--s-border-radius-mini);
       background: var(--s-color-utility-surface);
-      color: var(--s-color-base-content-primary);
       cursor: pointer;
       padding: $inner-spacing-small;
       text-align: start;
@@ -1322,13 +1329,13 @@ onBeforeUnmount(() => {
       }
 
       &.active {
-        border-color: var(--s-color-theme-accent);
-        background: var(--s-color-theme-accent);
-        color: var(--s-color-base-on-accent);
+        border-color: currentColor;
+        box-shadow: inset 0 0 0 1px currentColor;
+        background: color-mix(in srgb, currentColor 8%, var(--s-color-utility-surface));
       }
 
       &:focus-visible {
-        outline: 2px solid var(--s-color-theme-accent);
+        outline: 2px solid currentColor;
         outline-offset: 2px;
       }
 
@@ -1336,7 +1343,6 @@ onBeforeUnmount(() => {
         color: inherit;
         font-size: var(--s-font-size-mini);
         line-height: var(--s-line-height-mini);
-        opacity: 0.78;
       }
     }
   }

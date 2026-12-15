@@ -35,10 +35,11 @@ export type AddLiquidityState = {
   reserve: Nullable<Array<CodecString>>;
   reserveSubscription: Nullable<Subscription>;
   minted: CodecString;
-  totalSupply: CodecString;
+  totalSupply: Nullable<CodecString>;
   totalSupplySubscription: Nullable<Subscription>;
   focusedField: Nullable<AddLiquidityFocusedField>;
-  isAvailable: boolean;
+  /** A missing pool is confirmed only by a successful properties read. */
+  isAvailable: Nullable<boolean>;
   availabilitySubscription: Nullable<Subscription>;
 };
 

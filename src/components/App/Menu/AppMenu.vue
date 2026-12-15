@@ -79,8 +79,7 @@
             mode="vertical"
             background-color="transparent"
             box-shadow="none"
-            text-color="var(--s-color-base-content-tertiary)"
-            active-text-color="var(--s-color-base-content-tertiary)"
+            text-color="var(--s-color-base-content-primary)"
             active-hover-color="transparent"
           >
             <app-info-popper @open-product-dialog="openProductDialog">
@@ -430,18 +429,6 @@ onBeforeUnmount(() => {
       }
     }
 
-    &.menu-item--small {
-      .icon-container {
-        box-shadow: none;
-        margin: 0;
-        background-color: unset;
-
-        & + span {
-          margin-left: 0;
-        }
-      }
-    }
-
     &.marketing .icon-container > i {
       color: var(--s-color-action-text);
     }
@@ -718,10 +705,6 @@ onBeforeUnmount(() => {
   border-right: none;
   border-color: var(--s-color-base-content-primary);
 
-  & + .menu {
-    margin-top: $inner-spacing-small;
-  }
-
   &.s-menu {
     border-bottom: none;
     border-color: var(--s-color-base-content-primary);
@@ -745,42 +728,18 @@ onBeforeUnmount(() => {
       border-color: currentColor !important;
     }
 
-    padding-top: $inner-spacing-mini;
-    padding-bottom: $inner-spacing-mini;
-
+    padding: $inner-spacing-mini 0;
     height: initial;
     font-size: var(--s-font-size-medium);
     font-weight: 300;
     line-height: var(--s-line-height-medium);
 
-    &:not(.menu-item--small) {
-      padding-left: 0 !important;
-      padding-right: 0;
-
-      @include large-mobile {
-        padding-left: $inner-spacing-mini !important;
-        padding-right: $inner-spacing-mini;
-      }
-
-      @include tablet {
-        padding-left: $inner-spacing-mini * 2 !important;
-        padding-right: $inner-spacing-mini * 2;
-      }
+    @include large-mobile {
+      padding-inline: $inner-spacing-mini;
     }
 
-    &.menu-item--small {
-      font-size: var(--s-font-size-extra-mini);
-      font-weight: 300;
-      padding: 0;
-      line-height: var(--s-line-height-medium);
-      color: var(--s-color-base-content-secondary);
-
-      @include large-mobile {
-        padding: 0 $inner-spacing-mini;
-      }
-      @include tablet {
-        padding: 0 $inner-spacing-small;
-      }
+    @include tablet {
+      padding-inline: $inner-spacing-medium;
     }
 
     &.marketing {

@@ -117,6 +117,8 @@
     "amountText": "Betrag",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Ausgeblendete Assets",
+        "hide": "Asset ausblenden",
         "receive": "Erhalte {symbol}",
         "remove": "Asset entfernen",
         "select": "Wähle ein Asset"
@@ -745,6 +747,7 @@
             "noData": "Warten auf Marktdaten",
             "noSignal": "Kein Handelssignal",
             "paused": "Handel pausiert",
+            "quoteSkipped": "Das Angebot blieb unter dem Ziel. Es gab keinen Tausch und keine Gebühr.",
             "scheduled": "Geplanter Kauf",
             "sessionPaused": "Sitzung pausiert. Mit aktuellen Daten und neuer Zustimmung fortsetzen.",
             "started": "Simulationssitzung gestartet",
@@ -752,7 +755,8 @@
             "threshold": "Preisschwelle erreicht",
             "trade": "Tausch",
             "warmup": "Ausreichend abgeschlossene Kerzen sammeln",
-            "continued": "Sitzung fortgesetzt"
+            "continued": "Sitzung fortgesetzt",
+            "breakEven": "Position gehalten: Ein Verkauf jetzt würde den Bot unter sein Startbudget bringen."
         },
         "export": "Exportieren",
         "externalSigning": "Deine externe Wallet fordert für jeden Handel eine Signatur an.",
@@ -1235,7 +1239,8 @@
                 "stepConfirm": "Häkchen setzen und starten. Der Bot kann nur innerhalb dieser Limits tauschen.",
                 "stepPassword": "Wallet-Passwort eingeben",
                 "stepWallet": "Jeden Swap in der Wallet bestätigen",
-                "title": "Mit dem {symbol}-Bot live handeln"
+                "title": "Mit dem {symbol}-Bot live handeln",
+                "untested": "Nicht mit historischen Daten getestet. Der Bot nutzt nur Live-Preise und bleibt innerhalb dieser Limits."
             },
             "disclaimer": "Die Ergebnisse wurden mit SORA-Pooldaten vom {start} bis {end} simuliert, zu heutigen Gebühren ({fee} XOR Netzwerkgebühr, {swap}% Poolgebühr) und mit 0,5% Kursabweichung. Vergangene Ergebnisse garantieren keine künftigen Renditen.",
             "drawdown": "Größter Rückgang",
@@ -1265,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Bereit",
                 "thin": "Pool zu klein",
-                "watch": "Kein Bot"
+                "watch": "Kein Bot",
+                "live": "Nur Live-Preise"
             },
             "mesh": {
                 "summary": "{robust} bestanden · {killed} verworfen",
@@ -1350,9 +1356,20 @@
                 "neutralAbove": "Der Preis liegt bei {value} gegenüber seinem {window}-h-Durchschnitt. Der Bot kauft bei {threshold} oder darüber.",
                 "warmup": "Noch nicht genug aktuelle Preise, um die Regel zu prüfen.",
                 "unavailable": "Aktuelle Preise sind gerade nicht verfügbar."
+            },
+            "live": {
+                "title": "Kein Test mit historischen Daten",
+                "pool": "Aktuell im Pool: {xor} XOR und {token} {symbol}",
+                "note": "Dieser Pool ist zu neu für einen Test mit historischen Daten. Der Bot nutzt Live-Preise: Er kauft {symbol} nach einem starken Preisrückgang und verkauft, sobald sich der Preis erholt hat.",
+                "dip": "Kaufen nach einem Rückgang von",
+                "costs": "Jeder Swap kostet etwa {fee} XOR plus {swap}% Poolgebühr.",
+                "roundTrip": "Die Verkaufsschwelle deckt Kauf und Verkauf ab: etwa {cost}% für Preiseinfluss und Gebühren.",
+                "breakEven": "Der Bot verkauft nur, wenn er nach Gebühren noch über seinem Startbudget läge."
             }
         },
         "studio": {
+            "activeRangeTarget": "Zum Referenzkurs muss das Kaufangebot den Auftragswert und beide Gebühren decken. Ab einer Tagesspanne von 15 % kommen 15 % hinzu. Verkauft die gesamte Position ab einem Nettogewinn von 5 %. Kauft nicht mehr, sobald das XOR-Guthaben mindestens 10 % über dem Anfangswert liegt. Offene Positionen können an Wert verlieren.",
+            "adaptiveTarget": "Nur realisierte Gewinne können größere Aufträge finanzieren. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Liegt der maximale Auftragswert bei höchstens 3 XOR und betragen beide Netzwerkgebühren zusammen höchstens 12 % des Startbetrags, kann der Bot bis zu 70 % der Gewinne einsetzen, höchstens aber 45 % des Startbetrags. Bei Positionen aus erhöhten Aufträgen mit 12 bis 24 Stunden Haltedauer kann der Bot dann 1,5 % Nettogewinn akzeptieren, sonst 2 %. Kursprüfungen können einen Kauf verhindern. Der Rückgang vom Höchststand kann größer ausfallen als geschätzt.",
             "botName": "{idea} · {symbol}",
             "calculating": "Wird berechnet…",
             "chart": {
@@ -1375,7 +1392,17 @@
                 "summary": "Käufe: {buys}, Verkäufe: {sells} in beiden Hälften.",
                 "title": "Kurs und Trades"
             },
+            "costGuard": "Kauft nicht, wenn die geschätzten Kosten den Abstand zwischen Kauf- und Verkaufskurs übersteigen.",
+            "curveTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 17,5 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
+            "dynamicMaximum": "Maximaler Auftragswert",
+            "dynamicRange": "Basisauftrag {base} XOR · Höchstens {max} XOR",
+            "dynamicRecoveryTarget": "An ruhigen Tagen kann der Wert zum Referenzkurs den Auftragswert samt Gebühren um bis zu 6 % des Auftragswerts unterschreiten. In den ersten 6 Stunden jedes Loses liegt das Ziel nach Gebühren bei 25 %, wenn noch mehr als 24 Stunden bleiben und die bisherigen Gewinne unter 30 % des Auftragswerts liegen. Sonst liegt das Ziel beim ersten Los nach Gebühren 18 Stunden lang bei 10 %, danach reicht Kostendeckung. Bei weiteren Losen liegt das Ziel bei 12 %, dann bei 5 %, 3 % oder Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren. Die Kaufprüfung kalkuliert mindestens 9 % des Auftragswerts für Gebühren ein. Berechnet werden nur die tatsächlichen Gebühren.",
+            "dynamicTarget": "Jede Erhöhung ist auf den Nettogewinn aus abgeschlossenen Verkäufen und höchstens 50 % des Startbetrags begrenzt. Unverkaufte DAI werden dafür nie verwendet. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Hält der Bot eine Position aus einem erhöhten Auftrag 12 bis 24 Stunden, kann er einen Gewinn von 2 % nach Gebühren akzeptieren.",
+            "earlierTests": "Frühere Tests über {days} Tage",
+            "edgeTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 15 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
             "fairness": "Die erste Hälfte dient zum Abstimmen, die zweite zur Prüfung. Werden die Einstellungen so lange geändert, bis die zweite Hälfte gut aussieht, ist die Prüfung nicht mehr fair. Vergangene Ergebnisse garantieren keine künftigen Renditen.",
+            "fixedTerms": "Erstellen Sie einen neuen Papier-Bot, um diese geprüften Einstellungen zu ändern.",
+            "guardedTarget": "Der Bot kann Aufträge auf 75 % oder 50 % der Basisgröße reduzieren oder auslassen. Das Risikobudget von 8 % bezieht sich auf den höchsten Portfoliowert und gilt nur für neue Käufe. Verluste können höher ausfallen. Ist ein Verkauf gesperrt oder nicht möglich, zählt die Position mit null. Erst nach dem Verkauf sind die XOR verfügbar.",
             "idea": "Idee",
             "intro": "Markt und Idee wählen, dann ihre Regeln mit historischen SORA-Pooldaten abstimmen. Alle Ansichten zeigen dieselbe Auswahl: eine Säule im 3D-Diagramm anklicken, die Linien im Kursdiagramm ziehen oder die Linien im letzten Diagramm eingrenzen.",
             "labImportInvalid": "Dieser Entwurf aus Strategy Studio ist ungültig oder seine Token-Metadaten sind nicht verfügbar. Öffnen Sie ihn erneut aus dem Studio, bevor Sie Experimente starten.",
@@ -1390,9 +1417,12 @@
                 "title": "Ergebnisse nach Einstellung"
             },
             "loading": "Historische Pooldaten werden geladen…",
+            "lotCost": "Wartet, bis der geschätzte Verkaufserlös diesen Kauf und beide Netzwerkgebühren deckt. Beim tatsächlichen Verkauf kann dennoch ein Verlust in XOR entstehen.",
             "market": "Markt",
+            "momentumTarget": "An ruhigen Tagen darf der Wert des Erstkaufs zum Tageshoch den Auftragswert samt Gebühren um bis zu 6 % des Auftragswerts unterschreiten. Beim ersten Los liegt das Ziel nach Gebühren 18 Stunden lang bei 10 %, danach reicht Kostendeckung. Bei weiteren Losen sinkt das Ziel zum Ende hin von 12 % auf 5 % oder auf Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren.",
             "newIdea": "Neu",
             "openLab": "Im Strategielabor öffnen",
+            "openLot": "Noch offen",
             "outcomes": {
                 "first": "Erste Hälfte",
                 "holding": "Haltezeit",
@@ -1413,6 +1443,7 @@
                 "amount": "Ordergröße",
                 "average": "Verkaufsdurchschnitt",
                 "buy": "Kauf unter Durchschnitt",
+                "ceiling": "Maximal über dem Durchschnitt",
                 "choppy": "Anteil in eine Richtung",
                 "choppyWindow": "Schwankung über",
                 "drop": "Stärke des Einbruchs",
@@ -1431,14 +1462,32 @@
                 "percentile": "Seltenste Stunden",
                 "pull": "Stärke der Rückkehr",
                 "pullWindow": "Rückkehr gemessen über",
+                "rise": "Mindestanstieg in 24 Stunden",
                 "rsiWindow": "Bewegungen über",
                 "sell": "Verkauf über Durchschnitt",
                 "window": "Durchschnitt über"
             },
+            "positionOpen": "Der Bot hält noch {amount} {symbol}. Die geschätzten Verkaufskosten sind im Ergebnis enthalten.",
+            "positionUnpriced": "Der Bot hält noch {amount} {symbol}. Da der Bot innerhalb seiner Limits nicht die gesamte Position verkaufen kann, fließt sie mit 0 XOR ins Ergebnis ein.",
+            "quoteTarget": "Zum Durchschnittskurs beim Signal muss die beim Kauf mindestens erhaltene Menge den Auftragswert, beide Netzwerkgebühren und einen Puffer von 10 % decken. Nach beiden Gebühren muss der Verkauf mindestens 5 % mehr als den Auftragswert einbringen. Die Position kann offen bleiben und an Wert verlieren.",
+            "rangeSwitchTarget": "Zum Referenzkurs muss das Kaufangebot den Auftragswert und beide Gebühren decken, bei schwachen oder stark schwankenden Märkten zusätzlich bis zu 15 %. Verkauft die gesamte Position ab einem Nettogewinn von 10 %. Offene Positionen können an Wert verlieren.",
+            "reboundTarget": "An ruhigen Tagen kann der Wert zum Referenzkurs den Auftragswert samt Gebühren um bis zu 6 % des Auftragswerts unterschreiten. Beim ersten Los liegt das Ziel nach Gebühren 18 Stunden lang bei 10 %, danach reicht Kostendeckung. Bei weiteren Losen liegt das Ziel bei 12 %, dann bei 5 %, 3 % oder Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren. Die Kaufprüfung kalkuliert mindestens 9 % des Auftragswerts für Gebühren ein. Berechnet werden nur die tatsächlichen Gebühren. Simulierte Käufe nutzen höchstens 95 % des Limits für die Preisauswirkung.",
             "recipes": {
+                "active-range": {
+                    "idea": "Nutzt das obere Quartil der jüngsten Kurse, um öfter zu kaufen. Bei größerer Spanne wechselt der Bot auf die letzten 24 Stunden.",
+                    "name": "Aktive Preisspanne"
+                },
+                "base": {
+                    "idea": "Kauft nach einem starken Rückgang einmal, sobald der Verkaufsdruck nachlässt. Bei einem Kurssprung oder einer Erholung über den Durchschnitt tauscht der Bot die gesamte Position zurück in XOR.",
+                    "name": "Starker Rücksetzer"
+                },
                 "breakout": {
                     "idea": "Kauft, wenn der Kurs ein neues Hoch erreicht, und verkauft bei einem neuen Tief.",
                     "name": "Neues Hoch"
+                },
+                "daily": {
+                    "idea": "Kauft einmal unter dem Durchschnitt, wenn der Kurs in 24 Stunden gestiegen ist. Versucht bei einem Kurssprung oder einer Erholung über den Durchschnitt zu verkaufen.",
+                    "name": "Tageserholung"
                 },
                 "dip": {
                     "idea": "Kauft, wenn der Kurs deutlich unter seinen jüngsten Durchschnitt fällt, und verkauft, wenn er sich erholt. Die fertigen Bots nutzen diese Idee.",
@@ -1452,17 +1501,45 @@
                     "idea": "Kauft bei Rückgängen nur, wenn der Kurs zuletzt nach jeder Bewegung zum Durchschnitt zurückgekehrt ist.",
                     "name": "Rückfedernder Markt"
                 },
+                "exhaustion": {
+                    "idea": "Kauft einmal, wenn der Kurs weit unter dem Durchschnitt liegt und zuletzt Kursverluste überwogen. Bei einem Kurssprung oder einer Erholung über den Durchschnitt tauscht der Bot die gesamte Position zurück in XOR.",
+                    "name": "Überverkauft mit Abschlag"
+                },
+                "momentum-range": {
+                    "idea": "Nach einem kurzen Anstieg kann ein früher Erstkauf das Tageshoch nutzen, wenn der Kurs unter 110 % des Anfangskurses im betrachteten Zeitraum liegt und die Tagesspanne unter 40 % bleibt.",
+                    "name": "Momentum-Spanne"
+                },
+                "momentum-swing": {
+                    "idea": "Ein Anstieg um mindestens 3 % in drei Tagen kann den Erstkauf ermöglichen. Bei größeren Spannen muss der Kurs nahe am Zweitageshoch liegen. Nach hohen Gewinnen kann der Bot gegen Ende mit kleinerem Puffer erneut kaufen.",
+                    "name": "Momentum-Swing"
+                },
                 "oversold": {
                     "idea": "Kauft, wenn fast jede jüngste Kursbewegung nach unten ging, und verkauft, wenn der Kurs wieder über dem Durchschnitt liegt.",
                     "name": "Erholung nach Überverkauf"
+                },
+                "patient": {
+                    "idea": "Kauft einmal weit unter dem Durchschnitt, wenn in 48 Stunden die Verluste die Gewinne überwiegen. Versucht bei einem Kurssprung oder einer Erholung über den Durchschnitt zu verkaufen.",
+                    "name": "Geduldiger Einstieg"
                 },
                 "peak": {
                     "idea": "Kauft, wenn der Kurs weit unter seinem jüngsten Hoch liegt, und verkauft, wenn er sich bis zum Durchschnitt erholt.",
                     "name": "Weit unter dem Hoch"
                 },
+                "quiet-range": {
+                    "idea": "Sucht nach Abschlägen, wenn die Kurse zwei Tage lang in einer engen Spanne bleiben. Für den Erstkauf müssen mehr als 24 Stunden übrig sein. Nach hohen Gewinnen bleibt der Puffer größer.",
+                    "name": "Ruhige Spanne"
+                },
+                "quiet-swing": {
+                    "idea": "Handelt auch in ruhigen Phasen. Kann später kaufen und nach hohen Gewinnen geringere Abschläge akzeptieren.",
+                    "name": "Ruhiger Swing"
+                },
                 "range": {
                     "idea": "Kauft bei Rückgängen nur, solange der Kurs hin und her schwankt, statt in eine Richtung zu laufen.",
                     "name": "Rückgang im Seitwärtsmarkt"
+                },
+                "range-switch": {
+                    "idea": "Bei enger Spanne kauft der Bot unter dem Durchschnitt. Bei starken Schwankungen nutzt er den Median oder das obere Quartil der letzten 24 Stunden.",
+                    "name": "Wechsel der Preisspanne"
                 },
                 "rare-drop": {
                     "idea": "Kauft nur, wenn der Rückgang dieser Stunde zu den größten der letzten Stunden gehört und der Kurs deutlich unter dem Durchschnitt liegt.",
@@ -1472,20 +1549,87 @@
                     "idea": "Kauft beim Rückgang und verkauft, wenn sich der Kurs erholt oder sobald er schnell steigt.",
                     "name": "Schnelle Erholung"
                 },
+                "rebound-range": {
+                    "idea": "Prüft an ruhigen Tagen vor Nutzung des Tageshochs, ob sich der Kurs über zwei Tage erholt hat. Zusätzliche Gebote für den Erstkauf erfordern mehr als 72 Stunden Restzeit.",
+                    "name": "Erholung im Kursband"
+                },
+                "rebound-swing": {
+                    "idea": "Erlaubt zusätzliche Gebote für den Erstkauf, bis noch 48 Stunden verbleiben. Nach hohen Gewinnen kann der Bot gegen Ende mit kleinerem Puffer erneut kaufen.",
+                    "name": "Erholungs-Swing"
+                },
+                "rebound-target": {
+                    "idea": "Kauft unter dem Durchschnitt. Prüft bei einem Kurssprung oder einer Erholung über den Durchschnitt, ob ein Verkauf möglich ist.",
+                    "name": "Kursziel bei Erholung"
+                },
+                "recovery-range": {
+                    "idea": "Achtet auf eine Erholung, sobald sich die Kurse stabilisieren. Bei wenig Restzeit lässt der Bot manche hohen Abschläge aus. Nach hohen Gewinnen hält er einen größeren Puffer vor.",
+                    "name": "Spanne nach Stabilisierung"
+                },
+                "recovery-swing": {
+                    "idea": "Achtet auf eine Erholung, sobald sich die Kurse stabilisieren. Nach hohen Gewinnen kann der Bot mit geringerem Abschlag erneut kaufen.",
+                    "name": "Swing nach Stabilisierung"
+                },
+                "reserve-range": {
+                    "idea": "Nutzt die jüngsten Hochs und oberen Quartile. Bei einer Tagesspanne von 12–20 % können Kursbewegungen in beide Richtungen den Puffer für den ersten Kauf auf 2 % senken.",
+                    "name": "Spanne mit Reserve"
+                },
+                "reserve-swing": {
+                    "idea": "Folgt den Regeln von „Spanne mit Reserve“. Liegt die Tagesspanne über 20 % und unter 50 %, kann ein kürzlich erreichtes Hoch den ersten Kauf mit 8 % Puffer ermöglichen.",
+                    "name": "Swing mit Reserve"
+                },
+                "session-pulse": {
+                    "idea": "Nutzt die jüngsten Hochs und oberen Quartile. Bei einer Tagesspanne von 12–20 % braucht der erste Kauf nach Gebühren 2 % Puffer, jeder weitere 5 %.",
+                    "name": "Sitzungspuls"
+                },
+                "session-swing": {
+                    "idea": "Nutzt die jüngsten Hochs und oberen Quartile. Bei einer Tagesspanne von 12–20 % oder einem neuen Hoch in einer größeren Spanne braucht jeder Kauf nach Gebühren 5 % Puffer.",
+                    "name": "Sitzungsswing"
+                },
+                "smart": {
+                    "idea": "Kombiniert „Spanne nach Stabilisierung“ und „Swing nach Stabilisierung“ in einem Simulationsbot. Zu Beginn können auch „Ruhige Spanne“ und „Momentum-Spanne“ einen Kauf auslösen, wenn beide ein Kaufsignal geben. Alle vier teilen sich ein Guthaben und ein Gebührenbudget.",
+                    "name": "Intelligent"
+                },
                 "steady-dip": {
                     "idea": "Wie „Bei Kursrückgang kaufen“, lässt aber Rückgänge aus, wenn der Kurs in der letzten Woche stark gefallen ist.",
                     "name": "Rückgang in ruhiger Woche"
                 },
+                "super-smart": {
+                    "idea": "Kombiniert vier Strategien. Nach gewinnbringenden Verkäufen kann der Bot mit geringerem Abschlag erneut kaufen. Gegen Ende der Sitzung prüft er Käufe strenger. Bei steigenden Kursen kann er das Gewinnziel für weitere Verkäufe auf 5 % senken. Verluste sind möglich.",
+                    "name": "Superintelligent"
+                },
+                "super-smart-flex": {
+                    "idea": "An ruhigen Tagen mit starker Kursunterstützung kann der erste Auftrag den Basisbetrag um 15 % übersteigen. Mit realisierten Gewinnen kann der Bot weitere Aufträge auf das 1,5-Fache des Basisbetrags erhöhen. Größere Geschäfte können zu höheren Verlusten führen.",
+                    "name": "Superintelligent · Dynamisch"
+                },
+                "swing-premium": {
+                    "idea": "Nutzt das obere Quartil der jüngsten Kurse. Ab einer Tagesspanne von 12 % zählen nur die letzten 24 Stunden. Ab 50 % ist ein größerer Abschlag nötig.",
+                    "name": "Swing-Prämie"
+                },
+                "swing-return": {
+                    "idea": "Nutzt das obere Quartil der jüngsten Kurse. Ab einer Tagesspanne von 12 % zählen nur die letzten 24 Stunden.",
+                    "name": "Swing-Rendite"
+                },
                 "trend": {
                     "idea": "Kauft, wenn der Kurs über seinen Durchschnitt steigt, und verkauft, wenn er wieder darunter fällt.",
                     "name": "Dem Trend folgen"
+                },
+                "turn": {
+                    "idea": "Wartet auf einen Rückgang, eine Seitwärtsphase und einen leichten Anstieg und kauft dann einmal. Bei einem Kurssprung oder einer Erholung über den Durchschnitt tauscht der Bot die gesamte Position zurück in XOR.",
+                    "name": "Bestätigte Wende"
+                },
+                "two-way": {
+                    "idea": "Kauft unter dem Durchschnitt, wenn der Kurs in den letzten 24 Stunden gestiegen und gefallen ist. Prüft stündlich, ob die gesamte Position verkauft werden kann.",
+                    "name": "Kauf bei Kursschwankungen"
                 }
             },
+            "recoveryTarget": "An ruhigen Tagen kann der Wert zum Referenzkurs den Auftragswert samt Gebühren um bis zu 6 % des Auftragswerts unterschreiten. In den ersten 6 Stunden jedes Loses liegt das Ziel nach Gebühren bei 25 %, wenn noch mehr als 24 Stunden bleiben und die bisherigen Gewinne unter 30 % des Auftragswerts liegen. Sonst liegt das Ziel beim ersten Los nach Gebühren 18 Stunden lang bei 10 %, danach reicht Kostendeckung. Bei weiteren Losen liegt das Ziel bei 12 %, dann bei 5 %, 3 % oder Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren. Die Kaufprüfung kalkuliert mindestens 9 % des Auftragswerts für Gebühren ein. Berechnet werden nur die tatsächlichen Gebühren. Simulierte Käufe nutzen höchstens 95 % des Limits für die Preisauswirkung.",
+            "reserveTarget": "Das erste Los zielt nach Gebühren auf 10 % Gewinn. Nach 96 Stunden reicht Kostendeckung. Bei weiteren Losen sinkt das Ziel nach 60 Stunden von 12 % auf 5 %. In den letzten 96 Stunden gelten strengere Regeln für den Wiedereinstieg. Ab 36 Stunden vor Schluss reicht Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren.",
             "result": {
                 "first": "Erste Hälfte",
                 "second": "Zweite Hälfte",
                 "title": "Ihre Strategie"
             },
+            "roundTripCost": "Geschätzte Kosten für den Rücktausch zum selben Kurs",
             "rule": {
                 "drawdownBelow": "Kurs ggü. {window}-h-Hoch unter {value}%",
                 "efficiencyBelow": "Unter {value}% der Bewegungen in {window} Std. gingen in eine Richtung",
@@ -1494,12 +1638,21 @@
                 "rsiBelow": "Aufwärtsbewegungen unter {value}% aller Bewegungen in {window} Std.",
                 "sellAny": "Verkaufen, wenn eine dieser Bedingungen zutrifft"
             },
+            "saleMinimum": "Mindesterlös beim Verkauf",
+            "sessionMinimum": "Anfänglicher Mindesterlös beim Verkauf",
+            "sessionTarget": "Stoppt Käufe 12 Stunden vor Schluss. Ziel nach Gebühren sind 12 % des Auftragswerts, nach 60 Stunden Haltedauer 5 %. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren.",
+            "shieldTarget": "Jede Erhöhung ist auf den Nettogewinn aus abgeschlossenen Verkäufen und höchstens 50 % des Startbetrags begrenzt. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. In den letzten 72 Stunden prüft der Bot weitere Käufe besonders gründlich. Hält er eine größere Position 12 bis 24 Stunden, kann er 1,5 % Nettogewinn akzeptieren, wenn das Auftragslimit höchstens 3 XOR beträgt und beide Netzwerkgebühren zusammen 12 % des Startbetrags nicht übersteigen. Sonst sind es 2 %. Verluste sind möglich.",
+            "skippedQuotes": "Übersprungene Angebote",
+            "smartTarget": "Für weitere Käufe nutzt „Intelligent“ die Strategie „Swing nach Stabilisierung“, wenn beide Netzwerkgebühren zusammen höchstens 8 % des Auftragswerts betragen. Sonst gilt „Spanne nach Stabilisierung“.",
             "steps": {
                 "check": "Mit der zweiten Hälfte prüfen",
                 "paper": "In der Simulation ausprobieren",
                 "pick": "Markt und Idee wählen",
                 "tune": "Mit der ersten Hälfte abstimmen"
             },
+            "superSmartTarget": "Zusätzliche Prüfungen gelten beim ersten Kauf, wenn die Netzwerkgebühren zusammen 12 % des Auftragswerts übersteigen, und bei weiteren Käufen, wenn der bisherige Nettogewinn unter 25 % des Auftragswerts liegt. Beim Prüfen des Abschlags zählt „Superintelligent“ jede Folge gleicher Schlusskurse nur einmal. So kann der Bot früher kaufen oder bei fallenden Kursen späte Wiederholungskäufe ausschließen. Der Bot prüft auch, welche Kursniveaus bei zwei aufeinanderfolgenden Stundenschlüssen gehalten wurden. Fällt der Kurs in 48 Stunden um mindestens 30 %, verschärft er die Kaufbedingungen.",
+            "swingPremiumTarget": "Zum Referenzkurs muss das Kaufangebot den Auftragswert, beide Gebühren und bis zu 20 % zusätzlich decken. Verkauft die gesamte Position, wenn der Erlös nach Gebühren mindestens 8 % über dem Auftragswert liegt. Beim Warten auf diesen Kurs kann die Position offen und im Minus bleiben.",
+            "swingReturnTarget": "Kauft nur, wenn das Angebot zum Referenzkurs den Auftragswert und beide Gebühren deckt. Meist sind 15 % zusätzlich nötig. Verkauft die gesamte Position, wenn der Erlös nach Gebühren mindestens 2 % über dem Auftragswert liegt. Die Position kann offen bleiben und an Wert verlieren.",
             "title": "Eigenen Bot bauen",
             "units": {
                 "hours": "{value} Std.",
@@ -1507,7 +1660,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "XOR-Guthaben vor dem Verkauf von {symbol}"
         },
         "receiveToken": "Handelstoken",
         "research": {
@@ -1654,7 +1808,8 @@
             "validationNote": "Jeder Test folgt auf seinen Trainingszeitraum mit einer Kerze Abstand und frischem Kapital. Die Parametersuche sieht nur Trainingsdaten. Wiederholte Regeländerungen nach Sichtung der Testergebnisse können den Testsatz überanpassen; reserviere einen neuen Zeitraum für die abschließende Bewertung.",
             "validationTitle": "Kreuzvalidierung",
             "validationWalkForward": "Walk-forward",
-            "verifiedHistory": "Reale Markthistorie"
+            "verifiedHistory": "Reale Markthistorie",
+            "liveData": "Live-Preise · nicht getestet"
         },
         "resume": "Fortsetzen",
         "reusableCapital": "Wiederverwendbares Handelskapital",
@@ -2436,19 +2591,19 @@
                 "dismiss": "Führer entlassen",
                 "receiptError": "Der Beleg konnte nicht heruntergeladen werden. Versuche es erneut. Dein Burn-Eintrag bleibt unverändert."
             },
+            "burnMore": "Mehr verbrennen",
+            "more": "So funktioniert es",
             "how": {
                 "enter": "Geben Sie ein, wie viel XOR Sie verbrennen möchten, und prüfen Sie die TS-Schätzung.",
                 "burn": "Verbrennen Sie die XOR. Sie sind danach endgültig weg.",
                 "claim": "Fordern Sie Ihre TS zum Start auf tonswap.org mit derselben Wallet an."
             },
-            "more": "So funktioniert es",
             "steps": {
                 "sent": "Gesendet",
                 "included": "Im Block",
                 "final": "Endgültig",
                 "reserved": "TS reserviert"
-            },
-            "burnMore": "Mehr verbrennen"
+            }
         },
         "sent": "Burn gesendet. Ihre Summen werden aktualisiert, sobald der Block final ist."
     },
@@ -3794,7 +3949,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "PNG herunterladen",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3802,10 +3957,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Bild teilen",
+            "telegram": "Link über Telegram teilen",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Link auf X teilen"
         },
         "sparkline": {
             "ariaLabel": "JA {yes} / NEIN {no}",
@@ -4321,6 +4477,7 @@
     "swap": {
         "confirmSwap": "Tausch bestätigen",
         "errorFetching": "Fehler beim Abrufen der Daten",
+        "fiatValueChange": "Wertänderung in Fiatwährung",
         "insufficientAmount": "Unzureichende {tokenSymbol} Menge",
         "insufficientLiquidity": "Unzureichende Liquidität",
         "liquidityProviderFee": "Liquiditätsanbietergebühr",
@@ -4337,7 +4494,9 @@
     },
     "swapText": "Tauschen",
     "tokens": {
-        "assetId": "Asset-ID"
+        "assetId": "Asset-ID",
+        "assetOrder": "Zuerst native Token nach Asset-ID, dann weitere Token nach Symbol",
+        "rowOrderHint": "Die Zeilennummern folgen der aktuellen Sortierung. Wähle #, um zuerst native Token nach Asset-ID und dann alle anderen Token nach Symbol anzuzeigen."
     },
     "tooltips": {
         "accounts": "Konten sind digitale Adressen, die das Vermögen des Benutzers im Netzwerk enthalten. Jedes Konto ist mit einer eindeutigen öffentlichen Adresse und einem privaten Schlüssel verknüpft, der es dem Benutzer ermöglicht, auf sein Vermögen zuzugreifen und es zu verwalten.",

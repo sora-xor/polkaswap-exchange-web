@@ -49,6 +49,20 @@ vi.mock('@soramitsu-ui/ui/components', async () => {
 import SPagination from '@/lib/soramitsu-ui/components/Pagination/SPagination.vue';
 
 describe('SPagination compatibility', () => {
+  it('uses the first page size by default and updates both models independently', async () => {
+    const wrapper = mount(SPagination, { props: { total: 42, pageSizes: [5, 10] } });
+    const progress = wrapper.get('[data-testid="pagination-progress"]');
+    expect(progress.text()).toBe('1—5 of 42');
+
+    await wrapper.findAll('[data-testid="page-button"]')[1].trigger('click');
+    expect(wrapper.emitted('update:currentPage')).toEqual([[2]]);
+    expect(progress.text()).toBe('6—10 of 42');
+
+    wrapper.getComponent({ name: 'SDropdownStub' }).vm.$emit('update:modelValue', 10);
+    expect(wrapper.emitted('update:pageSize')).toEqual([[10]]);
+    expect(wrapper.emitted('update:currentPage')).toHaveLength(1);
+  });
+
   it('renders legacy slot layout when layout=slot is used', () => {
     const wrapper = mount(SPagination, {
       props: {

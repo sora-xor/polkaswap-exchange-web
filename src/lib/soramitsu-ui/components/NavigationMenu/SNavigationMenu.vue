@@ -5,12 +5,6 @@ import { usePassiveModel } from '@soramitsu-ui/ui/composables/passive-model';
 const props = withDefaults(
   defineProps<{
     /**
-     * Selected item value
-     *
-     * @default ''
-     */
-    modelValue?: string;
-    /**
      * Sets collapsed state, which makes menu narrow if true
      *
      * @default false
@@ -18,11 +12,11 @@ const props = withDefaults(
     collapsed?: boolean;
   }>(),
   {
-    modelValue: '',
     collapsed: false,
   }
 );
 
+/** The selected item value, or an empty string when nothing is selected. */
 const rawModel = defineModel<string>('modelValue', { default: '' });
 const model = usePassiveModel(rawModel);
 

@@ -117,6 +117,8 @@
     "amountText": "Částka",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Skrytá aktiva",
+        "hide": "Skrýt aktivum",
         "receive": "Přijmout {symbol}",
         "remove": "Odebrat aktivum",
         "select": "Vyberte aktivum"
@@ -745,6 +747,7 @@
             "noData": "Čekání na tržní data",
             "noSignal": "Žádný obchodní signál",
             "paused": "Obchodování pozastaveno",
+            "quoteSkipped": "Nabídka nedosáhla cíle. Ke směně nedošlo a žádný poplatek se neúčtoval.",
             "scheduled": "Plánovaný nákup",
             "sessionPaused": "Relace pozastavena. Pokračujte s čerstvými daty a souhlasem.",
             "started": "Simulovaná relace spuštěna",
@@ -752,7 +755,8 @@
             "threshold": "Cenový práh dosažen",
             "trade": "Směna",
             "warmup": "Shromažďování uzavřených svíček",
-            "continued": "Relace obnovena"
+            "continued": "Relace obnovena",
+            "breakEven": "Pozice se drží: kdyby bot prodal teď, měl by méně než počáteční rozpočet."
         },
         "export": "Exportovat",
         "externalSigning": "Externí peněženka požádá o podpis každého obchodu.",
@@ -1235,7 +1239,8 @@
                 "stepConfirm": "Zaškrtněte políčko a spusťte. Bot může směňovat jen v rámci těchto limitů.",
                 "stepPassword": "Zadejte heslo peněženky",
                 "stepWallet": "Schvalujte každou směnu ve své peněžence",
-                "title": "Spustit bota {symbol} naostro"
+                "title": "Spustit bota {symbol} naostro",
+                "untested": "Netestováno na historických datech. Bot používá jen aktuální ceny a drží se v rámci těchto limitů."
             },
             "disclaimer": "Výsledky pocházejí ze simulace na datech poolů SORA od {start} do {end} s dnešními poplatky (síťový poplatek {fee} XOR, poplatek poolu {swap}%) a skluzem 0,5%. Minulé výsledky nezaručují budoucí výnosy.",
             "drawdown": "Největší propad",
@@ -1265,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Připraven",
                 "thin": "Příliš malý pool",
-                "watch": "Bez bota"
+                "watch": "Bez bota",
+                "live": "Jen aktuální ceny"
             },
             "mesh": {
                 "summary": "Prošlo: {robust} · vyřazeno: {killed}",
@@ -1350,9 +1356,20 @@
                 "neutralAbove": "Cena je {value} oproti průměru za {window} h. Bot nakupuje při {threshold} nebo výš.",
                 "warmup": "Zatím není dost aktuálních cen na ověření pravidla.",
                 "unavailable": "Aktuální ceny teď nejsou k dispozici."
+            },
+            "live": {
+                "title": "Bez testu na historických datech",
+                "pool": "V poolu je teď {xor} XOR a {token} {symbol}",
+                "note": "Tento pool je příliš nový, aby se dal otestovat na historických datech. Bot používá aktuální ceny: nakupuje {symbol} po velkém poklesu ceny a prodává, když se cena zotaví.",
+                "dip": "Koupit po poklesu o",
+                "costs": "Každý swap stojí asi {fee} XOR plus poplatek poolu {swap}%.",
+                "roundTrip": "Prodejní hranice pokrývá nákup i prodej: asi {cost}% za cenový dopad a poplatky.",
+                "breakEven": "Bot prodává jen tehdy, když by mu po poplatcích zůstalo víc než počáteční rozpočet."
             }
         },
         "studio": {
+            "activeRangeTarget": "Při referenční ceně musí množství nabízené při nákupu pokrýt hodnotu příkazu a oba poplatky. Jakmile denní rozpětí dosáhne 15 %, musí pokrýt ještě 15 % navíc. Prodá celou pozici při čistém zisku alespoň 5 %. Přestane nakupovat, jakmile je zůstatek XOR alespoň o 10 % vyšší než na začátku. Otevřené pozice mohou ztrácet hodnotu.",
+            "adaptiveTarget": "K navýšení příkazů lze použít jen zisky z vypořádaných prodejů. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Je-li maximální příkaz nejvýše 3 XOR a součet obou síťových poplatků nepřesahuje 12 % počáteční částky, může navýšení činit až 70 % zisku, nejvýše však 45 % počáteční částky. U pozic ze zvýšených příkazů držených 12 až 24 hodin může bot v tomto případě přijmout čistý zisk 1,5 %, jinak 2 %. Kontrola ceny může nákupu zabránit. Pokles hodnoty od maxima může překročit odhady.",
             "botName": "{idea} · {symbol}",
             "calculating": "Výpočet…",
             "chart": {
@@ -1375,7 +1392,17 @@
                 "summary": "Nákupy: {buys}, prodeje: {sells} v obou polovinách.",
                 "title": "Cena a obchody"
             },
+            "costGuard": "Vynechá nákup, pokud odhadované náklady převýší rozdíl mezi nákupní a prodejní cenou.",
+            "curveTarget": "První příkaz může využít o 17,5 % více kapitálu ještě před dosažením zisku. Bot to dovolí pouze při dopadu na cenu nejvýše 2,5 %. Další navýšení se hradí pouze z realizovaných zisků. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Může dojít ke ztrátě.",
+            "dynamicMaximum": "Maximální výše příkazu",
+            "dynamicRange": "Základní příkaz {base} XOR · Nejvýše {max} XOR",
+            "dynamicRecoveryTarget": "V klidných dnech může při ocenění referenční cenou chybět k pokrytí příkazu a poplatků až 6 % hodnoty příkazu. Prvních 6 hodin po nákupu každé dávky bot cílí na zisk 25 % po odečtení poplatků, pokud do konce zbývá více než 24 hodin a dosavadní zisk je nižší než 30 % hodnoty příkazu. Jinak je u první dávky cílem po odečtení poplatků zisk 10 % po dobu 18 hodin, pak pokrytí nákladů. U dalších dávek je cílem 12 %, pak 5 %, 3 % nebo pokrytí nákladů. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více. Při kontrole nákupu se na poplatky počítá alespoň s 9 % hodnoty příkazu. Účtují se jen skutečné poplatky.",
+            "dynamicTarget": "Navýšení nesmí překročit čistý zisk z dokončených prodejů ani 50 % počáteční částky. Neprodané DAI se k navýšení příkazu nikdy nepoužijí. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Pokud bot drží pozici ze zvýšeného příkazu 12 až 24 hodin, může přijmout zisk 2 % po odečtení poplatků.",
+            "earlierTests": "Dřívější testy na {days} dnů",
+            "edgeTarget": "První příkaz může využít o 15 % více kapitálu ještě před dosažením zisku. Bot to dovolí pouze při dopadu na cenu nejvýše 2,5 %. Další navýšení se hradí pouze z realizovaných zisků. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Může dojít ke ztrátě.",
             "fairness": "První polovina slouží k ladění a druhá ke kontrole. Když budete nastavení měnit, dokud druhá polovina nebude vypadat dobře, kontrola už není poctivá. Minulé výsledky nezaručují budoucí výnosy.",
+            "fixedTerms": "Chcete-li tato ověřená nastavení změnit, vytvořte nového bota pro simulované obchodování.",
+            "guardedTarget": "Bot může snížit objem příkazu na 75 % nebo 50 % základu nebo ho vynechat. Rizikový rozpočet 8 % se počítá z nejvyšší hodnoty portfolia a platí jen pro nové nákupy. Ztráty mohou být vyšší. Pokud je prodej blokovaný nebo nedostupný, pozice se oceňuje nulou. XOR lze použít až po dokončení prodeje.",
             "idea": "Nápad",
             "intro": "Vyberte trh a nápad a pak vylaďte jeho pravidla na historických datech poolů SORA. Všechny pohledy ukazují stejnou volbu: klikněte na sloupec ve 3D grafu, posuňte čáry v cenovém grafu nebo zužte výběr čar v posledním grafu.",
             "labImportInvalid": "Tento návrh ze Strategy Studio je neplatný nebo nejsou dostupná metadata jeho tokenů. Před spuštěním experimentů jej znovu otevřete ze Studia.",
@@ -1390,9 +1417,12 @@
                 "title": "Výsledky podle nastavení"
             },
             "loading": "Načítání historických dat poolů…",
+            "lotCost": "Čeká, až odhadovaný výnos z prodeje pokryje tento nákup i oba síťové poplatky. Skutečný prodej může přesto znamenat ztrátu XOR.",
             "market": "Trh",
+            "momentumTarget": "V klidných dnech může při ocenění prvního nákupu denním maximem chybět k pokrytí příkazu a poplatků až 6 % hodnoty příkazu. U první dávky je cílem po odečtení poplatků zisk 10 % po dobu 18 hodin, pak pokrytí nákladů. U dalších dávek je cílem 12 %, ke konci pak 5 % nebo pokrytí nákladů. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více.",
             "newIdea": "Nový",
             "openLab": "Otevřít v Laboratoři strategií",
+            "openLot": "Stále otevřená",
             "outcomes": {
                 "first": "První polovina",
                 "holding": "Čas v pozici",
@@ -1413,6 +1443,7 @@
                 "amount": "Velikost objednávky",
                 "average": "Průměr pro prodej",
                 "buy": "Nákup pod průměrem",
+                "ceiling": "Maximálně nad průměrem",
                 "choppy": "Podíl jedním směrem",
                 "choppyWindow": "Rozkolísanost za",
                 "drop": "Velikost propadu",
@@ -1431,14 +1462,32 @@
                 "percentile": "Nejvzácnější hodiny",
                 "pull": "Síla návratu",
                 "pullWindow": "Návrat měřený za",
+                "rise": "Minimální růst za 24 hodin",
                 "rsiWindow": "Pohyby za",
                 "sell": "Prodej nad průměrem",
                 "window": "Průměr za"
             },
+            "positionOpen": "Stále drží {amount} {symbol}. Výsledek zahrnuje odhad nákladů na prodej.",
+            "positionUnpriced": "Stále drží {amount} {symbol}. V rámci limitů bota nelze prodat celou pozici, proto se do výsledku započítává jako 0 XOR.",
+            "quoteTarget": "Minimální množství získané nákupem musí při průměrné ceně v okamžiku signálu pokrýt hodnotu příkazu, oba síťové poplatky a rezervu 10 %. Po odečtení obou poplatků musí prodej vynést alespoň o 5 % více, než je hodnota příkazu. Pozice může zůstat otevřená a ztrácet hodnotu.",
+            "rangeSwitchTarget": "Při referenční ceně musí množství nabízené při nákupu pokrýt hodnotu příkazu a oba poplatky, na slabším nebo kolísavějším trhu až o 15 % více. Prodá celou pozici při čistém zisku alespoň 10 %. Otevřené pozice mohou ztrácet hodnotu.",
+            "reboundTarget": "V klidných dnech může při ocenění referenční cenou chybět k pokrytí příkazu a poplatků až 6 % hodnoty příkazu. U první dávky je cílem po odečtení poplatků zisk 10 % po dobu 18 hodin, pak pokrytí nákladů. U dalších dávek je cílem 12 %, pak 5 %, 3 % nebo pokrytí nákladů. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více. Při kontrole nákupu se na poplatky počítá alespoň s 9 % hodnoty příkazu. Účtují se jen skutečné poplatky. Simulované nákupy využívají nejvýše 95 % limitu dopadu na cenu.",
             "recipes": {
+                "active-range": {
+                    "idea": "Používá horní kvartil posledních cen, aby nakupoval častěji. Když se rozpětí rozšíří, přejde na údaje za posledních 24 hodin.",
+                    "name": "Aktivní rozpětí"
+                },
+                "base": {
+                    "idea": "Nakoupí jednou po hlubokém propadu, když prodejní tlak poleví. Při prudkém růstu nebo návratu ceny nad průměr smění celou pozici zpět na XOR.",
+                    "name": "Hluboká korekce"
+                },
                 "breakout": {
                     "idea": "Nakupuje, když cena dosáhne nového maxima, a prodává, když klesne na nové minimum.",
                     "name": "Nové maximum"
+                },
+                "daily": {
+                    "idea": "Nakoupí jednou pod průměrem po růstu za posledních 24 hodin. Prodat se pokusí při prudkém růstu nebo návratu ceny nad průměr.",
+                    "name": "Denní zotavení"
                 },
                 "dip": {
                     "idea": "Nakupuje, když cena klesne výrazně pod svůj nedávný průměr, a prodává, když se zotaví. Tento nápad používají hotoví boti.",
@@ -1452,17 +1501,45 @@
                     "idea": "Nakupuje při poklesech jen tehdy, když se cena v poslední době po každém pohybu vracela k průměru.",
                     "name": "Pružný trh"
                 },
+                "exhaustion": {
+                    "idea": "Nakoupí jednou, když je cena výrazně pod průměrem a v poslední době převládají poklesy. Při prudkém růstu nebo návratu ceny nad průměr smění celou pozici zpět na XOR.",
+                    "name": "Přeprodaný token"
+                },
+                "momentum-range": {
+                    "idea": "Po krátkém růstu lze pro první nákup na začátku relace použít denní maximum, pokud je cena pod 110 % počáteční ceny sledovaného období a denní rozpětí pod 40 %.",
+                    "name": "Rozpětí s růstem"
+                },
+                "momentum-swing": {
+                    "idea": "Růst alespoň o 3 % za tři dny může umožnit první nákup. Při širším rozpětí musí být cena poblíž maxima za poslední dva dny. Po velkých ziscích může ke konci relace znovu nakoupit s menší rezervou.",
+                    "name": "Výkyv s růstem"
+                },
                 "oversold": {
                     "idea": "Nakupuje, když téměř každý nedávný pohyb ceny šel dolů, a prodává, když je cena zpět nad průměrem.",
                     "name": "Odraz po přeprodanosti"
+                },
+                "patient": {
+                    "idea": "Nakoupí jednou hluboko pod průměrem, když za 48 hodin ztráty převáží nad zisky. Prodat se pokusí při prudkém růstu nebo návratu ceny nad průměr.",
+                    "name": "Trpělivý nákup"
                 },
                 "peak": {
                     "idea": "Nakupuje, když je cena hluboko pod svým nedávným maximem, a prodává, když se vrátí k průměru.",
                     "name": "Hluboko pod maximem"
                 },
+                "quiet-range": {
+                    "idea": "Hledá slevy, když se ceny dva dny drží v úzkém rozpětí. Na první nákup musí zbývat více než 24 hodin. Po velkých ziscích si nechává větší rezervu.",
+                    "name": "Klidné rozpětí"
+                },
+                "quiet-swing": {
+                    "idea": "Obchoduje i v klidných obdobích. Může nakoupit později a po velkých ziscích přijmout menší slevy.",
+                    "name": "Klidný výkyv"
+                },
                 "range": {
                     "idea": "Nakupuje při poklesech jen tehdy, když se cena pohybuje sem a tam, a ne jedním směrem.",
                     "name": "Pokles v rozkolísaném trhu"
+                },
+                "range-switch": {
+                    "idea": "Při úzkém rozpětí nakupuje při poklesu pod průměr. Při velkých výkyvech používá medián nebo horní kvartil za posledních 24 hodin.",
+                    "name": "Změna rozpětí"
                 },
                 "rare-drop": {
                     "idea": "Nakupuje jen tehdy, když pokles v této hodině patří k největším za poslední hodiny a cena je výrazně pod průměrem.",
@@ -1472,20 +1549,87 @@
                     "idea": "Nakupuje při poklesu a prodává, když se cena zotaví, nebo jakmile rychle vyskočí.",
                     "name": "Rychlý odraz"
                 },
+                "rebound-range": {
+                    "idea": "V klidných dnech před použitím denního maxima ověří, zda se cena za dva dny zotavila. Další nabídky pro první nákup vyžadují více než 72 hodin do konce.",
+                    "name": "Rozpětí při zotavení"
+                },
+                "rebound-swing": {
+                    "idea": "Další nabídky pro první nákup umožňuje, dokud do konce nezbývá 48 hodin. Po velkých ziscích může ke konci relace znovu nakoupit s menší rezervou.",
+                    "name": "Výkyv při zotavení"
+                },
+                "rebound-target": {
+                    "idea": "Nakupuje pod průměrem. Po prudkém růstu nebo návratu ceny nad průměr ověřuje možnost prodeje.",
+                    "name": "Cíl při odrazu"
+                },
+                "recovery-range": {
+                    "idea": "Po ustálení cen hledá známky zotavení. Když zbývá málo času, některé výrazné slevy vynechá. Po velkých ziscích si nechává větší rezervu.",
+                    "name": "Rozpětí po ustálení cen"
+                },
+                "recovery-swing": {
+                    "idea": "Po ustálení cen hledá známky zotavení. Po velkých ziscích může znovu nakoupit s menší slevou.",
+                    "name": "Výkyv po ustálení cen"
+                },
+                "reserve-range": {
+                    "idea": "Používá nedávná maxima a horní kvartily. Při denním rozpětí 12–20 % mohou pohyby oběma směry snížit rezervu pro první nákup na 2 %.",
+                    "name": "Rozpětí s rezervou"
+                },
+                "reserve-swing": {
+                    "idea": "Řídí se pravidly strategie „Rozpětí s rezervou“. Je-li denní rozpětí větší než 20 % a menší než 50 %, může nedávné maximum umožnit první nákup s rezervou 8 %.",
+                    "name": "Výkyv s rezervou"
+                },
+                "session-pulse": {
+                    "idea": "Používá nedávná maxima a horní kvartily. Při denním rozpětí 12–20 % vyžaduje první nákup po odečtení poplatků rezervu 2 %. Další nákupy vyžadují 5 %.",
+                    "name": "Pulz relace"
+                },
+                "session-swing": {
+                    "idea": "Používá nedávná maxima a horní kvartily. Při denním rozpětí 12–20 % nebo novém maximu v širším rozpětí vyžaduje nákup po odečtení poplatků rezervu 5 %.",
+                    "name": "Výkyv v relaci"
+                },
+                "smart": {
+                    "idea": "Spojuje strategie „Rozpětí po ustálení cen“ a „Výkyv po ustálení cen“ v jednom simulačním botovi. Na začátku relace mohou nákup spustit i „Klidné rozpětí“ a „Rozpětí s růstem“, pokud obě dají signál k nákupu. Všechny čtyři sdílejí zůstatek i rozpočet na poplatky.",
+                    "name": "Chytrý"
+                },
                 "steady-dip": {
                     "idea": "Jako „Nakupovat při poklesu“, ale vynechá poklesy, když cena za poslední týden hodně klesla.",
                     "name": "Pokles v klidném týdnu"
                 },
+                "super-smart": {
+                    "idea": "Kombinuje čtyři strategie. Po prodeji se ziskem může znovu nakoupit s menší slevou. Ke konci relace zpřísňuje podmínky nákupu. Při růstu cen může snížit cílový zisk u dalších prodejů na 5 %. Může dojít ke ztrátě.",
+                    "name": "Superchytrý"
+                },
+                "super-smart-flex": {
+                    "idea": "V klidných dnech se silnou cenovou podporou může první příkaz překročit základní částku o 15 %. Další příkazy lze z realizovaných zisků navýšit až na 1,5násobek základní částky. Větší obchody mohou zvýšit ztráty.",
+                    "name": "Superchytrý · Dynamická velikost"
+                },
+                "swing-premium": {
+                    "idea": "Používá horní kvartil posledních cen. Jakmile denní rozpětí dosáhne 12 %, bere v úvahu jen posledních 24 hodin. Od 50 % vyžaduje větší slevu.",
+                    "name": "Prémie za výkyvy"
+                },
+                "swing-return": {
+                    "idea": "Používá horní kvartil posledních cen. Jakmile denní rozpětí dosáhne 12 %, bere v úvahu jen posledních 24 hodin.",
+                    "name": "Výnos z výkyvů"
+                },
                 "trend": {
                     "idea": "Nakupuje, když cena vystoupá nad svůj průměr, a prodává, když pod něj znovu klesne.",
                     "name": "Sledovat trend"
+                },
+                "turn": {
+                    "idea": "Počká na pokles, pohyb do strany a mírný růst. Pak jednou nakoupí. Při prudkém růstu nebo návratu ceny nad průměr smění celou pozici zpět na XOR.",
+                    "name": "Potvrzený obrat"
+                },
+                "two-way": {
+                    "idea": "Nakupuje pod průměrem, pokud cena za posledních 24 hodin rostla i klesala. Každou hodinu ověřuje, zda lze prodat celou pozici.",
+                    "name": "Pokles po výkyvech"
                 }
             },
+            "recoveryTarget": "V klidných dnech může při ocenění referenční cenou chybět k pokrytí příkazu a poplatků až 6 % hodnoty příkazu. Prvních 6 hodin po nákupu každé dávky bot cílí na zisk 25 % po odečtení poplatků, pokud do konce zbývá více než 24 hodin a dosavadní zisk je nižší než 30 % hodnoty příkazu. Jinak je u první dávky cílem po odečtení poplatků zisk 10 % po dobu 18 hodin, pak pokrytí nákladů. U dalších dávek je cílem 12 %, pak 5 %, 3 % nebo pokrytí nákladů. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více. Při kontrole nákupu se na poplatky počítá alespoň s 9 % hodnoty příkazu. Účtují se jen skutečné poplatky. Simulované nákupy využívají nejvýše 95 % limitu dopadu na cenu.",
+            "reserveTarget": "U první dávky je cílem zisk 10 % po odečtení poplatků. Po 96 hodinách stačí pokrýt náklady. U dalších dávek je cílem 12 %, po 60 hodinách 5 %. V posledních 96 hodinách se zpřísní podmínky pro další nákup. Zbývá-li 36 hodin, stačí pokrýt náklady. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více.",
             "result": {
                 "first": "První polovina",
                 "second": "Druhá polovina",
                 "title": "Vaše strategie"
             },
+            "roundTripCost": "Odhad nákladů na zpětnou směnu při stejné ceně",
             "rule": {
                 "drawdownBelow": "Cena vůči {window}hodinovému maximu pod {value}%",
                 "efficiencyBelow": "Méně než {value}% pohybů za {window} h šlo jedním směrem",
@@ -1494,12 +1638,21 @@
                 "rsiBelow": "Pohyby nahoru tvoří méně než {value}% všech pohybů za {window} h",
                 "sellAny": "Prodat, když platí některá z těchto podmínek"
             },
+            "saleMinimum": "Minimální výnos z prodeje",
+            "sessionMinimum": "Počáteční minimální výnos z prodeje",
+            "sessionTarget": "Přestane nakupovat 12 hodin před koncem. Cílí na čistý zisk 12 % z hodnoty příkazu, po 60 hodinách držení nakoupené dávky na 5 %. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více.",
+            "shieldTarget": "Navýšení nesmí překročit čistý zisk z dokončených prodejů ani 50 % počáteční částky. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. V posledních 72 hodinách bot důkladněji kontroluje opakované nákupy. U pozice z navýšeného příkazu držené 12 až 24 hodin může přijmout čistý zisk 1,5 %, pokud limit příkazu nepřesahuje 3 XOR a oba síťové poplatky dohromady nepřesahují 12 % počáteční částky. Jinak může přijmout 2 %. Může dojít ke ztrátě.",
+            "skippedQuotes": "Vynechané nabídky",
+            "smartTarget": "Při dalších nákupech používá bot „Chytrý“ strategii „Výkyv po ustálení cen“, pokud oba síťové poplatky dohromady nepřesáhnou 8 % hodnoty příkazu. Jinak použije „Rozpětí po ustálení cen“.",
             "steps": {
                 "check": "Ověřte ho na druhé polovině",
                 "paper": "Vyzkoušejte ho v simulaci",
                 "pick": "Vyberte trh a nápad",
                 "tune": "Vylaďte ho na první polovině"
             },
+            "superSmartTarget": "Bot provádí dodatečné kontroly u prvního nákupu, pokud součet síťových poplatků přesáhne 12 % hodnoty příkazu, a u dalších nákupů, pokud je dosavadní čistý zisk nižší než 25 % této hodnoty. Při posuzování slevy počítá „Superchytrý“ každou řadu shodných zavíracích cen za sebou jen jednou. To může umožnit dřívější nákup nebo při poklesu cen zabránit dalším nákupům na konci relace. Kontroluje také cenové hladiny, které se udržely při dvou hodinových uzávěrkách po sobě. Po poklesu o 30 % nebo více za 48 hodin zpřísní podmínky nákupu.",
+            "swingPremiumTarget": "Při referenční ceně musí nabídka pokrýt hodnotu příkazu a oba poplatky a navíc až 20 %. Prodá celou pozici, pokud po odečtení poplatků získá alespoň o 8 % více, než je hodnota příkazu. Při čekání na tuto cenu může pozice zůstat otevřená ve ztrátě.",
+            "swingReturnTarget": "Nakoupí jen tehdy, když nabídka při referenční ceně pokryje hodnotu příkazu a oba poplatky. Obvykle vyžaduje dalších 15 %. Prodá celou pozici, pokud po odečtení poplatků získá alespoň o 2 % více, než je hodnota příkazu. Pozice může zůstat otevřená a ztrácet hodnotu.",
             "title": "Postavte si vlastního bota",
             "units": {
                 "hours": "{value} h",
@@ -1507,7 +1660,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Zůstatek XOR před prodejem {symbol}"
         },
         "receiveToken": "Obchodovaný token",
         "research": {
@@ -1654,7 +1808,8 @@
             "validationNote": "Každý test následuje po trénovacím období s mezerou jedné svíčky a novým kapitálem. Hledání parametrů vidí pouze trénovací data. Opakované úpravy pravidel po zobrazení výsledků mohou vést k přeučení na testovacích datech; vyhraď nové období pro závěrečné hodnocení.",
             "validationTitle": "Křížová validace",
             "validationWalkForward": "Postupné testování",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Aktuální ceny · netestováno"
         },
         "resume": "Pokračovat",
         "reusableCapital": "Opakovaně použitelný kapitál",
@@ -2436,19 +2591,19 @@
                 "dismiss": "Propustit průvodce",
                 "receiptError": "Potvrzení se nepodařilo stáhnout. Zkuste to znovu. Záznam o spálení tokenů se nezměnil."
             },
+            "burnMore": "Spálit další",
+            "more": "Jak to funguje",
             "how": {
                 "enter": "Zadejte, kolik XOR chcete spálit, a zkontrolujte odhad TS.",
                 "burn": "Spalte je. XOR nenávratně zmizí.",
                 "claim": "Při spuštění si TS vyzvedněte na tonswap.org stejnou peněženkou."
             },
-            "more": "Jak to funguje",
             "steps": {
                 "sent": "Odesláno",
                 "included": "V bloku",
                 "final": "Finální",
                 "reserved": "TS rezervováno"
-            },
-            "burnMore": "Spálit další"
+            }
         },
         "sent": "Spálení odesláno. Součty se aktualizují, jakmile bude blok finální."
     },
@@ -3794,7 +3949,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Stáhnout PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3802,10 +3957,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Sdílet obrázek",
+            "telegram": "Sdílet odkaz na Telegramu",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Sdílet odkaz na X"
         },
         "sparkline": {
             "ariaLabel": "ANO {yes} / NE {no}",
@@ -4321,6 +4477,7 @@
     "swap": {
         "confirmSwap": "Potvrďte výměnu",
         "errorFetching": "Chyba při načítání dat",
+        "fiatValueChange": "Změna hodnoty ve fiat měně",
         "insufficientAmount": "Nedostatečné množství {tokenSymbol}",
         "insufficientLiquidity": "Nedostatečná likvidita",
         "liquidityProviderFee": "Poplatek poskytovatelům likvidity",
@@ -4337,7 +4494,9 @@
     },
     "swapText": "Výměna",
     "tokens": {
-        "assetId": "ID aktiva"
+        "assetId": "ID aktiva",
+        "assetOrder": "Nejprve nativní tokeny podle ID aktiva, pak ostatní podle symbolu",
+        "rowOrderHint": "Čísla řádků odpovídají aktuálnímu řazení. Výběrem # se nejprve zobrazí nativní tokeny podle ID aktiva a poté ostatní tokeny podle symbolu."
     },
     "tooltips": {
         "accounts": "Účty jsou digitální adresy, které uchovávají majetek uživatele v síti. Každý účet je spojen s jedinečnou veřejnou adresou a soukromým klíčem, který uživateli umožňuje přístup a správu jeho majetku.",

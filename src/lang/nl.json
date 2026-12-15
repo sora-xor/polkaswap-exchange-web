@@ -117,6 +117,8 @@
     "amountText": "Bedrag",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Verborgen assets",
+        "hide": "Asset verbergen",
         "receive": "Ontvang {symbol}",
         "remove": "Asset verwijderen",
         "select": "Selecteer een bezit"
@@ -745,6 +747,7 @@
             "noData": "Wachten op marktgegevens",
             "noSignal": "Geen handelssignaal",
             "paused": "Handel gepauzeerd",
+            "quoteSkipped": "De koers haalde het doel niet. Er vond geen ruil plaats en er zijn geen kosten in rekening gebracht.",
             "scheduled": "Geplande aankoop",
             "sessionPaused": "Sessie gepauzeerd. Hervat met actuele gegevens en toestemming.",
             "started": "Simulatiesessie gestart",
@@ -752,7 +755,8 @@
             "threshold": "Prijsdrempel bereikt",
             "trade": "Wissel",
             "warmup": "Voldoende gesloten kaarsen verzamelen",
-            "continued": "Sessie hervat"
+            "continued": "Sessie hervat",
+            "breakEven": "Positie aangehouden: nu verkopen zou de bot onder zijn startbudget brengen."
         },
         "export": "Exporteren",
         "externalSigning": "Je externe wallet vraagt voor elke transactie om een handtekening.",
@@ -1235,7 +1239,8 @@
                 "stepConfirm": "Vink het vakje aan en start. De bot kan alleen swaps binnen deze limieten uitvoeren.",
                 "stepPassword": "Voer je walletwachtwoord in",
                 "stepWallet": "Keur elke swap goed in je wallet",
-                "title": "Live handelen met de {symbol}-bot"
+                "title": "Live handelen met de {symbol}-bot",
+                "untested": "Niet getest op historische data. De bot gebruikt alleen actuele prijzen en blijft binnen deze limieten."
             },
             "disclaimer": "Resultaten zijn gesimuleerd op SORA-pooldata van {start} tot {end}, met de huidige kosten ({fee} XOR netwerkkosten, {swap}% poolkosten) en 0,5% koersafwijking. Resultaten uit het verleden bieden geen garantie voor de toekomst.",
             "drawdown": "Grootste daling",
@@ -1265,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Klaar",
                 "thin": "Pool te klein",
-                "watch": "Geen bot"
+                "watch": "Geen bot",
+                "live": "Alleen actuele prijzen"
             },
             "mesh": {
                 "summary": "{robust} geslaagd · {killed} afgewezen",
@@ -1350,9 +1356,20 @@
                 "neutralAbove": "De prijs staat op {value} ten opzichte van het {window}-uursgemiddelde. De bot koopt bij {threshold} of hoger.",
                 "warmup": "Nog niet genoeg recente prijzen om de regel te controleren.",
                 "unavailable": "Recente prijzen zijn op dit moment niet beschikbaar."
+            },
+            "live": {
+                "title": "Geen test op historische data",
+                "pool": "Nu in de pool: {xor} XOR en {token} {symbol}",
+                "note": "Deze pool is te nieuw voor een test op historische data. De bot gebruikt actuele prijzen: hij koopt {symbol} na een flinke prijsdaling en verkoopt zodra de prijs herstelt.",
+                "dip": "Kopen na een daling van",
+                "costs": "Elke swap kost ongeveer {fee} XOR plus {swap}% poolkosten.",
+                "roundTrip": "De verkoopdrempel dekt kopen en verkopen: ongeveer {cost}% aan prijsimpact en kosten.",
+                "breakEven": "De bot verkoopt alleen als hij na kosten nog boven zijn startbudget blijft."
             }
         },
         "studio": {
+            "activeRangeTarget": "Tegen de referentiekoers moet de aangeboden hoeveelheid het orderbedrag en beide kosten dekken, plus 15% zodra de dagelijkse bandbreedte 15% bereikt. Verkoopt de hele partij bij een nettowinst van ten minste 5%. Stopt met kopen zodra het XOR-saldo minstens 10% hoger is dan het beginsaldo. Open posities kunnen in waarde dalen.",
+            "adaptiveTarget": "Alleen ontvangen winst kan grotere orders financieren. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Als het maximum per order hoogstens 3 XOR is en beide netwerkkosten samen hoogstens 12% van het startbedrag bedragen, mag de bot per verhoging tot 70% van de winst gebruiken, met een limiet van 45% van het startbedrag. Bij posities uit verhoogde orders die de bot 12 tot 24 uur aanhoudt, kan hij dan 1,5% nettowinst accepteren, anders 2%. Prijscontroles kunnen een aankoop blokkeren. De daling vanaf de piek kan groter zijn dan geschat.",
             "botName": "{idea} · {symbol}",
             "calculating": "Berekenen…",
             "chart": {
@@ -1375,7 +1392,17 @@
                 "summary": "Aankopen: {buys}, verkopen: {sells} in beide helften.",
                 "title": "Koers en transacties"
             },
+            "costGuard": "Slaat de aankoop over als de geschatte kosten hoger zijn dan het verschil tussen de koop- en verkoopkoers.",
+            "curveTarget": "De eerste order kan al vóór de eerste winst 17,5% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
+            "dynamicMaximum": "Maximaal orderbedrag",
+            "dynamicRange": "Basisorder {base} XOR · Maximaal {max} XOR",
+            "dynamicRecoveryTarget": "Op rustige dagen kan de waarde tegen de referentiekoers tot 6% van het orderbedrag tekortkomen om de order en kosten te dekken. In de eerste 6 uur van elke partij mikt de bot op 25% winst na kosten als er meer dan 24 uur over is en de eerdere winst lager is dan 30% van het orderbedrag. Anders mikt de eerste partij 18 uur op 10% winst na kosten, daarna op kostendekking. Volgende partijen mikken op 12%, daarna op 5%, 3% of kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen. De aankoopcontrole rekent met minstens 9% van het orderbedrag voor kosten. Alleen de werkelijke kosten worden in rekening gebracht.",
+            "dynamicTarget": "Elke verhoging is beperkt tot de nettowinst uit afgeronde verkopen en maximaal 50% van het startbedrag. Onverkochte DAI worden nooit gebruikt om orders te vergroten. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Houdt de bot een positie uit een verhoogde order 12 tot 24 uur aan, dan kan hij genoegen nemen met 2% winst na aftrek van kosten.",
+            "earlierTests": "Eerdere tests van {days} dagen",
+            "edgeTarget": "De eerste order kan al vóór de eerste winst 15% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
             "fairness": "De eerste helft is om af te stemmen, de tweede helft is de controle. Als je de instellingen blijft wijzigen tot de tweede helft er goed uitziet, is het geen eerlijke controle meer. Resultaten uit het verleden bieden geen garantie voor de toekomst.",
+            "fixedTerms": "Maak een nieuwe simulatiebot om deze gecontroleerde instellingen te wijzigen.",
+            "guardedTarget": "De bot kan orders verlagen tot 75% of 50% van het basisbedrag of overslaan. Het risicobudget van 8% is gebaseerd op de hoogste portefeuillewaarde en geldt alleen voor nieuwe aankopen. Verliezen kunnen groter zijn. Als verkoop geblokkeerd of onmogelijk is, telt de positie voor nul mee. Pas na de verkoop zijn de ontvangen XOR beschikbaar.",
             "idea": "Idee",
             "intro": "Kies een markt en een idee en stem de regels af op historische SORA-pooldata. Alle weergaven tonen dezelfde keuze: klik op een staaf in de 3D-grafiek, sleep de lijnen in de koersgrafiek of filter de lijnen in de laatste grafiek.",
             "labImportInvalid": "Dit concept uit Strategy Studio is ongeldig of de metadata van de tokens zijn niet beschikbaar. Open het opnieuw vanuit Studio voordat je experimenten uitvoert.",
@@ -1390,9 +1417,12 @@
                 "title": "Resultaten per instelling"
             },
             "loading": "Historische pooldata laden…",
+            "lotCost": "Wacht tot de geschatte verkoopopbrengst deze aankoop en beide netwerkkosten dekt. Bij de werkelijke verkoop kun je nog steeds XOR verliezen.",
             "market": "Markt",
+            "momentumTarget": "Op rustige dagen mag de eerste aankoop tegen de dagpiek tot 6% van het orderbedrag tekortkomen om de order en kosten te dekken. De eerste partij mikt 18 uur op 10% winst na kosten, daarna op kostendekking. Volgende partijen mikken op 12% en tegen het einde op 5% of kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen.",
             "newIdea": "Nieuw",
             "openLab": "Openen in Strategielab",
+            "openLot": "Nog open",
             "outcomes": {
                 "first": "Eerste helft",
                 "holding": "Tijd in positie",
@@ -1413,6 +1443,7 @@
                 "amount": "Ordergrootte",
                 "average": "Verkoopgemiddelde",
                 "buy": "Koop onder gemiddelde",
+                "ceiling": "Maximaal boven het gemiddelde",
                 "choppy": "Aandeel één richting",
                 "choppyWindow": "Schommeling over",
                 "drop": "Omvang daling",
@@ -1431,14 +1462,32 @@
                 "percentile": "Zeldzaamste uren",
                 "pull": "Sterkte terugkeer",
                 "pullWindow": "Terugkeer gemeten over",
+                "rise": "Minimale stijging in 24 uur",
                 "rsiWindow": "Bewegingen over",
                 "sell": "Verkoop boven gemiddelde",
                 "window": "Gemiddelde over"
             },
+            "positionOpen": "De bot heeft nog {amount} {symbol}. De geschatte verkoopkosten zijn in het resultaat verwerkt.",
+            "positionUnpriced": "De bot heeft nog {amount} {symbol}. De bot kan binnen de ingestelde limieten de positie niet volledig verkopen. Daarom telt deze voor 0 XOR mee in het resultaat.",
+            "quoteTarget": "Tegen de gemiddelde koers bij het signaal moet de minimale hoeveelheid uit de aankoop het orderbedrag, beide netwerkkosten en een buffer van 10% dekken. Na aftrek van beide kosten moet de verkoop minstens 5% meer opleveren dan het orderbedrag. De positie kan open blijven en in waarde dalen.",
+            "rangeSwitchTarget": "Tegen de referentiekoers moet de aangeboden hoeveelheid het orderbedrag en beide kosten dekken, plus maximaal 15% bij zwakkere of beweeglijkere markten. Verkoopt de hele partij bij een nettowinst van ten minste 10%. Open posities kunnen in waarde dalen.",
+            "reboundTarget": "Op rustige dagen kan de waarde tegen de referentiekoers tot 6% van het orderbedrag tekortkomen om de order en kosten te dekken. De eerste partij mikt 18 uur op 10% winst na kosten, daarna op kostendekking. Volgende partijen mikken op 12%, daarna op 5%, 3% of kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen. De aankoopcontrole rekent met minstens 9% van het orderbedrag voor kosten. Alleen de werkelijke kosten worden in rekening gebracht. Gesimuleerde aankopen gebruiken maximaal 95% van de limiet voor prijsimpact.",
             "recipes": {
+                "active-range": {
+                    "idea": "Gebruikt het bovenste kwartiel van recente koersen om vaker te kopen. Bij een grotere bandbreedte schakelt de bot over op de laatste 24 uur.",
+                    "name": "Actieve bandbreedte"
+                },
+                "base": {
+                    "idea": "Koopt één keer na een forse daling zodra de verkoopdruk afneemt. Wisselt de hele positie terug naar XOR als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Diepe correctie"
+                },
                 "breakout": {
                     "idea": "Koopt als de koers een nieuw hoogste punt bereikt en verkoopt bij een nieuw laagste punt.",
                     "name": "Nieuw hoogste punt"
+                },
+                "daily": {
+                    "idea": "Koopt één keer onder het gemiddelde na een stijging over 24 uur. Probeert te verkopen als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Dagelijks herstel"
                 },
                 "dip": {
                     "idea": "Koopt als de koers ruim onder het recente gemiddelde zakt en verkoopt als die herstelt. De kant-en-klare bots gebruiken dit idee.",
@@ -1452,17 +1501,45 @@
                     "idea": "Koopt dips alleen als de koers onlangs na elke beweging terugkeerde naar het gemiddelde.",
                     "name": "Terugverende markt"
                 },
+                "exhaustion": {
+                    "idea": "Koopt één keer als de koers ver onder het gemiddelde ligt en de koers de laatste tijd vooral is gedaald. Wisselt de hele positie terug naar XOR als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Oververkocht met korting"
+                },
+                "momentum-range": {
+                    "idea": "Na een korte stijging kan een vroege eerste aankoop de dagpiek gebruiken als de koers onder 110% van de beginkoers van de meetperiode ligt en de dagelijkse bandbreedte onder 40% blijft.",
+                    "name": "Momentum binnen de bandbreedte"
+                },
+                "momentum-swing": {
+                    "idea": "Een stijging van minstens 3% in drie dagen kan de eerste aankoop mogelijk maken. Bij een bredere bandbreedte moet de koers dicht bij de piek van de laatste twee dagen liggen. Na grote winsten kan de bot tegen het einde van de sessie opnieuw kopen met een kleinere buffer.",
+                    "name": "Momentumswing"
+                },
                 "oversold": {
                     "idea": "Koopt als bijna elke recente koersbeweging omlaag was en verkoopt als de koers weer boven het gemiddelde staat.",
                     "name": "Herstel na oververkoop"
+                },
+                "patient": {
+                    "idea": "Koopt één keer ver onder het gemiddelde als het verlies over 48 uur groter is dan de winst. Probeert te verkopen als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Geduldig instappen"
                 },
                 "peak": {
                     "idea": "Koopt als de koers ver onder het recente hoogste punt staat en verkoopt als die herstelt tot het gemiddelde.",
                     "name": "Ver onder het hoogste punt"
                 },
+                "quiet-range": {
+                    "idea": "Zoekt naar kortingen als de koers twee dagen binnen een smalle bandbreedte blijft. Voor de eerste aankoop moet er nog meer dan 24 uur over zijn. Na grote winsten houdt de bot een grotere buffer aan.",
+                    "name": "Rustige bandbreedte"
+                },
+                "quiet-swing": {
+                    "idea": "Handelt ook in rustige periodes. Kan later kopen en na grote winsten kleinere kortingen accepteren.",
+                    "name": "Rustige swing"
+                },
                 "range": {
                     "idea": "Koopt dips alleen zolang de koers heen en weer beweegt in plaats van in één richting.",
                     "name": "Dip in een zijwaartse markt"
+                },
+                "range-switch": {
+                    "idea": "Koopt bij een smalle bandbreedte als de koers onder het gemiddelde zakt. Bij grote schommelingen gebruikt de bot de mediaan of het bovenste kwartiel van de laatste 24 uur.",
+                    "name": "Wisselende bandbreedte"
                 },
                 "rare-drop": {
                     "idea": "Koopt alleen als de daling van dit uur bij de grootste van de afgelopen uren hoort en de koers ruim onder het gemiddelde staat.",
@@ -1472,20 +1549,87 @@
                     "idea": "Koopt de dip en verkoopt als de koers herstelt of zodra die snel omhoogschiet.",
                     "name": "Snel herstel"
                 },
+                "rebound-range": {
+                    "idea": "Controleert op rustige dagen of de koers in twee dagen is hersteld voordat de dagpiek wordt gebruikt. Extra biedingen voor de eerste aankoop vereisen meer dan 72 uur resterende tijd.",
+                    "name": "Bandbreedte bij herstel"
+                },
+                "rebound-swing": {
+                    "idea": "Staat extra biedingen voor de eerste aankoop toe totdat er nog 48 uur over zijn. Na grote winsten kan de bot tegen het einde van de sessie opnieuw kopen met een kleinere buffer.",
+                    "name": "Swing bij herstel"
+                },
+                "rebound-target": {
+                    "idea": "Koopt onder het gemiddelde. Controleert na een koerssprong of herstel tot boven het gemiddelde of verkoop mogelijk is.",
+                    "name": "Koersdoel bij herstel"
+                },
+                "recovery-range": {
+                    "idea": "Zoekt naar tekenen van herstel zodra de koersen stabiel zijn. Als er weinig tijd over is, slaat de bot sommige grote kortingen over. Na grote winsten houdt hij een grotere buffer aan.",
+                    "name": "Bandbreedte na stabilisatie"
+                },
+                "recovery-swing": {
+                    "idea": "Zoekt naar tekenen van herstel zodra de koersen stabiel zijn. Na grote winsten kan de bot opnieuw kopen met een kleinere korting.",
+                    "name": "Swing na stabilisatie"
+                },
+                "reserve-range": {
+                    "idea": "Gebruikt recente pieken en bovenste kwartielen. Bij een dagelijkse bandbreedte van 12–20% kunnen koersbewegingen in beide richtingen de buffer voor de eerste aankoop verlagen tot 2%.",
+                    "name": "Bandbreedte met reserve"
+                },
+                "reserve-swing": {
+                    "idea": "Volgt de regels van ‘Bandbreedte met reserve’. Is de dagelijkse bandbreedte groter dan 20% en kleiner dan 50%, dan kan een recente piek de eerste aankoop met een buffer van 8% mogelijk maken.",
+                    "name": "Swing met reserve"
+                },
+                "session-pulse": {
+                    "idea": "Gebruikt recente pieken en bovenste kwartielen. Bij een dagelijkse bandbreedte van 12–20% vereist de eerste aankoop een buffer van 2% na aftrek van kosten. Bij volgende aankopen is dat 5%.",
+                    "name": "Sessiepuls"
+                },
+                "session-swing": {
+                    "idea": "Gebruikt recente pieken en bovenste kwartielen. Bij een dagelijkse bandbreedte van 12–20% of een nieuwe piek in een bredere band vereist elke aankoop een buffer van 5% na aftrek van kosten.",
+                    "name": "Sessieswing"
+                },
+                "smart": {
+                    "idea": "Combineert ‘Bandbreedte na stabilisatie’ en ‘Swing na stabilisatie’ in één simulatiebot. Aan het begin van de sessie kunnen ook ‘Rustige bandbreedte’ en ‘Momentum binnen de bandbreedte’ een aankoop activeren als beide een koopsignaal geven. Alle vier delen één saldo en één kostenbudget.",
+                    "name": "Slim"
+                },
                 "steady-dip": {
                     "idea": "Zoals “Koop de dip”, maar slaat dips over als de koers de afgelopen week flink is gedaald.",
                     "name": "Dip in een rustige week"
                 },
+                "super-smart": {
+                    "idea": "Combineert vier strategieën. Na verkoop met winst kan de bot bij een kleinere korting opnieuw kopen. Tegen het einde van de sessie controleert hij aankopen strenger. Bij stijgende koersen kan hij het winstdoel voor volgende verkopen verlagen naar 5%. Verlies is mogelijk.",
+                    "name": "Superslim"
+                },
+                "super-smart-flex": {
+                    "idea": "Op rustige dagen met sterke steun voor de koers kan de eerste order 15% hoger zijn dan het basisbedrag. Met ontvangen winst kunnen latere orders oplopen tot 1,5 keer het basisbedrag. Grotere transacties kunnen tot grotere verliezen leiden.",
+                    "name": "Superslim · Dynamisch"
+                },
+                "swing-premium": {
+                    "idea": "Gebruikt het bovenste kwartiel van recente koersen. Zodra de dagelijkse bandbreedte 12% bereikt, tellen alleen de laatste 24 uur mee. Vanaf 50% is een grotere korting nodig.",
+                    "name": "Swingpremie"
+                },
+                "swing-return": {
+                    "idea": "Gebruikt het bovenste kwartiel van recente koersen. Zodra de dagelijkse bandbreedte 12% bereikt, tellen alleen de laatste 24 uur mee.",
+                    "name": "Swingrendement"
+                },
                 "trend": {
                     "idea": "Koopt als de koers boven het gemiddelde stijgt en verkoopt als die er weer onder zakt.",
                     "name": "Volg de trend"
+                },
+                "turn": {
+                    "idea": "Wacht op een daling, een zijwaartse beweging en een lichte stijging en koopt dan één keer. Wisselt de hele positie terug naar XOR als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Bevestigde ommekeer"
+                },
+                "two-way": {
+                    "idea": "Koopt onder het gemiddelde als de koers in de afgelopen 24 uur zowel is gestegen als gedaald. Controleert elk uur of de hele positie kan worden verkocht.",
+                    "name": "Dip na schommelingen"
                 }
             },
+            "recoveryTarget": "Op rustige dagen kan de waarde tegen de referentiekoers tot 6% van het orderbedrag tekortkomen om de order en kosten te dekken. In de eerste 6 uur van elke partij mikt de bot op 25% winst na kosten als er meer dan 24 uur over is en de eerdere winst lager is dan 30% van het orderbedrag. Anders mikt de eerste partij 18 uur op 10% winst na kosten, daarna op kostendekking. Volgende partijen mikken op 12%, daarna op 5%, 3% of kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen. De aankoopcontrole rekent met minstens 9% van het orderbedrag voor kosten. Alleen de werkelijke kosten worden in rekening gebracht. Gesimuleerde aankopen gebruiken maximaal 95% van de limiet voor prijsimpact.",
+            "reserveTarget": "Het doel voor de eerste partij is 10% winst na kosten. Na 96 uur volstaat kostendekking. Voor volgende partijen is het doel 12% en na 60 uur 5%. In de laatste 96 uur gelden strengere voorwaarden om opnieuw te kopen. Met nog 36 uur te gaan volstaat kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen.",
             "result": {
                 "first": "Eerste helft",
                 "second": "Tweede helft",
                 "title": "Jouw strategie"
             },
+            "roundTripCost": "Geschatte kosten om tegen dezelfde koers terug te wisselen",
             "rule": {
                 "drawdownBelow": "Koers vs. hoogste punt in {window} uur onder {value}%",
                 "efficiencyBelow": "Minder dan {value}% van de bewegingen in {window} uur ging één kant op",
@@ -1494,12 +1638,21 @@
                 "rsiBelow": "Stijgingen zijn minder dan {value}% van alle bewegingen in {window} uur",
                 "sellAny": "Verkoop wanneer een van deze voorwaarden geldt"
             },
+            "saleMinimum": "Minimale verkoopopbrengst",
+            "sessionMinimum": "Aanvankelijke minimale verkoopopbrengst",
+            "sessionTarget": "Stopt 12 uur voor het einde met kopen. Streeft na kosten naar 12% winst op het orderbedrag en na 60 uur in bezit van de partij naar 5%. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen.",
+            "shieldTarget": "Elke verhoging is beperkt tot de nettowinst uit afgeronde verkopen en maximaal 50% van het startbedrag. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. In de laatste 72 uur controleert de bot herhaalaankopen extra. Wanneer de bot een grotere positie 12 tot 24 uur aanhoudt, kan hij 1,5% nettowinst accepteren als de orderlimiet hoogstens 3 XOR is en beide netwerkkosten samen hoogstens 12% van het startbedrag bedragen. Anders kan hij 2% accepteren. Verlies is mogelijk.",
+            "skippedQuotes": "Overgeslagen koersen",
+            "smartTarget": "Voor vervolgaankopen gebruikt ‘Slim’ de strategie ‘Swing na stabilisatie’ als de twee netwerkkosten samen hoogstens 8% van het orderbedrag zijn. Anders geldt ‘Bandbreedte na stabilisatie’.",
             "steps": {
                 "check": "Controleer de tweede helft",
                 "paper": "Probeer het uit in simulatie",
                 "pick": "Kies een markt en een idee",
                 "tune": "Stem het af op de eerste helft"
             },
+            "superSmartTarget": "De bot controleert de eerste aankoop extra als de totale netwerkkosten meer dan 12% van het orderbedrag zijn. Voor vervolgaankopen geldt dit als de eerdere nettowinst lager is dan 25% van het orderbedrag. Bij het bepalen van de korting telt ‘Superslim’ elke reeks gelijke slotkoersen maar één keer. Zo kan de bot eerder kopen of bij dalende koersen vervolgaankopen aan het einde van de sessie blokkeren. De bot controleert ook welke prijsniveaus bij twee opeenvolgende uursluitingen standhielden. Na een daling van minstens 30% in 48 uur stelt hij strengere eisen aan aankopen.",
+            "swingPremiumTarget": "Tegen de referentiekoers moet de koopofferte het orderbedrag en beide kosten dekken, plus maximaal 20% extra. Verkoopt de hele partij als de opbrengst na aftrek van de kosten minstens 8% boven het orderbedrag ligt. Tijdens het wachten op deze koers kan de positie met verlies open blijven staan.",
+            "swingReturnTarget": "Koopt alleen als de offerte tegen de referentiekoers het orderbedrag en beide kosten dekt. Meestal is 15% extra nodig. Verkoopt de hele partij als de opbrengst na aftrek van de kosten minstens 2% boven het orderbedrag ligt. De positie kan open blijven en in waarde dalen.",
             "title": "Bouw je eigen bot",
             "units": {
                 "hours": "{value} u",
@@ -1507,7 +1660,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "XOR-saldo vóór verkoop van {symbol}"
         },
         "receiveToken": "Handelstoken",
         "research": {
@@ -1654,7 +1808,8 @@
             "validationNote": "Elke test volgt op het trainingsvenster met één candle tussenruimte en nieuw kapitaal. De parameterzoekopdracht ziet alleen trainingsgegevens. Herhaald aanpassen na het bekijken van testresultaten kan overaanpassing aan de testset veroorzaken; reserveer een nieuwe periode voor de eindbeoordeling.",
             "validationTitle": "Kruisvalidatie",
             "validationWalkForward": "Voortschrijdende validatie",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Actuele prijzen · niet getest"
         },
         "resume": "Hervatten",
         "reusableCapital": "Herbruikbaar handelskapitaal",
@@ -2436,19 +2591,19 @@
                 "dismiss": "Ontslaggids",
                 "receiptError": "Het ontvangstbewijs kon niet worden gedownload. Probeer het opnieuw. Je burnregistratie is ongewijzigd."
             },
+            "burnMore": "Meer verbranden",
+            "more": "Zo werkt het",
             "how": {
                 "enter": "Vul in hoeveel XOR je wilt verbranden en bekijk de TS-schatting.",
                 "burn": "Verbrand ze. De XOR zijn daarna voorgoed weg.",
                 "claim": "Claim je TS bij de lancering op tonswap.org met dezelfde wallet."
             },
-            "more": "Zo werkt het",
             "steps": {
                 "sent": "Verzonden",
                 "included": "In een blok",
                 "final": "Definitief",
                 "reserved": "TS gereserveerd"
-            },
-            "burnMore": "Meer verbranden"
+            }
         },
         "sent": "Verbranding verzonden. Je totalen worden bijgewerkt zodra het blok definitief is."
     },
@@ -3794,7 +3949,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "PNG downloaden",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3802,10 +3957,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Afbeelding delen",
+            "telegram": "Link delen via Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Link delen op X"
         },
         "sparkline": {
             "ariaLabel": "JA {yes} / NEE {no}",
@@ -4321,6 +4477,7 @@
     "swap": {
         "confirmSwap": "Swap bevestigen",
         "errorFetching": "Fout bij het ophalen van de gegevens",
+        "fiatValueChange": "Waardeverandering in fiatgeld",
         "insufficientAmount": "Onvoldoende {tokenSymbol} hoeveelheid",
         "insufficientLiquidity": "Onvoldoende liquiditeit",
         "liquidityProviderFee": "Vergoeding voor liquiditeitsverschaffer",
@@ -4337,7 +4494,9 @@
     },
     "swapText": "Verwisselen",
     "tokens": {
-        "assetId": "Asset-ID"
+        "assetId": "Asset-ID",
+        "assetOrder": "Eerst native tokens op asset-ID, daarna de overige tokens op symbool",
+        "rowOrderHint": "De rijnummers volgen de huidige sortering. Kies # om eerst native tokens op asset-ID te tonen en daarna de overige tokens op symbool."
     },
     "tooltips": {
         "accounts": "Accounts zijn digitale adressen die de activa van de gebruiker op het netwerk bevatten. Elk account is gekoppeld aan een uniek openbaar adres en een privésleutel waarmee de gebruiker toegang heeft tot zijn activa en deze kan beheren.",

@@ -43,14 +43,15 @@
             data-test-name="buyXorAmount"
             @input="emit('update:amount', ($event.target as HTMLInputElement).value)"
           />
-          <select
-            v-if="assets.length > 1"
-            :value="asset"
-            :aria-label="t('getTs.preview.asset')"
-            @change="emit('update:paymentAsset', ($event.target as HTMLSelectElement).value as GetTsPaymentAsset)"
-          >
-            <option v-for="choice in assets" :key="choice" :value="choice">{{ choice }}</option>
-          </select>
+          <DropdownChip v-if="assets.length > 1" kind="token">
+            <select
+              :value="asset"
+              :aria-label="t('getTs.preview.asset')"
+              @change="emit('update:paymentAsset', ($event.target as HTMLSelectElement).value as GetTsPaymentAsset)"
+            >
+              <option v-for="choice in assets" :key="choice" :value="choice">{{ choice }}</option>
+            </select>
+          </DropdownChip>
           <span v-else class="buy-xor-start__unit">{{ asset }}</span>
         </div>
         <p class="buy-xor-start__hint">
@@ -161,6 +162,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import DropdownChip from '@/components/shared/Input/DropdownChip.vue';
 import { FPNumber } from '@/lib/substrate/sdk';
 import { Operation } from '@/lib/substrate/sdk/types';
 import { useTranslation } from '@/composables/useTranslation';
@@ -564,7 +566,9 @@ defineExpose({ focus: (options?: FocusOptions) => heading.value?.focus(options) 
     outline: 2px solid var(--s-color-focus-ring, var(--s-color-theme-accent));
     outline-offset: 6px;
   }
-  &__field select,
+  &__field .dropdown-chip {
+    flex: 0 0 auto;
+  }
   &__unit {
     flex: 0 0 auto;
     min-height: 44px;

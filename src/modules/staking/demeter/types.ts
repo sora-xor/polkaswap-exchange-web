@@ -1,6 +1,10 @@
 import type { FPNumber } from '@/lib/substrate/math';
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
-import type { DemeterPool, DemeterAccountPool, DemeterRewardToken } from '@/lib/substrate/sdk/demeterFarming/types';
+import type {
+  DemeterPool,
+  DemeterAccountPool,
+  DemeterRewardToken,
+} from '@/lib/substrate/sdk/demeterFarming/types';
 
 export type DemeterAsset = AccountAsset & {
   price: FPNumber;

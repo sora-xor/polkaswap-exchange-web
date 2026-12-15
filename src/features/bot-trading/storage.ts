@@ -10,6 +10,7 @@ import type { GoalExecutionStorage } from './goal-execution-types';
 import { addCodec, codec, subtractCodec } from './amounts';
 import { sameBotAccount } from './account-identity';
 import { assertTradeFunds } from './allocation';
+import { usesGuardedMarks } from './liquidation';
 import { assertAllocations, consentIdentity, pendingOrder } from './policy';
 import { validateBotGoalState } from './goals';
 import {
@@ -328,6 +329,17 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
   assertLegacyGoalRecords(existing);
   assertGoalAccountClear(ledger, bot.account, bot.network);
   validateBotGoalState(bot);
+  if (existing && usesGuardedMarks(existing) && usesGuardedMarks(bot)) {
+    // A delayed chart write cannot undo a trade, lower the peak, or invent one for a damaged ledger.
+    const previous = existing.portfolio.guardPeakCodec;
+    const incoming = bot.portfolio.guardPeakCodec;
+    if (
+      bot.portfolio.trades < existing.portfolio.trades ||
+      (previous !== undefined && (incoming === undefined || codec(incoming) < codec(previous))) ||
+      (previous === undefined && existing.portfolio.trades > 0 && incoming !== undefined)
+    )
+      throw new Error('bots.errors.stale');
+  }
   const sameGoal = Boolean(existing?.goal && bot.goal && JSON.stringify(existing.goal) === JSON.stringify(bot.goal));
   const explicitReset = Boolean(
     options.resetGoal === true && sameGoal && existing && ['idle', 'stopped'].includes(existing.status) &&

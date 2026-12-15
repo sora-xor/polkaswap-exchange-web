@@ -1,0 +1,12 @@
+{
+  "notice": "SORA v2 XOR/DAI hourly PoolXYK reserves in base units. All 23 overlapping closes across seven assets matched the previous capture. One new completed hour through 11 UTC on 15 December 2026.",
+  "sourceSHA256": "b33af93f96501af7d08676f21946763377f4b0e10b634f39f98ff795670b2dcc",
+  "previousBlock": "0xd5ae45e552074d87d2541be9e804f99984689cbed419aecb3fe9fe40a20c0854",
+  "timestamp": 1797332400000,
+  "blockHeight": 28733228,
+  "blockHash": "0x539f1a7f8929148951519239b48a16792c547c8fa973847251e4ff342d237399",
+  "pair": [
+    "112428130253391729072",
+    "463772224092804734428"
+  ]
+}

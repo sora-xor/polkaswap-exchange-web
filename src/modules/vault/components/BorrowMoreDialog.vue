@@ -79,11 +79,10 @@ import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { LtvTranslations } from '@/modules/vault/consts';
 import PrevNextInfoLine from '@/modules/vault/components/PrevNextInfoLine.vue';
-import { getLtvStatus as resolveLtvStatus } from '@/modules/vault/util';
+import { getLtvStatus as resolveLtvStatus, parseVaultAmount } from '@/modules/vault/util';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
-import { asZeroValue } from '@/utils';
 
 import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
 import type { CodecString } from '@/lib/substrate/sdk';
@@ -124,7 +123,7 @@ const emit = defineEmits<{
 
 const { t } = useTranslation();
 const { loading, withNotifications } = useTransaction();
-const { Zero, getFPNumber, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
+const { Zero, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
 const settingsStore = useSettingsStore();
 const walletStore = useWalletStore();
 const assetsStore = useAssetsStore();
@@ -145,10 +144,8 @@ const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.Bor
 const fpNetworkFee = computed(() => getFPNumberFromCodec(networkFee.value));
 const xorBalance = computed(() => getFPNumberFromCodec(accountXor.value?.balance?.transferable ?? ZeroStringValue));
 
-const isBorrowZero = computed(() => asZeroValue(borrowValue.value));
-const borrowFp = computed(() =>
-  isBorrowZero.value ? Zero : getFPNumber(borrowValue.value, props.debtAsset?.decimals)
-);
+const borrowFp = computed(() => parseVaultAmount(borrowValue.value, props.debtAsset?.decimals));
+const isBorrowZero = computed(() => borrowFp.value.isZero());
 
 const debtAvailable = computed(() => props.collateral?.riskParams.hardCap.sub(props.collateral.debtSupply) ?? Zero);
 const availableOrTotal = computed(() =>

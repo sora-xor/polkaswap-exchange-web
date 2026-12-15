@@ -145,6 +145,53 @@ describe('useOrderBook', () => {
     expect(orderBook.fiatValue.value).toBe('$20');
   });
 
+  it('preserves a non-power-of-ten tick as the smallest selectable step', async () => {
+    orderBookStoreStub.currentOrderBook.tickSize = 0.05;
+    try {
+      orderBookStoreStub.asks = [[new FPNumber('1.05'), FPNumber.ONE]];
+      const orderBook = useOrderBook();
+      expect(orderBook.selectedStep.value).toBe('0.05');
+      expect(orderBook.steps.value).toEqual(['1', '0.1', '0.05']);
+    } finally {
+      orderBookStoreStub.currentOrderBook.tickSize = 0.01;
+    }
+  });
+
+  it('retains small prices and amounts in the latest deal and completed orders', () => {
+    const book = orderBookStoreStub.currentOrderBook;
+    book.tickSize = 0.00000001;
+    book.stepLotSize = 0.000000001;
+    try {
+      orderBookStoreStub.lastDeal.price = new FPNumber('1.00000001');
+      orderBookStoreStub.deals = [
+        {
+          price: new FPNumber('1.00000001'),
+          amount: new FPNumber('1.000000001'),
+          side: PriceVariant.Buy,
+        } as OrderBookDealData,
+      ];
+      const orderBook = useOrderBook();
+      expect(orderBook.lastPriceFormatted.value).toBe('1.00000001');
+      expect(orderBook.completedOrders.value[0]).toMatchObject({ price: '1.00000001 USD', amount: '1.000000001 XOR' });
+    } finally {
+      book.tickSize = 0.01;
+      book.stepLotSize = 0.001;
+    }
+  });
+
+  it('returns no step options for an unavailable tick or price', () => {
+    orderBookStoreStub.asks = [[FPNumber.ZERO, FPNumber.ONE]];
+    const orderBook = useOrderBook();
+    expect(orderBook.steps.value).toEqual([]);
+    orderBookStoreStub.currentOrderBook.tickSize = 0;
+    try {
+      orderBookStoreStub.asks = [[FPNumber.ONE, FPNumber.ONE]];
+      expect(orderBook.steps.value).toEqual([]);
+    } finally {
+      orderBookStoreStub.currentOrderBook.tickSize = 0.01;
+    }
+  });
+
   it('handles limit order type toggling', async () => {
     orderBookStoreStub.limitOrderType = LimitOrderType.market;
 

@@ -26,7 +26,7 @@ vi.mock('@/components/shared/Chart/ChartSkeleton.vue', () => ({
 
 vi.mock('@/components/shared/PriceChange.vue', () => ({
   default: {
-    template: '<div><slot /></div>',
+    template: '<div class="price-change"><slot /></div>',
   },
 }));
 
@@ -45,14 +45,6 @@ vi.mock('@/lib/soraneo-wallet/src/components/FormattedAmount.vue', () => ({
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
-  }),
-}));
-
-vi.mock('@/composables/useLoading', () => ({
-  useLoading: () => ({
-    loading: { value: false },
-    withLoading: async (handler: () => Promise<void>) => await handler(),
-    withParentLoading: async (handler: () => Promise<void>) => await handler(),
   }),
 }));
 
@@ -83,13 +75,16 @@ vi.mock('@/stores/settings', async () => {
 
   settingsStoreMock.state ??= reactive({
     nodeIsConnected: false,
-    indexerEndpoint: '',
+    indexerEndpoint: 'https://initial.example/graphql',
   });
 
   return {
     useSettingsStore: () => ({
       get nodeIsConnected() {
         return settingsStoreMock.state.nodeIsConnected;
+      },
+      get soraNetwork() {
+        return settingsStoreMock.state.soraNetwork;
       },
       get indexerType() {
         return 'POLKASWAP';
@@ -135,7 +130,7 @@ describe('BarChart', () => {
     vi.clearAllMocks();
     settingsStoreMock.state = reactive({
       nodeIsConnected: false,
-      indexerEndpoint: '',
+      indexerEndpoint: 'https://initial.example/graphql',
     });
   });
 
@@ -172,11 +167,12 @@ describe('BarChart', () => {
     await flushPromises();
     const chart = wrapper.findComponent({ name: 'VChartStub' }).props('option');
     expect(chart.yAxis.axisLabel.formatter(2).trim()).toBe(tick);
-    expect(chart.tooltip.formatter([{ data: [1000, 2] }])).toBe(tip);
+    expect(chart.tooltip.formatter([{ dataIndex: 0, data: [1000, 2] }])).toBe(tip);
     wrapper.unmount();
   });
 
   it('refreshes unresolved chart data when the indexer endpoint becomes available', async () => {
+    settingsStoreMock.state.indexerEndpoint = '';
     fetchDataMock.mockResolvedValue([]);
 
     mount(BarChart, {
@@ -190,13 +186,13 @@ describe('BarChart', () => {
 
     await nextTick();
     await nextTick();
-    expect(fetchDataMock).toHaveBeenCalledTimes(2);
+    expect(fetchDataMock).toHaveBeenCalledTimes(0);
 
     settingsStoreMock.state.indexerEndpoint = 'https://indexer.example/graphql';
     await nextTick();
     await nextTick();
 
-    expect(fetchDataMock).toHaveBeenCalledTimes(4);
+    expect(fetchDataMock).toHaveBeenCalledTimes(2);
   });
 
   it('passes normalized chart points to ECharts in chronological order', async () => {
@@ -319,6 +315,38 @@ describe('BarChart', () => {
     expect(vi.mocked(fetchDataMock).mock.calls[3][5]).toBe(newSignal);
     wrapper.unmount();
     expect(newSignal.aborted).toBe(true);
+  });
+
+  it('keeps a single base unit of fees visible and suppresses changes from a zero baseline', async () => {
+    fetchDataMock
+      .mockResolvedValueOnce([{ timestamp: 1000, value: FPNumber.fromCodecValue('1') }])
+      .mockResolvedValueOnce([{ timestamp: 500, value: FPNumber.ZERO }]);
+    const wrapper = mount(BarChart, { props: { fees: true } });
+    await flushPromises();
+    const chart = wrapper.findComponent({ name: 'VChartStub' }).props('option');
+    expect(chart.dataset.source).toEqual([[1000, 1e-18]]);
+    expect(chart.tooltip.formatter([{ dataIndex: 0, data: [1000, 1e-18] }])).toBe('0.000000000000000001 XOR');
+    expect(wrapper.find('.price-change').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('drops both periods when the endpoint disappears and refetches the new metric', async () => {
+    fetchDataMock.mockResolvedValue([{ timestamp: 1, value: new FPNumber(10) }]);
+    const wrapper = mount(BarChart);
+    await flushPromises();
+    const signal = fetchDataMock.mock.calls[0][5]!;
+    settingsStoreMock.state.indexerEndpoint = '';
+    await flushPromises();
+    expect(signal.aborted).toBe(true);
+    expect(wrapper.get('.chart-skeleton-stub').attributes('data-empty')).toBe('true');
+    expect(wrapper.find('.price-change').exists()).toBe(false);
+    await wrapper.setProps({ fees: true });
+    expect(fetchDataMock).toHaveBeenCalledTimes(2);
+    settingsStoreMock.state.indexerEndpoint = 'https://next.example/graphql';
+    await flushPromises();
+    expect(fetchDataMock.mock.calls[2][0]).toBe(true);
+    expect(fetchDataMock).toHaveBeenCalledTimes(4);
+    wrapper.unmount();
   });
 
   it('uses direct shared imports instead of the central lazy registry', () => {

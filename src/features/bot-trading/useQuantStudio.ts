@@ -12,10 +12,11 @@
  * Each view keeps at most one job in flight and always answers the latest choice, so dragging
  * a threshold never queues stale work. Nothing here signs, saves or starts a bot.
  */
-import { computed, onBeforeUnmount, reactive, ref, shallowRef, type Ref } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch, type Ref } from 'vue';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { parseQuantArchive, type QuantCosts } from './quant-loop';
 import { createQuantRefresh, quantCloseAt } from './quant-refresh';
+import { isPracticeDai, isSmartPolicy } from './quote-target';
 import {
   createStudioEngine,
   decodeStudioLink,
@@ -58,7 +59,7 @@ const FEE_ATTEMPTS = 30;
 const FEE_RETRY_MS = 4_000;
 /** Exact numbers first, then the chart, then the slower Tier 1 views. Probes run separately. */
 const JOB_ORDER: readonly Exclude<StudioJobType, 'probe'>[] = ['replay', 'series', 'landscape', 'grid'];
-const PREFERRED_MARKET = 'PSWAP';
+const PREFERRED_MARKET = 'DAI';
 /** Rows per in-thread grid step before yielding a paint. */
 const FALLBACK_GRID_CHUNK = 120;
 
@@ -76,7 +77,30 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
   const info = shallowRef<StudioArchiveInfo | null>(null);
   const fees = shallowRef<ResearchFeeSnapshot | null>(null);
   const market = ref('');
-  const state = shallowRef<StudioState>(defaultStudioState());
+  const smartAvailable = computed(() => {
+    const archive = info.value;
+    if (archive?.baseAsset !== XOR.address) return false;
+    const dai = archive.markets.filter((item) => item.symbol === PREFERRED_MARKET);
+    return (
+      dai.length === 1 &&
+      dai[0].tradable &&
+      isPracticeDai(dai[0]) &&
+      assets.value.some(isPracticeDai) &&
+      assets.value.some(
+        (asset) => asset.address === XOR.address && asset.symbol === XOR.symbol && asset.decimals === XOR.decimals
+      )
+    );
+  });
+  const smartMarket = computed(() => market.value === PREFERRED_MARKET && smartAvailable.value);
+  // Keep a linked or edited Smart preset while another market temporarily needs a compatible fallback.
+  const choice = shallowRef<StudioState | null>(null);
+  const state = computed(() => {
+    const selected = choice.value;
+    if (!selected) return defaultStudioState(smartMarket.value ? 'smart' : 'dip');
+    if (isSmartPolicy(selected.recipe) && !smartMarket.value)
+      return normalizeStudioState({ recipe: 'dip', values: { amount: selected.values.amount } });
+    return selected;
+  });
   const landscape = shallowRef<StudioLandscape | null>(null);
   const grid = shallowRef<StudioGrid | null>(null);
   const series = shallowRef<StudioSeries | null>(null);
@@ -115,6 +139,9 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
   const applied = new Map<StudioJobType, string>();
 
   const stale = (version: number) => version !== generation;
+
+  // The eligible asset list can arrive or change independently of the archive.
+  watch(smartMarket, refresh);
 
   /** The job each view needs for the current choice, with a key that ignores irrelevant changes. */
   function desired(type: StudioJobType): { key: string; job: StudioJob } | null {
@@ -191,6 +218,30 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
       result = builder.step(FALLBACK_GRID_CHUNK);
     }
     return { type: 'grid', grid: result };
+  }
+
+  /** Reprice both halves at the reviewed directional rates without changing the exploration grid. */
+  async function reviewReplay(observed: ResearchFeeSnapshot): Promise<StudioReplay> {
+    const next = desired('replay');
+    const version = generation;
+    if (!next || !smartMarket.value || !isSmartPolicy(next.job.state.recipe)) throw new Error('bots.errors.stale');
+    const { networkFeeXor, swapFeePercent, sellNetworkFeeXor, sellSwapFeePercent } = observed;
+    if (typeof sellNetworkFeeXor !== 'string' || typeof sellSwapFeePercent !== 'string')
+      throw new Error('bots.errors.quote');
+    const result = await execute({
+      ...next.job,
+      type: 'replay',
+      costs: {
+        networkFeeXor,
+        swapFeePercent,
+        sellNetworkFeeXor,
+        sellSwapFeePercent,
+        slippagePercent: SLIPPAGE_PERCENT,
+      },
+    });
+    if (stale(version) || desired('replay')?.key !== next.key || result.type !== 'replay')
+      throw new Error('bots.errors.stale');
+    return result.replay;
   }
 
   function post(message: StudioWorkerRequest): Promise<StudioWorkerResponse> {
@@ -341,9 +392,13 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
 
   /** Switch recipe at its defaults, keeping the chosen order size. */
   function setRecipe(id: StudioRecipeId): void {
-    if (state.value.recipe === id) return;
+    if (isSmartPolicy(id) && !smartMarket.value) return;
+    if (state.value.recipe === id) {
+      choice.value = state.value;
+      return;
+    }
     const next = defaultStudioState(id);
-    state.value = normalizeStudioState({ recipe: id, values: { ...next.values, amount: state.value.values.amount } });
+    choice.value = normalizeStudioState({ recipe: id, values: { ...next.values, amount: state.value.values.amount } });
     refresh();
   }
 
@@ -351,7 +406,7 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
   function setValues(values: Record<string, number>): void {
     const next = normalizeStudioState({ recipe: state.value.recipe, values: { ...state.value.values, ...values } });
     if (JSON.stringify(next) === JSON.stringify(state.value)) return;
-    state.value = next;
+    choice.value = next;
     refresh();
   }
 
@@ -359,7 +414,8 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
   function applyLink(value: unknown): boolean {
     const decoded = decodeStudioLink(value);
     if (!decoded) return false;
-    state.value = decoded.state;
+    if (isSmartPolicy(decoded.state.recipe) && status.value === 'ready' && !smartAvailable.value) return false;
+    choice.value = decoded.state;
     if (!info.value || info.value.markets.some((item) => item.symbol === decoded.market && item.tradable))
       market.value = decoded.market;
     refresh();
@@ -376,7 +432,13 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
 
   /** Replay any choice exactly for a tooltip; only the latest request is answered. */
   function probe(target: StudioState | null): void {
-    if (!target || status.value !== 'ready' || !costs.value || !market.value) {
+    if (
+      !target ||
+      status.value !== 'ready' ||
+      !costs.value ||
+      !market.value ||
+      (isSmartPolicy(target.recipe) && !smartMarket.value)
+    ) {
       probeWanted = null;
       return;
     }
@@ -446,6 +508,7 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
     fees,
     costs,
     market,
+    smartMarket,
     state,
     landscape,
     grid,
@@ -454,6 +517,7 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
     pending,
     probeResult,
     probeKey,
+    reviewReplay,
     probe,
     start,
     retry,

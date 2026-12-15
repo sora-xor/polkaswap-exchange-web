@@ -8,44 +8,81 @@
         </div>
       </s-card>
       <p>{{ t('mst.sureForgetMst') }}</p>
-      <s-button type="primary" @click="forgetMST">{{ t('mst.forget') }}</s-button>
+      <s-button type="primary" :disabled="!canForget" @click="forgetMST">{{ t('mst.forget') }}</s-button>
     </div>
   </dialog-base>
 </template>
 
 <script lang="ts" setup>
+import { computed, ref } from 'vue';
+
 import { useDialogVisibility } from '@/composables/useDialog';
+import { useNotification } from '@/composables/useNotification';
 import { useTranslation } from '@/composables/useTranslation';
 import { useWalletStore } from '@/stores/wallet';
+import { formatAccountAddress } from '@/util';
 
 import { api } from '../../api';
 import DialogBase from '../DialogBase.vue';
-
-const props = withDefaults(defineProps<{}>(), {});
 
 const emit = defineEmits<{
   (event: 'close'): void;
 }>();
 
 const { t } = useTranslation();
+const { showAppNotification } = useNotification();
 
 const visibleModel = defineModel<boolean>('visible', { default: false });
 const { isVisible, closeDialog } = useDialogVisibility(visibleModel, {
   onClose: () => emit('close'),
 });
 const walletStore = useWalletStore();
+const activeAddress = walletStore.account?.address;
+const mstAddress = formatAccountAddress(api.mst.getMstAddress());
+const forgetting = ref(false);
+const canForget = computed(
+  () =>
+    isVisible.value &&
+    !forgetting.value &&
+    walletStore.isMSTAvailable &&
+    walletStore.isMstAddressExist &&
+    !!activeAddress &&
+    !!mstAddress &&
+    walletStore.account?.address === activeAddress
+);
 
+/** Bind the confirmation to the exact account pair shown when the dialog opened. */
 const forgetMST = async () => {
-  if (!walletStore.isMstAccount) {
-    api.mst.switchAccount(true);
-  }
+  if (!canForget.value || api.address !== activeAddress || formatAccountAddress(api.mst.getMstAddress()) !== mstAddress)
+    return;
+  forgetting.value = true;
+  try {
+    if (!api.mst.getMstAccount(mstAddress)) throw new Error('Multisig unavailable');
+    if (!walletStore.isMstAccount) {
+      api.mst.switchAccount(true);
+    }
 
-  api.mst.forgetMSTAccount();
-  walletStore.setIsMstAddressExist(false);
-  walletStore.setIsMstAccount(false);
-  walletStore.syncAccountWithStorage();
-  await walletStore.afterLogin();
-  closeDialog();
+    // forgetMSTAccount removes the SDK's active account, not an address argument.
+    if (api.address !== mstAddress) throw new Error('Multisig switch failed');
+    api.mst.forgetMSTAccount();
+    walletStore.setIsMstAddressExist(false);
+    walletStore.setIsMstAccount(false);
+    walletStore.syncAccountWithStorage();
+    closeDialog();
+  } catch {
+    walletStore.syncAccountWithStorage();
+    walletStore.initMultisigAddress();
+    showAppNotification(t('unknownErrorText'), 'error');
+    return;
+  } finally {
+    forgetting.value = false;
+  }
+  const restoredAddress = walletStore.account?.address;
+  try {
+    await walletStore.afterLogin();
+  } catch {
+    if (walletStore.account?.address === restoredAddress) showAppNotification(t('unknownErrorText'), 'error');
+  }
 };
 </script>
 

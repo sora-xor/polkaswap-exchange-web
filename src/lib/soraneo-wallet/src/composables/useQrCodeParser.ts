@@ -5,6 +5,7 @@ import { useWalletStore } from '@/stores/wallet';
 import { api } from '../api';
 import { RouteNames } from '../consts';
 import { formatAccountAddress } from '../util';
+import { parseAssetAmount } from '../util/assetAmount';
 
 import { useNotification } from './useNotification';
 
@@ -12,9 +13,10 @@ import type { WalletNavigationTarget } from '@/platform/wallet/navigation';
 import type { AssetsTable } from '../types/common';
 import type { Asset, AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
-const reject = (message: string) => {
+/** Abort parsing before any recipient or payment data reaches navigation. */
+function reject(message: string): never {
   throw new Error(`[QR Code]: ${message}`);
-};
+}
 
 const UNSIGNED_DECIMAL_PATTERN = /^\d+(?:\.\d+)?$/;
 
@@ -42,9 +44,9 @@ export function useQrCodeParser() {
   const checkAsset = (assetId: string): Asset => {
     if (!assetId) reject(`Asset ID not provided: ${assetId}`);
 
-    const asset = (assetsDataTable.value as AssetsTable)[assetId];
-
-    if (!asset) reject(`Unsupported asset: ${assetId}`);
+    const assets = assetsDataTable.value as AssetsTable;
+    const asset = assets[assetId];
+    if (!Object.hasOwn(assets, assetId) || asset?.address !== assetId) reject(`Unsupported asset: ${assetId}`);
 
     return asset;
   };
@@ -68,6 +70,7 @@ export function useQrCodeParser() {
     }
   };
 
+  /** Accept plain recipients or the wallet's fixed payment fields with an optional exact amount. */
   const parseQrCodeValue = async (value: Nullable<string>): Promise<void> => {
     try {
       if (!value) reject('QR Code not provided');
@@ -87,6 +90,7 @@ export function useQrCodeParser() {
         return;
       }
 
+      if (args.length !== 5 && args.length !== 6) reject('Invalid payment fields');
       const [chain, accountAddress, publicKey, _accountName, assetId, amount] = args;
 
       if (chain !== 'substrate') reject(`Unsupported chain: ${chain}`);
@@ -96,6 +100,7 @@ export function useQrCodeParser() {
 
       checkPublicKey(publicKey, address);
       checkAmount(amount);
+      if (amount && !parseAssetAmount(amount, asset.decimals)) reject('Unrepresentable amount');
 
       await navigate({
         name: RouteNames.WalletSend,
@@ -105,8 +110,7 @@ export function useQrCodeParser() {
           amount,
         },
       });
-    } catch (error) {
-      console.error(error);
+    } catch {
       showAppNotification(t('code.invalid'), 'error');
     }
   };

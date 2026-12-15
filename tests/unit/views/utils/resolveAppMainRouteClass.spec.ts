@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveAppMainRouteClass } from '@/views/utils/resolveAppMainRouteClass';
+import { resolveAppMainRouteClass } from '@/app/shell/policies/resolveAppMainRouteClass';
 
 describe('resolveAppMainRouteClass', () => {
   it('returns null for non-string and empty route names', () => {

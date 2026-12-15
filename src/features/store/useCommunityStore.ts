@@ -19,6 +19,14 @@ import type { CommunityStoreCatalog, CommunityStoreConfig, CommunityStoreInput, 
 
 const RECOVERY_STORAGE = 'polkaswap:community-store:recovery:v1';
 
+/** Only an accepted receipt is a success. Ignored or superseded reads have no result. */
+type RecoveryResult = { ok: true } | { ok: false; message: string };
+
+/** Only completed receipts can be displayed without a durable recovery capability. */
+function isCompleted(order: CommunityStoreOrder): boolean {
+  return order.status === 'shipped' || order.status === 'refunded';
+}
+
 /** Private order transport and wallet integration; the rest of Polkaswap stays fully static. */
 export function useCommunityStore() {
   const { t } = useTranslation();
@@ -32,24 +40,30 @@ export function useCommunityStore() {
   const error = ref('');
   const isConnected = isLoggedIn;
   const walletAddress = soraAddress;
+  const recoveryAvailable = ref(true);
   const isAvailable = computed(
-    () => !!config.value?.relayUrl && !!config.value?.recipient && catalog.value?.enabled === true
+    () =>
+      recoveryAvailable.value &&
+      !!config.value?.relayUrl &&
+      !!config.value?.recipient &&
+      catalog.value?.enabled === true
   );
   const status = computed(() => order.value?.status ?? '');
   let disposed = false;
   let pollTimer: ReturnType<typeof setTimeout> | undefined;
+  let statusRead = 0;
   let creationKey: string | null = null;
 
   /** Persist only private recovery capabilities, never names, addresses, or contact details. */
-  function saveRecovery(): void {
-    if (!config.value?.relayUrl) return;
+  function saveRecovery(saved?: CommunityStoreOrder): void {
+    if (!config.value?.relayUrl || !recoveryAvailable.value) throw new StoreClientError('unavailable');
     sessionStorage.setItem(
       RECOVERY_STORAGE,
       JSON.stringify({
         relayUrl: config.value.relayUrl,
         merchantId: config.value.merchantId,
         creationKey,
-        ...(order.value ? { orderId: order.value.orderId, recoveryToken: order.value.recoveryToken } : {}),
+        ...(saved ? { orderId: saved.orderId, recoveryToken: saved.recoveryToken } : {}),
       })
     );
   }
@@ -57,7 +71,7 @@ export function useCommunityStore() {
   /** Poll with a single timer; order data remains retrievable after navigation or wallet disconnect. */
   function schedulePoll(): void {
     clearTimeout(pollTimer);
-    if (disposed || !order.value || ['shipped', 'refunded'].includes(order.value.status)) return;
+    if (disposed || !order.value || isCompleted(order.value)) return;
     pollTimer = setTimeout(() => {
       void refreshOrder(false);
     }, 8000);
@@ -69,16 +83,36 @@ export function useCommunityStore() {
     return `${config.value.relayUrl}/v1/${path}`;
   }
 
-  /** Accept and save an order before mounting any signing control. */
-  function acceptOrder(next: CommunityStoreOrder): void {
+  /** Require persistence before payment, allowing only a completed lookup to remain read-only. */
+  function acceptOrder(next: CommunityStoreOrder, recovering = false): void {
+    try {
+      saveRecovery(next);
+    } catch (cause) {
+      if (
+        !recovering ||
+        !isCompleted(next) ||
+        (order.value && recoveryAvailable.value && order.value.orderId !== next.orderId)
+      )
+        throw cause;
+      // Preserve any previous recovery until the tab can read it again.
+      recoveryAvailable.value = false;
+    }
     order.value = next;
-    saveRecovery();
     schedulePoll();
   }
 
   /** Restore this tab's previous private capability, including a lost create-order response. */
   async function restoreSession(): Promise<void> {
-    const raw = sessionStorage.getItem(RECOVERY_STORAGE);
+    let raw: string | null;
+    try {
+      raw = sessionStorage.getItem(RECOVERY_STORAGE);
+      recoveryAvailable.value = true;
+    } catch {
+      // An unreadable slot may still hold another order's only recovery capability.
+      recoveryAvailable.value = false;
+      error.value = t('communityStore.serviceUnavailable');
+      return;
+    }
     if (!raw || !config.value) return;
     let saved: {
       relayUrl?: string;
@@ -94,16 +128,20 @@ export function useCommunityStore() {
     }
     if (saved.relayUrl !== config.value.relayUrl || saved.merchantId !== config.value.merchantId) return;
     if (saved.orderId && saved.recoveryToken) {
-      await recoverOrder(saved.orderId, saved.recoveryToken);
+      const result = await recoverOrder(saved.orderId, saved.recoveryToken);
+      if (result && !result.ok) error.value = result.message;
       return;
     }
     if (saved.creationKey && /^[a-f0-9-]{36}$/.test(saved.creationKey)) {
       creationKey = saved.creationKey;
+      busy.value = true;
       try {
         const response = await storeRequest(endpoint('orders/recover-create'), { idempotencyKey: creationKey });
         if (!disposed) acceptOrder(parseStoreOrder(response, config.value));
       } catch (cause) {
         if (!(cause instanceof StoreClientError && cause.code === 'http_404')) throw cause;
+      } finally {
+        busy.value = false;
       }
     }
   }
@@ -150,7 +188,7 @@ export function useCommunityStore() {
 
   /** Create a recoverable private order with an idempotency capability before enabling payment. */
   async function createOrder(input: CommunityStoreInput): Promise<void> {
-    if (busy.value || disposed || order.value) return;
+    if (loading.value || busy.value || disposed || order.value) return;
     error.value = '';
     const quote = getQuote(input.quantity, input.shipping.country);
     if (!isAvailable.value || !catalog.value || !config.value || !quote) {
@@ -205,49 +243,69 @@ export function useCommunityStore() {
     }
   }
 
-  /** Read status without trusting a wallet callback as settlement evidence. */
+  /** Bind the private response to its requested order and any already reviewed payment instructions. */
+  async function readOrder(orderId: string, recoveryToken: string): Promise<CommunityStoreOrder> {
+    const settings = config.value;
+    if (!settings) throw new StoreClientError('unavailable');
+    const response = await storeRequest(endpoint(`orders/${encodeURIComponent(orderId)}`), undefined, recoveryToken);
+    const next = parseStoreOrder(response, settings, recoveryToken);
+    const current = order.value;
+    if (
+      next.orderId !== orderId ||
+      (current?.orderId === orderId && JSON.stringify(next.paymentRequest) !== JSON.stringify(current.paymentRequest))
+    )
+      throw new StoreClientError('order_changed');
+    return next;
+  }
+
+  /** Discard polls superseded by a newer read, a payment callback, or a different receipt. */
   async function refreshOrder(showBusy = true): Promise<void> {
     const current = order.value;
-    if (!current || !config.value || disposed) return;
+    if (!current || !config.value || disposed || busy.value) return;
+    clearTimeout(pollTimer);
+    const read = ++statusRead;
+    const isCurrent = () => !disposed && read === statusRead && order.value === current;
     if (showBusy) busy.value = true;
     try {
-      const response = await storeRequest(
-        endpoint(`orders/${encodeURIComponent(current.orderId)}`),
-        undefined,
-        current.recoveryToken
-      );
-      if (disposed || order.value?.orderId !== current.orderId || order.value.recoveryToken !== current.recoveryToken)
-        return;
-      const next = parseStoreOrder(response, config.value, current.recoveryToken);
-      if (JSON.stringify(next.paymentRequest) !== JSON.stringify(current.paymentRequest))
-        throw new StoreClientError('order_changed');
+      const next = await readOrder(current.orderId, current.recoveryToken);
+      if (!isCurrent()) return;
+      if (!recoveryAvailable.value && !isCompleted(next)) throw new StoreClientError('order_changed');
       order.value = next;
       error.value = '';
     } catch {
-      if (!disposed) error.value = t('communityStore.statusUnavailable');
+      if (isCurrent()) error.value = t('communityStore.statusUnavailable');
     } finally {
       if (showBusy) busy.value = false;
-      schedulePoll();
+      if (read === statusRead) schedulePoll();
     }
   }
 
-  /** Recovery tokens travel in Authorization; neither the URL nor public payment reference authorizes access. */
-  async function recoverOrder(orderId: string, recoveryToken: string): Promise<void> {
+  /** Return feedback to the initiating form or session restore. Tokens travel only in Authorization. */
+  async function recoverOrder(orderId: string, recoveryToken: string): Promise<RecoveryResult | undefined> {
+    if (busy.value) return;
     if (disposed || !config.value?.relayUrl) {
-      error.value = t('communityStore.serviceUnavailable');
-      return;
+      return { ok: false, message: t('communityStore.serviceUnavailable') };
     }
     if (!/^[A-Za-z0-9_-]{8,100}$/.test(orderId) || !/^[A-Za-z0-9_-]{32,128}$/.test(recoveryToken)) {
-      error.value = t('communityStore.recoverRequired');
-      return;
+      return { ok: false, message: t('communityStore.recoverFailed') };
     }
+    clearTimeout(pollTimer);
+    statusRead++;
+    const previous = order.value;
+    const isCurrent = () => !disposed && (previous?.orderId !== orderId || order.value === previous);
     busy.value = true;
     error.value = '';
     try {
-      const response = await storeRequest(endpoint(`orders/${encodeURIComponent(orderId)}`), undefined, recoveryToken);
-      if (!disposed) acceptOrder(parseStoreOrder(response, config.value, recoveryToken));
+      const next = await readOrder(orderId, recoveryToken);
+      if (!isCurrent()) {
+        schedulePoll();
+        return;
+      }
+      acceptOrder(next, true);
+      return { ok: true };
     } catch {
-      if (!disposed) error.value = t('communityStore.recoverFailed');
+      schedulePoll();
+      if (isCurrent()) return { ok: false, message: t('communityStore.recoverFailed') };
     } finally {
       busy.value = false;
     }
@@ -255,24 +313,39 @@ export function useCommunityStore() {
 
   /** Only expired, unsubmitted orders can be abandoned locally; uncertain payments remain recoverable. */
   function resetOrder(): void {
-    if (
-      order.value &&
-      (!['expired', 'refunded', 'shipped'].includes(order.value.status) ||
-        (order.value.status === 'expired' && order.value.paymentPending))
-    )
-      return;
+    if (busy.value || !order.value) return;
+    if (!isCompleted(order.value) && (order.value.status !== 'expired' || order.value.paymentPending)) return;
+    if (recoveryAvailable.value) {
+      try {
+        sessionStorage.removeItem(RECOVERY_STORAGE);
+      } catch {
+        error.value = t('communityStore.serviceUnavailable');
+        return;
+      }
+      creationKey = null;
+    }
     clearTimeout(pollTimer);
     order.value = null;
-    creationKey = null;
-    sessionStorage.removeItem(RECOVERY_STORAGE);
   }
 
   /** Mount the independently packaged widget after durable order creation. */
   async function createPayment(container: HTMLElement): Promise<() => void> {
     const saved = order.value;
-    if (!saved || saved.status !== 'awaiting_payment' || disposed) throw new StoreClientError('payment_unavailable');
+    if (!recoveryAvailable.value || !saved || saved.status !== 'awaiting_payment' || disposed)
+      throw new StoreClientError('payment_unavailable');
+    /** Widget loading and wallet callbacks can finish after the relay has advanced the receipt. */
+    const payableOrder = () => {
+      const current = order.value;
+      return !disposed &&
+        current?.orderId === saved.orderId &&
+        current.recoveryToken === saved.recoveryToken &&
+        current.paymentRequest.reference === saved.paymentRequest.reference &&
+        current.status === 'awaiting_payment'
+        ? current
+        : null;
+    };
     const widget = await import('@sora/sora-pay/widget');
-    if (disposed || order.value?.orderId !== saved.orderId) throw new StoreClientError('order_changed');
+    if (!payableOrder()) throw new StoreClientError('order_changed');
     const base = `orders/${encodeURIComponent(saved.orderId)}`;
     const adapter = createStoreWalletAdapter({
       address: () => walletAddress.value,
@@ -293,8 +366,9 @@ export function useCommunityStore() {
         await storeRequest(endpoint(`${base}/transaction`), { transactionHash, attemptToken }, saved.recoveryToken);
       },
       onPending() {
-        if (order.value?.orderId === saved.orderId) {
-          order.value = { ...order.value, status: 'payment_pending' };
+        const current = payableOrder();
+        if (current) {
+          order.value = { ...current, status: 'payment_pending' };
           schedulePoll();
         }
       },

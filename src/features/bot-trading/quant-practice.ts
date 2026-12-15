@@ -23,6 +23,8 @@ import {
   STUDIO_RECIPES,
   type StudioState,
 } from './quant-studio';
+import { isPracticeDai } from './quote-target';
+import { requiredRuleCandles } from './strategy-rules';
 import type { BotAsset } from './types';
 
 export interface PracticeRow {
@@ -40,12 +42,20 @@ export interface PracticeRow {
   latestClose: string;
   networkFees: string;
   swapFees: string;
+  /** Acquired tokens still held at the final close, before the hypothetical exit. */
+  openAmount: string;
+  /** Earlier non-overlapping sessions, newest first. Each restarts with the same XOR and fee budget. */
+  earlier: { startAt: number; endAt: number; net: string; trades: number; open: boolean }[];
 }
 
 const HOUR = 3_600_000;
 const ONE_XOR = 10n ** BigInt(XOR.decimals);
 const FEE_RESERVE = codec(toCodec(QUANT_FEE_BUDGET_XOR, XOR.decimals));
 const MAX_BALANCE = (1n << 128n) - 1n;
+const STANDARD_RECIPES = STUDIO_RECIPES.filter((recipe) => !recipe.positionMode);
+const DAI_RECIPES = [...STUDIO_RECIPES.filter((recipe) => recipe.positionMode === 'round-trip'), ...STANDARD_RECIPES];
+
+export { isPracticeDai };
 
 /**
  * Preserve the Studio grid for XOR. For another input, fix a unit near one XOR at the
@@ -190,15 +200,31 @@ function replayTokenInput(
 }
 
 /**
+ * Compute the exact remaining position, including partial sales in general strategies.
+ * A positive final mark can still represent tokens that have not been sold.
+ */
+function inventory(replay: QuantReplay, decimals: number): bigint {
+  return replay.fills.reduce(
+    (amount, fill) =>
+      fill.side === 'buy'
+        ? amount + codec(toCodec(fill.output, decimals))
+        : amount - codec(toCodec(fill.input, decimals)),
+    0n
+  );
+}
+
+/**
  * Compare the same size and exact completed hours for each rule. A bare market keeps the
  * original XOR-input Studio behavior. A reviewed route already includes both legs' fees.
+ * Automatic views replay just the selected preset until the user asks to compare.
  */
 export function practiceComparison(
   market: QuantMarket | PracticeRoute,
   days: (typeof QUANT_SESSION_DAYS)[number],
   amount: (typeof STUDIO_AMOUNTS)[number],
   costs: QuantReplayCosts,
-  combinedFee = false
+  combinedFee = false,
+  view: 'compare' | 'smart' | 'super-smart' | 'super-smart-flex' = 'compare'
 ) {
   if (!QUANT_SESSION_DAYS.includes(days) || !STUDIO_AMOUNTS.includes(amount)) throw new Error('bots.errors.config');
   const route = 'inputPool' in market ? market : { inputPool: null, outputPool: market };
@@ -219,17 +245,56 @@ export function practiceComparison(
   const prices = inputPool ? { closeUnits: reference.timestamps.map((_, i) => practiceClose(route, i)) } : reference;
   const latestClose = fromCodec(prices.closeUnits[end - 1].toString(), 36);
   const swap = createPracticeSwap(route, costs, combinedFee);
-  const estimate = swap(end - 1, 'buy', codec(toCodec(order, input.decimals)));
+  const orderUnits = codec(toCodec(order, input.decimals));
+  const estimate = swap(end - 1, 'buy', orderUnits);
   if (!estimate.output) throw new Error('bots.errors.amount');
+  // Same-close cost illustration only. The entry screen uses each decision hour's own pool.
+  const roundTripCost = inputPool
+    ? null
+    : fromCodec(
+        (
+          orderUnits -
+          swap(end - 1, 'sell', estimate.output).output +
+          codec(toCodec(costs.networkFeeXor, XOR.decimals)) +
+          codec(toCodec(costs.sellNetworkFeeXor ?? costs.networkFeeXor, XOR.decimals))
+        ).toString(),
+        XOR.decimals
+      );
   const prefix = inputPool ? undefined : prefixSums(prices);
-  const rows: PracticeRow[] = STUDIO_RECIPES.map(({ id }) => {
+  const xorDai = !inputPool && isPracticeDai(output);
+  const recipes = !xorDai
+    ? STANDARD_RECIPES
+    : view === 'compare'
+      ? DAI_RECIPES
+      : DAI_RECIPES.filter(({ id }) => id === view);
+  const rows: PracticeRow[] = recipes.map(({ id }) => {
     const state = normalizeStudioState({ recipe: id, values: { amount } });
-    const candidate = { ...studioCandidate(state), amount: order };
+    const preset = studioCandidate(state);
+    const candidate = inputPool ? { ...preset, amount: order } : preset;
     const replay = inputPool
       ? replayTokenInput({ inputPool, outputPool }, prices, candidate, capital, start, costs, swap)
       : replayQuantCandidate(reference, candidate, start, end, costs, prefix);
+    const earlier: PracticeRow['earlier'] = [];
+    if (xorDai) {
+      const hours = end - start;
+      const warmup = requiredRuleCandles(candidate.rules) - 1;
+      for (let to = start; to - hours >= warmup; to -= hours) {
+        const from = to - hours;
+        const prior = replayQuantCandidate(reference, candidate, from, to, costs, prefix);
+        const gain = codec(toCodec(prior.equity.at(-1)!.value, XOR.decimals)) - codec(toCodec(capital, XOR.decimals));
+        const magnitude = fromCodec((gain < 0n ? -gain : gain).toString(), XOR.decimals);
+        earlier.push({
+          startAt: reference.timestamps[from],
+          endAt: reference.timestamps[to - 1],
+          net: gain < 0n ? '-' + magnitude : magnitude,
+          trades: prior.trades,
+          open: inventory(prior, output.decimals) > 0n,
+        });
+      }
+    }
     let network = 0n;
     let pool = 0n;
+    const open = inventory(replay, output.decimals);
     for (const fill of replay.fills) {
       if (fill.swapFeeXor === undefined) throw new Error('bots.errors.history');
       network += codec(toCodec(fill.fee, XOR.decimals));
@@ -248,6 +313,8 @@ export function practiceComparison(
       latestClose,
       networkFees: fromCodec(network.toString(), XOR.decimals),
       swapFees: fromCodec(pool.toString(), XOR.decimals),
+      openAmount: fromCodec(open.toString(), output.decimals),
+      earlier,
     };
   });
   // An idle strategy still owns its XOR reserve. Compare its value at the same two closes.
@@ -258,10 +325,13 @@ export function practiceComparison(
     : opening;
   return {
     rows,
+    xorDai,
     holdPercent: quantPriceChange(prices, start, end),
     holdStartingPercent: percentOf(holding - opening, opening),
+    estimatedInput: order,
     estimatedOutput: fromCodec(estimate.output.toString(), output.decimals),
     impactPercent: estimate.impactPercent,
+    roundTripCost,
   };
 }
 

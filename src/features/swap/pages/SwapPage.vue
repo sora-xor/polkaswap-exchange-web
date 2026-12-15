@@ -186,6 +186,11 @@ void initializeSwapRouteState().catch((error) => {
     box-shadow: var(--s-shadow-secondary);
   }
 
+  // Keep the loading placeholder within the same 16 rows as the price chart.
+  :deep([data-widget-id='swapChart'] .charts-skeleton-line) {
+    margin-top: 14px;
+  }
+
   &--narrow {
     // The mobile stack is presentation only; desktop grid geometry remains saved.
     height: auto !important;
@@ -194,7 +199,8 @@ void initializeSwapRouteState().catch((error) => {
       display: flex;
       flex-direction: column;
       gap: 16px;
-      padding: 0 16px 16px;
+      // The app shell already supplies the horizontal gutter.
+      padding-bottom: 16px;
     }
 
     :deep(.vue-grid-item) {

@@ -175,6 +175,7 @@ function getWidgetSize(): Size {
   return getElementSize(resolveContainerElement());
 }
 
+/** Round only the final extent so a fractional footer that fits cannot request another grid row. */
 function getRequiredWidgetSize(): Size {
   const widgetSize = getWidgetSize();
   const containerEl = resolveContainerElement() as HTMLElement | undefined;
@@ -189,11 +190,14 @@ function getRequiredWidgetSize(): Size {
     const childEl = child as HTMLElement;
     const childRect = childEl.getBoundingClientRect();
     const childOffsetTop = Math.max(0, childRect.top - contentRect.top);
-    const childHeight = Math.max(Math.ceil(childRect.height), childEl.scrollHeight);
-    return Math.max(height, Math.ceil(childOffsetTop + childHeight));
+    // scrollHeight is integer-rounded even when a flex child fits exactly.
+    const childHeight =
+      childEl.scrollHeight > childEl.clientHeight ? Math.max(childRect.height, childEl.scrollHeight) : childRect.height;
+    return Math.max(height, childOffsetTop + childHeight);
   }, 0);
-  const resolvedContentHeight = intrinsicContentHeight || Math.ceil(contentEl.scrollHeight);
-  const requiredHeight = Math.ceil(contentOffsetTop + resolvedContentHeight);
+  const resolvedContentHeight = intrinsicContentHeight || contentEl.scrollHeight;
+  // Match clientHeight precision. WebKit can report 504.000015px for a 504px card during transitions.
+  const requiredHeight = Math.round(contentOffsetTop + resolvedContentHeight);
 
   return {
     width: widgetSize.width,

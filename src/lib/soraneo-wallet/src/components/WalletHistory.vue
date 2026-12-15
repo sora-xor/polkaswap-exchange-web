@@ -20,7 +20,7 @@
         >
           <div class="history-item-info">
             <div class="history-item-operation ch3" :data-type="item.type">{{ getTitle(item) }}</div>
-            <div class="history-item-title p4">{{ getOperationMessage(item, shouldBalanceBeHidden) }}</div>
+            <div class="history-item-title p4">{{ getHistoryMessage(item) }}</div>
             <s-icon v-if="!isFinalizedStatus(item)" :class="getStatusClass(item)" :name="getStatusIcon(item)"></s-icon>
           </div>
           <div class="history-item-date">{{ formatDate(item.startTime, DateFormat) }}</div>
@@ -29,7 +29,7 @@
       <div v-else class="history-empty p4">{{ t(`history.${hasTransactions ? 'emptySearch' : 'empty'}`) }}</div>
     </div>
     <history-pagination
-      v-if="hasVisibleTransactions && total > pageAmount"
+      v-if="total > pageAmount"
       :current-page="currentPage"
       :page-amount="pageAmount"
       :total="total"
@@ -41,15 +41,15 @@
 </template>
 
 <script lang="ts">
-import { TransactionStatus } from '@/lib/substrate/sdk';
-import debounce from 'lodash/fp/debounce';
+import { TransactionStatus } from '@/lib/substrate/sdk/types';
 import isEmpty from 'lodash/fp/isEmpty';
-import { computed, onBeforeUnmount, onMounted, watch, type PropType } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
 
 import type { WalletNavigationTarget } from '@/platform/wallet/navigation';
 import { useEthBridgeTransaction } from '../composables/useEthBridgeTransaction';
 import { usePaginationSearch } from '../composables/usePaginationSearch';
 import { useTransaction } from '../composables/useTransaction';
+import { walletHistoryOutcome } from '../composables/transactionHistory';
 import { useWalletStore } from '@/stores/wallet';
 
 import { RouteNames, PaginationButton } from '../consts';
@@ -80,20 +80,10 @@ export default {
   },
   setup(props) {
     const walletStore = useWalletStore();
-    const { t, formatDate, getTitle, getOperationMessage, loading, withLoading } = useTransaction();
-    const { isEthBridgeTx, isEthBridgeTxToCompleted, isEthBridgeTxFromFailed, isEthBridgeTxToFailed } =
-      useEthBridgeTransaction();
-    const {
-      currentPage,
-      pageAmount,
-      query,
-      searchQuery,
-      isLtrDirection,
-      resetPage,
-      resetSearch,
-      sortTransactions,
-      getPageItems,
-    } = usePaginationSearch();
+    const { t, formatDate, getTitle, getOperationMessage } = useTransaction();
+    const bridge = useEthBridgeTransaction();
+    const { currentPage, pageAmount, query, searchQuery, resetPage, resetSearch, sortTransactions, getPageItems } =
+      usePaginationSearch();
 
     const DateFormat = 'll LT';
     pageAmount.value = 8;
@@ -104,7 +94,7 @@ export default {
     const externalHistoryUpdates = computed(() => walletStore.externalHistoryUpdates);
     const externalHistoryTotal = computed(() => walletStore.externalHistoryTotal);
     const shouldBalanceBeHidden = computed(() => walletStore.shouldBalanceBeHidden);
-    const account = computed(() => walletStore.account);
+    const accountAddress = computed(() => walletStore.account?.address ?? '');
     const assetAddress = computed(() => props.asset?.address || '');
     /** Tracks the endpoint that runtime environment loading installs asynchronously. */
     const indexerEndpoint = computed(() => {
@@ -114,6 +104,9 @@ export default {
       return typeof endpoint === 'string' ? endpoint.trim() : '';
     });
     let isMounted = false;
+    let requestId = 0;
+    const loading = ref(false);
+    const pageIds = ref<Record<number, string[]>>({});
 
     const getPrefilteredHistory = (historyMap: AccountHistory<HistoryItem>): HistoryItem[] => {
       const historyList = Object.values(historyMap);
@@ -134,13 +127,13 @@ export default {
 
       return items.filter(
         (item) =>
-          `${item.assetAddress}`.toLowerCase() === queryValue ||
-          `${item.asset2Address}`.toLowerCase() === queryValue ||
-          `${item.symbol}`.toLowerCase().includes(queryValue) ||
-          `${item.symbol2}`.toLowerCase().includes(queryValue) ||
-          `${item.blockId}`.toLowerCase().includes(queryValue) ||
-          `${item.from}`.toLowerCase() === queryValue ||
-          `${item.to}`.toLowerCase() === queryValue ||
+          item.assetAddress?.toLowerCase() === queryValue ||
+          item.asset2Address?.toLowerCase() === queryValue ||
+          item.symbol?.toLowerCase().includes(queryValue) ||
+          item.symbol2?.toLowerCase().includes(queryValue) ||
+          item.blockId?.toLowerCase().includes(queryValue) ||
+          item.from === searchQuery.value ||
+          item.to === searchQuery.value ||
           t(`operations.${item.type}`).toLowerCase().includes(queryValue)
       );
     };
@@ -152,34 +145,38 @@ export default {
       getPrefilteredHistory(externalHistoryUpdates.value as AccountHistory<HistoryItem>)
     );
     const filteredInternalHistory = computed(() => getFilteredHistory(internalHistoryPrefiltered.value));
-    const filteredExternalHistory = computed(() => Object.values(externalHistory.value as AccountHistory<HistoryItem>));
-    const filteredExternalHistoryUpdates = computed(() => getFilteredHistory(externalHistoryUpdatesPrefiltered.value));
-    const total = computed(
-      () =>
-        externalHistoryTotal.value + filteredInternalHistory.value.length + filteredExternalHistoryUpdates.value.length
+    // Numeric page keys preserve the indexer's tie order when pages finish out of order.
+    const filteredExternalHistory = computed(() =>
+      [...new Set(Object.values(pageIds.value).flat())].map((id) => externalHistory.value[id]).filter(Boolean)
     );
+    const filteredExternalHistoryUpdates = computed(() => getFilteredHistory(externalHistoryUpdatesPrefiltered.value));
+    const unindexed = computed(() =>
+      sortTransactions([...filteredInternalHistory.value, ...filteredExternalHistoryUpdates.value], true)
+    );
+    const total = computed(() => externalHistoryTotal.value + unindexed.value.length);
     const lastPage = computed(() => (total.value ? Math.ceil(total.value / pageAmount.value) : 1));
-    const directionShift = computed(() => {
-      const lastPageAmount = total.value % pageAmount.value || pageAmount.value;
-      return isLtrDirection.value ? 0 : pageAmount.value - lastPageAmount;
+    watch(lastPage, (page) => {
+      if (currentPage.value > page) currentPage.value = page;
     });
+    /** Local and real-time rows precede the indexer's fixed-size participant pages. */
+    const externalOffset = (page: number): number => (page - 1) * pageAmount.value - unindexed.value.length;
+
     const transactions = computed<Array<History>>(() => {
-      const merged = [
-        ...filteredInternalHistory.value,
-        ...filteredExternalHistory.value,
-        ...filteredExternalHistoryUpdates.value,
-      ];
-      const sorted = sortTransactions(merged, isLtrDirection.value);
+      if (!accountAddress.value) return [];
+      if (filteredExternalHistory.value.length === externalHistoryTotal.value) {
+        return getPageItems(sortTransactions([...unindexed.value, ...filteredExternalHistory.value], true));
+      }
 
-      const end = isLtrDirection.value
-        ? Math.min(currentPage.value * pageAmount.value, sorted.length)
-        : Math.max((lastPage.value - currentPage.value + 1) * pageAmount.value - directionShift.value, 0);
-
-      const start = isLtrDirection.value
-        ? Math.max(end - pageAmount.value, 0)
-        : Math.max((lastPage.value - currentPage.value) * pageAmount.value - directionShift.value, 0);
-
-      return sortTransactions(getPageItems(sorted, start, end), true);
+      // A page can be empty after the indexer filters its references. Never fill
+      // those slots with matches from a different page, even after a jump to Last.
+      const rows = getPageItems(unindexed.value);
+      const start = externalOffset(currentPage.value);
+      const end = Math.min(start + pageAmount.value, externalHistoryTotal.value);
+      for (let i = Math.max(start, 0); i < end; i++) {
+        const id = pageIds.value[Math.floor(i / pageAmount.value) + 1]?.[i % pageAmount.value];
+        if (id && externalHistory.value[id]) rows.push(externalHistory.value[id]);
+      }
+      return rows;
     });
     const hasVisibleTransactions = computed(() => !!transactions.value.length);
     const hasTransactions = computed(() => hasVisibleTransactions.value || !!searchQuery.value);
@@ -229,33 +226,27 @@ export default {
       walletStore.navigate(options);
     };
     const reset = (): void => {
+      requestId += 1;
+      loading.value = false;
       resetPage();
+      pageIds.value = {};
       resetExternalHistory();
     };
 
     const getStatus = (item: HistoryItem): string => {
-      let status = 'success';
-
-      if (isErrorStatus(item)) {
-        status = TransactionStatus.Error;
-      } else if (!isFinalizedStatus(item)) {
-        status = 'in_progress';
-      }
-
-      return status.toUpperCase();
+      const outcome = walletHistoryOutcome(item, bridge);
+      return outcome === 'pending' ? 'IN_PROGRESS' : outcome.toUpperCase();
     };
 
     const getStatusClassValue = (item: HistoryItem): string => getStatusClass(getStatus(item));
     const getStatusIconValue = (item: HistoryItem): string => getStatusIcon(getStatus(item));
-    const isFinalizedStatus = (item: HistoryItem): boolean => {
-      if (isEthBridgeTx(item)) return isEthBridgeTxToCompleted(item);
-
-      return [TransactionStatus.InBlock, TransactionStatus.Finalized].includes(item.status as TransactionStatus);
-    };
-    const isErrorStatus = (item: HistoryItem): boolean => {
-      if (isEthBridgeTx(item)) return isEthBridgeTxFromFailed(item) || isEthBridgeTxToFailed(item);
-
-      return [TransactionStatus.Error, TransactionStatus.Invalid].includes(item.status as TransactionStatus);
+    const isFinalizedStatus = (item: HistoryItem): boolean => getStatus(item) === 'SUCCESS';
+    /** Operation messages describe completed outcomes and must not announce a pending transfer as sent. */
+    const getHistoryMessage = (item: HistoryItem): string => {
+      const outcome = walletHistoryOutcome(item, bridge);
+      if (outcome === 'pending') return t('transaction.statuses.pending');
+      const status = outcome === 'success' ? TransactionStatus.Finalized : TransactionStatus.Error;
+      return getOperationMessage({ ...item, status }, shouldBalanceBeHidden.value);
     };
     const handleOpenTransactionDetails = (id?: string): void => {
       if (!id) {
@@ -264,27 +255,40 @@ export default {
         setTxDetailsId(id);
       }
     };
-    const updateHistory = async (page = 1, withReset = false): Promise<void> => {
-      await withLoading(async () => {
-        if (withReset) {
-          reset();
-        }
-        if (isValidQuery.value) {
-          await getExternalHistory({
-            page,
-            address: account.value.address,
-            assetAddress: assetAddress.value,
-            pageAmount: pageAmount.value,
-            query: queryCriterias.value,
-          } as ExternalHistoryParams);
+    /** One visible page can straddle two participant pages when local rows are present. */
+    const updateHistory = async (page = 1): Promise<void> => {
+      const address = accountAddress.value;
+      if (!isMounted || !address) return;
+      const request = ++requestId;
+      loading.value = true;
+      try {
+        if (indexerEndpoint.value && isValidQuery.value) {
+          const first = Math.max(Math.floor(externalOffset(page) / pageAmount.value) + 1, 1);
+          const last = Math.max(
+            Math.ceil(Math.min(externalOffset(page + 1), externalHistoryTotal.value) / pageAmount.value),
+            1
+          );
+          for (let index = first; index <= last; index++) {
+            const ids = await getExternalHistory({
+              page: index,
+              address,
+              assetAddress: assetAddress.value,
+              pageAmount: pageAmount.value,
+              query: queryCriterias.value,
+            });
+            if (request !== requestId) return;
+            if (!ids) {
+              getHistory();
+              return;
+            }
+            pageIds.value[index] = ids;
+          }
         }
         getHistory();
-      });
-    };
-
-    const updateCommonHistory = debounce(500)(() => updateHistory(1, true));
-    const updateHistoryBySearchQuery = async (): Promise<void> => {
-      await updateCommonHistory();
+        currentPage.value = Math.min(page, lastPage.value);
+      } finally {
+        if (request === requestId) loading.value = false;
+      }
     };
 
     const handlePaginationClick = async (button: PaginationButton): Promise<void> => {
@@ -296,42 +300,43 @@ export default {
           break;
         case PaginationButton.Next:
           current = currentPage.value + 1;
-          if (current === lastPage.value) {
-            isLtrDirection.value = false;
-          }
           break;
         case PaginationButton.First:
-          isLtrDirection.value = true;
           break;
         case PaginationButton.Last:
           current = lastPage.value;
-          isLtrDirection.value = false;
       }
 
-      await updateHistory(current);
-      currentPage.value = current;
+      if (current >= 1 && current <= lastPage.value) await updateHistory(current);
     };
 
-    watch(searchQuery, () => {
-      void updateHistoryBySearchQuery();
-    });
-
-    watch(indexerEndpoint, (endpoint, previousEndpoint) => {
-      if (!isMounted || !endpoint || endpoint === previousEndpoint) return;
-
-      void updateHistory(1, true);
-    });
+    watch(
+      [
+        searchQuery,
+        accountAddress,
+        () => walletStore.account?.source,
+        () => walletStore.soraNetwork,
+        assetAddress,
+        indexerEndpoint,
+      ],
+      ([search], [previous], onCleanup) => {
+        if (!isMounted) return;
+        reset();
+        if (!accountAddress.value) return;
+        if (search !== previous) {
+          const timer = setTimeout(() => void updateHistory(), 500);
+          onCleanup(() => clearTimeout(timer));
+        } else {
+          void updateHistory();
+        }
+      }
+    );
 
     onMounted(() => {
       isMounted = true;
-      void (async () => {
-        saveExternalHistoryUpdates(true);
-        if (indexerEndpoint.value) {
-          await updateHistory(1, true);
-        } else {
-          getHistory();
-        }
-      })();
+      saveExternalHistoryUpdates(true);
+      reset();
+      void updateHistory();
     });
 
     onBeforeUnmount(() => {
@@ -357,8 +362,7 @@ export default {
       handleOpenTransactionDetails,
       handlePaginationClick,
       getTitle,
-      getOperationMessage,
-      shouldBalanceBeHidden,
+      getHistoryMessage,
       getStatusClass: getStatusClassValue,
       getStatusIcon: getStatusIconValue,
       isFinalizedStatus,

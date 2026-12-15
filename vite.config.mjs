@@ -160,6 +160,16 @@ const alias = [
 ];
 
 if (!isTest) {
+  // The app uses the icon font. Standalone UI hosts retain the full SVG registry.
+  alias.unshift({
+    find: '@/lib/soramitsu-ui/components/Icon/svgRegistry',
+    replacement: `${soramitsuUiRootPath}/components/Icon/glyphRegistry.ts`,
+  });
+  // Keep the official /wasm subpath available to the deferred initializer.
+  alias.push({
+    find: /^@polkadot\/wasm-crypto-init$/,
+    replacement: fileURLToPath(new URL('./src/shims/polkadot-wasm-init.ts', import.meta.url)),
+  });
   alias.unshift({
     find: /^vue-router$/,
     replacement: vueRouterProdPath,

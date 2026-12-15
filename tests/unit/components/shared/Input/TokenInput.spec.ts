@@ -149,6 +149,11 @@ import { updateFpNumberLocale } from '@/utils/fp-locale';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
+const realInputGlobals = {
+  components: { 's-float-input': SFloatInput },
+  stubs: { 's-slider': SliderStub, 'token-select-button': TokenSelectButtonStub },
+};
+
 const createWrapper = (props?: Record<string, unknown>) =>
   mount(TokenInput, {
     props,
@@ -215,12 +220,7 @@ describe('TokenInput', () => {
               },
             }),
         });
-        const wrapper = mount(harness, {
-          global: {
-            components: { 's-float-input': SFloatInput },
-            stubs: { 's-slider': SliderStub, 'token-select-button': TokenSelectButtonStub },
-          },
-        });
+        const wrapper = mount(harness, { global: realInputGlobals });
         const fiat = wrapper.get<HTMLInputElement>('input[aria-label="From amount in usd"]');
         const main = wrapper.get<HTMLInputElement>('input[aria-label="From AAA amount"]');
         await fiat.trigger('focus');
@@ -261,12 +261,7 @@ describe('TokenInput', () => {
           max: '999999999999999999.999999999999999999',
         }),
     });
-    const wrapper = mount(harness, {
-      global: {
-        components: { 's-float-input': SFloatInput },
-        stubs: { 's-slider': SliderStub, 'token-select-button': TokenSelectButtonStub },
-      },
-    });
+    const wrapper = mount(harness, { global: realInputGlobals });
     const fiat = wrapper.get<HTMLInputElement>('input[aria-label="From amount in usd"]');
     const main = wrapper.get<HTMLInputElement>('input[aria-label="From AAA amount"]');
     await fiat.trigger('focus');
@@ -339,7 +334,7 @@ describe('TokenInput', () => {
     const wrapper = mount(TokenInput, {
       attachTo: document.body,
       props: { token, title: 'Amount', modelValue: '1234.5678', withoutFiat: true },
-      global: { components: { 's-float-input': SFloatInput }, stubs: { 'token-select-button': TokenSelectButtonStub } },
+      global: realInputGlobals,
     });
     const input = wrapper.get<HTMLInputElement>('input').element;
     const select = vi.spyOn(input, 'select');
@@ -370,10 +365,7 @@ describe('TokenInput', () => {
     const amount = '13952.512345678901234567';
     const wrapper = mount(TokenInput, {
       props: { token, title: 'To', modelValue: amount, withoutFiat: true, isSelectAvailable: true },
-      global: {
-        components: { 's-float-input': SFloatInput },
-        stubs: { 'token-select-button': TokenSelectButtonStub },
-      },
+      global: realInputGlobals,
     });
     const input = wrapper.get<HTMLInputElement>('input');
     mockInputLayout(input.element, 200, 400);
@@ -395,7 +387,7 @@ describe('TokenInput', () => {
     const amount = '4.715196682671751621';
     const wrapper = mount(TokenInput, {
       props: { token, title: 'To', modelValue: amount, withoutFiat: true },
-      global: { components: { 's-float-input': SFloatInput }, stubs: { 'token-select-button': TokenSelectButtonStub } },
+      global: realInputGlobals,
     });
     const input = wrapper.get<HTMLInputElement>('input');
     const layout = mockInputLayout(input.element, 400, 350);
@@ -421,7 +413,7 @@ describe('TokenInput', () => {
   it('remeasures updated values and the grouping removed on focus without changing amounts', async () => {
     const wrapper = mount(TokenInput, {
       props: { token, title: 'To', modelValue: '1', withoutFiat: true },
-      global: { components: { 's-float-input': SFloatInput }, stubs: { 'token-select-button': TokenSelectButtonStub } },
+      global: realInputGlobals,
     });
     const input = wrapper.get<HTMLInputElement>('input');
     mockInputLayout(input.element, 300, (value) => (value.includes(',') ? 310 : value.length * 10));
@@ -456,7 +448,7 @@ describe('TokenInput', () => {
     Object.defineProperty(document, 'fonts', { configurable: true, value: fonts });
     const wrapper = mount(TokenInput, {
       props: { token, modelValue: '4.715196682671751621', withoutFiat: true },
-      global: { components: { 's-float-input': SFloatInput }, stubs: { 'token-select-button': TokenSelectButtonStub } },
+      global: realInputGlobals,
     });
     const input = wrapper.get<HTMLInputElement>('input');
     const layout = mockInputLayout(input.element, 400, 350);
@@ -480,7 +472,7 @@ describe('TokenInput', () => {
     const wrapper = mount(TokenInput, {
       props: { token, title: 'From', modelValue: '12.34', withoutFiat: true },
       attrs: { 'aria-label': 'Amount of AAA to send' },
-      global: { components: { 's-float-input': SFloatInput }, stubs: { 'token-select-button': TokenSelectButtonStub } },
+      global: realInputGlobals,
     });
     expect(wrapper.get('input').attributes('aria-label')).toBe('Amount of AAA to send');
     expect(wrapper.find('.token-input__exact-amount').exists()).toBe(false);
@@ -563,6 +555,25 @@ describe('TokenInput', () => {
         ?.props('value')
     ).toBe(amount);
     Object.assign(wallet, { currency: 'usd', exchangeRate: 2 });
+  });
+
+  it('revalues a focused fiat field without changing the token draft on a currency switch', async () => {
+    priceState.codec = '2000000000000000000';
+    const wrapper = mount(TokenInput, {
+      props: { token, title: 'From', modelValue: '1.25' },
+      global: realInputGlobals,
+    });
+    const fiat = wrapper.get<HTMLInputElement>('input[aria-label="From amount in usd"]');
+    await fiat.trigger('focus');
+    expect(fiat.element.value).toBe('5');
+
+    Object.assign(useWalletStore(), { currency: 'jpy', exchangeRate: 150 });
+    await nextTick();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(fiat.element.value).toBe('375');
+
+    await fiat.setValue('600');
+    expect(wrapper.emitted('update:modelValue')).toEqual([['2']]);
   });
 
   it('forwards primary amount input from the main float input', async () => {

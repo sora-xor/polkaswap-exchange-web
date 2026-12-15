@@ -60,8 +60,9 @@ vi.mock('vue-router', () => ({
 
 const AddLiquidityView = (await import('@/features/pool/pages/AddLiquidityPage.vue')).default;
 
-const mountView = () =>
+const mountView = (parentLoading = false) =>
   mount(AddLiquidityView, {
+    props: { parentLoading },
     global: {
       stubs: {
         GenericPageHeader: {
@@ -111,6 +112,19 @@ describe('AddLiquidity view', () => {
       firstAddress: '0xfirst',
       secondAddress: '0xsecond',
     });
+  });
+
+  it('waits for the parent once and drops initialization when the page closes first', async () => {
+    const abandoned = mountView(true);
+    abandoned.unmount();
+    const current = mountView(true);
+    expect(parseCurrentRouteMock).not.toHaveBeenCalled();
+    await current.setProps({ parentLoading: false });
+    await current.setProps({ parentLoading: true });
+    await current.setProps({ parentLoading: false });
+    expect(parseCurrentRouteMock).toHaveBeenCalledTimes(1);
+    expect(poolStoreMock.setAddLiquidityDataFromLiquidity).toHaveBeenCalledTimes(1);
+    current.unmount();
   });
 
   it('navigates back to the pool page after logout', async () => {

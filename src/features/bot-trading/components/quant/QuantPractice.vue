@@ -49,20 +49,81 @@
     <template v-else>
       <div class="estimate" data-testid="practice-estimate" aria-live="polite">
         <bdi>
-          {{ selected.candidate.amount }} {{ inputSymbol }} →
+          {{ comparison.estimatedInput }} {{ inputSymbol }} →
           <template v-if="route?.inputPool && route.outputPool">XOR → </template>
           <strong :title="comparison.estimatedOutput + ' ' + selected.output.symbol">
             ≈ {{ decimal(comparison.estimatedOutput, 6) }} {{ selected.output.symbol }}
           </strong>
         </bdi>
         <span>{{ t('bots.priceImpact') }} {{ comparison.impactPercent }}%</span>
+        <span v-if="comparison.roundTripCost !== null" data-testid="practice-cost">
+          {{ t('bots.studio.roundTripCost') }} ·
+          <strong :title="xor(comparison.roundTripCost)">{{ xor(decimal(comparison.roundTripCost, 4)) }}</strong>
+        </span>
         <span class="observations">
           {{ t('bots.labAi.observations', { count: days * 24 }) }}
           <time :datetime="new Date(selected.endAt).toISOString()">{{ fillTime(selected.endAt) }}</time>
         </span>
       </div>
-      <div class="workspace">
-        <div class="comparison">
+      <div
+        v-if="isDynamicPolicy(selected.candidate.quotePolicy)"
+        class="dynamic-range"
+        data-testid="practice-dynamic-range"
+      >
+        {{ t('bots.studio.dynamicRange', { base: amount, max: selected.candidate.amount }) }}
+      </div>
+      <div v-if="comparison.xorDai" class="view-options">
+        <div class="value-mode strategy-mode" role="group" :aria-label="t('bots.strategy')">
+          <button
+            v-for="id in automaticRecipes"
+            :key="id"
+            type="button"
+            :data-testid="'practice-' + id"
+            :aria-pressed="smartView && recipe === id"
+            @click="showSmart(id)"
+          >
+            {{ idea(id) }}
+          </button>
+          <button type="button" data-testid="practice-compare" :aria-pressed="!smartView" @click="comparing = true">
+            {{ t('bots.lab.compare') }}
+          </button>
+        </div>
+        <div class="value-mode" role="group" :aria-label="t('bots.lab.compare')">
+          <button
+            type="button"
+            data-testid="practice-value-mode"
+            :aria-pressed="!showBalance"
+            @click="balanceOnly = false"
+          >
+            {{ t('bots.simpleResults.netChange') }}
+          </button>
+          <button
+            type="button"
+            data-testid="practice-balance-mode"
+            :aria-pressed="showBalance"
+            @click="balanceOnly = true"
+          >
+            {{ t('bots.studio.xorBalance', { symbol: selected.output.symbol }) }}
+          </button>
+        </div>
+      </div>
+      <div class="workspace" :class="{ automatic: smartView }">
+        <section v-if="smartView" class="smart-overview" data-testid="practice-smart-overview">
+          <h5>{{ t('bots.simpleSetup.howItWorks') }}</h5>
+          <p>{{ t('bots.studio.recipes.' + recipe + '.idea') }}</p>
+          <p v-for="key in quoteTermKeys(selected.candidate.quotePolicy)" :key="key">{{ t(key) }}</p>
+          <div class="bid-heading">
+            <strong>{{ t('bots.strategy') }}</strong>
+            <strong>{{ t('bots.studio.chart.buys') }}</strong>
+          </div>
+          <dl>
+            <div v-for="{ id, count } in smartCounts" :key="id">
+              <dt>{{ bidName(id) }}</dt>
+              <dd :data-testid="'practice-bids-' + id">{{ count }}</dd>
+            </div>
+          </dl>
+        </section>
+        <div v-else class="comparison">
           <table :aria-label="t('bots.lab.compare')">
             <thead>
               <tr>
@@ -75,7 +136,8 @@
                   :aria-sort="sort?.id === field.id ? (sort.desc ? 'descending' : 'ascending') : 'none'"
                 >
                   <button type="button" :data-testid="'practice-sort-' + field.id" @click="reorder(field.id)">
-                    {{ t(field.label) }}
+                    {{ t(showBalance && field.id === 'net' ? 'walletSend.balance' : field.label)
+                    }}<template v-if="comparison.xorDai && field.id === 'net'"> · XOR</template>
                     <span aria-hidden="true">{{ sort?.id !== field.id ? '↕' : sort.desc ? '↓' : '↑' }}</span>
                   </button>
                 </th>
@@ -104,7 +166,14 @@
                 <td>{{ row.replay.trades }}</td>
                 <td class="fees" :title="xor(row.networkFees)">{{ xor(decimal(row.networkFees, 3)) }}</td>
                 <td class="drop">{{ decimal(row.replay.drawdownPercent, 2) }}%</td>
-                <td :class="tone(row.replay.returnPercent)">{{ signed(row.replay.returnPercent) }}%</td>
+                <td :class="showBalance ? '' : tone(comparison.xorDai ? netChange(row) : row.replay.returnPercent)">
+                  <bdi v-if="showBalance" :title="xor(heldXor(row))">{{ decimal(heldXor(row), 4) }}</bdi>
+                  <bdi v-else-if="comparison.xorDai" :title="signed(row.replay.returnPercent) + '%'">{{
+                    signed(netChange(row), 4)
+                  }}</bdi>
+                  <bdi v-else>{{ signed(row.replay.returnPercent) }}%</bdi>
+                  <small v-if="row.openAmount !== '0'" class="lot-status">{{ t('bots.studio.openLot') }}</small>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -114,21 +183,47 @@
           <div aria-live="polite">
             <div class="detail-heading">
               <strong
-                >{{ idea(recipe) }} · <bdi>{{ inputSymbol }} → {{ selected.output.symbol }}</bdi></strong
+                >{{ idea(recipe) }} ·
+                <bdi
+                  >{{ inputSymbol }} → {{ selected.output.symbol
+                  }}<template v-if="selected.candidate.positionMode"> → XOR</template></bdi
+                ></strong
               >
               <RouterLink v-if="studioLink" :to="studioLink" data-testid="practice-edit"
                 >{{ t('bots.quant.atlas.edit') }} ↗</RouterLink
               >
             </div>
-            <p>{{ t('bots.studio.recipes.' + recipe + '.idea') }}</p>
+            <p v-if="!smartView">
+              {{ t('bots.studio.recipes.' + recipe + '.idea') }}
+              <template v-if="selected.candidate.positionMode && selected.candidate.exitFloor !== 'quote-target'">{{
+                t('bots.studio.costGuard')
+              }}</template>
+            </p>
+            <template v-if="!smartView && selected.candidate.exitFloor === 'quote-target'">
+              <p v-for="key in quoteTermKeys(selected.candidate.quotePolicy)" :key="key" class="exit-check">
+                {{ t(key) }}
+              </p>
+            </template>
+            <p v-else-if="selected.candidate.exitFloor === 'lot-cost'" class="exit-check">
+              {{ t('bots.studio.lotCost') }}
+            </p>
             <p class="period">
               {{ t('bots.research.historyRange', { start: date(selected.startAt), end: date(selected.endAt) }) }}
             </p>
             <div class="net">
-              <span>{{ t('bots.simpleResults.netChange') }}</span>
-              <strong :class="tone(net)" data-testid="practice-net">{{ signed(net, 4) }} {{ inputSymbol }}</strong>
+              <template v-if="showBalance">
+                <span>{{ t('bots.studio.xorBalance', { symbol: selected.output.symbol }) }}</span>
+                <strong data-testid="practice-held">{{ xor(decimal(heldXor(selected), 4)) }}</strong>
+              </template>
+              <template v-else>
+                <span>{{ t('bots.simpleResults.netChange') }}</span>
+                <strong :class="tone(net)" data-testid="practice-net">{{ signed(net, 4) }} {{ inputSymbol }}</strong>
+              </template>
             </div>
-            <p v-if="selected.input.address === XOR.address">
+            <p v-if="selected.replay.xorBalance" data-testid="practice-mark">
+              {{ t('bots.playground.chartTitle') }} · <bdi>≈ {{ xor(decimal(finalBalance, 4)) }}</bdi>
+            </p>
+            <p v-else-if="selected.input.address === XOR.address">
               {{ t('bots.quant.test.growth', { start: selected.capital, end: decimal(finalBalance, 4) }) }}
             </p>
             <template v-else>
@@ -143,8 +238,26 @@
                 >
               </p>
             </template>
+            <p v-if="selected.openAmount !== '0'" data-testid="practice-open">
+              {{
+                t(unpricedPosition ? 'bots.studio.positionUnpriced' : 'bots.studio.positionOpen', {
+                  amount: decimal(selected.openAmount, 6),
+                  symbol: selected.output.symbol,
+                })
+              }}
+            </p>
             <dl>
-              <div v-if="route?.inputPool">
+              <div v-if="showBalance">
+                <dt>{{ t('bots.simpleResults.netChange') }}</dt>
+                <dd :class="tone(net)" data-testid="practice-net">{{ signed(net, 4) }} {{ inputSymbol }}</dd>
+              </div>
+              <div v-else-if="selected.replay.xorBalance">
+                <dt>{{ t('bots.studio.xorBalance', { symbol: selected.output.symbol }) }}</dt>
+                <dd data-testid="practice-xor" :title="xor(selected.replay.xorBalance)">
+                  {{ xor(decimal(selected.replay.xorBalance, 4)) }}
+                </dd>
+              </div>
+              <div>
                 <dt :title="t('bots.uxResults.holdingDefinition', { symbol: inputSymbol })">
                   {{ t('bots.uxResults.holdStartingAssets') }}
                 </dt>
@@ -162,6 +275,36 @@
                 <dt>{{ t('bots.studio.chart.buys') }} / {{ t('bots.studio.chart.sells') }}</dt>
                 <dd data-testid="practice-counts">{{ buys }} / {{ selected.replay.trades - buys }}</dd>
               </div>
+              <div v-if="buyRange" data-testid="practice-size-range">
+                <dt>{{ t('bots.studio.params.amount') }}</dt>
+                <dd :title="buyRange.maximum + ' XOR'">
+                  <bdi
+                    ><template v-if="buyRange.minimum !== buyRange.maximum"
+                      >{{ decimal(buyRange.minimum, 6) }} – </template
+                    >{{ decimal(buyRange.maximum, 6) }} XOR</bdi
+                  >
+                </dd>
+              </div>
+              <template v-if="selected.replay.saleMinimum">
+                <div>
+                  <dt>
+                    {{
+                      t(
+                        isSessionPolicy(selected.candidate.quotePolicy)
+                          ? 'bots.studio.sessionMinimum'
+                          : 'bots.studio.saleMinimum'
+                      )
+                    }}
+                  </dt>
+                  <dd data-testid="practice-sale-minimum" :title="xor(selected.replay.saleMinimum)">
+                    ≈ {{ xor(decimal(selected.replay.saleMinimum, 6)) }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ t('bots.studio.skippedQuotes') }}</dt>
+                  <dd data-testid="practice-skips">{{ selected.replay.skippedQuotes }}</dd>
+                </div>
+              </template>
               <div>
                 <dt>{{ t('bots.research.swapCosts') }}</dt>
                 <dd data-testid="practice-pool" :title="xor(selected.swapFees)">
@@ -193,6 +336,7 @@
                     t(fill.side === 'buy' ? 'bots.playground.tradeBuy' : 'bots.playground.tradeSell')
                   }}</strong>
                   <time :datetime="new Date(fill.timestamp).toISOString()">{{ fillTime(fill.timestamp) }}</time>
+                  <span v-if="fill.smartBid" data-testid="practice-smart-bid">{{ bidName(fill.smartBid) }}</span>
                   <bdi
                     >{{ decimal(fill.input, 4) }} {{ fill.side === 'buy' ? inputSymbol : selected.output.symbol }} →
                     {{ decimal(fill.output, 4) }} {{ fill.side === 'sell' ? inputSymbol : selected.output.symbol }}</bdi
@@ -201,9 +345,41 @@
                   <span v-if="fill.swapFeeXor !== undefined"
                     >{{ t('bots.research.swapCosts') }} · {{ xor(decimal(fill.swapFeeXor, 4)) }}</span
                   >
+                  <bdi
+                    v-if="fill.roundTripNetXor !== undefined"
+                    data-testid="practice-lot-net"
+                    :class="tone(fill.roundTripNetXor)"
+                    :title="xor(fill.roundTripNetXor)"
+                    >{{ t('bots.simpleResults.netChange') }} · {{ xor(signed(fill.roundTripNetXor, 4)) }}</bdi
+                  >
                 </li>
               </ol>
             </details>
+            <section v-if="selected.earlier.length" class="earlier" data-testid="practice-earlier">
+              <strong>{{ t('bots.studio.earlierTests', { days }) }} · {{ selected.earlier.length }}</strong>
+              <div class="outcomes" data-testid="practice-outcomes">
+                <p>
+                  {{ t('bots.simpleResults.vsHolding') }}
+                  <bdi>{{ earlierOutcomes.wins }} / {{ earlierOutcomes.losses }}</bdi>
+                </p>
+                <p>
+                  {{ t('bots.decisionReview.noTrades') }} <bdi>{{ earlierOutcomes.idle }}</bdi>
+                </p>
+              </div>
+              <dl
+                :key="selected.candidate.id + '-' + days"
+                tabindex="0"
+                :aria-label="t('bots.studio.earlierTests', { days })"
+              >
+                <div v-for="test in selected.earlier" :key="test.startAt">
+                  <dt>{{ t('bots.research.historyRange', { start: date(test.startAt), end: date(test.endAt) }) }}</dt>
+                  <dd :class="tone(test.net)">
+                    {{ test.trades ? xor(signed(test.net, 4)) : t('bots.decisionReview.noTrades') }}
+                    <small v-if="test.open" class="lot-status">{{ t('bots.studio.openLot') }}</small>
+                  </dd>
+                </div>
+              </dl>
+            </section>
           </div>
           <div class="actions">
             <p v-if="error" role="alert">{{ t(error) }}</p>
@@ -230,6 +406,13 @@
 </template>
 
 <script setup lang="ts">
+import {
+  isDynamicPolicy,
+  isSessionPolicy,
+  isSmartPolicy,
+  quoteTermKeys,
+  type SmartBid,
+} from '@/features/bot-trading/quote-target';
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { PageNames } from '@/consts/navigation';
@@ -240,6 +423,7 @@ import { QUANT_SESSION_DAYS, quantDenomination, type QuantDeployPayload } from '
 import { encodeStudioLink, type STUDIO_AMOUNTS, type StudioRecipeId } from '@/features/bot-trading/quant-studio';
 import type { PracticeRoute } from '@/features/bot-trading/quant-practice-route';
 import {
+  isPracticeDai,
   practiceComparison,
   practiceSizes,
   practiceTraces,
@@ -266,8 +450,14 @@ const emit = defineEmits<{ select: [address: string]; paper: [payload: QuantDepl
 const { t, language } = useTranslation();
 const title = useId();
 const amount = ref<(typeof STUDIO_AMOUNTS)[number]>(2);
-const days = ref<(typeof QUANT_SESSION_DAYS)[number]>(7);
-const recipe = ref<StudioRecipeId>('dip');
+const chosenDays = ref<(typeof QUANT_SESSION_DAYS)[number] | null>(null);
+const chosenRecipe = ref<StudioRecipeId | null>(null);
+const comparing = ref(false);
+const automaticRecipes = ['smart', 'super-smart', 'super-smart-flex'] as const;
+const view = computed(() => {
+  const id = chosenRecipe.value ?? 'smart';
+  return !comparing.value && isSmartPolicy(id) ? id : 'compare';
+});
 const pending = ref(false);
 const quote = shallowRef<ResearchFeeSnapshot | null>(null);
 const error = ref('');
@@ -344,7 +534,18 @@ const route = computed<PracticeRoute | null>(() => {
   if ((!inputPool && input !== XOR.address) || (!outputPool && output !== XOR.address)) return null;
   return { inputPool, outputPool };
 });
-watch([() => props.study, route, amount, days, recipe], invalidate, { flush: 'sync' });
+// Give the pair a full two weeks plus an indicator warm-up when available. Keep manual choices across pair changes.
+const days = computed({
+  get: () => {
+    if (chosenDays.value !== null) return chosenDays.value;
+    const pool = route.value?.outputPool;
+    return !route.value?.inputPool && pool && isPracticeDai(pool.asset) && pool.timestamps.length >= 21 * 24 ? 14 : 7;
+  },
+  set: (value: (typeof QUANT_SESSION_DAYS)[number]) => {
+    chosenDays.value = value;
+  },
+});
+watch([() => props.study, route, amount, days, chosenRecipe], invalidate, { flush: 'sync' });
 onBeforeUnmount(invalidate);
 
 const inputSymbol = computed(() => route.value?.inputPool?.asset.symbol ?? XOR.symbol);
@@ -372,7 +573,8 @@ function compare(source: PracticeRoute, study: QuantLoopResult, reviewed: Resear
       sellSwapFeePercent: reverse ? fees?.swapFeePercent : fees?.sellSwapFeePercent,
       slippagePercent: study.costs.slippagePercent,
     },
-    !!reviewed
+    !!reviewed,
+    view.value
   );
 }
 const comparison = computed(() => {
@@ -382,12 +584,74 @@ const comparison = computed(() => {
     return null;
   }
 });
-const selected = computed(() => comparison.value?.rows.find((row) => row.state.recipe === recipe.value));
+// Use the fixed pair default until the user picks a rule. A reversal cannot carry over an XOR-only position.
+const selected = computed(() => {
+  const rows = comparison.value?.rows;
+  return rows?.find((row) => row.state.recipe === chosenRecipe.value) ?? rows?.[0];
+});
+const smartView = computed(() => view.value !== 'compare' && selected.value?.state.recipe === view.value);
+
+/** Pick an automatic preset without changing the pair, period or amount. */
+function showSmart(id: (typeof automaticRecipes)[number]): void {
+  if (chosenRecipe.value !== null || id !== 'smart') chosenRecipe.value = id;
+  comparing.value = false;
+}
+
+/** Count one admitting bid per purchase, even if all four policies would have accepted the offer. */
+const smartCounts = computed(() =>
+  (['recovery-range', 'recovery-swing', 'confirmed'] as const).map((id) => ({
+    id,
+    count: selected.value?.replay.fills.filter((fill) => fill.smartBid === id).length ?? 0,
+  }))
+);
+// Counts describe whole fresh sessions, including any open inventory at its net exit mark.
+const earlierOutcomes = computed(() => {
+  const sessions = selected.value?.earlier ?? [];
+  return {
+    wins: sessions.filter((test) => test.net !== '0' && !test.net.startsWith('-')).length,
+    losses: sessions.filter((test) => test.net.startsWith('-')).length,
+    idle: sessions.filter((test) => !test.trades).length,
+  };
+});
+const recipe = computed({
+  get: () => selected.value?.state.recipe ?? 'dip',
+  set: (id: StudioRecipeId) => {
+    if (selected.value?.state.recipe !== id) chosenRecipe.value = id;
+  },
+});
+// Both ends come from actual fills. The selected base might never have traded.
+const buyRange = computed(() => {
+  const row = selected.value;
+  if (!row || !isDynamicPolicy(row.candidate.quotePolicy)) return null;
+  let minimum = '';
+  let maximum = '';
+  for (const fill of row.replay.fills) {
+    if (fill.side !== 'buy') continue;
+    const input = new FPNumber(fill.input, 18);
+    if (!minimum || input.lt(new FPNumber(minimum, 18))) minimum = fill.input;
+    if (!maximum || input.gt(new FPNumber(maximum, 18))) maximum = fill.input;
+  }
+  return minimum ? { minimum, maximum } : null;
+});
 const buys = computed(() => selected.value?.replay.fills.filter((fill) => fill.side === 'buy').length ?? 0);
 const finalBalance = computed(() => selected.value?.replay.equity.at(-1)?.value ?? '0');
-const net = computed(() =>
-  new FPNumber(finalBalance.value, 36).sub(new FPNumber(selected.value?.initialValue ?? '0', 36)).toString()
-);
+/** A blocked or missing sale leaves DAI in the ledger without a liquidation credit. */
+const unpricedPosition = computed(() => {
+  const status = selected.value?.replay.equity.at(-1)?.liquidation?.status;
+  return status === 'blocked' || status === 'unavailable';
+});
+/** Include the net mark of any unsold tokens in both the table and the selected result. */
+function netChange(row: PracticeRow): string {
+  return new FPNumber(row.replay.equity.at(-1)!.value, 36).sub(new FPNumber(row.initialValue, 36)).toString();
+}
+const net = computed(() => (selected.value ? netChange(selected.value) : '0'));
+const balanceOnly = ref(false);
+const showBalance = computed(() => !!comparison.value?.xorDai && balanceOnly.value);
+
+/** Only a flat XOR-funded replay can use its full portfolio value as an XOR balance. */
+function heldXor(row: PracticeRow): string {
+  return row.replay.xorBalance ?? row.replay.equity.at(-1)!.value;
+}
 // Studio links encode one XOR-funded output and cannot represent a reverse or cross-token order.
 const studioLink = computed(() => {
   const row = selected.value;
@@ -416,7 +680,7 @@ function reorder(id: Field): void {
 /** Sort by the actual values rather than the rounded text in the table. */
 function fieldValue(row: PracticeRow, id: Field): FPNumber {
   if (id === 'fees') return new FPNumber(row.networkFees);
-  if (id === 'net') return new FPNumber(row.replay.equity.at(-1)!.value, 36);
+  if (id === 'net') return new FPNumber(showBalance.value ? heldXor(row) : row.replay.equity.at(-1)!.value, 36);
   return new FPNumber(id === 'trades' ? String(row.replay.trades) : row.replay.drawdownPercent);
 }
 const ordered = computed(() => {
@@ -433,6 +697,10 @@ const ordered = computed(() => {
 });
 
 const idea = (id: StudioRecipeId) => t('bots.studio.recipes.' + id + '.name');
+/** Use the same member names in the overview and in individual historical fills. */
+function bidName(id: SmartBid): string {
+  return id === 'confirmed' ? idea('quiet-range') + ' + ' + idea('momentum-range') : idea(id);
+}
 const xor = (value: string) => t('bots.studio.units.xor', { value });
 const tone = (value: string) => (new FPNumber(value, 36).isZero() ? '' : value.startsWith('-') ? 'loss' : 'gain');
 /** Round presentation only. Sub-display amounts keep their significant digits. */
@@ -672,14 +940,92 @@ footer {
     display: inline-block;
   }
 }
+.view-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.value-mode {
+  display: flex;
+  gap: 4px;
+  button {
+    border-radius: 10px;
+    padding: 7px 12px;
+    color: var(--q-muted);
+    font-size: 12px;
+    font-weight: 600;
+    &[aria-pressed='true'] {
+      color: var(--q-action);
+      background: color-mix(in srgb, var(--q-pink) 10%, transparent);
+    }
+  }
+}
+.dynamic-range {
+  margin: 12px 0;
+  font-weight: 600;
+}
+
+.strategy-mode {
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1px solid var(--q-dark);
+  border-radius: 12px;
+  padding: 3px;
+  button {
+    font-size: 14px;
+    padding-inline: 18px;
+    flex: 1 1 auto;
+    min-height: 38px;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 .workspace {
   display: grid;
   grid-template-columns: #{'minmax(0, 1.8fr) minmax(300px, 1fr)'};
   gap: 24px;
 }
+.automatic {
+  grid-template-columns: #{'minmax(0, 1.25fr) minmax(300px, 1fr)'};
+}
+.smart-overview {
+  h5 {
+    margin: 0;
+    font-size: 16px;
+  }
+  p {
+    margin-block: 8px;
+  }
+  .bid-heading {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--q-muted);
+  }
+  dl {
+    margin: 6px 0 16px;
+  }
+  dl > div {
+    border-top: 1px solid var(--q-dark);
+    padding-block: 8px;
+  }
+  dt {
+    color: var(--q-ink);
+  }
+  dd {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
 .comparison {
   align-self: start;
-  max-height: 550px;
+  max-height: 820px;
   overflow-y: auto;
   scrollbar-width: thin;
   scroll-padding-top: 70px;
@@ -787,6 +1133,10 @@ tbody {
 }
 .detail-heading {
   margin-bottom: 6px;
+  bdi {
+    display: inline-block;
+    max-width: 100%;
+  }
   strong {
     font-size: 16px;
   }
@@ -795,6 +1145,9 @@ tbody {
     font-weight: 650;
     font-size: 12px;
   }
+}
+.detail .exit-check {
+  margin-top: 6px;
 }
 .detail .period {
   margin-top: 16px;
@@ -814,6 +1167,40 @@ tbody {
 }
 .detail dd {
   font-weight: 650;
+}
+.lot-status {
+  display: block;
+  color: var(--q-muted);
+  font-weight: 500;
+  font-size: 11px;
+}
+.detail .earlier {
+  margin-top: 14px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  .outcomes {
+    padding-block: 4px 8px;
+    border-bottom: 1px solid var(--q-dark);
+    p {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    bdi {
+      color: var(--q-ink);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+  }
+  dl {
+    margin-top: 6px;
+    max-height: 138px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  dd {
+    text-align: end;
+  }
 }
 meter {
   display: block;
@@ -910,6 +1297,17 @@ footer {
     border: 0;
     padding-inline-start: 0;
   }
+  .automatic {
+    .detail {
+      display: contents;
+    }
+    .smart-overview {
+      grid-row: 2;
+    }
+    .actions {
+      grid-row: 3;
+    }
+  }
   .comparison {
     max-height: 286px;
   }
@@ -944,6 +1342,20 @@ footer {
   }
 }
 @container (max-width: 400px) {
+  .strategy-mode {
+    width: 100%;
+    button {
+      padding-inline: 6px;
+      font-size: 13px;
+    }
+  }
+  .value-mode:not(.strategy-mode) {
+    flex-direction: column;
+    button {
+      min-height: 40px;
+      text-align: start;
+    }
+  }
   .fees {
     display: none;
   }
@@ -961,6 +1373,9 @@ footer {
   }
 }
 @container (max-width: 245px) {
+  .strategy-mode {
+    flex-direction: column;
+  }
   .controls {
     grid-template-columns: #{'minmax(0, 1fr) 40px'};
     .reverse {

@@ -12,7 +12,8 @@ import {
 } from './quant-deploy';
 import { QUANT_CAPITAL_XOR, quantCadence } from './quant-loop';
 import { quantCloseAt } from './quant-refresh';
-import { STUDIO_AMOUNTS } from './quant-studio';
+import { STUDIO_AMOUNTS, STUDIO_DYNAMIC_POLICY } from './quant-studio';
+import { isDynamicPolicy, superSmartMaximum } from './quote-target';
 import { createResearchBot, type ResearchSettings } from './research';
 import { assertExperimentEvidence } from './research-runner';
 import type { PracticeRow } from './quant-practice';
@@ -25,19 +26,23 @@ const HOUR = 3_600_000;
 function practiceSettings(asset: BotAsset, row: PracticeRow, fees?: ResearchFeeSnapshot): ResearchSettings {
   const size = row.state.values.amount;
   if (!STUDIO_AMOUNTS.some((value) => value === size)) throw new Error('bots.errors.config');
+  const dynamic = row.state.recipe === 'super-smart-flex';
+  if (dynamic ? row.candidate.quotePolicy !== STUDIO_DYNAMIC_POLICY : isDynamicPolicy(row.candidate.quotePolicy))
+    throw new Error('bots.errors.strategy');
   const capital = codec(toCodec(row.capital, row.input.decimals));
+  const base = (capital * BigInt(size)) / 10n;
   const trade = codec(toCodec(row.candidate.amount, row.input.decimals));
   if (
     (row.input.address === XOR.address && row.capital !== QUANT_CAPITAL_XOR) ||
     !trade ||
-    trade !== (capital * BigInt(size)) / 10n
+    trade !== (dynamic ? superSmartMaximum(base) : base)
   )
     throw new Error('bots.errors.amount');
   return {
     ...quantResearchSettings({ asset }, fees),
     assetInAddress: row.input.address,
     capital: row.capital,
-    tradePercent: size * 10,
+    tradePercent: size * (dynamic ? 15 : 10),
     historyStartAt: row.startAt,
     historyEndAt: row.endAt,
     validation: 'none',
@@ -68,10 +73,10 @@ export function practiceTemplate(
   }
   const bot = createResearchBot(practiceSettings(asset, row, fees), assets, now, quantStrategy(row.candidate));
   bot.name = name.slice(0, 80);
-  bot.policy.maxPriceImpactPercent = quantImpactCeilingFrom([
-    row.replay.maxImpactPercent,
-    ...row.replay.fills.map((fill) => fill.impactPercent),
-  ]);
+  bot.policy.maxPriceImpactPercent = quantImpactCeilingFrom(
+    [row.replay.maxImpactPercent, ...row.replay.fills.map((fill) => fill.impactPercent)],
+    row.candidate.exitFloor === 'quote-target' ? fees : undefined
+  );
   bot.policy.maxTradeCodec[asset.address] = toCodec(
     decimalRatio(new FPNumber(row.capital, 36), parseBotPrice(row.latestClose)).value.toFixed(asset.decimals, 0),
     asset.decimals
@@ -89,6 +94,18 @@ function matchesRoute(dexId: number, route: string[], from: string, to: string):
     route.length === expected.length &&
     expected.every((id, i) => route[i] === id)
   );
+}
+
+/** Bind both fee observations to the selected route and the same full paper lot. */
+export function assertPaperRoute(fees: ResearchFeeSnapshot, input: BotAsset, output: BotAsset): void {
+  if (
+    !matchesRoute(fees.dexId, fees.route, input.address, output.address) ||
+    !matchesRoute(fees.sellDexId, fees.sellRoute, output.address, input.address) ||
+    fees.amountOut !== fees.sellAmountIn ||
+    !codec(toCodec(fees.sellAmountIn, output.decimals)) ||
+    !codec(toCodec(fees.sellAmountOut, input.decimals))
+  )
+    throw new Error('bots.errors.stale');
 }
 
 /** Preserve the single observed window and its directional costs without claiming independent validation. */
@@ -120,14 +137,7 @@ export function practicePaperPayload(
     fees,
     now
   );
-  if (
-    !matchesRoute(fees.dexId, fees.route, row.input.address, row.output.address) ||
-    !matchesRoute(fees.sellDexId, fees.sellRoute, row.output.address, row.input.address) ||
-    fees.amountOut !== fees.sellAmountIn ||
-    !codec(toCodec(fees.sellAmountIn, row.output.decimals)) ||
-    !codec(toCodec(fees.sellAmountOut, row.input.decimals))
-  )
-    throw new Error('bots.errors.stale');
+  assertPaperRoute(fees, row.input, row.output);
   const settings = practiceSettings(asset, row, fees);
   return {
     bot,

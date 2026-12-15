@@ -1,5 +1,13 @@
 import { createQuantBot } from '@/features/bot-trading/quant-deploy';
 import { generateQuantCandidates, type QuantMarketResult } from '@/features/bot-trading/quant-loop';
+import {
+  createQuantLiveBot,
+  quantLivePlan,
+  quantLivePreset,
+  quantLiveResearchSnapshot,
+  type QuantLiveMarket,
+} from '@/features/bot-trading/quant-live';
+import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createBotTradingController,
@@ -12,6 +20,7 @@ import {
   validateBotDefinition,
 } from '@/features/bot-trading/controller';
 import type {
+  BotAsset,
   BotDefinition,
   BotGoal,
   BotGoalState,
@@ -22,7 +31,7 @@ import { botFixture } from './fixtures';
 import { goalHistoryFixture } from './goal-history.fixture';
 import { goalStorageBot, goalStorageOrder } from './goal-storage-fixtures';
 import { executionBot, executionOrder } from './execution-fixtures';
-import { XOR, VAL } from '@/lib/substrate/sdk/assets/consts';
+import { DAI, XOR, VAL } from '@/lib/substrate/sdk/assets/consts';
 import * as assetConstants from '@/lib/substrate/sdk/assets/consts';
 import { createPlaygroundBot, PLAYGROUND_DEFAULT_SETTINGS } from '@/features/bot-trading/playground';
 import { toCodec } from '@/features/bot-trading/amounts';
@@ -115,7 +124,7 @@ function harness(initial = botFixture()) {
     planSwap: vi.fn(async (_request?: unknown) => ({
       quote,
       expiresAt: now + 10_000,
-      warnings: [],
+      warnings: [] as { severity: string }[],
       fees: [{ asset: initial.assetIn, amountCodec: '10', source: 'static' }],
     })),
   };
@@ -147,8 +156,8 @@ function harness(initial = botFixture()) {
     stop: vi.fn(),
     dispose: vi.fn(),
   };
-  const readAssetBalance = vi.fn(
-    async (address: string): Promise<string> => (address === XOR.address ? '250' : '1000')
+  const readAssetBalance = vi.fn(async (address: string): Promise<string> =>
+    address === XOR.address ? '250' : '1000'
   );
   const deps = {
     agent,
@@ -1117,6 +1126,438 @@ describe('goal bot orchestration', () => {
   });
 });
 
+describe('quote-target paper execution', () => {
+  const HOUR = 3_600_000;
+  const xor = (value: string) => toCodec(value, XOR.decimals);
+
+  /** A reviewed 2 XOR order with a sale check on every completed close. */
+  function target(policy?: BotDefinition['strategy']['quotePolicy']): BotDefinition {
+    const dynamic =
+      policy === 'super-smart-flex' ||
+      policy === 'super-smart-adaptive' ||
+      policy === 'super-smart-shield' ||
+      policy === 'super-smart-edge' ||
+      policy === 'super-smart-pulse';
+    const template = createTestedPlaygroundBot(
+      {
+        ...PLAYGROUND_DEFAULT_SETTINGS,
+        assetOutAddress: DAI.address,
+        capital: '10',
+        tradePercent: dynamic ? 30 : 20,
+        intervalBlocks: 1,
+      },
+      [XOR, DAI],
+      1_000_000
+    );
+    template.strategy = {
+      ...template.strategy,
+      kind: 'rules',
+      positionMode: 'round-trip',
+      exitFloor: 'quote-target',
+      ...(policy ? { quotePolicy: policy } : {}),
+      rules: {
+        version: 1,
+        entry: {
+          operator: 'all',
+          conditions: [
+            { kind: 'deviation', window: policy ? 168 : 2, direction: 'below', threshold: policy ? '50' : '-10' },
+          ],
+        },
+        exit: null,
+      },
+    };
+    const bot = createPaperBotFromTemplate(template, [XOR, DAI], 1_000_000);
+    bot.research = {
+      ...researchSnapshot(),
+      networkFeeXor: '0.1',
+      sellNetworkFeeXor: '0.2',
+      sellPriceImpactPercent: '1.2',
+    };
+    if (dynamic) bot.research.feeObservation!.amountIn = '3';
+    return bot;
+  }
+
+  /** Run just before an hour boundary, keeping a buy signal active even when a lot is held. */
+  async function startTarget(
+    policy?: BotDefinition['strategy']['quotePolicy'],
+    holding = false,
+    sessionDurationMs?: number
+  ) {
+    const bot = target(policy);
+    if (sessionDurationMs !== undefined) bot.policy.sessionDurationMs = sessionDurationMs;
+    if (holding) {
+      bot.portfolio.holdings = { [XOR.address]: xor('7.85'), [DAI.address]: toCodec('1.99', DAI.decimals) };
+      bot.portfolio.openLotFeeCodec = xor('0.15');
+      bot.portfolio.feesPaidCodec = xor('0.15');
+      bot.portfolio.trades = 1;
+    }
+    const closes = policy ? Array<string>(168).fill('1.25') : ['3', '1'];
+    const h = make(bot);
+    h.advance((closes.length + 3) * HOUR - 18_000 - h.deps.now());
+    await h.controller.tick();
+    h.deps.history.mockImplementation(async () => {
+      const end = Math.floor(h.deps.now() / HOUR) * HOUR;
+      return {
+        candles: closes.map((close, index) => ({ timestamp: end - (closes.length - index - 1) * HOUR, close })),
+        missing: 0,
+        denominationVerified: true,
+      };
+    });
+    const quote = (
+      buy: boolean,
+      amountOut: string,
+      fee: string,
+      options: {
+        saleAmount?: string;
+        impact?: string;
+        expiresIn?: number;
+        critical?: boolean;
+        unavailable?: boolean;
+        wrongAmount?: boolean;
+      } = {}
+    ) => {
+      const assetIn = buy ? XOR : DAI;
+      const assetOut = buy ? DAI : XOR;
+      const amountIn = buy ? '2' : (options.saleAmount ?? '1.99');
+      h.agent.planSwap.mockImplementationOnce(async () => ({
+        quote: {
+          assetIn,
+          assetOut,
+          amountIn,
+          amountInMeta: { codec: options.wrongAmount ? '1' : toCodec(amountIn, assetIn.decimals) },
+          amountOut,
+          minMaxCodec: ((BigInt(toCodec(amountOut, assetOut.decimals)) * 995n) / 1000n).toString(),
+          request: { side: 'input', slippageTolerance: '0.5' },
+          priceImpact: options.impact ?? '1',
+        },
+        expiresAt: h.deps.now() + (options.expiresIn ?? 10_000),
+        fees: [{ asset: XOR, amountCodec: xor(fee), source: options.unavailable ? 'unavailable' : 'static' }],
+        warnings: options.critical ? [{ severity: 'critical' }] : [],
+      }));
+    };
+    await h.controller.startBot(bot.id);
+    return { h, bot, quote };
+  }
+
+  it.each([
+    { buy: true, remaining: 12 * HOUR + 1, output: '3', accepted: true },
+    { buy: true, remaining: 12 * HOUR, output: '3', accepted: false },
+    { buy: false, remaining: 6 * HOUR + 1, output: '2', accepted: false },
+    { buy: false, remaining: 6 * HOUR, output: '2', accepted: true },
+    { buy: false, remaining: 6 * HOUR, output: '1.9', accepted: false },
+    { buy: false, remaining: 12 * HOUR, output: '2.52', accepted: true, age: 60 * HOUR },
+  ])(
+    'checks the final session-swing quote after a pending read %o',
+    async ({ buy, remaining, output, accepted, age }) => {
+      const { h, bot, quote } = await startTarget('session-swing', !buy, remaining + 6001);
+      const at = h.deps.now() + 6001;
+      if (age) h.saved()[0].state.lastTradeAt = at - age;
+      const list = h.storage.listBots.getMockImplementation()!;
+      h.storage.listBots.mockImplementation(async () => {
+        if (h.agent.planSwap.mock.calls.length && h.deps.now() < at) h.advance(1);
+        return list();
+      });
+      quote(buy, output, buy ? '0.15' : '0.25');
+      h.advance(6000);
+      await h.controller.tick();
+      const saved = h.saved()[0];
+      expect(saved.status).toBe('running');
+      expect(saved.sessionExpiresAt).toBe(at + remaining);
+      expect(saved.state.lastRuleObservationAt).toBe(170 * HOUR);
+      if (accepted) {
+        expect(saved.portfolio.trades).toBe(bot.portfolio.trades + 1);
+        expect(saved.state.lastTradeAt).toBe(at);
+        expect(saved.portfolio.feesPaidCodec).toBe(xor(buy ? '0.15' : '0.4'));
+        expect(saved.portfolio.holdings[DAI.address]).toBe(buy ? toCodec('2.985', DAI.decimals) : '0');
+      } else {
+        expect(saved.activity[0]).toMatchObject({ kind: 'hold', message: 'bots.events.quoteSkipped' });
+        expect(saved.portfolio).toEqual(bot.portfolio);
+        h.advance(6000);
+        await h.controller.tick();
+        expect(h.agent.planSwap).toHaveBeenCalledTimes(1);
+      }
+      expect(h.live.execute).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['smart', 'super-smart'] as const)(
+    'applies the narrower %s repeat limit to the actual signed impact magnitude and new fee',
+    async (policy) => {
+      const { h, quote } = await startTarget(policy, false, 24 * HOUR);
+      const previous = h.saved()[0].portfolio;
+      previous.trades = 2;
+      previous.feesPaidCodec = xor('0.3');
+      previous.holdings[XOR.address] = xor('10.3');
+      // 0.15 XOR on the purchase plus 0.2 on the sale exceeds 12% of this order.
+      quote(true, '3', '0.15', { impact: '-0.900000000000000001' });
+      h.advance(6_000);
+      await h.controller.tick();
+      expect(h.saved()[0].activity[0].message).toBe('bots.events.quoteSkipped');
+      expect(h.saved()[0].portfolio).toEqual(previous);
+      quote(true, '3', '0.15', { impact: '-0.9' });
+      h.advance(12_000);
+      await h.controller.tick();
+      expect(h.saved()[0].portfolio).toMatchObject({
+        trades: 3,
+        holdings: { [XOR.address]: xor('8.15'), [DAI.address]: toCodec('2.985', DAI.decimals) },
+        feesPaidCodec: xor('0.45'),
+      });
+      expect(h.live.execute).not.toHaveBeenCalled();
+    }
+  );
+
+  const dynamicPolicies = [
+    'super-smart-flex',
+    'super-smart-adaptive',
+    'super-smart-shield',
+    'super-smart-edge',
+    'super-smart-pulse',
+  ] as const;
+  it.each(dynamicPolicies)(
+    'plans the actual %s purchase below the reviewed ceiling and closes that precise paid lot',
+    async (policy) => {
+      const { h, quote } = await startTarget(policy, false, 24 * HOUR);
+      quote(true, '3', '0.05', { impact: '0.85' });
+      h.advance(6_000);
+      await h.controller.tick();
+      const purchased = h.saved()[0];
+      expect(purchased.strategy.amount).toBe('3');
+      expect(h.agent.planSwap).toHaveBeenLastCalledWith(expect.objectContaining({ amount: '2' }));
+      expect(purchased.portfolio).toMatchObject({
+        trades: 1,
+        openLotPrincipalCodec: xor('2'),
+        openLotFeeCodec: xor('0.05'),
+        holdings: { [XOR.address]: xor('7.95'), [DAI.address]: toCodec('2.985', DAI.decimals) },
+      });
+      quote(false, '2.52', '0.2', { impact: '0.5', saleAmount: '2.985' });
+      h.advance(12_000);
+      await h.controller.tick();
+      const closed = h.saved()[0];
+      expect(h.agent.planSwap).toHaveBeenLastCalledWith(expect.objectContaining({ amount: '2.985' }));
+      expect(closed.portfolio).toMatchObject({
+        trades: 2,
+        feesPaidCodec: xor('0.25'),
+        holdings: { [XOR.address]: xor('10.2574'), [DAI.address]: '0' },
+      });
+      expect(closed.portfolio).not.toHaveProperty('openLotPrincipalCodec');
+      expect(h.live.execute).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(dynamicPolicies)(
+    'requires %s fee evidence for the approved maximum at both save and start',
+    async (policy) => {
+      const bot = target(policy);
+      const fresh = make();
+      await fresh.controller.createPaperBot(bot, { research: bot.research });
+      expect(fresh.saved().at(-1)).toMatchObject({
+        mode: 'paper',
+        strategy: { amount: '3', quotePolicy: policy },
+        policy: { maxTradeCodec: { [XOR.address]: xor('3') } },
+        research: { feeObservation: { amountIn: '3' } },
+      });
+      const saved = fresh.saved().at(-1)!;
+      const different = dynamicPolicies.find((id) => id !== policy)!;
+      await expect(
+        fresh.controller.updateBot({ ...saved, strategy: { ...saved.strategy, quotePolicy: different } })
+      ).rejects.toThrow('bots.errors.policy');
+      bot.research!.feeObservation!.amountIn = '2';
+      const h = make(bot);
+      await expect(h.controller.createPaperBot(bot, { research: bot.research })).rejects.toThrow('bots.errors.quote');
+      await expect(h.controller.startBot(bot.id)).rejects.toThrow('bots.errors.quote');
+      await expect(h.controller.updateBot({ ...bot, name: 'Renamed' })).rejects.toThrow('bots.errors.quote');
+      delete bot.research!.feeObservation;
+      await expect(h.controller.createPaperBot(bot, { research: bot.research })).rejects.toThrow('bots.errors.quote');
+      expect(h.agent.ready).not.toHaveBeenCalled();
+      expect(h.live.authorize).not.toHaveBeenCalled();
+    }
+  );
+
+  it('does not settle a paper lot when the session expires during the final read', async () => {
+    const { h, bot, quote } = await startTarget('session-swing', true, 60_000);
+    quote(false, '2', '0.25', { expiresIn: 90_000 });
+    const list = h.storage.listBots.getMockImplementation()!;
+    h.storage.listBots.mockImplementation(async () => {
+      if (h.agent.planSwap.mock.calls.length) h.advance(54_000);
+      return list();
+    });
+    h.advance(6000);
+    await h.controller.tick();
+    expect(h.saved()[0]).toMatchObject({ status: 'attention', portfolio: bot.portfolio });
+    expect(h.saved()[0].activity[0]).toMatchObject({ kind: 'error', message: 'bots.errors.session' });
+  });
+
+  it.each(['buy', 'sell'] as const)(
+    'skips an excessive-impact %s once and fills at the limit on the next close',
+    async (action) => {
+      const buy = action === 'buy';
+      const { h, bot, quote } = await startTarget('active-range', !buy);
+      const output = buy ? '2' : '2.52';
+      const fee = buy ? '0.15' : '0.25';
+      expect(bot.policy.maxPriceImpactPercent).toBe('1');
+      quote(buy, output, fee, { impact: '-1.01' });
+      h.advance(6_000);
+      await h.controller.tick();
+      const skipped = h.saved()[0];
+      expect(skipped.status).toBe('running');
+      expect(skipped.state).toMatchObject({ lastRuleObservationAt: 170 * HOUR, lastTradeAt: 0 });
+      expect(skipped.activity[0]).toMatchObject({ kind: 'hold', message: 'bots.flow.budgetSkipped' });
+      expect(skipped.portfolio).toEqual(bot.portfolio);
+      expect(h.controller.error.value).toBe('');
+      h.advance(6_000);
+      await h.controller.tick();
+      expect(h.agent.planSwap).toHaveBeenCalledTimes(1);
+      quote(buy, output, fee, { impact: '-1.00' });
+      h.advance(6_000);
+      await h.controller.tick();
+      const filled = h.saved()[0];
+      expect(h.agent.planSwap).toHaveBeenCalledTimes(2);
+      expect(filled.policy.maxPriceImpactPercent).toBe('1');
+      expect(filled.portfolio).toMatchObject({
+        trades: buy ? 1 : 2,
+        feesPaidCodec: xor(buy ? '0.15' : '0.4'),
+        holdings: {
+          [XOR.address]: xor(buy ? '7.85' : '10.1074'),
+          [DAI.address]: buy ? toCodec('1.99', DAI.decimals) : '0',
+        },
+      });
+      expect(h.agent.prepareSwap).not.toHaveBeenCalled();
+      expect(h.live.execute).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    { impact: 'not-a-price' },
+    { impact: '-1.01', wrongAmount: true },
+    { impact: '-1.01', expiresIn: 0 },
+    { impact: '-1.01', expiresIn: Number.NaN },
+    { impact: '-1.01', critical: true },
+    { impact: '-1.01', unavailable: true },
+  ])('keeps invalid or stale offers fatal even above the impact limit %o', async (options) => {
+    const { h, bot, quote } = await startTarget();
+    quote(true, '2', '0.15', options);
+    h.advance(6_000);
+    await h.controller.tick();
+    expect(h.saved()[0]).toMatchObject({ status: 'attention', portfolio: bot.portfolio });
+    expect(h.saved()[0].activity[0].kind).toBe('error');
+    expect(h.live.execute).not.toHaveBeenCalled();
+  });
+
+  it('rejects an over-limit offer that expires during the final session check', async () => {
+    const { h, bot, quote } = await startTarget();
+    quote(true, '2', '0.15', { impact: '-1.01' });
+    const list = h.storage.listBots.getMockImplementation()!;
+    h.storage.listBots.mockImplementation(async () => {
+      if (h.agent.planSwap.mock.calls.length) h.advance(10_000);
+      return list();
+    });
+    h.advance(6_000);
+    await h.controller.tick();
+    expect(h.saved()[0]).toMatchObject({ status: 'attention', portfolio: bot.portfolio });
+    expect(h.saved()[0].activity[0]).toMatchObject({ kind: 'error', message: 'bots.errors.quote' });
+  });
+
+  it('consumes a declined minimum once without paying or acquiring, even though the gross output passes', async () => {
+    const { h, bot, quote } = await startTarget();
+    quote(true, '1.28', '0.15'); // Minimum 1.2736 is below the 1.275 required with the fresh fee.
+    h.advance(6_000);
+    await h.controller.tick();
+    expect(h.saved()[0].activity[0]).toMatchObject({ kind: 'hold', message: 'bots.events.quoteSkipped' });
+    expect(h.saved()[0].state).toMatchObject({ lastRuleObservationAt: 4 * HOUR, lastTradeAt: 0 });
+    expect(h.saved()[0].portfolio).toEqual(bot.portfolio);
+    h.advance(6_000);
+    await h.controller.tick();
+    expect(h.agent.planSwap).toHaveBeenCalledTimes(1);
+    expect(h.live.execute).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { policy: undefined, output: '2.51', accepted: false },
+    { policy: undefined, output: '2.52', accepted: true },
+    { policy: 'range-switch', output: '2.52', accepted: false },
+    { policy: 'active-range', output: '2.52', accepted: true },
+  ] as const)(
+    'checks a fresh $policy full sale of DAI against the actual entry fee at $output XOR',
+    async ({ policy, output, accepted }) => {
+      const { h, quote } = await startTarget(policy);
+      quote(true, '2', '0.15');
+      h.advance(6_000);
+      await h.controller.tick();
+      const bought = h.saved()[0].portfolio;
+      expect(bought).toMatchObject({
+        holdings: { [XOR.address]: xor('7.85'), [DAI.address]: toCodec('1.99', DAI.decimals) },
+        openLotFeeCodec: xor('0.15'),
+        trades: 1,
+      });
+      quote(false, output, '0.25');
+      h.advance(12_000);
+      await h.controller.tick();
+      const saved = h.saved()[0];
+      expect(saved.strategy.quotePolicy).toBe(policy);
+      expect(saved.state.lastRuleObservationAt).toBe(h.deps.now());
+      expect(h.agent.planSwap).toHaveBeenLastCalledWith(expect.objectContaining({ amount: '1.99' }));
+      if (accepted) {
+        expect(saved.portfolio).toMatchObject({
+          holdings: { [XOR.address]: xor('10.1074'), [DAI.address]: '0' },
+          feesPaidCodec: xor('0.4'),
+          trades: 2,
+        });
+        expect(saved.portfolio).not.toHaveProperty('openLotFeeCodec');
+      } else {
+        expect(saved.activity[0]).toMatchObject({ kind: 'hold', message: 'bots.events.quoteSkipped' });
+        expect(saved.portfolio).toEqual(bought);
+      }
+    }
+  );
+
+  it('refuses missing fee evidence, live promotion and changes to reviewed terms', async () => {
+    const bot = target();
+    const h = make(bot);
+    await expect(h.controller.createPaperBot(bot)).rejects.toThrow('bots.errors.quote');
+    await expect(
+      h.controller.prepareLiveBot(bot, bot.research!, { genesisHash: 'genesis', denominator: '1' })
+    ).rejects.toThrow('bots.errors.strategy');
+    for (const patch of [
+      { mode: 'live' as const },
+      { strategy: { ...bot.strategy, amount: '1' } },
+      { strategy: { ...bot.strategy, exitFloor: undefined } },
+      { policy: { ...bot.policy, slippagePercent: '1' } },
+    ])
+      await expect(h.controller.updateBot({ ...bot, ...patch })).rejects.toThrow('bots.errors.policy');
+    await h.controller.updateBot({ ...bot, name: 'Renamed' });
+    expect(h.saved()[0]).toMatchObject({ name: 'Renamed', research: bot.research, strategy: bot.strategy });
+    delete h.saved()[0].research!.sellNetworkFeeXor;
+    await expect(h.controller.startBot(bot.id)).rejects.toThrow('bots.errors.quote');
+    expect(h.agent.ready).not.toHaveBeenCalled();
+    expect(h.live.authorize).not.toHaveBeenCalled();
+  });
+
+  it('saves only the reviewed paper settings and never carries a prior lot or fee into the new account', async () => {
+    const bot = target('range-switch');
+    bot.portfolio.holdings[DAI.address] = toCodec('4', DAI.decimals);
+    bot.portfolio.openLotFeeCodec = xor('0.15');
+    const h = make();
+    const sessionDurationMs = 14 * 24 * HOUR;
+    await h.controller.createPaperBot(bot, { research: bot.research, sessionDurationMs });
+    const saved = h.saved().at(-1)!;
+    expect(saved).toMatchObject({ extendedSession: true, policy: { sessionDurationMs } });
+    expect(saved).toMatchObject({ mode: 'paper', status: 'idle', strategy: bot.strategy, research: bot.research });
+    await expect(
+      h.controller.updateBot({ ...saved, strategy: { ...saved.strategy, quotePolicy: 'active-range' } })
+    ).rejects.toThrow('bots.errors.policy');
+    await h.controller.updateBot({ ...saved, name: 'Renamed' });
+    expect(h.saved().at(-1)).toMatchObject({ name: 'Renamed', strategy: bot.strategy, research: bot.research });
+    expect(saved.portfolio).toEqual({
+      holdings: bot.portfolio.initial,
+      initial: bot.portfolio.initial,
+      feesPaidCodec: '0',
+      trades: 0,
+    });
+    expect(h.agent.planSwap).not.toHaveBeenCalled();
+    expect(h.live.authorize).not.toHaveBeenCalled();
+  });
+});
+
 describe('browser bot orchestration', () => {
   it.each(['rules', 'sma'] as const)(
     'retains exact %s settings through a completed saved study, copy and paper promotion',
@@ -1241,6 +1682,24 @@ describe('browser bot orchestration', () => {
     expect(fresh.goalState).toBeUndefined();
   });
 
+  it('preserves an XOR round trip for paper trading and rejects an edited opening output balance', () => {
+    const template = createTestedPlaygroundBot({ ...PLAYGROUND_DEFAULT_SETTINGS }, [XOR, VAL], 1);
+    template.strategy.kind = 'rules';
+    template.strategy.positionMode = 'round-trip';
+    template.strategy.rules = {
+      version: 1,
+      entry: { operator: 'all', conditions: [{ kind: 'trend', window: 2, direction: 'below' }] },
+      exit: { operator: 'all', conditions: [{ kind: 'trend', window: 2, direction: 'above' }] },
+    };
+    const paper = createPaperBotFromTemplate(template, [XOR, VAL], 2);
+    expect(paper.strategy.positionMode).toBe('round-trip');
+    expect(paper.portfolio.initial[VAL.address]).toBe('0');
+    expect(paper.status).toBe('idle');
+    paper.portfolio.initial[VAL.address] = '1';
+    expect(() => validateBotDefinition(paper)).toThrow('bots.errors.strategy');
+    expect(() => createPaperBotFromTemplate(paper, [XOR, VAL], 3)).toThrow('bots.errors.strategy');
+  });
+
   it('resets consumed rule observations only when the strategy changes', async () => {
     const bot = botFixture();
     bot.strategy.kind = 'rules';
@@ -1274,7 +1733,7 @@ describe('browser bot orchestration', () => {
     expect(h.saved()[0].research).toBeUndefined();
   });
 
-  it('uses completed hourly rule history and ignores repeated quotes of the same close', async () => {
+  it('uses completed hourly pool-reserve history for rules and ignores repeated quotes of the same close', async () => {
     const bot = botFixture();
     bot.strategy.kind = 'rules';
     bot.strategy.rules = {
@@ -1294,7 +1753,8 @@ describe('browser bot orchestration', () => {
     h.deps.market.mockResolvedValue({ timestamp: 1_000_000, close: '1' });
     await h.controller.startBot(bot.id);
     await h.controller.tick();
-    expect(h.deps.history).toHaveBeenCalledWith(expect.anything(), { days: 14, interval: 'hour' });
+    // Rules read exact same-block pool reserves, never the separately gated indexed USD prices.
+    expect(h.deps.history).toHaveBeenCalledWith(expect.anything(), { days: 14, interval: 'hour', basis: 'xor-pool' });
     expect(h.saved()[0].state.lastRuleObservationAt).toBe(999000);
     expect(h.saved()[0].portfolio.trades).toBe(1);
     h.advance(60_000);
@@ -1420,6 +1880,82 @@ describe('browser bot orchestration', () => {
         h.controller.prepareLiveBot(template, { ...research, validation: 'holdout' }, studyIdentity, {
           sessionDurationMs: 7 * DAY,
         })
+      ).rejects.toThrow('bots.errors.policy');
+      expect(h.live.authorize).not.toHaveBeenCalled();
+    });
+
+    /** An untested live-only dip bot for a pool too new for a past test, as the bots page builds it. */
+    function liveOnly() {
+      const market: QuantLiveMarket = {
+        asset: { address: VAL.address, symbol: VAL.symbol, decimals: VAL.decimals },
+        depth: { xor: '103.86', token: '0.2463' },
+        candles: [
+          { timestamp: 700_000, close: '0.02' },
+          { timestamp: 800_000, close: '0.021' },
+        ],
+        identity: studyIdentity,
+        observedAt: 850_000,
+        stale: false,
+      };
+      const fees = {
+        networkFeeXor: '0.1',
+        swapFeePercent: '0.6',
+        sellNetworkFeeXor: '0.1',
+        sellSwapFeePercent: '0.6',
+        blockNumber: 1,
+        blockHash: `0x${'1'.repeat(64)}`,
+        genesisHash: `0x${'2'.repeat(64)}`,
+        endpoint: 'wss://ws.mof.sora.org',
+        queriedAt: 850_000,
+        amountIn: '4',
+        sellAmountIn: '0.1',
+      } as unknown as ResearchFeeSnapshot;
+      const plan = quantLivePlan(quantLivePreset('medium'), market.depth, fees)!;
+      const research = quantLiveResearchSnapshot(market, fees, 900_000);
+      // The harness node is not a real chain; like liveStudy(), omit the finalized fee observation.
+      delete research.feeObservation;
+      return { template: createQuantLiveBot(market, plan, [XOR, VAL], 'VAL bot', 1, fees), research };
+    }
+
+    it('grants an untested live-only rule bot a multi-day session and keeps its untested record', async () => {
+      const h = make();
+      h.deps.market.mockResolvedValue({ timestamp: 1_000_000, close: '0.02' });
+      const { template, research } = liveOnly();
+      expect(research).toMatchObject({ source: 'live', validation: 'none', trades: 0, returnPercent: '0' });
+      const prepared = await h.controller.prepareLiveBot(template, research, studyIdentity, {
+        sessionDurationMs: 7 * DAY,
+      });
+      expect(prepared).toMatchObject({ mode: 'live', extendedSession: true });
+      expect(prepared.research).toMatchObject({ source: 'live', validation: 'none', trades: 0 });
+      expect(prepared.strategy).toMatchObject({ amount: '3', exitFloor: 'break-even' });
+      expect(prepared.policy.maxPriceImpactPercent).toBe('5');
+      await h.controller.createPaperBot(template, { research, sessionDurationMs: 3 * DAY });
+      expect(h.saved().at(-1)).toMatchObject({ mode: 'paper', extendedSession: true, research: { source: 'live' } });
+      expect(h.live.authorize).not.toHaveBeenCalled();
+    });
+
+    it('rejects a live-only record that claims test results, and a live record on a non-rule bot', async () => {
+      const h = make();
+      h.deps.market.mockResolvedValue({ timestamp: 1_000_000, close: '0.02' });
+      const { template, research } = liveOnly();
+      for (const claim of [
+        { trades: 3 },
+        { returnPercent: '12' },
+        { drawdownPercent: '4' },
+        { validation: 'walk-forward' as const },
+        { optimized: true },
+      ]) {
+        await expect(
+          h.controller.prepareLiveBot(template, { ...research, ...claim }, studyIdentity, { sessionDurationMs: DAY })
+        ).rejects.toThrow('bots.errors.config');
+      }
+      const threshold = createTestedPlaygroundBot(
+        { ...PLAYGROUND_DEFAULT_SETTINGS, preset: 'threshold' },
+        [XOR, VAL],
+        1
+      );
+      await expect(
+        h.controller.prepareLiveBot(threshold, research, studyIdentity, { sessionDurationMs: 7 * DAY })
       ).rejects.toThrow('bots.errors.policy');
       expect(h.live.authorize).not.toHaveBeenCalled();
     });
@@ -2774,7 +3310,7 @@ describe('public eligibility initialization status', () => {
   it('keeps the last public failure during a pending retry, sanitizes unknown transport text and preserves the action error', async () => {
     vi.useFakeTimers();
     let finishRetry!: (assets: import('@/features/bot-trading/types').BotAsset[]) => void;
-    const eligibleAssets = vi.fn(async () => [XOR, VAL]);
+    const eligibleAssets = vi.fn(async (): Promise<BotAsset[]> => [XOR, VAL]);
     eligibleAssets.mockRejectedValueOnce(new Error('raw provider transport details'));
     eligibleAssets.mockImplementationOnce(() => new Promise((resolve) => (finishRetry = resolve)));
     const h = eligibilityHarness(eligibleAssets);
@@ -2811,7 +3347,7 @@ describe('public eligibility accepted no-pair recovery', () => {
       vi.useFakeTimers();
       const h = harness();
       h.storage.listBots.mockResolvedValue([]);
-      const eligibleAssets = vi.fn(async () => [XOR, VAL]);
+      const eligibleAssets = vi.fn(async (): Promise<BotAsset[]> => [XOR, VAL]);
       eligibleAssets.mockResolvedValueOnce(noPair);
       const next = createBotTradingController({ ...h.deps, eligibleAssets } as unknown as Parameters<
         typeof createBotTradingController

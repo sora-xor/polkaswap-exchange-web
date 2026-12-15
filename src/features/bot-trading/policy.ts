@@ -5,6 +5,14 @@ import { codec, percent, toCodec } from './amounts';
 import { sameBotAccount } from './account-identity';
 import { assertTradeFunds } from './allocation';
 import { evaluateBotGoal } from './goals';
+import {
+  DYNAMIC_BID_LIMIT_PERCENT,
+  hasVariableOpening,
+  isDynamicPolicy,
+  isReboundPolicy,
+  requiresLowImpact,
+  withinReboundBidImpact,
+} from './quote-target';
 import type { BotDefinition, BotOrder, BotSession, TradeProposal } from './types';
 import type { AgentPreparedSwap, AgentStatus, AgentSwapQuote } from '@/features/agent-trading/types';
 
@@ -111,16 +119,20 @@ export function assertAllocations(bots: BotDefinition[], balances: Record<string
   }
 }
 
-/** Check fresh quote limits, including exact token identity and a positive minimum output. */
-export function assertQuote(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): void {
+/** Validate the entire quote before distinguishing an impact breach from invalid evidence. */
+function withinImpactLimit(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): boolean {
   const { input, output, inputCodec } = proposalInput(bot, proposal);
   const impact = new FPNumber(quote.priceImpact);
-  const expectedMinimum = new FPNumber(quote.amountOut, output.decimals)
-    .mul(new FPNumber('1').sub(percent(bot.policy.slippagePercent).div(new FPNumber('100'))))
-    .toCodecString();
+  const slippage = percent(bot.policy.slippagePercent);
+  const amountOut = new FPNumber(quote.amountOut, output.decimals);
+  // SwapModule.getMinMaxValue truncates the deduction to token precision
+  // before subtracting it. Rounding the retained amount can differ by one unit.
+  const expectedMinimum =
+    bot.mode === 'paper' && bot.strategy.positionMode === 'round-trip'
+      ? amountOut.sub(amountOut.mul(new FPNumber(bot.policy.slippagePercent, 36).div(new FPNumber('100', 36))))
+      : amountOut.mul(new FPNumber('1').sub(slippage.div(new FPNumber('100'))));
   if (
     !impact.isFinity() ||
-    impact.abs().gt(percent(bot.policy.maxPriceImpactPercent)) ||
     quote.assetIn.address !== input.address ||
     quote.assetOut.address !== output.address ||
     quote.assetIn.decimals !== input.decimals ||
@@ -130,10 +142,58 @@ export function assertQuote(bot: BotDefinition, proposal: TradeProposal, quote: 
     toCodec(quote.amountIn, input.decimals) !== inputCodec ||
     quote.amountInMeta.codec !== inputCodec ||
     !codec(quote.minMaxCodec) ||
-    codec(quote.minMaxCodec) !== codec(expectedMinimum)
+    codec(quote.minMaxCodec) !== codec(expectedMinimum.toCodecString())
   ) {
     throw new Error('bots.errors.policy');
   }
+  return !impact.abs().gt(percent(bot.policy.maxPriceImpactPercent));
+}
+
+/** Signing and ordinary trading require a valid quote within the approved impact ceiling. */
+export function assertQuote(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): void {
+  if (!withinImpactLimit(bot, proposal, quote)) throw new Error('bots.errors.policy');
+}
+
+/** Apply the reviewed ceiling to both sides and any narrower paper-only bid limit after validating the quote. */
+export function passesPaperQuotePolicy(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): boolean {
+  if (
+    bot.mode !== 'paper' ||
+    bot.strategy.kind !== 'rules' ||
+    bot.strategy.positionMode !== 'round-trip' ||
+    bot.strategy.exitFloor !== 'quote-target'
+  ) {
+    assertQuote(bot, proposal, quote);
+    return true;
+  }
+  // FPNumber can coerce missing values to zero. Require a real signed decimal from the SDK.
+  const impact = quote.priceImpact;
+  if (typeof impact !== 'string' || !/^-?(0|[1-9]\d{0,2})(\.\d{1,18})?$/.test(impact))
+    throw new Error('bots.errors.policy');
+  const magnitude = impact.replace(/^-/, '');
+  percent(magnitude);
+  percent(quote.request.slippageTolerance);
+  const allowed = withinImpactLimit(bot, proposal, quote);
+  toCodec(quote.amountOut, quote.assetOut.decimals);
+  if (allowed && proposal.action === 'buy' && isReboundPolicy(bot.strategy.quotePolicy)) {
+    const policy = bot.strategy.quotePolicy;
+    if (
+      hasVariableOpening(policy) &&
+      requiresLowImpact(
+        policy,
+        codec(toCodec(bot.strategy.amount, bot.assetIn.decimals)),
+        codec(quote.amountInMeta.codec),
+        bot.portfolio.trades === 0
+      ) &&
+      percent(magnitude).gt(percent('2.5'))
+    )
+      return false;
+    return withinReboundBidImpact(
+      magnitude,
+      bot.policy.maxPriceImpactPercent,
+      isDynamicPolicy(bot.strategy.quotePolicy) ? DYNAMIC_BID_LIMIT_PERCENT : undefined
+    );
+  }
+  return allowed;
 }
 
 /** Recheck immutable envelope context synchronously after the final awaited work before signing or broadcasting. */

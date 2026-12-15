@@ -117,6 +117,8 @@
     "amountText": "Jumlah",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Aset tersembunyi",
+        "hide": "Sembunyikan aset",
         "receive": "Terima {symbol}",
         "remove": "Hapus aset",
         "select": "Pilih aset"
@@ -745,6 +747,7 @@
             "noData": "Menunggu data pasar",
             "noSignal": "Tidak ada sinyal perdagangan",
             "paused": "Perdagangan dijeda",
+            "quoteSkipped": "Penawaran tidak mencapai target. Tidak ada penukaran atau biaya.",
             "scheduled": "Pembelian terjadwal",
             "sessionPaused": "Sesi dijeda. Lanjutkan dengan data baru dan persetujuan.",
             "started": "Sesi simulasi dimulai",
@@ -752,7 +755,8 @@
             "threshold": "Ambang harga tercapai",
             "trade": "Pertukaran",
             "warmup": "Mengumpulkan cukup lilin tertutup",
-            "continued": "Sesi dilanjutkan"
+            "continued": "Sesi dilanjutkan",
+            "breakEven": "Posisi ditahan: menjual sekarang akan membuat dana bot di bawah anggaran awalnya."
         },
         "export": "Ekspor",
         "externalSigning": "Dompet eksternal Anda akan meminta tanda tangan untuk setiap transaksi.",
@@ -1235,7 +1239,8 @@
                 "stepConfirm": "Centang kotak, lalu mulai. Bot hanya dapat melakukan swap dalam batas ini.",
                 "stepPassword": "Masukkan kata sandi dompet",
                 "stepWallet": "Setujui setiap swap di dompet Anda",
-                "title": "Mulai perdagangan nyata dengan bot {symbol}"
+                "title": "Mulai perdagangan nyata dengan bot {symbol}",
+                "untested": "Belum diuji dengan data masa lalu. Bot hanya memakai harga terkini dan tetap dalam batas ini."
             },
             "disclaimer": "Hasil disimulasikan dengan data pool SORA dari {start} hingga {end}, memakai biaya saat ini (biaya jaringan {fee} XOR, biaya pool {swap}%) dan slippage 0.5%. Hasil masa lalu tidak menjamin imbal hasil di masa depan.",
             "drawdown": "Penurunan terbesar",
@@ -1265,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Siap",
                 "thin": "Pool terlalu kecil",
-                "watch": "Belum ada bot"
+                "watch": "Belum ada bot",
+                "live": "Hanya harga terkini"
             },
             "mesh": {
                 "summary": "{robust} lolos · {killed} ditolak",
@@ -1350,9 +1356,20 @@
                 "neutralAbove": "Harga {value} dibanding rata-rata {window} jam. Bot membeli pada {threshold} atau lebih tinggi.",
                 "warmup": "Belum cukup harga terbaru untuk memeriksa aturannya.",
                 "unavailable": "Harga terbaru belum tersedia saat ini."
+            },
+            "live": {
+                "title": "Tanpa uji dengan data masa lalu",
+                "pool": "Isi pool saat ini: {xor} XOR dan {token} {symbol}",
+                "note": "Pool ini terlalu baru untuk diuji dengan data masa lalu. Bot memakai harga terkini: membeli {symbol} setelah harga turun tajam dan menjual setelah harga pulih.",
+                "dip": "Beli setelah harga turun",
+                "costs": "Setiap swap memakan biaya sekitar {fee} XOR, ditambah biaya pool {swap}%.",
+                "roundTrip": "Pemicu jual sudah menutup biaya beli dan jual: sekitar {cost}% untuk dampak harga dan biaya.",
+                "breakEven": "Bot hanya menjual jika setelah dipotong biaya, dananya masih di atas anggaran awal."
             }
         },
         "studio": {
+            "activeRangeTarget": "Pada harga acuan, nilai jumlah yang ditawarkan saat membeli harus menutup nilai pesanan dan kedua biaya, ditambah 15% saat rentang harian mencapai 15%. Menjual seluruh lot saat laba bersih mencapai setidaknya 5%. Berhenti membeli saat saldo XOR naik setidaknya 10% dari saldo awal. Nilai posisi yang masih terbuka bisa turun.",
+            "adaptiveTarget": "Hanya laba yang sudah diterima yang dapat digunakan untuk memperbesar pesanan. Cadangan biaya tetap terpisah. Pembelian menggunakan paling banyak 85% dari batas dampak harga. Jika nilai maksimum pesanan tidak melebihi 3 XOR dan total kedua biaya jaringan paling banyak 12% dari nilai awal, setiap kenaikan dapat memakai hingga 70% laba, dengan batas 45% dari nilai awal. Untuk aset dari pesanan yang diperbesar dan ditahan selama 12 hingga 24 jam, bot dapat menerima laba bersih 1,5% dalam kondisi ini atau 2% dalam kondisi lain. Pemeriksaan harga dapat mencegah pembelian. Penurunan dari nilai puncak bisa melebihi perkiraan.",
             "botName": "{idea} · {symbol}",
             "calculating": "Menghitung…",
             "chart": {
@@ -1375,7 +1392,17 @@
                 "summary": "{buys} pembelian dan {sells} penjualan di kedua paruh.",
                 "title": "Harga dan transaksi"
             },
+            "costGuard": "Melewatkan pembelian jika perkiraan biaya melebihi selisih antara harga beli dan harga jual.",
+            "curveTarget": "Pesanan pertama bisa memakai 17,5% lebih banyak modal sebelum ada laba. Bot hanya mengizinkan kenaikan ini jika dampak harga tidak melebihi 2,5%. Kenaikan berikutnya hanya menggunakan laba yang sudah diterima. Cadangan biaya tetap terpisah. Pembelian menggunakan paling banyak 85% dari batas dampak harga. Kerugian bisa terjadi.",
+            "dynamicMaximum": "Nilai pesanan maksimum",
+            "dynamicRange": "Pesanan dasar {base} XOR · Maksimum {max} XOR",
+            "dynamicRecoveryTarget": "Pada hari yang tenang, nilai pada harga acuan bisa kurang hingga 6% dari nilai pesanan untuk menutup pesanan dan biaya. Selama 6 jam pertama setelah pembelian setiap lot, bot menargetkan laba bersih 25% jika waktu tersisa lebih dari 24 jam dan laba sebelumnya kurang dari 30% nilai pesanan. Jika tidak, target laba lot pertama setelah biaya adalah 10% selama 18 jam, lalu cukup balik modal. Lot berikutnya menargetkan 12%, lalu 5%, 3% atau balik modal. Berhenti membeli saat tersisa 12 jam. Dalam 6 jam terakhir, bot bisa menjual dengan kerugian hingga 25% dari nilai pesanan. Token yang belum terjual bisa kehilangan lebih banyak nilai. Pemeriksaan pembelian memperhitungkan setidaknya 9% dari nilai pesanan untuk biaya. Hanya biaya aktual yang dikenakan.",
+            "dynamicTarget": "Setiap kenaikan dibatasi oleh laba bersih dari penjualan yang sudah selesai dan tidak boleh melebihi 50% nilai awal. DAI yang belum terjual tidak pernah dipakai untuk memperbesar pesanan. Cadangan biaya tetap terpisah. Pembelian menggunakan paling banyak 85% dari batas dampak harga. Jika bot menahan aset dari pesanan yang diperbesar selama 12 hingga 24 jam, bot dapat menerima laba 2% setelah biaya.",
+            "earlierTests": "Pengujian sebelumnya selama {days} hari",
+            "edgeTarget": "Pesanan pertama bisa memakai 15% lebih banyak modal sebelum ada laba. Bot hanya mengizinkan kenaikan ini jika dampak harga tidak melebihi 2,5%. Kenaikan berikutnya hanya menggunakan laba yang sudah diterima. Cadangan biaya tetap terpisah. Pembelian menggunakan paling banyak 85% dari batas dampak harga. Kerugian bisa terjadi.",
             "fairness": "Paruh pertama untuk penyesuaian dan paruh kedua untuk pemeriksaan. Jika Anda terus mengubah pengaturan sampai paruh kedua terlihat bagus, pemeriksaannya tidak lagi adil. Hasil masa lalu tidak menjamin imbal hasil di masa depan.",
+            "fixedTerms": "Buat bot simulasi baru untuk mengubah pengaturan yang sudah ditinjau ini.",
+            "guardedTarget": "Bot dapat mengurangi pesanan menjadi 75% atau 50% dari jumlah dasar atau melewatinya. Anggaran risiko 8% dihitung dari nilai tertinggi portofolio dan hanya berlaku untuk pembelian baru. Kerugian bisa lebih besar. Jika penjualan diblokir atau tidak tersedia, nilai posisi dihitung nol. Hanya penjualan yang selesai yang menambah saldo XOR yang bisa digunakan.",
             "idea": "Ide",
             "intro": "Pilih pasar dan ide, lalu sesuaikan aturannya pada data pool SORA masa lalu. Semua tampilan menunjukkan pilihan yang sama: klik kolom di grafik 3D, seret garis di grafik harga, atau persempit garis di grafik terakhir.",
             "labImportInvalid": "Draf Studio strategi ini tidak valid atau metadata tokennya tidak tersedia. Buka kembali dari Studio sebelum menjalankan eksperimen.",
@@ -1390,9 +1417,12 @@
                 "title": "Hasil per pengaturan"
             },
             "loading": "Memuat data pool masa lalu…",
+            "lotCost": "Menunggu hingga perkiraan hasil penjualan menutup pembelian ini dan kedua biaya jaringan. Penjualan sebenarnya masih bisa merugi dalam XOR.",
             "market": "Pasar",
+            "momentumTarget": "Pada hari yang tenang, nilai pembelian pertama pada harga tertinggi harian bisa kurang hingga 6% dari nilai pesanan untuk menutup pesanan dan biaya. Target laba lot pertama setelah biaya adalah 10% selama 18 jam, lalu cukup balik modal. Lot berikutnya menargetkan 12%, lalu 5% atau balik modal menjelang akhir sesi. Berhenti membeli saat tersisa 12 jam. Dalam 6 jam terakhir, bot bisa menjual dengan kerugian hingga 25% dari nilai pesanan. Token yang belum terjual bisa kehilangan lebih banyak nilai.",
             "newIdea": "Baru",
             "openLab": "Buka di Laboratorium strategi",
+            "openLot": "Masih terbuka",
             "outcomes": {
                 "first": "Paruh pertama",
                 "holding": "Waktu menahan posisi",
@@ -1413,6 +1443,7 @@
                 "amount": "Ukuran pesanan",
                 "average": "Rata-rata acuan jual",
                 "buy": "Beli di bawah rata-rata",
+                "ceiling": "Maksimum di atas rata-rata",
                 "choppy": "Porsi searah",
                 "choppyWindow": "Naik-turun selama",
                 "drop": "Besar penurunan",
@@ -1431,14 +1462,32 @@
                 "percentile": "Jam paling langka",
                 "pull": "Kekuatan tarikan",
                 "pullWindow": "Tarikan diukur selama",
+                "rise": "Kenaikan minimum dalam 24 jam",
                 "rsiWindow": "Gerakan dihitung selama",
                 "sell": "Jual di atas rata-rata",
                 "window": "Rata-rata selama"
             },
+            "positionOpen": "Masih memegang {amount} {symbol}. Hasil mencakup perkiraan biaya penjualan.",
+            "positionUnpriced": "Masih memegang {amount} {symbol}. Karena bot tidak dapat menjual seluruh posisi ini dalam batas yang ditetapkan, nilainya dihitung sebagai 0 XOR dalam hasil.",
+            "quoteTarget": "Dengan harga rata-rata saat sinyal muncul, nilai jumlah minimum yang diterima dari pembelian harus menutup nilai pesanan, kedua biaya jaringan, dan cadangan 10%. Setelah kedua biaya dipotong, hasil penjualan harus melebihi nilai pesanan setidaknya 5%. Posisi bisa tetap terbuka dan nilainya bisa turun.",
+            "rangeSwitchTarget": "Pada harga acuan, nilai jumlah yang ditawarkan saat membeli harus menutup nilai pesanan dan kedua biaya, ditambah hingga 15% saat pasar melemah atau lebih bergejolak. Menjual seluruh lot saat laba bersih mencapai setidaknya 10%. Nilai posisi yang masih terbuka bisa turun.",
+            "reboundTarget": "Pada hari yang tenang, nilai pada harga acuan bisa kurang hingga 6% dari nilai pesanan untuk menutup pesanan dan biaya. Target laba lot pertama setelah biaya adalah 10% selama 18 jam, lalu cukup balik modal. Lot berikutnya menargetkan 12%, lalu 5%, 3% atau balik modal. Berhenti membeli saat tersisa 12 jam. Dalam 6 jam terakhir, bot bisa menjual dengan kerugian hingga 25% dari nilai pesanan. Token yang belum terjual bisa kehilangan lebih banyak nilai. Pemeriksaan pembelian memperhitungkan setidaknya 9% dari nilai pesanan untuk biaya. Hanya biaya aktual yang dikenakan. Pembelian simulasi menggunakan hingga 95% dari batas dampak harga.",
             "recipes": {
+                "active-range": {
+                    "idea": "Memakai kuartil atas harga terkini agar lebih sering membeli. Beralih ke data 24 jam terakhir saat rentang melebar.",
+                    "name": "Rentang aktif"
+                },
+                "base": {
+                    "idea": "Membeli sekali setelah penurunan tajam saat tekanan jual melemah. Menukar kembali seluruh posisi ke XOR saat harga melonjak atau pulih di atas rata-rata.",
+                    "name": "Koreksi dalam"
+                },
                 "breakout": {
                     "idea": "Membeli saat harga mencapai titik tertinggi baru dan menjual saat harga mencapai titik terendah baru.",
                     "name": "Titik tertinggi baru"
+                },
+                "daily": {
+                    "idea": "Membeli sekali di bawah rata-rata setelah harga naik dalam 24 jam. Mencoba menjual saat harga melonjak atau pulih di atas rata-rata.",
+                    "name": "Pemulihan harian"
                 },
                 "dip": {
                     "idea": "Membeli saat harga turun jauh di bawah rata-rata terbarunya dan menjual saat harga pulih. Bot siap pakai memakai ide ini.",
@@ -1452,17 +1501,45 @@
                     "idea": "Membeli saat turun hanya jika belakangan ini harga tertarik kembali ke rata-ratanya setelah setiap pergerakan.",
                     "name": "Pasar yang memantul"
                 },
+                "exhaustion": {
+                    "idea": "Membeli sekali saat harga token jauh di bawah rata-rata dan penurunan mendominasi pergerakan terbaru. Menukar kembali seluruh posisi ke XOR saat harga melonjak atau pulih di atas rata-rata.",
+                    "name": "Diskon jenuh jual"
+                },
+                "momentum-range": {
+                    "idea": "Setelah kenaikan singkat, pembelian pertama di awal sesi bisa memakai harga tertinggi harian jika harga di bawah 110% dari harga awal periode pengamatan dan rentang harian di bawah 40%.",
+                    "name": "Rentang momentum"
+                },
+                "momentum-swing": {
+                    "idea": "Kenaikan minimal 3% dalam tiga hari bisa memungkinkan pembelian pertama. Jika rentang lebih lebar, harga harus mendekati titik tertinggi dua hari terakhir. Setelah meraih laba besar, bot bisa membeli lagi dengan cadangan lebih kecil menjelang akhir sesi.",
+                    "name": "Ayunan momentum"
+                },
                 "oversold": {
                     "idea": "Membeli saat hampir semua pergerakan harga terakhir turun, lalu menjual saat harga kembali di atas rata-ratanya.",
                     "name": "Pantulan dari jenuh jual"
+                },
+                "patient": {
+                    "idea": "Membeli sekali jauh di bawah rata-rata jika kerugian melebihi keuntungan dalam 48 jam. Mencoba menjual saat harga melonjak atau pulih di atas rata-rata.",
+                    "name": "Menanti penurunan"
                 },
                 "peak": {
                     "idea": "Membeli saat harga jauh di bawah puncak terbarunya dan menjual saat harga pulih ke rata-ratanya.",
                     "name": "Jauh di bawah puncak"
                 },
+                "quiet-range": {
+                    "idea": "Mencari diskon saat harga bertahan dalam rentang sempit selama dua hari. Pembelian pertama memerlukan sisa waktu lebih dari 24 jam. Setelah meraih laba besar, bot mempertahankan cadangan lebih besar.",
+                    "name": "Rentang tenang"
+                },
+                "quiet-swing": {
+                    "idea": "Juga berdagang saat pasar tenang. Bisa membeli lebih lambat dan menerima diskon lebih kecil setelah meraih laba besar.",
+                    "name": "Ayunan tenang"
+                },
                 "range": {
                     "idea": "Membeli saat turun hanya selama harga bergerak naik-turun, bukan ke satu arah.",
                     "name": "Turun di pasar naik-turun"
+                },
+                "range-switch": {
+                    "idea": "Saat rentang sempit, membeli ketika harga turun di bawah rata-rata. Saat harga bergejolak, memakai median atau kuartil atas harga 24 jam terakhir.",
+                    "name": "Pergantian rentang"
                 },
                 "rare-drop": {
                     "idea": "Membeli hanya jika penurunan jam ini termasuk yang terbesar dalam beberapa jam terakhir dan harga jauh di bawah rata-ratanya.",
@@ -1472,20 +1549,87 @@
                     "idea": "Membeli saat turun, lalu menjual saat harga pulih atau begitu harga melonjak cepat.",
                     "name": "Pantulan cepat"
                 },
+                "rebound-range": {
+                    "idea": "Pada hari yang tenang, memeriksa pemulihan harga selama dua hari sebelum memakai harga tertinggi harian. Penawaran tambahan untuk pembelian pertama memerlukan sisa waktu lebih dari 72 jam.",
+                    "name": "Rentang pemulihan"
+                },
+                "rebound-swing": {
+                    "idea": "Mengizinkan penawaran tambahan untuk pembelian pertama hingga tersisa 48 jam. Setelah meraih laba besar, bot bisa membeli lagi dengan cadangan lebih kecil menjelang akhir sesi.",
+                    "name": "Ayunan pemulihan"
+                },
+                "rebound-target": {
+                    "idea": "Membeli di bawah rata-rata. Memeriksa peluang jual setelah harga melonjak atau kembali di atas rata-rata.",
+                    "name": "Target pemulihan"
+                },
+                "recovery-range": {
+                    "idea": "Mencari tanda pemulihan setelah harga stabil. Saat waktu hampir habis, bot melewatkan beberapa tawaran berdiskon besar. Setelah meraih laba besar, bot mempertahankan cadangan lebih besar.",
+                    "name": "Rentang setelah stabil"
+                },
+                "recovery-swing": {
+                    "idea": "Mencari tanda pemulihan setelah harga stabil. Setelah meraih laba besar, bot bisa membeli lagi dengan diskon lebih kecil.",
+                    "name": "Ayunan setelah stabil"
+                },
+                "reserve-range": {
+                    "idea": "Memakai harga tertinggi terkini dan kuartil atas. Saat rentang harian 12–20%, pergerakan harga dua arah bisa menurunkan cadangan untuk pembelian pertama menjadi 2%.",
+                    "name": "Rentang dengan cadangan"
+                },
+                "reserve-swing": {
+                    "idea": "Mengikuti aturan Rentang dengan cadangan. Jika rentang harian di atas 20% tetapi di bawah 50%, puncak harga terkini bisa memungkinkan pembelian pertama dengan cadangan 8%.",
+                    "name": "Ayunan dengan cadangan"
+                },
+                "session-pulse": {
+                    "idea": "Memakai harga tertinggi terkini dan kuartil atas. Saat rentang harian 12–20%, pembelian pertama memerlukan cadangan 2% setelah dikurangi biaya. Pembelian berikutnya memerlukan 5%.",
+                    "name": "Denyut sesi"
+                },
+                "session-swing": {
+                    "idea": "Memakai harga tertinggi terkini dan kuartil atas. Saat rentang harian 12–20% atau harga mencapai puncak baru dalam rentang yang lebih lebar, pembelian memerlukan cadangan 5% setelah dikurangi biaya.",
+                    "name": "Ayunan sesi"
+                },
+                "smart": {
+                    "idea": "Menggabungkan “Rentang setelah stabil” dan “Ayunan setelah stabil” dalam satu bot simulasi. Di awal sesi, “Rentang tenang” dan “Rentang momentum” juga bisa memicu pembelian jika keduanya memberi sinyal beli. Keempat strategi memakai saldo dan anggaran biaya yang sama.",
+                    "name": "Cerdas"
+                },
                 "steady-dip": {
                     "idea": "Seperti “Beli saat turun”, tetapi melewatkan penurunan jika harga sudah turun banyak selama seminggu terakhir.",
                     "name": "Turun di minggu yang tenang"
                 },
+                "super-smart": {
+                    "idea": "Menggabungkan empat strategi. Setelah menjual dengan untung, bot bisa membeli lagi dengan diskon lebih kecil. Menjelang akhir sesi, bot memperketat syarat beli. Saat harga naik, bot bisa menurunkan target laba penjualan berikutnya menjadi 5%. Kerugian tetap mungkin terjadi.",
+                    "name": "Supercerdas"
+                },
+                "super-smart-flex": {
+                    "idea": "Pada hari yang tenang dengan dukungan harga yang kuat, nilai pesanan pertama bisa 15% di atas nilai dasar. Laba yang sudah diterima dapat digunakan untuk meningkatkan pesanan berikutnya hingga 1,5 kali nilai dasar. Transaksi yang lebih besar dapat memperbesar kerugian.",
+                    "name": "Supercerdas · Dinamis"
+                },
+                "swing-premium": {
+                    "idea": "Memakai kuartil atas harga terkini. Saat rentang harian mencapai 12%, hanya data 24 jam terakhir yang dipakai. Saat rentang mencapai 50%, dibutuhkan diskon lebih besar.",
+                    "name": "Premi ayunan harga"
+                },
+                "swing-return": {
+                    "idea": "Memakai kuartil atas harga terkini. Saat rentang harian mencapai 12%, hanya data 24 jam terakhir yang dipakai.",
+                    "name": "Imbal hasil dari ayunan harga"
+                },
                 "trend": {
                     "idea": "Membeli saat harga naik di atas rata-ratanya dan menjual saat harga turun kembali di bawahnya.",
                     "name": "Ikuti tren"
+                },
+                "turn": {
+                    "idea": "Menunggu harga turun, bergerak mendatar, lalu naik sedikit sebelum membeli sekali. Menukar kembali seluruh posisi ke XOR saat harga melonjak atau pulih di atas rata-rata.",
+                    "name": "Pembalikan terkonfirmasi"
+                },
+                "two-way": {
+                    "idea": "Membeli di bawah rata-rata jika harga naik dan turun dalam 24 jam terakhir. Setiap jam memeriksa apakah seluruh posisi bisa dijual.",
+                    "name": "Penurunan setelah fluktuasi"
                 }
             },
+            "recoveryTarget": "Pada hari yang tenang, nilai pada harga acuan bisa kurang hingga 6% dari nilai pesanan untuk menutup pesanan dan biaya. Selama 6 jam pertama setelah pembelian setiap lot, bot menargetkan laba bersih 25% jika waktu tersisa lebih dari 24 jam dan laba sebelumnya kurang dari 30% nilai pesanan. Jika tidak, target laba lot pertama setelah biaya adalah 10% selama 18 jam, lalu cukup balik modal. Lot berikutnya menargetkan 12%, lalu 5%, 3% atau balik modal. Berhenti membeli saat tersisa 12 jam. Dalam 6 jam terakhir, bot bisa menjual dengan kerugian hingga 25% dari nilai pesanan. Token yang belum terjual bisa kehilangan lebih banyak nilai. Pemeriksaan pembelian memperhitungkan setidaknya 9% dari nilai pesanan untuk biaya. Hanya biaya aktual yang dikenakan. Pembelian simulasi menggunakan hingga 95% dari batas dampak harga.",
+            "reserveTarget": "Target laba lot pertama setelah biaya adalah 10%. Setelah 96 jam, cukup balik modal. Lot berikutnya menargetkan 12%, lalu 5% setelah 60 jam. Syarat pembelian ulang lebih ketat dalam 96 jam terakhir. Saat tersisa 36 jam, cukup balik modal. Berhenti membeli saat tersisa 12 jam. Dalam 6 jam terakhir, bot bisa menjual dengan kerugian hingga 25% dari nilai pesanan. Token yang belum terjual bisa kehilangan lebih banyak nilai.",
             "result": {
                 "first": "Paruh pertama",
                 "second": "Paruh kedua",
                 "title": "Strategi Anda"
             },
+            "roundTripCost": "Perkiraan biaya untuk menukar kembali pada harga yang sama",
             "rule": {
                 "drawdownBelow": "Harga dibanding puncak {window} jam di bawah {value}%",
                 "efficiencyBelow": "Kurang dari {value}% gerakan dalam {window} jam bergerak searah",
@@ -1494,12 +1638,21 @@
                 "rsiBelow": "Gerakan naik kurang dari {value}% dari semua gerakan dalam {window} jam",
                 "sellAny": "Jual saat salah satu kondisi ini terpenuhi"
             },
+            "saleMinimum": "Hasil penjualan minimum",
+            "sessionMinimum": "Hasil penjualan minimum awal",
+            "sessionTarget": "Berhenti membeli saat tersisa 12 jam. Target laba setelah biaya adalah 12% dari nilai pesanan, lalu 5% setelah lot disimpan selama 60 jam. Dalam 6 jam terakhir, bot bisa menjual dengan kerugian hingga 25% dari nilai pesanan. Token yang belum terjual bisa kehilangan lebih banyak nilai.",
+            "shieldTarget": "Setiap kenaikan dibatasi oleh laba bersih dari penjualan yang sudah selesai dan tidak boleh melebihi 50% nilai awal. Cadangan biaya tetap terpisah. Pembelian menggunakan paling banyak 85% dari batas dampak harga. Pembelian ulang melewati pemeriksaan tambahan dalam 72 jam terakhir. Setelah menahan aset dari pesanan yang diperbesar selama 12 hingga 24 jam, bot dapat menerima laba bersih 1,5% jika batas pesanan tidak melebihi 3 XOR dan total kedua biaya jaringan tidak melebihi 12% nilai awal. Dalam kondisi lain, bot dapat menerima 2%. Kerugian bisa terjadi.",
+            "skippedQuotes": "Penawaran yang dilewati",
+            "smartTarget": "Untuk pembelian berikutnya, “Cerdas” memakai “Ayunan setelah stabil” jika total kedua biaya jaringan tidak melebihi 8% dari nilai pesanan. Jika lebih, “Cerdas” memakai “Rentang setelah stabil”.",
             "steps": {
                 "check": "Periksa di paruh kedua",
                 "paper": "Jalankan perdagangan simulasi",
                 "pick": "Pilih pasar dan ide",
                 "tune": "Sesuaikan di paruh pertama"
             },
+            "superSmartTarget": "Bot melakukan pemeriksaan tambahan pada pembelian pertama jika total biaya jaringan melebihi 12% nilai pesanan, dan pada pembelian berikutnya jika akumulasi laba bersih kurang dari 25% nilai pesanan. Saat menilai diskon, “Supercerdas” menghitung setiap rangkaian harga penutupan yang sama berturut-turut hanya sekali. Ini bisa memungkinkan pembelian lebih awal atau mencegah pembelian ulang menjelang akhir sesi saat harga turun. Bot juga memeriksa level harga yang bertahan pada dua penutupan per jam berturut-turut. Jika harga turun 30% atau lebih dalam 48 jam, bot memperketat syarat pembelian.",
+            "swingPremiumTarget": "Pada harga acuan, nilai penawaran beli harus menutup nilai pesanan dan kedua biaya, ditambah hingga 20%. Menjual seluruh lot jika hasil penjualan setelah dipotong biaya melebihi nilai pesanan setidaknya 8%. Selama menunggu harga ini, posisi bisa tetap terbuka dalam keadaan rugi.",
+            "swingReturnTarget": "Hanya membeli jika nilai penawaran pada harga acuan menutup nilai pesanan dan kedua biaya. Biasanya perlu tambahan 15%. Menjual seluruh lot jika hasil penjualan setelah dipotong biaya melebihi nilai pesanan setidaknya 2%. Posisi bisa tetap terbuka dan nilainya bisa turun.",
             "title": "Buat bot Anda sendiri",
             "units": {
                 "hours": "{value} jam",
@@ -1507,7 +1660,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Saldo XOR sebelum menjual {symbol}"
         },
         "receiveToken": "Token perdagangan",
         "research": {
@@ -1654,7 +1808,8 @@
             "validationNote": "Setiap pengujian mengikuti jendela pelatihan dengan jeda satu candle dan modal baru. Pencarian parameter hanya melihat data pelatihan. Mengubah aturan berulang kali setelah melihat hasil dapat menyebabkan overfitting pada data uji; sisihkan periode baru untuk evaluasi akhir.",
             "validationTitle": "Validasi silang",
             "validationWalkForward": "Walk-forward",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Harga terkini · belum diuji"
         },
         "resume": "Lanjutkan",
         "reusableCapital": "Modal perdagangan yang dapat dipakai ulang",
@@ -2436,19 +2591,19 @@
                 "dismiss": "Singkirkan pemandu",
                 "receiptError": "Tanda terima tidak dapat diunduh. Coba lagi. Catatan pembakaran token Anda tidak berubah."
             },
+            "burnMore": "Bakar lagi",
+            "more": "Cara kerjanya",
             "how": {
                 "enter": "Masukkan XOR yang ingin Anda bakar dan periksa estimasi TS.",
                 "burn": "Bakar. XOR tersebut hilang selamanya.",
                 "claim": "Klaim TS Anda di tonswap.org saat peluncuran dengan dompet yang sama."
             },
-            "more": "Cara kerjanya",
             "steps": {
                 "sent": "Terkirim",
                 "included": "Dalam blok",
                 "final": "Final",
                 "reserved": "TS dipesan"
-            },
-            "burnMore": "Bakar lagi"
+            }
         },
         "sent": "Pembakaran terkirim. Total Anda diperbarui saat blok sudah final."
     },
@@ -3794,7 +3949,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Unduh PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3802,10 +3957,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Bagikan gambar",
+            "telegram": "Bagikan tautan di Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Bagikan tautan di X"
         },
         "sparkline": {
             "ariaLabel": "YA {yes} / TIDAK {no}",
@@ -4321,6 +4477,7 @@
     "swap": {
         "confirmSwap": "Konfirmasi swap",
         "errorFetching": "Kesalahan pengambilan data",
+        "fiatValueChange": "Perubahan nilai dalam mata uang fiat",
         "insufficientAmount": "Jumlah {tokenSymbol} tidak mencukupi",
         "insufficientLiquidity": "Likuiditas tidak mencukupi",
         "liquidityProviderFee": "Biaya Penyedia Likuiditas",
@@ -4337,7 +4494,9 @@
     },
     "swapText": "Tukar",
     "tokens": {
-        "assetId": "ID Aset"
+        "assetId": "ID Aset",
+        "assetOrder": "Token asli berdasarkan ID aset, lalu token lain berdasarkan simbol",
+        "rowOrderHint": "Nomor baris mengikuti urutan saat ini. Pilih # untuk menampilkan token asli berdasarkan ID aset terlebih dahulu, lalu token lain berdasarkan simbol."
     },
     "tooltips": {
         "accounts": "Akun adalah alamat digital yang menyimpan aset pengguna di jaringan. Setiap akun dikaitkan dengan alamat publik unik dan kunci pribadi yang memungkinkan pengguna mengakses dan mengelola aset mereka.",

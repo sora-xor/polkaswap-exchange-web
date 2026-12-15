@@ -185,6 +185,12 @@ describe('write-once qualification journal publication', () => {
       finalExists: false,
     },
     {
+      failures: ['link', 'unlink'],
+      reason: 'injected-unlink',
+      expected: publicationOrder,
+      finalExists: false,
+    },
+    {
       failures: ['link', 'unlink', 'directory-sync'],
       reason: 'injected-unlink',
       expected: publicationOrder,

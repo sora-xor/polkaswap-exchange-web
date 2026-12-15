@@ -57,8 +57,7 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount
-            v-if="row.priceFormatted != null"
+          <formatted-amount v-if="row.priceFormatted != null"
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
             :integer-only="isAmountValueIntegerOnly(row.priceFormatted)"
@@ -66,8 +65,7 @@
             class="explore-table-item-price"
           ></formatted-amount>
           <market-unavailable v-else />
-          <formatted-amount
-            v-if="row.priceUSDFormatted != null"
+          <formatted-amount v-if="row.priceUSDFormatted != null"
             is-fiat-value
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
@@ -119,8 +117,7 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount
-            v-if="row.tvlFormatted != null"
+          <formatted-amount v-if="row.tvlFormatted != null"
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
             fiat-default-rounding
@@ -152,8 +149,9 @@ import { valueAtMarketPrice } from '@/lib/soraneo-wallet/src/services/indexer/ma
 import { FPNumber } from '@/lib/substrate/sdk';
 import { KnownAssets } from '@/lib/substrate/sdk/assets/consts';
 import { SortDirection } from '@soramitsu-ui/ui/types';
-import { computed, ref, toRef, watch } from 'vue';
+import { computed, toRef, watch } from 'vue';
 
+import { useExploreMarketData } from '@/composables/useExploreMarketData';
 import { useExploreTable } from '@/composables/useExploreTable';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useLoading } from '@/composables/useLoading';
@@ -223,7 +221,6 @@ const assetsStore = useAssetsStore();
 const settingsStore = useSettingsStore();
 
 const loadingState = computed(() => parentLoading.value || loading.value);
-const orderBooks = ref<readonly OrderBookWithStats[]>([]);
 
 const getAsset = (addr?: string) => assetsStore.assetDataByAddress(addr) as Nullable<RegisteredAccountAsset>;
 const whitelistAssets = computed(() => assetsStore.whitelistAssets as Array<Asset>);
@@ -236,6 +233,12 @@ const indexerEndpoint = computed(() => {
 
   return type ? (settingsStore.indexers?.[type]?.endpoint ?? '') : '';
 });
+const { data: orderBooks, load } = useExploreMarketData<readonly OrderBookWithStats[]>(
+  indexerEndpoint,
+  whitelistSignature,
+  [],
+  () => fetchOrderBooks(allowedAssets.value)
+);
 
 const prefilteredItems = computed<TableItem[]>(() => {
   const items = orderBooks.value.reduce<TableItem[]>((buffer, item) => {
@@ -258,10 +261,7 @@ const prefilteredItems = computed<TableItem[]>(() => {
     const fpQuoteAssetReserves = FPNumber.fromCodecValue(quoteAssetReserves ?? 0, targetAsset.decimals);
     const baseValue = valueAtMarketPrice(fpBaseAssetReserves, fpBaseAssetPrice);
     const quoteValue = valueAtMarketPrice(fpQuoteAssetReserves, fpQuoteAssetPrice);
-    const fpTvl =
-      baseValue && quoteValue
-        ? new FPNumber(baseValue.toString(), Math.max(baseValue.precision, quoteValue.precision)).add(quoteValue)
-        : null;
+    const fpTvl = baseValue && quoteValue ? new FPNumber(baseValue.toString(), Math.max(baseValue.precision, quoteValue.precision)).add(quoteValue) : null;
     const fpPriceUSD = price && valueAtMarketPrice(price, fpQuoteAssetPrice);
 
     buffer.push({
@@ -321,11 +321,7 @@ const {
 });
 
 const updateExploreData = createCoalescedAsyncTask(async () => {
-  await withLoading(async () => {
-    await withParentLoading(async () => {
-      orderBooks.value = Object.freeze((await fetchOrderBooks(allowedAssets.value)) ?? []);
-    });
-  });
+  await withLoading(() => withParentLoading(load));
 });
 
 watch(

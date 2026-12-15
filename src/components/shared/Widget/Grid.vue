@@ -24,6 +24,9 @@
     @breakpoint-changed="onBreakpointChanged"
     @layout-updated="onLayoutUpdate"
     @layout-ready="onLayoutReady"
+    @resize-start="onResizeStart"
+    @resize-end="onResizeEnd"
+    @resize-cancel="onResizeCancel"
   >
     <div v-if="lines" class="grid-lines" :style="gridLinesStyle"></div>
     <transition-group name="list" tag="div" class="widgets-grid-content">
@@ -37,6 +40,7 @@
         @resized="onUserLayoutEdit"
       >
         <slot
+          v-if="widgetsReady"
           :name="widget.i"
           v-bind="{
             id: widget.i,
@@ -118,6 +122,7 @@ function parseLayoutsValue(value: string): ResponsiveLayouts | null {
   try {
     const parsed = JSON.parse(value) as unknown;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    if (!Object.values(parsed).every(Array.isArray)) return null;
     return parsed as ResponsiveLayouts;
   } catch {
     return null;
@@ -194,8 +199,12 @@ const grid = ref<ComponentPublicInstance | null>(null);
 const breakpoint = ref<BreakpointKey>(BreakpointKey.lg);
 const layouts = ref<ResponsiveLayouts>(cloneDeep(toRaw(props.defaultLayouts)));
 const layout = ref<Layout>((cloneDeep(layouts.value[breakpoint.value]) as Layout) ?? []);
+// Keep the grid measurable without starting imports for widgets the initial layout will hide.
+const widgetsReady = ref(false);
 const layoutMotionReady = ref(!props.autoResize);
 let hasUserLayoutEdit = false;
+let resizing = false;
+const contentHeights = new Map<string, number>();
 const widgetsModel = computed<WidgetsVisibilityModel>(() => props.modelValue ?? props.value);
 const defaultValue = ref<WidgetsVisibilityModel>(cloneDeep(widgetsModel.value));
 const storageKey = computed(() => getGridStorageKey(props.gridId));
@@ -217,12 +226,21 @@ const gridLinesStyle = computed(() => {
 
 const saveLayoutsToStorage = () => {
   if (!storageKey.value) return;
-  layoutsStorage.set(storageKey.value, JSON.stringify(layouts.value));
+  const serialized = JSON.stringify(layouts.value);
+  try {
+    layoutsStorage.set(storageKey.value, serialized);
+  } catch {
+    // A full storage quota must not prevent rendering the migrated layout.
+  }
 };
 
 const clearLayoutsFromStorage = () => {
   if (!storageKey.value) return;
-  layoutsStorage.remove(storageKey.value);
+  try {
+    layoutsStorage.remove(storageKey.value);
+  } catch {
+    // A read-only store can still use the default layout in memory.
+  }
 };
 
 const updateLayout = () => {
@@ -294,6 +312,7 @@ const updateLayoutsByWidgetsModel = (
 const updateLayoutWidgetsByModel = (curr: WidgetsVisibilityModel, prev: WidgetsVisibilityModel) => {
   const diff = shallowDiff(curr, prev);
   if (isEmpty(diff)) return;
+  for (const id of Object.keys(diff)) contentHeights.delete(id);
 
   // Visibility is a user edit. Preserve the active geometry, including measured
   // content heights that deliberately have not been persisted by auto-resize.
@@ -301,35 +320,43 @@ const updateLayoutWidgetsByModel = (curr: WidgetsVisibilityModel, prev: WidgetsV
   updateLayoutsByWidgetsModel(currentLayouts, diff, true);
 };
 
-const init = async () => {
-  const storedLayouts = storageKey.value ? layoutsStorage.get(storageKey.value) : null;
+/** Applies saved geometry or default visibility at the measured breakpoint. */
+const init = (): void => {
+  let storedLayouts: string | null = null;
+  try {
+    storedLayouts = storageKey.value ? layoutsStorage.get(storageKey.value) : null;
+  } catch {
+    // Browser privacy settings may block access to layout preferences.
+  }
 
-  if (storedLayouts) {
-    const parsedLayouts = parseLayoutsValue(storedLayouts);
-
-    if (parsedLayouts) {
-      const migratedLayouts = props.migrateStoredLayouts?.(parsedLayouts) ?? parsedLayouts;
-      const normalizedLayouts = normalizeLayoutsWithDefaults(migratedLayouts, props.defaultLayouts, props.cols);
-      const layoutsChanged = !isEqual(normalizedLayouts)(parsedLayouts);
-
-      saveLayouts(normalizedLayouts, layoutsChanged);
-    } else {
-      clearLayoutsFromStorage();
-      updateLayoutsByWidgetsModel(props.defaultLayouts, defaultValue.value, false);
-    }
+  const parsedLayouts = storedLayouts && parseLayoutsValue(storedLayouts);
+  if (parsedLayouts) {
+    const migratedLayouts = props.migrateStoredLayouts?.(parsedLayouts) ?? parsedLayouts;
+    const normalizedLayouts = normalizeLayoutsWithDefaults(migratedLayouts, props.defaultLayouts, props.cols);
+    saveLayouts(normalizedLayouts, !isEqual(normalizedLayouts)(parsedLayouts));
   } else {
+    if (storedLayouts) clearLayoutsFromStorage();
     updateLayoutsByWidgetsModel(props.defaultLayouts, defaultValue.value, false);
   }
 
   updateWidgetsModelByLayout();
 };
 
+/** Drop transient measurements when editing is interrupted or the layout is replaced. */
+const onResizeCancel = (): void => {
+  resizing = false;
+  contentHeights.clear();
+};
+
 const reset = () => {
+  onResizeCancel();
   clearLayoutsFromStorage();
-  void init();
+  updateLayoutsByWidgetsModel(props.defaultLayouts, defaultValue.value, false);
+  updateWidgetsModelByLayout();
 };
 
 const onBreakpointChanged = (newBreakpoint: BreakpointKey) => {
+  onResizeCancel();
   hasUserLayoutEdit = false;
   breakpoint.value = newBreakpoint;
   updateLayout();
@@ -374,7 +401,9 @@ const onLayoutUpdate = (updated: Layout) => {
 
   if (isEqual(prepared)(responsiveLayout.value)) return;
 
-  saveLayouts({ ...layouts.value, [breakpoint.value]: prepared });
+  // Replacing the already settled layout here would trigger a second compaction.
+  layouts.value[breakpoint.value] = prepared;
+  saveLayoutsToStorage();
 };
 
 const isResizable = (widget: LayoutWidget): boolean => {
@@ -386,20 +415,48 @@ const isResizable = (widget: LayoutWidget): boolean => {
   return !fixed;
 };
 
+/** Respect explicit heights when the observer reports a width change or smaller content. */
+const autoHeight = (widget: LayoutWidget, requiredH: number): number => {
+  const savedH = findWidgetInLayout(responsiveLayout.value, widget.i)?.h;
+  return Math.max(savedH ?? 1, requiredH);
+};
+
+/** Hold content measurements while the user previews a card size. */
+const onResizeStart = (): void => {
+  resizing = true;
+};
+
+/** Fold the latest measurements into the grid before it moves any neighboring cards. */
+const onResizeEnd = (widgetId: string): void => {
+  if (!resizing) return;
+  resizing = false;
+  for (const widget of layout.value) {
+    const height = contentHeights.get(widget.i);
+    if (height === undefined) continue;
+    widget.h = widget.i === widgetId ? Math.max(widget.h, height) : autoHeight(widget, height);
+  }
+};
+
+/** Let content grow past a saved height without undoing a manual enlargement on the next observer tick. */
 const onResize = (widgetId: string, rect: Size): void => {
   if (!(props.resizable || props.autoResize)) return;
 
-  const nextLayout = cloneDeep(layout.value);
-  const widget = findWidgetInLayout(nextLayout, widgetId);
-
-  if (!widget) return;
+  const index = layout.value.findIndex((widget) => widget.i === widgetId);
+  if (index < 0) return;
+  const widget = layout.value[index];
 
   const { height } = rect;
   const calculatedH = Math.ceil((height + props.margin) / (props.rowHeight + props.margin));
-  const updatedH = Math.max(widget.minH ?? 1, calculatedH);
+  const requiredH = Math.max(widget.minH ?? 1, calculatedH);
+  // A height-only gesture can leave intrinsic content unchanged and produce no new measurement.
+  contentHeights.set(widgetId, requiredH);
+  if (resizing) return;
+  const updatedH = autoHeight(widget, requiredH);
   if (widget.h === updatedH) return;
 
-  widget.h = updatedH;
+  // ResizeObserver also fires for width-only changes. Copy only when a row count changes.
+  const nextLayout = cloneDeep(layout.value);
+  nextLayout[index].h = updatedH;
   layout.value = nextLayout;
 };
 
@@ -417,7 +474,8 @@ onMounted(() => {
     const width =
       (grid.value?.$el as HTMLElement | undefined)?.clientWidth ?? window?.innerWidth ?? Breakpoint.HugeDesktop;
     breakpoint.value = getBreakpointFromWidth(props.breakpoints, width);
-    void init();
+    init();
+    widgetsReady.value = true;
   });
 });
 </script>
@@ -455,6 +513,12 @@ $line: var(--s-color-base-border-secondary);
 
       &.resizing {
         opacity: 1;
+        min-height: min-content;
+
+        // Let the card's contents set the preview minimum, including the last fee row.
+        & > .base-widget.full {
+          height: auto;
+        }
       }
 
       & > .vue-resizable-handle {

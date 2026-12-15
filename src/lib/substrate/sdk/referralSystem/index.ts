@@ -111,14 +111,20 @@ export class ReferralSystemModule<T> {
    */
   public async setInvitedUser(referrerId: string): Promise<T> {
     assert(this.root.account, Messages.connectWallet);
-    // Check the ability for paying fee
-    const bondedData = await this.root.api.query.referrals.referrerBalances(referrerId);
-    const bonded = new FPNumber(bondedData || 0);
-    const requiredFeeValue = FPNumber.fromCodecValue(this.root.NetworkFee.ReferralSetInvitedUser || 0);
-    assert(FPNumber.gte(bonded, requiredFeeValue), Messages.inabilityOfReferrerToPayFee);
+    const { pair } = this.root.account;
+    const chain = this.root.api;
+    const fee = this.root.NetworkFee.ReferralSetInvitedUser;
+    // An existing assignment can make the invited account pay for a failed transaction.
+    const [existingReferrer, canPay] = await Promise.all([
+      this.getReferrer(pair.address),
+      this.hasEnoughXorForFee(referrerId),
+    ]);
+    assert(this.root.account?.pair === pair && this.root.api === chain, Messages.connectWallet);
+    assert(!existingReferrer, 'referralProgram.confirm.hasReferrerTitle');
+    assert(canPay && this.root.NetworkFee.ReferralSetInvitedUser === fee, Messages.inabilityOfReferrerToPayFee);
 
     const formattedToAddress = referrerId.startsWith('cn') ? referrerId : this.root.formatAddress(referrerId);
-    return this.root.submitExtrinsic(this.root.api.tx.referrals.setReferrer(referrerId), this.root.account.pair, {
+    return this.root.submitExtrinsic(chain.tx.referrals.setReferrer(referrerId), pair, {
       to: formattedToAddress,
       type: Operation.ReferralSetInvitedUser,
     });
@@ -129,9 +135,11 @@ export class ReferralSystemModule<T> {
    * @param accountId Referrer account ID
    */
   public async hasEnoughXorForFee(accountId: string): Promise<boolean> {
+    const fee = this.root.NetworkFee.ReferralSetInvitedUser;
+    if (!fee || !/^\d+$/.test(fee)) return false;
     const bondedData = await this.root.api.query.referrals.referrerBalances(accountId);
-    const bonded = new FPNumber(bondedData || 0);
-    const requiredFeeValue = FPNumber.fromCodecValue(this.root.NetworkFee.ReferralSetInvitedUser || 0);
+    const bonded = FPNumber.fromCodecValue(bondedData.toString() || '0', XOR.decimals);
+    const requiredFeeValue = FPNumber.fromCodecValue(fee, XOR.decimals);
     return FPNumber.gte(bonded, requiredFeeValue);
   }
 }

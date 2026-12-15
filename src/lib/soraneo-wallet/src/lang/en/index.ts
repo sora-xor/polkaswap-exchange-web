@@ -322,6 +322,8 @@ export default {
     },
   },
   asset: {
+    hidden: 'Hidden assets',
+    hide: 'Hide asset',
     remove: 'Remove asset',
     select: 'Select an asset',
     receive: 'Receive {symbol}',

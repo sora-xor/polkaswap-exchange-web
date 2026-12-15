@@ -139,6 +139,10 @@ test('renders the footer indexer block as static non-clickable status text', asy
 
   await expect(indexerBlock).toBeVisible();
   await expect(indexerBlock).toContainText(/(?:Polkaswap Indexer|SoraMetrics) Block #/i);
+  const indexerText = indexerBlock.locator('.indexer-block__text');
+  await indexerText.hover();
+  await expect(indexerText).toHaveCSS('cursor', 'default');
+  await expect(indexerBlock).toHaveCSS('opacity', '1');
   await indexerBlock.click({ trial: true, timeout: 2_000 });
   await indexerBlock.click();
   await expect(page.locator('.app-status__tooltip')).toHaveCount(0);
@@ -155,6 +159,8 @@ test('renders the footer indexer block as static non-clickable status text', asy
   await goToSwap(page);
   await expect(indexerBlock).toBeVisible();
   await expect(indexerBlock).toContainText(/(?:Polkaswap Indexer|SoraMetrics) Block #/i);
+  // The offline pricing notice can cover Swap settings at mobile widths.
+  await expect(page.locator('.s-toasts-display__item')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(indexerDialog).toHaveCount(0);
   await expectSwapSettingsClickable(page);

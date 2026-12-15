@@ -102,8 +102,9 @@
               :disabled="!!planProtection && view.source !== source"
               @click="chooseSource(source)"
             >
-              <strong>{{ t(`getTs.sources.${source}.title`) }}</strong
-              ><small>{{ t(`getTs.sourceLabels.${source}`) }}</small>
+              <strong>{{ t(`getTs.sources.${source}.title`) }}</strong><small>{{
+                t(`getTs.sourceLabels.${source}`)
+              }}</small>
             </button>
           </div>
           <details class="get-ts__existing" :open="view.source === 'xor' || view.source === 'sora'">
@@ -194,8 +195,7 @@
             />
             <ol v-if="buyingXor" class="get-ts__card-steps" data-test-name="buyXorCardSteps">
               <li>
-                <span>{{ t('buyXor.card.copy') }}</span
-                ><code>{{ evmAddress }}</code
+                <span>{{ t('buyXor.card.copy') }}</span><code>{{ evmAddress }}</code
                 ><button type="button" class="get-ts__text-action" @click="copyCardAddress($event)">
                   {{ t(cardAddressCopied ? 'assets.copied' : 'getTs.copyAddress') }}
                 </button>
@@ -204,8 +204,7 @@
               <li>{{ t('buyXor.card.return') }}</li>
             </ol>
             <div v-else class="get-ts__destination">
-              <span>{{ t('getTs.cardDestination') }}</span
-              ><code>{{ evmAddress }}</code
+              <span>{{ t('getTs.cardDestination') }}</span><code>{{ evmAddress }}</code
               ><button type="button" @click="handleCopyAddress(evmAddress, $event)">
                 {{ t('getTs.copyAddress') }}
               </button>
@@ -341,8 +340,7 @@
           <details class="get-ts__route">
             <summary>{{ t('getTs.transferDetails') }}</summary>
             <p>{{ t('getTs.bridgeReturn') }}</p>
-            <strong>{{ purchaseText('claimWallet') }}</strong
-            ><code>{{ soraAddress }}</code
+            <strong>{{ purchaseText('claimWallet') }}</strong><code>{{ soraAddress }}</code
             ><button
               v-if="plan.references.bridge"
               class="get-ts__text-action"
@@ -399,12 +397,7 @@
             <button class="get-ts__text-action" type="button" @click="refreshSwapProgress">
               {{ t('getTs.checkStatus') }}
             </button>
-            <button
-              v-if="swapProgress.state === 'failed'"
-              class="get-ts__text-action"
-              type="button"
-              @click="swapRetry = true"
-            >
+            <button v-if="swapProgress.state === 'failed'" class="get-ts__text-action" type="button" @click="retrySwap">
               {{ t('getTs.reviewSwapAgain') }}
             </button>
           </div>
@@ -904,12 +897,13 @@ function resetTransientProgress(): void {
 /** Retains invalid text for correction while revoking any previously valid saved budget. */
 function setPaymentAmount(value: string): void {
   if (planProtection.value || swapPreparing.value) return;
-  if (value !== paymentAmount.value) resetTransientProgress();
-  paymentAmount.value = value;
-  preview.value = null;
   const decimals =
     paymentSymbol.value === 'USD' ? 2 : paymentSymbol.value === 'USDT' ? 6 : paymentSymbol.value === 'TON' ? 9 : 18;
-  updatePlan({ paymentAmount: normalizeGetTsAmount(value, decimals) ?? '' });
+  const amount = normalizeGetTsAmount(value, decimals) ?? '';
+  if (amount !== plan.value.paymentAmount) resetTransientProgress();
+  paymentAmount.value = value;
+  preview.value = null;
+  updatePlan({ paymentAmount: amount });
 }
 /** Switching a funding asset starts a new draft without converting units silently. */
 function setPaymentSymbol(symbol: PaymentSymbol): void {
@@ -956,7 +950,7 @@ function onPreview(value: GetTsPlanPreviewResult): void {
 function readBalance(address: string, decimals: number): FPNumber | null {
   if (!balancesReady.value) return null;
   const codec = normalizeCodecBalanceValue(wallet.accountAssetsAddressTable?.[address]?.balance?.transferable);
-  if (codec === null) return null;
+  if (codec == null) return null;
   const amount = FPNumber.fromCodecValue(codec, decimals);
   return amount.isFinity() && !amount.lt(FPNumber.ZERO) ? amount : null;
 }
@@ -1196,6 +1190,13 @@ async function prepareSwapPair(): Promise<void> {
     if (!disposed && request === pairRequest) swapPairError.value = true;
   }
 }
+/** Start a new review only for this failed hash. The previous submission cannot describe a cancelled retry. */
+function retrySwap(): void {
+  const failed = swapProgress.value;
+  if (failed.state !== 'failed' || !failed.reference || failed.reference !== plan.value.references.swap) return;
+  swapSubmitted.value = false;
+  swapRetry.value = true;
+}
 /** Submission stays pending; only the campaign journey reserves a fee for its later burn. */
 function onSwapSubmitted(result: { expectedXor: string; transactionHash?: string }): void {
   swapSubmitted.value = true;
@@ -1285,6 +1286,14 @@ watch(
     }
   },
   { immediate: true }
+);
+// A retry belongs only to the failed transaction that the user chose to review.
+watch(
+  [soraAddress, () => plan.value.references.swap, () => swapProgress.value.state],
+  () => {
+    swapRetry.value = false;
+  },
+  { flush: 'sync' }
 );
 watch(swapProgress, (value) => {
   if (value.state !== 'received' || !value.xorReceived) return;

@@ -242,6 +242,36 @@ describe('ClaimRewardsDialog.vue', () => {
     wrapper.unmount();
   });
 
+  it('withdraws the claim fee and prevents payout when the payment query fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    getPayoutNetworkFeeMock.mockRejectedValueOnce(new Error('RPC unavailable'));
+    const wrapper = mountComponent();
+    try {
+      await flushPromises();
+      expect(wrapper.getComponent(InfoLineStub).props('value')).toBeNull();
+      expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+      await wrapper.vm.handleConfirm();
+      expect(payoutMock).not.toHaveBeenCalled();
+    } finally {
+      wrapper.unmount();
+      error.mockRestore();
+    }
+  });
+
+  it('ignores a late fee for a reward list that has already been cleared', async () => {
+    const fee = Promise.withResolvers<string>();
+    getPayoutNetworkFeeMock.mockReturnValueOnce(fee.promise);
+    const wrapper = mountComponent();
+    pendingRewardsRef.value = [];
+    await flushPromises();
+    fee.resolve('0');
+    await flushPromises();
+    expect(wrapper.vm.payoutNetworkFee).toBeNull();
+    await wrapper.vm.handleConfirm();
+    expect(payoutMock).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it('emits show-rewards when user checks pending rewards', async () => {
     const wrapper = mountComponent();
     await flushPromises();

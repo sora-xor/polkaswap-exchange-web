@@ -21,10 +21,11 @@
     <s-dropdown
       v-if="hasExplorerLinks"
       class="transaction-hash-view__menu"
+      popper-class="transaction-hash-view-popper"
       border-radius="mini"
       type="ellipsis"
       icon="basic-more-vertical-24"
-      placement="bottom-end"
+      :placement="type === HashType.ID || type === HashType.Block ? 'top-end' : 'bottom-end'"
       @select="isEthHash ? handleOpenEtherscan() : undefined"
     >
       <template #menu>
@@ -288,8 +289,28 @@ $action-size: var(--s-size-small);
   background-color: var(--s-color-base-on-accent);
 }
 
+// The dropdown panel is teleported outside the hash field.
+:global(.transaction-hash-view-popper) {
+  @include popper-content;
+  padding: 0;
+}
+
 .transaction-link {
+  display: block;
   color: inherit;
+  font-size: var(--s-font-size-small);
+  line-height: var(--s-line-height-medium);
+  overflow-wrap: anywhere;
   text-decoration: none;
+
+  .s-dropdown-menu__item {
+    min-height: var(--s-size-medium);
+    padding: $inner-spacing-mini $inner-spacing-medium;
+  }
+
+  &:hover,
+  &:focus-within {
+    background-color: var(--s-color-base-background-hover);
+  }
 }
 </style>

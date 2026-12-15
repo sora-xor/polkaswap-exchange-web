@@ -1,11 +1,11 @@
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageNames } from '@/consts/navigation';
-import { PSWAP, VAL, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { DAI, PSWAP, VAL, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { toCodec } from '@/features/bot-trading/amounts';
 import QuantPractice from '@/features/bot-trading/components/quant/QuantPractice.vue';
 import { practiceComparison } from '@/features/bot-trading/quant-practice';
-import { STUDIO_RECIPES } from '@/features/bot-trading/quant-studio';
+import { decodeStudioLink, defaultStudioState, studioCandidate } from '@/features/bot-trading/quant-studio';
 import type { QuantDeployPayload } from '@/features/bot-trading/quant-deploy';
 import type { QuantLoopResult, QuantMarket } from '@/features/bot-trading/quant-loop';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
@@ -25,8 +25,8 @@ const NOW = END + 7 * 60_000;
 const choices = [PSWAP, VAL];
 
 /** Identical warm-up, then a brief dip in one pool and a longer dip in the other. */
-function market(asset: BotAsset, pattern: number[]): QuantMarket {
-  const prices = [...Array<number>(336 - pattern.length).fill(3), ...pattern];
+function market(asset: BotAsset, pattern: number[], hours = 336): QuantMarket {
+  const prices = [...Array<number>(hours - pattern.length).fill(3), ...pattern];
   return {
     asset,
     timestamps: prices.map((_, index) => END - (prices.length - 1 - index) * HOUR),
@@ -143,11 +143,555 @@ describe('QuantPractice', () => {
     await wrapper.setProps({ study, active: undefined });
     expect(wrapper.find('table').exists()).toBe(false);
     await wrapper.setProps({ active: PSWAP });
-    expect(wrapper.findAll('tbody tr')).toHaveLength(STUDIO_RECIPES.length);
+    expect(wrapper.findAll('tbody tr')).toHaveLength(11);
     expect(get('fees').attributes('title')).toBe('0.02 XOR');
     expect(wrapper.get('footer').text()).not.toContain('bots.research.liveFeeNote');
     await wrapper.setProps({ readMarket: () => null });
     expect(wrapper.find('table').exists()).toBe(false);
+  });
+
+  it('keeps the XOR round trip through Studio and fee review, falling back on reversal and restoring it on return', async () => {
+    const dai = market(DAI, [2, 2, 2, 2, 2]);
+    const loadFees = vi.fn(async () => ({
+      ...quote,
+      assetOutAddress: DAI.address,
+      route: [XOR.address, DAI.address],
+      sellRoute: [DAI.address, XOR.address],
+    }));
+    const { wrapper, get, click, reviewed } = render({
+      active: DAI,
+      choices: [DAI],
+      assets: [XOR, DAI],
+      readMarket: () => dai,
+      loadFees,
+    });
+    expect(wrapper.findAll('tbody tr')).toHaveLength(0);
+    expect(get('smart').attributes('aria-pressed')).toBe('true');
+    expect(get('super-smart').attributes('aria-pressed')).toBe('false');
+    expect(get('smart-overview').text()).toContain('bots.studio.smartTarget');
+    expect(get('smart-overview').text()).toContain('bots.studio.recoveryTarget');
+    const smartNet = get('net').text();
+    await get('compare').trigger('click');
+    expect(get('net').text()).toBe(smartNet);
+    expect(wrapper.findAll('tbody tr')).toHaveLength(37);
+    expect(get('row-smart').attributes('aria-pressed')).toBe('true');
+    expect(get('detail').text()).toContain('bots.studio.smartTarget');
+    expect(get('detail').text()).toContain('bots.studio.recoveryTarget');
+    const smartLink = wrapper.getComponent(RouterLinkStub).props('to');
+    expect(decodeStudioLink(typeof smartLink === 'string' ? smartLink : smartLink.query.studio)).toEqual({
+      market: 'DAI',
+      state: defaultStudioState('smart'),
+    });
+    await get('row-recovery-range').trigger('click');
+    expect(get('row-recovery-range').attributes('aria-pressed')).toBe('true');
+    expect(get('detail').text()).toContain('bots.studio.recoveryTarget');
+    await get('row-recovery-swing').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.recoveryTarget');
+    await get('row-quiet-range').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.reboundTarget');
+    await get('row-quiet-swing').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.reboundTarget');
+    await get('row-rebound-range').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.reboundTarget');
+    await get('row-rebound-swing').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.reboundTarget');
+    await get('row-momentum-range').trigger('click');
+    expect(get('row-momentum-range').attributes('aria-pressed')).toBe('true');
+    expect(get('detail').text()).toContain('bots.studio.momentumTarget');
+    await get('row-momentum-swing').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.momentumTarget');
+    await get('row-reserve-range').trigger('click');
+    expect(get('row-reserve-range').attributes('aria-pressed')).toBe('true');
+    expect(get('detail').text()).toContain('bots.studio.reserveTarget');
+    expect(get('sale-minimum').attributes('title')).toBe('2.23 XOR');
+    await get('row-reserve-swing').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.reserveTarget');
+    await get('row-session-pulse').trigger('click');
+    expect(get('row-session-pulse').attributes('aria-pressed')).toBe('true');
+    expect(get('detail').text()).toContain('bots.studio.sessionTarget');
+    expect(get('detail').text()).toContain('bots.studio.sessionMinimum');
+    expect(get('sale-minimum').attributes('title')).toBe('2.27 XOR');
+    await get('row-swing-premium').trigger('click');
+    expect(get('row-swing-premium').attributes('aria-pressed')).toBe('true');
+    expect(get('detail').text()).toContain('bots.studio.swingPremiumTarget');
+    expect(get('sale-minimum').attributes('title')).toBe('2.19 XOR');
+    await get('row-swing-return').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.swingReturnTarget');
+    expect(get('sale-minimum').attributes('title')).toBe('2.07 XOR');
+    await get('row-active-range').trigger('click');
+    expect(get('row-active-range').attributes('aria-pressed')).toBe('true');
+    expect(get('detail').text()).toContain('bots.studio.activeRangeTarget');
+    await get('row-range-switch').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.rangeSwitchTarget');
+    expect(get('sale-minimum').attributes('title')).toBe('2.23 XOR');
+    expect(get('days').element).toHaveProperty('value', '7');
+    await get('row-two-way').trigger('click');
+    expect(get('row-two-way').attributes('aria-pressed')).toBe('true');
+    expect(get('sort-net').text()).toContain('XOR');
+    const gain = wrapper.get('tbody tr.chosen td:last-child bdi');
+    expect(gain.text()).toBe('0.0000');
+    expect(gain.attributes('title')).toBe('0.00%');
+    expect(get('detail').text()).toContain('bots.studio.quoteTarget');
+    expect(get('detail').text()).not.toContain('bots.studio.costGuard');
+    expect(get('skips').text()).toBe('0');
+    expect(get('sale-minimum').attributes('title')).toBe('2.13 XOR');
+    await get('row-daily').trigger('click');
+    expect(get('detail').text()).toContain('bots.studio.lotCost');
+    expect(wrapper.find('[data-testid="practice-earlier"]').exists()).toBe(false);
+    await get('days').setValue('1');
+    expect(get('earlier').findAll('dd')).toHaveLength(6);
+    expect(get('outcomes').text()).toContain('bots.simpleResults.vsHolding 0 / 0');
+    await get('days').setValue('7');
+    await get('row-exhaustion').trigger('click');
+    expect(get('detail').text()).not.toContain('bots.studio.lotCost');
+    expect(get('row-exhaustion').attributes('aria-pressed')).toBe('true');
+    expect(get('counts').text()).toBe('1 / 0');
+    expect(get('open').text()).toMatch(/bots.studio.positionOpen .* DAI/);
+    expect(get('hold').text()).toBe('0.00%');
+    const initialCost = get('cost').text();
+    await click();
+    expect(reviewed()).toBe(true);
+    expect(get('cost').text()).not.toBe(initialCost);
+    await get('row-turn').trigger('click');
+    expect(reviewed()).toBe(false);
+    expect(get('detail').text()).toContain('bots.studio.costGuard');
+    expect(get('detail').text()).toContain('XOR → DAI → XOR');
+    const link = wrapper.getComponent(RouterLinkStub).props('to');
+    expect(decodeStudioLink(typeof link === 'string' ? link : link.query.studio)).toEqual({
+      market: 'DAI',
+      state: defaultStudioState('turn'),
+    });
+    await get('reverse').trigger('click');
+    expect(wrapper.findAll('tbody tr')).toHaveLength(11);
+    expect(get('row-dip').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.find('[data-testid="practice-cost"]').exists()).toBe(false);
+    await get('reverse').trigger('click');
+    expect(get('row-turn').attributes('aria-pressed')).toBe('true');
+    await get('row-patient').trigger('click');
+    await click();
+    expect(reviewed()).toBe(true);
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    await click();
+    const payload = wrapper.emitted<[QuantDeployPayload]>('paper')![0][0];
+    expect(payload.bot).toMatchObject({
+      status: 'idle',
+      mode: 'paper',
+      strategy: {
+        positionMode: 'round-trip',
+        exitFloor: 'lot-cost',
+        rules: studioCandidate(defaultStudioState('patient')).rules,
+        amount: '2',
+      },
+    });
+    expect(payload.research).toMatchObject({ validation: 'none', optimized: false, valuationAsset: 'input' });
+  });
+
+  it('opens a warmed XOR/DAI comparison on 14 days, keeps explicit choices and saves the reviewed range policy', async () => {
+    const dai = market(DAI, [2, 2, 2], 1008);
+    const { wrapper, get, click, reviewed } = render({
+      active: DAI,
+      choices: [DAI],
+      assets: [XOR, DAI],
+      readMarket: () => dai,
+      loadFees: vi.fn(async () => ({
+        ...quote,
+        assetOutAddress: DAI.address,
+        route: [XOR.address, DAI.address],
+        sellRoute: [DAI.address, XOR.address],
+      })),
+    });
+    expect(get('days').element).toHaveProperty('value', '14');
+    expect(get('smart').attributes('aria-pressed')).toBe('true');
+    await get('reverse').trigger('click');
+    expect(wrapper.find('[data-testid="practice-smart"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="practice-super-smart"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="practice-row-smart"]').exists()).toBe(false);
+    expect(get('row-dip').attributes('aria-pressed')).toBe('true');
+    await get('reverse').trigger('click');
+    expect(get('smart').attributes('aria-pressed')).toBe('true');
+    await get('compare').trigger('click');
+    expect(get('row-smart').attributes('aria-pressed')).toBe('true');
+    await get('row-active-range').trigger('click');
+    expect(get('row-active-range').attributes('aria-pressed')).toBe('true');
+    expect(get('xor').attributes('title')).toBe('7.99 XOR');
+    expect(get('mark').text()).toContain('bots.playground.chartTitle');
+    expect(get('detail').text()).not.toContain('bots.quant.test.growth');
+    await get('days').setValue('3');
+    await get('reverse').trigger('click');
+    await get('reverse').trigger('click');
+    expect(get('days').element).toHaveProperty('value', '3');
+    await click();
+    expect(reviewed()).toBe(true);
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    await click();
+    expect(wrapper.emitted<[QuantDeployPayload]>('paper')![0][0].bot).toMatchObject({
+      mode: 'paper',
+      status: 'idle',
+      strategy: { exitFloor: 'quote-target', quotePolicy: 'active-range', positionMode: 'round-trip' },
+    });
+  });
+
+  it('lets a user switch back to Smart from a manual comparison with a fresh review', async () => {
+    const dai = market(DAI, Array<number>(121).fill(2), 1008);
+    const { wrapper, get, click, reviewed } = render({
+      active: DAI,
+      choices: [DAI],
+      assets: [XOR, DAI],
+      readMarket: () => dai,
+      loadFees: vi.fn(async () => ({
+        ...quote,
+        assetOutAddress: DAI.address,
+        route: [XOR.address, DAI.address],
+        sellRoute: [DAI.address, XOR.address],
+      })),
+    });
+    expect(get('bids-recovery-range').text()).toBe('1');
+    expect(get('bids-recovery-swing').text()).toBe('0');
+    expect(get('bids-confirmed').text()).toBe('0');
+    expect(get('smart-bid').text()).toContain('bots.studio.recipes.recovery-range.name');
+    const original = get('net').text();
+    await get('compare').trigger('click');
+    await get('row-recovery-swing').trigger('click');
+    await click();
+    expect(reviewed()).toBe(true);
+    await get('smart').trigger('click');
+    expect(reviewed()).toBe(false);
+    expect(get('net').text()).toBe(original);
+    expect(wrapper.find('table').exists()).toBe(false);
+    expect(get('days').element).toHaveProperty('value', '14');
+    expect(get('amount').element).toHaveProperty('value', '2');
+    expect(wrapper.emitted('paper')).toBeUndefined();
+  });
+
+  it('replays one automatic rule at a time and restores Super Smart after a reversal', async () => {
+    const dai = market(DAI, Array<number>(121).fill(2), 1008);
+    const all = practiceComparison(dai, 14, 2, study.costs).rows;
+    for (const id of ['smart', 'super-smart', 'super-smart-flex'] as const) {
+      const single = practiceComparison(dai, 14, 2, study.costs, false, id).rows;
+      expect(single).toEqual([all.find((row) => row.state.recipe === id)]);
+    }
+    const { wrapper, get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
+    await get('super-smart').trigger('click');
+    expect(wrapper.find('table').exists()).toBe(false);
+    expect(get('smart').attributes('aria-pressed')).toBe('false');
+    expect(get('super-smart').attributes('aria-pressed')).toBe('true');
+    expect(get('compare').attributes('aria-pressed')).toBe('false');
+    const overview = get('smart-overview').text();
+    expect(overview).toContain('bots.studio.recipes.super-smart.idea');
+    expect(overview).toContain('bots.studio.superSmartTarget');
+    expect(
+      get('smart-overview')
+        .findAll('p')
+        .map((p) => p.text())
+    ).toEqual([
+      'bots.studio.recipes.super-smart.idea',
+      'bots.studio.superSmartTarget',
+      'bots.studio.smartTarget',
+      'bots.studio.recoveryTarget',
+    ]);
+    expect(overview).toContain('bots.studio.recoveryTarget');
+    expect(get('bids-recovery-range').text()).toBe('1');
+    expect(get('smart-bid').text()).toContain('bots.studio.recipes.recovery-range.name');
+    const link = wrapper.getComponent(RouterLinkStub).props('to');
+    expect(decodeStudioLink(typeof link === 'string' ? link : link.query.studio)).toEqual({
+      market: 'DAI',
+      state: defaultStudioState('super-smart'),
+    });
+    const net = get('net').text();
+    await get('reverse').trigger('click');
+    expect(wrapper.find('[data-testid="practice-super-smart"]').exists()).toBe(false);
+    expect(get('row-dip').attributes('aria-pressed')).toBe('true');
+    await get('reverse').trigger('click');
+    expect(get('super-smart').attributes('aria-pressed')).toBe('true');
+    await get('compare').trigger('click');
+    expect(get('row-super-smart').attributes('aria-pressed')).toBe('true');
+    expect(get('detail').text()).toContain('bots.studio.superSmartTarget');
+    expect(get('net').text()).toBe(net);
+    await get('row-quiet-range').trigger('click');
+    await get('super-smart').trigger('click');
+    expect(get('net').text()).toBe(net);
+    expect(wrapper.find('table').exists()).toBe(false);
+  });
+
+  it('shows the base order, reviews the dynamic maximum and invalidates the quote on switching', async () => {
+    const dai = market(DAI, Array<number>(121).fill(2), 1008);
+    const loadFees = vi.fn(async () => ({
+      ...quote,
+      amountIn: '3',
+      assetOutAddress: DAI.address,
+      route: [XOR.address, DAI.address],
+      sellRoute: [DAI.address, XOR.address],
+    }));
+    const { wrapper, get, click, reviewed } = render({
+      active: DAI,
+      choices: [DAI],
+      assets: [XOR, DAI],
+      readMarket: () => dai,
+      loadFees,
+    });
+    await get('super-smart-flex').trigger('click');
+    expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
+    expect(get('estimate').text()).toContain('2 XOR');
+    expect(get('smart-overview').text()).toContain('bots.studio.curveTarget');
+    expect(get('smart-overview').text()).toContain('bots.studio.guardedTarget');
+    expect(get('size-range').text()).toContain('2.000000 XOR');
+    await click();
+    expect(reviewed()).toBe(true);
+    await get('super-smart').trigger('click');
+    expect(reviewed()).toBe(false);
+    await get('super-smart-flex').trigger('click');
+    await click();
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    await click();
+    const payload = wrapper.emitted<[QuantDeployPayload]>('paper')![0][0];
+    expect(payload.bot.strategy).toMatchObject({ quotePolicy: 'super-smart-curve', amount: '3' });
+    expect(payload.bot.policy.maxTradeCodec[XOR.address]).toBe(toCodec('3', 18));
+    expect(payload.settings.tradePercent).toBe(30);
+  });
+
+  it.each([
+    [1n, '2.000000 XOR'],
+    [2n, '2.350000 XOR'],
+  ] as const)('displays only filled sizes at %sx pool depth', async (depth, expected) => {
+    const dai = market(
+      DAI,
+      [...Array.from({ length: 144 }, (_, i) => (i % 2 ? 4 : 5)), ...Array<number>(360).fill(3)],
+      1008
+    );
+    // At the original depth 2.35 XOR breaches the opening impact limit.
+    dai.xorReserves = dai.xorReserves.map((amount) => amount * depth);
+    dai.tokenReserves = dai.tokenReserves.map((amount) => amount * depth);
+    const { get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
+    await get('super-smart-flex').trigger('click');
+    expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
+    expect(get('size-range').text()).toContain(expected);
+    expect(get('size-range').text()).not.toContain('–');
+  });
+
+  it.each([
+    [5, '2.000000 XOR'],
+    [6, '1.500000 XOR'],
+  ] as const)(
+    'shows the Guarded size after repeated drops from %i to 2 without lowering the reviewed maximum',
+    async (high, size) => {
+      const volatile = Array.from({ length: 12 }, () => [2, 2, high, high]).flat();
+      const dai = market(DAI, [...Array<number>(160).fill(high), ...volatile, ...Array<number>(336).fill(2)], 1008);
+      const { get } = render({
+        active: DAI,
+        choices: [DAI],
+        assets: [XOR, DAI],
+        readMarket: () => dai,
+      });
+      await get('super-smart-flex').trigger('click');
+      expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
+      expect(get('size-range').text()).toContain(size);
+    }
+  );
+
+  it('shows unsold Guarded DAI at zero credit when a thin exit blocks the whole lot', async () => {
+    const dai = market(DAI, Array<number>(121).fill(2), 1008);
+    // Remove liquidity before settlement without changing the price.
+    dai.xorReserves.fill(2n * 10n ** 18n, -36);
+    dai.tokenReserves.fill(10n ** 18n, -36);
+    const { get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
+    await get('super-smart-flex').trigger('click');
+    expect(get('counts').text()).toBe('1 / 0');
+    expect(get('open').text()).toMatch(/bots.studio.positionUnpriced .* DAI/);
+    await get('balance-mode').trigger('click');
+    expect(get('mark').text()).toContain(get('held').text());
+  });
+
+  it('withdraws stale Smart fee responses and requires a new Super Smart review', async () => {
+    const dai = market(DAI, [2, 2, 3], 1008);
+    const fees = {
+      ...quote,
+      assetOutAddress: DAI.address,
+      route: [XOR.address, DAI.address],
+      sellRoute: [DAI.address, XOR.address],
+    };
+    const first = Promise.withResolvers<ResearchFeeSnapshot>();
+    const loadFees = vi.fn(async () => fees).mockReturnValueOnce(first.promise);
+    const { wrapper, get, click, reviewed } = render({
+      active: DAI,
+      choices: [DAI],
+      assets: [XOR, DAI],
+      readMarket: () => dai,
+      loadFees,
+    });
+    await click();
+    await get('super-smart').trigger('click');
+    first.resolve(fees);
+    await flushPromises();
+    expect(reviewed()).toBe(false);
+    await click();
+    expect(reviewed()).toBe(true);
+    await get('smart').trigger('click');
+    expect(reviewed()).toBe(false);
+    await get('super-smart').trigger('click');
+    await click();
+    expect(reviewed()).toBe(true);
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    await click();
+    expect(loadFees).toHaveBeenCalledTimes(3);
+    expect(wrapper.emitted<[QuantDeployPayload]>('paper')![0][0]).toMatchObject({
+      sessionDurationMs: 14 * 86_400_000,
+      bot: { mode: 'paper', status: 'idle', strategy: { quotePolicy: 'super-smart', amount: '2' } },
+    });
+  });
+
+  it('hands off the Smart default only after a fresh pair quote and an explicit second click', async () => {
+    const dai = market(DAI, [2, 2, 3], 1008);
+    const { wrapper, click, reviewed } = render({
+      active: DAI,
+      choices: [DAI],
+      assets: [XOR, DAI],
+      readMarket: () => dai,
+      loadFees: vi.fn(async () => ({
+        ...quote,
+        assetOutAddress: DAI.address,
+        route: [XOR.address, DAI.address],
+        sellRoute: [DAI.address, XOR.address],
+      })),
+    });
+    await click();
+    expect(reviewed()).toBe(true);
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    await click();
+    expect(wrapper.emitted<[QuantDeployPayload]>('paper')![0][0]).toMatchObject({
+      sessionDurationMs: 14 * 86_400_000,
+      bot: {
+        mode: 'paper',
+        status: 'idle',
+        assetIn: { address: XOR.address },
+        assetOut: { address: DAI.address },
+        strategy: { positionMode: 'round-trip', exitFloor: 'quote-target', quotePolicy: 'smart', amount: '2' },
+      },
+    });
+  });
+
+  it.each([
+    'recovery-range',
+    'recovery-swing',
+    'quiet-range',
+    'quiet-swing',
+    'rebound-range',
+    'rebound-swing',
+    'momentum-range',
+    'momentum-swing',
+    'reserve-range',
+    'reserve-swing',
+    'session-pulse',
+    'session-swing',
+  ] as const)('shows a realized loss and saves %s with the deadline intact', async (id) => {
+    // This drop hits the Recovery guard in the final five days, and Quiet range needs more than a day.
+    const hours = id.startsWith('recovery-') ? 121 : id === 'quiet-range' ? 25 : 24;
+    const dai = market(DAI, Array<number>(hours).fill(2), 1008);
+    const { wrapper, get, click } = render({
+      active: DAI,
+      choices: [DAI],
+      assets: [XOR, DAI],
+      readMarket: () => dai,
+      loadFees: vi.fn(async () => ({
+        ...quote,
+        assetOutAddress: DAI.address,
+        route: [XOR.address, DAI.address],
+        sellRoute: [DAI.address, XOR.address],
+      })),
+    });
+    await get('compare').trigger('click');
+    await get('row-' + id).trigger('click');
+    expect(get('counts').text()).toBe('1 / 1');
+    expect(get('lot-net').classes()).toContain('loss');
+    expect(get('lot-net').text()).toContain(get('net').text());
+    expect(get('lot-net').attributes('title')).toMatch(/^-/);
+    await click();
+    await click();
+    const payload = wrapper.emitted<[QuantDeployPayload]>('paper')![0][0];
+    expect(payload.sessionDurationMs).toBe(14 * 86_400_000);
+    expect(payload.bot).toMatchObject({ mode: 'paper', status: 'idle', strategy: { quotePolicy: id } });
+  });
+
+  it.each(['swing-premium', 'swing-return'] as const)(
+    'ranks held XOR separately and saves %s unchanged',
+    async (id) => {
+      const dai = market(DAI, [2, 2, 2], 1008);
+      const { wrapper, get, click, reviewed } = render({
+        active: DAI,
+        choices: [DAI],
+        assets: [XOR, DAI],
+        readMarket: () => dai,
+        loadFees: vi.fn(async () => ({
+          ...quote,
+          assetOutAddress: DAI.address,
+          route: [XOR.address, DAI.address],
+          sellRoute: [DAI.address, XOR.address],
+        })),
+      });
+      await get('compare').trigger('click');
+      await get('row-' + id).trigger('click');
+      expect(get('value-mode').attributes('aria-pressed')).toBe('true');
+      const net = get('net').text();
+      await get('balance-mode').trigger('click');
+      expect(get('held').text()).toContain('7.9900');
+      expect(get('net').text()).toBe(net);
+      expect(get('open').text()).toContain('DAI');
+      expect(wrapper.get('tbody tr.chosen td:last-child bdi').attributes('title')).toBe('7.99 XOR');
+      await get('sort-net').trigger('click');
+      const balances = wrapper
+        .findAll('tbody tr td:last-child bdi')
+        .map((cell) => BigInt(toCodec(cell.attributes('title')!.replace(/ XOR$/, ''), 18)));
+      expect(balances[0]).toBe(10n ** 19n);
+      expect(balances.every((amount, i) => i === 0 || balances[i - 1] >= amount)).toBe(true);
+      await get('reverse').trigger('click');
+      expect(wrapper.find('[data-testid="practice-balance-mode"]').exists()).toBe(false);
+      await get('reverse').trigger('click');
+      await get('compare').trigger('click');
+      await get('row-' + id).trigger('click');
+      await click();
+      expect(reviewed()).toBe(true);
+      const repriced = get('net').text();
+      expect(repriced).not.toBe(net);
+      await get('value-mode').trigger('click');
+      expect(get('net').text()).toBe(repriced);
+      expect(reviewed()).toBe(true);
+      await click();
+      const payload = wrapper.emitted<[QuantDeployPayload]>('paper')![0][0];
+      expect(payload.sessionDurationMs).toBe(14 * 86_400_000);
+      expect(payload.bot.strategy.quotePolicy).toBe(id);
+    }
+  );
+
+  it('reviews and saves a quiet quote strategy using the directional impact and fee evidence', async () => {
+    const dai = market(DAI, [2, 3, 3]);
+    const { wrapper, get, click, reviewed } = render({
+      active: DAI,
+      choices: [DAI],
+      assets: [XOR, DAI],
+      readMarket: () => dai,
+      loadFees: vi.fn(async () => ({
+        ...quote,
+        assetOutAddress: DAI.address,
+        route: [XOR.address, DAI.address],
+        sellRoute: [DAI.address, XOR.address],
+        sellPriceImpactPercent: '3.000000000000000001',
+      })),
+    });
+    await get('compare').trigger('click');
+    await get('row-rebound-target').trigger('click');
+    expect(get('skips').text()).toBe('1');
+    expect(get('counts').text()).toBe('0 / 0');
+    await click();
+    expect(reviewed()).toBe(true);
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    await click();
+    const payload = wrapper.emitted<[QuantDeployPayload]>('paper')![0][0];
+    expect(payload.bot).toMatchObject({
+      mode: 'paper',
+      status: 'idle',
+      strategy: { positionMode: 'round-trip', exitFloor: 'quote-target', amount: '2' },
+      policy: { maxPriceImpactPercent: '5' },
+    });
+    expect(payload.research.trades).toBe(0);
   });
 
   it('shows actual trades, signed results and separate fees, and edits the selected rule, market and size', async () => {
@@ -157,13 +701,14 @@ describe('QuantPractice', () => {
     expect(get('fees').text()).toBe('0.0300 / 2 XOR');
     expect(wrapper.get('meter').attributes('value')).toBe('0.03');
     expect(get('pool').text()).toMatch(/^0\.0[1-9]\d* XOR$/);
-    expect(wrapper.get('tbody tr td:last-child').text()).toMatch(/^-[\d.]+%$/);
+    expect(wrapper.get('tbody tr td:last-child bdi').text()).toMatch(/^-[\d.]+%$/);
+    expect(wrapper.get('tbody tr td:last-child small').text()).toBe('bots.studio.openLot');
     await get('market').setValue(VAL.address);
     expect(wrapper.emitted('select')).toEqual([[VAL.address]]);
     await wrapper.setProps({ active: VAL });
     expect(get('counts').text()).toBe('2 / 2');
     expect(get('net').text()).toMatch(/^\+[\d.]+ XOR$/);
-    expect(wrapper.get('tbody tr td:last-child').text()).toMatch(/^\+[\d.]+%$/);
+    expect(wrapper.get('tbody tr td:last-child bdi').text()).toMatch(/^\+[\d.]+%$/);
     const before = get('pool').attributes('title');
     await get('amount').setValue('3');
     expect(get('pool').attributes('title')).not.toBe(before);

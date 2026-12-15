@@ -69,6 +69,46 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('finalized TONSWAP burn snapshots', () => {
+  const recoveryPage = (overrides: Record<string, unknown> = {}) =>
+    page({
+      indexedThroughBlock: 28_191_820,
+      nodes: [
+        burn({
+          receiptId: `0x${'55'.repeat(32)}:2`,
+          blockHash: `0x${'55'.repeat(32)}`,
+          eventIndex: 2,
+          claimOwner: `0x${'66'.repeat(32)}`,
+          claimStatus: 'reserved',
+        }),
+      ],
+      ...overrides,
+    });
+
+  it('preserves replacement ownership in a recovery snapshot bound to its post-fork identity', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(recoveryPage())));
+    const result = await fetchTonswapBurnSnapshot();
+    expect(result.burns[0]).toMatchObject({
+      address,
+      claimOwner: `0x${'66'.repeat(32)}`,
+      receiptId: `0x${'55'.repeat(32)}:2`,
+    });
+  });
+
+  it('rejects a missing post-fork anchor and mixed-policy pages', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(recoveryPage({ postForkAnchorHash: null }))));
+    await expect(fetchTonswapBurnSnapshot()).rejects.toThrow('recovery fork identity');
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          response(recoveryPage({ nodes: [], pageInfo: { hasNextPage: true, endCursor: 'first' } }))
+        )
+        .mockResolvedValueOnce(response(recoveryPage({ recoveryPolicyHash: `0x${'77'.repeat(32)}` })))
+    );
+    await expect(fetchTonswapBurnSnapshot()).rejects.toThrow('does not match approved recovery');
+  });
+
   it('preserves exact amounts and freezes a complete multi-page global snapshot', async () => {
     const fetchMock = vi
       .fn()

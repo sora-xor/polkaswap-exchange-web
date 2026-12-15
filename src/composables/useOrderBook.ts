@@ -8,6 +8,7 @@ import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import {
   createFillPriceHandler,
   formatOrderRows,
+  orderBookPrecision,
   runOrderBookSubscription,
   type LimitOrderForm,
   type OrderBookPriceVolumeAggregated,
@@ -29,10 +30,6 @@ type SubscriptionLoaders = {
 
 const passthroughLoader = async (handler: AsyncFnWithoutArgs): Promise<void> => {
   await handler();
-};
-
-const toBookPrecision = (value: Nullable<number>): number => {
-  return value?.toLocaleString()?.split(FPNumber.DELIMITERS_CONFIG.decimal)[1]?.length ?? 0;
 };
 
 export function useOrderBook(options: { maxRows?: number } = {}) {
@@ -117,34 +114,6 @@ export function useOrderBook(options: { maxRows?: number } = {}) {
     return firstAsk ?? firstBid ?? null;
   });
 
-  const averagePricePrecision = computed<number | undefined>(() => {
-    const price = averagePrice.value;
-    if (!price) return undefined;
-
-    let result = price;
-    let max = FPNumber.ONE;
-
-    if (price.isLessThan(FPNumber.ONE)) {
-      const order = new FPNumber(0.1);
-      max = order;
-      while (result.isLessThan(FPNumber.ONE)) {
-        result = price.div(max);
-        if (result.isGreaterThanOrEqualTo(FPNumber.ONE)) break;
-        max = max.mul(order);
-      }
-    } else if (price.isGreaterThan(FPNumber.TEN)) {
-      const order = FPNumber.TEN;
-      max = order;
-      while (result.isGreaterThan(FPNumber.ONE)) {
-        result = price.div(max);
-        if (result.isLessThan(FPNumber.TEN)) break;
-        max = max.mul(order);
-      }
-    }
-
-    return max.toNumber();
-  });
-
   const selectedStep = ref('');
 
   watch(
@@ -155,21 +124,20 @@ export function useOrderBook(options: { maxRows?: number } = {}) {
     { immediate: true, deep: true }
   );
 
+  /** Always include the chain tick and bound the number of steps independently of the price. */
   const steps = computed<string[]>(() => {
-    const precision = averagePricePrecision.value;
-    const tickSize = currentOrderBook.value?.tickSize;
-    if (!(precision && tickSize)) return [];
+    const price = averagePrice.value;
+    const tick = new FPNumber(currentOrderBook.value?.tickSize ?? 0);
+    if (!price?.isFinity() || !price.isGtZero() || !tick.isFinity() || !tick.isGtZero()) return [];
 
-    const values: string[] = [];
-    const min = tickSize;
-    const max = new FPNumber(precision);
-
-    for (let inBetweenStep = max; inBetweenStep.isGreaterThanOrEqualTo(min); ) {
-      values.push(inBetweenStep.toString());
-      inBetweenStep = inBetweenStep.div(FPNumber.TEN);
+    const values = [tick.toString()];
+    let step = new FPNumber(FPNumber.ONE.value.shiftedBy((tick.value.e ?? 0) + 1));
+    if (!step.isZeroMod(tick)) step = tick.mul(FPNumber.TEN);
+    while (values.length < 6 && step.lte(price)) {
+      values.unshift(step.toString());
+      step = step.mul(FPNumber.TEN);
     }
-
-    return values.slice(-6);
+    return values;
   });
 
   watch(
@@ -186,8 +154,8 @@ export function useOrderBook(options: { maxRows?: number } = {}) {
     { immediate: true }
   );
 
-  const bookPrecision = computed(() => toBookPrecision(currentOrderBook.value?.tickSize));
-  const amountPrecision = computed(() => toBookPrecision(currentOrderBook.value?.stepLotSize));
+  const bookPrecision = computed(() => orderBookPrecision(currentOrderBook.value?.tickSize));
+  const amountPrecision = computed(() => orderBookPrecision(currentOrderBook.value?.stepLotSize));
 
   const formatOrders = (items: OrderBookPriceVolumeAggregated[]) =>
     formatOrderRows({
@@ -217,7 +185,7 @@ export function useOrderBook(options: { maxRows?: number } = {}) {
     lastDealTrendsUp.value ? 'arrows-arrow-bold-top-24' : 'arrows-arrow-bold-bottom-24'
   );
   const lastDealPrice = computed(() => orderBookLastDeal.value?.price ?? FPNumber.ZERO);
-  const lastPriceFormatted = computed(() => lastDealPrice.value.toLocaleString());
+  const lastPriceFormatted = computed(() => lastDealPrice.value.toLocaleString(bookPrecision.value));
 
   const fiatValue = computed(() => {
     if (!quoteAsset.value) return ZeroStringValue;
@@ -293,8 +261,8 @@ export function useOrderBook(options: { maxRows?: number } = {}) {
       const amountSymbol = baseAsset.value?.symbol ?? '';
       const priceSymbol = quoteAsset.value?.symbol ?? '';
 
-      const amount = `${deal.amount.toLocaleString()} ${amountSymbol}`;
-      const price = `${deal.price.toLocaleString()} ${priceSymbol}`;
+      const amount = `${deal.amount.toLocaleString(amountPrecision.value)} ${amountSymbol}`;
+      const price = `${deal.price.toLocaleString(bookPrecision.value)} ${priceSymbol}`;
       const isBuy = deal.side === PriceVariant.Buy;
 
       return { time, amount, price, isBuy };

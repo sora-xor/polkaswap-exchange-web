@@ -458,7 +458,9 @@ export function useAppShell() {
     const { handleNodeError, handleNodeDisconnect, handleNodeConnect } = useNodeNotifications();
 
     startNodeConnectionGate();
-    void initWallet(walletOptions);
+    void initWallet(walletOptions).catch(() => {
+      console.warn('[bootstrap] Wallet initialization failed.');
+    });
 
     try {
       const connectionInstance = appConnection.value;

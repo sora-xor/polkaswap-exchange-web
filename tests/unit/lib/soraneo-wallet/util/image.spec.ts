@@ -43,7 +43,7 @@ describe('wallet util/image', () => {
   });
 
   it.each([
-    'ipfs://QmToken/logo\".png',
+    'ipfs://QmToken/logo".png',
     'ipfs://QmToken/logo(1).png',
     'ipfs://QmToken/bad icon.png',
     'ipfs://QmToken/../../api/v0/version',

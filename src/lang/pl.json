@@ -117,6 +117,8 @@
     "amountText": "Kwota",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Ukryte aktywa",
+        "hide": "Ukryj aktywo",
         "receive": "Odbierz {symbol}",
         "remove": "Usuń walutę",
         "select": "Wybierz walutę"
@@ -745,6 +747,7 @@
             "noData": "Oczekiwanie na dane rynkowe",
             "noSignal": "Brak sygnału transakcji",
             "paused": "Handel wstrzymany",
+            "quoteSkipped": "Wycena nie osiągnęła celu. Nie wykonano wymiany ani nie pobrano opłaty.",
             "scheduled": "Zaplanowany zakup",
             "sessionPaused": "Sesja wstrzymana. Wznów z aktualnymi danymi i zgodą.",
             "started": "Uruchomiono sesję symulacji",
@@ -752,7 +755,8 @@
             "threshold": "Osiągnięto próg cenowy",
             "trade": "Wymiana",
             "warmup": "Zbieranie wystarczającej liczby zamkniętych świec",
-            "continued": "Sesja wznowiona"
+            "continued": "Sesja wznowiona",
+            "breakEven": "Pozycja utrzymana: gdyby bot sprzedał teraz, miałby mniej niż budżet początkowy."
         },
         "export": "Eksportuj",
         "externalSigning": "Portfel zewnętrzny poprosi o podpis każdej transakcji.",
@@ -1235,7 +1239,8 @@
                 "stepConfirm": "Zaznacz pole i uruchom. Bot może wymieniać tokeny tylko w ramach tych limitów.",
                 "stepPassword": "Wpisz hasło do portfela",
                 "stepWallet": "Zatwierdzaj każdą wymianę w portfelu",
-                "title": "Rozpocznij handel botem {symbol}"
+                "title": "Rozpocznij handel botem {symbol}",
+                "untested": "Nie testowano na danych historycznych. Bot korzysta tylko z cen na żywo i działa w ramach tych limitów."
             },
             "disclaimer": "Wyniki pochodzą z symulacji na danych pul SORA od {start} do {end}, przy dzisiejszych opłatach (opłata sieciowa {fee} XOR, opłata puli {swap}%) i poślizgu 0,5%. Przeszłe wyniki nie gwarantują przyszłych zysków.",
             "drawdown": "Największy spadek",
@@ -1265,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Gotowy",
                 "thin": "Za mała pula",
-                "watch": "Brak bota"
+                "watch": "Brak bota",
+                "live": "Tylko ceny na żywo"
             },
             "mesh": {
                 "summary": "Przyjęte: {robust} · odrzucone: {killed}",
@@ -1350,9 +1356,20 @@
                 "neutralAbove": "Cena wynosi {value} względem średniej z {window} h. Bot kupuje przy {threshold} lub wyżej.",
                 "warmup": "Za mało aktualnych cen, aby sprawdzić regułę.",
                 "unavailable": "Aktualne ceny są w tej chwili niedostępne."
+            },
+            "live": {
+                "title": "Brak testu na danych historycznych",
+                "pool": "W puli jest teraz {xor} XOR i {token} {symbol}",
+                "note": "Ta pula jest zbyt nowa, by przetestować bota na danych historycznych. Bot korzysta z cen na żywo: kupuje {symbol} po dużym spadku ceny i sprzedaje, gdy cena odbije.",
+                "dip": "Kup po spadku o",
+                "costs": "Każdy swap kosztuje około {fee} XOR plus opłata puli {swap}%.",
+                "roundTrip": "Próg sprzedaży pokrywa koszty zakupu i sprzedaży: wpływ na cenę i opłaty to łącznie około {cost}%.",
+                "breakEven": "Bot sprzedaje tylko wtedy, gdy po opłatach nadal miałby więcej niż budżet początkowy."
             }
         },
         "studio": {
+            "activeRangeTarget": "Po cenie odniesienia ilość oferowana przy zakupie musi pokryć kwotę zlecenia i obie opłaty oraz dodatkowe 15%, gdy dzienny zakres wahań osiągnie 15%. Sprzedaje całą partię przy zysku netto wynoszącym co najmniej 5%. Przestaje kupować, gdy saldo XOR jest co najmniej o 10% wyższe od początkowego. Otwarte pozycje mogą tracić na wartości.",
+            "adaptiveTarget": "Do zwiększania zleceń służą wyłącznie zyski z rozliczonych sprzedaży. Rezerwa na opłaty pozostaje oddzielna. Zakupy wykorzystują najwyżej 85% limitu wpływu na cenę. Jeśli limit zlecenia nie przekracza 3 XOR, a suma obu opłat sieciowych nie przekracza 12% kwoty początkowej, na każde zwiększenie można przeznaczyć do 70% zysku, ale najwyżej 45% kwoty początkowej. Przy pozycjach ze zwiększonych zleceń utrzymywanych przez 12–24 godziny bot może wtedy zaakceptować zysk netto 1,5%, a w pozostałych przypadkach 2%. Kontrole ceny mogą zablokować zakup. Spadek wartości od szczytu może przekroczyć szacunki.",
             "botName": "{idea} · {symbol}",
             "calculating": "Obliczanie…",
             "chart": {
@@ -1375,7 +1392,17 @@
                 "summary": "Zakupy: {buys}, sprzedaże: {sells} w obu połowach.",
                 "title": "Cena i transakcje"
             },
+            "costGuard": "Pomija zakup, gdy szacowane koszty przekraczają różnicę między poziomem kupna a sprzedaży.",
+            "curveTarget": "Pierwsze zlecenie może wykorzystać o 17,5% więcej kapitału jeszcze przed osiągnięciem zysku. Bot pozwala na to tylko przy wpływie na cenę nieprzekraczającym 2,5%. Późniejsze zwiększenia kwoty pochodzą wyłącznie ze zrealizowanych zysków. Rezerwa na opłaty pozostaje oddzielna. Zakupy wykorzystują najwyżej 85% limitu wpływu na cenę. Możliwe są straty.",
+            "dynamicMaximum": "Maksymalna kwota zlecenia",
+            "dynamicRange": "Zlecenie bazowe {base} XOR · Maksymalnie {max} XOR",
+            "dynamicRecoveryTarget": "W spokojne dni przy wycenie po cenie odniesienia do pokrycia zlecenia i opłat może zabraknąć do 6% kwoty zlecenia. Przez pierwsze 6 godzin od zakupu każdej partii bot celuje w 25% zysku po opłatach, jeśli do końca zostało ponad 24 godziny, a dotychczasowy zysk jest niższy niż 30% kwoty zlecenia. W pozostałych przypadkach dla pierwszej partii celem jest 10% zysku po opłatach przez 18 godzin, potem pokrycie kosztów. Dla kolejnych celem jest 12%, potem 5%, 3% lub pokrycie kosztów. Przestaje kupować 12 godzin przed końcem. W ostatnich 6 godzinach może sprzedać ze stratą do 25% kwoty zlecenia. Niesprzedane tokeny mogą stracić więcej. Przy sprawdzaniu zakupu na opłaty przewiduje się co najmniej 9% kwoty zlecenia. Pobierane są tylko faktyczne opłaty.",
+            "dynamicTarget": "Każde zwiększenie kwoty jest ograniczone do zysku netto z zakończonych sprzedaży i nie może przekroczyć 50% kwoty początkowej. Niesprzedane DAI nigdy nie finansują większego zlecenia. Rezerwa na opłaty pozostaje oddzielna. Zakupy wykorzystują najwyżej 85% limitu wpływu na cenę. Jeśli bot utrzymuje pozycję ze zwiększonego zlecenia przez 12–24 godziny, może zaakceptować zysk 2% po odliczeniu opłat.",
+            "earlierTests": "Wcześniejsze testy na {days} dni",
+            "edgeTarget": "Pierwsze zlecenie może wykorzystać o 15% więcej kapitału jeszcze przed osiągnięciem zysku. Bot pozwala na to tylko przy wpływie na cenę nieprzekraczającym 2,5%. Późniejsze zwiększenia kwoty pochodzą wyłącznie ze zrealizowanych zysków. Rezerwa na opłaty pozostaje oddzielna. Zakupy wykorzystują najwyżej 85% limitu wpływu na cenę. Możliwe są straty.",
             "fairness": "Pierwsza połowa służy do strojenia, a druga do sprawdzenia. Jeśli zmieniasz ustawienia tak długo, aż druga połowa wygląda dobrze, sprawdzenie przestaje być uczciwe. Przeszłe wyniki nie gwarantują przyszłych zysków.",
+            "fixedTerms": "Aby zmienić te sprawdzone ustawienia, utwórz nowego bota symulacyjnego.",
+            "guardedTarget": "Bot może zmniejszyć zlecenie do 75% lub 50% kwoty bazowej albo je pominąć. Budżet ryzyka wynosi 8% najwyższej wartości portfela i dotyczy tylko nowych zakupów. Straty mogą być większe. Jeśli sprzedaż jest zablokowana lub niedostępna, pozycję wycenia się na zero. Tylko zakończona sprzedaż zwiększa dostępne saldo XOR.",
             "idea": "Pomysł",
             "intro": "Wybierz rynek i pomysł, a potem dostrój jego reguły na historycznych danych pul SORA. Wszystkie widoki pokazują ten sam wybór: kliknij słupek na wykresie 3D, przeciągnij linie na wykresie ceny albo zawęź linie na ostatnim wykresie.",
             "labImportInvalid": "Ten szkic ze Strategy Studio jest nieprawidłowy lub metadane jego tokenów są niedostępne. Otwórz go ponownie ze Studio przed uruchomieniem eksperymentów.",
@@ -1390,9 +1417,12 @@
                 "title": "Wyniki według ustawień"
             },
             "loading": "Wczytywanie historycznych danych pul…",
+            "lotCost": "Czeka, aż szacowany przychód ze sprzedaży pokryje koszt zakupu i obie opłaty sieciowe. Faktyczna sprzedaż wciąż może przynieść stratę w XOR.",
             "market": "Rynek",
+            "momentumTarget": "W spokojne dni przy wycenie pierwszego zakupu po dziennym maksimum do pokrycia zlecenia i opłat może zabraknąć do 6% kwoty zlecenia. Dla pierwszej partii celem jest 10% zysku po opłatach przez 18 godzin, potem pokrycie kosztów. Dla kolejnych celem jest 12%, a pod koniec 5% lub pokrycie kosztów. Przestaje kupować 12 godzin przed końcem. W ostatnich 6 godzinach może sprzedać ze stratą do 25% kwoty zlecenia. Niesprzedane tokeny mogą stracić więcej.",
             "newIdea": "Nowy",
             "openLab": "Otwórz w Laboratorium strategii",
+            "openLot": "Nadal otwarta",
             "outcomes": {
                 "first": "Pierwsza połowa",
                 "holding": "Czas w pozycji",
@@ -1413,6 +1443,7 @@
                 "amount": "Wielkość zlecenia",
                 "average": "Sprzedaż przy średniej z",
                 "buy": "Kupno poniżej średniej",
+                "ceiling": "Maksymalnie powyżej średniej",
                 "choppy": "Udział ruchów w jedną stronę",
                 "choppyWindow": "Wahania z",
                 "drop": "Wielkość spadku",
@@ -1431,14 +1462,32 @@
                 "percentile": "Najrzadsze godziny",
                 "pull": "Siła powrotu",
                 "pullWindow": "Powrót mierzony z",
+                "rise": "Minimalny wzrost w ciągu 24 godzin",
                 "rsiWindow": "Ruchy liczone z",
                 "sell": "Sprzedaż powyżej średniej",
                 "window": "Średnia z"
             },
+            "positionOpen": "Bot nadal ma {amount} {symbol}. Wynik uwzględnia szacowany koszt sprzedaży.",
+            "positionUnpriced": "Bot nadal ma {amount} {symbol}. Limity bota nie pozwalają sprzedać całej pozycji, więc w wyniku jej wartość wynosi 0 XOR.",
+            "quoteTarget": "Wartość minimalnej ilości otrzymanej przy zakupie, obliczona według średniej ceny z chwili sygnału, musi pokryć kwotę zlecenia, obie opłaty sieciowe i 10% zapasu. Po odliczeniu obu opłat sprzedaż musi przynieść co najmniej 5% więcej niż kwota zlecenia. Pozycja może pozostać otwarta i stracić na wartości.",
+            "rangeSwitchTarget": "Po cenie odniesienia ilość oferowana przy zakupie musi pokryć kwotę zlecenia i obie opłaty, a na słabszym lub bardziej zmiennym rynku dodatkowo do 15%. Sprzedaje całą partię przy zysku netto wynoszącym co najmniej 10%. Otwarte pozycje mogą tracić na wartości.",
+            "reboundTarget": "W spokojne dni przy wycenie po cenie odniesienia do pokrycia zlecenia i opłat może zabraknąć do 6% kwoty zlecenia. Dla pierwszej partii celem jest 10% zysku po opłatach przez 18 godzin, potem pokrycie kosztów. Dla kolejnych celem jest 12%, potem 5%, 3% lub pokrycie kosztów. Przestaje kupować 12 godzin przed końcem. W ostatnich 6 godzinach może sprzedać ze stratą do 25% kwoty zlecenia. Niesprzedane tokeny mogą stracić więcej. Przy sprawdzaniu zakupu na opłaty przewiduje się co najmniej 9% kwoty zlecenia. Pobierane są tylko faktyczne opłaty. Symulowane zakupy wykorzystują do 95% limitu wpływu na cenę.",
             "recipes": {
+                "active-range": {
+                    "idea": "Używa górnego kwartyla ostatnich cen, by kupować częściej. Gdy zakres cen się poszerza, przechodzi na dane z ostatnich 24 godzin.",
+                    "name": "Aktywny zakres"
+                },
+                "base": {
+                    "idea": "Kupuje raz po głębokim spadku, gdy słabnie presja sprzedających. Wymienia całą pozycję z powrotem na XOR, gdy cena gwałtownie rośnie lub wraca powyżej średniej.",
+                    "name": "Głęboka korekta"
+                },
                 "breakout": {
                     "idea": "Kupuje, gdy cena osiąga nowe maksimum, i sprzedaje, gdy spada do nowego minimum.",
                     "name": "Nowe maksimum"
+                },
+                "daily": {
+                    "idea": "Kupuje raz poniżej średniej po wzroście w ciągu 24 godzin. Próbuje sprzedać, gdy cena gwałtownie rośnie lub wraca powyżej średniej.",
+                    "name": "Dzienne odbicie"
                 },
                 "dip": {
                     "idea": "Kupuje, gdy cena spada wyraźnie poniżej średniej z ostatnich godzin, i sprzedaje, gdy się odbije. Tego pomysłu używają gotowe boty.",
@@ -1452,17 +1501,45 @@
                     "idea": "Kupuje po spadkach tylko wtedy, gdy ostatnio cena po każdym ruchu wracała w stronę średniej.",
                     "name": "Sprężysty rynek"
                 },
+                "exhaustion": {
+                    "idea": "Kupuje raz, gdy cena jest wyraźnie poniżej średniej, a w ostatnich zmianach dominują spadki. Wymienia całą pozycję z powrotem na XOR, gdy cena gwałtownie rośnie lub wraca powyżej średniej.",
+                    "name": "Przecena po wyprzedaniu"
+                },
+                "momentum-range": {
+                    "idea": "Po krótkim wzroście przy pierwszym zakupie na początku sesji można użyć dziennego maksimum, jeśli cena jest niższa niż 110% ceny z początku badanego okresu, a dzienny zakres wahań nie sięga 40%.",
+                    "name": "Zakres z impetem"
+                },
+                "momentum-swing": {
+                    "idea": "Wzrost o co najmniej 3% w ciągu trzech dni może umożliwić pierwszy zakup. Przy szerszym zakresie cena musi być bliska maksimum z ostatnich dwóch dni. Po dużych zyskach pod koniec sesji może ponownie kupić z mniejszym zapasem.",
+                    "name": "Wahania z impetem"
+                },
                 "oversold": {
                     "idea": "Kupuje, gdy prawie każdy ostatni ruch ceny był w dół, a sprzedaje, gdy cena znów jest powyżej średniej.",
                     "name": "Odbicie po wyprzedaniu"
+                },
+                "patient": {
+                    "idea": "Kupuje raz znacznie poniżej średniej, gdy w ciągu 48 godzin straty przewyższają zyski. Próbuje sprzedać, gdy cena gwałtownie rośnie lub wraca powyżej średniej.",
+                    "name": "Cierpliwy zakup"
                 },
                 "peak": {
                     "idea": "Kupuje, gdy cena jest daleko poniżej ostatniego maksimum, i sprzedaje, gdy wraca do średniej.",
                     "name": "Daleko poniżej maksimum"
                 },
+                "quiet-range": {
+                    "idea": "Szuka okazji do tańszego zakupu, gdy ceny przez dwa dni utrzymują się w wąskim zakresie. Przy pierwszym zakupie do końca sesji musi zostać ponad 24 godziny. Po dużych zyskach zachowuje większy zapas.",
+                    "name": "Spokojny zakres"
+                },
+                "quiet-swing": {
+                    "idea": "Handluje także w spokojnych okresach. Może kupować później i po dużych zyskach akceptować mniejsze dyskonto.",
+                    "name": "Spokojne wahania"
+                },
                 "range": {
                     "idea": "Kupuje po spadkach tylko wtedy, gdy cena waha się w górę i w dół, a nie idzie w jednym kierunku.",
                     "name": "Spadek w trendzie bocznym"
+                },
+                "range-switch": {
+                    "idea": "Przy wąskim zakresie cen kupuje na spadkach poniżej średniej. Przy dużych wahaniach używa mediany lub górnego kwartyla z ostatnich 24 godzin.",
+                    "name": "Zmiana zakresu"
                 },
                 "rare-drop": {
                     "idea": "Kupuje tylko wtedy, gdy spadek w tej godzinie należy do największych z ostatnich godzin, a cena jest wyraźnie poniżej średniej.",
@@ -1472,20 +1549,87 @@
                     "idea": "Kupuje po spadku, a sprzedaje, gdy cena się odbije albo gdy tylko szybko podskoczy.",
                     "name": "Szybkie odbicie"
                 },
+                "rebound-range": {
+                    "idea": "W spokojne dni przed użyciem dziennego maksimum sprawdza, czy cena odbiła w ciągu dwóch dni. Dodatkowe oferty pierwszego zakupu wymagają ponad 72 godzin do końca.",
+                    "name": "Zakres odbicia"
+                },
+                "rebound-swing": {
+                    "idea": "Dopuszcza dodatkowe oferty pierwszego zakupu do chwili, gdy pozostaje 48 godzin. Po dużych zyskach pod koniec sesji może ponownie kupić z mniejszym zapasem.",
+                    "name": "Wahania przy odbiciu"
+                },
+                "rebound-target": {
+                    "idea": "Kupuje poniżej średniej. Sprawdza możliwość sprzedaży po gwałtownym wzroście ceny lub jej powrocie powyżej średniej.",
+                    "name": "Cel przy odbiciu"
+                },
+                "recovery-range": {
+                    "idea": "Po ustabilizowaniu się cen szuka oznak ożywienia. Gdy zostaje mało czasu, pomija część ofert z dużym dyskontem. Po dużych zyskach zachowuje większy zapas.",
+                    "name": "Zakres po stabilizacji"
+                },
+                "recovery-swing": {
+                    "idea": "Po ustabilizowaniu się cen szuka oznak ożywienia. Po dużych zyskach może ponownie kupić przy mniejszym dyskoncie.",
+                    "name": "Wahania po stabilizacji"
+                },
+                "reserve-range": {
+                    "idea": "Używa ostatnich maksimów i górnych kwartyli. Przy dziennym zakresie wahań 12–20% ruchy w obu kierunkach mogą zmniejszyć zapas przy pierwszym zakupie do 2%.",
+                    "name": "Zakres z rezerwą"
+                },
+                "reserve-swing": {
+                    "idea": "Stosuje zasady strategii „Zakres z rezerwą”. Gdy dzienny zakres wahań przekracza 20%, ale jest mniejszy niż 50%, ostatni szczyt może umożliwić pierwszy zakup z zapasem 8%.",
+                    "name": "Wahania z rezerwą"
+                },
+                "session-pulse": {
+                    "idea": "Używa ostatnich maksimów i górnych kwartyli. Przy dziennym zakresie wahań 12–20% pierwszy zakup wymaga 2% zapasu po odliczeniu opłat. Kolejne wymagają 5%.",
+                    "name": "Puls sesji"
+                },
+                "session-swing": {
+                    "idea": "Używa ostatnich maksimów i górnych kwartyli. Przy dziennym zakresie wahań 12–20% lub nowym maksimum w szerszym zakresie zakup wymaga 5% zapasu po odliczeniu opłat.",
+                    "name": "Wahania w sesji"
+                },
+                "smart": {
+                    "idea": "Łączy strategie „Zakres po stabilizacji” i „Wahania po stabilizacji” w jednym bocie symulacyjnym. Na początku sesji „Spokojny zakres” i „Zakres z impetem” również mogą uruchomić zakup, jeśli obie dadzą sygnał kupna. Wszystkie cztery mają wspólne saldo i budżet opłat.",
+                    "name": "Inteligentny"
+                },
                 "steady-dip": {
                     "idea": "Jak „Zakup po spadku”, ale pomija spadki, gdy cena mocno spadła w ostatnim tygodniu.",
                     "name": "Spadek w spokojnym tygodniu"
                 },
+                "super-smart": {
+                    "idea": "Łączy cztery strategie. Po sprzedaży z zyskiem może ponownie kupić przy mniejszym dyskoncie. Pod koniec sesji zaostrza kryteria zakupu. Gdy ceny rosną, może obniżyć docelowy zysk z kolejnych sprzedaży do 5%. Możliwe są straty.",
+                    "name": "Superinteligentny"
+                },
+                "super-smart-flex": {
+                    "idea": "W spokojne dni przy silnym wsparciu ceny pierwsze zlecenie może przekroczyć kwotę bazową o 15%. Zrealizowane zyski mogą zwiększyć kolejne zlecenia do 1,5-krotności kwoty bazowej. Większe transakcje mogą zwiększyć straty.",
+                    "name": "Superinteligentny · Dynamiczny"
+                },
+                "swing-premium": {
+                    "idea": "Używa górnego kwartyla ostatnich cen. Gdy dzienny zakres wahań sięga 12%, uwzględnia tylko ostatnie 24 godziny. Od 50% wymaga większego dyskonta.",
+                    "name": "Premia za wahania cen"
+                },
+                "swing-return": {
+                    "idea": "Używa górnego kwartyla ostatnich cen. Gdy dzienny zakres wahań sięga 12%, uwzględnia tylko ostatnie 24 godziny.",
+                    "name": "Zwrot z wahań cen"
+                },
                 "trend": {
                     "idea": "Kupuje, gdy cena wzrośnie powyżej średniej, i sprzedaje, gdy spadnie z powrotem poniżej niej.",
                     "name": "Podążanie za trendem"
+                },
+                "turn": {
+                    "idea": "Czeka na spadek, ruch boczny i niewielki wzrost, po czym kupuje raz. Wymienia całą pozycję z powrotem na XOR, gdy cena gwałtownie rośnie lub wraca powyżej średniej.",
+                    "name": "Potwierdzone odwrócenie"
+                },
+                "two-way": {
+                    "idea": "Kupuje poniżej średniej, jeśli w ciągu ostatnich 24 godzin cena rosła i spadała. Co godzinę sprawdza, czy można sprzedać całą pozycję.",
+                    "name": "Dołek po wahaniach"
                 }
             },
+            "recoveryTarget": "W spokojne dni przy wycenie po cenie odniesienia do pokrycia zlecenia i opłat może zabraknąć do 6% kwoty zlecenia. Przez pierwsze 6 godzin od zakupu każdej partii bot celuje w 25% zysku po opłatach, jeśli do końca zostało ponad 24 godziny, a dotychczasowy zysk jest niższy niż 30% kwoty zlecenia. W pozostałych przypadkach dla pierwszej partii celem jest 10% zysku po opłatach przez 18 godzin, potem pokrycie kosztów. Dla kolejnych celem jest 12%, potem 5%, 3% lub pokrycie kosztów. Przestaje kupować 12 godzin przed końcem. W ostatnich 6 godzinach może sprzedać ze stratą do 25% kwoty zlecenia. Niesprzedane tokeny mogą stracić więcej. Przy sprawdzaniu zakupu na opłaty przewiduje się co najmniej 9% kwoty zlecenia. Pobierane są tylko faktyczne opłaty. Symulowane zakupy wykorzystują do 95% limitu wpływu na cenę.",
+            "reserveTarget": "Dla pierwszej partii celem jest 10% zysku po odliczeniu opłat. Po 96 godzinach wystarczy pokrycie kosztów. Dla kolejnych partii celem jest 12%, a po 60 godzinach 5%. W ostatnich 96 godzinach zaostrzają się warunki ponownego zakupu. Gdy zostaje 36 godzin, wystarczy pokrycie kosztów. Przestaje kupować 12 godzin przed końcem. W ostatnich 6 godzinach może sprzedać ze stratą do 25% kwoty zlecenia. Niesprzedane tokeny mogą stracić więcej.",
             "result": {
                 "first": "Pierwsza połowa",
                 "second": "Druga połowa",
                 "title": "Twoja strategia"
             },
+            "roundTripCost": "Szacowany koszt wymiany powrotnej po tej samej cenie",
             "rule": {
                 "drawdownBelow": "Cena wobec {window}-godzinnego maksimum poniżej {value}%",
                 "efficiencyBelow": "Mniej niż {value}% ruchów w ciągu {window} godz. szło w jedną stronę",
@@ -1494,12 +1638,21 @@
                 "rsiBelow": "Ruchy w górę to mniej niż {value}% wszystkich ruchów w ciągu {window} godz.",
                 "sellAny": "Sprzedaj, gdy spełniony jest dowolny warunek"
             },
+            "saleMinimum": "Minimalny przychód ze sprzedaży",
+            "sessionMinimum": "Początkowy minimalny przychód ze sprzedaży",
+            "sessionTarget": "Przestaje kupować 12 godzin przed końcem. Cel po odliczeniu opłat to 12% kwoty zlecenia, a po 60 godzinach od zakupu danej partii 5%. W ostatnich 6 godzinach może sprzedać ze stratą do 25% kwoty zlecenia. Niesprzedane tokeny mogą stracić więcej.",
+            "shieldTarget": "Każde zwiększenie kwoty jest ograniczone do zysku netto z zakończonych sprzedaży i nie może przekroczyć 50% kwoty początkowej. Rezerwa na opłaty pozostaje oddzielna. Zakupy wykorzystują najwyżej 85% limitu wpływu na cenę. W ostatnich 72 godzinach bot dodatkowo sprawdza kolejne zakupy. Jeśli utrzymuje pozycję ze zwiększonego zlecenia przez 12–24 godziny, może zaakceptować zysk netto 1,5%, gdy limit zlecenia nie przekracza 3 XOR, a suma obu opłat sieciowych nie przekracza 12% kwoty początkowej. W pozostałych przypadkach może zaakceptować 2%. Możliwe są straty.",
+            "skippedQuotes": "Pominięte wyceny",
+            "smartTarget": "Przy kolejnych zakupach bot „Inteligentny” stosuje strategię „Wahania po stabilizacji”, jeśli suma obu opłat sieciowych nie przekracza 8% kwoty zlecenia. W przeciwnym razie stosuje „Zakres po stabilizacji”.",
             "steps": {
                 "check": "Sprawdź na drugiej połowie",
                 "paper": "Rozpocznij symulację",
                 "pick": "Wybierz rynek i pomysł",
                 "tune": "Dostrój na pierwszej połowie"
             },
+            "superSmartTarget": "Bot dodatkowo sprawdza pierwszy zakup, gdy suma opłat sieciowych przekracza 12% kwoty zlecenia, a kolejne zakupy, gdy dotychczasowy zysk netto jest niższy niż 25% tej kwoty. Przy ocenie dyskonta „Superinteligentny” liczy każdą serię identycznych cen zamknięcia z rzędu tylko raz. Może to umożliwić wcześniejszy zakup lub zablokować kolejne zakupy pod koniec sesji, gdy ceny spadają. Bot sprawdza też, jakie poziomy cen utrzymały się na zamknięciu dwóch kolejnych godzin. Po spadku o co najmniej 30% w ciągu 48 godzin zaostrza warunki zakupu.",
+            "swingPremiumTarget": "Po cenie odniesienia oferta kupna musi pokryć kwotę zlecenia i obie opłaty oraz zapas do 20%. Sprzedaje całą partię, jeśli po odliczeniu opłat otrzyma co najmniej 8% więcej niż wynosi kwota zlecenia. Podczas oczekiwania na tę cenę pozycja może pozostać otwarta i przynosić stratę.",
+            "swingReturnTarget": "Kupuje tylko wtedy, gdy oferta po cenie odniesienia pokrywa kwotę zlecenia i obie opłaty. Zwykle wymaga dodatkowych 15%. Sprzedaje całą partię, jeśli po odliczeniu opłat otrzyma co najmniej 2% więcej niż wynosi kwota zlecenia. Pozycja może pozostać otwarta i stracić na wartości.",
             "title": "Zbuduj własnego bota",
             "units": {
                 "hours": "{value} godz.",
@@ -1507,7 +1660,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Saldo XOR przed sprzedażą {symbol}"
         },
         "receiveToken": "Token handlowy",
         "research": {
@@ -1654,7 +1808,8 @@
             "validationNote": "Każdy test następuje po oknie treningowym z odstępem jednej świecy i nowym kapitałem. Wyszukiwanie parametrów widzi wyłącznie dane treningowe. Powtarzane zmiany reguł po obejrzeniu wyników mogą nadmiernie dopasować je do zbioru testowego; zarezerwuj nowy okres na ocenę końcową.",
             "validationTitle": "Walidacja krzyżowa",
             "validationWalkForward": "Walidacja krocząca",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Ceny na żywo · bez testu"
         },
         "resume": "Wznów",
         "reusableCapital": "Kapitał wielokrotnego użytku",
@@ -2436,19 +2591,19 @@
                 "dismiss": "Odrzuć przewodnik",
                 "receiptError": "Nie udało się pobrać potwierdzenia. Spróbuj ponownie. Zapis spalenia tokenów pozostaje bez zmian."
             },
+            "burnMore": "Spal więcej",
+            "more": "Jak to działa",
             "how": {
                 "enter": "Wpisz, ile XOR chcesz spalić, i sprawdź szacowane TS.",
                 "burn": "Spal je. XOR znikają na zawsze.",
                 "claim": "Odbierz TS na tonswap.org po uruchomieniu, tym samym portfelem."
             },
-            "more": "Jak to działa",
             "steps": {
                 "sent": "Wysłano",
                 "included": "W bloku",
                 "final": "Ostateczne",
                 "reserved": "TS zarezerwowane"
-            },
-            "burnMore": "Spal więcej"
+            }
         },
         "sent": "Spalenie wysłane. Sumy zaktualizują się, gdy blok będzie ostateczny."
     },
@@ -3794,7 +3949,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Pobierz PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3802,10 +3957,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Udostępnij obraz",
+            "telegram": "Udostępnij link na Telegramie",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Udostępnij link na X"
         },
         "sparkline": {
             "ariaLabel": "TAK {yes} / NIE {no}",
@@ -4321,6 +4477,7 @@
     "swap": {
         "confirmSwap": "Potwierdź zamianę",
         "errorFetching": "Błąd podczas pobierania danych",
+        "fiatValueChange": "Zmiana wartości w walucie fiducjarnej",
         "insufficientAmount": "Niewystarczająca kwota w walucie {tokenSymbol}",
         "insufficientLiquidity": "Niewystarczająca płynność",
         "liquidityProviderFee": "Opłata dla dostarczyciela płynności",
@@ -4337,7 +4494,9 @@
     },
     "swapText": "Zamień",
     "tokens": {
-        "assetId": "Identyfikator waluty"
+        "assetId": "Identyfikator waluty",
+        "assetOrder": "Najpierw tokeny natywne według ID aktywa, potem pozostałe według symbolu",
+        "rowOrderHint": "Numery wierszy odpowiadają bieżącemu sortowaniu. Wybierz #, aby wyświetlić najpierw tokeny natywne według ID aktywa, a następnie pozostałe według symbolu."
     },
     "tooltips": {
         "accounts": "Konta to adresy cyfrowe, które przechowują zasoby użytkownika w sieci. Każde konto jest powiązane z unikalnym adresem publicznym i kluczem prywatnym, który umożliwia użytkownikowi dostęp do zasobów i zarządzanie nimi.",

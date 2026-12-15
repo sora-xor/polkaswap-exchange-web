@@ -61,4 +61,25 @@ describe('SScrollbar', () => {
     expect(parseFloat(thumb.style.height)).toBeCloseTo(33.3333, 2);
     expect(move ? parseFloat(move) : NaN).toBeCloseTo(30, 2);
   });
+
+  it.each([
+    [0, 0],
+    [800, 63],
+    [1600, 126],
+    [1610, 126],
+  ])('keeps the minimum-height thumb on the track at scrollTop %i', async (scrollTop, expectedTop) => {
+    const wrapper = mount(SScrollbar);
+    const wrap = wrapper.get('.el-scrollbar__wrap');
+    setScrollMetrics(wrap.element as HTMLElement, { clientHeight: 174, scrollHeight: 1774, scrollTop });
+    await wrap.trigger('scroll');
+
+    const thumb = wrapper.get('.el-scrollbar__bar.is-vertical .el-scrollbar__thumb').element as HTMLElement;
+    const trackHeight = 174 - 8;
+    const thumbHeight = (parseFloat(thumb.style.height) * trackHeight) / 100;
+    const translation = parseFloat(thumb.style.transform.slice('translateY('.length));
+
+    expect(thumbHeight).toBeCloseTo(40);
+    expect((translation * thumbHeight) / 100).toBeCloseTo(expectedTop);
+    wrapper.unmount();
+  });
 });

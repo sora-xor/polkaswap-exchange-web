@@ -2,13 +2,22 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import archiveText from '../../../../public/bot-history/sora-mainnet-hourly-2026-03-01.json?raw';
-import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { parseQuantArchive } from '@/features/bot-trading/quant-loop';
-import { createStudioEngine, encodeStudioLink, normalizeStudioState } from '@/features/bot-trading/quant-studio';
+import {
+  createStudioEngine,
+  defaultStudioState,
+  encodeStudioLink,
+  normalizeStudioState,
+  studioReplay,
+} from '@/features/bot-trading/quant-studio';
 import type { StudioWorkerRequest } from '@/features/bot-trading/quant-studio.worker';
 import { useQuantStudio, type QuantStudioDependencies } from '@/features/bot-trading/useQuantStudio';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
 import type { BotAsset } from '@/features/bot-trading/types';
+
+// Match the verified archive's exact XOR and DAI identifiers instead of the wallet stubs.
+vi.unmock('@/lib/substrate/sdk/assets/consts');
 
 const archive = parseQuantArchive(JSON.parse(archiveText));
 const FEES = {
@@ -30,6 +39,7 @@ const mounted: { unmount(): void }[] = [];
 /** Run the composable inside a component so its unmount cleanup is exercised. */
 function setup(overrides: Partial<QuantStudioDependencies> = {}) {
   let studio!: Studio;
+  const assets = ref(ASSETS);
   const deps: QuantStudioDependencies = {
     loadFees: vi.fn(async () => FEES),
     fetchArchive: vi.fn(async () => archiveText),
@@ -41,13 +51,13 @@ function setup(overrides: Partial<QuantStudioDependencies> = {}) {
   const wrapper = mount(
     defineComponent({
       setup() {
-        studio = useQuantStudio(ref(ASSETS), deps);
+        studio = useQuantStudio(assets, deps);
         return () => h('div');
       },
     })
   );
   mounted.push(wrapper);
-  return { studio, deps, wrapper };
+  return { studio, deps, wrapper, assets };
 }
 
 /** Wait until every view has answered the current choice. */
@@ -74,20 +84,105 @@ describe('useQuantStudio', () => {
     expect(studio.status.value).toBe('idle');
     await studio.start();
     await settle(studio);
-    expect(studio.market.value).toBe('PSWAP');
+    expect(studio.market.value).toBe('DAI');
     expect(studio.info.value?.markets.find((item) => item.symbol === 'ETH')?.tradable).toBe(false);
     expect(studio.costs.value).toEqual({
       networkFeeXor: FEES.networkFeeXor,
       swapFeePercent: FEES.swapFeePercent,
       slippagePercent: '0.5',
     });
-    expect(studio.landscape.value?.recipe).toBe('dip');
-    expect(studio.series.value?.recipe).toBe('dip');
-    expect(studio.replay.value?.candidate.id).toBe('studio:dip:48/15/10:3');
+    expect(studio.smartMarket.value).toBe(true);
+    expect(studio.landscape.value?.recipe).toBe('smart');
+    expect(studio.series.value?.recipe).toBe('smart');
+    expect(studio.replay.value?.candidate.id).toBe('studio:smart:168/50:2');
     expect(deps.loadFees).toHaveBeenCalledTimes(1);
     // Starting again is a no-op once ready.
     await studio.start();
     expect(deps.fetchArchive).toHaveBeenCalledTimes(1);
+  }, 30_000);
+
+  it('replays directional Smart quotes independently of the original cost estimate', async () => {
+    const { studio } = setup();
+    await studio.start();
+    studio.setRecipe('super-smart');
+    await settle(studio);
+    const original = studio.replay.value!;
+    const rates = { sellNetworkFeeXor: '0.15', sellSwapFeePercent: '0.7' };
+    const result = await studio.reviewReplay({ ...FEES, ...rates });
+    expect(result).toEqual(
+      studioReplay(
+        archive.markets.find(({ asset }) => asset.address === DAI.address)!,
+        studio.state.value,
+        { ...studio.costs.value!, ...rates }
+      )
+    );
+    expect(result.second.trades).not.toBe(original.second.trades);
+    expect(studio.replay.value).toBe(original);
+    await expect(studio.reviewReplay(FEES)).rejects.toThrow('bots.errors.quote');
+    await expect(studio.reviewReplay({ ...FEES, ...rates, sellNetworkFeeXor: '2.000000000000000001' })).rejects.toThrow(
+      'bots.errors.config'
+    );
+    await expect(studio.reviewReplay({ ...FEES, ...rates, sellSwapFeePercent: '100' })).rejects.toThrow(
+      'bots.errors.config'
+    );
+    studio.setRecipe('dip');
+    await expect(studio.reviewReplay({ ...FEES, ...rates })).rejects.toThrow('bots.errors.stale');
+  }, 30_000);
+
+  it.each(['smart', 'super-smart', 'super-smart-flex'] as const)(
+    'restores linked %s settings on DAI and respects a later explicit fallback selection',
+    async (id) => {
+      const { studio } = setup();
+      const smart = normalizeStudioState({ recipe: id, values: { window: 120, amount: 1, ceiling: 25 } });
+      expect(studio.applyLink(encodeStudioLink('PSWAP', smart))).toBe(false);
+      expect(studio.applyLink(encodeStudioLink('DAI', smart))).toBe(true);
+      await studio.start();
+      expect(studio.state.value).toEqual(smart);
+      studio.setValues({ window: 144 });
+      studio.setMarket('PSWAP');
+      expect(studio.smartMarket.value).toBe(false);
+      expect(studio.state.value).toMatchObject({ recipe: 'dip', values: { amount: 1 } });
+      studio.setRecipe(id);
+      expect(studio.state.value.recipe).toBe('dip');
+      studio.probe(smart);
+      expect(studio.pending.probe).toBe(false);
+      studio.setMarket('DAI');
+      expect(studio.state.value).toEqual({ recipe: id, values: { ...smart.values, window: 144 } });
+      studio.setMarket('PSWAP');
+      studio.setRecipe('dip');
+      studio.setMarket('DAI');
+      await settle(studio);
+      expect(studio.replay.value?.candidate.id).toBe('studio:dip:48/15/10:1');
+    },
+    30_000
+  );
+
+  it('requires the exact eligible DAI asset and rechecks it when the asset list changes', async () => {
+    const { studio, assets } = setup();
+    assets.value = ASSETS.map((item) => (item.address === DAI.address ? { ...item, decimals: 6 } : item));
+    await studio.start();
+    expect(studio.market.value).toBe('DAI');
+    expect(studio.smartMarket.value).toBe(false);
+    expect(studio.state.value).toEqual(defaultStudioState('dip'));
+    expect(studio.applyLink(encodeStudioLink('DAI', defaultStudioState('smart')))).toBe(false);
+    assets.value = ASSETS;
+    await settle(studio);
+    expect(studio.state.value).toEqual(defaultStudioState('smart'));
+    expect(studio.replay.value?.candidate.quotePolicy).toBe('smart');
+    assets.value = ASSETS.filter((item) => item.address !== XOR.address);
+    expect(studio.state.value).toEqual(defaultStudioState('dip'));
+  }, 30_000);
+
+  it('rejects Smart for an archived DAI lookalike even when genuine DAI is in the wallet', async () => {
+    const lookalike = archiveText.replaceAll(DAI.address, '0x' + 'cd'.repeat(32));
+    const { studio } = setup({ fetchArchive: async () => lookalike });
+    await studio.start();
+    expect(studio.status.value).toBe('ready');
+    expect(studio.market.value).toBe('DAI');
+    expect(studio.smartMarket.value).toBe(false);
+    expect(studio.applyLink(encodeStudioLink('DAI', defaultStudioState('smart')))).toBe(false);
+    expect(studio.applyLink(encodeStudioLink('DAI', defaultStudioState('super-smart')))).toBe(false);
+    expect(studio.state.value).toEqual(defaultStudioState('dip'));
   }, 30_000);
 
   it('follows recipe, value and market changes, keeping the order size and ignoring thin markets', async () => {
@@ -96,15 +191,15 @@ describe('useQuantStudio', () => {
     await settle(studio);
     studio.setRecipe('oversold');
     expect(studio.state.value.recipe).toBe('oversold');
-    expect(studio.state.value.values.amount).toBe(3);
+    expect(studio.state.value.values.amount).toBe(2);
     studio.setValues({ level: 23 });
     expect(studio.state.value.values.level).toBe(25);
     studio.setMarket('ETH');
-    expect(studio.market.value).toBe('PSWAP');
-    studio.setMarket('DAI');
-    await settle(studio);
     expect(studio.market.value).toBe('DAI');
-    expect(studio.replay.value?.candidate.id).toBe('studio:oversold:12/25/48/5:3');
+    studio.setMarket('PSWAP');
+    await settle(studio);
+    expect(studio.market.value).toBe('PSWAP');
+    expect(studio.replay.value?.candidate.id).toBe('studio:oversold:12/25/48/5:2');
   }, 30_000);
 
   it('refreshes every view after an hourly close while retaining the market and strategy settings', async () => {
@@ -220,6 +315,7 @@ describe('useQuantStudio', () => {
 
   it('answers only the latest choice when values change faster than jobs finish', async () => {
     const { studio } = setup();
+    studio.setRecipe('dip');
     await studio.start();
     await settle(studio);
     for (const buy of [10, 12.5, 20, 25, 30]) studio.setValues({ buy });
@@ -231,6 +327,7 @@ describe('useQuantStudio', () => {
 
   it('replays hovered choices exactly for tooltips without changing the current choice', async () => {
     const { studio } = setup();
+    studio.setRecipe('dip');
     await studio.start();
     await settle(studio);
     const hovered = normalizeStudioState({ recipe: 'dip', values: { ...studio.state.value.values, window: 96 } });
@@ -298,7 +395,7 @@ describe('useQuantStudio', () => {
     await studio.start();
     await settle(studio);
     expect(terminate).toHaveBeenCalled();
-    expect(studio.replay.value?.candidate.id).toBe('studio:dip:48/15/10:3');
+    expect(studio.replay.value?.candidate.id).toBe('studio:smart:168/50:2');
     expect(deps.fetchArchive).toHaveBeenCalledTimes(1);
   }, 30_000);
 

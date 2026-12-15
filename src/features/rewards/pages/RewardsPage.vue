@@ -212,11 +212,10 @@
 import { CodecString, FPNumber } from '@/lib/substrate/sdk';
 import { KnownAssets, KnownSymbols } from '@/lib/substrate/sdk/assets/consts';
 import { RewardType } from '@/lib/substrate/sdk/rewards/consts';
-import { computed, onBeforeUnmount, onMounted, onUnmounted, toRef, watch } from 'vue';
+import { computed, onBeforeUnmount, toRef, watch } from 'vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useInternalConnect } from '@/composables/useInternalConnect';
-import { useNotification } from '@/composables/useNotification';
 import { useSubscriptions } from '@/composables/useSubscriptions';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
@@ -295,17 +294,21 @@ const {
   disconnectExternalNetwork,
   getEvmProviderIcon,
 } = useWalletConnect();
-const { showAppNotification } = useNotification();
 const { loading, withNotifications } = useTransaction({ parentLoading: parentLoadingRef });
 const assetsStore = useAssetsStore();
 const rewardsStore = useRewardsStore();
 const settingsStore = useSettingsStore();
 const walletStore = useWalletStore();
 
-const subscribeOnRewardsAction = () => rewardsStore.subscribeOnRewards();
+/** Restart external reads too when the SORA v2 account or connection changes. */
+const subscribeOnRewardsAction = () => {
+  const subscriptions = rewardsStore.subscribeOnRewards();
+  if (isLoggedIn.value && evmAddress.value) void rewardsStore.getExternalRewards(evmAddress.value);
+  return subscriptions;
+};
 const unsubscribeFromRewardsAction = () => rewardsStore.unsubscribeFromRewards();
 
-const { subscriptionsDataLoading, withApi: withSubscriptionsApi } = useSubscriptions({
+const { subscriptionsDataLoading } = useSubscriptions({
   parentLoading: parentLoadingRef,
   startSubscriptions: [subscribeOnRewardsAction],
   resetSubscriptions: [unsubscribeFromRewardsAction],
@@ -339,9 +342,7 @@ const rewardsByAssetsList = computed(() => rewardsStore.rewardsByAssetsList as R
 const libraryTheme = computed(() => (settingsStore.libraryTheme ?? Theme.LIGHT) as Theme);
 
 const setSelectedRewardsAction = (payload: SelectedRewards) => rewardsStore.setSelectedRewards(payload);
-const getExternalRewardsAction = (address: string) => rewardsStore.getExternalRewards(address);
 const claimRewardsAction = (payload: ClaimRewardsParams) => rewardsStore.claimRewards(payload);
-const resetRewards = () => rewardsStore.reset();
 
 const transactionStepsCount = computed(() => (externalRewardsSelected.value ? 2 : 1));
 const rewardsReceivedFlag = computed(() => receivedRewards.value.length !== 0);
@@ -587,18 +588,15 @@ const actionButtonText = computed(() => {
 });
 
 const actionButtonDisabled = computed(
-  () => rewardsClaiming.value || (isLoggedIn.value && (!rewardsAvailable.value || isInsufficientBalance.value))
+  () =>
+    rewardsClaiming.value ||
+    (isLoggedIn.value &&
+      (actionButtonLoading.value || !rewardsAvailable.value || !fee.value || isInsufficientBalance.value))
 );
 
 const changeWalletEvm = computed(() => Boolean(evmProvider.value));
 
 const viewLoading = computed(() => parentLoadingRef.value || subscriptionsDataLoading.value || loading.value);
-
-const checkExternalRewards = async (showNotification = false): Promise<void> => {
-  if (!isLoggedIn.value) return;
-
-  await getRewardsProcess(showNotification);
-};
 
 let lastRewardFiatPriceRefreshKey = '';
 
@@ -624,14 +622,6 @@ const ensureRewardFiatPrices = async (): Promise<void> => {
   }
 };
 
-const getRewardsProcess = async (showNotification = false): Promise<void> => {
-  await getExternalRewardsAction(evmAddress.value);
-
-  if (!rewardsAvailable.value && showNotification) {
-    showAppNotification(t('rewards.notification.empty'));
-  }
-};
-
 const claimRewardsProcess = async (): Promise<void> => {
   const internalAddress = soraAddress.value;
   const externalAddress = evmAddress.value;
@@ -641,8 +631,9 @@ const claimRewardsProcess = async (): Promise<void> => {
   if (externalAddress && externalRewardsSelected.value) {
     const isConnected = await ethersUtil.checkAccountIsConnected(externalAddress);
 
-    if (!isConnected) return;
+    if (!isConnected || internalAddress !== soraAddress.value || externalAddress !== evmAddress.value) return;
   }
+  if (actionButtonDisabled.value) return;
 
   await withNotifications(async () => {
     await claimRewardsAction({ internalAddress, externalAddress });
@@ -662,10 +653,10 @@ const handleAction = async (): Promise<void> => {
 
 watch(
   evmAddress,
-  () => {
-    void checkExternalRewards();
+  (address) => {
+    if (isLoggedIn.value) void rewardsStore.getExternalRewards(address);
   },
-  { flush: 'post' }
+  { flush: 'sync' }
 );
 
 watch(
@@ -676,18 +667,8 @@ watch(
   { flush: 'post', immediate: true }
 );
 
-onMounted(async () => {
-  await withSubscriptionsApi(async () => {
-    await checkExternalRewards();
-  });
-});
-
 onBeforeUnmount(() => {
   disconnectExternalNetwork();
-});
-
-onUnmounted(() => {
-  resetRewards();
 });
 </script>
 

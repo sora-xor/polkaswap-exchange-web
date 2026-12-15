@@ -3,8 +3,12 @@
     <GenericPageHeader class="page-header-title--moonpay-history" @back="navigateToDepositOptions" has-button-back>
       <template #title="">{{ t('fiatPayment.historyTitle') }}</template>
     </GenericPageHeader>
-    <component :is="currentTab"></component>
-    <s-button v-if="!isLoggedIn" class="go-wallet-btn" type="primary" @click="connectSoraWallet">{{
+    <template v-if="isLoggedIn">
+      <component :is="currentTab"></component>
+      <MoonpayConfirmation />
+      <MoonpayNotification />
+    </template>
+    <s-button v-else class="go-wallet-btn" type="primary" @click="connectSoraWallet">{{
       t('connectWalletText')
     }}</s-button>
   </div>
@@ -21,6 +25,8 @@ import { PageNames } from '@/consts';
 import { createAsyncComponent } from '@/shared/ui/async';
 import { FiatOptionTabs } from '@/types/tabs';
 import DepositMoonpayHistory from '@/features/deposit/components/moonpay/MoonpayHistory.vue';
+import MoonpayConfirmation from '@/features/deposit/components/moonpay/Confirmation.vue';
+import MoonpayNotification from '@/features/deposit/components/moonpay/Notification.vue';
 
 const GenericPageHeader = createAsyncComponent(() => import('@/components/shared/GenericPageHeader.vue'));
 
@@ -29,6 +35,8 @@ export default defineComponent({
   components: {
     GenericPageHeader,
     MoonpayHistory: DepositMoonpayHistory,
+    MoonpayConfirmation,
+    MoonpayNotification,
   },
   setup() {
     const router = useRouter();

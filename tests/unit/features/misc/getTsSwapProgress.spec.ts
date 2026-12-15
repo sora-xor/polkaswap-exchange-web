@@ -327,6 +327,27 @@ describe('Get TS verified swap progress', () => {
     await flush();
     expect(view.progress.value.state).toBe('unavailable');
   });
+  it('keeps the next review open while refreshing an unchanged finalized swap', async () => {
+    useGetTsPlan().trackTransaction('swap', hash);
+    const scope = effectScope();
+    scopes.push(scope);
+    const view = scope.run(() => useGetTsSwapProgress())!;
+    await flush();
+    const receipt = view.progress.value;
+    expect(receipt.state).toBe('received');
+    const refreshing = view.refresh();
+    expect(view.progress.value).toBe(receipt);
+    await refreshing;
+    expect(view.progress.value).toBe(receipt);
+    expect(calls.events).toHaveBeenCalledTimes(1);
+    selectedChain = Object.create(chain) as typeof chain;
+    calls.events.mockRejectedValueOnce(new Error('offline'));
+    const reconnecting = view.refresh();
+    expect(view.progress.value.state).toBe('unavailable');
+    await reconnecting;
+    expect(view.progress.value.state).toBe('unavailable');
+    expect(calls.events).toHaveBeenCalledTimes(2);
+  });
   it('observes only tracked current-account mainnet swaps and revokes display on disconnect', async () => {
     const scope = effectScope();
     scopes.push(scope);

@@ -1,6 +1,8 @@
-import { PolkaswapMcpInvocationError, invokePolkaswapMcpTool, listPolkaswapMcpTools } from './mcp/catalogue.mjs';
+import { loadAsyncImportWithRetry } from '@/shared/asyncImport';
 
 import type { PolkaswapAgentApi } from './types';
+
+type Catalogue = typeof import('./mcp/catalogue.mjs');
 
 type WebMcpAnnotations = Readonly<Record<string, unknown>> & {
   readonly readOnlyHint?: boolean;
@@ -83,8 +85,8 @@ class WebMcpCancellationError extends Error {
 }
 
 /** Narrows the JavaScript catalogue's structured invocation error. */
-function isCatalogueInvocationError(error: unknown): error is CatalogueInvocationError {
-  return error instanceof PolkaswapMcpInvocationError;
+function isCatalogueInvocationError(error: unknown, catalogue: Catalogue): error is CatalogueInvocationError {
+  return error instanceof catalogue.PolkaswapMcpInvocationError;
 }
 
 /**
@@ -117,8 +119,8 @@ function isTopLevelDocument(targetDocument: Document): boolean {
 }
 
 /** Converts thrown values into a safe, stable browser-visible Error. */
-function normalizeInvocationError(error: unknown): NormalizedInvocationError {
-  if (isCatalogueInvocationError(error)) {
+function normalizeInvocationError(error: unknown, catalogue: Catalogue): NormalizedInvocationError {
+  if (isCatalogueInvocationError(error, catalogue)) {
     const code = typeof error.code === 'string' && error.code ? error.code : FALLBACK_ERROR_CODE;
     const message = typeof error.message === 'string' && error.message ? error.message : FALLBACK_ERROR_MESSAGE;
     const normalized = Object.assign(new Error(message), { code }) as NormalizedInvocationError;
@@ -163,7 +165,7 @@ function awaitWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<
 }
 
 /** Builds the imperative WebMCP definition for one read-only catalogue tool. */
-function toWebMcpTool(agent: PolkaswapAgentApi, tool: PolkaswapMcpToolDescriptor): WebMcpTool {
+function toWebMcpTool(agent: PolkaswapAgentApi, tool: PolkaswapMcpToolDescriptor, catalogue: Catalogue): WebMcpTool {
   const definition: WebMcpTool = {
     name: tool.name,
     description: tool.description,
@@ -174,10 +176,10 @@ function toWebMcpTool(agent: PolkaswapAgentApi, tool: PolkaswapMcpToolDescriptor
 
       try {
         // WebMCP serializes this raw structured value for the invoking agent.
-        return await awaitWithSignal(invokePolkaswapMcpTool(agent, tool.name, input), options.signal);
+        return await awaitWithSignal(catalogue.invokePolkaswapMcpTool(agent, tool.name, input), options.signal);
       } catch (error) {
         if (error instanceof WebMcpCancellationError) throw error;
-        throw normalizeInvocationError(error);
+        throw normalizeInvocationError(error, catalogue);
       }
     },
   };
@@ -204,8 +206,7 @@ export async function registerPolkaswapWebMcpTools(
   targetDocument?: Document
 ): Promise<WebMcpCleanup> {
   const resolvedDocument = (targetDocument ?? (typeof document === 'undefined' ? undefined : document)) as
-    | WebMcpDocument
-    | undefined;
+    WebMcpDocument | undefined;
 
   if (!resolvedDocument || !isTopLevelDocument(resolvedDocument)) return NOOP_CLEANUP;
 
@@ -243,11 +244,12 @@ export async function registerPolkaswapWebMcpTools(
   };
 
   const ready = (async () => {
-    const tools = (listPolkaswapMcpTools() as PolkaswapMcpToolDescriptor[]).filter(isReadOnlyTool);
-
     try {
+      // Only capable top-level documents need the catalogue. Concurrent callers share this registration.
+      const catalogue = await loadAsyncImportWithRetry(() => import('./mcp/catalogue.mjs'));
+      const tools = (catalogue.listPolkaswapMcpTools() as PolkaswapMcpToolDescriptor[]).filter(isReadOnlyTool);
       for (const tool of tools) {
-        await context.registerTool(toWebMcpTool(agent, tool), { signal: controller.signal });
+        await context.registerTool(toWebMcpTool(agent, tool, catalogue), { signal: controller.signal });
         registeredNames.push(tool.name);
       }
     } catch (error) {

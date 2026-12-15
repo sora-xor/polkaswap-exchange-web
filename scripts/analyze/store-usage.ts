@@ -1,5 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { readSourceFiles } from './source-files';
 
 export type StoreAccessType = 'state' | 'getters' | 'commit' | 'dispatch';
 
@@ -43,26 +46,6 @@ export type StoreUsageCliOptions = {
 };
 
 const DEFAULT_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '.vue']);
-
-const SKIP_DIRECTORIES = new Set([
-  '.git',
-  '.husky',
-  '.idea',
-  '.vscode',
-  '.yarn',
-  '.changeset',
-  '.nyc_output',
-  'coverage',
-  'dist',
-  'docs',
-  'node_modules',
-  'public',
-  'vendor',
-  'tmp',
-  'cypress',
-  'playwright-report',
-  'test-results',
-]);
 
 const STORE_ACCESS_PATTERN = /store\??\.(state|getters|commit|dispatch)/g;
 
@@ -128,34 +111,6 @@ export const parseStoreUsageArgs = (argv: string[]): StoreUsageCliOptions => {
   };
 };
 
-const toPosixRelative = (absolutePath: string, root: string): string => {
-  const relative = path.relative(root, absolutePath);
-  return relative.split(path.sep).join('/');
-};
-
-const shouldSkipDir = (dirPath: string): boolean => {
-  const parts = dirPath.split(path.sep);
-  return parts.some((part) => SKIP_DIRECTORIES.has(part));
-};
-
-async function collectFiles(root: string, current: string, results: string[]): Promise<void> {
-  const entries = await fs.readdir(current, { withFileTypes: true });
-
-  for (const entry of entries) {
-    const fullPath = path.join(current, entry.name);
-    if (entry.isDirectory()) {
-      const relative = path.relative(root, fullPath);
-      if (shouldSkipDir(relative)) continue;
-      await collectFiles(root, fullPath, results);
-      continue;
-    }
-    if (!entry.isFile()) continue;
-    const ext = path.extname(entry.name);
-    if (!DEFAULT_EXTENSIONS.has(ext)) continue;
-    results.push(fullPath);
-  }
-}
-
 export const inferStoreUsageDomain = (relativePath: string): string => {
   const normalized = relativePath.replace(/\\/g, '/');
   if (!normalized.startsWith('src/')) {
@@ -212,8 +167,7 @@ export const extractStoreAccesses = (content: string): Array<Omit<StoreAccess, '
   const lines = content.split(/\r?\n/);
 
   lines.forEach((line, index) => {
-    const lineMatches = line.matchAll(/store\??\.(state|getters|commit|dispatch)/g);
-    for (const match of lineMatches) {
+    for (const match of line.matchAll(STORE_ACCESS_PATTERN)) {
       const type = match[1] as StoreAccessType;
       const column = (match.index ?? 0) + 1;
       matches.push({
@@ -228,32 +182,20 @@ export const extractStoreAccesses = (content: string): Array<Omit<StoreAccess, '
   return matches;
 };
 
+/** Find direct store references and group them by source domain in stable report order. */
 export const findStoreAccesses = async (root: string): Promise<StoreAccess[]> => {
-  const files: string[] = [];
-  await collectFiles(root, root, files);
-
   const usages: StoreAccess[] = [];
+  const sources = readSourceFiles(root, { extensions: DEFAULT_EXTENSIONS, ignoredFiles: INTERNAL_IGNORE });
 
-  await Promise.all(
-    files.map(async (file) => {
-      const relativePath = toPosixRelative(file, root);
-      if (INTERNAL_IGNORE.has(relativePath)) return;
+  for await (const { file, content } of sources) {
+    const occurrences = extractStoreAccesses(content);
+    if (!occurrences.length) continue;
 
-      const raw = await fs.readFile(file, 'utf8');
-
-      const occurrences = extractStoreAccesses(raw);
-      if (!occurrences.length) return;
-
-      const domain = inferStoreUsageDomain(relativePath);
-      occurrences.forEach((occurrence) => {
-        usages.push({
-          file: relativePath,
-          domain,
-          ...occurrence,
-        });
-      });
-    })
-  );
+    const domain = inferStoreUsageDomain(file);
+    for (const occurrence of occurrences) {
+      usages.push({ file, domain, ...occurrence });
+    }
+  }
 
   usages.sort((a, b) => {
     if (a.domain === b.domain) {
@@ -410,15 +352,6 @@ const writeFileSafe = async (targetPath: string | undefined, contents: string): 
   await fs.writeFile(targetPath, contents, 'utf8');
 };
 
-const toFileUrl = (filePath: string): string => {
-  const resolved = path.resolve(filePath);
-  const normalized = resolved.replace(/\\/g, '/');
-  if (/^[a-zA-Z]:\//.test(normalized)) {
-    return `file:///${normalized}`;
-  }
-  return `file://${normalized.startsWith('/') ? '' : '/'}${normalized}`;
-};
-
 export const runStoreUsageAudit = async (options: StoreUsageCliOptions): Promise<StoreUsageReport> => {
   const accesses = await findStoreAccesses(options.root);
   const report = summarizeStoreAccesses(accesses);
@@ -439,12 +372,9 @@ const main = async (): Promise<void> => {
   );
 };
 
-if (process.argv[1]) {
-  const entryUrl = toFileUrl(process.argv[1]);
-  if (import.meta.url === entryUrl) {
-    void main().catch((error) => {
-      console.error(error instanceof Error ? error.message : error);
-      process.exitCode = 1;
-    });
-  }
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
 }

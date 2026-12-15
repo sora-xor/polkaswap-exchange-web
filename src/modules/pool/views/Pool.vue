@@ -171,10 +171,11 @@ const getLiquidityAsset = (address: string, decimals: number): AccountAsset => {
   } as AccountAsset;
 };
 
+/** Format pooled balances using each underlying asset's precision, which may differ from LP precision. */
 const accountLiquidityData = computed<LiquidityItem[]>(() => {
   const items = accountLiquidity.value.map((liquidity) => {
     const firstAsset = getLiquidityAsset(liquidity.firstAddress, liquidity.decimals);
-    const secondAsset = getLiquidityAsset(liquidity.secondAddress, liquidity.decimals2 || liquidity.decimals);
+    const secondAsset = getLiquidityAsset(liquidity.secondAddress, liquidity.decimals2 ?? liquidity.decimals);
     const firstAssetSymbol = getAssetSymbol(firstAsset);
     const secondAssetSymbol = getAssetSymbol(secondAsset);
 
@@ -182,11 +183,11 @@ const accountLiquidityData = computed<LiquidityItem[]>(() => {
       ...liquidity,
       firstAsset,
       firstAssetSymbol,
-      firstBalanceFormatted: formatCodecNumber(liquidity.firstBalance, liquidity.decimals),
+      firstBalanceFormatted: formatCodecNumber(liquidity.firstBalance, firstAsset.decimals),
       firstBalanceFiat: firstAsset ? getFiatAmountByCodecString(liquidity.firstBalance, firstAsset) : null,
       secondAsset,
       secondAssetSymbol,
-      secondBalanceFormatted: formatCodecNumber(liquidity.secondBalance, liquidity.decimals),
+      secondBalanceFormatted: formatCodecNumber(liquidity.secondBalance, secondAsset.decimals),
       secondBalanceFiat: secondAsset ? getFiatAmountByCodecString(liquidity.secondBalance, secondAsset) : null,
       poolShareFormatted: `${formatStringValue(liquidity.poolShare)}%`,
       apyFormatted: getPoolApyFormatted(liquidity.firstAddress, liquidity.secondAddress),

@@ -17,8 +17,8 @@
               :asset="asset"
               :pinned="isAssetPinned(asset)"
               with-fiat
-              with-clickable-logo
-              @show-details="handleOpenAssetDetails"
+              :with-tabindex="permissions.showAssetDetails"
+              @click="handleOpenAssetDetails(asset)"
               @pin="handlePin"
             >
               <template #value="slotAsset">
@@ -39,6 +39,7 @@
                     wrapper-tag="span"
                     placement="top"
                     tabindex="0"
+                    @click.stop
                   >
                     <span class="asset-value-locked p4" :aria-label="getLockedBalanceTooltipLabel(slotAsset)">
                       <s-icon name="lock-16" size="12px"></s-icon>
@@ -68,7 +69,7 @@
                   alternative
                   :tooltip="t('assets.send')"
                   :aria-label="t('assets.send')"
-                  @click="handleAssetSend(slotAsset)"
+                  @click.stop="handleAssetSend(slotAsset)"
                 >
                   <s-icon name="finance-send-24" size="24"></s-icon>
                 </s-button>
@@ -80,7 +81,7 @@
                   alternative
                   :tooltip="t('assets.swap')"
                   :aria-label="t('assets.swap')"
-                  @click="handleAssetSwap(slotAsset)"
+                  @click.stop="handleAssetSwap(slotAsset)"
                 >
                   <s-icon name="arrows-swap-24" size="24"></s-icon>
                 </s-button>
@@ -92,10 +93,28 @@
                   alternative
                   :tooltip="t('assets.details')"
                   :aria-label="t('assets.details')"
-                  @click="handleOpenAssetDetails(slotAsset)"
+                  @click.stop="handleOpenAssetDetails(slotAsset)"
                 >
                   <s-icon name="arrows-chevron-right-rounded-24" size="24"></s-icon>
                 </s-button>
+                <s-tooltip
+                  v-if="canHideAsset(asset.address)"
+                  wrapper-tag="span"
+                  placement="top"
+                  show-on-focus
+                  :content="t('asset.hide')"
+                >
+                  <s-button
+                    class="wallet-assets__button hide-asset"
+                    type="action"
+                    size="small"
+                    alternative
+                    :aria-label="`${t('asset.hide')} ${asset.symbol}`"
+                    @click.stop="setAssetHidden(asset.address, true)"
+                  >
+                    <icon-eye-off aria-hidden="true" width="20" height="20" />
+                  </s-button>
+                </s-tooltip>
               </template>
             </asset-list-item>
             <s-divider :key="`${index}-divider`" class="wallet-assets-divider"></s-divider>
@@ -109,6 +128,24 @@
         <div v-if="showEmptyAssets" class="wallet-assets--empty">{{ t('addAsset.empty') }}</div>
       </div>
     </s-scrollbar>
+
+    <details v-if="hiddenAssets.length" class="wallet-assets-hidden">
+      <summary>{{ t('asset.hidden') }} ({{ hiddenAssets.length }})</summary>
+      <ul>
+        <li v-for="asset in hiddenAssets" :key="asset.address">
+          <strong>{{ asset.symbol }}</strong>
+          <token-address :address="asset.address" :show-name="false" />
+          <s-button
+            type="link"
+            size="small"
+            :aria-label="`${t('filter.show')} ${asset.symbol}`"
+            @click="setAssetHidden(asset.address, false)"
+          >
+            {{ t('filter.show') }}
+          </s-button>
+        </li>
+      </ul>
+    </details>
 
     <s-button
       v-if="permissions.addAssets"
@@ -133,12 +170,15 @@ import { useFormattedAmount } from '../composables/useFormattedAmount';
 import { useLoading } from '../composables/useLoading';
 import { useWalletTranslation } from '../composables/useWalletTranslation';
 import { useWalletStore } from '@/stores/wallet';
+import { IconEyeOff } from '@/lib/soramitsu-ui/components/icons';
+import { canHideAsset } from '@/stores/wallet/assetVisibility';
 
 import { RouteNames, HiddenValue, WalletFilteringOptions } from '../consts';
 import { mergeVisibleAssetOrder } from './walletAssetsOrder';
 
 import AssetListItem from './AssetListItem.vue';
 import FormattedAmountWithFiatValue from './FormattedAmountWithFiatValue.vue';
+import TokenAddress from './TokenAddress.vue';
 import WalletAssetsHeadline from './WalletAssetsHeadline.vue';
 
 import type { WalletAssetFilters, WalletPermissions } from '../consts';
@@ -162,7 +202,9 @@ type DraggableMoveEvent<T> = {
 export default {
   components: {
     AssetListItem,
+    IconEyeOff,
     FormattedAmountWithFiatValue,
+    TokenAddress,
     WalletAssetsHeadline,
     draggable,
   },
@@ -222,6 +264,9 @@ export default {
         assetList.value = mergeVisibleAssetOrder(assetList.value, sortedVisibleAssets, showAsset);
       },
     });
+    const hiddenAssets = computed(() =>
+      assetList.value.filter((asset) => walletStore.hiddenAssetAddresses.has(asset.address))
+    );
     const assetsAreHidden = computed(() => visibleAssetList.value.length === 0);
     const showEmptyAssets = computed(() => assetsAreHidden.value && !assetsLoading.value);
     const formattedAccountAssets = computed(() =>
@@ -398,7 +443,9 @@ export default {
       navigate({ name: RouteNames.WalletSend, params: { asset } });
     }
 
+    /** Let the logo, amounts, name and empty row space use the same navigation as the chevron. */
     function handleOpenAssetDetails(asset: AccountAsset): void {
+      if (!permissions.value.showAssetDetails) return;
       navigate({ name: RouteNames.WalletAssetDetails, params: { asset } });
     }
 
@@ -415,6 +462,8 @@ export default {
     }
 
     function showAsset(asset: AccountAsset): boolean {
+      if (walletStore.hiddenAssetAddresses.has(asset.address)) return false;
+
       const tokenType = (filters.value as WalletAssetFilters).option;
       const showWhitelistedOnly = (filters.value as WalletAssetFilters).verifiedOnly;
       const hideZeroBalance = (filters.value as WalletAssetFilters).zeroBalance;
@@ -455,6 +504,9 @@ export default {
       isAssetPinned: isAssetPinned.value,
       assetList,
       visibleAssetList,
+      hiddenAssets,
+      canHideAsset,
+      setAssetHidden: walletStore.setAssetHidden,
       assetsAreHidden,
       showEmptyAssets,
       computedClasses,
@@ -562,7 +614,7 @@ $padding: 5px;
   }
 
   .asset {
-    gap: 12px;
+    gap: 6px;
     box-sizing: border-box;
     height: auto;
     min-height: var(--s-asset-item-height--fiat);
@@ -698,6 +750,17 @@ $padding: 5px;
   }
 }
 
+@media (max-width: 360px) {
+  .wallet-assets .asset {
+    gap: 4px;
+    padding-inline: 6px;
+
+    &-info {
+      flex-wrap: wrap;
+    }
+  }
+}
+
 .wallet-assets-locked-tooltip {
   .asset-value-locked-tooltip {
     min-width: 190px;
@@ -765,6 +828,41 @@ $padding: 5px;
 
     :deep(.s-button__text) {
       letter-spacing: 0 !important;
+    }
+  }
+
+  &-hidden {
+    margin-top: 8px;
+    font-size: var(--s-font-size-small);
+
+    summary {
+      padding: 8px 0;
+      color: var(--s-color-action-text);
+      cursor: pointer;
+    }
+
+    ul {
+      max-height: 160px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    button {
+      margin-inline-start: auto;
     }
   }
 

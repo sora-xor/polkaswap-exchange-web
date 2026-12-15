@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { reactive, ref, type Ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 import { mountSetup } from '@stubs/mountSetup';
@@ -6,6 +6,7 @@ import { mountSetup } from '@stubs/mountSetup';
 const resetTxDetailsId = vi.hoisted(() => vi.fn());
 const handleAccountAction = vi.hoisted(() => vi.fn());
 const navigate = vi.hoisted(() => vi.fn());
+const getMSTName = vi.hoisted(() => vi.fn(() => ''));
 const walletStore = vi.hoisted(() => ({
   permissions: {},
   isMSTAvailable: false,
@@ -18,8 +19,13 @@ const walletStore = vi.hoisted(() => ({
   resetTxDetailsId,
 }));
 
+vi.mock('@/lib/substrate/sdk', async () => {
+  const sdk = await import('@stubs/sora-sdk');
+  return { ...sdk, api: { ...sdk.api, mst: { getMSTName } } };
+});
+
 vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => walletStore,
+  useWalletStore: () => reactive(walletStore),
 }));
 
 vi.mock('@/platform/wallet/navigation', () => ({
@@ -65,9 +71,23 @@ import Wallet from '@/lib/soraneo-wallet/src/components/Wallet.vue';
 import { AccountActionTypes, WalletTabs } from '@/lib/soraneo-wallet/src/consts';
 import walletSource from '@/lib/soraneo-wallet/src/components/Wallet.vue?raw';
 
+/** Dashboard state exercised by the setup harness, including the reactive MST transitions. */
+type DashboardState = {
+  currentTab: Ref<WalletTabs>;
+  currentTabComponent: Ref<unknown>;
+  dialogMSTNameChange: Ref<boolean>;
+  mstOnboardingDialog: Ref<boolean>;
+  handleMST: () => void;
+  isMultisig: () => boolean;
+  handleBack: () => void;
+  handleSwitchAccount: () => void;
+  handleAccountActionType: (action: AccountActionTypes) => void;
+};
+const dashboard = Wallet as unknown as { setup: () => DashboardState };
+
 describe('Wallet Wallet', () => {
   it('resolves the selected wallet tab to a Vue component instead of a raw string tag', () => {
-    const { state } = mountSetup(Wallet as any, {}, { emit: vi.fn() });
+    const { state } = mountSetup(dashboard, {}, { emit: vi.fn() });
 
     expect(state.currentTabComponent.value).toMatchObject({ name: 'WalletAssetsStub' });
 
@@ -81,7 +101,7 @@ describe('Wallet Wallet', () => {
     walletStore.isMstAddressExist = false;
     walletStore.isMSTAvailable = false;
     walletStore.selectedTransaction = null;
-    const { state } = mountSetup(Wallet as any, {}, { emit: vi.fn() });
+    const { state } = mountSetup(dashboard, {}, { emit: vi.fn() });
 
     state.handleMST();
 
@@ -89,9 +109,37 @@ describe('Wallet Wallet', () => {
     expect(state.mstOnboardingDialog.value).toBe(true);
   });
 
+  it('opens settings for a newly created multisig without reloading the dashboard', () => {
+    const wallet = reactive(walletStore);
+    wallet.isMSTAvailable = true;
+    wallet.isMstAddressExist = false;
+    wallet.isMST = false;
+    const { state } = mountSetup(dashboard, {}, { emit: vi.fn() });
+
+    state.handleMST();
+    expect(state.mstOnboardingDialog.value).toBe(true);
+    state.mstOnboardingDialog.value = false;
+    getMSTName.mockReturnValue('Treasury');
+    wallet.isMstAddressExist = true;
+    wallet.isMST = true;
+    state.handleMST();
+
+    expect(state.dialogMSTNameChange.value).toBe(true);
+    expect(state.mstOnboardingDialog.value).toBe(false);
+    expect(state.isMultisig()).toBe(true);
+
+    wallet.isMstAddressExist = false;
+    wallet.isMST = false;
+    getMSTName.mockReturnValue('');
+    state.dialogMSTNameChange.value = false;
+    state.handleMST();
+    expect(state.mstOnboardingDialog.value).toBe(true);
+    wallet.isMSTAvailable = false;
+  });
+
   it('resets selected transaction details when navigating back from the details view', () => {
     walletStore.selectedTransaction = { id: 'tx-1' };
-    const { state } = mountSetup(Wallet as any, {}, { emit: vi.fn() });
+    const { state } = mountSetup(dashboard, {}, { emit: vi.fn() });
 
     state.handleBack();
 
@@ -125,7 +173,7 @@ describe('Wallet Wallet', () => {
   it('routes account switching through the wallet store navigation boundary', () => {
     navigate.mockClear();
     walletStore.selectedTransaction = null;
-    const { state } = mountSetup(Wallet as any, {}, { emit: vi.fn() });
+    const { state } = mountSetup(dashboard, {}, { emit: vi.fn() });
 
     state.handleSwitchAccount();
 
@@ -135,7 +183,7 @@ describe('Wallet Wallet', () => {
   it('routes wallet account actions through the connected wallet account', () => {
     handleAccountAction.mockClear();
     walletStore.account = { address: 'sender' };
-    const { state } = mountSetup(Wallet as any, {}, { emit: vi.fn() });
+    const { state } = mountSetup(dashboard, {}, { emit: vi.fn() });
 
     state.handleAccountActionType(AccountActionTypes.Rename);
 

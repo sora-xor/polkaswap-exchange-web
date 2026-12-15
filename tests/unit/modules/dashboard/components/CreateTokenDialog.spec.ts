@@ -1,8 +1,23 @@
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
 import CreateTokenDialog from '@/modules/dashboard/components/CreateTokenDialog.vue';
+
+vi.mock('@/lib/soraneo-wallet/src/api', () => ({ api: { address: 'alice' } }));
+vi.mock('@/stores/wallet', () => ({
+  useWalletStore: () => ({
+    address: 'alice',
+    soraNetwork: 'test',
+    get networkFees() {
+      return storeStateMocks.networkFees;
+    },
+    get accountAssetsAddressTable() {
+      return { [XOR.address]: storeStateMocks.accountXor };
+    },
+  }),
+}));
 
 const storeStateMocks = vi.hoisted(() => ({
   networkFees: {
@@ -19,29 +34,10 @@ const transactionMocks = vi.hoisted(() => ({
   }),
 }));
 
-const formattedAmountMocks = vi.hoisted(() => {
-  const createFp = (input: string | number) => {
-    const value = Number(input);
-    return {
-      value,
-      sub(other: ReturnType<typeof createFp>) {
-        return createFp(value - other.value);
-      },
-      isLtZero() {
-        return value < 0;
-      },
-      toString() {
-        return String(value);
-      },
-    };
-  };
-
-  return {
-    getFPNumberFromCodec: vi.fn((input: string | number) => createFp(input)),
-    formatCodecNumber: vi.fn((value: string) => `formatted-${value}`),
-    getFiatAmountByCodecString: vi.fn((value: string) => `fiat-${value}`),
-  };
-});
+const formattedAmountMocks = vi.hoisted(() => ({
+  formatCodecNumber: vi.fn((value: string) => 'formatted-' + value),
+  getFiatAmountByCodecString: vi.fn((value: string) => 'fiat-' + value),
+}));
 
 const WALLET_CONSTS_STUB = vi.hoisted(() => ({
   TokenTabs: {
@@ -118,7 +114,6 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
       DialogBase: dialogBaseStub,
       InfoLine: infoLineStub,
     },
-    WALLET_CONSTS: WALLET_CONSTS_STUB,
   });
 });
 
@@ -128,22 +123,6 @@ vi.mock('@/modules/dashboard/components/CreateSimpleToken.vue', () => ({
 
 vi.mock('@/modules/dashboard/components/CreateNftToken.vue', () => ({
   default: tabComponentStub,
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({
-    get networkFees() {
-      return storeStateMocks.networkFees;
-    },
-  }),
-}));
-
-vi.mock('@/stores/assets', () => ({
-  useAssetsStore: () => ({
-    get xor() {
-      return storeStateMocks.accountXor;
-    },
-  }),
 }));
 
 vi.mock('@/composables/useTransaction', () => ({
@@ -268,4 +247,26 @@ describe('CreateTokenDialog.vue', () => {
   });
 
   // Visibility sync covered implicitly via parent usage; no direct assertion required here.
+  it('blocks a missing RegisterAsset quote and permits an explicit zero', () => {
+    delete wrapperStoreState.networkFees.RegisterAsset;
+    const mountValid = () => {
+      const vm = mountComponent().vm as unknown as { value: string; address: string; disabled: boolean };
+
+      return vm;
+    };
+    expect(mountValid().disabled).toBe(true);
+    storeStateMocks.networkFees.RegisterAsset = '0';
+    expect(mountValid().disabled).toBe(false);
+  });
+
+  it('does not submit the other tab while waiting for the wallet', async () => {
+    const vm = mountComponent().vm as unknown as { handleCreate(): Promise<void>; handleChangeTab(tab: string): void };
+    transactionMocks.withNotifications.mockImplementationOnce(async (handler) => {
+      vm.handleChangeTab(WALLET_CONSTS_STUB.TokenTabs.NonFungibleToken);
+      await expect(handler()).rejects.toMatchObject({ key: 'ux.swap.status.reviewChanged' });
+      return { submitted: false };
+    });
+    await vm.handleCreate();
+    expect(formMocks.registerAsset).not.toHaveBeenCalled();
+  });
 });

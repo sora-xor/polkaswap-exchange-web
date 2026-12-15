@@ -7,19 +7,28 @@ import SFloatInput from '@/lib/soramitsu-ui/components/Input/SFloatInput.vue';
 import SSlider from '@/components/shared/compat/SSlider.vue';
 import RemoveLiquidityForm from '@/modules/pool/components/RemoveLiquidity/Form.vue';
 
+const beforeSign = vi.fn(async () => {});
+const wallet = reactive({
+  isConfirmTxDialogDisabled: true,
+  shouldBalanceBeHidden: false,
+  address: 'wallet-a',
+  soraNetwork: 'Prod',
+});
 const poolStore = reactive({
+  removeLiquidityOutputs: [FPNumber.ONE, FPNumber.ONE],
+  submitRemoveLiquidity: vi.fn(),
   removeLiquidityRemovePart: '10',
   removeLiquidityLiquidityAmount: '10',
   removeLiquidityFirstTokenAmount: '2',
   removeLiquiditySecondTokenAmount: '3',
-  removeLiquidityFocusedField: null,
-  removeLiquidityLiquidity: null,
+  removeLiquidityFocusedField: null as string | null,
+  removeLiquidityLiquidity: null as { balance: string } | null,
   removeLiquidityLiquidityBalanceFull: FPNumber.fromNatural(100),
   removeLiquidityLiquidityBalance: FPNumber.fromNatural(100),
   removeLiquidityDemeterLockedBalance: FPNumber.ZERO,
   removeLiquidityCeresLockedBalance: FPNumber.ZERO,
-  removeLiquidityFirstToken: { address: 'first', symbol: 'FIRST' },
-  removeLiquiditySecondToken: { address: 'second', symbol: 'SECOND' },
+  removeLiquidityFirstToken: { address: 'first', symbol: 'FIRST', decimals: 18 },
+  removeLiquiditySecondToken: { address: 'second', symbol: 'SECOND', decimals: 18 },
   removeLiquidityFirstTokenBalance: FPNumber.fromNatural(100),
   removeLiquiditySecondTokenBalance: FPNumber.fromNatural(100),
   removeLiquidityShareOfPool: '',
@@ -28,14 +37,21 @@ const poolStore = reactive({
   setRemoveLiquidityPart: vi.fn(async (value: string) => {
     poolStore.removeLiquidityRemovePart = value;
   }),
+  setRemoveLiquidityFirstTokenAmount: vi.fn(async (value: string) => {
+    poolStore.removeLiquidityFirstTokenAmount = value;
+  }),
+  setRemoveLiquiditySecondTokenAmount: vi.fn(async (value: string) => {
+    poolStore.removeLiquiditySecondTokenAmount = value;
+  }),
   setRemoveLiquidityFocusedField: vi.fn(),
   resetRemoveLiquidityFocusedField: vi.fn(),
 });
 
 vi.mock('@/stores/pool', () => ({ usePoolStore: () => poolStore }));
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => ({ slippageTolerance: '0.5' }) }));
 vi.mock('@/stores/assets', () => ({ useAssetsStore: () => ({ xor: null }) }));
 vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => ({ isConfirmTxDialogDisabled: true, shouldBalanceBeHidden: false }),
+  useWalletStore: () => wallet,
 }));
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -47,7 +63,18 @@ vi.mock('@/composables/useFormattedAmount', () => ({
   }),
 }));
 vi.mock('@/composables/useTransaction', () => ({
-  useTransaction: () => ({ loading: ref(false), withNotifications: vi.fn() }),
+  useTransaction: () => ({
+    loading: ref(false),
+    withNotifications: async (fn: () => Promise<void>) => {
+      await beforeSign();
+      try {
+        await fn();
+        return { submitted: true };
+      } catch {
+        return { submitted: false };
+      }
+    },
+  }),
 }));
 vi.mock('@/composables/useNetworkFeeWarning', () => ({
   useNetworkFeeWarning: () => ({
@@ -71,9 +98,11 @@ vi.mock('@/utils', () => ({
   formatDecimalPlaces: (value: FPNumber) => value.toString(),
 }));
 vi.mock('@/components/shared/Dialog/NetworkFeeWarning.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('@/components/shared/Input/TokenInput.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/components/shared/Input/TokenInput.vue', () => ({ default: { name: 'TokenInput', template: '<div />' } }));
 vi.mock('@/components/shared/Settings/SlippageTolerance.vue', () => ({ default: { template: '<div />' } }));
-vi.mock('@/modules/pool/components/RemoveLiquidity/Confirm.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/modules/pool/components/RemoveLiquidity/Confirm.vue', () => ({
+  default: { name: 'Confirm', props: ['visible'], template: '<div />' },
+}));
 vi.mock('@/modules/pool/components/RemoveLiquidity/TransactionDetails.vue', () => ({
   default: { template: '<div />' },
 }));
@@ -90,6 +119,15 @@ function mountForm() {
 
 describe('Remove liquidity percentage controls', () => {
   beforeEach(() => {
+    wallet.isConfirmTxDialogDisabled = true;
+    wallet.address = 'wallet-a';
+    poolStore.removeLiquidityOutputs = [FPNumber.ONE, FPNumber.ONE];
+    poolStore.removeLiquidityLiquidity = null;
+    poolStore.removeLiquidityFocusedField = null;
+    poolStore.removeLiquidityFirstTokenAmount = '2';
+    poolStore.removeLiquiditySecondTokenAmount = '3';
+    poolStore.removeLiquidityFirstTokenBalance = FPNumber.fromNatural(100);
+    poolStore.removeLiquiditySecondTokenBalance = FPNumber.fromNatural(100);
     vi.clearAllMocks();
     poolStore.removeLiquidityRemovePart = '10';
     poolStore.removeLiquidityLiquidityBalance = FPNumber.fromNatural(100);
@@ -152,6 +190,84 @@ describe('Remove liquidity percentage controls', () => {
 
     expect(poolStore.setRemoveLiquidityPart).toHaveBeenCalledExactlyOnceWith('75');
     expect((wrapper.get('.s-input--remove-part .el-input__inner').element as HTMLInputElement).value).toBe('75');
+  });
+
+  it.each([0, 1])('preserves exact token %i input after blur and pool updates', async (index) => {
+    const wrapper = mountForm();
+    const input = wrapper.findAllComponents({ name: 'TokenInput' })[index];
+    const setter =
+      index === 0 ? poolStore.setRemoveLiquidityFirstTokenAmount : poolStore.setRemoveLiquiditySecondTokenAmount;
+    input.vm.$emit('update:modelValue', '99.999999999999999999');
+    await flushPromises();
+    poolStore.removeLiquidityRemovePart = '100';
+    input.vm.$emit('blur');
+    setter.mockClear();
+    poolStore.removeLiquidityLiquidity = { balance: '200' };
+    await flushPromises();
+    expect(setter).toHaveBeenCalledExactlyOnceWith('99.999999999999999999');
+    expect(poolStore.setRemoveLiquidityPart).not.toHaveBeenCalled();
+    await wrapper.get('input[type="range"]').setValue('50');
+    await flushPromises();
+    setter.mockClear();
+    poolStore.removeLiquidityLiquidity = { balance: '210' };
+    await flushPromises();
+    expect(poolStore.setRemoveLiquidityPart).toHaveBeenLastCalledWith('50');
+    expect(setter).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('clamps focused amounts exactly when available liquidity decreases by one base unit', async () => {
+    poolStore.removeLiquidityFocusedField = 'firstTokenAmount';
+    poolStore.removeLiquidityFirstTokenAmount = '100';
+    const wrapper = mountForm();
+    poolStore.removeLiquidityFirstTokenBalance = FPNumber.fromNatural('99.999999999999999999');
+    poolStore.removeLiquidityLiquidity = { balance: '100' };
+    await flushPromises();
+    expect(poolStore.setRemoveLiquidityFirstTokenAmount).toHaveBeenLastCalledWith('99.999999999999999999');
+    wrapper.unmount();
+  });
+
+  it.each(['wallet', 'output', 'amount'])('invalidates a pending confirmation when the %s changes', async (change) => {
+    wallet.isConfirmTxDialogDisabled = false;
+    const wrapper = mountForm();
+    await wrapper.get('.action-button').trigger('click');
+    await flushPromises();
+    const dialog = wrapper.getComponent({ name: 'Confirm' });
+    expect(dialog.props('visible')).toBe(true);
+    if (change === 'wallet') wallet.address = 'wallet-b';
+    if (change === 'amount') poolStore.removeLiquidityFirstTokenAmount = '10';
+    if (change === 'output') poolStore.removeLiquidityOutputs = [FPNumber.ONE, FPNumber.TWO];
+    await flushPromises();
+    expect(dialog.props('visible')).toBe(false);
+    dialog.vm.$emit('confirm');
+    await flushPromises();
+    expect(poolStore.submitRemoveLiquidity).not.toHaveBeenCalled();
+  });
+
+  it('blocks duplicate starts and a changed wallet during the signer prompt', async () => {
+    const gate = Promise.withResolvers<void>();
+    beforeSign.mockReturnValueOnce(gate.promise);
+    const wrapper = mountForm();
+    await wrapper.get('.action-button').trigger('click');
+    await wrapper.get('.action-button').trigger('click');
+    expect(beforeSign).toHaveBeenCalledTimes(1);
+    wallet.address = 'wallet-b';
+    wallet.address = 'wallet-a';
+    gate.resolve();
+    await flushPromises();
+    expect(poolStore.submitRemoveLiquidity).not.toHaveBeenCalled();
+    expect(wrapper.emitted('back')).toBeUndefined();
+  });
+
+  it('allows the reviewed removal only once and blocks zero-output withdrawals', async () => {
+    const wrapper = mountForm();
+    await wrapper.get('.action-button').trigger('click');
+    await flushPromises();
+    expect(poolStore.submitRemoveLiquidity).toHaveBeenCalledTimes(1);
+    poolStore.removeLiquidityOutputs = [FPNumber.ZERO, FPNumber.ONE];
+    await wrapper.get('.action-button').trigger('click');
+    await flushPromises();
+    expect(poolStore.submitRemoveLiquidity).toHaveBeenCalledTimes(1);
   });
 
   it('disables both percentage controls when all liquidity is locked', () => {

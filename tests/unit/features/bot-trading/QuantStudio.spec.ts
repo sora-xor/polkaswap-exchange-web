@@ -2,7 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, reactive, ref, shallowRef } from 'vue';
 import { routeLocationKey } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { decodeLabStudyHandoff } from '@/features/bot-trading/strategy-lab-handoff';
 import QuantStudio from '@/features/bot-trading/components/quant/studio/QuantStudio.vue';
 import {
   defaultStudioState,
@@ -12,10 +13,11 @@ import {
   type StudioState,
 } from '@/features/bot-trading/quant-studio';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
-import { decodeLabStudyHandoff } from '@/features/bot-trading/strategy-lab-handoff';
 
+// Public Lab links validate complete asset identifiers.
 vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
+  DAI: { address: '0x0200060000000000000000000000000000000000000000000000000000000000', symbol: 'DAI', decimals: 18 },
   VAL: { address: '0x0200040000000000000000000000000000000000000000000000000000000000', symbol: 'VAL', decimals: 18 },
 }));
 
@@ -84,7 +86,14 @@ const FEES = {
   swapFeePercent: '0.6',
   sellNetworkFeeXor: '0.100020612589707326',
   sellSwapFeePercent: '0.6',
-  queriedAt: Date.UTC(2026, 9, 3),
+  priceImpactPercent: '1',
+  sellPriceImpactPercent: '1',
+  assetInAddress: XOR.address,
+  assetOutAddress: PSWAP.address,
+  denominator: '100',
+  queriedAt: END + 600_000,
+  finalizedAt: END + 590_000,
+  expiresAt: END + 900_000,
   blockNumber: 1,
   blockHash: `0x${'ab'.repeat(32)}`,
   genesisHash: `0x${'7e'.repeat(32)}`,
@@ -142,6 +151,7 @@ function fakeStudio(state = defaultStudioState('dip')) {
     fees: shallowRef(FEES),
     costs: shallowRef({ networkFeeXor: FEES.networkFeeXor, swapFeePercent: '0.6', slippagePercent: '0.5' }),
     market: ref('PSWAP'),
+    smartMarket: ref(false),
     state: shallowRef(state),
     landscape: shallowRef(null),
     grid: shallowRef({
@@ -152,6 +162,7 @@ function fakeStudio(state = defaultStudioState('dip')) {
     }),
     series: shallowRef(null),
     replay: shallowRef(replay(state)),
+    reviewReplay: vi.fn(async () => replay(state)),
     pending: reactive({ landscape: false, grid: false, series: false, replay: false, probe: false }),
     probeResult: shallowRef<{ key: string; replay: StudioReplay } | null>(null),
     probeKey: (target: StudioState) => JSON.stringify(normalizeStudioState(target)),
@@ -208,13 +219,101 @@ describe('QuantStudio', () => {
     expect(wrapper.get('[data-testid="studio-market-PSWAP"]').attributes('aria-checked')).toBe('true');
     await wrapper.get('[data-testid="studio-market-PSWAP"]').trigger('click');
     expect(mocks.studio.setMarket).toHaveBeenCalledWith('PSWAP');
-    expect(wrapper.findAll('.studio-recipe')).toHaveLength(11);
+    expect(wrapper.findAll('.studio-recipe')).toHaveLength(34);
+    expect(wrapper.find('[data-testid="studio-recipe-smart"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="studio-recipe-super-smart"]').exists()).toBe(false);
+    for (const recipe of wrapper.findAll('.studio-recipe')) expect(recipe.get('path').attributes('d')).toMatch(/^M/);
     await wrapper.get('[data-testid="studio-recipe-oversold"]').trigger('click');
     expect(mocks.studio.setRecipe).toHaveBeenCalledWith('oversold');
     // New ideas are marked as such.
     expect(wrapper.get('[data-testid="studio-recipe-oversold"]').text()).toContain('bots.studio.newIdea');
     expect(wrapper.get('[data-testid="studio-recipe-dip"]').text()).not.toContain('bots.studio.newIdea');
   });
+
+  it.each([
+    ['smart', 'smartTarget'],
+    ['super-smart', 'superSmartTarget'],
+    ['super-smart-flex', 'curveTarget'],
+  ] as const)('puts Smart first and shows %s paper terms on the eligible DAI market', async (id, term) => {
+    mocks.studio = fakeStudio(defaultStudioState(id));
+    mocks.studio.info.value.markets.push({ ...DAI, tradable: true });
+    mocks.studio.market.value = 'DAI';
+    mocks.studio.smartMarket.value = true;
+    const wrapper = render();
+    await wrapper.setProps({ assets: [...ASSETS, DAI] });
+    const ideas = wrapper.findAll('.studio-recipe');
+    expect(ideas).toHaveLength(37);
+    expect(ideas[2].attributes('data-testid')).toBe('studio-recipe-super-smart-flex');
+    if (id === 'super-smart-flex')
+      expect(wrapper.get('[data-testid="studio-dynamic-range"]').text()).toContain('bots.studio.dynamicRange');
+    expect(ideas[0].attributes('data-testid')).toBe('studio-recipe-smart');
+    expect(ideas[1].attributes('data-testid')).toBe('studio-recipe-super-smart');
+    const selected = wrapper.get('[data-testid="studio-recipe-' + id + '"]');
+    expect(selected.attributes('aria-checked')).toBe('true');
+    expect(selected.get('path').attributes('d')).toMatch(/^M/);
+    expect(wrapper.get('[data-testid="studio-idea"]').text()).toContain('bots.studio.' + term);
+    expect(wrapper.get('[data-testid="studio-idea"]').text().includes('bots.studio.guardedTarget')).toBe(
+      id === 'super-smart-flex'
+    );
+    expect(wrapper.get('[data-testid="studio-idea"]').text()).toContain(
+      id === 'super-smart-flex' ? 'bots.studio.dynamicRecoveryTarget' : 'bots.studio.recoveryTarget'
+    );
+    expect(wrapper.get('[data-testid="studio-paper-duration"]').text()).toContain(
+      'bots.quant.consent.sessionDays {"count":14}'
+    );
+    expect(wrapper.find('[data-testid="studio-lab"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="studio-paper"]').attributes('disabled')).toBeUndefined();
+  });
+
+  it.each([
+    ['two-way', 'quoteTarget'],
+    ['rebound-target', 'quoteTarget'],
+    ['recovery-range', 'recoveryTarget'],
+    ['recovery-swing', 'recoveryTarget'],
+    ['quiet-range', 'reboundTarget'],
+    ['quiet-swing', 'reboundTarget'],
+    ['rebound-range', 'reboundTarget'],
+    ['rebound-swing', 'reboundTarget'],
+    ['momentum-range', 'momentumTarget'],
+    ['momentum-swing', 'momentumTarget'],
+    ['reserve-range', 'reserveTarget'],
+    ['reserve-swing', 'reserveTarget'],
+    ['session-pulse', 'sessionTarget'],
+    ['session-swing', 'sessionTarget'],
+    ['swing-return', 'swingReturnTarget'],
+    ['swing-premium', 'swingPremiumTarget'],
+    ['range-switch', 'rangeSwitchTarget'],
+    ['active-range', 'activeRangeTarget'],
+  ] as const)('explains %s with its quote guard intact', (id, key) => {
+    mocks.studio = fakeStudio(defaultStudioState(id));
+    const wrapper = render();
+    const idea = wrapper.get('[data-testid="studio-idea"]').text();
+    expect(idea).toContain('bots.studio.' + key);
+    expect(wrapper.get('[data-testid="studio-paper-duration"]').text()).toContain(
+      'bots.quant.consent.sessionDays {"count":14}'
+    );
+    expect(idea).not.toContain('bots.studio.costGuard');
+    expect(idea).not.toContain('bots.studio.lotCost');
+    expect(wrapper.find('[data-testid="studio-lab"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="studio-paper"]').attributes('disabled')).toBeUndefined();
+    expect(wrapper.text().includes('bots.quant.rule.momentumAbove')).toBe(id === 'rebound-target');
+  });
+
+  it.each(['exhaustion', 'turn', 'base', 'daily', 'patient'] as const)(
+    'explains the cost guard for %s and omits the rules-only link',
+    (id) => {
+      mocks.studio = fakeStudio(defaultStudioState(id));
+      const wrapper = render();
+      expect(wrapper.find('[data-testid="studio-paper-duration"]').exists()).toBe(false);
+      expect(wrapper.get('[data-testid="studio-idea"]').text()).toContain('bots.studio.costGuard');
+      expect(wrapper.get('[data-testid="studio-idea"]').text().includes('bots.studio.lotCost')).toBe(
+        id === 'daily' || id === 'patient'
+      );
+      expect(wrapper.find('[data-testid="studio-lab"]').exists()).toBe(false);
+      expect(wrapper.get('[data-testid="studio-paper"]').attributes('disabled')).toBeUndefined();
+      expect(wrapper.text()).toContain('bots.quant.rule.momentumAbove {"window":12,"value":"+15"}');
+    }
+  );
 
   it('prints exact results for both halves with the holding comparison, drop, trades and cadence', () => {
     const wrapper = render();
@@ -308,6 +407,7 @@ describe('QuantStudio', () => {
   });
 
   it('observes fresh fees and hands a reviewed paper template to the page', async () => {
+    vi.setSystemTime(FEES.queriedAt);
     const loadFees = vi.fn(async () => FEES);
     const wrapper = render({ loadFees });
     await wrapper.get('[data-testid="studio-paper"]').trigger('click');
@@ -317,6 +417,201 @@ describe('QuantStudio', () => {
     expect(payload.bot.strategy.rules).toEqual(studioCandidate(defaultStudioState('dip')).rules);
     expect(payload.research.validation).toBe('holdout');
     expect(payload.denomination).toEqual({ genesisHash: FEES.genesisHash, denominator: '100' });
+  });
+
+  const daiFees = {
+    ...FEES,
+    assetOutAddress: DAI.address,
+    dexId: 0,
+    sellDexId: 0,
+    route: [XOR.address, DAI.address],
+    sellRoute: [DAI.address, XOR.address],
+    amountIn: '2',
+    amountOut: '100',
+    sellAmountOut: '1.9',
+    sellNetworkFeeXor: '0.15',
+  };
+
+  it.each(['smart', 'super-smart', 'super-smart-flex'] as const)(
+    'shows repriced %s results before saving a changed sell fee',
+    async (id) => {
+      vi.setSystemTime(FEES.queriedAt);
+      const state = defaultStudioState(id);
+      mocks.studio = fakeStudio(state);
+      mocks.studio.info.value.markets.push({ ...DAI, tradable: true });
+      mocks.studio.market.value = 'DAI';
+      mocks.studio.smartMarket.value = true;
+      const repriced = replay(state);
+      repriced.second.trades = 4;
+      repriced.second.returnPercent = '-2.19';
+      mocks.studio.reviewReplay.mockResolvedValue(repriced);
+      const fees = { ...daiFees, amountIn: id === 'super-smart-flex' ? '3' : '2' };
+      const loadFees = vi.fn(async () => fees);
+      const wrapper = render({ loadFees });
+      await wrapper.setProps({ assets: [...ASSETS, DAI] });
+      const button = wrapper.get('[data-testid="studio-paper"]');
+      await button.trigger('click');
+      await flushPromises();
+      expect(mocks.studio.reviewReplay).toHaveBeenCalledWith(fees);
+      expect(wrapper.emitted('paper')).toBeUndefined();
+      expect(wrapper.get('[data-testid="studio-trades"]').text()).toBe('73');
+      expect(wrapper.get('[data-testid="studio-review"]').text()).toContain('bots.lab.createBotNote');
+      expect(wrapper.get('[data-testid="studio-disclaimer"]').text()).toContain('0.15');
+      await button.trigger('click');
+      await flushPromises();
+      expect(loadFees).toHaveBeenCalledOnce();
+      expect(wrapper.emitted('paper')?.[0][0]).toMatchObject({
+        bot: { mode: 'paper', strategy: { quotePolicy: id === 'super-smart-flex' ? 'super-smart-curve' : id } },
+        research: { sellNetworkFeeXor: '0.15', trades: 4, returnPercent: '-2.19' },
+      });
+      wrapper.unmount();
+    }
+  );
+
+  it('refuses a Dynamic replay from an earlier policy even if its link and order match', async () => {
+    vi.setSystemTime(FEES.queriedAt);
+    const state = defaultStudioState('super-smart-flex');
+    mocks.studio = fakeStudio(state);
+    mocks.studio.info.value.markets.push({ ...DAI, tradable: true });
+    mocks.studio.market.value = 'DAI';
+    mocks.studio.smartMarket.value = true;
+    const stale = replay(state);
+    stale.candidate.quotePolicy = 'super-smart-pulse';
+    mocks.studio.reviewReplay.mockResolvedValue(stale);
+    const wrapper = render({ loadFees: vi.fn(async () => ({ ...daiFees, amountIn: '3' })) });
+    await wrapper.setProps({ assets: [...ASSETS, DAI] });
+    const button = wrapper.get('[data-testid="studio-paper"]');
+    await button.trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain('bots.errors.stale');
+    expect(wrapper.find('[data-testid="studio-review"]').exists()).toBe(false);
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    mocks.studio.replay.value = stale;
+    await wrapper.vm.$nextTick();
+    expect(button.attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('drops a stale Super Smart review and rejects a quote for an unrelated return path', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(FEES.queriedAt);
+    mocks.studio = fakeStudio(defaultStudioState('super-smart'));
+    mocks.studio.info.value.markets.push({ ...DAI, tradable: true });
+    mocks.studio.market.value = 'DAI';
+    mocks.studio.smartMarket.value = true;
+    const loadFees = vi
+      .fn()
+      .mockResolvedValueOnce(daiFees)
+      .mockResolvedValueOnce({
+        ...daiFees,
+        sellRoute: [PSWAP.address, XOR.address],
+        queriedAt: daiFees.expiresAt,
+        expiresAt: daiFees.expiresAt + 60000,
+      });
+    const wrapper = render({ loadFees });
+    await wrapper.setProps({ assets: [...ASSETS, DAI] });
+    const button = wrapper.get('[data-testid="studio-paper"]');
+    await button.trigger('click');
+    await flushPromises();
+    expect(wrapper.find('[data-testid="studio-review"]').exists()).toBe(true);
+    await vi.advanceTimersByTimeAsync(daiFees.expiresAt - daiFees.queriedAt);
+    expect(wrapper.find('[data-testid="studio-review"]').exists()).toBe(false);
+    await button.trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).toContain('bots.errors.stale');
+    expect(mocks.studio.reviewReplay).toHaveBeenCalledOnce();
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('discards a superseded round-trip quote even after restoring the same recipe and requesting again', async () => {
+    vi.setSystemTime(FEES.queriedAt);
+    const state = defaultStudioState('turn');
+    mocks.studio = fakeStudio(state);
+    const old = Promise.withResolvers<ResearchFeeSnapshot>();
+    const current = Promise.withResolvers<ResearchFeeSnapshot>();
+    const wrapper = render({ loadFees: vi.fn().mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise) });
+    const button = wrapper.get('[data-testid="studio-paper"]');
+    await button.trigger('click');
+    mocks.studio.state.value = defaultStudioState('base');
+    mocks.studio.state.value = state;
+    await wrapper.vm.$nextTick();
+    await button.trigger('click');
+    old.resolve({ ...FEES, amountIn: '2' });
+    await flushPromises();
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    expect(button.attributes('disabled')).toBeDefined();
+    current.resolve({ ...FEES, amountIn: '2', blockNumber: 2 });
+    await flushPromises();
+    expect(wrapper.emitted('paper')).toHaveLength(1);
+    expect(wrapper.emitted('paper')?.[0][0]).toMatchObject({
+      bot: { strategy: { positionMode: 'round-trip', amount: '2' } },
+      research: { feeObservation: { blockNumber: 2 } },
+    });
+  });
+
+  it('waits for a replay of the new market when its recipe and amount match the old result', async () => {
+    vi.setSystemTime(FEES.queriedAt);
+    const state = defaultStudioState('exhaustion');
+    mocks.studio = fakeStudio(state);
+    mocks.studio.info.value.markets.push({ ...DAI, tradable: true });
+    const quote = Promise.withResolvers<ResearchFeeSnapshot>();
+    const wrapper = render({ loadFees: vi.fn(() => quote.promise) });
+    await wrapper.setProps({ assets: [...ASSETS, DAI] });
+    const button = wrapper.get('[data-testid="studio-paper"]');
+    await button.trigger('click');
+    mocks.studio.market.value = 'DAI';
+    quote.resolve({ ...FEES, amountIn: '2' });
+    await flushPromises();
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    expect(button.attributes('disabled')).toBeDefined();
+    mocks.studio.replay.value = replay(state);
+    await wrapper.vm.$nextTick();
+    expect(button.attributes('disabled')).toBeUndefined();
+  });
+
+  it.each(['study', 'replay', 'busy', 'unmount'])('ignores late fee results after %s changes', async (change) => {
+    vi.setSystemTime(FEES.queriedAt);
+    const state = defaultStudioState('base');
+    mocks.studio = fakeStudio(state);
+    const quote = Promise.withResolvers<ResearchFeeSnapshot>();
+    const wrapper = render({ loadFees: vi.fn(() => quote.promise) });
+    await wrapper.get('[data-testid="studio-paper"]').trigger('click');
+    if (change === 'study') mocks.studio.info.value = { ...mocks.studio.info.value };
+    if (change === 'replay') mocks.studio.replay.value = replay(state);
+    if (change === 'busy') await wrapper.setProps({ busy: true });
+    if (change === 'unmount') wrapper.unmount();
+    quote.resolve({ ...FEES, amountIn: '2' });
+    await flushPromises();
+    expect(wrapper.emitted('paper')).toBeUndefined();
+  });
+
+  it.each([
+    { amountIn: '3' },
+    { assetOutAddress: DAI.address },
+    { expiresAt: FEES.queriedAt },
+    { denominator: '10' },
+    { finalizedAt: END - 1 },
+  ])('rejects stale or mismatched round-trip fee evidence %o', async (patch) => {
+    vi.setSystemTime(FEES.queriedAt);
+    mocks.studio = fakeStudio(defaultStudioState('turn'));
+    const wrapper = render({ loadFees: vi.fn(async () => ({ ...FEES, amountIn: '2', ...patch })) });
+    await wrapper.get('[data-testid="studio-paper"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    expect(wrapper.get('[role="alert"]').text()).toBe('bots.errors.stale');
+  });
+
+  it('rejects a fresh fee quote for an archive that expired while the tab was suspended', async () => {
+    const now = FEES.queriedAt + 3_600_000;
+    vi.setSystemTime(now);
+    mocks.studio = fakeStudio(defaultStudioState('base'));
+    const fees = { ...FEES, amountIn: '2', queriedAt: now, finalizedAt: now, expiresAt: now + 300_000 };
+    const wrapper = render({ loadFees: vi.fn(async () => fees) });
+    await wrapper.get('[data-testid="studio-paper"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('paper')).toBeUndefined();
+    expect(wrapper.get('[role="alert"]').text()).toBe('bots.errors.stale');
   });
 
   it('blocks paper trading while results are stale or the page is busy, and reports fee failures', async () => {

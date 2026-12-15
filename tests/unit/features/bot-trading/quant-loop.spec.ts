@@ -247,6 +247,183 @@ describe('replayQuantCandidate', () => {
   });
 });
 
+describe('single-position XOR round trips', () => {
+  const rule: QuantCandidate = { ...candidate('reversion:24/20/0:2'), positionMode: 'round-trip' };
+  const warm = Array<number>(24).fill(1000);
+  const costs = { networkFeeXor: '0.1', swapFeePercent: '0', slippagePercent: '0' };
+
+  it('uses only decision-hour liquidity for entry and still fills into an adverse next hour', () => {
+    const prices = [...warm, 500, 1000, 1000];
+    const deep = archive(prices);
+    const shallow = archive(prices, { depth: 4n });
+    const worseFill = parseQuantArchive({ ...deep, rows: deep.rows.slice(0, 25).concat(shallow.rows.slice(25)) });
+    const betterFill = parseQuantArchive({ ...deep, rows: shallow.rows.slice(0, 25).concat(deep.rows.slice(25)) });
+    const replay = replayQuantCandidate(worseFill.markets[0], rule, 0, prices.length, costs);
+    expect(replay.fills).toMatchObject([
+      { timestamp: START + 25 * HOUR, side: 'buy', price: '0.5', output: '1.333333333333333333' },
+      { timestamp: START + 26 * HOUR, side: 'sell', price: '1', output: '0.999999999999999999' },
+    ]);
+    expect(replay.equity.at(-1)?.value).toBe('8.799999999999999999');
+    // Later improvements in liquidity cannot rescue a signal rejected at the shallow decision close.
+    expect(replayQuantCandidate(betterFill.markets[0], rule, 0, prices.length, costs).trades).toBe(0);
+    const prefix = replayQuantCandidate(parseQuantArchive(deep).markets[0], rule, 0, 26, costs);
+    expect(prefix.fills[0]).toMatchObject({ timestamp: replay.fills[0].timestamp, output: '1.935483870967741935' });
+    expect(replay.equity.slice(0, 25)).toEqual(prefix.equity.slice(0, 25));
+  });
+
+  it('requires a strictly positive margin after both network fees, swaps and slippage', () => {
+    const data = archive([...warm, 500, 1000]);
+    // 2 XOR buys 4 tokens in the 36 / 76 pool. Selling 4 pays 1.8 XOR, or 2.25 at the 100/80 recovery.
+    data.rows[24].pools[TOKEN] = [(36n * E18).toString(), (76n * E18).toString()];
+    const [market] = parseQuantArchive(data).markets;
+    const tie = { ...costs, networkFeeXor: '0.125' };
+    const cheaper = { ...tie, sellNetworkFeeXor: '0.124999999999999999' };
+    const entries = (rates: QuantReplayCosts) => replayQuantCandidate(market, rule, 0, data.rows.length, rates).trades;
+    expect(entries(tie)).toBe(0);
+    expect(entries(cheaper)).toBe(1);
+    expect(entries({ ...cheaper, swapFeePercent: '0.01', sellSwapFeePercent: '0' })).toBe(0);
+    expect(entries({ ...cheaper, sellSwapFeePercent: '0.01' })).toBe(0);
+    expect(entries({ ...cheaper, slippagePercent: '0.01' })).toBe(0);
+
+    // The fast chart must preserve the exact tie even though both network rates round to 0.125 in Float64.
+    const signals = screenQuantSignals(market, rule, createQuantScreenCache());
+    for (const [networkFeeXor, expected] of [
+      ['0.125', 0],
+      ['0.124999999999999999', 1],
+    ] as const) {
+      const rates = quantScreenCosts({ ...costs, networkFeeXor });
+      expect(screenQuantReplay(market, signals, 2, 0, signals.length, rates, undefined, undefined, rule).trades).toBe(
+        expected
+      );
+    }
+  });
+
+  it('ignores repeated buys, sells the entire lot and permits a fresh cycle only when flat', () => {
+    const prices = [...warm, 500, 500, 500, 1250, 1250, 500, 500, 1250, 1250];
+    const [market] = parseQuantArchive(archive(prices, { depth: 30n })).markets;
+    const replay = replayQuantCandidate(market, rule, 0, prices.length, costs);
+    expect(replay.fills).toMatchObject([
+      { side: 'buy', timestamp: START + 25 * HOUR, input: '2', output: '3.75' },
+      { side: 'sell', timestamp: START + 28 * HOUR, input: '3.75', output: '4.054054054054054054' },
+      { side: 'buy', timestamp: START + 30 * HOUR, input: '2', output: '3.75' },
+      { side: 'sell', timestamp: START + 32 * HOUR, input: '3.75', output: '4.054054054054054054' },
+    ]);
+    expect(replay.equity.at(-1)?.value).toBe('13.708108108108108108');
+    const signals = screenQuantSignals(market, rule, createQuantScreenCache());
+    const trace = { buys: [], sells: [], value: new Float64Array(prices.length) };
+    screenQuantReplay(market, signals, 2, 0, prices.length, quantScreenCosts(costs), trace, undefined, rule);
+    expect(trace.buys).toEqual([25, 30]);
+    expect(trace.sells).toEqual([28, 32]);
+  });
+
+  it('waits for this purchase to recover its cost despite an earlier win, then accepts an adverse next fill', () => {
+    const guarded: QuantCandidate = { ...rule, exitFloor: 'lot-cost' };
+    const prices = [...warm, 500, 500, 1250, 1250, 500, 1000, 1000, 1250, 500];
+    const [market] = parseQuantArchive(archive(prices)).markets;
+    const test = replayQuantCandidate(market, guarded, 0, prices.length, costs);
+    const control = replayQuantCandidate(market, rule, 0, prices.length, costs);
+    const times = test.fills.map((fill) => (fill.timestamp - START) / HOUR);
+    expect(times).toEqual([25, 27, 29, 32]);
+    expect(control.fills[3].timestamp).toBe(START + 30 * HOUR);
+    expect(test.fills[3].pnlPercent).toMatch(/^-/);
+    expect(test.fills[3].input).toBe(test.fills[2].output);
+    const signals = screenQuantSignals(market, guarded, createQuantScreenCache());
+    const trace = { buys: [], sells: [], value: new Float64Array(prices.length) };
+    screenQuantReplay(market, signals, 2, 0, prices.length, quantScreenCosts(costs), trace, undefined, guarded);
+    expect(trace.sells).toEqual([27, 32]);
+  });
+
+  it('accepts exact lot break-even and waits when the directional exit fee is one codec unit higher', () => {
+    const guarded: QuantCandidate = { ...rule, exitFloor: 'lot-cost' };
+    const data = archive([...warm, 500, 1000, 1200, 1200]);
+    // 2 XOR buys exactly two tokens. The following 36 / 30 pool would pay 2.25 XOR.
+    data.rows[25].pools[TOKEN] = [(60n * E18).toString(), (62n * E18).toString()];
+    for (const i of [26, 27]) data.rows[i].pools[TOKEN] = [(36n * E18).toString(), (30n * E18).toString()];
+    const [market] = parseQuantArchive(data).markets;
+    const rates = { ...costs, networkFeeXor: '0.1', sellNetworkFeeXor: '0.15' };
+    const even = replayQuantCandidate(market, guarded, 0, data.rows.length, rates);
+    expect(even.fills[1]).toMatchObject({ side: 'sell', input: '2', output: '2.25', fee: '0.15' });
+    expect(even.equity.at(-1)?.value).toBe('10');
+    const short = replayQuantCandidate(market, guarded, 0, data.rows.length, {
+      ...rates,
+      sellNetworkFeeXor: '0.150000000000000001',
+    });
+    expect(short.trades).toBe(1);
+    expect(short.equity.at(-1)?.value).toBe('9.999999999999999999');
+  });
+
+  it('freezes the mean at the decision, refuses an inadequate offer and never debits for a missed quote', () => {
+    const target: QuantCandidate = { ...rule, exitFloor: 'quote-target', rules: { ...rule.rules, exit: null } };
+    // One 1.5 and one 0.5 close make the 24h reference exactly 1 XOR. A purchase needs 2.4 tokens.
+    const data = archive([...warm, 500, 800, 950, 950]);
+    data.rows[1].pools[TOKEN] = [(60n * E18).toString(), (40n * E18).toString()];
+    data.rows[25].pools[TOKEN] = [(60n * E18).toString(), ((744n * E18) / 10n).toString()];
+    // The next two offers are 2.3 XOR minus one unit and exactly 2.3 XOR for the whole lot.
+    for (const index of [26, 27])
+      data.rows[index].pools[TOKEN] = [
+        (23n * E18 - (index === 26 ? 1n : 0n)).toString(),
+        ((216n * E18) / 10n).toString(),
+      ];
+    const [market] = parseQuantArchive(data).markets;
+    const replay = replayQuantCandidate(market, target, 0, 28, costs);
+    expect(replay).toMatchObject({ trades: 2, skippedQuotes: 1, saleMinimum: '2.3' });
+    expect(replay.fills).toMatchObject([
+      { timestamp: START + 25 * HOUR, side: 'buy', output: '2.4', price: '0.5' },
+      { timestamp: START + 27 * HOUR, side: 'sell', input: '2.4', output: '2.3', pnlPercent: '4.76' },
+    ]);
+    expect(replay.equity.at(-1)?.value).toBe('10.1');
+    const partial = replayQuantCandidate(market, target, 0, 27, costs);
+    expect(partial.fills).toEqual(replay.fills.slice(0, 1));
+    expect(partial.equity.at(-1)?.value).toBe('10.099999999999999999');
+    const trace = { buys: [] as number[], sells: [] as number[], value: new Float64Array(28) };
+    const screen = screenQuantReplay(
+      market,
+      screenQuantSignals(market, target, createQuantScreenCache()),
+      2,
+      0,
+      28,
+      quantScreenCosts(costs),
+      trace,
+      undefined,
+      target
+    );
+    expect(screen.trades).toBe(2);
+    expect(trace.buys).toEqual([25]);
+    expect(trace.sells).toEqual([27]);
+    expect(trace.value[27]).toBeCloseTo(10.1);
+    data.rows[25].pools[TOKEN][1] = ((744n * E18) / 10n - 1n).toString();
+    const declined = replayQuantCandidate(parseQuantArchive(data).markets[0], target, 0, 26, costs);
+    expect(declined).toMatchObject({ trades: 0, skippedQuotes: 1, fills: [] });
+    expect(declined.equity.at(-1)?.value).toBe('10');
+    expect(() => replayQuantCandidate(market, { ...target, positionMode: undefined }, 0, 26, costs)).toThrow(
+      'bots.errors.strategy'
+    );
+  });
+
+  it('passes on DAI lots too large to sell within the opening capital cap', () => {
+    const target: QuantCandidate = { ...rule, exitFloor: 'quote-target', rules: { ...rule.rules, exit: null } };
+    const data = archive([...warm, 100, 100]);
+    data.rows[25].pools[TOKEN] = [(60n * E18).toString(), (310n * E18).toString()];
+    const simulate = () => replayQuantCandidate(parseQuantArchive(data).markets[0], target, 0, 26, costs);
+    expect(simulate().fills[0].output).toBe('10');
+    data.rows[25].pools[TOKEN][1] = (310n * E18 + 31n).toString();
+    expect(simulate()).toMatchObject({ trades: 0, skippedQuotes: 1 });
+  });
+
+  it('requires space in the fee reserve for the quoted exit before buying', () => {
+    const wide: QuantCandidate = { ...candidate('reversion:24/40/10:3'), positionMode: 'round-trip' };
+    const prices = [...warm, 500, 500, 1250, 1250];
+    const [market] = parseQuantArchive(archive(prices, { depth: 120n })).markets;
+    const rates = { ...costs, networkFeeXor: '0.2', sellNetworkFeeXor: '1.8' };
+    expect(replayQuantCandidate(market, wide, 0, prices.length, rates).fills).toMatchObject([
+      { side: 'buy', fee: '0.2' },
+      { side: 'sell', fee: '1.8' },
+    ]);
+    const over = { ...rates, sellNetworkFeeXor: '1.800000000000000001' };
+    expect(replayQuantCandidate(market, wide, 0, prices.length, over).trades).toBe(0);
+  });
+});
+
 describe('runQuantLoop', () => {
   it('reports progress, gates thin pools and returns deterministic results', async () => {
     const prices = Array.from({ length: 1600 }, (_value, index) =>

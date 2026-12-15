@@ -24,11 +24,11 @@ import AddAssetDetailsCard from '@/lib/soraneo-wallet/src/components/AddAsset/Ad
 
 describe('Wallet AddAssetDetailsCard', () => {
   beforeEach(() => {
-    addAccountAsset.mockClear();
+    addAccountAsset.mockReset().mockResolvedValue(true);
     walletStoreState.libraryTheme = undefined;
   });
 
-  it('emits add once and adds every selected asset to the account', async () => {
+  it('submits the entire selection only after confirmation and emits once on success', async () => {
     const emit = vi.fn();
     const selectAssets = [{ address: 'asset-1' }, { address: 'asset-2' }];
     const state = (AddAssetDetailsCard as any).setup(
@@ -45,10 +45,16 @@ describe('Wallet AddAssetDetailsCard', () => {
     );
 
     await state.handleAddAssets();
-
+    expect(addAccountAsset).not.toHaveBeenCalled();
+    state.isConfirmed.value = true;
+    addAccountAsset.mockResolvedValueOnce(false);
+    await state.handleAddAssets();
+    expect(emit).not.toHaveBeenCalled();
+    await state.handleAddAssets();
+    expect(emit).toHaveBeenCalledTimes(1);
     expect(emit).toHaveBeenCalledWith('add');
-    expect(addAccountAsset).toHaveBeenNthCalledWith(1, selectAssets[0]);
-    expect(addAccountAsset).toHaveBeenNthCalledWith(2, selectAssets[1]);
+    expect(addAccountAsset).toHaveBeenCalledTimes(2);
+    expect(addAccountAsset).toHaveBeenCalledWith(selectAssets);
   });
 
   it('uses the wallet dark theme when add-asset route props do not provide one', () => {

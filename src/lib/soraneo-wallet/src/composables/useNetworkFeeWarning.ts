@@ -33,7 +33,11 @@ export function useNetworkFeeWarning() {
     return getFPNumberFromCodec(accountXor.balance.transferable);
   });
 
-  const isXorSufficientForNextTx = ({ type, isXor, amount }: NetworkFeeWarningOptions): boolean => {
+  /** A scheduled transfer may cost more than the ordinary transfer that follows it. */
+  const isXorSufficientForNextTx = (
+    { type, isXor, amount }: NetworkFeeWarningOptions,
+    quotedFee?: FPNumber
+  ): boolean => {
     const balanceIsEmpty = !xorBalance.value || !xorBalance.value.isFinity();
 
     if (type === Operation.EthBridgeIncoming || balanceIsEmpty) return true;
@@ -46,11 +50,8 @@ export function useNetworkFeeWarning() {
     const fpAmount = amount || Zero;
 
     if (PREDEFINED_OPERATIONS.includes(type)) {
-      if (isXor) {
-        fpRemainingBalance = xorBalance.value.sub(fpAmount).sub(networkFee);
-      } else {
-        fpRemainingBalance = xorBalance.value.sub(networkFee);
-      }
+      const outgoingFee = quotedFee ?? networkFee;
+      fpRemainingBalance = xorBalance.value.sub(isXor ? fpAmount : Zero).sub(outgoingFee);
 
       return FPNumber.gte(fpRemainingBalance, networkFee);
     }

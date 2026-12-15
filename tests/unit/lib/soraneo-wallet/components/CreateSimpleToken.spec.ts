@@ -10,6 +10,10 @@ const registerAssetMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@/stores/wallet', () => ({
   useWalletStore: () => ({
+    networkFees: { RegisterAsset: '1' },
+    accountAssetsAddressTable: { [XOR.address]: { balance: { transferable: '2' } } },
+    address: 'alice',
+    soraNetwork: 'test',
     isConfirmTxDialogDisabled: false,
     navigate,
   }),
@@ -18,7 +22,10 @@ vi.mock('@/stores/wallet', () => ({
 vi.mock('@/lib/soraneo-wallet/src/composables/useTransaction', () => ({
   useTransaction: () => ({
     t: (key: string) => key,
-    withNotifications: vi.fn((handler: () => Promise<unknown>) => handler()),
+    withNotifications: vi.fn(async (handler: () => Promise<unknown>) => {
+      await handler();
+      return { submitted: true };
+    }),
     loading: ref(false),
   }),
 }));
@@ -35,12 +42,14 @@ vi.mock('@/lib/soraneo-wallet/src/composables/useNetworkFeeWarning', () => ({
   useNetworkFeeWarning: () => ({
     allowFeePopup: ref(true),
     networkFees: ref({ RegisterAsset: '1' }),
+    xorBalance: ref(FPNumber.fromCodecValue('2', 18)),
     isXorSufficientForNextTx,
   }),
 }));
 
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({
   api: {
+    address: 'alice',
     assets: {
       accountAssets: [
         {
@@ -110,4 +119,38 @@ describe('Wallet CreateSimpleToken', () => {
     expect(registerAssetMock).toHaveBeenCalledWith('TKN', 'Token', '100', false);
     expect(navigate).toHaveBeenCalledWith({ name: RouteNames.Wallet });
   });
+
+  it.each(['-1', '0', '1e3', '1.0000000000000000001'])(
+    'blocks invalid supply %s before review and signing',
+    async (input) => {
+      registerAssetMock.mockClear();
+      const emit = vi.fn();
+      const { setup } = CreateSimpleToken as unknown as {
+        setup(
+          props: { step: Step },
+          ctx: unknown
+        ): {
+          tokenSymbol: { value: string };
+          tokenName: { value: string };
+          tokenSupply: { value: string };
+          tokenDescription: { value: string };
+          tokenContentLink: { value: string };
+          tokenContentIpfsParsed: { value: string };
+          isCreateDisabled: { value: boolean };
+          onCreate(): Promise<void>;
+          onConfirm(): Promise<void>;
+        };
+      };
+      const vm = setup({ step: Step.CreateSimpleToken }, { emit, expose: vi.fn() });
+      vm.tokenName.value = 'Sample';
+      vm.tokenSymbol.value = 'TKN';
+      vm.tokenSupply.value = input;
+
+      expect(vm.isCreateDisabled.value).toBe(true);
+      await vm.onCreate();
+      await vm.onConfirm();
+      expect(emit).not.toHaveBeenCalled();
+      expect(registerAssetMock).not.toHaveBeenCalled();
+    }
+  );
 });

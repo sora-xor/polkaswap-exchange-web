@@ -1,9 +1,12 @@
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import {
   extractStoreAccesses,
+  findStoreAccesses,
   formatMarkdownReport,
   inferStoreUsageDomain,
   parseStoreUsageArgs,
@@ -12,6 +15,33 @@ import {
 } from '../../../../scripts/analyze/store-usage';
 
 describe('store usage analyzer', () => {
+  it('reports both TypeScript module formats in domain order and skips generated and internal files', async ({
+    onTestFinished,
+  }) => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'store-usage-'));
+    onTestFinished(() => rm(root, { recursive: true, force: true }));
+    const lineText = 'store?.getters.value';
+    for (const file of [
+      'src/views/Example.mts',
+      'src/modules/out/feature.cts',
+      'scripts/analyze/store-usage.ts',
+      'tests/unit/scripts/analyze/store-usage.spec.ts',
+      'tmp-discover-dist/assets/index.js',
+      'output/audit.js',
+      'src/data.json',
+    ]) {
+      const target = path.join(root, file);
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, `\r\n  ${lineText}`);
+    }
+
+    const occurrence = { type: 'getters', line: 2, column: 3, lineText };
+    expect(await findStoreAccesses(root)).toEqual([
+      { file: 'src/modules/out/feature.cts', domain: 'modules/out', ...occurrence },
+      { file: 'src/views/Example.mts', domain: 'views/Example', ...occurrence },
+    ]);
+  });
+
   it('extractStoreAccesses captures optional chaining and columns', () => {
     const content = `
       import store from '@/store';

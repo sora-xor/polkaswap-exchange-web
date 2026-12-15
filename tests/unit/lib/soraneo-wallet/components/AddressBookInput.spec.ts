@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { reactive } from 'vue';
 
 import { SInput } from '@/lib/soramitsu-ui/components/Input';
 import { mountSetup } from '@stubs/mountSetup';
@@ -10,14 +11,21 @@ vi.mock('@/lib/soraneo-wallet/src/composables/useWalletTranslation', () => ({
   }),
 }));
 
-vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => ({
-    address: '',
-    source: 'sora',
-    book: {},
-    setAddressToBook: vi.fn(),
-    removeAddressFromBook: vi.fn(),
-  }),
+const wallet = reactive({
+  address: '',
+  source: 'sora',
+  book: {} as Record<string, string>,
+  setAddressToBook: vi.fn(),
+  removeAddressFromBook: vi.fn(),
+});
+
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => wallet }));
+
+vi.mock('@/lib/soraneo-wallet/src/api', () => ({
+  api: {
+    validateAddress: (address: string) => Boolean(address),
+    formatAddress: (address: string) => address.replace('alternate-', ''),
+  },
 }));
 
 const subscribeToWalletAccountsMock = vi.hoisted(() => vi.fn());
@@ -28,10 +36,85 @@ vi.mock('@/lib/soraneo-wallet/src/util/account', () => ({
 
 import AddressBookInput from '@/lib/soraneo-wallet/src/components/AddressBook/Input.vue';
 
+/** Render the recipient name beside the actual address, as the wallet account card does. */
+const mountRecipient = (modelValue: string) =>
+  mount(AddressBookInput, {
+    props: { modelValue, isValid: true },
+    global: {
+      stubs: {
+        SInput: true,
+        AddressBookContact: true,
+        AddressBookList: true,
+        WalletAccount: {
+          props: ['polkadotAccount'],
+          template: '<span class="recipient">{{ polkadotAccount.name }} {{ polkadotAccount.address }}</span>',
+        },
+      },
+    },
+  });
+
 describe('Wallet AddressBookInput', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    wallet.book = {};
+    wallet.source = 'sora';
     subscribeToWalletAccountsMock.mockResolvedValue(() => undefined);
+  });
+
+  it('tracks the recipient when a reused input switches between valid addresses', async () => {
+    wallet.book = { alice: 'Alice', bob: 'Bob' };
+    const wrapper = mountRecipient('alice');
+    await flushPromises();
+    expect(wrapper.get('.recipient').text()).toBe('Alice alice');
+
+    await wrapper.setProps({ modelValue: 'alternate-bob' });
+    expect(wrapper.get('.recipient').text()).toBe('Bob alternate-bob');
+    expect(wrapper.emitted('update:name')?.at(-1)).toEqual(['Bob']);
+
+    await wrapper.setProps({ modelValue: 'unknown' });
+    expect(wrapper.find('.recipient').exists()).toBe(false);
+    expect(wrapper.emitted('update:name')?.at(-1)).toEqual(['']);
+    wrapper.unmount();
+  });
+
+  it('updates the selected name after a contact is renamed or deleted', async () => {
+    wallet.book = { alice: 'Alice' };
+    const wrapper = mountRecipient('alice');
+    await flushPromises();
+    expect(wrapper.get('.recipient').text()).toBe('Alice alice');
+
+    wallet.book = { alice: 'Renamed' };
+    await flushPromises();
+    expect(wrapper.get('.recipient').text()).toBe('Renamed alice');
+    expect(wrapper.emitted('update:name')?.at(-1)).toEqual(['Renamed']);
+
+    wallet.book = {};
+    await flushPromises();
+    expect(wrapper.find('.recipient').exists()).toBe(false);
+    expect(wrapper.emitted('update:name')?.at(-1)).toEqual(['']);
+    wrapper.unmount();
+  });
+
+  it('falls back to the wallet account name only while that account is available', async () => {
+    subscribeToWalletAccountsMock.mockImplementationOnce(async (_api, _source, publish) => {
+      publish([{ address: 'alternate-alice', name: 'Wallet name' }]);
+      return vi.fn();
+    });
+    wallet.book = { alice: 'Saved name' };
+    const wrapper = mountRecipient('alice');
+    await flushPromises();
+    expect(wrapper.get('.recipient').text()).toBe('Saved name alice');
+
+    wallet.book = {};
+    await flushPromises();
+    expect(wrapper.get('.recipient').text()).toBe('Wallet name alice');
+    expect(wrapper.emitted('update:name')?.at(-1)).toEqual(['Wallet name']);
+
+    wallet.source = 'extension';
+    await flushPromises();
+    expect(wrapper.find('.recipient').exists()).toBe(false);
+    expect(wrapper.emitted('update:name')?.at(-1)).toEqual(['']);
+    wrapper.unmount();
   });
 
   it('applies the wallet input surface class while preserving parent classes', () => {

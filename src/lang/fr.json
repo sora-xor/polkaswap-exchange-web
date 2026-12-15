@@ -117,6 +117,8 @@
     "amountText": "Montant",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Actifs masqués",
+        "hide": "Masquer l’actif",
         "receive": "Recevoir {symbol}",
         "remove": "Retirer l'actif",
         "select": "Sélectionnez un actif"
@@ -745,6 +747,7 @@
             "noData": "En attente des données de marché",
             "noSignal": "Aucun signal de transaction",
             "paused": "Trading suspendu",
+            "quoteSkipped": "La cotation était inférieure à l’objectif. Aucun échange ni frais.",
             "scheduled": "Achat programmé",
             "sessionPaused": "Session suspendue. Reprenez avec des données récentes et un nouveau consentement.",
             "started": "Session simulée démarrée",
@@ -752,7 +755,8 @@
             "threshold": "Seuil de prix atteint",
             "trade": "Échange",
             "warmup": "Collecte de bougies clôturées suffisantes",
-            "continued": "Session reprise"
+            "continued": "Session reprise",
+            "breakEven": "Position conservée : vendre maintenant ferait passer le bot sous son budget initial."
         },
         "export": "Exporter",
         "externalSigning": "Votre portefeuille externe demandera une signature pour chaque opération.",
@@ -1235,7 +1239,8 @@
                 "stepConfirm": "Cochez la case et démarrez. Le bot ne peut échanger que dans ces limites.",
                 "stepPassword": "Saisissez le mot de passe de votre portefeuille",
                 "stepWallet": "Approuvez chaque échange dans votre portefeuille",
-                "title": "Passer en réel avec le bot {symbol}"
+                "title": "Passer en réel avec le bot {symbol}",
+                "untested": "Non testé sur des données historiques. Le bot utilise uniquement les prix en temps réel et reste dans ces limites."
             },
             "disclaimer": "Résultats simulés sur les données des pools SORA du {start} au {end}, avec les frais actuels ({fee} XOR de frais réseau, {swap}% de frais de pool) et 0,5% de glissement. Les résultats passés ne garantissent pas les rendements futurs.",
             "drawdown": "Plus forte baisse",
@@ -1265,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Prêt",
                 "thin": "Pool trop petit",
-                "watch": "Pas de bot"
+                "watch": "Pas de bot",
+                "live": "Temps réel uniquement"
             },
             "mesh": {
                 "summary": "Validées : {robust} · rejetées : {killed}",
@@ -1350,9 +1356,20 @@
                 "neutralAbove": "Le prix est à {value} par rapport à sa moyenne sur {window} h. Le bot achète à {threshold} ou plus.",
                 "warmup": "Pas encore assez de prix récents pour vérifier la règle.",
                 "unavailable": "Les prix récents ne sont pas disponibles pour le moment."
+            },
+            "live": {
+                "title": "Aucun test sur données historiques",
+                "pool": "Le pool contient actuellement {xor} XOR et {token} {symbol}",
+                "note": "Ce pool est trop récent pour être testé sur des données historiques. Le bot utilise les prix en temps réel : il achète {symbol} après une forte baisse du prix et vend une fois le prix remonté.",
+                "dip": "Acheter après une baisse de",
+                "costs": "Chaque swap coûte environ {fee} XOR, plus {swap}% de frais de pool.",
+                "roundTrip": "Le seuil de vente couvre l’achat et la vente : environ {cost}% d’impact sur le prix et de frais.",
+                "breakEven": "Le bot ne vend que s’il reste au-dessus de son budget initial, frais déduits."
             }
         },
         "studio": {
+            "activeRangeTarget": "Au cours de référence, la quantité proposée à l’achat doit couvrir le montant de l’ordre et les deux frais, avec 15 % de plus dès que l’amplitude journalière atteint 15 %. Vend la totalité du lot dès que le gain net atteint au moins 5 %. Cesse d’acheter dès que le solde en XOR dépasse le solde initial d’au moins 10 %. Les positions ouvertes peuvent perdre de la valeur.",
+            "adaptiveTarget": "Seuls les gains encaissés peuvent financer des ordres plus importants. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Si le plafond par ordre ne dépasse pas 3 XOR et que les deux frais réseau totalisent au plus 12 % du montant initial, chaque hausse peut mobiliser jusqu’à 70 % des gains, dans la limite de 45 % du montant initial. Pour une position issue d’un ordre majoré et conservée 12 à 24 heures, le bot peut alors accepter un gain net de 1,5 %, contre 2 % dans les autres cas. Les contrôles de prix peuvent bloquer un achat. La baisse par rapport au plus haut peut dépasser les estimations.",
             "botName": "{idea} · {symbol}",
             "calculating": "Calcul en cours…",
             "chart": {
@@ -1375,7 +1392,17 @@
                 "summary": "Achats : {buys}, ventes : {sells} sur les deux moitiés.",
                 "title": "Prix et transactions"
             },
+            "costGuard": "N’achète pas si les coûts estimés dépassent l’écart entre les seuils d’achat et de vente.",
+            "curveTarget": "Le premier ordre peut mobiliser 17,5 % de capital supplémentaire avant tout gain. Le bot ne le permet que si l’impact sur le prix ne dépasse pas 2,5 %. Les hausses suivantes sont financées uniquement par les gains encaissés. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Des pertes sont possibles.",
+            "dynamicMaximum": "Montant maximal par ordre",
+            "dynamicRange": "Ordre de base {base} XOR · Maximum {max} XOR",
+            "dynamicRecoveryTarget": "Les jours calmes, la valeur au cours de référence peut être inférieure au montant de l’ordre frais inclus, avec un écart allant jusqu’à 6 % du montant de l’ordre. Pendant les 6 premières heures de chaque lot, le bot vise 25 % nets de frais s’il reste plus de 24 h et si les gains précédents sont inférieurs à 30 % du montant de l’ordre. Sinon, le premier lot vise 10 % nets de frais pendant 18 h, puis l’équilibre. Les suivants visent 12 %, puis 5 %, 3 % ou l’équilibre. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage. La vérification d’achat prévoit au moins 9 % du montant de l’ordre pour les frais. Seuls les frais réels sont facturés.",
+            "dynamicTarget": "Chaque hausse est limitée aux gains nets des ventes réalisées et ne peut dépasser 50 % du montant initial. Les DAI invendus ne financent jamais une hausse. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Si le bot conserve une position issue d’un ordre majoré pendant 12 à 24 heures, il peut accepter un gain de 2 % après déduction des frais.",
+            "earlierTests": "Tests précédents sur {days} jours",
+            "edgeTarget": "Le premier ordre peut mobiliser 15 % de capital supplémentaire avant tout gain. Le bot ne le permet que si l’impact sur le prix ne dépasse pas 2,5 %. Les hausses suivantes sont financées uniquement par les gains encaissés. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Des pertes sont possibles.",
             "fairness": "La première moitié sert à ajuster et la seconde à vérifier. Si vous changez les paramètres jusqu’à ce que la seconde moitié semble bonne, la vérification n’est plus équitable. Les résultats passés ne garantissent pas les rendements futurs.",
+            "fixedTerms": "Créez un nouveau bot de simulation pour modifier ces paramètres vérifiés.",
+            "guardedTarget": "Le bot peut réduire les ordres à 75 % ou 50 % du montant de base ou les ignorer. Le budget de risque de 8 % se calcule sur la valeur maximale du portefeuille et ne concerne que les nouveaux achats. Les pertes peuvent être supérieures. Si la vente est bloquée ou indisponible, la position est valorisée à zéro. Seules les ventes réalisées augmentent le solde disponible en XOR.",
             "idea": "Idée",
             "intro": "Choisissez un marché et une idée, puis ajustez ses règles sur les données historiques des pools SORA. Toutes les vues montrent le même choix : cliquez sur une colonne du graphique 3D, faites glisser les lignes du graphique des prix ou filtrez les lignes du dernier graphique.",
             "labImportInvalid": "Ce brouillon de Strategy Studio est invalide ou les métadonnées de ses jetons sont indisponibles. Rouvrez-le depuis Studio avant de lancer des expériences.",
@@ -1390,9 +1417,12 @@
                 "title": "Résultats par paramètre"
             },
             "loading": "Chargement des données historiques des pools…",
+            "lotCost": "Attend que le produit estimé de la vente couvre cet achat et les deux frais de réseau. La vente réelle peut quand même entraîner une perte en XOR.",
             "market": "Marché",
+            "momentumTarget": "Les jours calmes, la valeur du premier achat au sommet du jour peut être inférieure au montant de l’ordre frais inclus, avec un écart allant jusqu’à 6 % du montant de l’ordre. Le premier lot vise 10 % nets de frais pendant 18 h, puis l’équilibre. Les suivants visent 12 %, puis 5 % ou l’équilibre à l’approche de la fin. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage.",
             "newIdea": "Nouvelle",
             "openLab": "Ouvrir dans le Laboratoire de stratégies",
+            "openLot": "Toujours ouverte",
             "outcomes": {
                 "first": "Première moitié",
                 "holding": "Temps en position",
@@ -1413,6 +1443,7 @@
                 "amount": "Taille de l’ordre",
                 "average": "Moyenne de revente",
                 "buy": "Achat sous la moyenne",
+                "ceiling": "Écart maximal au-dessus de la moyenne",
                 "choppy": "Part dans un sens",
                 "choppyWindow": "Allers-retours sur",
                 "drop": "Ampleur de la chute",
@@ -1431,14 +1462,32 @@
                 "percentile": "Heures les plus rares",
                 "pull": "Force du retour",
                 "pullWindow": "Retour mesuré sur",
+                "rise": "Hausse minimale sur 24 h",
                 "rsiWindow": "Mouvements sur",
                 "sell": "Vente au-dessus de la moyenne",
                 "window": "Moyenne sur"
             },
+            "positionOpen": "Le bot détient encore {amount} {symbol}. Le résultat inclut le coût estimé de la vente.",
+            "positionUnpriced": "Le bot détient encore {amount} {symbol}. Les limites du bot empêchent de vendre la totalité de cette position. Elle compte donc pour 0 XOR dans le résultat.",
+            "quoteTarget": "Au cours moyen observé lors du signal, la quantité minimale reçue à l’achat doit couvrir le montant de l’ordre, les deux frais de réseau et une marge de 10 %. Une fois les deux frais déduits, la vente doit rapporter au moins 5 % de plus que le montant de l’ordre. La position peut rester ouverte et perdre de la valeur.",
+            "rangeSwitchTarget": "Au cours de référence, la quantité proposée à l’achat doit couvrir le montant de l’ordre et les deux frais, avec une marge supplémentaire pouvant atteindre 15 % si le marché faiblit ou devient plus volatil. Vend la totalité du lot dès que le gain net atteint au moins 10 %. Les positions ouvertes peuvent perdre de la valeur.",
+            "reboundTarget": "Les jours calmes, la valeur au cours de référence peut être inférieure au montant de l’ordre frais inclus, avec un écart allant jusqu’à 6 % du montant de l’ordre. Le premier lot vise 10 % nets de frais pendant 18 h, puis l’équilibre. Les suivants visent 12 %, puis 5 %, 3 % ou l’équilibre. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage. La vérification d’achat prévoit au moins 9 % du montant de l’ordre pour les frais. Seuls les frais réels sont facturés. Les achats simulés utilisent au plus 95 % de la limite d’impact sur le prix.",
             "recipes": {
+                "active-range": {
+                    "idea": "Utilise le quartile supérieur des cours récents pour acheter plus souvent. Quand la fourchette s’élargit, le calcul porte sur les dernières 24 h.",
+                    "name": "Fourchette active"
+                },
+                "base": {
+                    "idea": "Achète une fois après un fort repli quand la pression vendeuse faiblit. Reconvertit toute la position en XOR si le cours bondit ou repasse au-dessus de sa moyenne.",
+                    "name": "Fort repli"
+                },
                 "breakout": {
                     "idea": "Achète quand le prix atteint un nouveau plus haut et vend quand il atteint un nouveau plus bas.",
                     "name": "Nouveau plus haut"
+                },
+                "daily": {
+                    "idea": "Achète une fois sous la moyenne après une hausse sur 24 h. Cherche à vendre si le cours bondit ou repasse au-dessus de la moyenne.",
+                    "name": "Reprise sur 24 h"
                 },
                 "dip": {
                     "idea": "Achète quand le prix passe nettement sous sa moyenne récente et vend quand il remonte. Les bots prêts à l’emploi suivent cette idée.",
@@ -1452,17 +1501,45 @@
                     "idea": "N’achète les baisses que si le prix est récemment revenu vers sa moyenne après chaque mouvement.",
                     "name": "Marché qui rebondit"
                 },
+                "exhaustion": {
+                    "idea": "Achète une fois si le cours est bien en dessous de sa moyenne et si les baisses dominent les mouvements récents. Reconvertit toute la position en XOR si le cours bondit ou repasse au-dessus de sa moyenne.",
+                    "name": "Décote de survente"
+                },
+                "momentum-range": {
+                    "idea": "Après une brève hausse, un premier achat en début de séance peut se baser sur le sommet du jour si le cours reste sous 110 % du cours initial de la période étudiée et l’amplitude journalière sous 40 %.",
+                    "name": "Fourchette avec élan"
+                },
+                "momentum-swing": {
+                    "idea": "Une hausse d’au moins 3 % sur trois jours peut permettre le premier achat. Si l’amplitude est plus grande, le cours doit être proche du plus haut des deux derniers jours. Après des gains importants, le bot peut racheter avec une marge réduite en fin de séance.",
+                    "name": "Swing avec élan"
+                },
                 "oversold": {
                     "idea": "Achète quand presque tous les mouvements récents du prix étaient à la baisse, puis vend quand le prix repasse au-dessus de sa moyenne.",
                     "name": "Rebond après survente"
+                },
+                "patient": {
+                    "idea": "Achète une fois bien en dessous de la moyenne si les pertes dépassent les gains sur 48 h. Cherche à vendre si le cours bondit ou repasse au-dessus de la moyenne.",
+                    "name": "Achat patient"
                 },
                 "peak": {
                     "idea": "Achète quand le prix est loin sous son plus haut récent et vend quand il remonte jusqu’à sa moyenne.",
                     "name": "Loin sous le plus haut"
                 },
+                "quiet-range": {
+                    "idea": "Cherche des décotes quand les cours restent dans une fourchette étroite pendant deux jours. Le premier achat exige plus de 24 h avant la fin. La marge reste plus élevée après des gains importants.",
+                    "name": "Fourchette calme"
+                },
+                "quiet-swing": {
+                    "idea": "Négocie aussi en période calme. Peut acheter plus tard et accepter de plus faibles décotes après des gains importants.",
+                    "name": "Swing calme"
+                },
                 "range": {
                     "idea": "N’achète les baisses que si le prix fait des allers-retours au lieu d’aller dans une seule direction.",
                     "name": "Baisse en marché sans tendance"
+                },
+                "range-switch": {
+                    "idea": "Quand la fourchette est étroite, achète sous la moyenne. En cas de fortes variations, utilise la médiane ou le quartile supérieur des dernières 24 h.",
+                    "name": "Changement de fourchette"
                 },
                 "rare-drop": {
                     "idea": "N’achète que si la baisse de cette heure fait partie des plus fortes des dernières heures et que le prix est nettement sous sa moyenne.",
@@ -1472,20 +1549,87 @@
                     "idea": "Achète la baisse, puis vend quand le prix remonte ou dès qu’il bondit rapidement.",
                     "name": "Rebond rapide"
                 },
+                "rebound-range": {
+                    "idea": "Les jours calmes, vérifie si le cours a rebondi sur deux jours avant d’utiliser le sommet du jour. Les offres supplémentaires pour le premier achat exigent plus de 72 h restantes.",
+                    "name": "Fourchette de rebond"
+                },
+                "rebound-swing": {
+                    "idea": "Autorise les offres supplémentaires pour le premier achat jusqu’à 48 h avant la fin. Après des gains importants, le bot peut racheter avec une marge réduite en fin de séance.",
+                    "name": "Swing de rebond"
+                },
+                "rebound-target": {
+                    "idea": "Achète sous la moyenne. Vérifie si la vente est possible quand le cours bondit ou repasse au-dessus de la moyenne.",
+                    "name": "Objectif de rebond"
+                },
+                "recovery-range": {
+                    "idea": "Cherche des signes de reprise une fois les cours stabilisés. Quand il reste peu de temps, le bot laisse passer certaines fortes décotes. Il garde une marge plus élevée après des gains importants.",
+                    "name": "Fourchette de reprise"
+                },
+                "recovery-swing": {
+                    "idea": "Cherche des signes de reprise une fois les cours stabilisés. Après des gains importants, le bot peut racheter avec une décote plus faible.",
+                    "name": "Swing de reprise"
+                },
+                "reserve-range": {
+                    "idea": "Utilise les sommets récents et les quartiles supérieurs. Avec une amplitude journalière de 12 à 20 %, des hausses et des baisses peuvent ramener la marge du premier achat à 2 %.",
+                    "name": "Fourchette avec réserve"
+                },
+                "reserve-swing": {
+                    "idea": "Suit les règles de « Fourchette avec réserve ». Si l’amplitude journalière dépasse 20 % et reste sous 50 %, un sommet récent peut permettre le premier achat avec une marge de 8 %.",
+                    "name": "Swing avec réserve"
+                },
+                "session-pulse": {
+                    "idea": "Utilise les sommets récents et les quartiles supérieurs. Pour une amplitude journalière de 12 à 20 %, le premier achat exige une marge de 2 % après déduction des frais. Les suivants exigent 5 %.",
+                    "name": "Pulsation de séance"
+                },
+                "session-swing": {
+                    "idea": "Utilise les sommets récents et les quartiles supérieurs. Pour une amplitude journalière de 12 à 20 % ou un nouveau sommet dans une plage plus large, chaque achat exige une marge de 5 % après déduction des frais.",
+                    "name": "Swing de séance"
+                },
+                "smart": {
+                    "idea": "Réunit « Fourchette de reprise » et « Swing de reprise » dans un seul bot de simulation. En début de session, « Fourchette calme » et « Fourchette avec élan » peuvent aussi déclencher un achat si leurs signaux concordent. Les quatre stratégies partagent le même solde et le même budget de frais.",
+                    "name": "Intelligent"
+                },
                 "steady-dip": {
                     "idea": "Comme « Acheter la baisse », mais ignore les baisses quand le prix a beaucoup chuté sur la dernière semaine.",
                     "name": "Baisse en semaine calme"
                 },
+                "super-smart": {
+                    "idea": "Combine quatre stratégies. Après des ventes bénéficiaires, le bot peut racheter avec une décote plus faible. Il durcit les critères d’achat en fin de session et peut ramener à 5 % le gain visé sur les ventes suivantes si les cours montent. Des pertes sont possibles.",
+                    "name": "Super intelligent"
+                },
+                "super-smart-flex": {
+                    "idea": "Les jours calmes où le prix bénéficie d’un soutien solide, le premier ordre peut dépasser le montant de base de 15 %. Les gains encaissés peuvent porter les ordres suivants à 1,5 fois le montant de base. Des ordres plus importants peuvent accroître les pertes.",
+                    "name": "Super intelligent · Dynamique"
+                },
+                "swing-premium": {
+                    "idea": "Utilise le quartile supérieur des cours récents. Dès que l’amplitude journalière atteint 12 %, seules les dernières 24 h comptent. À partir de 50 %, une décote plus importante est nécessaire.",
+                    "name": "Prime sur fluctuations"
+                },
+                "swing-return": {
+                    "idea": "Utilise le quartile supérieur des cours récents. Dès que l’amplitude journalière atteint 12 %, seules les dernières 24 h comptent.",
+                    "name": "Rendement des fluctuations"
+                },
                 "trend": {
                     "idea": "Achète quand le prix passe au-dessus de sa moyenne et vend quand il repasse en dessous.",
                     "name": "Suivre la tendance"
+                },
+                "turn": {
+                    "idea": "Attend une baisse, une phase de stabilisation et une légère hausse avant d’acheter une fois. Reconvertit toute la position en XOR si le cours bondit ou repasse au-dessus de sa moyenne.",
+                    "name": "Retournement confirmé"
+                },
+                "two-way": {
+                    "idea": "Achète sous la moyenne si le cours a fluctué dans les deux sens sur 24 h. Vérifie chaque heure si la position entière peut être vendue.",
+                    "name": "Creux après fluctuations"
                 }
             },
+            "recoveryTarget": "Les jours calmes, la valeur au cours de référence peut être inférieure au montant de l’ordre frais inclus, avec un écart allant jusqu’à 6 % du montant de l’ordre. Pendant les 6 premières heures de chaque lot, le bot vise 25 % nets de frais s’il reste plus de 24 h et si les gains précédents sont inférieurs à 30 % du montant de l’ordre. Sinon, le premier lot vise 10 % nets de frais pendant 18 h, puis l’équilibre. Les suivants visent 12 %, puis 5 %, 3 % ou l’équilibre. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage. La vérification d’achat prévoit au moins 9 % du montant de l’ordre pour les frais. Seuls les frais réels sont facturés. Les achats simulés utilisent au plus 95 % de la limite d’impact sur le prix.",
+            "reserveTarget": "Le premier lot vise un gain net de frais de 10 %. Après 96 h, couvrir les frais et la mise suffit. Les lots suivants visent 12 %, puis 5 % après 60 h. Les conditions de rachat se durcissent dans les 96 dernières heures. À 36 h de la fin, le bot accepte une vente à l’équilibre. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage.",
             "result": {
                 "first": "Première moitié",
                 "second": "Seconde moitié",
                 "title": "Votre stratégie"
             },
+            "roundTripCost": "Coût estimé de la reconversion au même cours",
             "rule": {
                 "drawdownBelow": "Écart au plus haut {window} h inférieur à {value}%",
                 "efficiencyBelow": "Moins de {value}% des mouvements sur {window} h vont dans un seul sens",
@@ -1494,12 +1638,21 @@
                 "rsiBelow": "Les hausses font moins de {value}% des mouvements sur {window} h",
                 "sellAny": "Vendre quand l’une de ces conditions est remplie"
             },
+            "saleMinimum": "Montant minimal à la vente",
+            "sessionMinimum": "Montant minimal initial à la vente",
+            "sessionTarget": "Cesse d’acheter 12 h avant la fin. Vise un gain net de frais de 12 % du montant de l’ordre, puis de 5 % après 60 h de détention du lot. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage.",
+            "shieldTarget": "Chaque hausse est limitée aux gains nets des ventes réalisées et ne peut dépasser 50 % du montant initial. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Les achats répétés font l’objet de contrôles supplémentaires dans les 72 dernières heures. Après avoir conservé une position majorée pendant 12 à 24 heures, le bot peut accepter un gain net de 1,5 % si le plafond par ordre ne dépasse pas 3 XOR et si les deux frais réseau cumulés ne dépassent pas 12 % du montant initial. Sinon, il peut accepter 2 %. Des pertes sont possibles.",
+            "skippedQuotes": "Cotations ignorées",
+            "smartTarget": "Pour les achats suivants, « Intelligent » utilise « Swing de reprise » si les deux frais de réseau cumulés ne dépassent pas 8 % du montant de l’ordre. Sinon, il utilise « Fourchette de reprise ».",
             "steps": {
                 "check": "Vérifiez la seconde moitié",
                 "paper": "Essayez-la en simulation",
                 "pick": "Choisissez un marché et une idée",
                 "tune": "Ajustez-la sur la première moitié"
             },
+            "superSmartTarget": "Le bot fait des vérifications supplémentaires au premier achat si le total des frais réseau dépasse 12 % du montant de l’ordre, et aux achats suivants si les gains nets cumulés sont inférieurs à 25 % de ce montant. Pour évaluer la décote, « Super intelligent » ne compte qu’une fois chaque série de cours de clôture identiques consécutifs. Cela peut permettre d’acheter plus tôt ou bloquer les rachats en fin de session si le marché baisse. Le bot vérifie aussi les niveaux de prix maintenus sur deux clôtures horaires consécutives. Il durcit ses critères d’achat après une baisse d’au moins 30 % en 48 heures.",
+            "swingPremiumTarget": "Au cours de référence, l’offre d’achat doit couvrir le montant de l’ordre et les deux frais, avec une marge supplémentaire pouvant atteindre 20 %. Vend le lot entier si le produit de la vente, frais déduits, dépasse le montant de l’ordre d’au moins 8 %. En attendant ce cours, la position peut rester ouverte en perte.",
+            "swingReturnTarget": "Achète uniquement si, au cours de référence, l’offre couvre le montant de l’ordre et les deux frais. Demande généralement 15 % de plus. Vend le lot entier si le produit de la vente, frais déduits, dépasse le montant de l’ordre d’au moins 2 %. La position peut rester ouverte et perdre de la valeur.",
             "title": "Créez votre propre bot",
             "units": {
                 "hours": "{value} h",
@@ -1507,7 +1660,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Solde en XOR avant la vente de {symbol}"
         },
         "receiveToken": "Jeton négocié",
         "research": {
@@ -1654,7 +1808,8 @@
             "validationNote": "Chaque test suit sa fenêtre d’entraînement avec une bougie d’écart et un nouveau capital. La recherche de paramètres ne voit que les données d’entraînement. Des ajustements répétés après consultation des résultats peuvent suradapter les règles au jeu de test ; réservez une nouvelle période pour l’évaluation finale.",
             "validationTitle": "Validation croisée",
             "validationWalkForward": "Validation progressive",
-            "verifiedHistory": "Historique réel du marché"
+            "verifiedHistory": "Historique réel du marché",
+            "liveData": "Prix en temps réel · non testé"
         },
         "resume": "Reprendre",
         "reusableCapital": "Capital de trading réutilisable",
@@ -2436,19 +2591,19 @@
                 "dismiss": "Rejeter le guide",
                 "receiptError": "Le reçu n’a pas pu être téléchargé. Réessayez. L’enregistrement de votre destruction de jetons reste inchangé."
             },
+            "burnMore": "Brûler plus",
+            "more": "Comment ça marche",
             "how": {
                 "enter": "Saisissez les XOR à brûler et vérifiez l’estimation de TS.",
                 "burn": "Brûlez-les. Les XOR disparaissent pour de bon.",
                 "claim": "Réclamez vos TS sur tonswap.org au lancement avec le même portefeuille."
             },
-            "more": "Comment ça marche",
             "steps": {
                 "sent": "Envoyé",
                 "included": "Dans un bloc",
                 "final": "Définitif",
                 "reserved": "TS réservés"
-            },
-            "burnMore": "Brûler plus"
+            }
         },
         "sent": "Burn envoyé. Vos totaux se mettent à jour quand le bloc est définitif."
     },
@@ -3794,7 +3949,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Télécharger le PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3802,10 +3957,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Partager l’image",
+            "telegram": "Partager le lien sur Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Partager le lien sur X"
         },
         "sparkline": {
             "ariaLabel": "OUI {yes} / NON {no}",
@@ -4321,6 +4477,7 @@
     "swap": {
         "confirmSwap": "Confirmer l'échange",
         "errorFetching": "Erreur lors de la récupération des données",
+        "fiatValueChange": "Variation de valeur en monnaie fiat",
         "insufficientAmount": "Solde {tokenSymbol} insuffisant",
         "insufficientLiquidity": "Liquidité insuffisante",
         "liquidityProviderFee": "Frais pour le fournisseur de liquidités",
@@ -4337,7 +4494,9 @@
     },
     "swapText": "Échanger",
     "tokens": {
-        "assetId": "ID Actif"
+        "assetId": "ID Actif",
+        "assetOrder": "Jetons natifs par ID d’actif, puis autres jetons par symbole",
+        "rowOrderHint": "Les lignes sont numérotées selon le tri en cours. Sélectionnez # pour afficher d’abord les jetons natifs par ID d’actif, puis les autres jetons par symbole."
     },
     "tooltips": {
         "accounts": "Les comptes sont des adresses numériques qui contiennent les actifs de l'utilisateur sur le réseau. Chaque compte est associé à une adresse publique unique et à une clé privée qui permet à l'utilisateur d'accéder et de gérer ses actifs.",

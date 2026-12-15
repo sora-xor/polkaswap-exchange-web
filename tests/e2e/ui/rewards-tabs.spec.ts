@@ -6,6 +6,31 @@ test.beforeEach(async ({ page }) => {
   await preparePage(page, { stubRuntimeEnv: true });
 });
 
+test('keeps the RTL Points strip aligned with both card edges', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('dexSettings.language', 'dv'));
+  await page.goto(`${ipfsEntryUrl}#/points`);
+  await ensureAppLoaded(page);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+  const strip = page.locator('.rewards-tabs__tabs');
+  const tabs = strip.getByRole('tab');
+  await expect(tabs).toHaveCount(3);
+
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const { left, right } = await strip.evaluate((element) => {
+      const card = element.closest('.rewards-tabs')!.getBoundingClientRect();
+      const bar = element.getBoundingClientRect();
+      return { left: bar.left - card.left, right: card.right - bar.right };
+    });
+
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(left).toBeCloseTo(right, 0);
+    await expect(tabs.first()).toHaveCSS('border-top-left-radius', '0px');
+    await expect(tabs.last()).toHaveCSS('border-top-right-radius', '0px');
+  }
+});
+
 test.describe('rewards tab pill', () => {
   test('is drawn as one clean capsule with an inset highlight', async ({ page }) => {
     const consoleErrors = trackConsole(page);

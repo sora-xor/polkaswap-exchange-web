@@ -21,8 +21,7 @@ describe('market quote availability', () => {
   });
 
   it.each(['-1', 'NaN', 'Infinity', '', false, 0, '0.0000000000000000001', '1'.repeat(161)])(
-    'rejects invalid exact prices without falling back to the compatibility mark',
-    (invalid) => {
+    'rejects invalid exact prices without falling back to the compatibility mark', (invalid) => {
       expect(readMarketPrice(invalid, '42')).toBeNull();
     }
   );

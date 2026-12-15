@@ -19,6 +19,7 @@
           :class="['s-input--stake-part', 'demeter-stake-part', valuePartCharClass]"
           :value="value"
           :decimals="0"
+          :min="0"
           :max="100"
           @update:model-value="handleValue"
         >
@@ -83,15 +84,17 @@
         :label-tooltip="t('networkFeeTooltipText')"
         :value="networkFeeFormatted"
         :asset-symbol="xorSymbol"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
+        :fiat-value="networkFee === null ? undefined : getFiatAmountByCodecString(networkFee)"
         is-formatted
-      ></info-line>
+      >
+        <template v-if="networkFee === null">{{ t('noDataText') }}</template>
+      </info-line>
 
       <s-button
         type="primary"
         class="s-typography-button--large action-button"
         :loading="combinedLoading"
-        :disabled="isInsufficientXorForFee || valueFundsEmpty || isInsufficientBalance"
+        :disabled="confirmDisabled"
         @click="handleConfirm"
       >
         <template v-if="isInsufficientXorForFee">
@@ -192,15 +195,18 @@ const isFarm = computed(() => statusApi.isFarm.value);
 const pricesAvailable = computed(() => statusApi.pricesAvailable.value);
 const hasStake = computed(() => statusApi.hasStake.value);
 
-const networkFee = computed<CodecString>(() => {
-  const operation = isAdding.value
-    ? Operation.DemeterFarmingDepositLiquidity
-    : Operation.DemeterFarmingWithdrawLiquidity;
-  return networkFees.value?.[operation] ?? ZeroStringValue;
+const networkFee = computed<CodecString | null>(() => {
+  const deposit = isFarm.value ? Operation.DemeterFarmingDepositLiquidity : Operation.DemeterFarmingStakeToken;
+  const withdraw = isFarm.value ? Operation.DemeterFarmingWithdrawLiquidity : Operation.DemeterFarmingUnstakeToken;
+  return networkFees.value?.[isAdding.value ? deposit : withdraw] ?? null;
 });
-const networkFeeFormatted = computed(() => statusApi.formatCodecNumber(networkFee.value));
+const networkFeeFormatted = computed(() =>
+  networkFee.value === null ? null : statusApi.formatCodecNumber(networkFee.value)
+);
 const xorSymbol = XOR.symbol;
-const isInsufficientXorForFee = computed(() => hasInsufficientXorForFee(xorAsset.value, networkFee.value));
+const isInsufficientXorForFee = computed(
+  () => networkFee.value !== null && hasInsufficientXorForFee(xorAsset.value, networkFee.value)
+);
 
 const rewardAssetSymbol = computed(() => cardApi.rewardAssetSymbol.value);
 const poolAssetSymbol = computed(() => cardApi.poolAssetSymbol.value);
@@ -213,22 +219,26 @@ const poolShareText = computed(() =>
   isFarm.value ? t('demeterFarming.info.poolShare') : t('demeterFarming.info.stake', { symbol: poolAssetSymbol.value })
 );
 
-const part = computed(() => new FPNumber(value.value || '0').div(FPNumber.HUNDRED));
-
+/** Keep incomplete edits and out-of-range farm percentages out of the preview and transaction. */
 const valueFunds = computed(() => {
   const asset = poolAsset.value;
   if (!asset) return FPNumber.ZERO;
 
-  if (!isFarm.value) return new FPNumber(value.value || '0');
+  const input = new FPNumber(value.value || '0');
+  if (!input.isFinity() || !input.isGtZero()) return FPNumber.ZERO;
+  if (!isFarm.value) return input;
+  if (FPNumber.gt(input, FPNumber.HUNDRED)) return FPNumber.ZERO;
 
+  const part = input.div(FPNumber.HUNDRED);
   if (isAdding.value) {
+    if (networkFee.value === null) return FPNumber.ZERO;
     const fee = FPNumber.fromCodecValue(networkFee.value);
     const amount = isXorAccountAsset(asset) ? statusApi.availableFunds.value.sub(fee) : statusApi.availableFunds.value;
 
-    return amount.mul(part.value);
+    return amount.mul(part);
   }
 
-  return statusApi.lockedFunds.value.mul(part.value);
+  return statusApi.lockedFunds.value.mul(part);
 });
 
 const poolShareAfter = computed(() => {
@@ -258,13 +268,13 @@ const poolShareAfterText = computed(() =>
     : t('demeterFarming.info.stakeWillBe', { symbol: poolAssetSymbol.value })
 );
 
-const valueFundsEmpty = computed(() => valueFunds.value.isZero());
+const valueFundsEmpty = computed(() => !valueFunds.value.isFinity() || !valueFunds.value.isGtZero());
 
 const stakingBalance = computed(() => (isAdding.value ? statusApi.availableFunds.value : statusApi.lockedFunds.value));
 const stakingBalanceCodec = computed(() => stakingBalance.value.toCodecString());
 
 const isMaxButtonAvailable = computed(() => {
-  if (shouldBalanceBeHidden.value) return false;
+  if (shouldBalanceBeHidden.value || networkFee.value === null) return false;
   const asset = poolAsset.value;
   if (!asset) return false;
 
@@ -276,13 +286,13 @@ const isMaxButtonAvailable = computed(() => {
 
 const maxStake = computed(() => {
   const asset = poolAsset.value;
-  if (!asset) return ZeroStringValue;
+  if (!asset || networkFee.value === null) return ZeroStringValue;
 
   return isAdding.value ? getMaxValue(asset, networkFee.value) : statusApi.lockedFunds.value.toString();
 });
 
 const isInsufficientBalance = computed(() => {
-  if (isFarm.value) return false;
+  if (isFarm.value || networkFee.value === null) return false;
 
   const asset = poolAsset.value;
   if (!asset) return false;
@@ -290,6 +300,15 @@ const isInsufficientBalance = computed(() => {
   const availableBalance = new FPNumber(maxStake.value, asset.decimals);
   return FPNumber.lt(availableBalance, valueFunds.value);
 });
+
+const confirmDisabled = computed(
+  () =>
+    networkFee.value === null ||
+    (isAdding.value && statusApi.depositDisabled.value) ||
+    isInsufficientXorForFee.value ||
+    valueFundsEmpty.value ||
+    isInsufficientBalance.value
+);
 
 const valuePartCharClass = computed(() => {
   const charClassName =
@@ -322,7 +341,7 @@ const handleMaxValue = () => {
 };
 
 const handleConfirm = () => {
-  if (!statusApi.pool.value || !statusApi.accountPool.value) return;
+  if (confirmDisabled.value || !statusApi.pool.value || !statusApi.accountPool.value) return;
 
   const params: DemeterLiquidityParams = {
     pool: statusApi.pool.value,

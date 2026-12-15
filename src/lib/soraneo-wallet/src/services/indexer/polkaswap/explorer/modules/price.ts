@@ -22,11 +22,7 @@ export class PolkaswapPriceModule extends PolkaswapBaseModule {
    */
   public async getFiatPriceObject(): Promise<Nullable<FiatPriceObject>> {
     if (await this.root.supportsExactPrices()) {
-      const result = await this.root.request(
-        ExactFiatPriceStreamQuery,
-        {},
-        { requestPolicy: 'network-only', retryPendingCore: true }
-      );
+      const result = await this.root.request(ExactFiatPriceStreamQuery, {}, { requestPolicy: 'network-only', retryPendingCore: true });
       const prices = result?.data && parsePriceStreamUpdate(result.data);
       if (!prices) throw new StatsCoreNotReadyError('Current indexer quotes are unavailable');
       return prices;
@@ -47,11 +43,7 @@ export class PolkaswapPriceModule extends PolkaswapBaseModule {
     onComplete?: (prices: Nullable<FiatPriceObject>) => void
   ): Promise<Nullable<FiatPriceObject>> {
     if (await this.root.supportsExactPrices()) {
-      const result = await this.root.request(
-        ExactFiatPriceStreamQuery,
-        {},
-        { requestPolicy: 'network-only', retryPendingCore }
-      );
+      const result = await this.root.request(ExactFiatPriceStreamQuery, {}, { requestPolicy: 'network-only', retryPendingCore });
       const prices = result?.data ? parsePriceStreamUpdate(result.data) : null;
       onComplete?.(prices);
       return prices;

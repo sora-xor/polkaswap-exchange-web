@@ -21,10 +21,17 @@
       :asset-symbol="xorSymbol"
       :fiat-value="networkFeeFiat"
       is-formatted
-    ></info-line>
+    >
+      <template v-if="networkFee === null">{{ t('noDataText') }}</template>
+    </info-line>
     <template #footer>
       <account-confirmation-option with-hint class="confirmation-option"></account-confirmation-option>
-      <s-button type="primary" class="s-typography-button--large" @click="handleConfirmBonding">
+      <s-button
+        type="primary"
+        class="s-typography-button--large"
+        :disabled="networkFee === null"
+        @click="handleConfirmBonding"
+      >
         {{ t('confirmText') }}
       </s-button>
     </template>
@@ -64,7 +71,7 @@ const emit = defineEmits<{
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
-const { formatStringValue, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
+const { getFPNumber, getFPNumberFromCodec, getFiatAmountByCodecString } = useFormattedAmount();
 const route = useRoute();
 const referralsStore = useReferralsStore();
 const settingsStore = useSettingsStore();
@@ -77,14 +84,20 @@ const networkFees = computed<NetworkFeesObject>(() => settingsStore.networkFees)
 const xorSymbol = XOR.symbol;
 const isBond = computed(() => route.name === PageNames.ReferralBonding);
 
-const formattedAmount = computed(() => formatStringValue(amount.value, XOR.decimals));
-const networkFee = computed<CodecString>(
-  () => networkFees.value[isBond.value ? Operation.ReferralReserveXor : Operation.ReferralUnreserveXor]
+/** Keep every XOR decimal visible when the user reviews the amount and fee. */
+const formattedAmount = computed(() => getFPNumber(amount.value, XOR.decimals).toLocaleString(XOR.decimals));
+const networkFee = computed<CodecString | null>(
+  () => networkFees.value?.[isBond.value ? Operation.ReferralReserveXor : Operation.ReferralUnreserveXor] ?? null
 );
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-const networkFeeFiat = computed(() => getFiatAmountByCodecString(networkFee.value, XOR));
+const networkFeeFormatted = computed(() =>
+  networkFee.value === null ? null : getFPNumberFromCodec(networkFee.value, XOR.decimals).toLocaleString(XOR.decimals)
+);
+const networkFeeFiat = computed(() =>
+  networkFee.value === null ? null : getFiatAmountByCodecString(networkFee.value, XOR)
+);
 
 const handleConfirmBonding = () => {
+  if (!isVisible.value || networkFee.value === null) return;
   emit('confirm');
   isVisible.value = false;
 };

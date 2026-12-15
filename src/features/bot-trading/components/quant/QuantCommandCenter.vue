@@ -26,21 +26,16 @@
       <QuantGlassArt class="quant-art" :active="running" :paused="calm" />
     </header>
 
-    <section
-      v-if="hotMarket"
-      class="quant-banner quant-glass quant-iridescent"
-      data-testid="quant-banner"
-      role="status"
-    >
+    <section v-if="banner" class="quant-banner quant-glass quant-iridescent" data-testid="quant-banner" role="status">
       <span class="quant-banner-dot" aria-hidden="true" />
       <div class="quant-banner-copy">
-        <strong>{{ t('bots.quant.banner.title', { symbol: hotMarket.asset.symbol }) }}</strong>
-        <span v-if="gaugeFor(hotMarket)">
+        <strong>{{ t('bots.quant.banner.title', { symbol: banner.symbol }) }}</strong>
+        <span v-if="banner.gauge">
           {{
             t('bots.quant.banner.detail', {
-              value: gaugeFor(hotMarket)!.text,
-              window: gaugeFor(hotMarket)!.window,
-              threshold: `${gaugeFor(hotMarket)!.threshold}%`,
+              value: banner.gauge.text,
+              window: banner.gauge.window,
+              threshold: `${banner.gauge.threshold}%`,
             })
           }}
         </span>
@@ -51,17 +46,12 @@
           class="quant-primary"
           data-testid="quant-banner-live"
           :disabled="busy || !!preparing"
-          @click="prepare(hotMarket, 'live')"
+          @click="banner.start()"
         >
           {{ t('bots.quant.goLive') }}
         </button>
-        <button
-          type="button"
-          class="quant-link"
-          data-testid="quant-banner-swap"
-          @click="emit('swap', hotMarket.asset.address)"
-        >
-          {{ t('bots.quant.swap', { symbol: hotMarket.asset.symbol }) }} ↗
+        <button type="button" class="quant-link" data-testid="quant-banner-swap" @click="emit('swap', banner.address)">
+          {{ t('bots.quant.swap', { symbol: banner.symbol }) }} ↗
         </button>
       </div>
     </section>
@@ -105,7 +95,7 @@
         </ul>
       </template>
       <template v-else>
-        <ul v-if="deployMarkets.length" class="quant-markets">
+        <ul v-if="deployMarkets.length || liveMarkets.length" class="quant-markets">
           <li
             v-for="market in deployMarkets"
             :key="market.asset.address"
@@ -272,6 +262,173 @@
               </button>
             </div>
           </li>
+          <li
+            v-for="market in liveMarkets"
+            :key="market.asset.address"
+            class="quant-market quant-market--live"
+            :data-testid="`quant-market-${market.asset.symbol}`"
+          >
+            <header class="quant-market-heading">
+              <span class="quant-token" aria-hidden="true">{{ market.asset.symbol.slice(0, 1) }}</span>
+              <h4>{{ market.asset.symbol }}</h4>
+              <span class="quant-badge live">{{ t('bots.quant.marketStatus.live') }}</span>
+            </header>
+            <section
+              class="quant-test quant-live"
+              :aria-labelledby="`${titleId}-live-${market.asset.symbol}`"
+              :data-testid="`quant-untested-${market.asset.symbol}`"
+            >
+              <h5 :id="`${titleId}-live-${market.asset.symbol}`" class="quant-block-title">
+                {{ t('bots.quant.live.title') }}
+              </h5>
+              <p class="quant-live-pool" :data-testid="`quant-live-pool-${market.asset.symbol}`">
+                {{
+                  t('bots.quant.live.pool', {
+                    xor: poolAmount(market.depth.xor, true),
+                    token: poolAmount(market.depth.token),
+                    symbol: market.asset.symbol,
+                  })
+                }}
+              </p>
+              <p class="quant-test-note">{{ t('bots.quant.live.note', { symbol: market.asset.symbol }) }}</p>
+            </section>
+            <section
+              v-if="liveSignal(market)"
+              class="quant-now"
+              :class="{ 'quant-now--gauge': liveGauge(market) }"
+              :aria-labelledby="`${titleId}-now-${market.asset.symbol}`"
+            >
+              <QuantGauge
+                v-if="liveGauge(market)"
+                class="quant-gauge"
+                :value="liveGauge(market)!.value"
+                :threshold="liveGauge(market)!.threshold"
+                :exit="liveGauge(market)!.exit"
+                :state="liveSignal(market)?.state ?? 'unavailable'"
+                :value-text="liveGauge(market)!.text"
+                :label="t('bots.quant.fromMean', { window: liveGauge(market)!.window })"
+                :aria-label="liveGauge(market)!.aria"
+              />
+              <div class="quant-now-copy">
+                <h5 :id="`${titleId}-now-${market.asset.symbol}`" class="quant-block-title">
+                  {{ t('bots.quant.now.title') }}
+                </h5>
+                <p
+                  class="quant-signal"
+                  :class="liveSignal(market)!.state"
+                  :data-testid="`quant-signal-${market.asset.symbol}`"
+                >
+                  <strong>{{ t(`bots.quant.signal.${liveSignal(market)!.state}`) }}</strong>
+                  <span>{{ nowTextOf(liveSignal(market), liveRules(market), market.asset.symbol) }}</span>
+                </p>
+                <p class="quant-now-source">{{ sourceOf(liveSignal(market)) }}</p>
+              </div>
+            </section>
+            <div class="quant-session" role="radiogroup" :aria-label="t('bots.quant.live.dip')">
+              <span class="quant-session-label">{{ t('bots.quant.live.dip') }}</span>
+              <button
+                v-for="preset in QUANT_LIVE_PRESETS"
+                :key="preset.id"
+                type="button"
+                role="radio"
+                class="quant-number"
+                :aria-checked="presetOf(market).id === preset.id"
+                :data-testid="`quant-live-dip-${market.asset.symbol}-${preset.id}`"
+                @click="livePresets = { ...livePresets, [market.asset.symbol]: preset.id }"
+              >
+                <!-- The label already says "drop", so the size reads without a minus sign. -->
+                {{ `${Math.abs(preset.buy)}%` }}
+              </button>
+            </div>
+            <dl v-if="liveRules(market)" class="quant-rule" :aria-label="t('bots.quant.rule.label')">
+              <div>
+                <dt>{{ t('bots.quant.rule.buy', { amount: livePlan(market)!.order }) }}</dt>
+                <dd v-for="(leaf, leafIndex) in liveRules(market)!.entry.conditions" :key="`entry-${leafIndex}`">
+                  {{ leafText(leaf) }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('bots.quant.rule.sell') }}</dt>
+                <dd v-for="(leaf, leafIndex) in liveRules(market)!.exit?.conditions ?? []" :key="`exit-${leafIndex}`">
+                  {{ leafText(leaf) }}
+                </dd>
+              </div>
+            </dl>
+            <ul class="quant-facts">
+              <li :data-testid="`quant-live-budget-note-${market.asset.symbol}`">
+                {{
+                  t('bots.quant.budget', {
+                    total: QUANT_LIVE_BUDGET_XOR,
+                    amount: livePlan(market)?.order ?? '—',
+                    reserve: QUANT_LIVE_FEE_RESERVE_XOR,
+                  })
+                }}
+              </li>
+              <li v-if="loop.fees.value" :data-testid="`quant-live-costs-${market.asset.symbol}`">
+                {{
+                  t('bots.quant.live.costs', {
+                    fee: Number(loop.fees.value.networkFeeXor).toFixed(2),
+                    swap: String(Number(loop.fees.value.swapFeePercent)),
+                  })
+                }}
+              </li>
+              <li v-if="livePlan(market)" :data-testid="`quant-live-round-trip-${market.asset.symbol}`">
+                {{ t('bots.quant.live.roundTrip', { cost: livePlan(market)!.costPercent }) }}
+              </li>
+              <li :data-testid="`quant-live-break-even-${market.asset.symbol}`">
+                {{ t('bots.quant.live.breakEven') }}
+              </li>
+            </ul>
+            <div class="quant-session" role="radiogroup" :aria-label="t('bots.quant.session.label')">
+              <span class="quant-session-label">{{ t('bots.quant.session.label') }}</span>
+              <button
+                v-for="days in QUANT_SESSION_DAYS"
+                :key="days"
+                type="button"
+                role="radio"
+                :aria-checked="sessionDays === days"
+                :data-testid="`quant-session-${market.asset.symbol}-${days}`"
+                @click="sessionDays = days"
+              >
+                {{ t('bots.quant.session.option', { count: days }) }}
+              </button>
+            </div>
+            <p class="quant-session-note">{{ t('bots.quant.session.note') }}</p>
+            <p v-if="market.stale" class="quant-session-note" :data-testid="`quant-live-stale-${market.asset.symbol}`">
+              {{ t('bots.quant.now.unavailable') }}
+            </p>
+            <p v-if="prepareError && prepareError.symbol === market.asset.symbol" class="quant-error" role="alert">
+              {{ t(prepareError.message) }}
+            </p>
+            <div class="quant-actions">
+              <button
+                type="button"
+                class="quant-secondary"
+                :data-testid="`quant-paper-${market.asset.symbol}`"
+                :disabled="busy || !!preparing || !liveReady(market)"
+                @click="prepareLive(market, 'paper')"
+              >
+                {{ t('bots.quant.paper') }}
+              </button>
+              <button
+                type="button"
+                class="quant-primary"
+                :data-testid="`quant-live-${market.asset.symbol}`"
+                :disabled="busy || !!preparing || !liveReady(market)"
+                @click="prepareLive(market, 'live')"
+              >
+                {{ preparing === `${market.asset.symbol}:live` ? t('bots.quant.preparing') : t('bots.quant.goLive') }}
+              </button>
+              <button
+                type="button"
+                class="quant-link"
+                :data-testid="`quant-swap-${market.asset.symbol}`"
+                @click="emit('swap', market.asset.address)"
+              >
+                {{ t('bots.quant.swap', { symbol: market.asset.symbol }) }} ↗
+              </button>
+            </div>
+          </li>
         </ul>
         <p v-else class="quant-empty">{{ t('bots.discovery.noQualified') }}</p>
       </template>
@@ -306,7 +463,7 @@
               <span class="quant-idle-note">
                 {{
                   market.status === 'thin'
-                    ? t('bots.quant.thinNote', { depth: formatNumber(market.medianXorDepth) })
+                    ? t('bots.quant.thinNote', { depth: formatNumber(thinDepth(market)) })
                     : t('bots.quant.atlas.rejected')
                 }}
               </span>
@@ -434,6 +591,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, toRef, useId } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { FPNumber } from '@/lib/substrate/math';
+import { isPracticeDai } from '@/features/bot-trading/quant-practice';
 import {
   QUANT_AMOUNTS,
   QUANT_CAPITAL_XOR,
@@ -443,12 +601,30 @@ import {
 } from '@/features/bot-trading/quant-loop';
 import {
   createQuantBot,
+  evaluateQuantSignal,
   quantDenomination,
   quantResearchSettings,
   quantResearchSnapshot,
   QUANT_SESSION_DAYS,
   type QuantDeployPayload,
+  type QuantSignal,
 } from '@/features/bot-trading/quant-deploy';
+import {
+  createQuantLiveBot,
+  QUANT_LIVE_BUDGET_XOR,
+  QUANT_LIVE_DEFAULT_PRESET,
+  QUANT_LIVE_FEE_RESERVE_XOR,
+  QUANT_LIVE_PRESETS,
+  quantLiveCadence,
+  quantLiveCandidate,
+  quantLivePlan,
+  quantLivePreset,
+  quantLiveResearchSnapshot,
+  quantLiveSettings,
+  type QuantLiveMarket,
+  type QuantLivePlan,
+  type QuantLivePresetId,
+} from '@/features/bot-trading/quant-live';
 import { useQuantLoop } from '@/features/bot-trading/useQuantLoop';
 import QuantEquity from './QuantEquity.vue';
 import QuantGauge from './QuantGauge.vue';
@@ -603,12 +779,29 @@ const orderedMarkets = computed(() =>
   )
 );
 const deployMarkets = computed(() => orderedMarkets.value.filter((market) => market.status === 'deploy'));
-const idleMarkets = computed(() => orderedMarkets.value.filter((market) => market.status !== 'deploy'));
+/** Archive-thin markets whose pool is deep now: offered as untested live-only bots. */
+const liveMarkets = computed(() =>
+  orderedMarkets.value
+    .filter((market) => market.status === 'thin')
+    .map((market) => loop.live.value[market.asset.symbol])
+    .filter((market): market is QuantLiveMarket => !!market)
+);
+const idleMarkets = computed(() =>
+  orderedMarkets.value.filter(
+    (market) => market.status !== 'deploy' && !(market.status === 'thin' && loop.live.value[market.asset.symbol])
+  )
+);
+/** Pool depth for a thin market's note: the live pool when it was read, else the archive median. */
+function thinDepth(market: QuantMarketResult): number {
+  const live = loop.depths.value[market.asset.symbol]?.xor;
+  return live !== undefined ? Number(live) : market.medianXorDepth;
+}
 const comparableMarkets = computed(() => orderedMarkets.value.filter((market) => market.walkForward));
 const practiceChoices = computed(() => comparableMarkets.value.map((market) => market.asset));
 const selected = computed(
   () =>
     comparableMarkets.value.find((market) => market.asset.address === selectedAddress.value) ??
+    comparableMarkets.value.find(({ asset }) => isPracticeDai(asset) && props.assets.some(isPracticeDai)) ??
     comparableMarkets.value[0]
 );
 /** Every tested strategy of the market shown in "Results over time", for the strategy map. */
@@ -633,6 +826,26 @@ const hotMarket = computed(
       return signal?.source === 'live' && signal.state === 'entry';
     }) ?? null
 );
+/** A ready-made bot in its buy zone, or else a live-only market whose dip rule would buy now. */
+const banner = computed(() => {
+  const ready = hotMarket.value;
+  if (ready)
+    return {
+      symbol: ready.asset.symbol,
+      address: ready.asset.address,
+      gauge: gaugeFor(ready),
+      start: () => prepare(ready, 'live'),
+    };
+  const live = liveMarkets.value.find((market) => liveSignal(market)?.state === 'entry' && liveReady(market));
+  return live
+    ? {
+        symbol: live.asset.symbol,
+        address: live.asset.address,
+        gauge: liveGauge(live),
+        start: () => prepareLive(live, 'live'),
+      }
+    : null;
+});
 /** Frequency and holding time from the tests, so users expect rare, multi-day trades. */
 function cadenceText(market: QuantMarketResult): string {
   const cadence = market.walkForward?.cadence;
@@ -649,7 +862,10 @@ function cadenceText(market: QuantMarketResult): string {
   return parts.join(' · ');
 }
 function signalSource(market: QuantMarketResult): string {
-  const signal = signalFor(market);
+  return sourceOf(signalFor(market));
+}
+/** "Checked Oct 13, 03:00 AM UTC": when the signal's close completed and where it came from. */
+function sourceOf(signal: QuantSignal | undefined): string {
   if (!signal?.observedAt) return '';
   const when = new Date(signal.observedAt).toLocaleString(locale.value, {
     month: 'short',
@@ -662,11 +878,12 @@ function signalSource(market: QuantMarketResult): string {
 }
 /** Gauge data comes from the exact entry-rule evidence; exits share the same mean when possible. */
 function gaugeFor(market: QuantMarketResult) {
-  const deviation = signalFor(market)?.deviation;
-  if (!deviation || !market.final) return null;
-  const exit = market.final.candidate.rules.exit?.conditions.find(
-    (leaf) => leaf.kind === 'deviation' && leaf.window === deviation.window
-  );
+  return gaugeOf(signalFor(market), market.final?.candidate.rules);
+}
+function gaugeOf(signal: QuantSignal | undefined, rules: StrategyRules | undefined) {
+  const deviation = signal?.deviation;
+  if (!deviation || !rules) return null;
+  const exit = rules.exit?.conditions.find((leaf) => leaf.kind === 'deviation' && leaf.window === deviation.window);
   const value = Number(deviation.value);
   const text = signed(deviation.value);
   return {
@@ -714,15 +931,17 @@ function unitNote(market: QuantMarketResult): string {
 const trigger = (value: number) => `${value > 0 ? '+' : ''}${value}%`;
 /** What the rule means for a running bot right now, in one sentence. */
 function nowText(market: QuantMarketResult): string {
-  const signal = signalFor(market);
+  return nowTextOf(signalFor(market), market.final?.candidate.rules, market.asset.symbol);
+}
+function nowTextOf(signal: QuantSignal | undefined, rules: StrategyRules | undefined, symbol: string): string {
   if (!signal) return '';
   if (signal.state === 'warmup' || signal.state === 'unavailable') return t(`bots.quant.now.${signal.state}`);
-  const gauge = gaugeFor(market);
+  const gauge = gaugeOf(signal, rules);
   if (!gauge) return '';
   const params = { value: gauge.text, window: gauge.window, threshold: trigger(gauge.threshold) };
   if (signal.state === 'entry') return t('bots.quant.now.entry', params);
-  if (signal.state === 'exit') return t('bots.quant.now.exit', { ...params, symbol: market.asset.symbol });
-  const entry = market.final?.candidate.rules.entry.conditions.find((leaf) => leaf.kind === 'deviation');
+  if (signal.state === 'exit') return t('bots.quant.now.exit', { ...params, symbol });
+  const entry = rules?.entry.conditions.find((leaf) => leaf.kind === 'deviation');
   return t(
     entry && 'direction' in entry && entry.direction === 'above'
       ? 'bots.quant.now.neutralAbove'
@@ -785,6 +1004,88 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
     preparing.value = null;
   }
 }
+
+/* Live-only bots: pools that are deep now but too new for a past test. */
+
+const livePresets = ref<Record<string, QuantLivePresetId>>({});
+const presetOf = (market: QuantLiveMarket) =>
+  quantLivePreset(livePresets.value[market.asset.symbol] ?? QUANT_LIVE_DEFAULT_PRESET);
+/** The chosen dip and budget at the pool's depth and the observed fees; null when it cannot trade. */
+const livePlan = (market: QuantLiveMarket): QuantLivePlan | null =>
+  loop.fees.value ? quantLivePlan(presetOf(market), market.depth, loop.fees.value) : null;
+const liveRules = (market: QuantLiveMarket) => {
+  const plan = livePlan(market);
+  return plan ? quantLiveCandidate(plan).rules : undefined;
+};
+/** The planned rule evaluated on the latest live closes, exactly as a running bot would. */
+const liveSignals = computed<Record<string, QuantSignal>>(() =>
+  Object.fromEntries(
+    liveMarkets.value.flatMap((market) => {
+      const plan = livePlan(market);
+      return plan ? [[market.asset.symbol, evaluateQuantSignal(quantLiveCandidate(plan), market.candles, 'live')]] : [];
+    })
+  )
+);
+const liveSignal = (market: QuantLiveMarket): QuantSignal | undefined => liveSignals.value[market.asset.symbol];
+const liveGauge = (market: QuantLiveMarket) => gaugeOf(liveSignal(market), liveRules(market));
+/** Trading needs a plan and fresh closes; a stale or failed read keeps the card but disables it. */
+const liveReady = (market: QuantLiveMarket) => !!livePlan(market) && market.candles.length > 0 && !market.stale;
+/** Pool amounts as plain numbers: whole XOR above 10, otherwise two places; tokens to four significant places. */
+function poolAmount(value: string, xor = false): string {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return '—';
+  if (xor) return number(amount, amount < 10 ? 2 : 0);
+  return amount.toLocaleString(locale.value, { maximumSignificantDigits: 4 });
+}
+
+/**
+ * Re-read the pool and its closes, then quote fees for the planned order and hand the untested
+ * template to the page's review flow. Fresh fees can change the order size; the order is quoted
+ * again until the quoted amount and the plan agree, so the saved fee evidence matches the bot.
+ */
+async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Promise<void> {
+  const current = result.value;
+  if (!current || preparing.value) return;
+  const symbol = market.asset.symbol;
+  preparing.value = `${symbol}:${mode}`;
+  prepareError.value = null;
+  try {
+    const name = t('bots.quant.botName', { symbol });
+    const fresh = await loop.refreshLiveMarket(symbol);
+    if (result.value !== current) throw new Error('bots.errors.stale');
+    const preset = presetOf(fresh);
+    let plan = loop.fees.value ? quantLivePlan(preset, fresh.depth, loop.fees.value) : null;
+    let quoted: { plan: QuantLivePlan; fees: ResearchFeeSnapshot } | null = null;
+    for (let attempt = 0; attempt < 3 && plan && !quoted; attempt++) {
+      const template = createQuantLiveBot(fresh, plan, props.assets, name, Date.now());
+      const fees = await props.loadFees(template, { slippagePercent: template.policy.slippagePercent });
+      if (result.value !== current) throw new Error('bots.errors.stale');
+      const next = quantLivePlan(preset, fresh.depth, fees);
+      if (next && next.order === plan.order) quoted = { plan: next, fees };
+      else plan = next;
+    }
+    if (!quoted) throw new Error(plan ? 'bots.errors.quote' : 'bots.errors.amount');
+    const bot = createQuantLiveBot(fresh, quoted.plan, props.assets, name, Date.now(), quoted.fees);
+    const payload: QuantDeployPayload = {
+      bot,
+      settings: quantLiveSettings(fresh.asset, QUANT_LIVE_BUDGET_XOR, quoted.fees),
+      research: quantLiveResearchSnapshot(fresh, quoted.fees, Date.now()),
+      denomination: fresh.identity ?? quantDenomination(current),
+      sessionDurationMs: sessionDays.value * 86_400_000,
+      cadence: quantLiveCadence(),
+    };
+    if (mode === 'live') emit('live', payload);
+    else emit('paper', payload);
+  } catch (reason) {
+    prepareError.value = {
+      symbol,
+      message:
+        reason instanceof Error && /^bots\.errors\.[\w-]+$/.test(reason.message) ? reason.message : 'bots.errors.quote',
+    };
+  } finally {
+    preparing.value = null;
+  }
+}
 </script>
 
 <style scoped lang="scss">
@@ -836,7 +1137,7 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
   );
   border: 1px solid color-mix(in srgb, var(--q-light) 90%, transparent);
   box-shadow:
-    var(--q-raised),
+    var(--bot-shadow-raised, var(--q-raised)),
     inset 0 1px 0 var(--q-light);
 }
 /* Animating the gradient repaints the whole panel even though only the rim is visible. */
@@ -1069,6 +1370,19 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
       0 0 0 1px color-mix(in srgb, var(--q-pink) 26%, transparent),
       0 12px 32px color-mix(in srgb, var(--q-pink) 14%, transparent);
   }
+  /* Live-only: same card, a cooler rim, so untested bots never look like tested ones. */
+  &--live {
+    box-shadow:
+      var(--q-raised),
+      0 0 0 1px color-mix(in srgb, var(--q-violet) 30%, transparent),
+      0 12px 32px color-mix(in srgb, var(--q-violet) 12%, transparent);
+  }
+}
+.quant-live-pool {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--q-ink);
 }
 .quant-market-heading {
   display: flex;
@@ -1110,6 +1424,11 @@ async function prepare(market: QuantMarketResult, mode: 'live' | 'paper'): Promi
     color: var(--s-color-on-action, #fff);
     background: linear-gradient(120deg, var(--q-action), color-mix(in srgb, var(--q-action) 55%, var(--q-pink)));
     box-shadow: 0 4px 14px color-mix(in srgb, var(--q-pink) 35%, transparent);
+  }
+  &.live {
+    color: var(--q-ink);
+    background: color-mix(in srgb, var(--q-violet) 16%, var(--q-surface));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--q-violet) 40%, transparent);
   }
 }
 .quant-block-title {

@@ -1,14 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { api, FPNumber } from '@/lib/substrate/sdk';
 import { BalanceType } from '@/lib/substrate/sdk/assets/consts';
-import { ref } from 'vue';
+import { reactive, ref } from 'vue';
+import routeWhitelistBySymbol from '@/consts/routeWhitelistBySymbol.json';
+import buttonDirective from '@/directives/button';
+import * as utils from '@/utils';
 
 const walletStoreMock = vi.hoisted(() => ({
   accountAssets: [] as Array<Record<string, unknown>>,
   accountAssetsLoading: false,
   accountAssetsLoaded: true,
   isLoggedIn: true,
+  hiddenAssetAddresses: new Set<string>(),
+  setAssetHidden: vi.fn<(id: string, hidden: boolean) => void>(),
   shouldBalanceBeHidden: false,
   fiatPriceObject: {} as Record<string, string>,
   permissions: { addAssets: true } as Record<string, boolean>,
@@ -56,6 +61,11 @@ vi.mock('@/stores/wallet', () => ({
   useWalletStore: () => walletStoreMock,
 }));
 
+vi.mock('@/util', () => ({ getTextWidth: () => 72 }));
+
+// Exercise the real XOR address, which must never offer the Hide action.
+vi.mock('@/lib/substrate/sdk/assets/consts', () => import('@/lib/substrate/sdk/assets/consts'));
+
 import WalletAssets from '@/lib/soraneo-wallet/src/components/WalletAssets.vue';
 
 const OVERLOCKED_XOR_BALANCE = {
@@ -76,9 +86,18 @@ const overlockedXorAsset = {
   balance: OVERLOCKED_XOR_BALANCE,
 };
 
+const kbtc = {
+  address: routeWhitelistBySymbol.KBTC,
+  symbol: 'KBTC',
+  name: 'KBTC',
+  decimals: 18,
+  balance: { total: '0', transferable: '0', locked: '0' },
+};
+
 const mountWalletAssets = () =>
   mount(WalletAssets, {
     global: {
+      directives: { button: buttonDirective },
       stubs: {
         draggable: {
           props: ['modelValue'],
@@ -95,6 +114,11 @@ const mountWalletAssets = () =>
 describe('Wallet WalletAssets', () => {
   beforeEach(() => {
     walletStoreMock.accountAssets = [];
+    walletStoreMock.hiddenAssetAddresses = reactive(new Set<string>());
+    walletStoreMock.setAssetHidden.mockReset().mockImplementation((id, hidden) => {
+      if (hidden) walletStoreMock.hiddenAssetAddresses.add(id);
+      else walletStoreMock.hiddenAssetAddresses.delete(id);
+    });
     walletStoreMock.accountAssetsLoading = false;
     walletStoreMock.accountAssetsLoaded = true;
     walletStoreMock.isLoggedIn = true;
@@ -119,6 +143,136 @@ describe('Wallet WalletAssets', () => {
     walletStoreMock.setAccountAssets.mockClear();
     walletStoreMock.subscribeOnAccountAssets.mockClear();
     walletStoreMock.navigate.mockClear();
+  });
+
+  describe('Account row interactions', () => {
+    const originalAssets = api.assets;
+
+    beforeEach(() => {
+      Object.assign(api, { assets: { isNft: () => false, isWhitelist: () => true } });
+      walletStoreMock.permissions = { showAssetDetails: true, addAssets: true, swapAssets: true, sendAssets: true };
+      walletStoreMock.accountAssets = [kbtc, overlockedXorAsset];
+    });
+
+    afterEach(() => {
+      Object.assign(api, { assets: originalAssets });
+      vi.restoreAllMocks();
+    });
+
+    it.each([
+      '.asset',
+      '.asset-description',
+      '.asset-value',
+      '.token-address__name',
+      '.token-logo-stub',
+      '.el-button--details',
+    ])('opens the selected asset exactly once from %s', async (selector) => {
+      const wrapper = mountWalletAssets();
+      await wrapper.get(selector).trigger('click');
+
+      expect(walletStoreMock.navigate).toHaveBeenCalledExactlyOnceWith({
+        name: 'WalletAssetDetails',
+        params: { asset: kbtc },
+      });
+    });
+
+    it.each(['Enter', ' '])(
+      'opens details from the focused row with %s but leaves child controls alone',
+      async (key) => {
+        const wrapper = mountWalletAssets();
+        const row = wrapper.get('.asset');
+        expect(row.attributes('tabindex')).toBe('0');
+        await row.get('.swap').trigger('keydown', { key });
+        expect(walletStoreMock.navigate).not.toHaveBeenCalled();
+        await row.trigger('keydown', { key });
+        expect(walletStoreMock.navigate).toHaveBeenCalledExactlyOnceWith({
+          name: 'WalletAssetDetails',
+          params: { asset: kbtc },
+        });
+      }
+    );
+
+    it('honors the details permission for both pointer and keyboard activation', async () => {
+      walletStoreMock.permissions.showAssetDetails = false;
+      const wrapper = mountWalletAssets();
+      expect(wrapper.find('.el-button--details').exists()).toBe(false);
+      expect(wrapper.get('.asset').attributes('tabindex')).toBe('-1');
+      await wrapper.get('.token-logo-stub').trigger('click');
+      await wrapper.get('.asset').trigger('keydown', { key: 'Enter' });
+      expect(walletStoreMock.navigate).not.toHaveBeenCalled();
+    });
+
+    it('preserves send, swap, pin, address copy, balance tooltip and drag interactions', async () => {
+      const copy = vi.spyOn(utils, 'copyToClipboard').mockResolvedValue(undefined);
+      const funded = { ...kbtc, balance: { total: '20', transferable: '10', locked: '10' } };
+      walletStoreMock.accountAssets = [funded];
+      const wrapper = mountWalletAssets();
+      await wrapper.get('.formatted-address').trigger('click');
+      await wrapper.get('.wallet-assets-dashes').trigger('click');
+      await wrapper.get('.asset-value-locked').trigger('click');
+      await wrapper.get('.pin').trigger('click');
+      await wrapper.get('.swap').trigger('click');
+      await wrapper.get('.send').trigger('click');
+
+      expect(copy).toHaveBeenCalledExactlyOnceWith(funded.address);
+      expect(walletStoreMock.setPinnedAsset).toHaveBeenCalledExactlyOnceWith(funded);
+      expect(wrapper.emitted('swap')).toEqual([[funded]]);
+      expect(walletStoreMock.navigate).toHaveBeenCalledExactlyOnceWith({
+        name: 'WalletSend',
+        params: { asset: funded },
+      });
+    });
+
+    it('hides only KBTC and lets the user show it again without changing tracking, order or pins', async () => {
+      const wrapper = mountWalletAssets();
+      expect(wrapper.findAll('.hide-asset')).toHaveLength(1);
+      expect(wrapper.get('.hide-asset').attributes('aria-label')).toBe('asset.hide KBTC');
+      await wrapper.get('.hide-asset').trigger('click');
+
+      expect(walletStoreMock.setAssetHidden).toHaveBeenCalledExactlyOnceWith(kbtc.address, true);
+      expect(wrapper.findAll('.asset')).toHaveLength(1);
+      expect(wrapper.get('.asset').text()).toContain('XOR');
+      expect(wrapper.get('.wallet-assets-hidden summary').text()).toBe('asset.hidden (1)');
+      expect(wrapper.get('.wallet-assets-hidden li').text()).toContain('KBTC');
+      await wrapper.get('.wallet-assets-hidden summary').trigger('click');
+      await wrapper.get('.wallet-assets-hidden button').trigger('click');
+      expect(walletStoreMock.setAssetHidden).toHaveBeenLastCalledWith(kbtc.address, false);
+      expect(wrapper.find('.wallet-assets-hidden').exists()).toBe(false);
+      expect(wrapper.findAll('.asset').map((item) => item.get('.token-address__name').text())).toEqual([
+        'KBTC',
+        'SORA',
+      ]);
+      expect(walletStoreMock.navigate).not.toHaveBeenCalled();
+      expect(walletStoreMock.removePinnedAsset).not.toHaveBeenCalled();
+      expect(walletStoreMock.setAccountAssets).not.toHaveBeenCalled();
+      expect(walletStoreMock.subscribeOnAccountAssets).not.toHaveBeenCalled();
+    });
+
+    it('lets users undo a hide while the zero-balance filter is active and preserves that filter', async () => {
+      walletStoreMock.hiddenAssetAddresses.add(kbtc.address);
+      walletStoreMock.filters.zeroBalance = true;
+      const wrapper = mountWalletAssets();
+      await wrapper.get('.wallet-assets-hidden button').trigger('click');
+      expect(walletStoreMock.setAssetHidden).toHaveBeenCalledExactlyOnceWith(kbtc.address, false);
+      expect(wrapper.find('.wallet-assets-hidden').exists()).toBe(false);
+      expect(wrapper.findAll('.asset')).toHaveLength(1);
+      expect(wrapper.get('.asset').text()).toContain('XOR');
+      expect(walletStoreMock.filters.zeroBalance).toBe(true);
+    });
+
+    it('counts hidden funds in the total even when no rows are visible', () => {
+      walletStoreMock.accountAssets = [{ ...kbtc, decimals: 0, balance: { ...kbtc.balance, total: '30' } }];
+      walletStoreMock.fiatPriceObject = { [kbtc.address]: '1000000000000000000' };
+      walletStoreMock.hiddenAssetAddresses.add(kbtc.address);
+      formattedAmountMock.getAssetFiatPrice.mockReturnValue('1000000000000000000');
+      formattedAmountMock.getFPNumberFromCodec.mockImplementation((value, decimals) =>
+        FPNumber.fromCodecValue(value, decimals ?? 0)
+      );
+      const wrapper = mountWalletAssets();
+      expect(wrapper.find('.asset').exists()).toBe(false);
+      expect(wrapper.get('.wallet-assets-headline-stub').attributes('assets-fiat-amount')).toBe('30');
+      expect(wrapper.get('.wallet-assets-hidden button').attributes('aria-label')).toBe('filter.show KBTC');
+    });
   });
 
   it('does not depend on translation or fiat refs coming from useFormattedAmount', () => {

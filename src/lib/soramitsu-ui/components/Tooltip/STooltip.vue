@@ -17,6 +17,8 @@ const props = withDefaults(
     header?: string;
     placement?: BasePlacement;
     trigger?: TooltipTrigger;
+    showOnFocus?: boolean;
+    disabled?: boolean;
     popperClass?: string;
     appendToBody?: boolean;
     teleportTo?: OverlayTarget;
@@ -64,6 +66,8 @@ function handleSecondaryButtonClick() {
   <SPopoverPanel
     :placement="placement"
     :trigger="trigger"
+    :show-on-focus="showOnFocus"
+    :disabled="disabled"
     :popper-class="popperClassNames"
     :teleport-to="resolvedTeleportTo"
     :tabindex="tabindex"
@@ -157,5 +161,4 @@ function handleSecondaryButtonClick() {
     }
   }
 }
-
 </style>

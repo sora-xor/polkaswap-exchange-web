@@ -59,12 +59,7 @@
         <span>{{ internetConnectionDesc }}</span>
       </template>
     </footer-popper>
-    <div
-      class="app-status__item indexer-block s-flex"
-      :class="indexerBlockStatus"
-      :aria-label="indexerBlockText"
-      :title="indexerBlockText"
-    >
+    <div class="app-status__item indexer-block s-flex" :class="indexerBlockStatus" :aria-label="indexerBlockText">
       <span v-if="isIndexerBlockInitialLoading" class="indexer-block__loading"></span>
       <s-icon v-else name="software-cloud-24" size="16"></s-icon>
       <span class="indexer-block__text">{{ indexerBlockText }}</span>
@@ -389,8 +384,24 @@ $sora-logo-width: 115px;
   }
 }
 
+.node-extras {
+  // Keep the secondary button's resting and pressed shadows off the latency text.
+  --s-shadow-element-pressed: none;
+  --s-shadow-element: none;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $inner-spacing-mini;
+}
+
+.node-dev {
+  flex-wrap: wrap;
+  gap: inherit;
+}
+
 .indexer-block {
-  @include app-status-item;
+  @include app-status-item($interactive: false);
   cursor: default;
 
   &.error :deep(i) {

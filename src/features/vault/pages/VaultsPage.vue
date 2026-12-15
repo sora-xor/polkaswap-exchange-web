@@ -650,6 +650,7 @@ defineExpose({
       align-items: center;
       &__title {
         align-items: center;
+        gap: $inner-spacing-mini;
         margin-bottom: $inner-spacing-medium;
 
         h4 {
@@ -666,7 +667,6 @@ defineExpose({
         background-color: var(--s-color-status-info);
         padding: 6px $inner-spacing-mini;
         box-shadow: var(--s-shadow-element-pressed);
-        margin-right: $inner-spacing-mini;
       }
       &__description {
         font-size: var(--s-font-size-mini);

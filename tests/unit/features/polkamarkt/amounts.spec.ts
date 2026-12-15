@@ -39,6 +39,12 @@ describe('polkamarkt amount helpers', () => {
     );
   });
 
+  it('keeps the minimum within the entered tolerance down to the last codec unit', () => {
+    expect(applySlippageMinimum('1', '0.5')).toBe('1');
+    expect(applySlippageMinimum('101', '10')).toBe('91');
+    expect(applySlippageMinimum('1000000000000000000', '0.005')).toBe('999950000000000000');
+  });
+
   it('checks positive codec values without floating point conversion', () => {
     expect(isPositiveCodec('1')).toBe(true);
     expect(isPositiveCodec('0')).toBe(false);

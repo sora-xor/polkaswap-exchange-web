@@ -6,10 +6,23 @@
  * (or in this thread with paint yields), then evaluate each selected rule on the latest
  * completed closes exactly as a running bot would. Results are cached for the session
  * because they depend only on the archive and the observed fee rates.
+ *
+ * Markets the archive found too thin are checked again against the live pool: one that is
+ * deep now (XOR-ETH since October 2026) becomes a live-only offer with its recent closes,
+ * so users can run an untested dip bot without waiting for history to accumulate.
  */
 import { onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue';
+import { api } from '@/lib/soraneo-wallet/src/api';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { fromCodec } from './amounts';
 import { PLAYGROUND_DEFAULT_SETTINGS, type PlaygroundSettings } from './playground';
+import {
+  QUANT_LIVE_HISTORY_HOURS,
+  QUANT_LIVE_MAX_CLOSE_AGE_MS,
+  quantLiveDeepEnough,
+  type QuantLiveMarket,
+  type QuantPoolDepth,
+} from './quant-live';
 import {
   QUANT_CAPITAL_XOR,
   QUANT_FEE_BUDGET_XOR,
@@ -35,6 +48,8 @@ export interface QuantLoopDependencies {
   loadFees: (bot: BotDefinition, settings: { slippagePercent: string }) => Promise<ResearchFeeSnapshot>;
   loadHistory: (bot: BotDefinition, settings: PlaygroundSettings) => Promise<BotHistory>;
   fetchArchive?: () => Promise<string>;
+  /** Current direct XOR pool reserves; omitted reads the connected node. */
+  loadDepth?: (asset: BotAsset) => Promise<QuantPoolDepth>;
   /** `null` forces the in-thread evaluator; omitted uses a module worker when available. */
   workerFactory?: (() => Worker) | null;
   now?: () => number;
@@ -48,6 +63,12 @@ const FEE_RETRY_MS = 4_000;
 const SLIPPAGE_PERCENT = '0.5';
 // One exact input and cost pair per session, even if the page runs for weeks.
 let cache: { text: string; costs: string; result: QuantLoopResult } | undefined;
+
+/** Read a direct XOR pool's current reserves from the connected node, as natural amounts. */
+export async function readQuantPoolDepth(asset: BotAsset): Promise<QuantPoolDepth> {
+  const [xor, token] = await api.poolXyk.getReserves(XOR.address, asset.address);
+  return { xor: fromCodec(xor, XOR.decimals), token: fromCodec(token, asset.decimals) };
+}
 
 /** A plain XOR→token template; only its pair and order size are used for quotes and history. */
 export function quantProbeBot(asset: BotAsset, assets: BotAsset[], now: number): BotDefinition {
@@ -85,6 +106,10 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
   const result = shallowRef<QuantLoopResult | null>(null);
   const fees = shallowRef<ResearchFeeSnapshot | null>(null);
   const signals = ref<Record<string, QuantSignal>>({});
+  /** Archive-thin markets that are deep now, keyed by symbol, with their recent live closes. */
+  const live = shallowRef<Record<string, QuantLiveMarket>>({});
+  /** Current reserves of every archive-thin market that was checked, keyed by symbol. */
+  const depths = shallowRef<Record<string, QuantPoolDepth>>({});
   const error = ref('');
   let archive: QuantArchive | null = null;
   let generation = 0;
@@ -210,8 +235,8 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
     const study = archive;
     if (!current || !study) return;
     const next: Record<string, QuantSignal> = {};
-    await Promise.all(
-      current.markets.map(async (market) => {
+    await Promise.all([
+      ...current.markets.map(async (market) => {
         if (!market.final) return;
         const candidate = market.final.candidate;
         const asset = assets.value.find((item) => item.address === market.asset.address);
@@ -247,9 +272,110 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
         next[market.asset.symbol] = source
           ? evaluateQuantSignal(candidate, quantArchiveCandles(source.closeUnits, source.timestamps), 'archive')
           : { state: 'unavailable', observedAt: null, deviation: null, source: 'archive' };
-      })
-    );
+      }),
+      evaluateLive(version, current),
+    ]);
     if (!stale(version)) signals.value = next;
+  }
+
+  /**
+   * Read one pool's current depth and, when it is deep enough, its recent closes from the exact
+   * pool reserves. The offer is marked stale when its closes fail to load or the latest close is
+   * older than two hours, the same limit a running bot applies before acting.
+   */
+  async function readLiveMarket(
+    asset: BotAsset,
+    previous?: QuantLiveMarket
+  ): Promise<{ depth: QuantPoolDepth; market: QuantLiveMarket | null }> {
+    const depth = await (deps.loadDepth ?? readQuantPoolDepth)(asset);
+    if (!quantLiveDeepEnough(depth)) return { depth, market: null };
+    const at = now();
+    const endAt = Math.floor(at / HOUR) * HOUR;
+    try {
+      const history = await deps.loadHistory(quantProbeBot(asset, assets.value, at), {
+        ...PLAYGROUND_DEFAULT_SETTINGS,
+        assetInAddress: XOR.address,
+        assetOutAddress: asset.address,
+        historyStartAt: endAt - QUANT_LIVE_HISTORY_HOURS * HOUR,
+        historyEndAt: endAt,
+      });
+      const last = history.candles.at(-1)?.timestamp;
+      if (!history.denominationVerified || last === undefined) throw new Error('bots.errors.history');
+      return {
+        depth,
+        market: {
+          asset,
+          depth,
+          candles: history.candles,
+          identity: history.identity ?? null,
+          observedAt: at,
+          stale: at - last > QUANT_LIVE_MAX_CLOSE_AGE_MS,
+        },
+      };
+    } catch {
+      // The card still shows the pool; trading waits for fresh closes, which the next refresh retries.
+      return {
+        depth,
+        market: {
+          asset,
+          depth,
+          candles: previous?.candles ?? [],
+          identity: previous?.identity ?? null,
+          observedAt: at,
+          stale: true,
+        },
+      };
+    }
+  }
+
+  /**
+   * Check archive-thin markets against the live pool. A deep pool gets its recent closes from
+   * the exact pool reserves; a failed depth read keeps the previous offer, marked stale.
+   */
+  async function evaluateLive(version: number, current: QuantLoopResult): Promise<void> {
+    const nextLive: Record<string, QuantLiveMarket> = {};
+    const nextDepths: Record<string, QuantPoolDepth> = {};
+    await Promise.all(
+      current.markets
+        .filter((market) => market.status === 'thin')
+        .map(async (market) => {
+          const symbol = market.asset.symbol;
+          const asset = assets.value.find((item) => item.address === market.asset.address);
+          if (!asset) return;
+          try {
+            const read = await readLiveMarket(asset, live.value[symbol]);
+            nextDepths[symbol] = read.depth;
+            if (read.market) nextLive[symbol] = read.market;
+          } catch {
+            if (live.value[symbol]) nextLive[symbol] = { ...live.value[symbol], stale: true };
+            if (depths.value[symbol]) nextDepths[symbol] = depths.value[symbol];
+          }
+        })
+    );
+    if (!stale(version)) {
+      live.value = nextLive;
+      depths.value = nextDepths;
+    }
+  }
+
+  /**
+   * Re-read one live-only market right before a review, so a bot is never prepared from an old
+   * depth or close. Throws when the pool is no longer deep enough or its closes are stale.
+   */
+  async function refreshLiveMarket(symbol: string): Promise<QuantLiveMarket> {
+    const previous = live.value[symbol];
+    const asset = previous && assets.value.find((item) => item.address === previous.asset.address);
+    if (!asset) throw new Error('bots.errors.config');
+    const read = await readLiveMarket(asset, previous);
+    depths.value = { ...depths.value, [symbol]: read.depth };
+    if (!read.market) {
+      const { [symbol]: _gone, ...rest } = live.value;
+      live.value = rest;
+      throw new Error('bots.errors.amount');
+    }
+    live.value = { ...live.value, [symbol]: read.market };
+    if (read.market.stale) throw new Error('bots.errors.stale');
+    return read.market;
   }
 
   /** Run the latest complete study. Discard results and recommendations from the preceding period together. */
@@ -263,6 +389,8 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
     fees.value = null;
     refreshing = null;
     signals.value = {};
+    live.value = {};
+    depths.value = {};
     try {
       status.value = 'loading';
       const text = await (deps.fetchArchive ?? fetchQuantArchiveText)();
@@ -325,7 +453,21 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
   );
   onBeforeUnmount(dispose);
 
-  return { status, progress, result, fees, signals, error, start, refreshSignals, practiceMarket, dispose };
+  return {
+    status,
+    progress,
+    result,
+    fees,
+    signals,
+    live,
+    depths,
+    error,
+    practiceMarket,
+    start,
+    refreshSignals,
+    refreshLiveMarket,
+    dispose,
+  };
 }
 
 /** Clear cached results; tests use this to isolate runs. */

@@ -59,9 +59,10 @@ describe('practiceComparison', () => {
     const { rows, holdPercent } = practiceComparison(pswap, 14, 3, COSTS);
     expect(holdPercent).toBe('-32.72');
     expect(rows).toHaveLength(11);
-    expect(rows.map(({ state }) => state.recipe)).toEqual(STUDIO_RECIPES.map(({ id }) => id));
+    const original = STUDIO_RECIPES.filter((recipe) => !recipe.positionMode);
+    expect(rows.map(({ state }) => state.recipe)).toEqual(original.map(({ id }) => id));
     for (const [index, row] of rows.entries()) {
-      const recipe = STUDIO_RECIPES[index];
+      const recipe = original[index];
       const state = { recipe: recipe.id, values: { ...recipe.defaults, amount: 3 } };
       const candidate = studioCandidate(state);
       const replay = replayQuantCandidate(pswap, candidate, start, end, COSTS);
@@ -98,6 +99,7 @@ describe('practiceComparison', () => {
     expect(dip.networkFees).toBe('0.5');
     expect(dip.swapFees).toBe('0.036120397598351376');
     expect(dip.replay.equity.at(-1)?.value).toBe('9.322138328263457212');
+    expect(dip.replay.xorBalance).toBeUndefined();
     expect(dip.replay.returnPercent).toBe('-6.77');
   });
 
@@ -121,6 +123,7 @@ describe('practiceComparison', () => {
     expect(dip.networkFees).toBe('0.2');
     expect(dip.swapFees).toBe('0.012');
     expect(dip.replay.equity.at(-1)?.value).toBe('9.322138328263457212');
+    expect(dip.replay.xorBalance).toBe('7.8');
   });
 
   it('shows zero costs and unchanged capital for every inactive rule', () => {

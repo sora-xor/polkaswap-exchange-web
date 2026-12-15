@@ -1,17 +1,10 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
-const DropdownStub = {
-  name: 'SDropdownStub',
-  emits: ['select'],
-  template: '<div class="dropdown-stub"><slot /> <div class="menu"><slot name="menu" /></div></div>',
-};
-
-const DropdownItemStub = {
-  name: 'SDropdownItemStub',
-  props: ['value', 'icon', 'disabled'],
-  template: '<div class="dropdown-item" @click="$emit(\'click\', value)"><slot /></div>',
-};
+import ResponsiveTabs from '@/components/shared/ResponsiveTabs.vue';
+import SDropdown from '@/lib/soramitsu-ui/components/Select/SDropdown.vue';
+import SDropdownItem from '@/lib/soramitsu-ui/components/Select/SDropdownItem.vue';
 
 const TabsStub = {
   name: 'STabsStub',
@@ -25,8 +18,6 @@ const TabStub = {
   props: ['name', 'label', 'disabled'],
   template: '<div class="tab-stub" :data-name="name">{{ label }}<slot /></div>',
 };
-
-import ResponsiveTabs from '@/components/shared/ResponsiveTabs.vue';
 
 describe('ResponsiveTabs', () => {
   const sampleTabs = [
@@ -42,24 +33,59 @@ describe('ResponsiveTabs', () => {
         ...props,
       },
       global: {
+        components: { SDropdown, SDropdownItem },
         stubs: {
-          's-dropdown': DropdownStub,
-          's-dropdown-item': DropdownItemStub,
+          's-popover-panel': false,
           's-tabs': TabsStub,
           's-tab': TabStub,
         },
       },
     });
 
-  it('renders dropdown when mobile and emits modelValue updates on selection', async () => {
-    const wrapper = mountComponent({ isMobile: true });
+  it('keeps the menu open while crossing the gap from the trigger to another tab', async () => {
+    const wrapper = mountComponent({ isHeader: true, isMobile: true });
+    vi.useFakeTimers();
+    try {
+      const trigger = wrapper.get('.s-dropdown');
+      await trigger.trigger('mouseenter');
+      await vi.advanceTimersByTimeAsync(0);
+      await trigger.trigger('click');
+      const menu = document.querySelector('.responsive-tabs__dropdown-menu');
+      assert.isNotNull(menu);
 
-    expect(wrapper.find('.dropdown-stub').exists()).toBe(true);
-    expect(wrapper.text()).toContain('Overview');
+      await trigger.trigger('mouseleave');
+      await vi.advanceTimersByTimeAsync(500);
+      expect(menu.isConnected).toBe(true);
 
-    const dropdown = wrapper.findComponent(DropdownStub);
-    dropdown.vm.$emit('select', 'details');
-    expect(wrapper.emitted('update:modelValue')?.[0]?.[0]).toBe('details');
+      const item = menu.querySelectorAll<HTMLElement>('[role="menuitem"]')[1];
+      expect(item.textContent).toContain('Details');
+      item.click();
+      await nextTick();
+      expect(wrapper.emitted('update:modelValue')).toEqual([['details']]);
+      expect(menu.isConnected).toBe(false);
+
+      await wrapper.setProps({ modelValue: 'details' });
+      expect(trigger.text()).toContain('Details');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('opens without a hover event and dismisses on Escape without changing tabs', async () => {
+    const wrapper = mountComponent();
+    await wrapper.get('.s-dropdown').trigger('click');
+    expect(document.querySelector('.responsive-tabs__dropdown-menu')).not.toBeNull();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await nextTick();
+    expect(document.querySelector('.responsive-tabs__dropdown-menu')).toBeNull();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+  });
+
+  it('does not open a disabled dropdown', async () => {
+    const wrapper = mountComponent({ disabled: true });
+    await wrapper.get('.s-dropdown').trigger('click');
+    expect(document.querySelector('.responsive-tabs__dropdown-menu')).toBeNull();
   });
 
   it('renders tabs when not mobile and updates value', async () => {
@@ -77,15 +103,15 @@ describe('ResponsiveTabs', () => {
   it('reacts to isMobile prop changes after mount', async () => {
     const wrapper = mountComponent({ isMobile: true });
 
-    expect(wrapper.find('.dropdown-stub').exists()).toBe(true);
+    expect(wrapper.find('.s-dropdown').exists()).toBe(true);
     expect(wrapper.find('.tabs-stub').exists()).toBe(false);
 
     await wrapper.setProps({ isMobile: false });
-    expect(wrapper.find('.dropdown-stub').exists()).toBe(false);
+    expect(wrapper.find('.s-dropdown').exists()).toBe(false);
     expect(wrapper.find('.tabs-stub').exists()).toBe(true);
 
     await wrapper.setProps({ isMobile: true });
-    expect(wrapper.find('.dropdown-stub').exists()).toBe(true);
+    expect(wrapper.find('.s-dropdown').exists()).toBe(true);
     expect(wrapper.find('.tabs-stub').exists()).toBe(false);
   });
 });

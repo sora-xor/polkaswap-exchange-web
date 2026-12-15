@@ -141,8 +141,7 @@ describe('BaseExplorer', () => {
     vi.useFakeTimers();
     const { explorer, queryToPromise } = setup('https://indexer.test/graphql');
     const pending = { message: 'refreshing', extensions: { code: 'STATS_CORE_NOT_READY' } };
-    queryToPromise
-      .mockResolvedValueOnce({ data: { price: 'partial' }, error: { graphQLErrors: [pending] } })
+    queryToPromise.mockResolvedValueOnce({ data: { price: 'partial' }, error: { graphQLErrors: [pending] } })
       .mockResolvedValueOnce({ data: { price: 'current' } });
     const request = explorer.request({} as never, {}, { retryPendingCore: true, requestPolicy: 'network-only' });
     await vi.runAllTimersAsync();
@@ -155,9 +154,7 @@ describe('BaseExplorer', () => {
     const { explorer, queryToPromise } = setup('https://indexer.test/graphql');
     const pending = { message: 'refreshing', extensions: { code: 'STATS_CORE_NOT_READY' } };
     queryToPromise.mockResolvedValue({ error: { graphQLErrors: [pending] } });
-    const rejected = expect(explorer.request({} as never, {}, { retryPendingCore: true })).rejects.toThrow(
-      StatsCoreNotReadyError
-    );
+    const rejected = expect(explorer.request({} as never, {}, { retryPendingCore: true })).rejects.toThrow(StatsCoreNotReadyError);
     await vi.runAllTimersAsync();
     await rejected;
     expect(queryToPromise).toHaveBeenCalledTimes(3);

@@ -90,6 +90,9 @@ export default {
     'layout-mounted',
     'layout-ready',
     'layout-updated',
+    'resize-start',
+    'resize-end',
+    'resize-cancel',
     'breakpoint-changed',
     'update:layout',
   ],
@@ -149,8 +152,6 @@ export default {
       if (itemRef.value) {
         width.value = itemRef.value.offsetWidth;
       }
-
-      eventBus.$emit('resizeEvent');
     };
 
     const findDifference = (layout: Layout, baseline: Layout): Layout => {
@@ -282,22 +283,33 @@ export default {
       emit('update:layout', updatedLayout);
     };
 
-    const resizeEvent = (eventName: string, id: GridItemId, x: number, y: number, h: number, w: number): void => {
-      const itemId = String(id);
-      let layoutItem = getLayoutItem(props.layout, itemId);
-
-      if (!layoutItem) {
-        layoutItem = { i: itemId, x, y, h: 0, w: 0 };
+    /** Preview the snapped footprint without displacing siblings until the pointer is released. */
+    const resizeEventHandler = (
+      eventName: string,
+      id: GridItemId,
+      x: number,
+      y: number,
+      h: number,
+      w: number,
+      reportResize?: (height: number, width: number) => void
+    ): void => {
+      if (eventName === 'resizecancel') {
+        isDragging.value = false;
+        emit('resize-cancel', id);
+        return;
       }
 
-      let hasCollisions = false;
+      const itemId = String(id);
+      const layoutItem = getLayoutItem(props.layout, itemId);
+      if (!layoutItem) return;
+
+      const preview = { i: itemId, x, y, w, h };
       if (props.preventCollision) {
-        const collisions = getAllCollisions(props.layout, { ...layoutItem, w, h }).filter(
+        const collisions = getAllCollisions(props.layout, preview).filter(
           (currentItem) => currentItem.i !== layoutItem.i
         );
-        hasCollisions = collisions.length > 0;
 
-        if (hasCollisions) {
+        if (collisions.length) {
           let leastX = Infinity;
           let leastY = Infinity;
 
@@ -306,57 +318,32 @@ export default {
             if (currentItem.y > layoutItem.y) leastY = Math.min(leastY, currentItem.y);
           });
 
-          if (Number.isFinite(leastX)) layoutItem.w = leastX - layoutItem.x;
-          if (Number.isFinite(leastY)) layoutItem.h = leastY - layoutItem.y;
+          preview.w = Number.isFinite(leastX) ? leastX - layoutItem.x : layoutItem.w;
+          preview.h = Number.isFinite(leastY) ? leastY - layoutItem.y : layoutItem.h;
         }
       }
 
-      if (!hasCollisions) {
-        layoutItem.w = w;
-        layoutItem.h = h;
-      }
-
       if (eventName === 'resizestart' || eventName === 'resizemove') {
-        placeholder.value = {
-          i: itemId,
-          x,
-          y,
-          w: layoutItem.w,
-          h: layoutItem.h,
-        };
-        void nextTick(() => {
-          isDragging.value = true;
-        });
-        eventBus.$emit('updateWidth', width.value);
-      } else {
-        void nextTick(() => {
-          isDragging.value = false;
-        });
+        if (eventName === 'resizestart') emit('resize-start', itemId);
+        placeholder.value = preview;
+        isDragging.value = true;
+        return;
       }
 
-      if (props.responsive) {
-        responsiveGridLayout();
-      }
+      if (eventName !== 'resizeend') return;
+      isDragging.value = false;
+      layoutItem.w = preview.w;
+      layoutItem.h = preview.h;
+      // Apply deferred content measurements before computing the single settled layout.
+      emit('resize-end', itemId);
+      reportResize?.(layoutItem.h, layoutItem.w);
 
       compact(props.layout, props.verticalCompact);
-      eventBus.$emit('compact');
       updateHeight();
-
-      if (eventName === 'resizeend') {
-        emit('layout-updated', props.layout);
-      }
+      emit('layout-updated', props.layout);
+      emit('update:layout', props.layout);
     };
 
-    const resizeEventHandler = (
-      eventType: string,
-      id: GridItemId,
-      x: number,
-      y: number,
-      h: number,
-      w: number
-    ): void => {
-      resizeEvent(eventType, id, x, y, h, w);
-    };
     const dragEventHandler = (eventType: string, id: GridItemId, x: number, y: number, h: number, w: number): void => {
       dragEvent(eventType, id, x, y, h, w);
     };

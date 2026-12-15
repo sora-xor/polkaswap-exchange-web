@@ -22,29 +22,27 @@
         :label-tooltip="t('networkFeeTooltipText')"
         :value="networkFeeFormatted"
         :asset-symbol="xorSymbol"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
+        :fiat-value="networkFee === null ? undefined : getFiatAmountByCodecString(networkFee)"
         is-formatted
-      ></InfoLine>
+        ><template v-if="networkFee === null">{{ t('noDataText') }}</template></InfoLine
+      >
     </div>
   </DialogBase>
 </template>
 
 <script lang="ts" setup>
+import { useAssetSubmission } from '@/lib/soraneo-wallet/src/composables/useAssetSubmission';
 import { Operation } from '@/lib/substrate/sdk';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { computed, nextTick, ref, unref, watch } from 'vue';
 
 import CreateNftToken from '@/modules/dashboard/components/CreateNftToken.vue';
 import CreateSimpleToken from '@/modules/dashboard/components/CreateSimpleToken.vue';
-import { TokenTabs, ZeroStringValue } from '@/consts';
+import { TokenTabs } from '@/consts';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
-import { useAssetsStore } from '@/stores/assets';
-import { useSettingsStore } from '@/stores/settings';
 
-import type { CodecString, NetworkFeesObject } from '@/lib/substrate/sdk';
-import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { Component, Ref } from 'vue';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
@@ -57,15 +55,14 @@ type MaybeRef<T> = T | Ref<T>;
 type CreateAssetFormExpose = {
   isCreateDisabled?: MaybeRef<boolean>;
   buttonTitle?: MaybeRef<string>;
-  registerAsset?: () => Promise<void>;
+  draft?: unknown;
+  registerAsset?: (assertCurrent?: () => void) => Promise<void>;
   resetForm?: () => void;
 };
 
 const { t, TranslationConsts } = useTranslation();
 const { loading, withNotifications } = useTransaction();
-const { getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
-const settingsStore = useSettingsStore();
-const assetsStore = useAssetsStore();
+const { formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const currentTab = ref<TokenTabs>(TokenTabs.Token);
@@ -76,22 +73,21 @@ const tabComponents: Record<TokenTabs, Component> = {
   [TokenTabs.NonFungibleToken]: CreateNftToken,
 };
 
-const networkFees = computed(() => settingsStore.networkFees as NetworkFeesObject | undefined);
-const accountXor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
+const { networkFee, isInsufficientXorForFee, unavailable, submitting, submitAsset } = useAssetSubmission(
+  Operation.RegisterAsset,
+  () => [isVisible.value, currentTab.value, currentForm.value, unref(currentForm.value?.draft)]
+);
 
 const xorSymbol = XOR.symbol;
 const title = computed(() => unref(currentForm.value?.buttonTitle ?? t('createTokenText')));
 const currentTabComponent = computed(() => tabComponents[currentTab.value]);
 
-const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.RegisterAsset] ?? ZeroStringValue);
-const fpNetworkFee = computed(() => getFPNumberFromCodec(networkFee.value));
-const xorBalance = computed(() => getFPNumberFromCodec(accountXor.value?.balance?.transferable ?? ZeroStringValue));
-
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-const isLoading = computed(() => Boolean(loading.value));
-const isInsufficientXorForFee = computed(() => xorBalance.value.sub(fpNetworkFee.value).isLtZero());
+const networkFeeFormatted = computed(() =>
+  networkFee.value === null ? undefined : formatCodecNumber(networkFee.value)
+);
+const isLoading = computed(() => loading.value || submitting.value);
 const isFormDisabled = computed(() => Boolean(unref(currentForm.value?.isCreateDisabled ?? true)));
-const disabled = computed(() => isLoading.value || isInsufficientXorForFee.value || isFormDisabled.value);
+const disabled = computed(() => isLoading.value || unavailable.value || isFormDisabled.value);
 
 const getTabName = (tab: TokenTabs): string => {
   if (tab === TokenTabs.NonFungibleToken) {
@@ -108,14 +104,11 @@ const handleChangeTab = (value: TokenTabs) => {
  * Submits the currently selected asset form through the shared transaction notification flow.
  */
 const handleCreate = async () => {
-  if (disabled.value || !currentForm.value?.registerAsset) return;
-
+  const register = currentForm.value?.registerAsset;
+  if (disabled.value || !register) return;
   try {
-    const result = await withNotifications(async () => {
-      await currentForm.value?.registerAsset?.();
-    });
-
-    if (result.submitted) {
+    const submitted = await submitAsset(withNotifications, () => isVisible.value && !isFormDisabled.value, register);
+    if (submitted) {
       isVisible.value = false;
     }
   } catch (error) {

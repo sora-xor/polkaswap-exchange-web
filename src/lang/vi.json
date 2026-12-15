@@ -117,6 +117,8 @@
     "amountText": "Số lượng",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Tài sản đã ẩn",
+        "hide": "Ẩn tài sản",
         "receive": "Nhận {symbol}",
         "remove": "Loại bỏ tài sản",
         "select": "Chọn tài sản"
@@ -745,6 +747,7 @@
             "noData": "Đang chờ dữ liệu thị trường",
             "noSignal": "Không có tín hiệu giao dịch",
             "paused": "Đã tạm dừng giao dịch",
+            "quoteSkipped": "Báo giá chưa đạt mục tiêu. Không có giao dịch hoán đổi và không mất phí.",
             "scheduled": "Mua theo lịch",
             "sessionPaused": "Phiên đã tạm dừng. Tiếp tục với dữ liệu mới và sự đồng ý.",
             "started": "Đã bắt đầu phiên mô phỏng",
@@ -752,7 +755,8 @@
             "threshold": "Đã đạt ngưỡng giá",
             "trade": "Hoán đổi",
             "warmup": "Đang thu thập đủ nến đã đóng",
-            "continued": "Đã tiếp tục phiên"
+            "continued": "Đã tiếp tục phiên",
+            "breakEven": "Giữ vị thế: nếu bán lúc này, số vốn của bot sẽ thấp hơn ngân sách ban đầu."
         },
         "export": "Xuất",
         "externalSigning": "Ví bên ngoài sẽ yêu cầu chữ ký cho mỗi giao dịch.",
@@ -1235,7 +1239,8 @@
                 "stepConfirm": "Đánh dấu vào ô rồi bắt đầu. Bot chỉ có thể hoán đổi trong các giới hạn này.",
                 "stepPassword": "Nhập mật khẩu ví",
                 "stepWallet": "Phê duyệt từng giao dịch hoán đổi trong ví",
-                "title": "Giao dịch thật với bot {symbol}"
+                "title": "Giao dịch thật với bot {symbol}",
+                "untested": "Chưa thử nghiệm trên dữ liệu quá khứ. Bot chỉ dùng giá hiện tại và luôn ở trong các giới hạn này."
             },
             "disclaimer": "Kết quả được mô phỏng trên dữ liệu pool SORA từ {start} đến {end}, theo mức phí hiện tại (phí mạng {fee} XOR, phí pool {swap}%) và trượt giá 0.5%. Kết quả trong quá khứ không đảm bảo lợi nhuận trong tương lai.",
             "drawdown": "Mức giảm lớn nhất",
@@ -1265,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Sẵn sàng",
                 "thin": "Pool quá nhỏ",
-                "watch": "Chưa có bot"
+                "watch": "Chưa có bot",
+                "live": "Chỉ dùng giá hiện tại"
             },
             "mesh": {
                 "summary": "{robust} đạt · {killed} bị loại",
@@ -1350,9 +1356,20 @@
                 "neutralAbove": "Giá đang ở {value} so với mức trung bình {window} giờ. Bot mua ở mức {threshold} hoặc cao hơn.",
                 "warmup": "Chưa đủ giá gần đây để kiểm tra quy tắc.",
                 "unavailable": "Hiện chưa có giá gần đây."
+            },
+            "live": {
+                "title": "Không có thử nghiệm trên dữ liệu quá khứ",
+                "pool": "Pool hiện có: {xor} XOR và {token} {symbol}",
+                "note": "Pool này quá mới để thử nghiệm trên dữ liệu quá khứ. Bot dùng giá hiện tại: mua {symbol} sau khi giá giảm mạnh và bán khi giá hồi phục.",
+                "dip": "Mua sau khi giá giảm",
+                "costs": "Mỗi lần hoán đổi tốn khoảng {fee} XOR, cộng thêm phí pool {swap}%.",
+                "roundTrip": "Ngưỡng bán đã bù cho cả lượt mua và lượt bán: khoảng {cost}% gồm tác động giá và phí.",
+                "breakEven": "Bot chỉ bán nếu sau khi trừ phí, số vốn còn lại vẫn cao hơn ngân sách ban đầu."
             }
         },
         "studio": {
+            "activeRangeTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm 15% khi biên độ ngày đạt 15%. Bán toàn bộ lô khi lãi ròng đạt ít nhất 5%. Ngừng mua khi số dư XOR cao hơn số dư ban đầu ít nhất 10%. Vị thế đang mở có thể mất giá.",
+            "adaptiveTarget": "Chỉ lợi nhuận đã nhận mới được dùng để tăng quy mô lệnh. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu hạn mức mỗi lệnh không quá 3 XOR và tổng hai khoản phí mạng không quá 12% giá trị lệnh ban đầu, mỗi lần tăng có thể dùng tới 70% lợi nhuận nhưng không vượt quá 45% giá trị lệnh ban đầu. Với tài sản mua bằng lệnh tăng quy mô và được giữ từ 12 đến 24 giờ, bot có thể chấp nhận lãi ròng 1,5% trong trường hợp này, còn các trường hợp khác là 2%. Việc kiểm tra giá có thể chặn lệnh mua. Mức sụt giảm từ đỉnh có thể vượt ước tính.",
             "botName": "{idea} · {symbol}",
             "calculating": "Đang tính…",
             "chart": {
@@ -1375,7 +1392,17 @@
                 "summary": "{buys} lần mua và {sells} lần bán trong cả hai nửa.",
                 "title": "Giá và giao dịch"
             },
+            "costGuard": "Bỏ qua lệnh mua khi chi phí ước tính vượt quá chênh lệch giữa mức mua và mức bán.",
+            "curveTarget": "Lệnh đầu tiên có thể dùng thêm 17,5% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
+            "dynamicMaximum": "Quy mô lệnh tối đa",
+            "dynamicRange": "Lệnh cơ sở {base} XOR · Tối đa {max} XOR",
+            "dynamicRecoveryTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Trong 6 giờ đầu sau khi mua mỗi lô, bot đặt mục tiêu lãi sau phí 25% nếu còn hơn 24 giờ và lãi trước đó dưới 30% giá trị lệnh. Nếu không, lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế.",
+            "dynamicTarget": "Mỗi lần tăng chỉ được dùng lãi ròng từ các giao dịch bán đã hoàn tất và không được vượt quá 50% quy mô ban đầu. Bot không bao giờ dùng DAI chưa bán để tăng lệnh. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu đã giữ tài sản mua bằng lệnh tăng quy mô từ 12 đến 24 giờ, bot có thể chấp nhận mức lãi 2% sau khi trừ phí.",
+            "earlierTests": "Các lần thử trước kéo dài {days} ngày",
+            "edgeTarget": "Lệnh đầu tiên có thể dùng thêm 15% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
             "fairness": "Nửa đầu dùng để tinh chỉnh, nửa sau dùng để kiểm tra. Nếu bạn cứ đổi cài đặt cho đến khi nửa sau trông tốt, phép kiểm tra đó không còn công bằng nữa. Kết quả trong quá khứ không đảm bảo lợi nhuận trong tương lai.",
+            "fixedTerms": "Hãy tạo bot giao dịch thử mới để thay đổi các cài đặt đã xem xét này.",
+            "guardedTarget": "Bot có thể giảm lệnh xuống 75% hoặc 50% mức cơ sở hoặc bỏ qua lệnh. Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Nếu không thể bán hoặc lệnh bán bị chặn, vị thế được định giá bằng 0. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng.",
             "idea": "Ý tưởng",
             "intro": "Chọn một thị trường và một ý tưởng, rồi tinh chỉnh quy tắc trên dữ liệu pool SORA trong quá khứ. Mọi biểu đồ đều hiển thị cùng một lựa chọn: nhấp vào một cột trong biểu đồ 3D, kéo các đường trên biểu đồ giá, hoặc lọc bớt các đường ở biểu đồ cuối.",
             "labImportInvalid": "Bản nháp Studio chiến lược này không hợp lệ hoặc siêu dữ liệu token không khả dụng. Hãy mở lại bản nháp từ Studio trước khi chạy thử nghiệm.",
@@ -1390,9 +1417,12 @@
                 "title": "Kết quả theo cài đặt"
             },
             "loading": "Đang tải dữ liệu pool trong quá khứ…",
+            "lotCost": "Chờ đến khi số tiền bán ước tính đủ bù chi phí mua lần này và cả hai khoản phí mạng. Khi bán thực tế vẫn có thể lỗ XOR.",
             "market": "Thị trường",
+            "momentumTarget": "Vào ngày ít biến động, giá trị lần mua đầu tính theo đỉnh giá ngày có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5% hoặc hòa vốn khi gần hết phiên. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
             "newIdea": "Mới",
             "openLab": "Mở trong Phòng thử nghiệm chiến lược",
+            "openLot": "Vẫn mở",
             "outcomes": {
                 "first": "Nửa đầu",
                 "holding": "Thời gian nắm giữ",
@@ -1413,6 +1443,7 @@
                 "amount": "Mỗi lần mua",
                 "average": "Trung bình để bán",
                 "buy": "Mua dưới trung bình",
+                "ceiling": "Mức vượt trung bình tối đa",
                 "choppy": "Tỷ lệ một chiều",
                 "choppyWindow": "Độ giằng co trong",
                 "drop": "Mức giảm",
@@ -1431,14 +1462,32 @@
                 "percentile": "Giờ hiếm nhất",
                 "pull": "Lực kéo",
                 "pullWindow": "Đo lực kéo trong",
+                "rise": "Mức tăng tối thiểu trong 24 giờ",
                 "rsiWindow": "Khoảng đếm biến động",
                 "sell": "Bán trên trung bình",
                 "window": "Trung bình trong"
             },
+            "positionOpen": "Bot vẫn giữ {amount} {symbol}. Kết quả đã tính chi phí bán ước tính.",
+            "positionUnpriced": "Bot vẫn giữ {amount} {symbol}. Bot không thể bán toàn bộ vị thế này trong giới hạn đã đặt nên giá trị của vị thế được tính là 0 XOR trong kết quả.",
+            "quoteTarget": "Tính theo giá trung bình lúc có tín hiệu, lượng tối thiểu nhận được khi mua phải đủ bù giá trị lệnh, cả hai khoản phí mạng và phần dự phòng 10%. Sau khi trừ cả hai khoản phí, số tiền bán được phải cao hơn giá trị lệnh ít nhất 5%. Vị thế có thể vẫn mở và mất giá.",
+            "rangeSwitchTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm tối đa 15% khi thị trường yếu hoặc biến động mạnh hơn. Bán toàn bộ lô khi lãi ròng đạt ít nhất 10%. Vị thế đang mở có thể mất giá.",
+            "reboundTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế. Lệnh mua mô phỏng dùng tối đa 95% giới hạn tác động giá.",
             "recipes": {
+                "active-range": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây để mua thường xuyên hơn. Chuyển sang dữ liệu 24 giờ qua khi biên độ mở rộng.",
+                    "name": "Vùng giá chủ động"
+                },
+                "base": {
+                    "idea": "Mua một lần sau đợt giảm sâu khi áp lực bán đã yếu đi. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Điều chỉnh sâu"
+                },
                 "breakout": {
                     "idea": "Mua khi giá lập đỉnh mới và bán khi giá lập đáy mới.",
                     "name": "Đỉnh mới"
+                },
+                "daily": {
+                    "idea": "Mua một lần dưới mức trung bình sau khi giá tăng trong 24 giờ. Tìm cơ hội bán khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Phục hồi trong ngày"
                 },
                 "dip": {
                     "idea": "Mua khi giá xuống thấp hơn hẳn mức trung bình gần đây và bán khi giá hồi lại. Các bot dựng sẵn dùng ý tưởng này.",
@@ -1452,17 +1501,45 @@
                     "idea": "Chỉ mua khi giá giảm nếu gần đây giá thường bị kéo về mức trung bình sau mỗi lần biến động.",
                     "name": "Thị trường hay bật lại"
                 },
+                "exhaustion": {
+                    "idea": "Mua một lần khi giá token thấp hơn nhiều so với mức trung bình và gần đây chủ yếu giảm. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Chiết khấu do quá bán"
+                },
+                "momentum-range": {
+                    "idea": "Sau một nhịp tăng ngắn, lần mua đầu phiên có thể dùng đỉnh giá ngày nếu giá dưới 110% mức giá đầu kỳ quan sát và biên độ ngày dưới 40%.",
+                    "name": "Biên độ theo đà"
+                },
+                "momentum-swing": {
+                    "idea": "Mức tăng ít nhất 3% trong ba ngày có thể cho phép mua lần đầu. Khi biên độ rộng hơn, giá phải gần đỉnh của hai ngày qua. Sau khi lãi lớn, bot có thể mua lại với mức dự phòng thấp hơn vào cuối phiên.",
+                    "name": "Dao động theo đà"
+                },
                 "oversold": {
                     "idea": "Mua khi gần như mọi biến động giá gần đây đều là giảm, rồi bán khi giá quay lại trên mức trung bình.",
                     "name": "Bật lại sau chuỗi giảm"
+                },
+                "patient": {
+                    "idea": "Mua một lần thấp hơn nhiều so với mức trung bình khi mức giảm vượt mức tăng trong 48 giờ. Tìm cơ hội bán khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Kiên nhẫn chờ giá giảm"
                 },
                 "peak": {
                     "idea": "Mua khi giá thấp hơn nhiều so với đỉnh gần đây và bán khi giá hồi về mức trung bình.",
                     "name": "Xa dưới đỉnh"
                 },
+                "quiet-range": {
+                    "idea": "Tìm cơ hội mua chiết khấu khi giá giữ trong biên độ hẹp suốt hai ngày. Chỉ mua lần đầu khi còn hơn 24 giờ. Sau khi lãi lớn, bot giữ mức dự phòng cao hơn.",
+                    "name": "Biên độ hẹp"
+                },
+                "quiet-swing": {
+                    "idea": "Giao dịch cả khi thị trường ít biến động. Có thể mua muộn hơn và chấp nhận mức chiết khấu nhỏ hơn sau khi lãi lớn.",
+                    "name": "Dao động nhẹ"
+                },
                 "range": {
                     "idea": "Chỉ mua khi giá giảm trong lúc giá dao động lên xuống thay vì đi theo một hướng.",
                     "name": "Nhịp giảm khi giá giằng co"
+                },
+                "range-switch": {
+                    "idea": "Khi biên độ hẹp, mua lúc giá giảm xuống dưới mức trung bình. Khi giá biến động mạnh, dùng trung vị hoặc tứ phân vị trên của giá trong 24 giờ qua.",
+                    "name": "Chuyển vùng giá"
                 },
                 "rare-drop": {
                     "idea": "Chỉ mua khi mức giảm của giờ này thuộc nhóm lớn nhất trong các giờ gần đây và giá thấp hơn hẳn mức trung bình.",
@@ -1472,20 +1549,87 @@
                     "idea": "Mua khi giá giảm, rồi bán khi giá hồi lại hoặc ngay khi giá tăng vọt.",
                     "name": "Hồi phục nhanh"
                 },
+                "rebound-range": {
+                    "idea": "Vào ngày ít biến động, kiểm tra xem giá đã phục hồi trong hai ngày qua chưa trước khi dùng đỉnh giá ngày. Chỉ cho phép đặt giá bổ sung cho lần mua đầu khi còn hơn 72 giờ.",
+                    "name": "Biên độ hồi giá"
+                },
+                "rebound-swing": {
+                    "idea": "Cho phép đặt giá bổ sung cho lần mua đầu cho đến khi còn 48 giờ. Sau khi lãi lớn, bot có thể mua lại với mức dự phòng thấp hơn vào cuối phiên.",
+                    "name": "Dao động hồi giá"
+                },
+                "rebound-target": {
+                    "idea": "Mua dưới mức trung bình. Kiểm tra khả năng bán sau khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Mục tiêu hồi giá"
+                },
+                "recovery-range": {
+                    "idea": "Tìm dấu hiệu phục hồi sau khi giá ổn định. Khi còn ít thời gian, bot bỏ qua một số cơ hội mua với chiết khấu lớn. Sau khi lãi lớn, bot giữ mức dự phòng cao hơn.",
+                    "name": "Biên độ phục hồi"
+                },
+                "recovery-swing": {
+                    "idea": "Tìm dấu hiệu phục hồi sau khi giá ổn định. Sau khi lãi lớn, bot có thể mua lại với mức chiết khấu thấp hơn.",
+                    "name": "Dao động phục hồi"
+                },
+                "reserve-range": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20%, biến động giá hai chiều có thể giảm mức dự phòng cho lần mua đầu xuống 2%.",
+                    "name": "Biên độ có dự phòng"
+                },
+                "reserve-swing": {
+                    "idea": "Áp dụng quy tắc của “Biên độ có dự phòng”. Khi biên độ ngày lớn hơn 20% nhưng nhỏ hơn 50%, một đỉnh giá gần đây có thể cho phép mua lần đầu với mức dự phòng 8%.",
+                    "name": "Dao động có dự phòng"
+                },
+                "session-pulse": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20%, lần mua đầu cần khoản dự phòng 2% sau khi trừ phí. Các lần mua sau cần 5%.",
+                    "name": "Nhịp phiên"
+                },
+                "session-swing": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20% hoặc giá lập đỉnh mới trong biên độ rộng hơn, mỗi lần mua cần thêm 5% sau khi trừ phí.",
+                    "name": "Dao động trong phiên"
+                },
+                "smart": {
+                    "idea": "Kết hợp “Biên độ phục hồi” và “Dao động phục hồi” trong một bot mô phỏng. Đầu phiên, “Biên độ hẹp” và “Biên độ theo đà” cũng có thể kích hoạt lệnh mua nếu cả hai cùng báo mua. Cả bốn chiến lược dùng chung số dư và ngân sách phí.",
+                    "name": "Thông minh"
+                },
                 "steady-dip": {
                     "idea": "Giống “Mua khi giá giảm”, nhưng bỏ qua khi giá đã giảm nhiều trong tuần qua.",
                     "name": "Nhịp giảm trong tuần yên ắng"
                 },
+                "super-smart": {
+                    "idea": "Kết hợp bốn chiến lược. Sau khi bán có lãi, bot có thể mua lại với mức chiết khấu thấp hơn. Bot siết chặt điều kiện mua khi gần hết phiên và có thể hạ mục tiêu lợi nhuận cho các lần bán sau xuống 5% khi thị trường đi lên. Vẫn có thể bị lỗ.",
+                    "name": "Siêu thông minh"
+                },
+                "super-smart-flex": {
+                    "idea": "Khi thị trường yên ắng và giá có mức hỗ trợ vững chắc, lệnh đầu tiên có thể lớn hơn quy mô cơ sở 15%. Các lệnh sau có thể dùng lợi nhuận đã nhận để tăng lên tối đa 1,5 lần quy mô cơ sở. Giao dịch lớn hơn có thể làm tăng thua lỗ.",
+                    "name": "Siêu thông minh · Linh hoạt"
+                },
+                "swing-premium": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây. Khi biên độ ngày đạt 12%, chỉ dùng dữ liệu 24 giờ qua. Khi biên độ đạt 50%, cần mức chiết khấu lớn hơn.",
+                    "name": "Phần bù dao động giá"
+                },
+                "swing-return": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây. Khi biên độ ngày đạt 12%, chỉ dùng dữ liệu 24 giờ qua.",
+                    "name": "Lợi nhuận từ dao động giá"
+                },
                 "trend": {
                     "idea": "Mua khi giá lên trên mức trung bình và bán khi giá quay xuống dưới.",
                     "name": "Theo xu hướng"
+                },
+                "turn": {
+                    "idea": "Chờ giá giảm, đi ngang rồi tăng nhẹ trước khi mua một lần. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Đảo chiều đã xác nhận"
+                },
+                "two-way": {
+                    "idea": "Mua dưới mức trung bình nếu giá đã có cả lúc tăng và lúc giảm trong 24 giờ qua. Mỗi giờ kiểm tra xem có thể bán toàn bộ vị thế hay không.",
+                    "name": "Nhịp giảm sau dao động"
                 }
             },
+            "recoveryTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Trong 6 giờ đầu sau khi mua mỗi lô, bot đặt mục tiêu lãi sau phí 25% nếu còn hơn 24 giờ và lãi trước đó dưới 30% giá trị lệnh. Nếu không, lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế. Lệnh mua mô phỏng dùng tối đa 95% giới hạn tác động giá.",
+            "reserveTarget": "Mục tiêu lợi nhuận sau phí của lô đầu là 10%. Sau 96 giờ, chỉ cần hòa vốn. Các lô sau nhắm tới 12%, giảm còn 5% sau 60 giờ. Điều kiện mua lại nghiêm ngặt hơn trong 96 giờ cuối. Khi còn 36 giờ, chỉ cần hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
             "result": {
                 "first": "Nửa đầu",
                 "second": "Nửa sau",
                 "title": "Chiến lược của bạn"
             },
+            "roundTripCost": "Chi phí ước tính để đổi lại ở cùng mức giá",
             "rule": {
                 "drawdownBelow": "Giá so với đỉnh {window} giờ thấp hơn {value}%",
                 "efficiencyBelow": "Dưới {value}% biến động trong {window} giờ đi theo một hướng",
@@ -1494,12 +1638,21 @@
                 "rsiBelow": "Số lần tăng dưới {value}% tổng số biến động trong {window} giờ",
                 "sellAny": "Bán khi có bất kỳ điều kiện nào đúng"
             },
+            "saleMinimum": "Số tiền bán được tối thiểu",
+            "sessionMinimum": "Số tiền bán được tối thiểu ban đầu",
+            "sessionTarget": "Ngừng mua khi còn 12 giờ. Mục tiêu lợi nhuận sau phí là 12% giá trị lệnh, giảm còn 5% sau khi giữ lô đã mua trong 60 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
+            "shieldTarget": "Mỗi lần tăng chỉ được dùng lãi ròng từ các giao dịch bán đã hoàn tất và không được vượt quá 50% quy mô ban đầu. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Trong 72 giờ cuối, bot kiểm tra kỹ hơn trước khi mua lại. Sau khi giữ tài sản mua bằng lệnh đã tăng quy mô từ 12 đến 24 giờ, bot có thể chấp nhận lãi ròng 1,5% nếu hạn mức mỗi lệnh không quá 3 XOR và tổng hai khoản phí mạng không quá 12% giá trị lệnh ban đầu. Trong các trường hợp khác, bot có thể chấp nhận 2%. Giao dịch có thể thua lỗ.",
+            "skippedQuotes": "Báo giá đã bỏ qua",
+            "smartTarget": "Với các lần mua tiếp theo, bot “Thông minh” dùng “Dao động phục hồi” nếu tổng hai khoản phí mạng không vượt quá 8% giá trị lệnh. Nếu vượt mức này, bot dùng “Biên độ phục hồi”.",
             "steps": {
                 "check": "Kiểm tra trên nửa sau",
                 "paper": "Thử giao dịch mô phỏng",
                 "pick": "Chọn thị trường và ý tưởng",
                 "tune": "Tinh chỉnh trên nửa đầu"
             },
+            "superSmartTarget": "Bot kiểm tra thêm lần mua đầu nếu tổng phí mạng vượt 12% giá trị lệnh và các lần mua sau nếu lãi ròng tích lũy dưới 25% giá trị lệnh. Khi đánh giá mức chiết khấu, bot “Siêu thông minh” chỉ tính một lần cho mỗi chuỗi giá đóng cửa liên tiếp giống nhau. Nhờ đó, bot có thể mua sớm hơn hoặc chặn việc mua lại cuối phiên khi thị trường giảm. Bot cũng kiểm tra các mức giá giữ được qua hai lần đóng cửa theo giờ liên tiếp. Nếu giá giảm từ 30% trở lên trong 48 giờ, bot sẽ siết chặt điều kiện mua.",
+            "swingPremiumTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm tối đa 20%. Bán toàn bộ lô nếu số tiền thu về sau khi trừ phí cao hơn giá trị lệnh ít nhất 8%. Trong khi chờ mức giá này, vị thế có thể vẫn mở và chịu lỗ.",
+            "swingReturnTarget": "Chỉ mua khi lượng nhận được theo báo giá, tính theo giá tham chiếu, đủ bù giá trị lệnh và cả hai khoản phí. Thường cần thêm 15%. Bán toàn bộ lô nếu số tiền thu về sau khi trừ phí cao hơn giá trị lệnh ít nhất 2%. Vị thế có thể vẫn mở và mất giá.",
             "title": "Tự tạo bot của bạn",
             "units": {
                 "hours": "{value} giờ",
@@ -1507,7 +1660,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Số dư XOR trước khi bán {symbol}"
         },
         "receiveToken": "Token giao dịch",
         "research": {
@@ -1654,7 +1808,8 @@
             "validationNote": "Mỗi lần kiểm tra diễn ra sau giai đoạn huấn luyện, cách một nến và bắt đầu với vốn mới. Việc tìm tham số chỉ xem dữ liệu huấn luyện. Liên tục chỉnh quy tắc sau khi xem kết quả có thể gây quá khớp với tập kiểm tra; hãy dành một giai đoạn mới để đánh giá cuối cùng.",
             "validationTitle": "Xác thực chéo",
             "validationWalkForward": "Cuốn chiếu",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Giá hiện tại · chưa thử nghiệm"
         },
         "resume": "Tiếp tục",
         "reusableCapital": "Vốn giao dịch có thể tái sử dụng",
@@ -2436,19 +2591,19 @@
                 "dismiss": "Hướng dẫn loại bỏ",
                 "receiptError": "Không thể tải biên nhận xuống. Hãy thử lại. Bản ghi đốt token của bạn không thay đổi."
             },
+            "burnMore": "Đốt thêm",
+            "more": "Cách hoạt động",
             "how": {
                 "enter": "Nhập số XOR bạn muốn đốt và xem ước tính TS.",
                 "burn": "Đốt. Số XOR đó mất vĩnh viễn.",
                 "claim": "Nhận TS trên tonswap.org khi ra mắt bằng chính ví đó."
             },
-            "more": "Cách hoạt động",
             "steps": {
                 "sent": "Đã gửi",
                 "included": "Trong khối",
                 "final": "Hoàn tất",
                 "reserved": "Đã đặt trước TS"
-            },
-            "burnMore": "Đốt thêm"
+            }
         },
         "sent": "Đã gửi lệnh đốt. Tổng số của bạn cập nhật khi khối được hoàn tất."
     },
@@ -3794,7 +3949,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Tải PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3802,10 +3957,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Chia sẻ ảnh",
+            "telegram": "Chia sẻ liên kết trên Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Chia sẻ liên kết trên X"
         },
         "sparkline": {
             "ariaLabel": "CÓ {yes} / KHÔNG {no}",
@@ -4321,6 +4477,7 @@
     "swap": {
         "confirmSwap": "Xác nhận hoán đổi",
         "errorFetching": "Lỗi khi tìm nạp dữ liệu",
+        "fiatValueChange": "Thay đổi giá trị theo tiền pháp định",
         "insufficientAmount": "Số lượng {tokenSymbol} không đủ",
         "insufficientLiquidity": "Thanh khoản không đủ",
         "liquidityProviderFee": "Phí cho nhà cung cấp thanh khoản",
@@ -4337,7 +4494,9 @@
     },
     "swapText": "Hoán đổi",
     "tokens": {
-        "assetId": "ID tài sản"
+        "assetId": "ID tài sản",
+        "assetOrder": "Token gốc theo ID tài sản, sau đó là các token khác theo mã token",
+        "rowOrderHint": "Số thứ tự của các hàng thay đổi theo cách sắp xếp hiện tại. Chọn # để hiển thị token gốc theo ID tài sản trước, sau đó là các token khác theo mã token."
     },
     "tooltips": {
         "accounts": "Tài khoản là địa chỉ kỹ thuật số chứa tài sản của người dùng trên mạng. Mỗi tài khoản được liên kết với một địa chỉ công khai duy nhất và một khóa riêng cho phép người dùng truy cập và quản lý tài sản của họ.",

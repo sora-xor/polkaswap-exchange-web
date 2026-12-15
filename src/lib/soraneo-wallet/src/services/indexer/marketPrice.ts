@@ -10,8 +10,9 @@ export function readMarketPrice(
   maxDecimals = FPNumber.DEFAULT_PRECISION
 ): FPNumber | null {
   const candidate = exact === undefined ? legacy : exact;
-  const raw =
-    exact === undefined && typeof candidate === 'number' && Number.isFinite(candidate) ? String(candidate) : candidate;
+  const raw = exact === undefined && typeof candidate === 'number' && Number.isFinite(candidate)
+    ? String(candidate)
+    : candidate;
   if (typeof raw !== 'string' || raw.length > 80 + maxDecimals || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(raw)) return null;
   const decimals = raw.split('.')[1]?.length ?? 0;
   if (decimals > maxDecimals) return null;

@@ -2,6 +2,7 @@
   <dialog-base
     v-model:visible="isVisible"
     :title="t('selectLanguageDialog.title')"
+    :blur-overlay="false"
     custom-class="select-language-dialog"
   >
     <search-input
@@ -18,7 +19,7 @@
           :key="lang.key"
           :label="lang.key"
           :value="lang.key"
-          size="medium"
+          size="lg"
           class="select-language-list__item s-flex"
         >
           <div :ref="(el) => setSelectedEl(el, lang.key === selectedLang)" class="select-language-item s-flex">
@@ -125,33 +126,21 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-:deep(.dialog-card.select-language-dialog .el-radio) {
-  margin-right: 0;
-}
-
-:deep(.select-language-scrollbar.el-scrollbar) {
-  margin-left: -24px;
-  margin-right: -24px;
-}
-
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__wrap) {
-  margin-bottom: 0 !important;
-  overflow-x: hidden;
-}
-
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__wrap),
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__wrap > .el-scrollbar__view) {
+// Keep the search field stationary when the dialog is shorter than the list.
+:global(.select-language-dialog .dialog-card__content) {
   display: flex;
-  flex: 1;
-  flex-flow: column nowrap;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__bar.is-vertical) {
-  right: 2px;
+.select-language-scrollbar.el-scrollbar {
+  // Shrink the viewport on short screens while the list retains its full height.
+  flex: 0 1 462px;
 }
 
-:deep(.select-language-scrollbar.el-scrollbar > .el-scrollbar__bar.is-horizontal) {
-  display: none !important;
+.select-language-scrollbar :deep(.el-scrollbar__wrap) {
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 .select-language__search {
@@ -163,24 +152,37 @@ watch(
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 600px;
-  max-height: 462px;
-  padding: 6px;
+  // Leave room for the overlay scrollbar on the right.
+  padding: 6px 12px 6px 6px;
 }
 
-:deep(.select-language-list__item) {
+.select-language-list__item {
+  --tw-ring-inset: inset;
   align-items: center;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   border-radius: var(--s-border-radius-mini);
   min-height: 56px;
-  padding: 12px 24px;
+  padding: 6px 18px 6px 24px;
+
+  &:focus-visible {
+    outline-offset: -4px !important;
+  }
 }
 
-:deep(.select-language-list__item > .flex) {
+.select-language-list__item > :deep(.flex) {
   width: 100%;
-  align-items: flex-start;
+  min-width: 0;
+  align-items: center;
+}
+
+.select-language-list__item :deep(.s-radio-atom) {
+  flex: none;
+}
+
+.select-language-list__item[aria-checked='false']:not(:hover) :deep(.s-radio-atom) {
+  border-color: var(--s-color-base-content-tertiary);
 }
 
 .select-language-item {
@@ -188,6 +190,7 @@ watch(
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
+  overflow-wrap: anywhere;
 }
 
 .select-language-item__value {

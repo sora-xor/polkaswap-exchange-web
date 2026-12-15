@@ -23,7 +23,7 @@
           @click="toggleRewardSelection(reward)"
         >
           <div class="reward-content">
-            <ValidatorAvatar class="avatar" :validator="reward.validator">
+            <ValidatorAvatar v-if="reward.validator" class="avatar" :validator="reward.validator">
               <template #icon>
                 <s-icon
                   v-if="reward.alert"
@@ -35,7 +35,7 @@
             </ValidatorAvatar>
             <div class="reward-lines">
               <div class="reward-line">
-                <div class="name">
+                <div class="name" :title="reward.address">
                   {{ reward.name }}
                 </div>
                 <div class="value">
@@ -69,7 +69,9 @@
           :asset-symbol="xor?.symbol"
           :fiat-value="networkFeeFiat"
           is-formatted
-        ></InfoLine>
+        >
+          <template v-if="payoutNetworkFee === null">{{ t('noDataText') }}</template>
+        </InfoLine>
       </div>
 
       <s-button
@@ -105,7 +107,7 @@ import ValidatorAvatar from '@/modules/staking/sora/components/ValidatorAvatar.v
 import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
 import { useValidatorsFormatting } from '@/modules/staking/sora/composables/useValidatorsFormatting';
 import { ERA_HOURS } from '@/modules/staking/sora/consts';
-import { formatDecimalPlaces, hasInsufficientXorForFee } from '@/utils';
+import { formatAddress, formatDecimalPlaces, hasInsufficientXorForFee } from '@/utils';
 
 import type { CodecString } from '@/lib/substrate/sdk';
 import type { ValidatorInfoFull } from '@/lib/substrate/sdk/staking/types';
@@ -117,10 +119,7 @@ import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/
 type Reward = {
   id: string;
   era: string;
-  validators: {
-    address: string;
-    value: string;
-  }[];
+  address: string;
   name: string;
   daysLeft: number;
   daysLeftFormatted: string;
@@ -128,7 +127,7 @@ type Reward = {
   value: string;
   valueFormatted: string;
   valueFiat: Nullable<string>;
-  validator: ValidatorInfoFull;
+  validator?: ValidatorInfoFull;
 };
 
 const props = defineProps<{
@@ -167,7 +166,7 @@ const InfoLine = WalletComponentInfoLine;
 const FormattedAmount = WalletComponentFormattedAmount;
 
 const selectedRewards = ref<Reward[]>([]);
-const payoutNetworkFee = ref<string | null>(null);
+const payoutNetworkFee = ref<CodecString | null>(null);
 const feeRequestToken = ref(0);
 
 const closeDialog = (): void => {
@@ -176,12 +175,17 @@ const closeDialog = (): void => {
 };
 
 const title = computed(() => t('soraStaking.pendingRewardsDialog.title'));
-const payouts = computed(() =>
-  selectedRewards.value.map((reward) => ({
-    era: reward.era,
-    validators: reward.validators.map((validator) => validator.address),
-  }))
-);
+
+/** Each selected card authorizes one validator payout in one era. */
+const payouts = computed(() => {
+  const byEra = new Map<string, string[]>();
+  for (const { era, address } of selectedRewards.value) {
+    const addresses = byEra.get(era);
+    if (addresses) addresses.push(address);
+    else byEra.set(era, [address]);
+  }
+  return Array.from(byEra, ([era, validators]) => ({ era, validators }));
+});
 
 /**
  * Flattens pending payouts into reward cards enriched with formatting metadata.
@@ -193,11 +197,10 @@ const rewards = computed<Reward[]>(() => {
     .map((element) =>
       element.validators.map((validator) => {
         const validatorInfo = validators.value.find((item) => item.address === validator.address);
-        if (!validatorInfo) {
-          throw new Error(`There is no validator "${validator.address}" in the list`);
-        }
-
-        const name = validatorsFormatting.formatName(validatorInfo);
+        // A validator from a past era may no longer appear in the current set.
+        const name = validatorInfo
+          ? validatorsFormatting.formatName(validatorInfo)
+          : formatAddress(validator.address, 16);
         const hoursLeft = ((historyDepth.value ?? 0) - ((currentEra.value ?? 0) - Number(element.era))) * ERA_HOURS;
         const daysLeft = Math.floor(hoursLeft / 24);
         const daysLeftFormatted = daysLeft < 1 ? 'less then 1 day left' : `${daysLeft} days left`;
@@ -210,7 +213,7 @@ const rewards = computed<Reward[]>(() => {
         return {
           id: `${validator.address}-${element.era}`,
           era: element.era,
-          validators: element.validators,
+          address: validator.address,
           name,
           daysLeft,
           daysLeftFormatted,
@@ -228,14 +231,19 @@ const rewards = computed<Reward[]>(() => {
 const noReward = computed(() => !rewards.value.length);
 const noSelectedRewards = computed(() => !selectedRewards.value.length);
 
-const networkFee = computed<CodecString>(() => (payoutNetworkFee.value ?? '0') as CodecString);
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-const networkFeeFiat = computed(() => (xor.value ? getFiatAmountByCodecString(networkFee.value, xor.value) : null));
+const networkFeeFormatted = computed(() =>
+  payoutNetworkFee.value === null ? null : formatCodecNumber(payoutNetworkFee.value)
+);
+const networkFeeFiat = computed(() =>
+  xor.value && payoutNetworkFee.value !== null ? getFiatAmountByCodecString(payoutNetworkFee.value, xor.value) : null
+);
 const insufficientXorForFee = computed(() =>
-  xor.value ? hasInsufficientXorForFee(xor.value, networkFee.value) : false
+  xor.value && payoutNetworkFee.value !== null ? hasInsufficientXorForFee(xor.value, payoutNetworkFee.value) : false
 );
 
-const confirmDisabled = computed(() => insufficientXorForFee.value || noReward.value || noSelectedRewards.value);
+const confirmDisabled = computed(
+  () => payoutNetworkFee.value === null || insufficientXorForFee.value || noReward.value || noSelectedRewards.value
+);
 const buttonLoading = computed(() => Boolean(props.parentLoading) || loading.value);
 
 const isRewardSelected = (reward: Reward) => selectedRewards.value.some((item) => item.id === reward.id);
@@ -263,15 +271,14 @@ const updatePayoutFee = async () => {
   const currentToken = feeRequestToken.value + 1;
   feeRequestToken.value = currentToken;
 
-  if (!payouts.value.length) {
-    payoutNetworkFee.value = '0';
-    return;
-  }
+  payoutNetworkFee.value = null;
+  if (!payouts.value.length) return;
 
+  const requestedPayouts = payouts.value;
   try {
     await withApi(async () => {
       const fee = await getPayoutNetworkFee({
-        payouts: payouts.value,
+        payouts: requestedPayouts,
       });
 
       if (currentToken === feeRequestToken.value) {
@@ -286,15 +293,9 @@ const updatePayoutFee = async () => {
   }
 };
 
-watch(
-  isVisible,
-  (visible) => {
-    if (visible) {
-      selectedRewards.value = [];
-    }
-  },
-  { immediate: true }
-);
+watch([isVisible, pendingRewards], () => {
+  selectedRewards.value = [];
+});
 
 watch(payouts, updatePayoutFee, { immediate: true });
 
@@ -304,10 +305,9 @@ watch(payouts, updatePayoutFee, { immediate: true });
 const handleConfirm = async () => {
   if (confirmDisabled.value) return;
 
+  const confirmedPayouts = payouts.value;
   await withNotifications(async () => {
-    await payout({
-      payouts: payouts.value,
-    });
+    await payout({ payouts: confirmedPayouts });
 
     await getPendingRewards();
     closeDialog();

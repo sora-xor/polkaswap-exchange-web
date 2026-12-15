@@ -1,8 +1,8 @@
-import { Currency } from '@/types/currency';
-
 import { Theme, WalletAssetFilters, WalletFilteringOptions, IndexerType } from '@/lib/soraneo-wallet/src/consts';
+import { Currencies, DaiCurrency } from '@/lib/soraneo-wallet/src/consts/currencies';
 import { Alert, ConnectionStatus, FilterOptions } from '@/lib/soraneo-wallet/src/types/common';
 import { storage, runtimeStorage, settingsStorage } from '@/lib/soraneo-wallet/src/util/storage';
+import { getAlertThreshold } from '@/stores/wallet/alerts';
 import { parseStoredBoolean, parseStoredFiniteNumber, parseStoredJson } from '@/utils/storageParsing';
 import { normalizeTheme } from './theme';
 
@@ -14,14 +14,25 @@ const INDEXERS = [IndexerType.POLKASWAP] as const;
 const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isAlerts = (value: unknown): value is Array<Alert> => Array.isArray(value);
+/** A malformed saved alert must not prevent the remaining alerts from loading. */
+const isAlert = (value: unknown): value is Alert =>
+  isPlainRecord(value) &&
+  typeof value.token === 'string' &&
+  value.token.trim().length > 0 &&
+  typeof value.price === 'string' &&
+  getAlertThreshold(value.price) !== null &&
+  (value.type === 'drop' || value.type === 'raise') &&
+  typeof value.once === 'boolean' &&
+  (value.wasNotified === undefined || typeof value.wasNotified === 'boolean');
 
 export function initialState(): SettingsState {
   const shouldBalanceBeHidden = storage.get('shouldBalanceBeHidden');
-  const currency = settingsStorage.get('currency') as Currency;
+  // Older wallets saved uppercase DAI and XOR. Restore only supported picker keys.
+  const savedCurrency = settingsStorage.get('currency')?.toLowerCase();
+  const currency = Currencies.find(({ key }) => key === savedCurrency)?.key ?? DaiCurrency.key;
   const indexerType = settingsStorage.get('indexerType');
   const priceAlerts = settingsStorage.get('alerts');
-  const alerts = parseStoredJson(priceAlerts, [] as Array<Alert>, isAlerts);
+  const alerts = parseStoredJson<unknown[]>(priceAlerts, [], Array.isArray).filter(isAlert);
   const feeMultiplier = runtimeStorage.get('feeMultiplier');
   const runtimeVersion = runtimeStorage.get('version');
   const allowFee = settingsStorage.get('allowFeePopup');
@@ -74,9 +85,9 @@ export function initialState(): SettingsState {
     feeMultiplierAndRuntimeSubscriptions: null,
     networkFees: {} as NetworkFeesObject,
     shouldBalanceBeHidden: parseStoredBoolean(shouldBalanceBeHidden, false),
-    currency: currency || Currency.DAI,
+    currency,
     currencies: [],
-    fiatExchangeRateObject: { [Currency.DAI]: 1 },
+    fiatExchangeRateObject: { [DaiCurrency.key]: 1 },
     exchangeRateUnsubFn: null,
     assetsFilter: FilterOptions.All,
     isMSTAvailable: false,

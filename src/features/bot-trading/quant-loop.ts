@@ -17,7 +17,38 @@
  * the robustness gates and the chained out-of-sample folds made money after all costs.
  * Results are hypothetical research on historical pool states, never a profit promise.
  */
-import type { StrategyRules } from './strategy-rules';
+import { fitsGuardedBudget, impactBps } from './guarded-order';
+import { liquidationMark, liquidationSnapshot } from './liquidation';
+import {
+  usesGuardedRules,
+  usesPulseRules,
+  bidImpactLimit,
+  isPracticeDai,
+  isMomentumPolicy,
+  acceptsRecoveryBid,
+  isRecoveryPolicy,
+  isReboundPolicy,
+  isReservePolicy,
+  isSessionPolicy,
+  isDynamicPolicy,
+  isSmartPolicy,
+  isSuperSmartPolicy,
+  superSmartBase,
+  superSmartOrder,
+  minimumEntryOutput,
+  minimumExitOutput,
+  quotePhase,
+  quoteReference,
+  quoteTargetWindow,
+  requiresLowImpact,
+  smartEntryQuote,
+  superSmartExitTrend,
+  xorTargetReached,
+  type SmartBid,
+  type QuotePolicy,
+  type QuoteReference,
+} from './quote-target';
+import { roundTripBand, type StrategyRules } from './strategy-rules';
 import type { BotAsset } from './types';
 
 /** Hypothetical research capital per market, in XOR, including the protected fee reserve. */
@@ -31,6 +62,8 @@ export const QUANT_TRAIN_PERCENT = 50;
 export const QUANT_FOLDS = 4;
 /** A market needs this median XOR depth (in XOR) before a 2 XOR order is worth testing. */
 export const QUANT_MIN_MEDIAN_XOR_DEPTH = 20;
+/** Maximum price impact a Quant review can approve, in percent. */
+export const MAX_IMPACT_CEILING = 20;
 /**
  * Training gates: enough activity and profit in most independent quarters. Drawdown is
  * penalised in the score rather than capped: buying deep dislocations is inherently
@@ -83,6 +116,12 @@ export interface QuantCandidate {
   family: QuantFamily;
   amount: string;
   rules: StrategyRules;
+  /** XOR-funded only. Open one position and return the whole lot to XOR on exit. */
+  positionMode?: 'round-trip';
+  /** Check sale proceeds against this purchase, even when earlier trades made money. */
+  exitFloor?: 'lot-cost' | 'quote-target';
+  /** The bid reference and sale target for a paper-only range strategy. */
+  quotePolicy?: QuotePolicy;
 }
 
 /** Current chain costs applied to historical states. Strings keep exact decimal values. */
@@ -99,9 +138,22 @@ export interface QuantReplayCosts extends QuantCosts {
   sellSwapFeePercent?: string;
 }
 
+/** Optional paper checks. A two-hour quote cannot reuse a proposal made before a fill. */
+export interface QuantExecutionScenario {
+  lagHours?: 1 | 2;
+  /** Integer percent, bounded by the global review limit. */
+  impactLimit?: bigint;
+  /** Stress liquidity only when selling. Prices and entry quotes are unchanged. */
+  exitDepthPercent?: bigint;
+  /** For matched research, give older controls the same hard-limit marks without changing their orders. */
+  conservativeMarks?: boolean;
+}
+
 export interface QuantFill {
   timestamp: number;
   side: 'buy' | 'sell';
+  /** The bid that admitted this Smart purchase, without retrospectively picking a winner. */
+  smartBid?: SmartBid;
   /** Natural decimal strings, derived from exact base units. */
   input: string;
   output: string;
@@ -113,10 +165,14 @@ export interface QuantFill {
   price: string;
   /** Realized change of this fill against its cost basis, for sells; buys report 0. */
   pnlPercent: string;
+  /** Actual whole-lot proceeds less the purchase amount and both network fees, in XOR. */
+  roundTripNetXor?: string;
   impactPercent: string;
 }
 
 export interface QuantEquityPoint {
+  /** Guarded paper inventory, including proceeds excluded by a hard limit. */
+  liquidation?: ReturnType<typeof liquidationSnapshot>;
   timestamp: number;
   /** Portfolio value in the input token, including the estimated proceeds of liquidating inventory. */
   value: string;
@@ -126,6 +182,12 @@ export interface QuantEquityPoint {
 
 /** Exact replay metrics. Percentages are decimal strings with two places. */
 export interface QuantReplay {
+  /** Paper quote checks declined before filling, without charging a fee. */
+  skippedQuotes?: number;
+  /** Initial minimum gross XOR output, before any holding-time or session adjustments. */
+  saleMinimum?: string;
+  /** Remaining XOR before any hypothetical sale of open inventory, including partial lots. */
+  xorBalance?: string;
   returnPercent: string;
   drawdownPercent: string;
   trades: number;
@@ -771,6 +833,8 @@ export function screenQuantSignals(market: QuantMarket, candidate: QuantCandidat
 
 /** Ranking-only costs as plain numbers; they never produce a displayed amount. */
 export interface QuantScreenCosts {
+  /** Keep exact rates for the same entry check in the Studio chart and the ledger. */
+  rates: QuantCosts;
   fee: number;
   swap: number;
   slippage: number;
@@ -809,6 +873,7 @@ export interface QuantScreenChain {
 /** Plain-number view of chain costs for Tier 1 ranking. */
 export function quantScreenCosts(costs: QuantCosts): QuantScreenCosts {
   return {
+    rates: costs,
     fee: Number(costs.networkFeeXor),
     swap: Number(costs.swapFeePercent) / 100,
     slippage: Number(costs.slippagePercent) / 100,
@@ -841,8 +906,22 @@ export function screenQuantReplay(
   to: number,
   costs: QuantScreenCosts,
   trace?: QuantScreenTrace,
-  chained?: QuantScreenChain
+  chained?: QuantScreenChain,
+  candidate?: QuantCandidate
 ): QuantScreenResult {
+  // A one-unit difference can change every subsequent quote. Use the same integer
+  // ledger for these previews, converting only the chart coordinates.
+  if (candidate?.exitFloor === 'quote-target') {
+    const screen: QuantScreenResult = { ret: 0, trades: 0, mdd: 0, holding: 0 };
+    runQuantLedger(market, candidate, from, to, costs.rates, exactState(market).prefix, {
+      screen,
+      trace,
+      chained,
+    });
+    return screen;
+  }
+  const single = candidate?.positionMode === 'round-trip';
+  const canEnter = single ? roundTripCheck(market, candidate, exactCosts(costs.rates)) : null;
   const p = market.closes;
   const depths = depthsOf(market);
   const keep = (1 - costs.swap) * (1 - costs.slippage);
@@ -859,7 +938,11 @@ export function screenQuantReplay(
     if (pending && fees + costs.fee <= costs.budget + 1e-12) {
       const x = depths.xor[i];
       const t = depths.token[i];
-      if (pending === 1 && xor - (costs.budget - fees) >= amount - 1e-12) {
+      if (
+        pending === 1 &&
+        (!single || (tokens === 0 && fees + 2 * costs.fee <= costs.budget + 1e-12)) &&
+        xor - (costs.budget - fees) >= amount - 1e-12
+      ) {
         const net = amount * (1 - costs.swap);
         tokens += ((net * t) / (x + net)) * (1 - costs.slippage);
         xor -= amount + costs.fee;
@@ -867,7 +950,7 @@ export function screenQuantReplay(
         trades++;
         trace?.buys.push(i);
       } else if (pending === 2 && tokens > 0) {
-        const lot = Math.min(amount / decision, tokens);
+        const lot = single ? tokens : Math.min(amount / decision, tokens);
         xor += ((lot * x) / (t + lot)) * keep - costs.fee;
         tokens -= lot;
         fees += costs.fee;
@@ -888,10 +971,12 @@ export function screenQuantReplay(
     if (chained) track(chained, (chained.multiplier * value) / costs.capital);
     if (value > peak) peak = value;
     else if (peak > 0 && 1 - value / peak > mdd) mdd = 1 - value / peak;
-    if (i < to - 1 && signals[i] > 0) {
-      pending = signals[i];
-      decision = p[i];
-    }
+    if (i === to - 1 || signals[i] <= 0) continue;
+    if (signals[i] === 1 && canEnter && (tokens || !canEnter(i))) continue;
+    // Chart estimates only. The exact ledger compares integer proceeds with this lot's actual outlay.
+    if (signals[i] === 2 && candidate?.exitFloor === 'lot-cost' && value - xor < amount + costs.fee) continue;
+    pending = signals[i];
+    decision = p[i];
   }
   if (tokens > 0 && to > 0) {
     const x = depths.xor[to - 1];
@@ -997,6 +1082,7 @@ interface ExactState {
   prefix: bigint[];
   leaves: Map<string, Int8Array>;
   signals: Map<string, Int8Array>;
+  references: Map<string, QuoteReference[]>;
 }
 const EXACT_CACHE_LIMIT = 512;
 /** Exact rule evaluation only needs ordered prices, including prices across two indexed pools. */
@@ -1006,7 +1092,7 @@ const exactMemo = new WeakMap<QuantPrices, ExactState>();
 function exactState(market: QuantPrices, prefix?: bigint[]): ExactState {
   let state = exactMemo.get(market);
   if (!state) {
-    state = { prefix: prefix ?? prefixSums(market), leaves: new Map(), signals: new Map() };
+    state = { prefix: prefix ?? prefixSums(market), leaves: new Map(), signals: new Map(), references: new Map() };
     exactMemo.set(market, state);
   }
   return state;
@@ -1213,6 +1299,26 @@ export function quantSignalAt(
 const keep = (value: bigint, rate: { numerator: bigint; denominator: bigint }) =>
   (value * (rate.denominator - rate.numerator)) / rate.denominator;
 
+/**
+ * Test the configured recovery against both swaps at the decision hour's reserves.
+ * Freeze proportional impact for this estimate. The next close still prices the real
+ * simulated order, including adverse moves, and a momentum exit can trigger earlier.
+ */
+function roundTripCheck(market: QuantMarket, candidate: QuantCandidate, costs: ExactCosts) {
+  const band = roundTripBand(candidate.rules);
+  if (!band) return null;
+  const amount = units(candidate.amount, 18);
+  const outlay = amount + costs.feeCodec + costs.sellFeeCodec;
+  const net = keep(amount, costs.swap);
+  return (i: number) => {
+    const x = market.xorReserves[i];
+    const t = market.tokenReserves[i];
+    const lot = keep((net * t) / (x + net), costs.slippage);
+    const proceeds = keep(keep((lot * x) / (t + lot), costs.sellSwap), costs.slippage);
+    return proceeds * band.sell > outlay * band.buy;
+  };
+}
+
 /** XOR an exact XYK pool would pay for the whole inventory after pool fee, slippage and network fee. */
 function liquidation(tokens: bigint, x: bigint, t: bigint, exact: ExactCosts): bigint {
   if (tokens <= 0n) return 0n;
@@ -1230,8 +1336,36 @@ export function replayQuantCandidate(
   from: number,
   to: number,
   costs: QuantReplayCosts,
-  prefix = prefixSums(market)
+  prefix = prefixSums(market),
+  scenario?: QuantExecutionScenario
 ): QuantReplay {
+  return runQuantLedger(market, candidate, from, to, costs, prefix, undefined, scenario);
+}
+
+/** Chart previews reuse exact admission and ledger arithmetic, skipping fill and curve serialization. */
+function runQuantLedger(
+  market: QuantMarket,
+  candidate: QuantCandidate,
+  from: number,
+  to: number,
+  costs: QuantReplayCosts,
+  prefix: bigint[],
+  preview?: { screen: QuantScreenResult; trace?: QuantScreenTrace; chained?: QuantScreenChain },
+  scenario?: QuantExecutionScenario
+): QuantReplay {
+  const lag = scenario?.lagHours ?? 1;
+  const limit = scenario?.impactLimit ?? BigInt(MAX_IMPACT_CEILING);
+  const depth = scenario?.exitDepthPercent ?? 100n;
+  if (
+    (lag !== 1 && lag !== 2) ||
+    typeof limit !== 'bigint' ||
+    limit <= 0n ||
+    limit > BigInt(MAX_IMPACT_CEILING) ||
+    typeof depth !== 'bigint' ||
+    depth <= 0n ||
+    depth > 100n
+  )
+    throw new Error('bots.errors.policy');
   if (
     !Number.isSafeInteger(from) ||
     !Number.isSafeInteger(to) ||
@@ -1242,97 +1376,336 @@ export function replayQuantCandidate(
     throw new Error('bots.errors.history');
   const exact = exactCosts(costs);
   const signals = exactSignals(market, candidate, prefix);
+  const single = candidate.positionMode === 'round-trip';
+  const policy = candidate.quotePolicy;
+  if (isSmartPolicy(policy) && !isPracticeDai(market.asset)) throw new Error('bots.errors.strategy');
+  const rebound = isReboundPolicy(policy);
+  const window = candidate.exitFloor === 'quote-target' ? quoteTargetWindow(candidate.rules, policy) : 0;
+  if ((window && !single) || (policy !== undefined && !window)) throw new Error('bots.errors.strategy');
+  // Grid cells with different sizes or ceilings share the same completed-hour references.
+  const references = exactState(market, prefix).references;
+  const key = `${policy}/${window}`;
+  const prices = policy ? (references.get(key) ?? remember<QuoteReference[]>(references, key, [], 12)) : null;
+  // The same close can be a first purchase in one replay and a later purchase in another.
+  const firstKey = key + '/first';
+  const firstPrices =
+    policy === 'session-pulse' || isReservePolicy(policy)
+      ? (references.get(firstKey) ?? remember<QuoteReference[]>(references, firstKey, [], 12))
+      : prices;
+  const canEnter = single && !window ? roundTripCheck(market, candidate, exact) : null;
   const xorDecimals = 18;
   const capital = units(QUANT_CAPITAL_XOR, xorDecimals);
   const budget = units(QUANT_FEE_BUDGET_XOR, xorDecimals);
-  const amount = units(candidate.amount, xorDecimals);
+  const maximum = units(candidate.amount, xorDecimals);
+  const dynamic = isDynamicPolicy(policy);
+  const guarded = usesGuardedRules(policy);
+  const guardedMarks = guarded || (dynamic && scenario?.conservativeMarks === true);
+  const maxNet = keep(maximum, exact.swap);
+  const costBps = guarded
+    ? impactBps(exact.swap.numerator, exact.swap.denominator) +
+      impactBps(exact.sellSwap.numerator, exact.sellSwap.denominator) +
+      2n * impactBps(exact.slippage.numerator, exact.slippage.denominator)
+    : 0n;
+  const initialOrder = dynamic ? superSmartBase(maximum) : maximum;
   const amount36 = units(candidate.amount, 36);
+  let saleMinimum = window ? minimumExitOutput(initialOrder, exact.feeCodec, exact.sellFeeCodec, policy) : 0n;
+  // The tested period is fixed before replay. Each verified market row represents exactly one hour.
+  const session = isSessionPolicy(policy);
+  const expiresAt = market.timestamps[to - 1] + 3_600_000;
+  let openedAt = 0;
+  // Mirror the paper sale cap set when creating a bot. A quote that buys more
+  // tokens than the whole-lot policy can sell would strand the position.
+  const lotScale = pow10(36 - market.asset.decimals);
+  const lotCap = window
+    ? ((units(QUANT_CAPITAL_XOR, 36) * SCALE) / market.closeUnits[from] + lotScale - 1n) / lotScale
+    : 0n;
+  let skippedQuotes = 0;
+  let held = 0;
   let xor = capital;
   let tokens = 0n;
   let costBasis = 0n;
   let fees = 0n;
   let trades = 0;
-  let pending: { side: 'buy' | 'sell'; price: bigint } | null = null;
+  type PendingOrder = {
+    side: 'buy' | 'sell';
+    amount: bigint;
+    price: bigint;
+    reference?: QuoteReference;
+    saleTrend: boolean;
+  };
+  let next: PendingOrder | undefined;
+  let delayed: PendingOrder | undefined;
+  let final = capital;
+  let finalMark: ReturnType<typeof liquidationSnapshot> | undefined;
   let peak = capital;
   let worst = { numerator: 0n, denominator: 1n };
   let maxImpact = { numerator: 0n, denominator: 1n };
   const fills: QuantFill[] = [];
   const equity: QuantEquityPoint[] = [];
-  const stride = Math.max(1, Math.ceil((to - from) / 240));
+  // Chained drawdown must see each intra-period trough, even if it lasted one hour.
+  const stride = single ? 1 : Math.max(1, Math.ceil((to - from) / 240));
   for (let i = from; i < to; i++) {
     const x = market.xorReserves[i];
     const t = market.tokenReserves[i];
+    const sellX = depth === 100n ? x : (x * depth) / 100n;
+    const sellT = depth === 100n ? t : (t * depth) / 100n;
+    const pending: PendingOrder | undefined = lag === 2 ? delayed : next;
+    delayed = next;
+    next = undefined;
     const fee = pending?.side === 'sell' ? exact.sellFeeCodec : exact.feeCodec;
     if (pending && fees + fee <= budget) {
-      if (pending.side === 'buy' && xor - (budget - fees) >= amount) {
+      const amount = pending.amount;
+      if (
+        pending.side === 'buy' &&
+        (!single || (tokens === 0n && fees + fee + exact.sellFeeCodec <= budget)) &&
+        xor - (budget - fees) >= amount
+      ) {
         const net = keep(amount, exact.swap);
         const out = keep((net * t) / (x + net), exact.slippage);
-        if (out > 0n) {
+        const remainingMs = expiresAt - market.timestamps[i];
+        // The price comes from the signal. The clock and settled XOR come from the execution hour.
+        const settledGain = trades ? xor - capital : undefined;
+        const smart =
+          isSmartPolicy(policy) && pending.reference
+            ? smartEntryQuote(
+                pending.reference,
+                remainingMs,
+                market.asset.decimals,
+                amount,
+                fee,
+                exact.sellFeeCodec,
+                settledGain,
+                exact.slippage,
+                maximum
+              )
+            : undefined;
+        const minimum =
+          smart?.minimum ??
+          (pending.reference
+            ? minimumEntryOutput(
+                pending.reference.price36,
+                market.asset.decimals,
+                amount,
+                exact.feeCodec,
+                exact.sellFeeCodec,
+                pending.reference.bufferPercent,
+                trades && isReservePolicy(policy) ? { policy, remainingMs, settledGain: xor - capital } : undefined,
+                isMomentumPolicy(policy) ? { reference: pending.reference, remainingMs } : undefined
+              )
+            : 0n);
+        // The actual review may set a lower cap. Reject fills even the widest review cannot admit.
+        const exceedsImpact =
+          rebound &&
+          net * 10_000n >
+            limit * BigInt(bidImpactLimit(policy, amount, fee + exact.sellFeeCodec, settledGain)) * (x + net);
+        if (
+          exceedsImpact ||
+          (guarded &&
+            (!pending.reference?.budget ||
+              !pending.reference.regime ||
+              !fitsGuardedBudget(
+                amount,
+                fee + exact.sellFeeCodec,
+                pending.reference.budget,
+                pending.reference.regime,
+                impactBps(net, x + net)
+              ))) ||
+          (requiresLowImpact(policy, maximum, amount, trades === 0) && net * 40n > x + net) ||
+          out < minimum ||
+          (isRecoveryPolicy(policy) &&
+            (!pending.reference ||
+              !acceptsRecoveryBid(
+                pending.reference,
+                remainingMs,
+                market.asset.decimals,
+                amount,
+                exact.feeCodec,
+                exact.sellFeeCodec,
+                out,
+                settledGain
+              ))) ||
+          (window && out > lotCap) ||
+          quotePhase(policy, remainingMs, trades === 0) !== 'regular'
+        )
+          skippedQuotes++;
+        else if (out > 0n) {
+          delayed = undefined;
+          preview?.trace?.buys.push(i);
+          if (!trades && dynamic && amount !== initialOrder)
+            saleMinimum = minimumExitOutput(amount, exact.feeCodec, exact.sellFeeCodec, policy);
           xor -= amount + fee;
           fees += fee;
           tokens += out;
+          openedAt = market.timestamps[i];
           costBasis += amount + fee;
           trades++;
           if (net * maxImpact.denominator > maxImpact.numerator * (x + net))
             maxImpact = { numerator: net, denominator: x + net };
-          fills.push({
-            timestamp: market.timestamps[i],
-            side: 'buy',
-            input: natural(amount, xorDecimals),
-            output: natural(out, market.asset.decimals),
-            fee: natural(fee, xorDecimals),
-            swapFeeXor: natural(amount - net, xorDecimals),
-            price: natural(pending.price, 36),
-            pnlPercent: '0.00',
-            impactPercent: percentOf(net, x + net, true),
-          });
+          if (!preview)
+            fills.push({
+              timestamp: market.timestamps[i],
+              side: 'buy',
+              ...(smart ? { smartBid: out >= smart.recovery ? smart.primary : 'confirmed' } : {}),
+              input: natural(amount, xorDecimals),
+              output: natural(out, market.asset.decimals),
+              fee: natural(fee, xorDecimals),
+              swapFeeXor: natural(amount - net, xorDecimals),
+              price: natural(pending.price, 36),
+              pnlPercent: '0.00',
+              impactPercent: percentOf(net, x + net, true),
+            });
         }
       } else if (pending.side === 'sell' && tokens > 0n) {
         // The engine sizes a sell at the decision close, floored to token base units.
-        const desired = (amount36 * SCALE) / pending.price / pow10(36 - market.asset.decimals);
-        const lot = desired < tokens ? desired : tokens;
-        if (lot > 0n) {
-          const gross = (lot * x) / (t + lot);
-          const net = keep(gross, exact.sellSwap);
-          const out = keep(net, exact.slippage);
+        const desired = (amount36 * SCALE) / pending.price / lotScale;
+        const lot = single || desired >= tokens ? tokens : desired;
+        const gross = (lot * sellX) / (sellT + lot);
+        const net = keep(gross, exact.sellSwap);
+        const out = keep(net, exact.slippage);
+        const minimum = session
+          ? minimumExitOutput(
+              amount,
+              exact.feeCodec,
+              exact.sellFeeCodec,
+              policy,
+              expiresAt - market.timestamps[i],
+              market.timestamps[i] - openedAt,
+              trades === 1,
+              xor + amount + exact.feeCodec - capital,
+              pending.saleTrend,
+              maximum
+            )
+          : saleMinimum;
+        const exceedsImpact =
+          rebound && (lot * 100n > limit * (sellT + lot) || (guarded && lot * 10000n > 1499n * (sellT + lot)));
+        if (exceedsImpact || out < minimum) skippedQuotes++;
+        else if (lot > 0n) {
+          delayed = undefined;
+          preview?.trace?.sells.push(i);
           const basis = (costBasis * lot) / tokens;
           xor += out - fee;
           fees += fee;
           tokens -= lot;
           costBasis -= basis;
           trades++;
-          if (lot * maxImpact.denominator > maxImpact.numerator * (t + lot))
-            maxImpact = { numerator: lot, denominator: t + lot };
-          fills.push({
-            timestamp: market.timestamps[i],
-            side: 'sell',
-            input: natural(lot, market.asset.decimals),
-            output: natural(out, xorDecimals),
-            fee: natural(fee, xorDecimals),
-            swapFeeXor: natural(gross - net, xorDecimals),
-            price: natural(pending.price, 36),
-            pnlPercent: basis > 0n ? percentOf(out - fee - basis, basis) : '0.00',
-            impactPercent: percentOf(lot, t + lot, true),
-          });
+          if (lot * maxImpact.denominator > maxImpact.numerator * (sellT + lot))
+            maxImpact = { numerator: lot, denominator: sellT + lot };
+          if (!preview)
+            fills.push({
+              timestamp: market.timestamps[i],
+              side: 'sell',
+              input: natural(lot, market.asset.decimals),
+              output: natural(out, xorDecimals),
+              ...(single ? { roundTripNetXor: natural(out - fee - basis, xorDecimals) } : {}),
+              fee: natural(fee, xorDecimals),
+              swapFeeXor: natural(gross - net, xorDecimals),
+              price: natural(pending.price, 36),
+              pnlPercent: basis > 0n ? percentOf(out - fee - basis, basis) : '0.00',
+              impactPercent: percentOf(lot, sellT + lot, true),
+            });
         }
       }
     }
-    pending = null;
-    // Liquidation mark: XOR plus what this hour's pool would actually pay for the whole inventory.
-    const value = xor + liquidation(tokens, x, t, exact);
+    // Guarded equity credits only a sellable full lot. A voluntary target never blocks a mark.
+    const mark =
+      guardedMarks && tokens > 0n
+        ? liquidationMark(
+            tokens,
+            keep(keep((tokens * sellX) / (sellT + tokens), exact.sellSwap), exact.slippage),
+            exact.sellFeeCodec,
+            tokens <= lotCap &&
+              fees + exact.sellFeeCodec <= budget &&
+              tokens * 100n <= limit * (sellT + tokens) &&
+              tokens * 10000n <= 1499n * (sellT + tokens)
+          )
+        : undefined;
+    const proceeds = mark?.creditedXor ?? liquidation(tokens, sellX, sellT, exact);
+    const value = xor + proceeds;
+    final = value;
+    finalMark = !preview && mark ? liquidationSnapshot(mark) : undefined;
     if (value > peak) peak = value;
     else if ((peak - value) * worst.denominator > worst.numerator * peak)
       worst = { numerator: peak - value, denominator: peak };
-    if ((i - from) % stride === 0) equity.push({ timestamp: market.timestamps[i], value: natural(value, xorDecimals) });
-    if (i < to - 1 && signals[i] > 0)
-      pending = { side: signals[i] === 2 ? 'sell' : 'buy', price: market.closeUnits[i] };
+    if (preview) {
+      if (tokens) held++;
+      if (preview.trace) preview.trace.value[i - from] = Number(value) / 1e18;
+      if (preview.chained) track(preview.chained, preview.chained.multiplier * (Number(value) / Number(capital)));
+    } else if ((i - from) % stride === 0)
+      equity.push({
+        timestamp: market.timestamps[i],
+        value: natural(value, xorDecimals),
+        ...(finalMark ? { liquidation: finalMark } : {}),
+      });
+
+    if (i === to - 1 || signals[i] < 0) continue;
+    const signal = window && !candidate.rules.exit && tokens > 0n ? 2 : signals[i];
+    if (!signal || (signal === 1 && single && (tokens || (canEnter && !canEnter(i))))) continue;
+    if (signal === 2 && candidate.exitFloor === 'lot-cost' && proceeds < costBasis) continue;
+
+    // Freeze the reference before observing the next pool.
+    let reference: QuoteReference | undefined;
+    if (window && signal === 1) {
+      if (xorTargetReached(policy, capital, xor)) continue;
+      const cache = trades === 0 ? firstPrices : prices;
+      reference = cache
+        ? (cache[i] ??= quoteReference(
+            market.closeUnits.slice(i + 1 - window, i + 1),
+            candidate.rules,
+            policy,
+            trades === 0
+          ))
+        : { price36: (prefix[i + 1] - prefix[i + 1 - window]) / BigInt(window), bufferPercent: 10n };
+      if (reference.momentum?.blocked) continue;
+    }
+    const saleTrend =
+      signal === 2 &&
+      isSuperSmartPolicy(policy) &&
+      (trades > 1 || usesPulseRules(policy)) &&
+      superSmartExitTrend(market.closeUnits.slice(i - 24, i + 1), trades === 1);
+    // At the signal, freeze a buy before the next pool arrives. For a whole-lot sale,
+    // recover the actual purchase principal from its cost rather than the approved cap.
+    let amount = maximum;
+    if (dynamic) {
+      if (signal === 2) amount = costBasis - exact.feeCodec;
+      else {
+        if (!reference) throw new Error('bots.errors.strategy');
+        if (guarded)
+          reference = {
+            ...reference,
+            budget: {
+              cash: xor,
+              peak,
+              costBps,
+              limitBps: limit * 100n,
+              impactBps: impactBps(maxNet, x + maxNet),
+            },
+          };
+        amount = superSmartOrder(
+          maximum,
+          reference,
+          trades ? xor - capital : undefined,
+          exact.feeCodec + exact.sellFeeCodec
+        );
+      }
+    }
+    if (guarded && amount <= 0n) continue;
+    next = { side: signal === 2 ? 'sell' : 'buy', amount, price: market.closeUnits[i], reference, saleTrend };
   }
-  // Value remaining inventory at what the final pool state would actually pay.
-  const final = xor + liquidation(tokens, market.xorReserves[to - 1], market.tokenReserves[to - 1], exact);
-  equity.push({ timestamp: market.timestamps[to - 1], value: natural(final, xorDecimals) });
-  if (final < peak && (peak - final) * worst.denominator > worst.numerator * peak)
-    worst = { numerator: peak - final, denominator: peak };
+  equity.push({
+    timestamp: market.timestamps[to - 1],
+    value: natural(final, xorDecimals),
+    ...(finalMark ? { liquidation: finalMark } : {}),
+  });
+  if (preview) {
+    preview.screen.ret = Number(final - capital) / Number(capital);
+    preview.screen.trades = trades;
+    preview.screen.mdd = Number(worst.numerator) / Number(worst.denominator);
+    preview.screen.holding = held / (to - from);
+    if (preview.chained) preview.chained.multiplier *= Number(final) / Number(capital);
+  }
   return {
+    ...(tokens ? { xorBalance: natural(xor, xorDecimals) } : {}),
+    ...(window ? { skippedQuotes, saleMinimum: natural(saleMinimum, xorDecimals) } : {}),
     returnPercent: percentOf(final - capital, capital),
     drawdownPercent: percentOf(worst.numerator, worst.denominator, true),
     trades,

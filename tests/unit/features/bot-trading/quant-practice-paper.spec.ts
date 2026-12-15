@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { PSWAP, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { DAI, PSWAP, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { toCodec } from '@/features/bot-trading/amounts';
 import { QUANT_SESSION_DAYS } from '@/features/bot-trading/quant-deploy';
 import { practiceComparison } from '@/features/bot-trading/quant-practice';
@@ -97,6 +97,34 @@ function inputPreview(outputPool: QuantMarket | null) {
 }
 
 describe('practice paper handoff', () => {
+  it('requires a fresh Dynamic review and refuses earlier policy versions under the same link', () => {
+    const [current] = practiceComparison(
+      { ...market, asset: DAI },
+      14,
+      2,
+      { ...FEES, slippagePercent: '0.5' },
+      false,
+      'super-smart-flex'
+    ).rows;
+    expect(practiceTemplate(DAI, current, [XOR, DAI], 'Paper', NOW)).toMatchObject({
+      mode: 'paper',
+      status: 'idle',
+      strategy: { amount: '3', quotePolicy: 'super-smart-curve', exitFloor: 'quote-target' },
+    });
+    for (const quotePolicy of [
+      'super-smart-guarded',
+      'super-smart-pulse',
+      'super-smart-edge',
+      'super-smart-shield',
+      'super-smart-adaptive',
+      'super-smart-flex',
+      undefined,
+    ] as const) {
+      const stale = { ...current, candidate: { ...current.candidate, quotePolicy } };
+      expect(() => practiceTemplate(DAI, stale, [XOR, DAI], 'Paper', NOW)).toThrow('bots.errors.strategy');
+    }
+  });
+
   it('quotes a fresh, unfunded paper template with exact rules, order limit and rounded output cap', () => {
     const bot = practiceTemplate(PSWAP, row, ASSETS, 'Test', NOW);
     expect(bot).toMatchObject({

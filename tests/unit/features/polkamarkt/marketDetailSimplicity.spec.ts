@@ -95,4 +95,26 @@ describe('Polkamarkt detail simplicity', () => {
     expect(wrapper.get('.pricing-curve__metrics').text()).toContain('KUSD');
     expect(wrapper.find('details').exists()).toBe(false);
   });
+
+  it('leaves space between the pricing curve border and both KUSD ticks', () => {
+    const wrapper = mount(PricingCurvePositionChart);
+    const labels = wrapper.findAll('.pricing-curve__axis-text').filter((label) => label.text().endsWith(' KUSD'));
+
+    expect(labels.map((label) => label.text())).toEqual(['0 KUSD', '1 KUSD']);
+    // The wider endpoint label measures just under 47 SVG units in 12px Sora.
+    for (const label of labels) {
+      expect(Number(label.attributes('x')) - 47).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  it('centers the demand title and unavailable marker on the 50% tick', () => {
+    const wrapper = mount(PricingCurvePositionChart);
+    const labels = wrapper.findAll('svg text');
+    const midpoint = labels.find((label) => label.text() === '50%')?.attributes('x');
+    const title = labels.find((label) => label.text() === 'polkamarkt.curve.xAxis');
+
+    expect(midpoint).toBeDefined();
+    expect(title?.attributes('x')).toBe(midpoint);
+    expect(wrapper.get('.pricing-curve__state-line').attributes('x1')).toBe(midpoint);
+  });
 });

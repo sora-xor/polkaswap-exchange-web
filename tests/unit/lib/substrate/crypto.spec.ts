@@ -1,4 +1,4 @@
-import { AES } from 'crypto-js';
+import AES from 'crypto-js/aes';
 import { describe, expect, beforeAll, afterAll, beforeEach, it, vi } from 'vitest';
 
 const LEGACY_KEY = 'U2FsdGVkX18ZUVvShFSES21qHsQEqZXMxQ9zgHy';
@@ -73,6 +73,32 @@ describe('substrate crypto helpers', () => {
     const cipher = encrypt('hello-world');
     expect(cipher.startsWith('psk1:')).toBe(true);
     expect(decrypt(cipher)).toBe('hello-world');
+  });
+
+  it('preserves the 32-byte secret when converting Web Crypto bytes to Base64', async () => {
+    const { encrypt } = await importCryptoModule();
+    encrypt('fixture');
+    const stored = localStore.get('sora.crypto.masterKey');
+    expect(stored).toBeTruthy();
+    expect(atob(stored!)).toHaveLength(32);
+  });
+
+  it('reads the existing AES payload and HMAC namespace generated using the full crypto-js package', async () => {
+    localStore.set('sora.crypto.masterKey', 'fixture-key');
+    const { decrypt, toHmacSHA256 } = await importCryptoModule();
+    expect(decrypt('psk1:U2FsdGVkX1/qIBxxNrXs6P8Ktj2EJpWERMq25q9TwUg=')).toBe('互換性');
+    expect(toHmacSHA256('5CPzznGLegacyAddress')).toBe(
+      'b9405ec5a8e7dbc72bab86679d98c812a61aadcbff5aa0df153fc55f7eb869a4'
+    );
+  });
+
+  it('retains explicit IV, CBC and padding support for multisig data', async () => {
+    const { CryptoModule } = await importCryptoModule();
+    const signer = new CryptoModule();
+    const key = '23'.repeat(32);
+    const { encryptedData, iv } = signer._encryptMessage(key, '0x1234');
+    expect(iv).toHaveLength(32);
+    expect(signer._decryptMessage(key, encryptedData, iv)).toBe('0x1234');
   });
 
   it('decrypts legacy payloads produced with the shared key', async () => {

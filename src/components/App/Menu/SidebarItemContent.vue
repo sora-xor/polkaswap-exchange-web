@@ -73,6 +73,8 @@ $icon-size: 42px;
 .sidebar-item-content {
   display: flex;
   align-items: center;
+  // Keep the gap between the icon and label when the reading direction changes.
+  column-gap: $inner-spacing-small;
   border-color: currentColor;
 
   span {
@@ -94,7 +96,7 @@ $icon-size: 42px;
   position: relative;
   display: flex;
   flex-shrink: 0;
-  padding-left: 1px; // because of inset shadow
+  padding-inline-start: 1px; // compensate for the inset shadow
   width: $icon-size;
   height: $icon-size;
   border-radius: 50%;
@@ -121,8 +123,8 @@ $icon-size: 42px;
     transition: background-color var(--s-transition-default);
   }
   & + span {
-    margin-left: $inner-spacing-small;
     min-width: 0;
+    overflow-wrap: anywhere;
 
     @include large-mobile {
       display: none;
@@ -149,7 +151,6 @@ $icon-size: 42px;
     }
   }
   .menu-item--small & {
-    margin-right: 0;
     background-color: transparent;
     box-shadow: none;
   }

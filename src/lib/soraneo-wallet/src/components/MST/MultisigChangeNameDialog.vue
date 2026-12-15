@@ -12,8 +12,8 @@
       <s-button :disabled="isNoNameOrTheSame" type="primary" @click="updateName">{{ t('mst.mstSave') }}</s-button>
       <s-button type="secondary" @click="forgetMultisig">{{ t('mst.mstForgetBtn') }}</s-button>
     </div>
-    <mst-forget-dialog v-model:visible="dialogMSTNameChange"></mst-forget-dialog>
   </dialog-base>
+  <mst-forget-dialog v-if="dialogMSTNameChange" v-model:visible="dialogMSTNameChange"></mst-forget-dialog>
 </template>
 
 <script lang="ts" setup>
