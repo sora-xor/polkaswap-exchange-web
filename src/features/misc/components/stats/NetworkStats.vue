@@ -11,15 +11,16 @@
 
     <div class="stats-row">
       <div
-        v-for="{ title, tooltip, value, change, pending } in statsColumns"
+        v-for="({ title, tooltip, value, change, pending }, i) in statsColumns"
+        :style="{ '--delay': i * 65 + 'ms' }"
         :key="title"
         class="stats-column app-loading-overlay__host"
       >
         <div v-if="pending" class="app-loading-overlay el-loading-mask">
           <div class="app-loading-overlay__spinner el-loading-spinner"></div>
         </div>
-        <s-card size="small" border-radius="mini">
-          <div slot="header" class="stats-card-title">
+        <s-card class="stats-card" size="small" border-radius="mini">
+          <div class="stats-card-title">
             <span>{{ title }}</span>
             <s-tooltip border-radius="mini" :content="tooltip">
               <s-icon name="info-16" size="14px"></s-icon>
@@ -39,7 +40,7 @@
             <span v-else-if="!pending" data-testid="network-metric-unavailable">
               {{ t('footer.statistics.title.unavailable') }}
             </span>
-            <price-change v-if="change" :value="change"></price-change>
+            <price-change v-if="change" class="stats-card-change" :value="change" statistics />
           </div>
         </s-card>
       </div>
@@ -79,14 +80,17 @@
         </table>
       </div>
     </details>
-    <a
-      v-if="settingsStore.soraNetwork === SoraNetwork.Prod"
-      class="stats-download"
-      :href="verifiedDaysCsv"
-      download="polkaswap-verified-days-2026-11-10.csv"
-      data-testid="verified-days-download"
-      >{{ t('networkVerifiedDays') }} (CSV)</a
-    >
+    <div v-if="settingsStore.soraNetwork === SoraNetwork.Prod || $slots.actions" class="stats-tools">
+      <a
+        v-if="settingsStore.soraNetwork === SoraNetwork.Prod"
+        class="stats-download"
+        :href="verifiedDaysCsv"
+        download="polkaswap-verified-days-2026-11-10.csv"
+        data-testid="verified-days-download"
+        >{{ t('networkVerifiedDays') }} (CSV)</a
+      >
+      <slot name="actions" />
+    </div>
   </base-widget>
 </template>
 
@@ -94,6 +98,7 @@
 import { FPNumber } from '@/lib/substrate/math';
 import { computed, getCurrentScope, onMounted, onScopeDispose, ref, watch } from 'vue';
 
+import { chartChange } from '@/components/shared/Chart/statsValues';
 import PriceChange from '@/components/shared/PriceChange.vue';
 import StatsFilter from '@/components/shared/Stats/StatsFilter.vue';
 import BaseWidget from '@/components/shared/Widget/Base.vue';
@@ -114,7 +119,7 @@ import { createStatsRange } from '@/features/misc/components/stats/range';
 import type { SnapshotFilter } from '@/types/filters';
 import type { AmountWithSuffix } from '@/types/formats';
 import type { Nullable } from '@/types/common';
-import { calcPriceChange, formatAmountWithSuffix } from '@/utils';
+import { formatAmountWithSuffix } from '@/utils';
 
 /** An undefined active count is still loading. Null means coverage or activity was unavailable. */
 type NetworkSnapshot = NetworkCounts & { activeAccounts: Nullable<FPNumber>; archivedDays: ArchiveDayCounts[] };
@@ -200,7 +205,7 @@ const statsColumns = computed<NetworkStatsColumn[]>(() => {
       tooltip,
       pending: loadingState.value || current === undefined,
       value: current ? formatAmountWithSuffix(current) : null,
-      change: current && previous ? calcPriceChange(current, previous) : null,
+      change: chartChange(current, previous),
     } satisfies NetworkStatsColumn;
   });
 });
@@ -309,23 +314,40 @@ if (getCurrentScope()) {
 $gap: $inner-spacing-mini;
 
 .stats-row {
-  display: flex;
-  flex-flow: row wrap;
+  display: grid;
+  grid-template-columns: repeat(2, #{'minmax(0, 1fr)'});
   gap: $gap;
 
-  .stats-column {
-    @include columns(2, $gap);
+  .stats-column:first-child {
+    grid-column: 1 / -1;
+  }
 
-    @include desktop {
-      @include columns(5, $gap);
+  @include desktop {
+    grid-template-columns: repeat(5, #{'minmax(0, 1fr)'});
+
+    .stats-column:first-child {
+      grid-column: auto;
     }
   }
 }
 
-.stats-download {
-  display: inline-block;
+.stats-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
   margin-top: $inner-spacing-small;
+}
+
+.stats-download {
+  color: var(--s-color-base-content-secondary);
+  font-size: 12px;
   text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--s-color-theme-accent);
+  }
 }
 
 .archive-days {
@@ -355,24 +377,60 @@ $gap: $inner-spacing-mini;
 }
 
 .stats-card {
+  height: 100%;
+  overflow-wrap: anywhere;
+
+  :deep(.el-card__body) {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
   &-title {
     display: flex;
     align-items: center;
-    gap: $inner-spacing-mini;
-
+    gap: $inner-spacing-tiny;
     color: var(--s-color-base-content-secondary);
-    font-size: var(--s-font-size-small);
-    font-weight: 800;
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+  &-title > span:first-child::first-letter {
     text-transform: uppercase;
   }
   &-data {
     display: flex;
-    flex-flow: row nowrap;
+    flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    margin-top: $inner-spacing-small;
+    gap: 2px 4px;
+    min-height: 24px;
+    margin-top: $inner-spacing-mini;
+    font-variant-numeric: tabular-nums;
   }
   &-value {
-    font-size: var(--s-font-size-big);
+    font-size: 20px;
+  }
+  &-change {
+    font-size: 12px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &-value,
+    &-change {
+      animation: metric-reveal 460ms cubic-bezier(0.2, 0.75, 0.25, 1) var(--delay) backwards;
+    }
+    &-change {
+      animation-delay: calc(var(--delay) + 80ms);
+    }
+  }
+}
+
+@keyframes metric-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 </style>

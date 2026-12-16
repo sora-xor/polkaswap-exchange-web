@@ -68,7 +68,7 @@ export async function fetchData(from: number, to: number, type: SnapshotTypes): 
         parse,
         marketRequestOptions
       ),
-    (value) => !value?.length
+    (value) => !value
   );
 
   if (!data) throw new Error('TVL query failed');

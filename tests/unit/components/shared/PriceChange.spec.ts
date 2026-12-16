@@ -11,9 +11,9 @@ const iconStub = {
   template: '<i class="price-change-arrow" :data-name="name"></i>',
 };
 
-const mountComponent = (value?: FPNumber) =>
+const mountComponent = (value?: FPNumber, statistics = false) =>
   mount(PriceChange, {
-    props: { value },
+    props: { value, statistics },
     global: {
       stubs: {
         's-icon': iconStub,
@@ -27,6 +27,27 @@ const mountComponent = (value?: FPNumber) =>
   });
 
 describe('PriceChange', () => {
+  it.each([
+    ['-0.003819', '0.0038', 'bottom'],
+    ['0.0001699', '0.00017', 'top'],
+    ['-0.000000000000000001', '1e-18', 'bottom'],
+    ['1.236', '1.24', 'top'],
+  ])('keeps the Statistics change %s visible and directional', (amount, label, direction) => {
+    const wrapper = mountComponent(new FPNumber(amount), true);
+    const output = wrapper.get('.formatted-amount-stub');
+    expect(output.attributes('data-value')).toBe(label);
+    expect(output.attributes('data-integer-only')).toBe(String(!label.includes('.')));
+    expect(wrapper.get('.price-change-arrow').attributes('data-name')).toBe(`arrows-arrow-bold-${direction}-24`);
+  });
+
+  it('renders a true zero change neutrally on Statistics without a direction arrow', () => {
+    const wrapper = mountComponent(FPNumber.ZERO, true);
+    expect(wrapper.classes()).toContain('price-change--neutral');
+    expect(wrapper.find('.price-change-arrow').exists()).toBe(false);
+    expect(wrapper.get('.formatted-amount-stub').attributes('data-value')).toBe('0');
+    expect(wrapper.get('.formatted-amount-stub').attributes('data-integer-only')).toBe('true');
+  });
+
   it('shows increased styling and upward icon for positive change', () => {
     const wrapper = mountComponent(new FPNumber('1.2345'));
 

@@ -6,7 +6,7 @@ type ChartRequest<T> = {
   parentLoading: () => boolean;
   sources: WatchSource[];
   resetComparison?: () => void;
-  load: (signal: AbortSignal, publish: (points: T[]) => void) => Promise<T[]>;
+  load: (signal: AbortSignal, publish: (points: T[]) => void, requestedAt: number) => Promise<T[]>;
 };
 
 /**
@@ -17,6 +17,7 @@ export function useStatsChart<T>({ parentLoading, sources, load, resetComparison
   const settings = useSettingsStore();
   const data = shallowRef<readonly T[]>([]);
   const loading = ref(false);
+  const requestedAt = ref(0);
   const isFetchingError = ref(false);
   let controller: AbortController | undefined;
 
@@ -45,7 +46,8 @@ export function useStatsChart<T>({ parentLoading, sources, load, resetComparison
     };
 
     try {
-      publish(await load(signal, publish));
+      requestedAt.value = Date.now();
+      publish(await load(signal, publish, requestedAt.value));
     } catch {
       if (signal.aborted) return;
       data.value = [];
@@ -58,5 +60,5 @@ export function useStatsChart<T>({ parentLoading, sources, load, resetComparison
     immediate: true,
   });
   onScopeDispose(() => controller?.abort());
-  return { data, loading, isFetchingError, updateData };
+  return { data, requestedAt, loading, isFetchingError, updateData };
 }

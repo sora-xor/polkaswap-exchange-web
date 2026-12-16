@@ -19,8 +19,7 @@ vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({
 vi.mock('@/indexer/queries/retry', () => ({
   retryOnEmptyResult: vi.fn(async (request, isEmpty) => {
     const result = await request();
-    isEmpty(result);
-    return result;
+    return isEmpty(result) ? request() : result;
   }),
 }));
 
@@ -92,11 +91,28 @@ describe('network tvl query', () => {
     ]);
   });
 
-  it('surfaces a retryable error when the active indexer returns null data', async () => {
+  it('accepts a complete empty connection without requesting it again', async () => {
+    indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+    indexerMocks.fetchAllEntities.mockResolvedValue([]);
+
+    await expect(fetchData(2_000, 1_000, SnapshotTypes.DAY)).resolves.toEqual([]);
+    expect(indexerMocks.fetchAllEntities).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts a complete response after a missing connection', async () => {
+    indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+    indexerMocks.fetchAllEntities.mockResolvedValueOnce(null).mockResolvedValue([]);
+
+    await expect(fetchData(2_000, 1_000, SnapshotTypes.DAY)).resolves.toEqual([]);
+    expect(indexerMocks.fetchAllEntities).toHaveBeenCalledTimes(2);
+  });
+
+  it('surfaces a retryable error when the active indexer still returns null data', async () => {
     indexerMocks.fetchAllEntities.mockResolvedValue(null);
     indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
 
-    await expect(fetchData(2_000, 1_000, SnapshotTypes.DAY)).rejects.toThrow();
+    await expect(fetchData(2_000, 1_000, SnapshotTypes.DAY)).rejects.toThrow('TVL query failed');
+    expect(indexerMocks.fetchAllEntities).toHaveBeenCalledTimes(2);
   });
 });
 

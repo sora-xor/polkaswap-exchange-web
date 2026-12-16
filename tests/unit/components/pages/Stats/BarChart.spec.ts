@@ -45,16 +45,17 @@ vi.mock('@/lib/soraneo-wallet/src/components/FormattedAmount.vue', () => ({
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
+    formatDate: (value: number) => String(value),
   }),
 }));
 
 vi.mock('@/composables/useChartSpec', () => ({
   useChartSpec: () => ({
     gridSpec: () => ({}),
-    xAxisSpec: () => ({}),
+    xAxisSpec: (option: object) => option,
     yAxisSpec: (option: object) => option,
     tooltipSpec: (option: object) => option,
-    barSeriesSpec: () => ({}),
+    barSeriesSpec: (options: object) => options,
   }),
 }));
 
@@ -171,6 +172,34 @@ describe('BarChart', () => {
     wrapper.unmount();
   });
 
+  it.each([
+    { fees: true, median: '3 XOR' },
+    { fees: false, median: '¥450' },
+  ])(
+    'draws the trend in native coordinates and labels its statistics in the correct unit (fees=$fees)',
+    async ({ fees, median }) => {
+      settingsStoreMock.state.exchangeRate = 150;
+      settingsStoreMock.state.currencySymbol = '¥';
+      const step = 86_400_000;
+      fetchDataMock
+        .mockResolvedValueOnce(
+          Array.from({ length: 5 }, (_, i) => ({ timestamp: i * step, value: new FPNumber(i + 1) }))
+        )
+        .mockResolvedValueOnce([]);
+      const wrapper = mount(BarChart, { props: { fees } });
+      await flushPromises();
+      const option = wrapper.getComponent({ name: 'VChartStub' }).props('option');
+      expect(option.series[1].data[4]).toEqual([4 * step, 3]);
+      expect(wrapper.get('.stats-summary dd').text()).toBe(median);
+      expect(option.tooltip.formatter([{ dataIndex: 4, axisValueLabel: '12:00' }])).toContain(
+        'chartStatistics.averageLine · ' + median
+      );
+      await wrapper.get('.stats-average').trigger('click');
+      expect(wrapper.getComponent({ name: 'VChartStub' }).props('option').series).toHaveLength(1);
+      wrapper.unmount();
+    }
+  );
+
   it('refreshes unresolved chart data when the indexer endpoint becomes available', async () => {
     settingsStoreMock.state.indexerEndpoint = '';
     fetchDataMock.mockResolvedValue([]);
@@ -194,6 +223,34 @@ describe('BarChart', () => {
 
     expect(fetchDataMock).toHaveBeenCalledTimes(2);
   });
+
+  it.each([1, 24, 366])(
+    'bounds the bar wave across %i calendar buckets without moving the zero baseline',
+    async (count) => {
+      fetchDataMock
+        .mockResolvedValueOnce(
+          Array.from({ length: count }, (_, i) => ({
+            timestamp: 1000 * (i + 1),
+            value: i === 1 ? null : new FPNumber(7),
+          }))
+        )
+        .mockResolvedValueOnce([]);
+      const wrapper = mount(BarChart);
+      await flushPromises();
+      const option = wrapper.getComponent({ name: 'VChartStub' }).props('option');
+      const wave = option.series[0];
+      expect(wave.emphasis.focus).toBe(count > 120 ? 'none' : 'self');
+      expect(option.yAxis.min).toBe(0);
+      expect(wave.animationDelay(0)).toBe(0);
+      if (count > 1) {
+        expect(wave.animationDelay(1)).toBeGreaterThan(0);
+        expect(option.dataset.source[1][1]).toBeNull();
+        expect(wave.animationDelay(count - 1)).toBe(650);
+      }
+      expect(wave.animationDuration + wave.animationDelay(count - 1)).toBeLessThan(1500);
+      wrapper.unmount();
+    }
+  );
 
   it('passes normalized chart points to ECharts in chronological order', async () => {
     const dayMs = 24 * 60 * 60 * 1000;
@@ -233,6 +290,31 @@ describe('BarChart', () => {
     } finally {
       dateNowSpy.mockRestore();
     }
+  });
+
+  it('keeps a one-second opening interval in its UTC slot without relabeling the clipped reading', async () => {
+    const day = 86_400_000;
+    const start = Date.UTC(2026, 4, 15);
+    const clipped = start + day - 1000;
+    const points = [
+      { timestamp: clipped, value: FPNumber.fromCodecValue('1') },
+      { timestamp: start + day, value: null },
+      { timestamp: start + 2 * day, value: FPNumber.fromCodecValue('2') },
+    ];
+    fetchDataMock.mockResolvedValueOnce(points).mockResolvedValueOnce([]);
+    const wrapper = mount(BarChart, { props: { fees: true } });
+    await flushPromises();
+    const option = wrapper.getComponent({ name: 'VChartStub' }).props('option');
+    expect(option.dataset.source).toEqual([
+      [start, 1e-18],
+      [start + day, null],
+      [start + 2 * day, 2e-18],
+    ]);
+    expect(points[0].timestamp).toBe(clipped);
+    expect(option.xAxis.axisPointer.label.formatter({ value: start })).toBe(String(clipped));
+    expect(option.xAxis.axisPointer.label.formatter({ value: start + day })).toBe(String(start + day));
+    expect(option.yAxis.axisLabel.formatter(5e-19)).toBe('5e-19');
+    wrapper.unmount();
   });
 
   it('keeps data from the latest endpoint refresh when an older request resolves last', async () => {

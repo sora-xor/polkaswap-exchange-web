@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import chartLoaderSource from '@/composables/useStatsChart.ts?raw';
 import supplyChartSource from '@/components/shared/Widget/SupplyChart.vue?raw';
 
 describe('SupplyChart source', () => {
@@ -28,7 +29,8 @@ describe('SupplyChart source', () => {
   });
 
   it('queries through the current wall-clock time so fresh snapshots after the bucket boundary are included', () => {
-    expect(supplyChartSource).toContain('const now = Math.floor(Date.now() / 1000);');
+    expect(chartLoaderSource).toContain('requestedAt.value = Date.now();');
+    expect(supplyChartSource).toContain('const now = Math.floor(nowMs / 1000);');
     expect(supplyChartSource).not.toContain('Math.floor(Date.now() / (seconds * 1000)) * seconds');
   });
 });

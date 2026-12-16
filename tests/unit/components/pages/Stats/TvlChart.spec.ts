@@ -53,11 +53,11 @@ vi.mock('@/composables/useTranslation', () => ({
 
 vi.mock('@/composables/useChartSpec', () => ({
   useChartSpec: () => ({
-    gridSpec: () => ({}),
+    gridSpec: (option: object) => option,
     xAxisSpec: () => ({}),
-    yAxisSpec: () => ({}),
+    yAxisSpec: (option: object) => option,
     tooltipSpec: (options: object) => options,
-    lineSeriesSpec: () => ({}),
+    lineSeriesSpec: (options: object) => options,
   }),
 }));
 
@@ -296,13 +296,51 @@ describe('TvlChart', () => {
     await flushPromises();
     const option = wrapper.findComponent({ name: 'VChartStub' }).props('option');
     expect(option.dataset.source).toEqual([
-      [2, null],
       [1, 0.00000001],
+      [2, null],
     ]);
-    expect(option.tooltip.formatter([{ dataIndex: 0 }])).toBe('footer.statistics.title.unavailable');
-    expect(option.tooltip.formatter([{ dataIndex: 1 }])).toContain('0.00000001');
+    expect(option.series[0]).toMatchObject({ endLabel: { show: false }, connectNulls: false, showSymbol: true });
+    expect(option.series[0].symbolSize(null, { dataIndex: 0 })).toBeGreaterThan(0);
+    expect(option.tooltip.formatter([{ dataIndex: 1 }])).toBe('footer.statistics.title.unavailable');
+    expect(option.tooltip.formatter([{ dataIndex: 0 }])).toContain('0.00000001');
     expect(wrapper.text()).toContain('footer.statistics.title.unavailable');
     expect(wrapper.find('.price-change-stub').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('distinguishes close TVL ticks even when they share the same compact label', async () => {
+    fetchDataMock.mockResolvedValueOnce([
+      { timestamp: 2, value: new FPNumber('79224.37326105') },
+      { timestamp: 1, value: new FPNumber('79223.33999102') },
+    ]);
+    const wrapper = mount(TvlChart);
+    await flushPromises();
+    const option = wrapper.getComponent({ name: 'VChartStub' }).props('option');
+    const labels = [79223.2, 79223.4, 79223.6, 79223.8, 79224, 79224.2, 79224.4].map(option.yAxis.axisLabel.formatter);
+    expect(new Set(labels).size).toBe(7);
+    expect(option.grid.left).toBeGreaterThan(45);
+    wrapper.unmount();
+  });
+
+  it('traces forward through the selected range and keeps the latest highlight on an observed zero', async () => {
+    fetchDataMock.mockResolvedValueOnce([
+      { timestamp: 3, value: FPNumber.ZERO },
+      { timestamp: 2, value: new FPNumber('0.000000000000000001') },
+      { timestamp: 1, value: new FPNumber(18) },
+    ]);
+    const wrapper = mount(TvlChart);
+    await flushPromises();
+    const option = wrapper.getComponent({ name: 'VChartStub' }).props('option');
+    expect(option.dataset.source).toEqual([
+      [1, 18],
+      [2, 1e-18],
+      [3, 0],
+    ]);
+    expect(option.series[0]).toMatchObject({ endLabel: { show: true }, showSymbol: false, connectNulls: false });
+    expect(option.series[0].animationDuration).toBeGreaterThan(0);
+    expect(option.tooltip.formatter([{ dataIndex: 1 }])).toContain('0.000000000000000001');
+    expect(option.tooltip.formatter([{ dataIndex: 2 }])).toMatch(/^\$ 0(\.00)?$/);
+    expect(wrapper.get('.stats-summary dd').attributes('title')).toBe('$0.000000000000000001');
     wrapper.unmount();
   });
 

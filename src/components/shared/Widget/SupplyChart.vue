@@ -19,11 +19,26 @@
       :is-error="isFetchingError"
       @retry="updateData"
     >
-      <formatted-amount class="chart-price" :value="amount.amount">
-        {{ amount.suffix }}
-      </formatted-amount>
-      <PriceChange v-if="priceChange !== null" :value="priceChange"></PriceChange>
-      <v-chart :key="chartKey" class="chart" :option="chartSpec" autoresize></v-chart>
+      <stats-plot
+        v-if="statistics"
+        :key="chartKey"
+        :label="t('createToken.tokenSupply.placeholder')"
+        :option="chartSpec"
+        :color="statsColors.supply[1]"
+        :points="points"
+        :step-ms="SECONDS_IN_TYPE[filter.type] * 1000"
+        :unit="{ token: selectedToken.symbol }"
+      >
+        <formatted-amount class="chart-price" :value="amount.amount">{{ amount.suffix }}</formatted-amount>
+        <PriceChange v-if="priceChange !== null" :value="priceChange" statistics />
+      </stats-plot>
+      <template v-else>
+        <formatted-amount class="chart-price" :value="amount.amount">
+          {{ amount.suffix }}
+        </formatted-amount>
+        <PriceChange v-if="priceChange !== null" :value="priceChange"></PriceChange>
+        <v-chart :key="chartKey" class="chart" :option="chartSpec" autoresize></v-chart>
+      </template>
     </chart-skeleton>
     <select-token
       v-if="!predefinedToken"
@@ -38,6 +53,10 @@
 <script setup lang="ts">
 import { FPNumber } from '@/lib/substrate/math';
 import ChartSkeleton from '@/components/shared/Chart/ChartSkeleton.vue';
+import { useRelationshipSource } from '@/components/shared/Chart/relationshipSources';
+import StatsPlot from '@/components/shared/Chart/StatsPlot.vue';
+import { statsValueAxis } from '@/components/shared/Chart/statsAxis';
+import { barWave, statsColors, traceStyle } from '@/components/shared/Chart/statsMotion';
 import TokenSelectButton from '@/components/shared/Input/TokenSelectButton.vue';
 import PriceChange from '@/components/shared/PriceChange.vue';
 import SelectToken from '@/components/shared/SelectAsset/SelectToken.vue';
@@ -66,11 +85,14 @@ import type { Asset } from '@/lib/substrate/sdk/assets/types';
 const props = withDefaults(
   defineProps<{
     parentLoading?: boolean;
+    /** Opt in to the Statistics page timeline. Dashboard widgets retain their original presentation. */
+    statistics?: boolean;
     predefinedToken?: Nullable<Asset>;
     defaultAsset?: Asset;
   }>(),
   {
     parentLoading: false,
+    statistics: false,
     predefinedToken: null,
     defaultAsset: undefined,
   }
@@ -99,22 +121,35 @@ const {
   loading: () => loading.value,
 });
 
-const { data, loading, isFetchingError, updateData } = useStatsChart<ChartData>({
+const { data, requestedAt, loading, isFetchingError, updateData } = useStatsChart<ChartData>({
   parentLoading: () => props.parentLoading,
   sources: [filter, () => selectedToken.value.address, () => selectedToken.value.decimals],
-  load: () => {
+  load: (_signal, _publish, nowMs) => {
     const { address, decimals } = selectedToken.value;
     const { type, count } = filter.value;
     // Snapshots can land a few seconds after the bucket boundary.
-    const now = Math.floor(Date.now() / 1000);
+    const now = Math.floor(nowMs / 1000);
     return fetchAssetSupplyData(address, now, now - SECONDS_IN_TYPE[type] * count, type, decimals);
   },
 });
 
 const palette = computed(() => theme.value ?? createThemePalette());
 const chartKey = computed(() => `supply-chart-${selectedToken.value.address}`);
+const points = computed(() => (props.statistics ? [...data.value].reverse() : data.value));
+useRelationshipSource(
+  () => 'supply',
+  () => ({
+    filter,
+    points: points.value,
+    step: SECONDS_IN_TYPE[filter.value.type] * 1000,
+    unit: { token: selectedToken.value.symbol },
+    requestedAt: requestedAt.value,
+    loading: loading.value,
+  })
+);
+
 const plot = computed(() =>
-  data.value.map(({ timestamp, value, mint, burn }) => ({
+  points.value.map(({ timestamp, value, mint, burn }) => ({
     timestamp,
     value: value.toNumber(value.precision),
     mint: mint.toNumber(mint.precision),
@@ -122,16 +157,17 @@ const plot = computed(() =>
   }))
 );
 const supplyRange = computed(() => getSupplyRange(plot.value));
+const supplyAxis = computed(() => (props.statistics ? statsValueAxis(points.value) : null));
 const mintBurnRange = computed(() => getMintBurnRange(plot.value));
 
 const amount = computed<AmountWithSuffix>(() => formatAmountWithSuffix(data.value[0]?.value ?? FPNumber.ZERO));
 const priceChange = computed(() =>
-  data.value.length > 1 ? chartChange(data.value[0].value, data.value.at(-1)?.value) : null
+  data.value.length > 1 ? chartChange(data.value[0].value, data.value.at(-1)?.value, props.statistics) : null
 );
 
 /** Look up the precise amount, independent of the rounded coordinates ECharts uses to draw it. */
 const tooltipAmount = (index: number, series: number): string => {
-  const point = data.value[index];
+  const point = points.value[index];
   const amount = point && [point.value, point.mint, point.burn][series];
   return amount?.toLocaleString(amount.precision) ?? t('footer.statistics.title.unavailable');
 };
@@ -151,9 +187,10 @@ const chartSpec = computed(() => {
       dimensions: ['timestamp', 'supply', 'mint', 'burn'],
     },
     grid: gridSpec({
-      top: 40,
+      // Give the replay legend its own row above the two axis titles on narrow screens.
+      top: props.statistics ? 62 : 40,
       left: 50,
-      right: 50,
+      right: Math.max(50, supplyAxis.value?.width ?? 0),
     }),
     xAxis: xAxisSpec(),
     yAxis: [
@@ -179,7 +216,7 @@ const chartSpec = computed(() => {
           align: 'left',
         },
         axisLabel: {
-          formatter,
+          formatter: supplyAxis.value?.formatter ?? formatter,
         },
       }),
     ],
@@ -205,6 +242,7 @@ const chartSpec = computed(() => {
         itemStyle: {
           color: paletteValue.color.status.info,
         },
+        ...(props.statistics ? traceStyle(statsColors.supply, points.value) : {}),
         name: 'Supply',
         yAxisIndex: 1,
         areaStyle: undefined,
@@ -216,6 +254,7 @@ const chartSpec = computed(() => {
           color: paletteValue.color.status.success,
           opacity: 0.5,
         },
+        ...(props.statistics ? barWave(points.value.length, 0) : {}),
         name: 'Remint',
         yAxisIndex: 0,
         areaStyle: undefined,
@@ -227,6 +266,7 @@ const chartSpec = computed(() => {
           color: paletteValue.color.status.error,
           opacity: 0.5,
         },
+        ...(props.statistics ? barWave(points.value.length, 80) : {}),
         name: 'Burn',
         yAxisIndex: 0,
         areaStyle: undefined,
@@ -237,6 +277,7 @@ const chartSpec = computed(() => {
       top: 0,
       left: 'center',
       icon: 'circle',
+      ...(props.statistics ? { itemWidth: 12, itemHeight: 10, itemGap: 14 } : {}),
       textStyle: {
         color: paletteValue.color.base.content.primary,
         fontSize: 12,
