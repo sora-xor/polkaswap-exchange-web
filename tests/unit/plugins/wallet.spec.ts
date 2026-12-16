@@ -40,7 +40,7 @@ vi.mock('@/shared/ui/async', () => ({
   createAsyncComponent,
 }));
 
-vi.mock('@/lib/soraneo-wallet/src/plugins', () => ({
+vi.mock('@/lib/soraneo-wallet/src/plugins/runtime', () => ({
   __esModule: true,
   default: installWalletPlugins,
 }));

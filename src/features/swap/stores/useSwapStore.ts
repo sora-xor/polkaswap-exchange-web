@@ -1,6 +1,6 @@
-import { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { DexId } from '@sora-substrate/sdk/build/dex/consts';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { DexId } from '@/lib/substrate/sdk/dex/consts';
 import { defineStore } from 'pinia';
 import { computed, nextTick, ref } from 'vue';
 
@@ -18,9 +18,9 @@ import type { SwapState } from '@/stores/types/swap';
 import { settingsStorage } from '@/utils/storage';
 import { parseStoredBoolean } from '@/utils/storageParsing';
 
-import type { Distribution, SwapQuote } from '@sora-substrate/liquidity-proxy/build/types';
-import type { CodecString } from '@sora-substrate/sdk';
-import type { AccountBalance, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { Distribution, SwapQuote } from '@/lib/substrate/liquidity-proxy/types';
+import type { CodecString } from '@/lib/substrate/sdk';
+import type { AccountBalance, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 
 const preservedResetKeys = new Set<keyof SwapState>(['tokenFromAddress', 'tokenToAddress']);
 
@@ -135,7 +135,9 @@ export const useSwapStore = defineStore('swap', () => {
 
     const settingsStore = useSettingsStore();
     const selectedAlgorithm = settingsStore.marketAlgorithm as MarketAlgorithms;
-    const nextAlgorithm = marketAlgorithms.value.includes(selectedAlgorithm) ? selectedAlgorithm : MarketAlgorithms.SMART;
+    const nextAlgorithm = marketAlgorithms.value.includes(selectedAlgorithm)
+      ? selectedAlgorithm
+      : MarketAlgorithms.SMART;
 
     return LiquiditySourceForMarketAlgorithm[nextAlgorithm];
   });
@@ -291,6 +293,7 @@ export const useSwapStore = defineStore('swap', () => {
     settingsStorage.set('allowSwapLossPopup' as any, flag);
   }
 
+  /** Reverse the pair while preserving the exact edited amount on its new side. */
   async function switchTokens() {
     const currentStore = resolveStore();
     const currentTokenFromAddress = tokenFromAddress.value;
@@ -302,22 +305,17 @@ export const useSwapStore = defineStore('swap', () => {
     if (!(currentTokenFromAddress && currentTokenToAddress)) return;
 
     const [nextFromValue, nextToValue] = exchangeByOutput ? [currentToValue, ''] : ['', currentFromValue];
-    const nextFromCache = resolveTokenWithBalance(currentTokenToAddress, tokenToBalance.value);
-    const nextToCache = resolveTokenWithBalance(currentTokenFromAddress, tokenFromBalance.value);
 
+    // Each address setter binds its own live balance. Never copy a previous
+    // stream's value over a synchronous emission from the new subscription.
+    tokenFromBalance.value = null;
+    tokenToBalance.value = null;
     currentStore.setTokenFromAddress(currentTokenToAddress);
     currentStore.setTokenToAddress(currentTokenFromAddress);
     currentStore.setFromValue(nextFromValue);
     currentStore.setToValue(nextToValue);
     currentStore.setExchangeB(!exchangeByOutput);
-    tokenFromCache.value = nextFromCache;
-    tokenToCache.value = nextToCache;
-
-    await currentStore.updateSubscriptions();
     await nextTick();
-
-    tokenFromCache.value = resolveTokenWithBalance(tokenFromAddress.value, tokenFromBalance.value);
-    tokenToCache.value = resolveTokenWithBalance(tokenToAddress.value, tokenToBalance.value);
   }
 
   async function updateSubscriptions() {

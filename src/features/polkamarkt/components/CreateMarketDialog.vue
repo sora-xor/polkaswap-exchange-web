@@ -106,7 +106,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import { useInternalConnect } from '@/composables/useInternalConnect';
@@ -114,8 +114,10 @@ import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { isPolkamarktCloseBlock } from '@/lib/substrate/sdk/polkamarkt';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
+import { AppError } from '@/util';
 import {
   MARKET_CATEGORIES,
   POLKAMARKT_CREATION_FEE_KUSD,
@@ -124,18 +126,19 @@ import {
   POLKAMARKT_MAX_METADATA_BYTES,
   type MarketCategory,
 } from '../consts';
-import { formatPolkamarktCodec, isPositiveCodec, parsePolkamarktAmount } from '../lib/amounts';
+import { formatPolkamarktCodec, parsePolkamarktAmount } from '../lib/amounts';
 import {
   calculateApproximateCloseDate,
   calculateCloseBlockFromBlockInput,
   calculateCloseBlockFromDate,
+  calculateMinimumCloseBlock,
   formatApproximateCloseDate,
   formatDateTimeLocalInput,
   metadataByteLength,
   validateMarketMetadata,
 } from '../lib/markets';
 
-import type { CodecString } from '@sora-substrate/sdk';
+import type { CodecString } from '@/lib/substrate/sdk';
 import type { SelectOption } from '@/lib/soramitsu-ui/components/Select/types';
 
 const props = withDefaults(
@@ -186,12 +189,29 @@ const categoryOptions = computed<SelectOption<MarketCategory>[]>(() =>
 );
 const closeBlock = computed(() => {
   if (deadlineInputMode.value === 'block') {
+    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(closeBlockInput.value)) return Number.NaN;
     return calculateCloseBlockFromBlockInput(currentBlock.value, closeBlockInput.value);
   }
 
   return calculateCloseBlockFromDate(currentBlock.value, new Date(deadline.value));
 });
-const linkedDeadlineDate = computed(() => calculateApproximateCloseDate(currentBlock.value, closeBlock.value));
+// The condition must finalize before the market can be included in a later block.
+const validDeadline = computed(
+  () =>
+    isPolkamarktCloseBlock(currentBlock.value) &&
+    isPolkamarktCloseBlock(closeBlock.value) &&
+    closeBlock.value >= calculateMinimumCloseBlock(currentBlock.value) + 2
+);
+const linkedDeadlineDate = computed(() =>
+  validDeadline.value ? calculateApproximateCloseDate(currentBlock.value, closeBlock.value) : undefined
+);
+const creationParams = computed(() => ({
+  question: question.value.trim(),
+  oracle: POLKAMARKT_DEFAULT_ORACLE,
+  resolutionSource: POLKAMARKT_DEFAULT_RESOLUTION_SOURCE,
+  category: category.value,
+  closeBlock: closeBlock.value,
+}));
 const activeDeadlineLabel = computed(() =>
   deadlineInputMode.value === 'date' ? t('polkamarkt.create.deadline') : t('polkamarkt.create.closeBlock')
 );
@@ -201,7 +221,9 @@ const linkedDeadlinePreviewLabel = computed(() =>
 const linkedDeadlinePreviewValue = computed(() => {
   if (deadlineInputMode.value === 'date') return closeBlock.value.toLocaleString();
 
-  return linkedDeadlineDate.value ? formatApproximateCloseDate(linkedDeadlineDate.value) : t('polkamarkt.notIndexed');
+  return linkedDeadlineDate.value
+    ? formatApproximateCloseDate(linkedDeadlineDate.value)
+    : t('provider.messages.notAvailable', { name: linkedDeadlinePreviewLabel.value });
 });
 const networkFeeFormatted = computed(() => {
   if (networkFeeLoading.value) return t('calculatingText');
@@ -210,19 +232,24 @@ const networkFeeFormatted = computed(() => {
 });
 const questionBytes = computed(() => metadataByteLength(question.value.trim()));
 const creationFeeCodec = computed(() => parsePolkamarktAmount(creationFee));
-const accountKusdBalance = computed(
-  () => walletStore.accountAssetsAddressTable?.[KUSD.address]?.balance?.transferable ?? '0'
-);
-const requiredKusd = computed(() => creationFeeCodec.value);
-const hasEnoughKusd = computed(() => BigInt(accountKusdBalance.value || '0') >= BigInt(requiredKusd.value || '0'));
 const metadataErrors = computed(() =>
   validateMarketMetadata(question.value, POLKAMARKT_DEFAULT_ORACLE, POLKAMARKT_DEFAULT_RESOLUTION_SOURCE)
 );
 
+/** Compare both costs in codec units, ignoring malformed balance snapshots. */
+function hasTransferable(address: string, amount: CodecString): boolean {
+  const balance = walletStore.accountAssetsAddressTable?.[address]?.balance?.transferable ?? '0';
+  return /^\d+$/.test(balance) && BigInt(balance) >= BigInt(amount);
+}
+
 const disabledReason = computed(() => {
   if (metadataErrors.value.includes('questionTooShort')) return t('polkamarkt.create.questionTooShort');
   if (metadataErrors.value.includes('metadataTooLong')) return t('polkamarkt.create.metadataTooLong');
-  if (!hasEnoughKusd.value) return t('polkamarkt.ticket.insufficientKusd', { symbol: collateralSymbol });
+  if (!validDeadline.value) return t('provider.messages.notAvailable', { name: activeDeadlineLabel.value });
+  if (!hasTransferable(KUSD.address, creationFeeCodec.value))
+    return t('polkamarkt.ticket.insufficientKusd', { symbol: collateralSymbol });
+  if (!networkFeeTotal.value) return networkFeeFormatted.value;
+  if (!hasTransferable(XOR.address, networkFeeTotal.value)) return t('polkamarkt.ticket.insufficientXor');
   return '';
 });
 
@@ -258,59 +285,59 @@ function setDeadlineInputMode(mode: 'date' | 'block'): void {
 }
 
 function normalizeCloseBlockInput(): void {
-  closeBlockInput.value = String(closeBlock.value);
+  if (validDeadline.value) closeBlockInput.value = String(closeBlock.value);
 }
 
-async function refreshFees(): Promise<void> {
-  if (!props.visible) {
-    networkFeeLoading.value = false;
-    networkFeeTotal.value = null;
-    return;
-  }
+let feeRequestId = 0;
+let draftRevision = 0;
+let feeTimer: ReturnType<typeof setTimeout> | undefined;
 
-  networkFeeLoading.value = true;
+/** Publish a fee only for the draft and network that requested it. */
+async function refreshFees(requestId: number): Promise<void> {
   try {
-    const estimate = await api.polkamarkt.estimateMarketCreationFee({
-      question: question.value.trim(),
-      oracle: POLKAMARKT_DEFAULT_ORACLE,
-      resolutionSource: POLKAMARKT_DEFAULT_RESOLUTION_SOURCE,
-      category: category.value,
-      closeBlock: closeBlock.value,
-    });
-    networkFeeTotal.value = isPositiveCodec(estimate.totalFee) ? estimate.totalFee : null;
+    const estimate = await api.polkamarkt.estimateMarketCreationFee(creationParams.value);
+    if (requestId !== feeRequestId) return;
+    networkFeeTotal.value = /^\d+$/.test(estimate.totalFee) ? estimate.totalFee : null;
   } catch {
-    networkFeeTotal.value = null;
+    if (requestId === feeRequestId) networkFeeTotal.value = null;
   } finally {
-    networkFeeLoading.value = false;
+    if (requestId === feeRequestId) networkFeeLoading.value = false;
   }
 }
 
+/** Sign the submitted draft only while the same wallet and funds are available. */
 async function submit(): Promise<void> {
   if (!walletStore.isLoggedIn) {
     connectSoraWallet();
     return;
   }
 
-  if (disabled.value) return;
+  if (disabled.value || !props.visible || !walletStore.address) return;
 
+  const revision = draftRevision;
+  const params = creationParams.value;
   let marketId: number | undefined;
   const result = await withNotifications(async () => {
+    if (
+      revision !== draftRevision ||
+      params !== creationParams.value ||
+      !walletStore.isLoggedIn ||
+      api.address !== walletStore.address ||
+      disabledReason.value
+    ) {
+      throw new AppError({ key: 'ux.swap.status.reviewChanged' });
+    }
     try {
-      const market = await api.polkamarkt.createMarket({
-        question: question.value.trim(),
-        oracle: POLKAMARKT_DEFAULT_ORACLE,
-        resolutionSource: POLKAMARKT_DEFAULT_RESOLUTION_SOURCE,
-        category: category.value,
-        closeBlock: closeBlock.value,
-      });
+      const market = await api.polkamarkt.createMarket(params);
       marketId = market.marketId;
     } catch (err) {
-      error.value = err instanceof Error ? err.message : t('polkamarkt.create.marketFailed');
+      if (revision === draftRevision)
+        error.value = err instanceof Error ? err.message : t('polkamarkt.create.marketFailed');
       throw err;
     }
   });
 
-  if (!result.submitted) return;
+  if (!result.submitted || revision !== draftRevision) return;
 
   isVisible.value = false;
   resetForm();
@@ -328,15 +355,46 @@ function resetForm(): void {
   error.value = '';
 }
 
-let feeTimer: ReturnType<typeof setTimeout> | undefined;
+const marketSource = [
+  () => walletStore.soraNetwork,
+  () => settingsStore.appConnection?.connection?.api,
+  () => settingsStore.appConnection?.connection?.endpoint,
+];
 watch(
-  [() => props.visible, question, category, closeBlock],
+  [
+    isVisible,
+    question,
+    category,
+    deadline,
+    closeBlockInput,
+    deadlineInputMode,
+    () => walletStore.address,
+    () => walletStore.isLoggedIn,
+    ...marketSource,
+  ],
   () => {
-    clearTimeout(feeTimer);
-    feeTimer = setTimeout(() => void refreshFees(), 300);
+    draftRevision += 1;
+    error.value = '';
   },
-  { immediate: true }
+  { flush: 'sync' }
 );
+watch(
+  [isVisible, creationParams, validDeadline, ...marketSource],
+  () => {
+    const requestId = ++feeRequestId;
+    clearTimeout(feeTimer);
+    networkFeeTotal.value = null;
+    networkFeeLoading.value = props.visible && validDeadline.value;
+    if (networkFeeLoading.value) feeTimer = setTimeout(() => void refreshFees(requestId), 300);
+  },
+  { immediate: true, flush: 'sync' }
+);
+
+onBeforeUnmount(() => {
+  draftRevision += 1;
+  feeRequestId += 1;
+  clearTimeout(feeTimer);
+});
 
 watch(currentBlock, () => {
   if (deadlineInputMode.value === 'block') {

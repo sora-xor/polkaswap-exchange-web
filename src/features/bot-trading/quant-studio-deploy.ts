@@ -9,25 +9,30 @@
  */
 import { FPNumber } from '@/lib/substrate/math';
 import { toCodec } from './amounts';
+import { isDynamicPolicy } from './quote-target';
 import { decimalRatio, parseBotPrice } from './engine';
 import { QUANT_CAPITAL_XOR, QUANT_FOLDS, QUANT_TRAIN_PERCENT } from './quant-loop';
 import { quantImpactCeilingFrom, quantResearchSettings, quantStrategy, type QuantDeployPayload } from './quant-deploy';
 import { createResearchBot } from './research';
-import type { StudioReplay } from './quant-studio';
+import { STUDIO_DYNAMIC_POLICY, STUDIO_SMART_RECIPE, type StudioReplay } from './quant-studio';
 import type { ResearchFeeSnapshot } from './research-fees';
 import type { BotAsset, BotDefinition, BotHistory, BotResearchSnapshot } from './types';
 
-/** Paper sessions for studio strategies use the standard one-day session. */
-const STUDIO_SESSION_MS = 86_400_000;
+const DAY_MS = 86_400_000;
+/** Allow a quote target up to two weeks to return its open lot to XOR. Other studies keep one day. */
+export const STUDIO_QUOTE_DAYS = 14;
 
 /** Live price-impact ceiling covering every researched fill in both halves. */
-export function studioImpactCeiling(replay: StudioReplay): string {
-  return quantImpactCeilingFrom([
-    replay.first.maxImpactPercent,
-    replay.second.maxImpactPercent,
-    ...replay.first.fills.map((fill) => fill.impactPercent),
-    ...replay.second.fills.map((fill) => fill.impactPercent),
-  ]);
+export function studioImpactCeiling(replay: StudioReplay, fees?: ResearchFeeSnapshot): string {
+  return quantImpactCeilingFrom(
+    [
+      replay.first.maxImpactPercent,
+      replay.second.maxImpactPercent,
+      ...replay.first.fills.map((fill) => fill.impactPercent),
+      ...replay.second.fills.map((fill) => fill.impactPercent),
+    ],
+    replay.candidate.exitFloor === 'quote-target' ? fees : undefined
+  );
 }
 
 /** Build an idle, credential-free paper template with the studio's exact rules and order size. */
@@ -40,9 +45,17 @@ export function createStudioBot(
   fees?: ResearchFeeSnapshot
 ): BotDefinition {
   if (!assets.some((item) => item.address === asset.address)) throw new Error('bots.errors.config');
+  // A replay from an earlier release can share the same link and candidate ID.
+  const { id, quotePolicy } = replay.candidate;
+  if (
+    id.startsWith(`studio:${STUDIO_SMART_RECIPE}:`)
+      ? quotePolicy !== STUDIO_DYNAMIC_POLICY
+      : isDynamicPolicy(quotePolicy)
+  )
+    throw new Error('bots.errors.strategy');
   const bot = createResearchBot(quantResearchSettings({ asset }, fees), assets, now, quantStrategy(replay.candidate));
   bot.name = name.slice(0, 80);
-  bot.policy.maxPriceImpactPercent = studioImpactCeiling(replay);
+  bot.policy.maxPriceImpactPercent = studioImpactCeiling(replay, fees);
   // Cap output sells at the research capital valued at the latest archived close; the paper
   // flow replaces this with the same cap at the current quote.
   bot.policy.maxTradeCodec[bot.assetOut.address] = toCodec(
@@ -106,12 +119,19 @@ export function studioPaperPayload(
   denomination: NonNullable<BotHistory['identity']>,
   now: number
 ): QuantDeployPayload {
+  const settings = quantResearchSettings({ asset }, fees);
+  if (isDynamicPolicy(replay.candidate.quotePolicy)) {
+    if (fees.amountIn !== replay.candidate.amount) throw new Error('bots.errors.quote');
+    // Dynamic review uses the maximum, including the additional settled-gain allowance.
+    const ceiling = BigInt(toCodec(replay.candidate.amount, 18));
+    settings.tradePercent = Number((100n * ceiling) / BigInt(toCodec(QUANT_CAPITAL_XOR, 18)));
+  }
   return {
     bot: createStudioBot(asset, replay, assets, name, now, fees),
-    settings: quantResearchSettings({ asset }, fees),
+    settings,
     research: studioResearchSnapshot(replay, fees, now),
     denomination: { ...denomination },
-    sessionDurationMs: STUDIO_SESSION_MS,
+    sessionDurationMs: replay.candidate.exitFloor === 'quote-target' ? STUDIO_QUOTE_DAYS * DAY_MS : DAY_MS,
     cadence: replay.cadence,
   };
 }

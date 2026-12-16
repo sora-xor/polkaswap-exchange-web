@@ -46,7 +46,7 @@ import { usePoolStore } from '@/stores/pool';
 import { useSettingsStore } from '@/stores/settings';
 
 import type { Nullable } from '@/types/common';
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import WalletComponentAccountConfirmationOption from '@/lib/soraneo-wallet/src/components/Account/Settings/ConfirmationOption.vue';
@@ -61,7 +61,6 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (event: 'close'): void;
   (event: 'confirm'): void;
 }>();
 
@@ -71,22 +70,23 @@ const { formatStringValue } = useNumberFormatter();
 const poolStore = usePoolStore();
 const settingsStore = useSettingsStore();
 
-const firstTokenAmount = computed(() => poolStore.removeLiquidityFirstTokenAmount);
-const secondTokenAmount = computed(() => poolStore.removeLiquiditySecondTokenAmount);
 const slippageTolerance = computed(() => settingsStore.slippageTolerance as string);
 
 const firstToken = computed<Nullable<Asset>>(() => poolStore.removeLiquidityFirstToken as Nullable<Asset>);
 const secondToken = computed<Nullable<Asset>>(() => poolStore.removeLiquiditySecondToken as Nullable<Asset>);
 
-const formattedFromValue = computed(() => formatStringValue(firstTokenAmount.value));
-const formattedToValue = computed(() => formatStringValue(secondTokenAmount.value));
-const closeDialog = (): void => {
-  emit('close');
-  isVisible.value = false;
-};
+const formattedFromValue = computed(() => {
+  const value = poolStore.removeLiquidityOutputs[0];
+  return value.toLocaleString(value.precision);
+});
+const formattedToValue = computed(() => {
+  const value = poolStore.removeLiquidityOutputs[1];
+  return value.toLocaleString(value.precision);
+});
+
+/** The parent owns dismissal so a cancelled signing request can be retried. */
 const handleConfirmRemoveLiquidity = () => {
-  emit('confirm');
-  closeDialog();
+  if (isVisible.value && !props.parentLoading) emit('confirm');
 };
 
 const DialogBase = WalletComponentDialogBase;
@@ -101,6 +101,8 @@ const AccountConfirmationOption = WalletComponentAccountConfirmationOption;
   font-size: var(--s-heading2-font-size);
   line-height: var(--s-line-height-small);
   &-info-container {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     justify-content: space-between;

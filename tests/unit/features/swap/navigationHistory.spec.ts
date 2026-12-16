@@ -29,4 +29,13 @@ describe('swap navigation history', () => {
     expect(isSwapBackNavigationFromOrderBook(null)).toBe(false);
     expect(isSwapBackNavigationFromOrderBook('')).toBe(false);
   });
+
+  it('only matches explicit order book paths or hash routes', () => {
+    window.history.replaceState({ back: '/trade/XOR/VAL' }, '', window.location.href);
+
+    expect(isSwapBackNavigationFromOrderBook()).toBe(false);
+    expect(isSwapBackNavigationFromOrderBook('https://localhost/trade/XOR/VAL')).toBe(false);
+    expect(isSwapBackNavigationFromOrderBook('../trade/XOR/VAL')).toBe(false);
+    expect(isSwapBackNavigationFromOrderBook('  trade/XOR/VAL  ')).toBe(true);
+  });
 });

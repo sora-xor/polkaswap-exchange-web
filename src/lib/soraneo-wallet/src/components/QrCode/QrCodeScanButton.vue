@@ -1,49 +1,47 @@
 <template>
-  <div class="qr-code-container">
-    <s-button
-      v-bind="{
-        type: 'action',
-        size: 'small',
-        ...$attrs,
-      }"
-      :tooltip="t('code.upload')"
-      :aria-label="t('code.upload')"
-      rounded
-      class="qr-code-button"
-      @click="handleButtonClick"
+  <div ref="container" class="qr-code-container">
+    <s-dropdown
+      type="ellipsis"
+      placement="bottom-end"
+      class="qr-code-dropdown"
+      popper-class="qr-code-dropdown__menu"
+      tabindex="-1"
+      @update:show="handleMenuVisibility"
+      @select="handleSelect"
     >
-      <s-dropdown
-        ref="dropdown"
-        type="ellipsis"
-        border-radius="mini"
-        icon="basic-scan-24"
-        trigger="manual"
-        class="qr-code-dropdown"
-        tabindex="-1"
-        @select="handleSelect"
-      >
-        <template #menu>
-          <!-- TODO: Tabindex Check this place -->
-          <s-dropdown-item
-            icon="basic-dashboard-24"
-            :value="scanTypes.FILE"
-            class="qr-code-dropdown__item"
-            tabindex="0"
-          >
-            {{ t('code.import') }}
-          </s-dropdown-item>
-          <s-dropdown-item icon="camera-16" :value="scanTypes.STREAM" class="qr-code-dropdown__item" tabindex="0">
-            {{ t('code.scan') }}
-          </s-dropdown-item>
-        </template>
-      </s-dropdown>
-    </s-button>
+      <slot name="trigger" :expanded="expanded">
+        <s-button
+          v-bind="{ type: 'action', size: 'small', ...$attrs }"
+          :tooltip="t('code.upload')"
+          :aria-label="t('code.upload')"
+          aria-haspopup="menu"
+          :aria-expanded="expanded"
+          rounded
+          class="qr-code-button"
+        >
+          <s-icon name="basic-scan-24" size="16"></s-icon>
+        </s-button>
+      </slot>
+      <template #menu>
+        <s-dropdown-item
+          ref="firstSource"
+          icon="basic-dashboard-24"
+          :value="scanTypes.FILE"
+          class="qr-code-dropdown__item"
+        >
+          {{ t('code.import') }}
+        </s-dropdown-item>
+        <s-dropdown-item icon="camera-16" :value="scanTypes.STREAM" class="qr-code-dropdown__item">
+          {{ t('code.scan') }}
+        </s-dropdown-item>
+      </template>
+    </s-dropdown>
 
     <input ref="input" type="file" class="qr-code-file" @change="handleFileInput" />
 
     <dialog-base v-model:visible="scanerDialog" :title="t('code.upload')">
       <div class="qr-code-stream">
-        <video ref="preview" class="qr-code-stream-video"></video>
+        <video :key="scanGeneration" ref="preview" class="qr-code-stream-video"></video>
         <div class="mask">
           <div class="mask-box">
             <div class="mask-box-angle top-left"></div>
@@ -76,7 +74,9 @@
 
 <script setup lang="ts">
 import { BrowserQRCodeReader } from '@zxing/browser';
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+
+import { useWalletStore } from '@/stores/wallet';
 
 import { useCameraPermission } from '../../composables/useCameraPermission';
 import { useWalletTranslation } from '../../composables/useWalletTranslation';
@@ -97,15 +97,20 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useWalletTranslation();
+const walletStore = useWalletStore();
 const { permissionDialogVisibility, checkMediaDevicesAllowance } = useCameraPermission();
 
-const dropdown = ref<{ $refs?: { dropdown?: { handleClick?: () => void } } }>();
+const container = ref<HTMLElement>();
+const firstSource = ref<{ $el: HTMLElement }>();
+const expanded = ref(false);
 const input = ref<HTMLInputElement>();
 const preview = ref<HTMLVideoElement>();
 const scanTypes = SCAN_TYPES;
 const mediaDevices = ref<MediaDeviceInfo[]>([]);
 const selectedDeviceId = ref<Nullable<string>>(null);
-const scanProcess = ref<Nullable<IScannerControls>>(null);
+let scanProcess: IScannerControls | undefined;
+const scanGeneration = ref(0);
+let fileRequest: number | undefined;
 const scanDialogVisibility = ref(false);
 
 const scanerDialog = computed({
@@ -127,8 +132,14 @@ const mediaDeviceOptions = computed(() =>
   }))
 );
 
-function handleButtonClick(): void {
-  dropdown.value?.$refs?.dropdown?.handleClick?.();
+/** Keep the teleported menu reachable from either the default button or the asset action trigger. */
+function handleMenuVisibility(visible: boolean): void {
+  expanded.value = visible;
+  if (visible) {
+    void nextTick(() => firstSource.value?.$el.focus({ preventScroll: true }));
+  } else if (firstSource.value?.$el.parentElement?.contains(document.activeElement)) {
+    container.value?.querySelector('button')?.focus({ preventScroll: true });
+  }
 }
 
 function handleSelect(value: SCAN_TYPES): void {
@@ -139,53 +150,72 @@ function handleSelect(value: SCAN_TYPES): void {
   }
 }
 
-async function handleChangeDevice(deviceId: string): Promise<void> {
-  selectedDeviceId.value = deviceId;
-  await startScanProcess();
-}
-
+/** A permission request or device list can resolve after selecting another source or wallet. */
 async function openScanDialog(): Promise<void> {
+  scanerDialog.value = false;
+  const request = scanGeneration.value;
+  const current = () => request === scanGeneration.value;
   try {
-    const mediaDevicesAllowance = await checkMediaDevicesAllowance('QRcode');
+    const allowed = await checkMediaDevicesAllowance('QRcode', current);
+    if (!current() || !allowed) return;
 
-    if (!mediaDevicesAllowance) return;
+    const devices = await BrowserQRCodeReader.listVideoInputDevices();
+    if (!current() || !devices.length) return;
 
-    mediaDevices.value = await BrowserQRCodeReader.listVideoInputDevices();
-    if (!mediaDevices.value.length) return;
-
+    mediaDevices.value = devices;
     scanerDialog.value = true;
-    await nextTick();
-
-    await handleChangeDevice(mediaDevices.value[0].deviceId);
+    await handleChangeDevice(devices[0].deviceId);
   } catch (error) {
+    if (!current()) return;
     console.error('[QR Code]: Scan error.', error);
     scanerDialog.value = false;
   }
 }
 
-async function startScanProcess(): Promise<void> {
-  if (!selectedDeviceId.value || !preview.value) return;
-
+/** Use a fresh preview because stopping an obsolete ZXing controller clears its video element. */
+async function handleChangeDevice(deviceId: string): Promise<void> {
+  if (!scanerDialog.value || !deviceId) return;
   stopScanProcess();
+  selectedDeviceId.value = deviceId;
+  const request = scanGeneration.value;
+  await nextTick();
+  if (request !== scanGeneration.value || !preview.value) return;
 
-  console.info(`[QR Code]: Started decode from camera with id ${selectedDeviceId.value}`);
-
-  scanProcess.value = await reader.decodeFromVideoDevice(selectedDeviceId.value, preview.value, (result) => {
-    if (result) {
-      emit('change', result.getText());
+  try {
+    const controls = await reader.decodeFromVideoDevice(deviceId, preview.value, (result) => {
+      if (!result || request !== scanGeneration.value) return;
       scanerDialog.value = false;
-    }
-  });
-}
-
-function stopScanProcess(): void {
-  if (scanProcess.value) {
-    scanProcess.value.stop();
-    scanProcess.value = null;
+      emit('change', result.getText());
+    });
+    if (request !== scanGeneration.value) controls.stop();
+    else scanProcess = controls;
+  } catch (error) {
+    if (request !== scanGeneration.value) return;
+    console.error('[QR Code]: Scan error.', error);
+    scanerDialog.value = false;
   }
 }
 
+/** Invalidate callbacks before stopping a camera, including when its controls are still pending. */
+function stopScanProcess(): void {
+  scanGeneration.value += 1;
+  permissionDialogVisibility.value = false;
+  scanProcess?.stop();
+  scanProcess = undefined;
+}
+
+watch(
+  () => walletStore.address,
+  () => {
+    scanerDialog.value = false;
+  },
+  { flush: 'sync' }
+);
+onBeforeUnmount(stopScanProcess);
+
 function openFileInput(): void {
+  scanerDialog.value = false;
+  fileRequest = scanGeneration.value;
   input.value?.click();
 }
 
@@ -195,29 +225,26 @@ function resetFileInput(): void {
   }
 }
 
+/** Ignore cancelled selections and images that finish decoding for an earlier request. */
 async function handleFileInput(event: Event): Promise<void> {
+  const file = (event.target as HTMLInputElement)?.files?.[0];
+  const stale = fileRequest !== undefined && fileRequest !== scanGeneration.value;
+  fileRequest = undefined;
+  resetFileInput();
+  if (stale || !file) return;
+
+  scanerDialog.value = false;
+  const request = scanGeneration.value;
   const value = await new Promise<Nullable<string>>((resolve) => {
-    const inputElement = event.target as HTMLInputElement;
-
-    if (!inputElement) return resolve(null);
-
-    const files = inputElement.files;
-
-    if (!(files instanceof FileList)) return resolve(null);
-
-    const file = files[0] as File;
-
-    if (!file) return resolve(null);
-
     const fileReader = new FileReader();
 
     fileReader.addEventListener('load', async () => {
+      if (request !== scanGeneration.value) return resolve(null);
       try {
         const base64 = fileReader.result as string;
         const result = await reader.decodeFromImageUrl(base64);
         resolve(result.getText());
-      } catch (error) {
-        console.error(error);
+      } catch {
         resolve(null);
       }
     });
@@ -227,26 +254,34 @@ async function handleFileInput(event: Event): Promise<void> {
     fileReader.readAsDataURL(file);
   });
 
-  emit('change', value);
-  resetFileInput();
+  if (request === scanGeneration.value) emit('change', value);
 }
 </script>
 
 <style lang="scss">
-.qr-code {
-  &-dropdown {
-    &.el-dropdown {
-      color: inherit;
+.qr-code-dropdown {
+  &__menu {
+    @include popper-content;
+    padding: 0;
+  }
 
-      i.el-tooltip.el-dropdown-selfdefine {
-        color: inherit;
-      }
+  &__item.el-dropdown-menu__item {
+    min-height: var(--s-size-medium);
+    padding: $inner-spacing-mini $inner-spacing-medium;
+    font-size: var(--s-font-size-small);
+    line-height: var(--s-line-height-medium);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+
+    & > i {
+      color: var(--s-color-base-content-tertiary);
     }
 
-    &__item.el-dropdown-menu__item {
-      & > i {
-        color: var(--s-color-base-content-tertiary);
-      }
+    &:hover,
+    &:focus-visible {
+      background-color: var(--s-color-base-background-hover);
     }
   }
 }

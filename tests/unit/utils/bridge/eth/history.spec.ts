@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Operation } from '@sora-substrate/sdk';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { Interface } from 'ethers';
 
 const historyElementsFilterMock = vi.hoisted(() => vi.fn((value) => value));
 const getHistoryPagedMock = vi.hoisted(() => vi.fn());
+const connectionMock = vi.hoisted(() => ({ loading: false, connected: true }));
 const createTypeMock = vi.hoisted(() => vi.fn());
 const getEvmTransactionReceiptByHashMock = vi.hoisted(() => vi.fn());
 const getOutgoingClaimStatusMock = vi.hoisted(() => vi.fn());
@@ -72,7 +73,13 @@ vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({
   api: {
     connection: {
+      get loading() {
+        return connectionMock.loading;
+      },
       api: {
+        get isConnected() {
+          return connectionMock.connected;
+        },
         registry: {
           createType: createTypeMock,
         },
@@ -108,7 +115,7 @@ vi.mock('@/consts/evm', () => ({
   },
 }));
 
-import { EthBridgeHistory } from '@/utils/bridge/eth/classes/history';
+import { EthBridgeHistory, updateEthBridgeHistory } from '@/utils/bridge/eth/classes/history';
 import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 
 const createIncomingHistoryElement = (id: string, timestamp: number) => ({
@@ -272,6 +279,94 @@ describe('EthBridgeHistory', () => {
     getOutgoingClaimStatusMock.mockRejectedValue(new Error('wallet unavailable'));
 
     await expect(history.findEthTxBySoraHash(EVM_FROM, EVM_HASH)).rejects.toThrow('offline');
+  });
+
+  it('cannot open a retry using another chain’s claim status', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    await history.init({ OTHER: EVM_BRIDGE } as never, 1);
+    getOutgoingClaimStatusMock.mockResolvedValue('unclaimed');
+    await expect(history.getOutgoingClaimStatus(EVM_FROM, EVM_HASH, 11155111)).resolves.toBe('inconclusive');
+    expect(getOutgoingClaimStatusMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['Failed', 'Broken', 'execution'])(
+    'restores terminal Hashi failures without using the explorer (%s)',
+    async (reason) => {
+      const history = new EthBridgeHistory('etherscan-key');
+      const find = vi.spyOn(history, 'findEthTxBySoraHash');
+      ethBridgeApiMock.getRequestStatus.mockResolvedValue(reason);
+      const row = createOutgoingHistoryElement('failed', 22);
+      row.execution.success = reason !== 'execution';
+      setPagedHistory([], [row]);
+      await history.updateAccountHistory('sora-address', {} as never, {}, () => ({ ...XOR, decimals: 18 }) as never);
+      expect(find).not.toHaveBeenCalled();
+      expect(ethBridgeApiMock.historyList[0]).toMatchObject({
+        txId: row.id,
+        transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+        ...(reason === 'execution'
+          ? { status: TransactionStatus.Error }
+          : { payload: { hashiRequestFailure: reason } }),
+      });
+    }
+  );
+
+  it.each(['confirmed', 'unknown', 'other sender', 'new evidence'])(
+    'reconciles a lost signed response only from a matching, conclusive history record (%s)',
+    async (scenario) => {
+      const local = {
+        id: 'local',
+        txId: 'signed',
+        from: 'sora-address',
+        type: Operation.EthBridgeOutgoing,
+        status: TransactionStatus.Error,
+        errorMessage: 'response lost',
+        transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+        payload: { preserved: true },
+      };
+      ethBridgeApiMock.history = { local };
+      const history = new EthBridgeHistory('etherscan-key');
+      ethBridgeApiMock.getRequestStatus.mockResolvedValue('ApprovalsReady');
+      vi.spyOn(history, 'findEthTxBySoraHash').mockImplementation(async () => {
+        if (scenario === 'new evidence') ethBridgeApiMock.history.local = { ...local, externalHash: '0xnew' };
+        throw new Error('explorer offline');
+      });
+      const row = createOutgoingHistoryElement(local.txId, 22);
+      if (scenario === 'unknown') Reflect.deleteProperty(row, 'execution');
+      if (scenario === 'other sender') row.address = 'other-sora-address';
+      setPagedHistory([], [row]);
+      await history.updateAccountHistory(local.from, {} as never, {}, () => ({ ...XOR, decimals: 18 }) as never);
+      if (scenario === 'confirmed') {
+        expect(ethBridgeApiMock.history.local).toMatchObject({
+          status: TransactionStatus.Finalized,
+          hash: row.data.requestHash,
+          blockId: row.blockHash,
+          transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
+          payload: { preserved: true, hashiReadOnlyRecovery: true },
+        });
+        expect(ethBridgeApiMock.history.local.errorMessage).toBeUndefined();
+      } else {
+        expect(ethBridgeApiMock.saveHistory).not.toHaveBeenCalled();
+        expect(ethBridgeApiMock.history.local).toMatchObject(local);
+      }
+    }
+  );
+
+  it('respects a mined revert despite a successful explorer flag', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    vi.spyOn(history, 'findEthTxBySoraHash').mockResolvedValue({
+      hash: EVM_HASH,
+      isError: '0',
+      timeStamp: '30',
+    } as never);
+    ethBridgeApiMock.getRequestStatus.mockResolvedValue('ApprovalsReady');
+    getEvmTransactionReceiptByHashMock.mockResolvedValue({ status: 0, fee: '123' });
+    setPagedHistory([], [createOutgoingHistoryElement('approved', 22)]);
+    await history.updateAccountHistory('sora-address', {} as never, {}, () => ({ ...XOR, decimals: 18 }) as never);
+    expect(ethBridgeApiMock.historyList[0]).toMatchObject({
+      transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
+      externalHash: EVM_HASH,
+      externalNetworkFee: '123',
+    });
   });
 
   it.each(['consumed', 'pending'])(
@@ -456,7 +551,7 @@ describe('EthBridgeHistory', () => {
       const outgoing = createOutgoingHistoryElementWithoutRequestHash('restored-after-invalid-cursor', 22);
 
       ethBridgeApiMock.state.storage.ethBridgeHistorySyncTimestamp = value;
-      ethBridgeApiMock.state.storage.ethBridgeHistoryFullSyncTimestamp = value;
+      ethBridgeApiMock.state.storage.ethBridgeHistoryFullSyncTimestampV2 = value;
       (history as any).externalNetwork = 1;
       vi.spyOn(history, 'findEthTxBySoraHash').mockResolvedValue(null);
       setPagedHistory([], [outgoing]);
@@ -473,7 +568,7 @@ describe('EthBridgeHistory', () => {
 
       expect(historyElementsFilterMock).toHaveBeenCalledWith(expect.objectContaining({ timestamp: 0 }));
       expect(ethBridgeApiMock.accountStorage.set).toHaveBeenCalledWith('ethBridgeHistorySyncTimestamp', 22);
-      expect(ethBridgeApiMock.accountStorage.set).toHaveBeenCalledWith('ethBridgeHistoryFullSyncTimestamp', 22);
+      expect(ethBridgeApiMock.accountStorage.set).toHaveBeenCalledWith('ethBridgeHistoryFullSyncTimestampV2', 22);
     }
   );
 
@@ -568,6 +663,8 @@ describe('EthBridgeHistory', () => {
     const outgoing = createOutgoingHistoryElementWithoutRequestHash('restored-after-fallback', 22);
 
     ethBridgeApiMock.state.storage.ethBridgeHistorySyncTimestamp = '40';
+    // An older client could mark the first page as a complete scan.
+    ethBridgeApiMock.state.storage.ethBridgeHistoryFullSyncTimestamp = '40';
     ethBridgeApiMock.history = {
       'local-unrelated': {
         id: 'local-unrelated',
@@ -655,7 +752,7 @@ describe('EthBridgeHistory', () => {
       expect.objectContaining({ txId: 'older-missing' })
     );
     expect(ethBridgeApiMock.accountStorage.set).toHaveBeenCalledWith('ethBridgeHistorySyncTimestamp', 40);
-    expect(ethBridgeApiMock.accountStorage.set).toHaveBeenCalledWith('ethBridgeHistoryFullSyncTimestamp', 40);
+    expect(ethBridgeApiMock.accountStorage.set).toHaveBeenCalledWith('ethBridgeHistoryFullSyncTimestampV2', 40);
   });
 
   it('restores outgoing ETH rows that no longer include an indexer requestHash field', async () => {
@@ -687,4 +784,246 @@ describe('EthBridgeHistory', () => {
     );
     expect(ethBridgeApiMock.accountStorage.set).toHaveBeenCalledWith('ethBridgeHistorySyncTimestamp', 22);
   });
+
+  it('publishes the newest transfer while an older page is pending, without checkpointing a failed page', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    const next = Promise.withResolvers<null>();
+    const row = createIncomingHistoryElement('recent', 20);
+    vi.spyOn(history, 'findEthTxByEthereumHash').mockResolvedValue({ hash: '0xincoming-request' } as never);
+    getHistoryPagedMock.mockImplementation(async ({ after, filter }) => {
+      if (after) return next.promise;
+      const incoming = filter.operations[0] === Operation.EthBridgeIncoming;
+      return { edges: incoming ? [{ node: row }] : [], pageInfo: { hasNextPage: incoming, endCursor: 'page2' } };
+    });
+    const published = vi.fn();
+    const sync = history.updateAccountHistory('sora-address', {} as never, {}, () => null, published);
+    try {
+      await vi.waitFor(() => expect(published).toHaveBeenCalledOnce(), { timeout: 500 });
+      expect(ethBridgeApiMock.historyList[0]).toMatchObject({ txId: 'recent' });
+    } finally {
+      next.resolve(null);
+      await expect(sync).rejects.toThrow();
+    }
+    expect(ethBridgeApiMock.accountStorage.set).not.toHaveBeenCalled();
+  });
+
+  it('accepts a slow incoming page without repeating a successful outgoing query', async () => {
+    vi.useFakeTimers();
+    try {
+      const history = new EthBridgeHistory('etherscan-key');
+      vi.spyOn(history, 'findEthTxByEthereumHash').mockResolvedValue({ hash: '0xincoming-request' } as never);
+      getHistoryPagedMock.mockImplementation(async ({ filter }) => {
+        const incoming = filter.operations[0] === Operation.EthBridgeIncoming;
+        if (incoming) await new Promise((resolve) => setTimeout(resolve, 21_000));
+        const edges = incoming ? [{ node: createIncomingHistoryElement('late', 20) }] : [];
+        return { edges, pageInfo: { hasNextPage: false } };
+      });
+      const sync = history.updateAccountHistory('sora-address', {} as never, {}, () => null);
+      await Promise.all([sync, vi.advanceTimersByTimeAsync(21_000)]);
+      expect(ethBridgeApiMock.historyList[0]).toMatchObject({ txId: 'late' });
+      expect(getHistoryPagedMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows outgoing activity independently of a hung incoming indexer read and bounds the wait', async () => {
+    vi.useFakeTimers();
+    try {
+      const history = new EthBridgeHistory('etherscan-key');
+      vi.spyOn(history, 'findEthTxBySoraHash').mockResolvedValue(null);
+      getHistoryPagedMock.mockImplementation(async ({ filter }) => {
+        if (filter.operations[0] === Operation.EthBridgeIncoming) return new Promise(() => {});
+        return { edges: [{ node: createOutgoingHistoryElement('sent', 12) }], pageInfo: { hasNextPage: false } };
+      });
+      const sync = history.updateAccountHistory('sora-address', {} as never, {}, () => null);
+      const failed = expect(sync).rejects.toThrow();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(ethBridgeApiMock.historyList[0]).toMatchObject({ txId: 'sent' });
+      await vi.advanceTimersByTimeAsync(30_000);
+      await failed;
+      expect(ethBridgeApiMock.accountStorage.set).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['throw', 'null', 'block'])(
+    'restores an indexed incoming settlement when explorer data is missing (%s)',
+    async (mode) => {
+      const history = new EthBridgeHistory('etherscan-key');
+      const tx = {
+        ...createIncomingHistoryElement('settled', 19),
+        blockHash: '0x' + 'b'.repeat(64),
+        data: {
+          amount: '0.100000000000000001',
+          assetId: XOR.address,
+          sidechainAddress: EVM_FROM,
+          requestHash: EVM_HASH,
+          to: 'sora-address',
+        },
+      };
+      setPagedHistory([tx]);
+      ethBridgeApiMock.getRequestStatus.mockResolvedValue('Done');
+      const find = vi.spyOn(history, 'findEthTxByEthereumHash');
+      if (mode === 'throw') find.mockRejectedValue(new Error('offline'));
+      else find.mockResolvedValue(mode === 'block' ? ({ hash: EVM_HASH, blockNumber: 10 } as never) : null);
+      getEvmTransactionReceiptByHashMock.mockResolvedValue(null);
+      await history.updateAccountHistory('sora-address', {} as never, {}, () => null);
+      expect(ethBridgeApiMock.historyList).toMatchObject([
+        {
+          txId: 'settled',
+          hash: 'sora:' + EVM_HASH,
+          externalHash: EVM_HASH,
+          to: EVM_FROM,
+          from: 'sora-address',
+          amount: tx.data.amount,
+          startTime: 19000,
+          endTime: 19000,
+          transactionState: ETH_BRIDGE_STATES.SORA_COMMITED,
+        },
+      ]);
+    }
+  );
+
+  it('never turns failed calls, proposals or an extrinsic ID into a completed Ethereum transfer', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    const row = createIncomingHistoryElement('failed', 20);
+    const data = {
+      requestHash: EVM_HASH,
+      amount: '1',
+      assetId: XOR.address,
+      sidechainAddress: EVM_FROM,
+      to: 'sora-address',
+    };
+    setPagedHistory([
+      { ...row, data, execution: { success: false } },
+      { ...row, id: 'approval', data: { rawCall: '0x1234' } },
+      { ...row, id: 'no-hash', data: { ...data, requestHash: '' } },
+    ]);
+    vi.spyOn(history, 'findEthTxByEthereumHash').mockResolvedValue(null);
+    await history.updateAccountHistory('sora-address', {} as never, {}, () => null);
+    expect(ethBridgeApiMock.generateHistoryItem).not.toHaveBeenCalled();
+  });
+
+  it('does not rescan a complete history when only other recipients have new transfers', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    history.historySyncTimestamp = history.fullHistorySyncTimestamp = 10;
+    ethBridgeApiMock.history = { saved: { id: 'saved', type: Operation.EthBridgeOutgoing } };
+    createTypeMock.mockReturnValue(mockIncomingCall('other'));
+    setPagedHistory([createIncomingHistoryElement('different-user', 11)]);
+    await history.updateAccountHistory('sora-address', {} as never, {}, () => null);
+    expect(getHistoryPagedMock).toHaveBeenCalledTimes(2);
+    expect(history.historySyncTimestamp).toBe(10);
+  });
+
+  it('rejects cyclic pagination before a partial history can be marked complete', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    const cursors = ['A', 'B', 'A'];
+    getHistoryPagedMock.mockImplementation(async ({ filter }) => {
+      const endCursor = filter.operations[0] === Operation.EthBridgeIncoming ? cursors.shift() : '';
+      return { edges: [], pageInfo: { hasNextPage: !!endCursor, endCursor } };
+    });
+    await expect(history.updateAccountHistory('sora-address', {} as never, {}, () => null)).rejects.toThrow();
+    expect(ethBridgeApiMock.accountStorage.set).not.toHaveBeenCalled();
+  });
+
+  it('discards a late read when the selected account changes', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    let current = true;
+    vi.spyOn(history, 'findEthTxBySoraHash').mockImplementation(async () => {
+      current = false;
+      return null;
+    });
+    setPagedHistory([], [createOutgoingHistoryElement('old-account', 22)]);
+    await history.updateAccountHistory(
+      'sora-address',
+      {} as never,
+      {},
+      () => null,
+      undefined,
+      () => current
+    );
+    expect(ethBridgeApiMock.generateHistoryItem).not.toHaveBeenCalled();
+    expect(ethBridgeApiMock.accountStorage.set).not.toHaveBeenCalled();
+  });
+
+  it('rechecks all pages without deleting pending submissions when manual restore fails', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    history.historySyncTimestamp = history.fullHistorySyncTimestamp = 42;
+    const local = { id: 'pending', type: Operation.EthBridgeOutgoing, externalHash: EVM_HASH };
+    ethBridgeApiMock.history = { pending: local };
+    getHistoryPagedMock.mockResolvedValue(null);
+    await expect(
+      history.updateAccountHistory('sora-address', {} as never, {}, () => null, undefined, undefined, true)
+    ).rejects.toThrow();
+    expect(historyElementsFilterMock).toHaveBeenCalledWith(expect.objectContaining({ timestamp: 0 }));
+    expect(ethBridgeApiMock.removeHistory).not.toHaveBeenCalled();
+    expect(ethBridgeApiMock.historyList).toEqual([local]);
+    expect(history.fullHistorySyncTimestamp).toBe(42);
+  });
+
+  it('keeps checking later rows after an inconclusive inbound request without advancing the checkpoint', async () => {
+    const history = new EthBridgeHistory('etherscan-key');
+    const row = {
+      ...createIncomingHistoryElement('pending', 21),
+      data: {
+        requestHash: EVM_HASH,
+        amount: '1',
+        assetId: XOR.address,
+        sidechainAddress: EVM_FROM,
+        to: 'sora-address',
+      },
+    };
+    setPagedHistory([
+      row,
+      { ...row, id: 'confirmed', timestamp: 20, data: { ...row.data, requestHash: '0x' + 'd'.repeat(64) } },
+    ]);
+    ethBridgeApiMock.getRequestStatus.mockResolvedValueOnce('Pending').mockResolvedValueOnce('Done');
+    vi.spyOn(history, 'findEthTxByEthereumHash').mockRejectedValue(new Error('unavailable'));
+    await expect(history.updateAccountHistory('sora-address', {} as never, {}, () => null)).rejects.toThrow();
+    expect(ethBridgeApiMock.historyList).toMatchObject([{ txId: 'confirmed', startTime: 20000 }]);
+    expect(ethBridgeApiMock.accountStorage.set).not.toHaveBeenCalled();
+  });
+
+  it.each(['ready', 'superseded', 'timeout'])(
+    'waits for the chain API before restoring Ethereum history on cold startup (%s)',
+    async (mode) => {
+      vi.useFakeTimers();
+      connectionMock.loading = true;
+      connectionMock.connected = false;
+      try {
+        const context = {
+          rootState: {
+            wallet: {
+              account: { address: 'sora-address' },
+              settings: { apiKeys: { etherscan: 'key' }, networkFees: {} },
+            },
+            bridge: { inProgressIds: {} },
+            web3: { ethBridgeContractAddress: { OTHER: EVM_BRIDGE }, ethBridgeEvmNetwork: 1 },
+          },
+          rootGetters: { assets: { assetDataByAddress: () => null } },
+        };
+        const restore = vi.spyOn(EthBridgeHistory.prototype, 'updateAccountHistory').mockResolvedValue(undefined);
+        let active = true;
+        const sync = updateEthBridgeHistory(context)(false, undefined, () => active);
+        const done = mode === 'timeout' ? expect(sync).rejects.toThrow() : sync;
+        await vi.advanceTimersByTimeAsync(250);
+        expect(restore).not.toHaveBeenCalled();
+        connectionMock.connected = true;
+        await vi.advanceTimersByTimeAsync(500);
+        expect(restore).not.toHaveBeenCalled();
+        if (mode === 'superseded') active = false;
+        if (mode !== 'timeout') connectionMock.loading = false;
+        await vi.advanceTimersByTimeAsync(35000);
+        await done;
+        expect(restore).toHaveBeenCalledTimes(mode === 'ready' ? 1 : 0);
+      } finally {
+        connectionMock.loading = false;
+        connectionMock.connected = true;
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+      }
+    }
+  );
 });

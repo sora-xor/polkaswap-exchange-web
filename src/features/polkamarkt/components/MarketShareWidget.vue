@@ -23,12 +23,12 @@
         <strong>{{ market.title }}</strong>
 
         <div class="market-share__outcomes">
-          <div class="market-share__outcome market-share__outcome--yes">
+          <div class="market-share__outcome" data-polkamarkt-outcome="YES">
             <span>{{ t('polkamarkt.outcomes.yes') }}</span>
             <strong>{{ yesPercent }}</strong>
             <small>{{ yesPrice }}</small>
           </div>
-          <div class="market-share__outcome">
+          <div class="market-share__outcome" data-polkamarkt-outcome="NO">
             <span>{{ t('polkamarkt.outcomes.no') }}</span>
             <strong>{{ noPercent }}</strong>
             <small>{{ noPrice }}</small>
@@ -36,15 +36,17 @@
         </div>
 
         <div class="market-share__split" :aria-label="splitLabel">
-          <span class="market-share__split-yes" :style="{ width: yesSplitWidth }" />
-          <span class="market-share__split-no" :style="{ width: noSplitWidth }" />
+          <span class="market-share__split-segment" data-polkamarkt-outcome="YES" :style="{ width: yesSplitWidth }" />
+          <span class="market-share__split-segment" data-polkamarkt-outcome="NO" :style="{ width: noSplitWidth }" />
         </div>
 
         <div class="market-share__chart-header">
-          <span class="market-share__chart-pill market-share__chart-pill--yes">
+          <span class="market-share__chart-pill" data-polkamarkt-outcome="YES">
             {{ t('polkamarkt.outcomes.yes') }} {{ yesPercent }}
           </span>
-          <span class="market-share__chart-pill"> {{ t('polkamarkt.outcomes.no') }} {{ noPercent }} </span>
+          <span class="market-share__chart-pill" data-polkamarkt-outcome="NO">
+            {{ t('polkamarkt.outcomes.no') }} {{ noPercent }}
+          </span>
         </div>
 
         <div class="market-share__chart" data-testid="market-share-chart">
@@ -66,13 +68,15 @@
             <path
               v-if="chartPath"
               class="market-share__chart-line"
+              data-polkamarkt-outcome="YES"
               data-testid="market-share-chart-line"
               :d="chartPath"
               fill="none"
             />
             <path
               v-if="chartNoPath"
-              class="market-share__chart-line market-share__chart-line--no"
+              class="market-share__chart-line"
+              data-polkamarkt-outcome="NO"
               data-testid="market-share-chart-no-line"
               :d="chartNoPath"
               fill="none"
@@ -80,13 +84,15 @@
             <circle
               v-if="currentChartPoint"
               class="market-share__chart-dot"
+              data-polkamarkt-outcome="YES"
               :cx="currentChartPoint.x"
               :cy="currentChartPoint.y"
               r="5"
             />
             <circle
               v-if="currentNoChartPoint"
-              class="market-share__chart-dot market-share__chart-dot--no"
+              class="market-share__chart-dot"
+              data-polkamarkt-outcome="NO"
               :cx="currentNoChartPoint.x"
               :cy="currentNoChartPoint.y"
               r="5"
@@ -136,18 +142,16 @@
         target="_blank"
         rel="nofollow noopener noreferrer"
         data-testid="market-share-telegram"
-        :aria-disabled="sharing ? 'true' : undefined"
-        @click.prevent="sharePlatform('telegram')"
+        @click="shareStatus = ''"
       >
-        {{ t('social.telegram') }}
+        {{ t('polkamarkt.share.telegram') }}
       </a>
       <a
         :href="xUrl"
         target="_blank"
         rel="nofollow noopener noreferrer"
         data-testid="market-share-x"
-        :aria-disabled="sharing ? 'true' : undefined"
-        @click.prevent="sharePlatform('x')"
+        @click="shareStatus = ''"
       >
         {{ t('polkamarkt.share.x') }}
       </a>
@@ -175,8 +179,9 @@ import {
   buildMarketShareUrl,
   buildPolkamarktTradeLink,
 } from '../lib/share';
+import '../outcomes.css';
 
-import type { MarketHistoryPoint, PolkamarktMarket } from '../types';
+import type { MarketHistoryPoint, PolkamarktMarket, TicketOutcome } from '../types';
 
 const props = defineProps<{
   market?: PolkamarktMarket;
@@ -218,11 +223,12 @@ const xUrl = computed(() => buildMarketShareUrl('x', snapshot.value, tradeLink.v
 
 const SHARE_IMAGE_WIDTH = 1337;
 const SHARE_IMAGE_HEIGHT = 753;
+// The PNG always has a dark plot, regardless of the viewer's app theme.
+const SNAPSHOT_OUTCOME_COLORS = { YES: '#54df96', NO: '#ff7272' } as const;
 const CHART_WIDTH = 640;
 const CHART_HEIGHT = 180;
 const CHART_PADDING = 24;
 const chartGridValues = [25, 50, 75] as const;
-type PlatformShareTarget = 'telegram' | 'x';
 type NativeFileShareResult = 'shared' | 'aborted' | 'unsupported';
 
 const formatPrice = (value?: number): string =>
@@ -611,17 +617,20 @@ function drawLogoMark(
   drawFittedText(context, 'PM', x + 28, y + 54, size - 56, 800, 22, 16);
 }
 
-function drawCanvasLine(
+/** Draws a snapshot series and its latest marker in the same outcome color. */
+function drawCanvasSeries(
   context: CanvasRenderingContext2D,
   coordinates: Array<{ x: number; y: number }>,
   left: number,
   top: number,
   width: number,
   height: number,
-  strokeStyle: string
+  outcome: TicketOutcome
 ): void {
-  if (!coordinates.length) return;
-  context.strokeStyle = strokeStyle;
+  const current = coordinates.at(-1);
+  if (!current) return;
+  const color = SNAPSHOT_OUTCOME_COLORS[outcome];
+  context.strokeStyle = color;
   context.lineWidth = 7;
   context.lineCap = 'round';
   context.lineJoin = 'round';
@@ -633,6 +642,17 @@ function drawCanvasLine(
     else context.lineTo(x, y);
   });
   context.stroke();
+
+  context.fillStyle = color;
+  context.beginPath();
+  context.arc(
+    left + (current.x / CHART_WIDTH) * width,
+    top + (current.y / CHART_HEIGHT) * height,
+    outcome === 'YES' ? 12 : 10,
+    0,
+    Math.PI * 2
+  );
+  context.fill();
 }
 
 function drawCanvasTrendChart(
@@ -662,35 +682,8 @@ function drawCanvasTrendChart(
     context.fillText(`${value}%`, left + width - 70, y + 7);
   }
 
-  drawCanvasLine(context, chartNoCoordinates.value, left + 20, top + 12, width - 100, height - 24, '#f7edf4');
-  drawCanvasLine(context, chartCoordinates.value, left + 20, top + 12, width - 100, height - 24, '#f8087b');
-
-  const currentYes = chartCoordinates.value.at(-1);
-  const currentNo = chartNoCoordinates.value.at(-1);
-  if (currentNo) {
-    context.fillStyle = '#f7edf4';
-    context.beginPath();
-    context.arc(
-      left + 20 + (currentNo.x / CHART_WIDTH) * (width - 100),
-      top + 12 + (currentNo.y / CHART_HEIGHT) * (height - 24),
-      10,
-      0,
-      Math.PI * 2
-    );
-    context.fill();
-  }
-  if (currentYes) {
-    context.fillStyle = '#f8087b';
-    context.beginPath();
-    context.arc(
-      left + 20 + (currentYes.x / CHART_WIDTH) * (width - 100),
-      top + 12 + (currentYes.y / CHART_HEIGHT) * (height - 24),
-      12,
-      0,
-      Math.PI * 2
-    );
-    context.fill();
-  }
+  drawCanvasSeries(context, chartNoCoordinates.value, left + 20, top + 12, width - 100, height - 24, 'NO');
+  drawCanvasSeries(context, chartCoordinates.value, left + 20, top + 12, width - 100, height - 24, 'YES');
 }
 
 function drawOutcomeCard(
@@ -698,16 +691,16 @@ function drawOutcomeCard(
   x: number,
   y: number,
   width: number,
-  label: string,
+  outcome: TicketOutcome,
   percent: string,
-  price: string,
-  color: string
+  price: string
 ): void {
-  context.fillStyle = color;
+  const label = outcome === 'YES' ? t('polkamarkt.outcomes.yes') : t('polkamarkt.outcomes.no');
+  context.fillStyle = SNAPSHOT_OUTCOME_COLORS[outcome];
   roundedRect(context, x, y, width, 112, 24);
   context.fill();
 
-  context.fillStyle = '#f7edf4';
+  context.fillStyle = '#2f104a';
   drawFittedText(context, `${label} ${percent}`, x + 24, y + 48, width - 48, 800, 32, 20);
   drawFittedText(context, price, x + 24, y + 84, width - 48, 700, 24, 16);
 }
@@ -757,17 +750,8 @@ async function drawShareImage(context: CanvasRenderingContext2D): Promise<void> 
   drawCanvasTrendChart(context, graphLeft, graphTop, graphWidth, graphHeight);
 
   const sideLeft = 940;
-  drawOutcomeCard(
-    context,
-    sideLeft,
-    176,
-    312,
-    t('polkamarkt.outcomes.yes'),
-    yesPercent.value,
-    yesPrice.value,
-    '#f8087b'
-  );
-  drawOutcomeCard(context, sideLeft, 312, 312, t('polkamarkt.outcomes.no'), noPercent.value, noPrice.value, '#704480');
+  drawOutcomeCard(context, sideLeft, 176, 312, 'YES', yesPercent.value, yesPrice.value);
+  drawOutcomeCard(context, sideLeft, 312, 312, 'NO', noPercent.value, noPrice.value);
 
   context.fillStyle = '#3a1557';
   roundedRect(context, sideLeft, 456, 312, 156, 22);
@@ -825,26 +809,7 @@ async function downloadPng(): Promise<void> {
   });
 }
 
-function openPlatformShare(target: PlatformShareTarget): void {
-  const url = target === 'telegram' ? telegramUrl.value : xUrl.value;
-  window.open(url, '_blank', 'noopener,noreferrer');
-}
-
-async function sharePlatform(target: PlatformShareTarget): Promise<void> {
-  await runShareAction(async () => {
-    const blob = await createPngBlob();
-    const nativeResult = await tryNativeFileShare(createPngFile(blob));
-    if (nativeResult === 'shared') {
-      setShareStatus(t('polkamarkt.share.imageShared'));
-      return;
-    }
-    if (nativeResult === 'aborted') return;
-
-    await prepareImageFallback(blob);
-    openPlatformShare(target);
-  });
-}
-
+/** Share the PNG through the device chooser, or copy/download it if file sharing is unavailable. */
 async function shareImage(): Promise<void> {
   await runShareAction(async () => {
     const blob = await createPngBlob();
@@ -986,7 +951,6 @@ async function shareImage(): Promise<void> {
     span,
     small {
       display: block;
-      color: var(--s-color-base-content-secondary);
       font-size: var(--s-font-size-mini);
       font-weight: 600;
     }
@@ -994,14 +958,9 @@ async function shareImage(): Promise<void> {
     strong {
       display: block;
       margin-top: $inner-spacing-tiny;
-      color: var(--s-color-base-content-primary);
       font-size: var(--s-heading5-font-size);
       line-height: var(--s-line-height-small);
       overflow-wrap: anywhere;
-    }
-
-    &--yes strong {
-      color: var(--s-color-theme-accent);
     }
   }
 
@@ -1013,17 +972,9 @@ async function shareImage(): Promise<void> {
     background: var(--s-color-base-border-secondary);
   }
 
-  &__split-yes,
-  &__split-no {
+  &__split-segment {
     min-width: 0;
-  }
-
-  &__split-yes {
-    background: var(--s-color-theme-accent);
-  }
-
-  &__split-no {
-    background: var(--s-color-base-content-secondary);
+    background: currentColor;
   }
 
   &__chart-header {
@@ -1034,19 +985,13 @@ async function shareImage(): Promise<void> {
 
   &__chart-pill {
     min-width: 0;
-    border: 1px solid var(--s-color-base-border-secondary);
+    border: 1px solid currentColor;
     border-radius: var(--s-border-radius-mini);
-    color: var(--s-color-base-content-secondary);
     font-size: var(--s-font-size-mini);
     font-weight: 800;
     line-height: 28px;
     padding: 0 $inner-spacing-small;
     overflow-wrap: anywhere;
-
-    &--yes {
-      border-color: var(--s-color-theme-accent);
-      color: var(--s-color-theme-accent);
-    }
   }
 
   &__chart {
@@ -1084,25 +1029,14 @@ async function shareImage(): Promise<void> {
   }
 
   &__chart-line {
-    stroke: var(--s-color-theme-accent);
+    stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 5;
-
-    &--no {
-      stroke: var(--s-color-base-content-secondary);
-      stroke-width: 4;
-    }
   }
 
   &__chart-dot {
-    fill: var(--s-color-theme-accent);
-    filter: drop-shadow(0 0 8px rgba(248, 8, 123, 0.36));
-
-    &--no {
-      fill: var(--s-color-base-content-secondary);
-      filter: none;
-    }
+    fill: currentColor;
   }
 
   &__actions {
@@ -1131,8 +1065,7 @@ async function shareImage(): Promise<void> {
         color: var(--s-color-theme-accent);
       }
 
-      &:disabled,
-      &[aria-disabled='true'] {
+      &:disabled {
         cursor: progress;
         opacity: 0.62;
       }

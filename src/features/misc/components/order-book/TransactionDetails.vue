@@ -46,12 +46,12 @@
 </template>
 
 <script setup lang="ts">
-import { PriceVariant } from '@sora-substrate/liquidity-proxy';
-import { Operation, type CodecString, type FPNumber, type NetworkFeesObject } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
+import { Operation, type CodecString, type FPNumber, type NetworkFeesObject } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { MAX_TIMESTAMP as LIMIT_ORDER_LIFESPAN_MS } from '@/lib/substrate/sdk/orderBook/consts';
 import TransactionDetails from '@/components/shared/TransactionDetails.vue';
-import dayjs from 'dayjs/esm';
-import { computed } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useSwapAmounts } from '@/composables/useSwapAmounts';
@@ -60,7 +60,7 @@ import { useTranslation } from '@/composables/useTranslation';
 import { ZeroStringValue } from '@/consts';
 import { useWalletStore } from '@/stores/wallet';
 
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
 const InfoLine = WalletComponentInfoLine;
@@ -76,9 +76,9 @@ const props = withDefaults(
   }
 );
 
-const { t } = useTranslation();
+const { t, language } = useTranslation();
 const { getFPNumber, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
-const { toValue } = useSwapAmounts();
+const { fromValue, toValue } = useSwapAmounts();
 const walletStore = useWalletStore();
 const { baseValue, quoteValue, side, baseAsset, quoteAsset } = useOrderBook();
 const networkFees = computed(() => (walletStore.networkFees as NetworkFeesObject) ?? ({} as NetworkFeesObject));
@@ -92,21 +92,41 @@ const quoteSymbol = computed(() => quoteAsset.value.symbol);
 
 const sideText = computed(() => (side.value === PriceVariant.Buy ? t('orderBook.Buy') : t('orderBook.Sell')));
 
-const total = computed<FPNumber>(() => getFPNumber(baseValue.value).mul(getFPNumber(quoteValue.value)));
+/** A market buy spends the quoted input, which may span multiple price levels. */
+const total = computed<FPNumber>(() =>
+  props.isMarketType
+    ? getFPNumber(fromValue.value, quoteAsset.value?.decimals)
+    : getFPNumber(baseValue.value).mul(getFPNumber(quoteValue.value))
+);
 const isBuy = computed(() => side.value === PriceVariant.Buy);
 
 const locked = computed(() => (isBuy.value ? total.value.toString() : baseValue.value));
-const lockedCodec = computed(() =>
-  isBuy.value ? total.value.toCodecString() : getFPNumber(baseValue.value).toCodecString()
-);
 const lockedAsset = computed(() => (isBuy.value ? quoteAsset.value : baseAsset.value));
+const lockedCodec = computed(() => getFPNumber(locked.value, lockedAsset.value?.decimals).toCodecString());
 const lockedAssetSymbol = computed(() => (isBuy.value ? quoteSymbol.value : baseSymbol.value));
 
-const limitOrderExpiryDate = computed<Nullable<string>>(() => {
-  if (props.isMarketType) return null;
-  const now = new Date();
-  const oneMonthAhead = now.setMonth(now.getMonth() + 1);
-  return dayjs(oneMonthAhead).format('LL');
+const limitOrderExpiryDate = ref<Nullable<string>>(null);
+
+/** Preview the same fixed 30-day lifespan that the SDK submits for limit orders. */
+watchEffect((onCleanup) => {
+  if (props.isMarketType) {
+    limitOrderExpiryDate.value = null;
+    return;
+  }
+
+  const formatter = new Intl.DateTimeFormat([language.value, 'en'], { dateStyle: 'long' });
+  let timer: ReturnType<typeof setTimeout>;
+
+  /** Refresh at midnight on the expiry date, accounting for daylight saving changes during the order's lifetime. */
+  const refreshExpiry = () => {
+    const expiry = Date.now() + LIMIT_ORDER_LIFESPAN_MS;
+    limitOrderExpiryDate.value = formatter.format(expiry);
+    const nextMidnight = new Date(expiry).setHours(24, 0, 0, 0);
+    timer = setTimeout(refreshExpiry, nextMidnight - expiry);
+  };
+
+  refreshExpiry();
+  onCleanup(() => clearTimeout(timer));
 });
 
 const formattedNetworkFee = computed(() => formatCodecNumber(networkFee.value));

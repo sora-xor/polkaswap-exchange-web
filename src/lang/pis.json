@@ -117,6 +117,8 @@
     "amountText": "hamas",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "olketa aset wea iu haedem",
+        "hide": "haedem aset",
         "receive": "kasem {symbol}",
         "remove": "raosem aset",
         "select": "jusum gohed aset"
@@ -196,6 +198,10 @@
     },
     "backText": "gohed",
     "balanceText": "balans",
+    "blockArrivals": {
+        "description": "Evri dot hem makem wanfala blok blong SORA v2 wea kam kasem hia. Sapos wev hem waed moa, taem bitwin tufala blok wea kam hem longfala moa.",
+        "label": "Taem olketa blok kam"
+    },
     "blockNumberText": "gohed gohed",
     "bots": {
         "above": "stakaon gohed wakaot",
@@ -741,6 +747,7 @@
             "noData": "wakaot luksavve maket raonem",
             "noSignal": "luksavve falom falom",
             "paused": "gohed stakaon",
+            "quoteSkipped": "Praes wea olketa givim no kasem mak. No eni senis an no eni fi.",
             "scheduled": "luksavve wakaot",
             "sessionPaused": "stakaon stakaon. wakaot falom falom raonem wakaot falom.",
             "started": "stakaon stakaon gohed",
@@ -748,7 +755,8 @@
             "threshold": "praes wakaot falom",
             "trade": "Senis",
             "warmup": "falom falom raonem raonem",
-            "continued": "Ran hem gohed moa"
+            "continued": "Ran hem gohed moa",
+            "breakEven": "Bot hem holem yet: sapos hem salem distaem, mani blong bot bae smol winim baget wea hem stat wetem."
         },
         "export": "aotem",
         "externalSigning": "luksavve gohed walet stakaon luksavve wakaot raonem luksavve gohed falom.",
@@ -1231,7 +1239,8 @@
                 "stepConfirm": "Makem boks an stat. Bot save senisim insaed long olketa limit ia nomoa.",
                 "stepPassword": "stakaon luksavve walet luksavve",
                 "stepWallet": "gohed gohed senis gohed luksavve walet",
-                "title": "Yusim bot blong {symbol} wetem mani tru"
+                "title": "Yusim bot blong {symbol} wetem mani tru",
+                "untested": "Mifala no testim bot ia long olketa praes blong bifoa. Bot hem yusim olketa praes distaem nomoa an hem stap insaed long olketa limit ia."
             },
             "disclaimer": "Olketa risalt ia kam from test long olketa praes blong SORA pul from {start} kasem {end}, wetem fi blong tude ({fee} XOR netwok fi, {swap}% pul fi) an 0.5% slipis. Risalt blong bifoa no promis fo mani long fiuja.",
             "drawdown": "Go daon wea moa big",
@@ -1261,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Redi",
                 "thin": "Pul hem smol tumas",
-                "watch": "Nogat bot"
+                "watch": "Nogat bot",
+                "live": "Praes distaem nomoa"
             },
             "mesh": {
                 "summary": "{robust} pas · {killed} no pas",
@@ -1346,9 +1356,20 @@
                 "neutralAbove": "Praes hem {value} sapos iu lukim avarej blong {window}h. Bot hem baem long {threshold} o antap moa.",
                 "warmup": "No inaf niu praes yet fo sekem rul.",
                 "unavailable": "Olketa niu praes no stap distaem."
+            },
+            "live": {
+                "title": "Nogat test long olketa praes blong bifoa",
+                "pool": "Pul distaem: {xor} XOR an {token} {symbol}",
+                "note": "Pul ia hem niu tumas fo test long olketa praes blong bifoa. Bot hem yusim olketa praes distaem: hem baem {symbol} bihaen praes hem go daon tumas, an hem salem taem praes hem go ap bak.",
+                "dip": "Baem bihaen praes go daon",
+                "costs": "Evri senis hem kostem samting olsem {fee} XOR, an {swap}% pul fi tu.",
+                "roundTrip": "Praes fo salem hem kavarem baem an salem: samting olsem {cost}% fo senis long praes an olketa fi.",
+                "breakEven": "Bot hem salem nomoa sapos mani blong hem bae moa winim baget wea hem stat wetem, bihaen long olketa fi."
             }
         },
         "studio": {
+            "activeRangeTarget": "Long praes wea hem iusim fo skelem, amaont wea olketa ofarem fo baem mas inaf fo kavarem oda an tufala fi. Sapos difrens blong hae an lou praes long wan de kasem 15%, hem nidim 15% moa. Hem salem evriting wea hem baem sapos profit bihaen olketa kost hem kasem 5% o moa. Hem stop fo baem taem XOR wea hem garem hem 10% o moa antap long amaont wea hem stat wetem. Samting wea hem holem yet savve lusim valiu.",
+            "adaptiveTarget": "Bot savve yusim profit wea hem kasem finis nomoa fo mekem oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos bigfala saes blong oda hem 3 XOR o les, an tufala netwok fi tugeta no winim 12% blong first oda, bot savve ademap kasem 70% blong profit bat no winim 45% blong first oda. Sapos hem holem samting wea hem baem long oda wea hem mekem big fo 12 kasem 24 aoa, hem savve akseptim 1.5% profit bihaen olketa fi long disfala keis, an 2% long olketa nara keis. Taem bot chekem praes, hem savve stop fo baem. Valiu savve go daon from hae point winim wanem olketa tingim.",
             "botName": "{idea} · {symbol}",
             "calculating": "Kaontim…",
             "chart": {
@@ -1371,7 +1392,17 @@
                 "summary": "{buys} baem an {sells} salem long tufala hafu.",
                 "title": "Praes an olketa tred"
             },
+            "costGuard": "Hem no baem sapos kost wea mifala tingim hem winim difrens long praes fo baem an praes fo salem.",
+            "curveTarget": "First oda savve yusim 17.5% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
+            "dynamicMaximum": "Bigfala saes blong oda",
+            "dynamicRange": "Beis oda {base} XOR · Bigfala saes {max} XOR",
+            "dynamicRecoveryTarget": "Taem praes no muv tumas, valiu long praes wea hem iusim fo skelem savve sot kasem 6% blong oda fo kavarem oda an olketa fi. Long first 6 aoa bihaen hem baem eni lot, bot lukaotem 25% profit bihaen fi sapos winim 24 aoa stap yet an profit bifoa hem smol winim 30% blong valiu blong oda. Sapos nomoa, long first lot hem lukaotem 10% profit bihaen fi fo 18 aoa, den hem inaf sapos hem kasem bak kost. Long olketa nara lot hem lukaotem 12%, den 5%, 3% o kasem bak kost. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa.",
+            "dynamicTarget": "Bot savve ademap profit nomoa wea stap bihaen olketa kost blong olketa sel wea finis. Hem no savve ademap winim 50% blong first oda. Hem no savve yusim DAI wea hem no sel yet fo mekem oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos bot holem samting wea hem baem long oda wea hem mekem big fo 12 kasem 24 aoa, hem savve akseptim 2% profit bihaen hem peim olketa fi.",
+            "earlierTests": "Olketa test bifoa fo {days} de",
+            "edgeTarget": "First oda savve yusim 15% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
             "fairness": "Fes hafu hem fo stretem, an mek tu hafu hem fo chekim. Sapos iu go go senisim olketa seting kasem mek tu hafu luk gud, datfala chek hem no stret nao. Risalt blong bifoa no promis fo mani long fiuja.",
+            "fixedTerms": "Wakem niu bot fo traem tred wetem selen nating sapos iu laek senisim olketa setting wea iu chekim finis.",
+            "guardedTarget": "Bot savve katem oda go daon long 75% o 50% blong amaont wea iu setim, o lusim datfala oda. Bot kaontem 8% fo risk from hae mak blong evri selen blong iu, fo niu baem nomoa. Iu savve lusim moa. Sapos olketa blokem fo salem o bot no savve salem, hem kaontem datwan olsem siro. Iu savve yusim XOR wea iu kasem afta bot salem finis nomoa.",
             "idea": "Aedia",
             "intro": "Chusim wanfala maket an wanfala aedia, then stretem olketa rul blong hem long olketa praes blong SORA pul bifoa. Evri chart soem sem samting wea iu chusim: klikim wanfala pos long 3D chart, pulum olketa laen long praes chart, o katem daon olketa laen long las chart.",
             "labImportInvalid": "Disfala draft blong Strategy Studio hem no stret, o olketa infomeson blong token hem no stap. Openem moa from Studio bifoa iu ranem olketa test.",
@@ -1386,9 +1417,15 @@
                 "title": "Risalt fo evri seting"
             },
             "loading": "Lodim olketa praes blong pul bifoa…",
+            "lotCost": "Hem weit go kasem taem selen wea hem ting fo kasem long salem hem inaf fo kavarem praes blong baem an tufala fi blong netwok. Hem savve lusim XOR yet taem hem salem.",
             "market": "Maket",
+            "momentumTarget": "Taem praes no muv tumas, valiu blong first lot long hae praes blong de savve sot kasem 6% blong oda fo kavarem oda an olketa fi. Long first lot hem lukaotem 10% profit bihaen fi fo 18 aoa, den hem inaf sapos hem kasem bak kost. Long olketa nara lot hem lukaotem 12%, den 5% o kasem bak kost taem seson klosap finis. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu.",
             "newIdea": "Niu",
             "openLab": "Openem long Strategy Lab",
+            "openLot": "Hem holem yet",
+            "orbitRecoveryTarget": "Taem praes go daon, Smat savve baem nomata valiu long last klos praes hem sot long kost kasem 15% blong valiu blong oda. Sapos hem baem olsem long stat, hem savve lukaotem 2% profit bihaen olketa fi from 1 aoa bihaen hem baem go kasem bifoa 18 aoa finis. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa.",
+            "orbitRisk": "Bot savve katem oda go daon long 75% o 50% blong amaont wea iu setim, o lusim datfala oda. Long first oda nomoa, bot savve yusim 97.5% o 87.5% blong datfala amaont tu. Bot kaontem 8% fo risk from hae mak blong evri selen blong iu, fo niu baem nomoa. Iu savve lusim moa. Sapos olketa blokem fo salem o bot no savve salem, hem kaontem datwan olsem siro. Iu savve yusim XOR wea iu kasem afta bot salem finis nomoa.",
+            "orbitTarget": "First oda savve yusim 15%, 17.5% o 20% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
             "outcomes": {
                 "first": "Fes hafu",
                 "holding": "Taem fo holem",
@@ -1409,6 +1446,7 @@
                 "amount": "Saes blong oda",
                 "average": "Avarij fo salem",
                 "buy": "Baem anda avarij",
+                "ceiling": "Hamas nao hem savve winim avarij",
                 "choppy": "Hamas go long wan saed",
                 "choppyWindow": "Ap an daon insaed",
                 "drop": "Saes blong foldaon",
@@ -1427,14 +1465,32 @@
                 "percentile": "Olketa aoa wea no komon",
                 "pull": "Paoa blong pul",
                 "pullWindow": "Mesarem pul insaed",
+                "rise": "Hamas nao praes mas go ap insaed 24 aoa",
                 "rsiWindow": "Kaontim muv insaed",
                 "sell": "Salem ova avarij",
                 "window": "Avarij blong"
             },
+            "positionOpen": "Hem holem {amount} {symbol} yet. Risalt hem tekem tu kost wea mifala tingim fo salem.",
+            "positionUnpriced": "Hem holem {amount} {symbol} yet. Bot no savve salem evriwan insaed long olketa limit blong hem, so hem kaontem datwan olsem 0 XOR long risalt.",
+            "quoteTarget": "Long avarij praes taem saen hem kam, smolfala amaont wea hem mas kasem long baem mas inaf fo kavarem oda, tufala fi blong netwok an 10% moa fo stap redi. Bihaen olketa tekem tufala fi, selen wea hem kasem long salem mas 5% o moa winim oda. Hem savve holem yet an praes savve go daon.",
+            "rangeSwitchTarget": "Long praes wea hem iusim fo skelem, amaont wea olketa ofarem fo baem mas inaf fo kavarem oda an tufala fi. Sapos maket hem wik o praes muv tumas, hem nidim kasem 15% moa. Hem salem evriting wea hem baem sapos profit bihaen olketa kost hem kasem 10% o moa. Samting wea hem holem yet savve lusim valiu.",
+            "reboundTarget": "Taem praes no muv tumas, valiu long praes wea hem iusim fo skelem savve sot kasem 6% blong oda fo kavarem oda an olketa fi. Long first lot hem lukaotem 10% profit bihaen fi fo 18 aoa, den hem inaf sapos hem kasem bak kost. Long olketa nara lot hem lukaotem 12%, den 5%, 3% o kasem bak kost. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa. Long praktis tred, taem hem baem, praes savve muv kasem 95% blong mak wea olketa setim fo praes muv.",
             "recipes": {
+                "active-range": {
+                    "idea": "Hem iusim mak long tri kuata blong olketa niu praes fo baem moa taem. Sapos difrens blong hae an lou praes hem big, hem iusim last 24 aoa.",
+                    "name": "Baem moa taem"
+                },
+                "base": {
+                    "idea": "Hem baem wan taem nomoa bihaen praes foldaon bigwan an pipol no salem tumas nao. Hem senisim evri token go bak long XOR taem praes jam ap o go bak ova long avarij.",
+                    "name": "Praes foldaon bigwan"
+                },
                 "breakout": {
                     "idea": "Hem baem taem praes kasem niu hae, an hem salem taem praes kasem niu lo.",
                     "name": "Niu hae"
+                },
+                "daily": {
+                    "idea": "Hem baem wan taem nomoa andanit long avarij bihaen praes go ap insaed 24 aoa. Hem trae fo salem taem praes jam ap o kam bak ova long avarij.",
+                    "name": "Kam bak ap long wan de"
                 },
                 "dip": {
                     "idea": "Hem baem taem praes go daon big anda long avarij blong olketa las aoa, an hem salem taem praes kam bak ap. Olketa bot wea redi finis yusim disfala aedia.",
@@ -1448,17 +1504,45 @@
                     "idea": "Hem baem long olketa go daon nomoa sapos, long las taem, praes hem kam bak go long avarij bihaen evri muv.",
                     "name": "Maket wea kam bak"
                 },
+                "exhaustion": {
+                    "idea": "Hem baem wan taem nomoa taem praes stap farawe andanit long avarij an plande muv blong praes go daon. Hem senisim evri token go bak long XOR taem praes jam ap o go bak ova long avarij.",
+                    "name": "Praes daon from plande salem"
+                },
+                "momentum-range": {
+                    "idea": "Bihaen praes go ap fo sot taem, hem savve iusim hae praes blong de fo firstfala baem klosap long stat, sapos praes hem les long 110% blong praes long stat blong taem hem lukluk bak long hem an difrens blong hae an lou long de les long 40%.",
+                    "name": "Strong muv insaed long renj"
+                },
+                "momentum-swing": {
+                    "idea": "Sapos praes go ap 3% o moa long tri de, hem savve baem firstaem. Sapos difrens blong hae an lou hem big moa, praes mas klosap long hae praes blong tufala de wea go pas. Bihaen hem kasem bigfala profit, hem savve baem moa wetem smolfala ekstra nomoa klosap long end blong seson.",
+                    "name": "Strong swin blong praes"
+                },
                 "oversold": {
                     "idea": "Hem baem taem klosap evri muv blong praes long las taem hem go daon, then hem salem taem praes kam bak ova long avarij.",
                     "name": "Kam bak ap bihaen plande salem"
+                },
+                "patient": {
+                    "idea": "Hem baem wan taem nomoa farawe andanit long avarij sapos lus hem winim win insaed 48 aoa. Hem trae fo salem taem praes jam ap o kam bak ova long avarij.",
+                    "name": "Weitim praes foldaon"
                 },
                 "peak": {
                     "idea": "Hem baem taem praes stap farawe anda long hae blong las taem, an hem salem taem praes kam bak ap long avarij.",
                     "name": "Farawe anda long hae"
                 },
+                "quiet-range": {
+                    "idea": "Hem lukaotem diskaont sapos praes no muv tumas fo tufala de. Mas garem winim 24 aoa stap yet fo firstfala baem. Bihaen hem kasem bigfala profit, hem kipim moa ekstra.",
+                    "name": "Renj taem praes kwaet"
+                },
+                "quiet-swing": {
+                    "idea": "Hem tred tu taem praes kwaet. Hem savve baem leit moa an tekem smolfala diskaont bihaen hem kasem bigfala profit.",
+                    "name": "Swin taem praes kwaet"
+                },
                 "range": {
                     "idea": "Hem baem long olketa go daon nomoa taem praes hem go ap an daon, an no go long wanfala saed.",
                     "name": "Go daon long maket wea go ap an daon"
+                },
+                "range-switch": {
+                    "idea": "Taem praes hem no muv tumas, hem baem taem praes go daon andanit long avarij. Sapos hem muv tumas, hem iusim midol praes o mak long tri kuata blong olketa praes long 24 aoa wea go finis.",
+                    "name": "Senisim mak blong praes"
                 },
                 "rare-drop": {
                     "idea": "Hem baem nomoa taem foldaon long disfala aoa hem wanfala long olketa moa big long olketa las aoa, an praes stap farawe anda long avarij.",
@@ -1468,20 +1552,87 @@
                     "idea": "Hem baem taem praes go daon, then hem salem taem praes kam bak ap, o stretawe taem praes jamp ap kwiktaem.",
                     "name": "Kwiktaem kam bak ap"
                 },
+                "rebound-range": {
+                    "idea": "Long de wea praes no muv tumas, hem chekim sapos praes go bak ap long tufala de wea go pas bifo hem iusim hae praes blong de. Fo mekem ekstra ofa fo firstfala baem, mas garem winim 72 aoa stap yet.",
+                    "name": "Renj taem praes kam bak"
+                },
+                "rebound-swing": {
+                    "idea": "Hem letem ekstra ofa fo firstfala baem go kasem taem 48 aoa nomoa stap. Bihaen hem kasem bigfala profit, hem savve baem moa wetem smolfala ekstra nomoa klosap long end blong seson.",
+                    "name": "Swin taem praes kam bak"
+                },
+                "rebound-target": {
+                    "idea": "Hem baem andanit long avarij. Hem lukim sapos hem savve salem bihaen praes jam ap o kam bak ova long avarij.",
+                    "name": "Mak taem praes go bak ap"
+                },
+                "recovery-range": {
+                    "idea": "Hem lukaotem saen wea praes go bak ap bihaen praes stap stedi. Taem lelebet taem nomoa stap, hem pasim samfala big diskaont. Bihaen hem kasem bigfala profit, hem kipim moa ekstra.",
+                    "name": "Renj bihaen praes stap stedi"
+                },
+                "recovery-swing": {
+                    "idea": "Hem lukaotem saen wea praes go bak ap bihaen praes stap stedi. Bihaen hem kasem bigfala profit, hem savve baem moa wetem smolfala diskaont.",
+                    "name": "Swin bihaen praes stap stedi"
+                },
+                "reserve-range": {
+                    "idea": "Hem iusim olketa niu hae praes an mak long tri kuata blong olketa praes. Sapos difrens blong hae an lou praes long wan de hem 12% go kasem 20%, taem praes go ap an daon, ekstra wea hem nidim fo firstaem hem baem savve go daon kasem 2%.",
+                    "name": "Praes wetem risef"
+                },
+                "reserve-swing": {
+                    "idea": "Hem followim olketa rul blong “Praes wetem risef”. Sapos difrens blong hae an lou praes long wan de winim 20% bat no kasem 50%, wanfala niu hae praes savve letem hem baem firstaem wetem 8% moa.",
+                    "name": "Swin wetem risef"
+                },
+                "session-pulse": {
+                    "idea": "Hem iusim olketa niu hae praes an mak long tri kuata blong olketa praes. Sapos difrens blong hae an lou praes long wan de hem 12% go kasem 20%, long firstaem hem baem hem nidim 2% moa bihaen olketa tekem fi. Long olketa nara taem hem nidim 5%.",
+                    "name": "Pals blong seson"
+                },
+                "session-swing": {
+                    "idea": "Hem iusim olketa niu hae praes an mak long tri kuata blong olketa praes. Sapos difrens blong hae an lou praes long wan de hem 12% go kasem 20%, o praes kasem niu hae taem difrens hem big moa, hem nidim 5% moa bihaen olketa tekem fi fo baem.",
+                    "name": "Swin blong seson"
+                },
+                "smart": {
+                    "idea": "Joenem “Renj bihaen praes stap stedi” an “Swin bihaen praes stap stedi” long wan bot fo praktis. Long stat blong seson, bot savve baem tu sapos “Renj taem praes kwaet” an “Strong muv insaed long renj” tufala tugeta talem fo baem. Fofala iusim sem balans an sem bajet fo fi.",
+                    "name": "Smat"
+                },
                 "steady-dip": {
                     "idea": "Olsem “Baem taem praes go daon”, bat hem no baem sapos praes go daon plande finis long las wik.",
                     "name": "Go daon long kwaet wik"
                 },
+                "super-smart": {
+                    "idea": "Joenem fofala wei fo tred. Bihaen hem salem an kasem profit, bot savve baem moa wetem smolfala diskaont. Taem seson klosap finis, hem chekem gud moa bifoa hem baem. Sapos praes go antap, hem savve daonem mak blong profit fo olketa nekis sel go long 5%. Hem savve lus tu.",
+                    "name": "Supa Smat"
+                },
+                "super-smart-flex": {
+                    "idea": "Smat joinim foa wei fo tred and changem saes blong oda followim maket and olketa fi.",
+                    "name": "Smat"
+                },
+                "swing-premium": {
+                    "idea": "Hem iusim mak long tri kuata blong olketa niu praes. Sapos difrens blong hae an lou praes long wan de kasem 12%, hem iusim last 24 aoa nomoa. Sapos difrens hem kasem 50%, praes mas go daon moa bifo hem baem.",
+                    "name": "Ekstra taem praes go ap an daon"
+                },
+                "swing-return": {
+                    "idea": "Hem iusim mak long tri kuata blong olketa niu praes. Sapos difrens blong hae an lou praes long wan de kasem 12%, hem iusim last 24 aoa nomoa.",
+                    "name": "Winim selen taem praes go ap an daon"
+                },
                 "trend": {
                     "idea": "Hem baem taem praes go ap ova long avarij, an hem salem taem praes foldaon bak anda long avarij.",
                     "name": "Falom wei blong praes"
+                },
+                "turn": {
+                    "idea": "Hem weitim praes go daon, stap klosap semsem an go ap lelebet bifoa hem baem wan taem nomoa. Hem senisim evri token go bak long XOR taem praes jam ap o go bak ova long avarij.",
+                    "name": "Praes stat go ap moa"
+                },
+                "two-way": {
+                    "idea": "Hem baem andanit long avarij sapos praes hem go ap an daon insaed 24 aoa wea go finis. Evri aoa hem lukim sapos hem savve salem evriting wea hem holem.",
+                    "name": "Taem praes go ap an daon"
                 }
             },
+            "recoveryTarget": "Taem praes no muv tumas, valiu long praes wea hem iusim fo skelem savve sot kasem 6% blong oda fo kavarem oda an olketa fi. Long first 6 aoa bihaen hem baem eni lot, bot lukaotem 25% profit bihaen fi sapos winim 24 aoa stap yet an profit bifoa hem smol winim 30% blong valiu blong oda. Sapos nomoa, long first lot hem lukaotem 10% profit bihaen fi fo 18 aoa, den hem inaf sapos hem kasem bak kost. Long olketa nara lot hem lukaotem 12%, den 5%, 3% o kasem bak kost. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa. Long praktis tred, taem hem baem, praes savve muv kasem 95% blong mak wea olketa setim fo praes muv.",
+            "reserveTarget": "Long first lot hem lukaotem 10% profit bihaen fi. Bihaen 96 aoa hem inaf sapos hem kasem bak kost blong hem. Long olketa nara lot hem lukaotem 12%, an 5% bihaen 60 aoa. Long last 96 aoa hem chekim gud moa bifo hem baem moa. Taem 36 aoa nomoa stap, hem inaf sapos hem kasem bak kost blong hem. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu.",
             "result": {
                 "first": "Fes hafu",
                 "second": "Mek tu hafu",
                 "title": "Plan blong iu"
             },
+            "roundTripCost": "Kost wea mifala tingim fo senisim bak long sem praes",
             "rule": {
                 "drawdownBelow": "Praes anda {value}% kompeam wetem hae blong {window} aoa",
                 "efficiencyBelow": "Anda {value}% blong olketa muv insaed {window} aoa go long wanfala saed",
@@ -1490,12 +1641,21 @@
                 "rsiBelow": "Olketa muv wea go ap hem anda {value}% blong evri muv insaed {window} aoa",
                 "sellAny": "Salem taem eniwan long olketa ia hem tru"
             },
+            "saleMinimum": "Smolfala amaont wea hem mas kasem long salem",
+            "sessionMinimum": "First smolfala amaont wea hem mas kasem long salem",
+            "sessionTarget": "Hem stop fo baem taem 12 aoa nomoa stap. Hem lukaotem profit bihaen fi wea hem 12% blong oda, an 5% taem hem holem datfala lot fo 60 aoa finis. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu.",
+            "shieldTarget": "Bot savve ademap profit nomoa wea stap bihaen olketa kost blong olketa sel wea finis. Hem no savve ademap winim 50% blong first oda. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Long las 72 aoa, bot chekem gud moa bifoa hem baem moa. Sapos hem holem samting wea hem baem long bigfala oda fo 12 kasem 24 aoa, hem savve akseptim 1.5% profit bihaen olketa fi sapos mak blong oda hem 3 XOR o les an tufala netwok fi tugeta no winim 12% blong first oda. Long olketa nara keis hem savve akseptim 2%. Iu savve lusim selen.",
+            "skippedQuotes": "Olketa praes wea hem lusim",
+            "smartTarget": "Taem hem baem moa, “Smat” iusim “Swin bihaen praes stap stedi” sapos tufala netwok fi tugeta no winim 8% blong valiu blong oda. Sapos winim, hem iusim “Renj bihaen praes stap stedi”.",
             "steps": {
                 "check": "Chekim mek tu hafu",
                 "paper": "Traem wetem praktis tred",
                 "pick": "Chusim maket an aedia",
                 "tune": "Stretem long fes hafu"
             },
+            "superSmartTarget": "Bot chekem moa first taem hem baem sapos olketa netwok fi tugeta winim 12% blong valiu blong oda. Taem hem baem moa, hem duim disfala chek sapos profit bihaen olketa kost bifoa hem anda 25% blong valiu blong oda. Taem Smat chekem diskaont, sapos klosing praes hem semsem fo samfala taem stret, hem kaontem datfala grup wan taem nomoa. Diswan savve letem bot baem kwiktaem moa o stopem hem fo baem agen klosap long end blong seson taem praes go daon. Hem chekem tu olketa level blong praes wea stap taem tufala aoa finis wan bihaen narawan. Sapos praes go daon 30% o moa insaed long 48 aoa, hem mekem olketa rul fo baem samting strong moa.",
+            "swingPremiumTarget": "Long praes wea hem iusim fo skelem, amaont wea olketa ofarem fo baem mas inaf fo kavarem oda, tufala fi an kasem 20% moa. Hem salem evriting wea hem baem sapos bihaen olketa tekem fi, selen wea hem kasem hem 8% o moa winim oda. Taem hem weitim praes ia, hem savve holem yet an lusim selen.",
+            "swingReturnTarget": "Hem baem nomoa sapos amaont wea olketa ofarem long praes wea hem iusim fo skelem hem inaf fo kavarem oda an tufala fi. Planti taem hem nidim 15% moa. Hem salem evriting wea hem baem sapos bihaen olketa tekem fi, selen wea hem kasem hem 2% o moa winim oda. Hem savve holem yet an praes savve go daon.",
             "title": "Mekem bot blong iu seleva",
             "units": {
                 "hours": "{value} aoa",
@@ -1503,7 +1663,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Hamas XOR hem garem bifoa hem salem {symbol}"
         },
         "receiveToken": "gohed token",
         "research": {
@@ -1650,7 +1811,8 @@
             "validationNote": "gohed falom stakaon raonem stakaon raonem falom wakaot falom raonem wakaot falom stakaon. gohed faenem raonem stakaon raonem raonem. gohed luksavve wakaot stakaon wakaot falom falom falom wakaot gohed falom falom; stakaon wakaot falom luksavve luksavve stakaon raonem.",
             "validationTitle": "raonem",
             "validationWalkForward": "gohed",
-            "verifiedHistory": "stakaon maket histri"
+            "verifiedHistory": "stakaon maket histri",
+            "liveData": "Praes distaem · nogat test"
         },
         "resume": "wakaot",
         "reusableCapital": "wakaot gohed stakaon",
@@ -1854,6 +2016,11 @@
         "slippage": "slipis",
         "slowWindow": "gohed raonem",
         "spendToken": "raonem token",
+        "smartLaunch": {
+            "intro": "Smat joinim foa wei fo tred and changem saes blong oda followim maket and olketa fi.",
+            "risk": "Klostu taem hem finis, Smat savve salem and lusim kasem 25% blong valiu blong oda. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "start": "Statim otomatik treding"
+        },
         "start": "Stat",
         "startFlow": {
             "advanced": "raonem",
@@ -2179,6 +2346,10 @@
     "bridgeText": "Brij",
     "bridgeTransaction": {
         "allowToken": "gohed {AppName} luksavve gohed luksavve {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Olketa validator blong brij i weit {seconds} sekon o moa bifoa olketa saen long transaksen wea i go aot.",
+            "title": "Weit fo sefti"
+        },
         "approveToken": "raonem falom gohed gohed raonem raonem luksavve luksavve gohed gohed token gohed. luksavve luksavve gohed raonem raonem token gohed stakaon, falom gohed luksavve raonem mekem tru gohed falom falom gohed wakaot gohed falom.",
         "blocksLeft": "{count} raonem gohed...",
         "for": "luksavve",
@@ -2239,6 +2410,19 @@
         "disclaimer": "wakaot raonem raonem luksavve luksavve raonem gohed falom luksavve raonem raonem.",
         "title": "gohed wakaot raonem gohed brausa seting"
     },
+    "burnActivity": {
+        "all": "evri luksavve raonem",
+        "campaignHistory": "Histri blong TONSWAP kempein",
+        "count": "gohed wakaot",
+        "coverage": "raonem raonem {from}–{to}",
+        "loading": "weit raonem gohed wakaot…",
+        "rewardsUnavailable": "praes wakaot wakaot luksavve falom stakaon stakaon raonem histri raonem falom.",
+        "scope": "wakaot",
+        "title": "raonem luksavve raonem",
+        "tonswap": "luksavve gohed falom",
+        "unavailable": "raonem gohed wakaot raonem stakaon.",
+        "xor": "luksavve raonem"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Mekem tru · SORA Nexus",
         "copySoraNetworkTxHash": "kopi wakaot netwok stakaon falom",
@@ -2257,6 +2441,7 @@
             "backupInstruction": "stakaon searem luksavve raonem falom falom! Write these 24 English words exactly as shown, in order. Keep them private and offline. Anyone with these words can control this account.",
             "backupTitle": "24 · raonem",
             "campaignEnded": "wakaot wakaot akaon · SOLSWAP. The SOLSWAP burn campaign has ended. You can still copy this address, but you cannot use it for a burn here.",
+            "chooseTargetWallet": "Choose a wallet",
             "confirmDiscard": "raosem akaon",
             "continue": "Continue",
             "continueToAddress": "gohed raonem · wakaot wakaot akaon",
@@ -2265,6 +2450,7 @@
             "discard": "raosem akaon",
             "discardTitle": "raosem akaon?",
             "discardWarning": "aset gohed gohed! The words and address will be removed from this page. You cannot recover them here after closing.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Finish backup",
             "formatWarning": "aset gohed gohed! Easy Wallets cannot restore this SORA Nexus account yet. Save all 24 words in order and the exact address. A wallet using another recovery method may show a different address. Assets sent here may be inaccessible until compatible recovery is available.",
             "generate": "Wakem SORA Nexus adres long Minamoto mainnet",
@@ -2275,7 +2461,11 @@
             "mismatch": "The words do not match. Check your paper backup and try again.",
             "recoveryWarningTitle": "Bifo iu wakem SORA Nexus adres long Minamoto mainnet",
             "showWords": "raonem",
+            "soraWallet": "SORA Wallet",
             "step": "gohed raonem {step}/3",
+            "targetWalletBackup": "Target wallet: {wallet}",
+            "targetWalletHelp": "Choose the wallet you plan to restore the 24 words in. Polkaswap cannot restore SORA Nexus accounts and has not confirmed that any wallet release can. Before you burn, restore the words in that wallet and check that it shows the exact address you saved. If it does not, do not burn to that address.",
+            "targetWalletLabel": "Target wallet",
             "title": "Wakem SORA Nexus adres long Minamoto mainnet",
             "useForBurn": "wakaot wakaot akaon · SOLSWAP",
             "verifyInstruction": "mekem tru raonem — Enter the three requested words from your written backup. This spot-check does not verify every word.",
@@ -2287,6 +2477,18 @@
         "nexusRecipientRecoveryCheck": "Mekem tru — I saved and checked this Nexus address and understand I need compatible software to access it.",
         "nexusRecipientRecoveryWarning": "aset gohed gohed! Burning XOR is irreversible. Confirm this exact SORA Nexus address matches your saved address; the address recorded in the transaction cannot be changed afterward. Easy Wallets cannot restore addresses created here yet.",
         "nexusRecipientWarning": "luksavve wakaot wakaot akaon raonem stakaon stakaon gohed raonem gohed transaksen.",
+        "nexusRecovery": {
+            "addressLabel": "Saved SORA Nexus recipient address",
+            "check": "Check address",
+            "clear": "Clear",
+            "failed": "The words and saved address do not match, or the backup is invalid. Check both and try again.",
+            "intro": "Enter the 24 words from this burn tool and the exact recipient you saved. This check runs on your device and does not upload or save your words. It checks the address only; balances and claims are separate.",
+            "legacy": "This address uses the earlier Polkaswap method. Polkaswap cannot restore it, and an ordinary 24-word wallet import gives a different account. Keep the words and this exact address. Do not use this address for new burns until a wallet you have tested can open it.",
+            "matched": "Your backup matches this SORA Nexus address.",
+            "phraseLabel": "24 recovery words",
+            "standard": "This address uses the standard SORA Nexus Minamoto method (BIP39 with SLIP-0010). Polkaswap cannot restore the account and has not confirmed that any wallet release can. Restore the words in your wallet and compare the full address before you rely on it.",
+            "title": "Check a saved burn address"
+        },
         "soraNetworkTxHashLabel": "wakaot netwok stakaon falom",
         "soraNexusXorLabel": "wakaot wakaot luksavve",
         "soraV3XorAmountTitle": "falom gohed {tokenSymbol} luksavve luksavve falom?",
@@ -2396,8 +2598,22 @@
                 "return": "Kambak long TS campaign",
                 "dismiss": "Klosem disfala gaed",
                 "receiptError": "No save daonlodim risit. Traem moa. Rekod blong token wea iu bonem hem no senis."
+            },
+            "burnMore": "gohed gohed",
+            "more": "falom gohed raonem",
+            "how": {
+                "enter": "stakaon gohed luksavve luksavve falom luksavve gohed wakaot falom gohed wakaot stakaon.",
+                "burn": "gohed gohed. gohed luksavve raonem gohed luksavve wakaot.",
+                "claim": "tekem luksavve wakaot gohed falom.raonem gohed wakaot falom gohed falom walet."
+            },
+            "steps": {
+                "sent": "falom",
+                "included": "gohed wakaot gohed",
+                "final": "stakaon",
+                "reserved": "wakaot stakaon"
             }
-        }
+        },
+        "sent": "gohed falom. luksavve luksavve apdeit falom gohed gohed raonem stakaon."
     },
     "buttons": {
         "chooseAToken": "gohed wakaot token",
@@ -2410,6 +2626,108 @@
     "cancelText": "Stap",
     "changeAccountText": "falom akaon",
     "changeNetworkText": "falom netwok gohed walet",
+    "chartStatistics": {
+        "above": "{hits} aot long {total} i hae winim {value}",
+        "analysis": "Lukluk gud long jat",
+        "anomalies": "Olketa namba wea difren tumas",
+        "anomalyHint": "Long {count} namba bifoa, tekem spes midolwan long kwata mak an tri-kwata mak, taemsem wetem namba wea iu chusim. Tekemaot ansa long kwata mak an adem long tri-kwata mak. Olketa dot aotsaed long tufala limit bae garem mak.",
+        "averageLine": "Muvin avarij blong 5 poen",
+        "beyondLimit": "Aotsaed long limit",
+        "change": "Jenis",
+        "closedHint": "Olketa taem long UTC wea finis nomoa i kaont. Sapos sam data i lus, taem fo kompeam i stat moa.",
+        "days": "{count} de",
+        "deviation": "Standad divieson",
+        "distribution": "Hao olketa namba spred",
+        "downShocks": "Big muv go daon",
+        "downside": "Pat blong olketa daon muv",
+        "downsideHint": "Evri laen i soem pat blong olketa daon muv insaed total blong olketa jenis wea iu skwearem. Sapos no eni jenis long datfala taem, no eni pat fo kaontim.",
+        "fees": "Olketa fi",
+        "fit": "Stret laen wea fitim data",
+        "fitHint": "R² i talem hamas long jenis blong olketa namba nao stret laen hem savve eksplenim.",
+        "fitted": "Namba long laen",
+        "flagged": "Olketa mak",
+        "highShift": "Muv moa",
+        "horizontal": "Laen i go akros",
+        "hours": "{count} aoa",
+        "insufficient": "No garem ful taem fo kompeam. Traem sotfala taem o narafala kaen namba.",
+        "joint": "Big muv tugeta",
+        "jointExpected": "Haomas wea yumi ting bae kam",
+        "jointHint": "Kompeam evri jenis wetem RMS blong hem bifoa. Kaontim nomoa olketa taem wea garem tufala RMS. Sapos sift hem plus, kompeam mek tu namba lelebet bihaen.",
+        "jointMissing": "Chusim tufala kaen namba wea garem data long sem taem bifoa an olketa haf taem wea long semsem.",
+        "lift": "Lift",
+        "liftHint": "Lift hem haomas big muv tugeta divaedim long haomas yumi ting bae kam sapos tufala i no dipen long tufala. Sapos hem winim 1, moa big muv tugeta i hapen winim wanem yumi ting.",
+        "limits": "Tufala limit",
+        "linearHint": "Pearson i mesarem hao tufala namba i go tugeta long stret laen, from −1 kasem +1.",
+        "linearScale": "Stret laen",
+        "linked": "Joenem olketa jat",
+        "linkHint": "Kompeam olketa namba long sem aoa o sem de long olketa difren jat.",
+        "logScale": "Log",
+        "logScaleHint": "Log skel i mekem olketa big jenis luk smol an kipim mak plus o maenas. Olketa namba an limit i stap long sem yunit olsem bifoa.",
+        "longestRuns": "Longfala ran tumas",
+        "lowerLimit": "Anda long",
+        "lowShift": "Muv les",
+        "madHint": "Z-skoa wea olketa stretem i kompeam namba distaem wetem {count} namba bifoa. Olketa skoa ova +3.5 o anda −3.5 garem mak. Sapos namba long midol blong olketa distans from medien hem zero, no eni skoa stap.",
+        "mean": "Avarij",
+        "median": "Namba long midol",
+        "modifiedZ": "Z-skoa wea olketa stretem",
+        "moveHint": "Olketa laen i soem saes blong muv hem hamas taem RMS bifoa. Olketa emti sekol i makem big muv taem RMS bifoa hem zero.",
+        "moveSize": "Saes blong muv",
+        "nextFlag": "Nekis namba wea difren tumas",
+        "noBaseline": "No inaf data bifoa",
+        "noWindow": "No eni ful taem wea namba long tufala jat i jenis. Traem sotfala taem o tufala narafala jat.",
+        "observations": "Olketa namba",
+        "observed": "Namba wea mifala lukim",
+        "offset": "Siftim taem",
+        "oneDay": "1 de",
+        "oneHour": "1 aoa",
+        "otherMoves": "Olketa nara muv",
+        "outside": "{hits} aot long {total} i stap aotsaed long {lower} – {upper}",
+        "p90": "Mek 90 pesentael",
+        "paired": "Olketa taem wea matim",
+        "pairMissing": "Chusim tufala jat wea yusim sem kaen taem an gat namba long semtaem thrifala taem o moa. Namba long tufala jat mas jenis.",
+        "pairNote": "Mifala kaontim nomoa olketa aoa o de long UTC wea finis finis an gat tufala namba. Taem tufala i muv tugeta, datwan no minim wan nao mekem narawan muv.",
+        "peak": "Haest",
+        "pearson": "Pearson r",
+        "perDay": "long wan de",
+        "perHour": "long wan aoa",
+        "phiHint": "φ i mesarem hao tufala saen blong big muv i go tugeta. Wei olketa muv long taem i no pruvim wan nao mekem narawan muv.",
+        "priorRms": "RMS bifoa",
+        "priorSigma": "σ bifoa",
+        "rank": "Ples",
+        "rankHint": "Spearman i kompeam oda blong olketa namba. Taem olketa namba i semsem, hem yusim avarij blong olketa ples blong olketa.",
+        "rankWindowsHint": "Evri laen i soem ples blong hao namba i muv taem iu kompeam wetem olketa nara haf taem wea long semsem insaed disfala taem. Namba wea semsem i garem sem ples.",
+        "recentSigma": "σ distaem",
+        "relationships": "Hao olketa namba i go tugeta",
+        "rmse": "Skwea rut blong avarij blong olketa mistek skwea",
+        "rolling": "Hao olketa namba i go tugeta taem i go",
+        "rollingHint": "Evri dot i kompeam {count} las haf taem, wetem haf taem blong datfala dot tu. Sapos sam namba i lus o namba i no jenis, mifala no savve kaontim hao tufala i go tugeta.",
+        "runHint": "Wan ran i kaontim olketa taem wea mak i go sem wei, wan bihaen narawan. Sapos σ bifoa hem zero, no eni reisio stap.",
+        "sameDirection": "Go sem wei",
+        "sampleNote": "Mifala i yusim olketa namba wea iu lukim nomoa. Evri namba i kaont semsem, nomata sapos taem blong hem no finis yet.",
+        "scatter": "Jat blong olketa dot",
+        "shiftHint": "Evri laen i soem hao {count} jenis wea kam bihaen wan anada i spred aot. Laen wea brekbrek i yusim haf taem bifoa. Sift i stat taem saes blong muv long wan haf taem i winim saes long narawan taemsem wetem namba wea iu chusim.",
+        "shifts": "Taem muv i jenis",
+        "shockHint": "Mifala skwearem {count} fas jenis, lukaotem avarij an tekem skwea rut blong hem (RMS). Sapos saes blong niu muv go ap o daon i winim RMS bifoa taemsem wetem namba wea iu chusim, mifala makem. Bihain skwea blong datfala muv i garem weit 1/{count}.",
+        "shocks": "Olketa big muv",
+        "shockShare": "Pat blong big muv",
+        "shockShareHint": "Olketa kala ba i soem pat blong wanwan grup insaed weitim avarij blong olketa skwea blong jenis distaem. Sapos sam data i lus, mifala stat moa.",
+        "sigmaRatio": "Reisio blong muv",
+        "slope": "Hao laen i go ap o daon",
+        "spearman": "Spearman ρ",
+        "strongest": "Olketa namba wea farawe tumas",
+        "trendHint": "Stret laen i soem hao olketa namba i muv long olketa taem wea matim. Seda long tufala saed blong laen i waed wan RMSE long wanwan saed.",
+        "trends": "Wei olketa namba i muv",
+        "upperLimit": "Antap long",
+        "upShocks": "Big muv go ap",
+        "variation": "Koefisient blong varieson",
+        "vertical": "Laen i go antap",
+        "volatility": "Haomas namba i muv",
+        "volatilityHint": "σ i talem hao olketa las {count} jenis i spred aot. Sapos namba i stat long zero, yumi no savve kaontim pesen blong jenis.",
+        "volatilityRank": "Pesentael blong hao namba i muv",
+        "volume": "Haomas olketa tred",
+        "window": "Taem fo kompeam",
+        "zScore": "Z-skoa"
+    },
     "closeText": "klos",
     "code": {
         "allowanceError": "falom luksavve wakaot wakaot wakaot brausa falom luksavve gohed gohed",
@@ -3142,6 +3460,7 @@
     "networkFeeText": "netwok fi",
     "networkFeeTooltipText": "netwok fi raonem wakaot luksavve falom {Sora} gohed gohed wakaot wakaot falom.",
     "networkStatisticsText": "netwok namba",
+    "networkVerifiedDays": "Olketa de long rekod wea mifala bin sekem",
     "newAccountsText": "falom raonem",
     "nextText": "gohed",
     "noDataText": "luksavve raonem",
@@ -3472,6 +3791,7 @@
         "Explore/Tokens": "stakaon",
         "ForAgents": "luksavve raonem",
         "OrderBook": "falom",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "stakaon",
         "Pool": "pul",
         "Rewards": "Praes",
@@ -3489,6 +3809,7 @@
     "pairIsNotCreated": "token stakaon gohed raonem",
     "points": {
         "accountsText": "{amount} raonem",
+        "activityGuide": "luksavve wakaot",
         "bridgeVolume": "brij raonem",
         "complete": "luksavve | luksavve",
         "currently": "falom",
@@ -3510,6 +3831,7 @@
             "titleProgress": "falom",
             "titleTask": "lok luksavve gohed falom luksavve"
         },
+        "historyRequirement": "akaon luksavve wakaot wakaot luksavve falom akaon histri.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "wakaot wakaot gohed wakaot raonem luksavve wakaot falom",
             "titleProgress": "falom raonem",
@@ -3545,6 +3867,7 @@
             "titleProgress": "gohed",
             "titleTask": "wakem gohed luksavve"
         },
+        "personalUnavailable": "luksavve luksavve wakaot wakaot falom stakaon stakaon luksavve akaon histri falom gohed falom.",
         "progress": "wakaot",
         "referralRewards": {
             "descriptionTask": "stakaon raonem luksavve gohed gohed luksavve",
@@ -3736,7 +4059,7 @@
         "share": {
             "copied": "raonem",
             "copySummary": "kopi falom",
-            "downloadPng": "raonem wakaot",
+            "downloadPng": "Daonlodem PNG",
             "imageCopied": "wakaot raonem. gohed gohed stakaon wakaot luksavve stakaon.",
             "imageDownloaded": "wakaot luksavve. gohed gohed gohed wakaot luksavve stakaon.",
             "imageFailed": "wakaot luksavve wakaot wakaot. wakaot raonem gohed.",
@@ -3744,10 +4067,11 @@
             "kicker": "maket stakaon",
             "native": "searem",
             "preparing": "stakaon wakaot...",
-            "shareImage": "searem gohed",
+            "shareImage": "Searem piksa",
+            "telegram": "Searem link long Telegram",
             "title": "searem raonem maket",
             "tradeLink": "falom falom",
-            "x": "stakaon"
+            "x": "Searem link long X"
         },
         "sparkline": {
             "ariaLabel": "wakaot {yes} wakaot luksavve {no} wakaot histri",
@@ -4263,6 +4587,7 @@
     "swap": {
         "confirmSwap": "mekem tru senis",
         "errorFetching": "rong falom gohed raonem",
+        "fiatValueChange": "Haomas valiu long mani i chenj",
         "insufficientAmount": "gohed {tokenSymbol} hamas",
         "insufficientLiquidity": "gohed likwiditi",
         "liquidityProviderFee": "likwiditi luksavve fi",
@@ -4279,7 +4604,9 @@
     },
     "swapText": "Senis",
     "tokens": {
-        "assetId": "aset wakaot"
+        "assetId": "aset wakaot",
+        "assetOrder": "Olketa token blong netwok falom ID blong aset fastaem, den olketa nara token falom simbol",
+        "rowOrderHint": "Namba blong olketa laen i falom oda wea iu chusim distaem. Chusim # fo soem olketa token blong netwok falom ID blong aset fastaem, den olketa nara token falom simbol."
     },
     "tooltips": {
         "accounts": "raonem falom falom falom gohed wakaot luksavve aset gohed gohed netwok. gohed akaon raonem falom falom wakaot wakaot gohed adres wakaot wakaot wakaot wakaot gohed raonem gohed luksavve luksavve raonem wakaot wakaot stakaon aset.",
@@ -4292,6 +4619,17 @@
         "tvl": "{TVL} luksavve luksavve total gohed stakaon. gohed wakaot stakaon stakaon gohed gohed wakaot gohed gohed stakaon raonem.",
         "velocity": "token gohed raonem gohed gohed luksavve raonem token wakaot raonem wakaot luksavve (falom) gohed gohed. gohed raonem gohed stakaon luksavve gohed wakaot wakaot likwiditi.",
         "volume": "raonem luksavve luksavve gohed total hamas luksavve aset gohed falom falom stakaon luksavve luksavve gohed gohed netwok stakaon wakaot raonem luksavve luksavve gohed. gohed raonem raonem gohed falom falom luksavve gohed gohed likwiditi wakaot gohed wakaot luksavve gohed netwok."
+    },
+    "tradeChart": {
+        "avgBuy": "Avarej baem",
+        "avgClose": "Avarej klos",
+        "avgSell": "Avarej salem",
+        "buy": "Baem",
+        "closeHint": "Avarej blong olketa klos praes wea iu lukim.",
+        "entry": "Stat praes",
+        "mySwaps": "Olketa senis blo mi",
+        "scope": "Stat praes hem praes wea iu baem fastaem insaed long las 100 senis blo iu wea olketa rekodem for tufala token ia. Avarej praes for baem an salem hem depend long hamas token iu senisim.",
+        "sell": "Salem"
     },
     "transaction": {
         "amount": "falom",
@@ -4712,28 +5050,35 @@
             "reserved": "gohed falom luksavve stakaon netwok raonem",
             "convert": "gohed gohed luksavve raonem",
             "bridge": "wakaot stakaon hamas luksavve gohed brij",
+            "bridgeEth": "gohed falom luksavve wakaot",
             "details": "gohed gohed fi wakaot",
             "provider": "raonem luksavve wakaot stakaon gohed gohed raonem gohed",
             "conversionGas": "raonem wakaot stakaon",
             "bridgeGas": "stakaon gohed wakaot brij wakaot stakaon",
+            "bridgeEthGas": "brij gohed wakaot stakaon",
             "conversionFee": "raonem luksavve fi",
             "bridgeFee": "luksavve stakaon brij fi",
             "nativeSwapFee": "wakaot senis fi stakaon raonem luksavve wakaot",
             "nativeTsFees": "wakaot senis wakaot gohed wakaot stakaon raonem luksavve wakaot",
+            "priceImpact": "praes falom luksavve gohed senis gohed wakaot",
             "existing": "luksavve walet gohed, stakaon raonem raonem gohed",
             "reserveExplanation": "netwok luksavve gohed gohed fi raonem falom wakaot raonem. raonem falom raonem gohed luksavve gohed; raonem stakaon wakaot gohed luksavve gohed luksavve gohed balans. stakaon luksavve raonem gohed luksavve wakaot walet.",
             "bridgeExplanation": "gohed gohed stakaon stakaon gohed raonem luksavve luksavve stakaon fi. wakaot gohed wakaot gohed wakaot falom stakaon gohed; brij stakaon wakaot stakaon wakaot falom falom.",
+            "bridgeEthExplanation": "gohed gohed gohed luksavve wakaot raonem luksavve luksavve brij fi. raonem wakaot wakaot raonem stakaon gohed; brij stakaon falom falom.",
             "limits": "raonem falom stakaon stakaon 30 gohed. raonem wakaot, gohed stakaon luksavve falom wakaot stakaon walet gohed stakaon raonem. raonem wakaot falom raonem raonem stakaon, stakaon stakaon wakaot wakaot stakaon gohed wakaot falom gohed gohed transaksen; raonem raonem gohed falom wakaot raonem stakaon.",
             "refresh": "luksavve gohed gohed falom",
             "errors": {
                 "wallet": "konekem gohed gohed wakaot wakaot wakaot raonem gohed falom, gohed luksavve raonem falom.",
                 "budget": "raonem raonem gohed wakaot gohed gohed falom gohed stakaon gohed stakaon raonem wakaot brij raonem. raonem gohed hamas gohed stakaon.",
+                "budgetEth": "raonem raonem gohed wakaot gohed gohed falom gohed stakaon gohed stakaon brij wakaot. raonem gohed hamas gohed stakaon.",
                 "provider": "gohed raonem luksavve wakaot gohed falom raonem gohed raonem gohed. luksavve luksavve raonem gohed hamas gohed stakaon.",
                 "gas": "gohed wakaot netwok raonem falom stakaon. luksavve gohed stakaon.",
                 "simulation": "falom wakaot gohed falom raonem raonem luksavve luksavve akaon. luksavve gohed stakaon; luksavve transaksen wakaot falom.",
                 "bridge": "gohed stakaon stakaon brij luksavve raonem gohed gohed falom raonem stakaon. luksavve gohed stakaon.",
+                "bridgeEth": "gohed gohed brij luksavve wakaot luksavve raonem gohed gohed falom raonem stakaon. luksavve gohed stakaon.",
                 "conversion": "gohed gohed luksavve stakaon raonem gohed falom gohed falom wakaot gohed 5% falom gohed. luksavve gohed stakaon.",
                 "liquidity": "gohed stakaon stakaon gohed falom wakaot gohed wakaot luksavve likwiditi wakaot fi falom. raonem gohed hamas luksavve luksavve gohed stakaon.",
+                "liquidityEth": "gohed gohed gohed gohed wakaot gohed falom wakaot gohed luksavve likwiditi wakaot fi falom. raonem gohed hamas luksavve luksavve gohed stakaon.",
                 "expired": "raonem gohed falom luksavve. luksavve gohed stakaon."
             },
             "netXor": "stakaon luksavve stakaon wakaot",
@@ -4986,7 +5331,7 @@
         "walletsDescription": "luksavve luksavve stakaon gohed wakaot gohed raonem wakaot walet. wakaot raonem luksavve gohed wakaot wakaot luksavve luksavve falom.",
         "claimWallet": "wakaot stakaon walet",
         "createClaimWallet": "wakem luksavve konekem luksavve wakaot walet",
-        "swapDescription": "luksavve stakaon hamas raonem raonem gohed. raonem gohed wakaot falom wakaot netwok fi luksavve kasem luksavve gohed luksavve wakaot walet.",
+        "swapDescription": "luksavve {asset} hamas raonem raonem gohed. raonem gohed wakaot falom wakaot netwok fi luksavve kasem luksavve gohed luksavve wakaot walet.",
         "initialEstimate": "raonem stakaon · falom gohed gohed senis",
         "receivingNotice": "luksavve raonem stakaon luksavve luksavve wakaot walet. luksavve falom wakaot, salem go luksavve gohed gohed stakaon gohed senis raonem luksavve.",
         "receivedTitle": "luksavve luksavve",
@@ -4998,7 +5343,7 @@
         "swapReceived": "senis luksavve. luksavve wakaot luksavve wakaot luksavve wakaot walet.",
         "existingXor": "gohed luksavve luksavve gohed raonem walet",
         "routes": {
-            "card": "raonem → gohed gohed wakaot → stakaon → gohed luksavve wakaot → luksavve gohed luksavve walet. stakaon wakaot wakaot wakaot raonem. wakaot falom luksavve, stakaon wakaot, luksavve wakaot stakaon wakaot.",
+            "card": "raonem → gohed gohed wakaot → gohed luksavve wakaot → senis gohed luksavve luksavve gohed luksavve walet. luksavve raonem raonem wakaot wakaot walet: wakaot gohed wakaot walet gohed raonem gohed wakaot gohed gohed luksavve wakaot luksavve luksavve. wakaot falom luksavve, stakaon wakaot, luksavve wakaot stakaon wakaot.",
             "ethereum": "gohed luksavve falom gohed wakaot falom → stakaon → gohed luksavve wakaot → luksavve gohed luksavve walet. luksavve wakaot stakaon raonem raonem. wakaot gohed luksavve netwok wakaot.",
             "ton": "wakaot gohed falom wakaot gohed gohed gohed-falom senis. falom gohed gohed → gohed gohed wakaot luksavve falom → stakaon → gohed luksavve wakaot → luksavve gohed luksavve walet. gohed luksavve gohed gohed gohed gohed wakaot raonem luksavve. wakaot gohed wakaot gohed luksavve netwok wakaot.",
             "sora": "stakaon gohed luksavve wakaot walet → senis luksavve luksavve. gohed stakaon raonem luksavve gohed wakaot senis fi."
@@ -5014,6 +5359,7 @@
             "xorBudget": "luksavve raonem gohed luksavve wakaot walet",
             "cardEth": "wakaot falom luksavve {eth} gohed stakaon. wakaot falom gohed luksavve wakaot; falom gohed gohed wakaot stakaon raonem gohed stakaon luksavve hamas.",
             "method": "raonem raonem gohed stakaon gohed, falom wakaot 30 gohed. luksavve stakaon wakaot wakaot raonem wakaot slipis stakaon. luksavve wakaot, wakaot wakaot wakaot falom falom gohed gohed stakaon raonem.",
+            "impact": "gohed {asset} → luksavve praes falom: {impact}%. gohed gohed raonem {limit}%.",
             "notice": "raonem rod wakaot luksavve gohed wakaot falom. raonem wakaot transaksen gohed gohed.",
             "reason": {
                 "fees-insufficient": "raonem hamas wakaot gohed gohed raonem luksavve stakaon gohed senis fi. wakaot wakaot gohed hamas.",
@@ -5025,7 +5371,8 @@
             "allowed": "raonem stakaon raonem gohed falom gohed wakaot stakaon raonem luksavve stakaon gohed stakaon senis fi. wakaot wakaot wakaot falom falom.",
             "feeReserve": "stakaon senis fi: {fees} luksavve. wakaot raonem hamas: {spendable} luksavve.",
             "feesUnavailable": "wakaot luksavve gohed gohed senis fi raonem wakaot falom.",
-            "feesInsufficient": "raonem hamas wakaot gohed gohed raonem luksavve stakaon gohed senis fi. raonem gohed stakaon hamas wakaot falom falom; gohed gohed luksavve wakaot wakaot gohed 5% falom gohed."
+            "feesInsufficient": "raonem hamas wakaot gohed gohed raonem luksavve stakaon gohed senis fi. raonem gohed stakaon hamas wakaot falom falom; gohed gohed luksavve wakaot wakaot gohed 15% falom gohed.",
+            "blocked": "gohed praes falom luksavve 15%. wakaot wakaot raonem hamas luksavve gohed luksavve gohed likwiditi."
         },
         "resumeTitle": "luksavve raonem luksavve",
         "resumeDescription": "raonem luksavve luksavve wakaot gohed luksavve raonem gohed gohed raonem. gohed transaksen wakaot luksavve gohed.",
@@ -5054,16 +5401,19 @@
             "noPrice": "falom wakaot gohed falom wakaot praes falom falom. wakaot falom gohed wakaot raonem.",
             "otherWays": "stakaon raonem luksavve raonem:",
             "steps": {
-                "card": "raonem wakaot raonem gohed wakaot. wakaot wakaot gohed luksavve luksavve wakaot walet.",
+                "card": "raonem wakaot raonem gohed wakaot. wakaot wakaot gohed luksavve wakaot gohed walet gohed raonem gohed.",
                 "convert": "gohed luksavve wakaot walet, gohed gohed senis luksavve stakaon wakaot gohed gohed luksavve wakaot.",
+                "sendCard": "gohed gohed wakaot gohed gohed luksavve wakaot luksavve luksavve.",
                 "swap": "gohed luksavve wakaot walet, gohed gohed senis luksavve luksavve. luksavve luksavve raonem gohed gohed walet.",
                 "ton": "gohed luksavve falom raonem gohed luksavve wakaot gohed gohed luksavve’wakaot wakaot.",
                 "transfer": "gohed luksavve wakaot walet, gohed gohed gohed luksavve luksavve stakaon luksavve wakaot.",
+                "walletsCard": "konekem wakaot wakaot walet. luksavve falom wakem falom gohed gohed gohed raonem. luksavve gohed’falom raonem gohed wakaot walet.",
                 "walletsEthereum": "konekem gohed wakaot walet, gohed gohed, wakaot wakaot wakaot walet. luksavve falom wakem wakaot wakaot walet gohed gohed gohed raonem.",
                 "walletSora": "konekem luksavve wakaot walet.",
                 "walletsTon": "konekem luksavve gohed, wakaot wakaot wakaot raonem."
             },
             "stepsNote": "luksavve raonem falom stakaon luksavve gohed gohed. falom falom wakaot falom gohed raonem wakaot.",
+            "stepsNoteCard": "luksavve raonem raonem stakaon luksavve raonem gohed wakaot. falom falom wakaot falom gohed raonem wakaot.",
             "ton": "falom gohed gohed (3 raonem)",
             "tooBig": "stakaon gohed luksavve gohed wakaot maket falom falom. gohed gohed luksavve falom raonem gohed gohed raonem gohed {amount}.",
             "tooBigUnknown": "stakaon gohed luksavve gohed wakaot maket falom falom. wakaot wakaot raonem hamas.",
@@ -5075,10 +5425,116 @@
         },
         "card": {
             "copy": "kopi luksavve wakaot adres:",
-            "description": "raonem wakaot raonem gohed wakaot. wakaot wakaot gohed luksavve luksavve wakaot walet, wakaot gohed gohed wakaot gohed gohed stakaon luksavve.",
+            "description": "raonem wakaot raonem gohed wakaot. wakaot wakaot gohed luksavve gohed wakaot adres gohed, wakaot gohed gohed wakaot gohed gohed stakaon luksavve.",
             "open": "kopi adres wakaot falom wakaot",
             "paste": "falom wakaot. falom gohed raonem luksavve wakaot walet adres, gohed raonem falom. luksavve gohed gohed luksavve wakaot adres.",
             "return": "gohed stakaon gohed wakaot, gohed falom gohed luksavve raonem gohed."
+        },
+        "run": {
+            "done": "luksavve raonem gohed luksavve wakaot walet.",
+            "failures": {
+                "bridge": "gohed gohed luksavve wakaot gohed. wakaot falom.",
+                "liquidity": "gohed luksavve maket gohed wakaot gohed gohed raonem hamas falom falom. wakaot falom stakaon.",
+                "vault": "gohed wakaot walet wakaot gohed raonem brausa wakaot gohed gohed luksavve. stakaon gohed raonem raonem luksavve wakaot.",
+                "wallet": "gohed wakaot walet wakaot gohed gohed luksavve. wakaot falom."
+            },
+            "notSaved": "raonem brausa wakaot gohed gohed gohed gohed gohed gohed wakaot walet. gohed raonem luksavve wakaot gohed luksavve raonem.",
+            "ownMode": "luksavve wakaot walet raonem luksavve luksavve mekem tru gohed wakaot raonem.",
+            "ownWallet": "gohed raonem falom wakaot walet falom",
+            "retry": "wakaot falom",
+            "savedFunds": "gohed falom gohed walet stakaon raonem {amount}.",
+            "steps": {
+                "arrive": {
+                    "detail": "gohed brij wakaot wakaot raonem wakaot.",
+                    "title": "{asset} raonem gohed wakaot"
+                },
+                "pay": {
+                    "detail": "falom gohed hamas gohed, gohed raonem gohed wakaot.",
+                    "title": "raonem wakaot raonem"
+                },
+                "receive": {
+                    "detail": "wakaot luksavve wakaot. raonem wakaot raonem wakaot falom wakaot, falom gohed.",
+                    "detailSaved": "wakaot luksavve wakaot. raonem wakaot raonem wakaot falom wakaot, falom gohed. luksavve falom klos raonem gohed; gohed wakaot stakaon falom luksavve falom gohed.",
+                    "title": "wakaot wakaot gohed"
+                },
+                "send": {
+                    "detail": "raonem gohed raonem gohed gohed.",
+                    "detailOwn": "mekem tru gohed gohed gohed luksavve wakaot walet.",
+                    "title": "salem go {asset} luksavve wakaot"
+                },
+                "swap": {
+                    "detail": "mekem tru gohed senis gohed gohed luksavve wakaot walet.",
+                    "title": "senis {asset} luksavve luksavve"
+                }
+            },
+            "temporaryMode": "wakaot gohed walet gohed raonem gohed stakaon gohed gohed wakaot raonem gohed wakaot wakaot luksavve luksavve.",
+            "title": "luksavve wakaot",
+            "useSaved": "gohed falom gohed",
+            "wallet": "wakaot walet",
+            "walletNote": "raonem luksavve gohed wakaot gohed wakaot walet gohed raonem gohed, stakaon luksavve raonem raonem wakaot wakaot walet."
         }
+    },
+    "temporaryWallet": {
+        "active": "gohed walet gohed raonem gohed",
+        "address": "walet adres",
+        "backupText": "raonem walet raonem raonem gohed raonem brausa gohed. luksavve gohed gohed wakaot gohed luksavve raonem gohed wakaot, gohed 12 wakaot falom gohed raonem wakaot luksavve falom gohed gohed.",
+        "backupTitle": "gohed luksavve luksavve wakaot",
+        "cancel": "Stap",
+        "close": "klos gohed walet",
+        "closeConfirm": "klos gohed wakaot",
+        "closeWarning": "raonem walet stakaon raonem {amount}. falom gohed luksavve wakaot, gohed raonem raonem falom falom luksavve klos gohed.",
+        "closeWarningUnknown": "gohed balans wakaot gohed gohed wakaot. luksavve raonem raonem gohed gohed raonem walet, luksavve raonem gohed luksavve wakaot luksavve falom gohed gohed.",
+        "confirmSaved": "luksavve wakaot gohed luksavve wakaot.",
+        "connectFailed": "gohed gohed walet wakaot gohed konekem. wakaot falom.",
+        "copied": "raonem",
+        "copyPhrase": "kopi wakaot",
+        "create": "falom wakaot gohed walet",
+        "download": "raonem raonem wakaot falom",
+        "file": {
+            "created": "raonem",
+            "help": "luksavve falom raonem walet stakaon, karem insaed gohed luksavve wakaot stakaon gohed wakaot walet wakaot gohed raonem gohed, luksavve gohed stakaon wakaot gohed walet gohed gohed raonem raonem luksavve gohed.",
+            "path": "luksavve gohed",
+            "title": "raonem gohed wakaot walet"
+        },
+        "hidePhrase": "falom luksavve wakaot",
+        "invalidPhrase": "gohed wakaot falom gohed wakaot raonem luksavve wakaot. falom gohed falom wakaot gohed stakaon.",
+        "keepOpen": "wakaot gohed falom",
+        "keepPageOpen": "luksavve falom raonem wakaot gohed walet. wakaot raonem gohed falom stakaon luksavve gohed luksavve wakaot raonem falom. luksavve gohed gohed wakaot, stakaon gohed walet falom raonem luksavve wakaot.",
+        "leftover": "falom gohed raonem wakaot gohed stakaon stakaon netwok wakaot. gohed raonem gohed raonem walet. luksavve gohed gohed stakaon, karem insaed gohed luksavve wakaot stakaon raonem wakaot walet wakaot.",
+        "offerText": "gohed raonem gohed gohed raonem gohed wakaot wakaot stakaon luksavve klos gohed gohed. wakaot wakaot luksavve gohed luksavve gohed, wakaot luksavve gohed gohed gohed raonem falom.",
+        "offerTitle": "luksavve wakaot walet? gohed wakaot gohed falom",
+        "openTitle": "luksavve gohed walet raonem stakaon falom",
+        "phrase": "luksavve wakaot",
+        "privateWarning": "falom falom gohed wakaot falom gohed gohed raonem gohed raonem walet. luksavve gohed searem raonem.",
+        "request": {
+            "allowBridge": "gohed gohed wakaot brij gohed {amount} stakaon",
+            "allowBridgeAll": "gohed gohed wakaot brij gohed raonem hamas luksavve stakaon raonem raonem walet",
+            "approve": "gohed",
+            "bridge": "salem go {amount} stakaon luksavve wakaot",
+            "bridgeEth": "salem go {amount} gohed luksavve wakaot",
+            "contract": "stakaon wakaot stakaon",
+            "convert": "senis {amount} gohed luksavve gohed gohed {minimum} stakaon",
+            "fee": "netwok fi",
+            "feeIncreased": "netwok wakaot falom wakaot. falom gohed falom fi, gohed gohed falom.",
+            "feeValue": "gohed {estimate} gohed, gohed gohed {max} gohed",
+            "from": "raonem",
+            "note": "luksavve raonem falom stakaon luksavve gohed.",
+            "otherSoraAccount": "raonem wakaot akaon raonem gohed gohed falom konek luksavve raonem. gohed raonem luksavve luksavve gohed luksavve salem go luksavve gohed.",
+            "reject": "wakaot",
+            "send": "salem go {amount} gohed",
+            "sending": "falom…",
+            "soraAccount": "wakaot akaon",
+            "title": "gohed walet",
+            "to": "luksavve",
+            "value": "gohed falom"
+        },
+        "restore": "stakaon wakaot gohed walet",
+        "restoreAction": "stakaon walet",
+        "restoreText": "stakaon gohed luksavve wakaot luksavve wakaot gohed walet luksavve gohed gohed raonem gohed.",
+        "restoreTitle": "stakaon wakaot gohed walet",
+        "restoreWarning": "luksavve gohed stakaon gohed luksavve wakaot luksavve luksavve gohed walet falom.",
+        "showPhrase": "gohed luksavve wakaot",
+        "use": "gohed raonem walet",
+        "useAgain": "gohed gohed falom"
     }
 }

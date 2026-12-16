@@ -1,9 +1,15 @@
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, nextTick, ref } from 'vue';
+import { defineComponent, h, nextTick, reactive, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AccountAsset, Asset, RegisteredAccountAsset, Whitelist } from '@sora-substrate/sdk/build/assets/types';
 import selectTokenSource from '@/components/shared/SelectAsset/SelectToken.vue?raw';
+import button from '@/directives/button';
+import { FilterOptions } from '@/lib/soraneo-wallet/src/types/common';
+import SPopoverPanel from '@/lib/soramitsu-ui/components/Popover/SPopoverPanel';
+import { SRadio, SRadioGroup } from '@/lib/soramitsu-ui/components/Radio';
+import { KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
+
+import type { AccountAsset, Asset, RegisteredAccountAsset, Whitelist } from '@/lib/substrate/sdk/assets/types';
 
 const searchFocusSpy = vi.hoisted(() => vi.fn());
 
@@ -102,11 +108,14 @@ const walletStoreMock = {
   addAsset: vi.fn(),
 };
 
-const settingsStoreMock = {
+const settingsStoreMock = reactive({
   shouldBalanceBeHidden: false,
   libraryTheme: 'light',
-  assetsFilter: 'All',
-};
+  assetsFilter: FilterOptions.All,
+  setAssetsFilter(value: FilterOptions) {
+    this.assetsFilter = value;
+  },
+});
 
 const DialogBaseStub = defineComponent({
   name: 'DialogBase',
@@ -130,7 +139,7 @@ const DialogBaseStub = defineComponent({
   },
   emits: ['update:visible', 'after-open'],
   template:
-    '<div class="dialog-base-stub" :data-custom-class="customClass" :data-wrapper-class="wrapperClass"><slot /></div>',
+    '<div class="dialog-base-stub s-modal__modal" role="dialog" :data-custom-class="customClass" :data-wrapper-class="wrapperClass"><slot /></div>',
 });
 
 const SearchInputStub = defineComponent({
@@ -196,6 +205,7 @@ const waitForAssetsListHydration = async (): Promise<void> => {
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
+    TranslationConsts: { Kensetsu: 'Kensetsu', Ceres: 'Ceres' },
   }),
 }));
 
@@ -230,11 +240,11 @@ vi.mock('@/lib/soraneo-wallet/src/components/Input/SearchInput.vue', () => ({
   default: SearchInputStub,
 }));
 
-vi.mock('@/lib/soraneo-wallet/src/components/shared/AssetsFilter.vue', () => ({
-  default: defineComponent({
-    name: 'AssetsFilterStub',
-    template: '<div class="assets-filter-stub"></div>',
-  }),
+// Vitest aliases the UI composables to the same stub. Use the real radio model and prop handling.
+vi.mock('@soramitsu-ui/ui/composables/passive-model', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  ...(await import('@/lib/soramitsu-ui/composables/passive-model')),
+  ...(await import('@/lib/soramitsu-ui/composables/prop-type-filter')),
 }));
 
 vi.mock('@/lib/soraneo-wallet/src/components/AddAsset/AddAssetDetailsCard.vue', () => ({
@@ -272,7 +282,7 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
         removeAccountAsset: vi.fn(),
       },
       dex: {
-        poolBaseAssetsIds: [],
+        poolBaseAssetsIds: [XOR.address, KUSD.address],
       },
     },
     components: {
@@ -281,10 +291,6 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
       TokenAddress: defineComponent({
         name: 'TokenAddress',
         template: '<div class="token-address-stub"></div>',
-      }),
-      AssetsFilter: defineComponent({
-        name: 'AssetsFilter',
-        template: '<div class="assets-filter-stub"></div>',
       }),
       AddAssetDetailsCard: defineComponent({
         name: 'AddAssetDetailsCard',
@@ -299,15 +305,6 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
   });
 });
 
-vi.mock('@/lib/soraneo-wallet/src/util', async () => {
-  const actual = await vi.importActual<typeof import('@/lib/soraneo-wallet/src/util')>('@/lib/soraneo-wallet/src/util');
-
-  return {
-    ...actual,
-    getAssetsSubset: (value: Asset[]) => value,
-  };
-});
-
 let SelectToken: typeof import('@/components/shared/SelectAsset/SelectToken.vue').default;
 let STabs: typeof import('@/lib/soramitsu-ui/components/Tabs/STabsPanel.vue').default;
 let STab: typeof import('@/lib/soramitsu-ui/components/Tabs/STab.vue').default;
@@ -319,15 +316,20 @@ const mountComponent = (props: Record<string, unknown> = {}) =>
       ...props,
     },
     global: {
+      directives: { button },
+      stubs: { 's-popover-panel': SPopoverPanel },
       components: {
         STabs,
         STab,
+        SRadioGroup,
+        SRadio,
       },
     },
   });
 
 describe('SelectToken', () => {
   beforeEach(async () => {
+    settingsStoreMock.assetsFilter = FilterOptions.All;
     searchFocusSpy.mockClear();
     assetsStoreMock.assetDataByAddress.mockClear();
     walletStoreMock.addAsset.mockClear();
@@ -438,6 +440,71 @@ describe('SelectToken', () => {
 
     expect(wrapper.find('.search-input-inner').attributes('placeholder')).toBe('selectToken.custom.search');
     expect(searchFocusSpy).toHaveBeenCalled();
+  });
+
+  it('opens Show All in the Pool picker and filters and resets only eligible base assets', async () => {
+    walletStoreMock.assets = [...assets, XOR, KUSD];
+    walletStoreMock.whitelist = {
+      ...whitelist,
+      [XOR.address]: { ...XOR, icon: '' },
+      [KUSD.address]: { ...KUSD, icon: '' },
+    };
+    const wrapper = mountComponent({ isAddLiquidity: true, isFirstTokenSelected: true, disabledCustom: true });
+    await waitForAssetsListHydration();
+    expect(getRenderedAssetAddresses(wrapper)).toEqual([KUSD.address, XOR.address]);
+
+    const dialog = wrapper.get('[role="dialog"]');
+    const trigger = dialog.get('.assets-filter__button');
+    const openMenu = async () => {
+      await trigger.trigger('click');
+      expect(trigger.attributes('aria-expanded')).toBe('true');
+      return dialog.get('.token-filter-options .assets-filter');
+    };
+    const chooseCategory = async (name: string) => {
+      const menu = await openMenu();
+      const option = menu.findAll('[role="radio"]').find((item) => item.text() === name);
+      expect(option).toBeDefined();
+      await option!.trigger('click');
+      await nextTick();
+      expect(trigger.attributes('aria-expanded')).toBe('false');
+      expect(dialog.find('.assets-filter').exists()).toBe(false);
+    };
+
+    await chooseCategory('Kensetsu');
+    expect(trigger.text()).toContain('KENSETSU');
+    expect(getRenderedAssetAddresses(wrapper)).toEqual([KUSD.address]);
+
+    await chooseCategory('Ceres');
+    expect(getRenderedAssetAddresses(wrapper)).toEqual([]);
+    const menu = await openMenu();
+    await menu.get('.assets-filter__text--reset').trigger('keydown', { key: 'Enter' });
+    await nextTick();
+    expect(getRenderedAssetAddresses(wrapper)).toEqual([KUSD.address, XOR.address]);
+    expect(trigger.attributes('aria-expanded')).toBe('false');
+    expect(wrapper.emitted('select')).toBeUndefined();
+  });
+
+  it('keeps Custom disabled for the Pool base and available for the second token', async () => {
+    const wrapper = mountComponent({ isAddLiquidity: true, isFirstTokenSelected: true, disabledCustom: true });
+    const custom = wrapper.findAll('[role="tab"]')[1];
+    expect(custom.attributes('aria-disabled')).toBe('true');
+    await custom.trigger('click');
+    expect(custom.attributes('aria-selected')).toBe('false');
+
+    await wrapper.setProps({ isFirstTokenSelected: false, disabledCustom: false });
+    await custom.trigger('click');
+    expect(custom.attributes('aria-selected')).toBe('true');
+    expect(wrapper.get('.search-input-inner').attributes('placeholder')).toBe('selectToken.custom.search');
+  });
+
+  it('renders the missing-token message inside the padded Custom tab content', async () => {
+    const wrapper = mountComponent();
+    await wrapper.findAll('.el-tabs__item')[1].trigger('click');
+
+    wrapper.getComponent(SearchInputStub).vm.$emit('update:modelValue', '8');
+    await nextTick();
+
+    expect(wrapper.get('.asset-select__info').text()).toBe('selectToken.custom.notFound');
   });
 
   it('shows only whitelisted tokens in the assets tab and leaves non-whitelist assets in custom', async () => {

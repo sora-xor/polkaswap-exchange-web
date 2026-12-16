@@ -1,11 +1,25 @@
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import BurnDialog from '@/modules/dashboard/components/BurnDialog.vue';
-import { Operation } from '@sora-substrate/sdk';
+import { Operation } from '@/lib/substrate/sdk';
 
 const walletMocks = vi.hoisted(() => ({
   burnMock: vi.fn(),
+}));
+
+vi.mock('@/stores/wallet', () => ({
+  useWalletStore: () => ({
+    address: 'alice',
+    soraNetwork: 'test',
+    get networkFees() {
+      return storeStateMocks.networkFees;
+    },
+    get accountAssetsAddressTable() {
+      return { [XOR.address]: storeStateMocks.accountXor };
+    },
+  }),
 }));
 
 const storeStateMocks = vi.hoisted(() => ({
@@ -23,43 +37,10 @@ const transactionMocks = vi.hoisted(() => ({
   }),
 }));
 
-const formattedAmountMocks = vi.hoisted(() => {
-  const createFp = (input: string | number) => {
-    const value = Number(input);
-    return {
-      value,
-      sub(other: ReturnType<typeof createFp>) {
-        return createFp(value - other.value);
-      },
-      mul(n: number) {
-        return createFp(value * n);
-      },
-      div(other: ReturnType<typeof createFp>) {
-        return createFp(value / other.value);
-      },
-      toNumber(_precision?: number) {
-        return value;
-      },
-      toString() {
-        return String(value);
-      },
-      isLtZero() {
-        return value < 0;
-      },
-      isZero() {
-        return value === 0;
-      },
-    };
-  };
-
-  return {
-    Zero: createFp(0),
-    getFPNumber: vi.fn((input: string | number) => createFp(input)),
-    getFPNumberFromCodec: vi.fn((input: string | number) => createFp(input)),
-    formatCodecNumber: vi.fn((value: string) => `formatted-${value}`),
-    getFiatAmountByCodecString: vi.fn((value: string) => `fiat-${value}`),
-  };
-});
+const formattedAmountMocks = vi.hoisted(() => ({
+  formatCodecNumber: vi.fn((value: string) => 'formatted-' + value),
+  getFiatAmountByCodecString: vi.fn((value: string) => 'fiat-' + value),
+}));
 
 const isMaxButtonAvailableMock = vi.hoisted(() => vi.fn(() => true));
 
@@ -94,21 +75,18 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
         setup: () => () => null,
       },
     },
-    api: {
-      assets: {
-        burn: walletMocks.burnMock,
-      },
-    },
-    WALLET_CONSTS: {
-      HiddenValue: '***',
-    },
   });
 });
+
+vi.mock('@/lib/soraneo-wallet/src/api', () => ({
+  api: { address: 'alice', assets: { burn: walletMocks.burnMock } },
+}));
 
 vi.mock('@/components/shared/Input/TokenInput.vue', () => ({
   default: {
     name: 'TokenInputStub',
     props: {
+      sliderValue: Number,
       modelValue: {
         type: String,
         default: '',
@@ -117,14 +95,6 @@ vi.mock('@/components/shared/Input/TokenInput.vue', () => ({
     emits: ['update:modelValue', 'max', 'slide'],
     setup: () => () => null,
   },
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({
-    get networkFees() {
-      return storeStateMocks.networkFees;
-    },
-  }),
 }));
 
 vi.mock('@/stores/assets', () => ({
@@ -159,7 +129,8 @@ vi.mock('@/composables/useFormattedAmount', () => ({
   __mocks: formattedAmountMocks,
 }));
 
-vi.mock('@/utils', () => ({
+vi.mock('@/utils', async (importOriginal) => ({
+  getMaxBalance: (await importOriginal<typeof import('@/utils')>()).getMaxBalance,
   isMaxButtonAvailable: isMaxButtonAvailableMock,
 }));
 
@@ -171,7 +142,7 @@ const mountComponent = (props: Record<string, unknown> = {}) =>
   mount(BurnDialog, {
     props: {
       visible: true,
-      balance: '10',
+      balance: '10000000000000000000',
       editableFiat: false,
       asset: {
         address: '0x01',
@@ -268,5 +239,67 @@ describe('BurnDialog.vue', () => {
     exposed.resetForm();
 
     expect(exposed.value.value).toBe('');
+  });
+  it('blocks a missing Burn quote and permits an explicit zero', () => {
+    delete wrapperStoreState.networkFees.Burn;
+    const mountValid = () => {
+      const vm = mountComponent().vm as unknown as { value: string; address: string; disabled: boolean };
+      vm.value = '1';
+      return vm;
+    };
+    expect(mountValid().disabled).toBe(true);
+    storeStateMocks.networkFees.Burn = '0';
+    expect(mountValid().disabled).toBe(false);
+  });
+
+  it.each(['-1', '0', '1e3', '1.0000000000000000001', '340282366920938463464'])(
+    'rejects inexact or invalid amounts %s',
+    async (value) => {
+      const vm = mountComponent().vm as unknown as {
+        value: string;
+        address: string;
+        disabled: boolean;
+        handleBurn(): Promise<void>;
+      };
+
+      vm.value = value;
+      expect(vm.disabled).toBe(true);
+      await vm.handleBurn();
+      expect(transactionMocks.withNotifications).not.toHaveBeenCalled();
+    }
+  );
+  it('keeps the XOR fee available for Max, the slider and manual amounts', () => {
+    wrapperStoreState.accountXor = { balance: { transferable: '1000000000010' } };
+    const vm = mountComponent({ asset: XOR, balance: '1000000000010' }).vm as unknown as {
+      value: string;
+      disabled: boolean;
+      handleMaxValue(): void;
+      handlePercentChange(percent: number): void;
+    };
+    vm.handleMaxValue();
+    expect(vm.value).toBe('0.000000000000000009');
+    expect(vm.disabled).toBe(false);
+    vm.value = '0.00000000000000001';
+    expect(vm.disabled).toBe(true);
+    vm.handlePercentChange(50);
+    expect(vm.value).toBe('0.000000000000000004');
+  });
+  it('keeps the final base unit visible in the slider percentage', async () => {
+    const wrapper = mountComponent({ balance: '100000000000000000000000' });
+    const input = wrapper.getComponent({ name: 'TokenInputStub' });
+    input.vm.$emit('update:modelValue', '99999.999999999999999999');
+    await wrapper.vm.$nextTick();
+    expect(input.props('sliderValue')).toBe(99);
+    input.vm.$emit('max');
+    await wrapper.vm.$nextTick();
+    expect(input.props('sliderValue')).toBe(100);
+  });
+  it('floors a percentage only after multiplying an indivisible balance', () => {
+    const wrapper = mountComponent({ asset: { address: '0x01', symbol: 'NFT', decimals: 0 }, balance: '7' });
+    const vm = wrapper.vm as unknown as { value: string; disabled: boolean };
+    wrapper.getComponent({ name: 'TokenInputStub' }).vm.$emit('slide', '50');
+    expect(vm.value).toBe('3');
+    vm.value = '3.1';
+    expect(vm.disabled).toBe(true);
   });
 });

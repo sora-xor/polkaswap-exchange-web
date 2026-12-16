@@ -31,7 +31,9 @@
             :asset-symbol="xor?.symbol"
             :fiat-value="networkFeeFiat"
             is-formatted
-          ></InfoLine>
+          >
+            <template v-if="nominateNetworkFee === null">{{ t('noDataText') }}</template>
+          </InfoLine>
         </div>
       </div>
     </div>
@@ -56,7 +58,7 @@ import ValidatorsList from '@/modules/staking/sora/components/ValidatorsList.vue
 import { ValidatorsListMode } from '@/modules/staking/sora/consts';
 import { hasInsufficientXorForFee } from '@/utils';
 
-import type { CodecString } from '@sora-substrate/sdk';
+import type { CodecString } from '@/lib/substrate/sdk';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
@@ -96,16 +98,21 @@ const InfoLine = WalletComponentInfoLine;
 
 const mode = ref<ValidatorsListMode>(ValidatorsListMode.USER);
 const isSelectingEditingMode = ref(false);
-const nominateNetworkFee = ref<string | null>(null);
+const nominateNetworkFee = ref<CodecString | null>(null);
 let nominateFeeRequestId = 0;
 
 const tabs = [ValidatorsListMode.USER, ValidatorsListMode.ALL];
 
-const networkFee = computed<CodecString>(() => (nominateNetworkFee.value ?? '0') as CodecString);
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-const networkFeeFiat = computed(() => (xor.value ? getFiatAmountByCodecString(networkFee.value, xor.value) : null));
+const networkFeeFormatted = computed(() =>
+  nominateNetworkFee.value === null ? null : formatCodecNumber(nominateNetworkFee.value)
+);
+const networkFeeFiat = computed(() =>
+  xor.value && nominateNetworkFee.value !== null
+    ? getFiatAmountByCodecString(nominateNetworkFee.value, xor.value)
+    : null
+);
 const insufficientXorForFee = computed(() =>
-  xor.value ? hasInsufficientXorForFee(xor.value, networkFee.value) : false
+  xor.value && nominateNetworkFee.value !== null ? hasInsufficientXorForFee(xor.value, nominateNetworkFee.value) : false
 );
 
 const title = computed(() =>

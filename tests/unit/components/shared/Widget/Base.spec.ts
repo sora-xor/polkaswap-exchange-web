@@ -215,6 +215,27 @@ describe('BaseWidget', () => {
     wrapper.unmount();
   });
 
+  it('reports a settled form on return to Swap even when the initial observer reading never changes', () => {
+    const onResize = vi.fn();
+    const bounds = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      if (this.classList.contains('s-card-stub')) return new DOMRect(0, 0, 585, 504);
+      return new DOMRect(0, 68, 585, 714);
+    });
+    try {
+      const wrapper = mountComponent({ id: 'swapForm', onResize }, { default: '<div>Fees</div>' });
+      flushAnimationFrame();
+      expect(onResize).toHaveBeenCalledWith('swapForm', { width: 585, height: 782 });
+      resizeObserverInstances.at(-1)?.callback([], {} as ResizeObserver);
+      flushAnimationFrame();
+      expect(onResize).toHaveBeenCalledOnce();
+      wrapper.unmount();
+    } finally {
+      bounds.mockRestore();
+    }
+  });
+
   it('reports required widget height from expanded content, not the stale widget box height', async () => {
     const onResize = vi.fn();
     const wrapper = mountComponent({ id: 'swapForm', onResize }, { default: '<div class="content">Body</div>' });
@@ -246,6 +267,55 @@ describe('BaseWidget', () => {
         height: 572,
       })
     );
+  });
+
+  it.each([
+    [32.09375, 471.90625],
+    [32.90625, 471.09375],
+    // WebKit can report a bottom edge just above 504px during the entry transition.
+    [32.171875, 471.82814025878906],
+  ])(
+    'keeps Swap history at its current height when a %spx pagination bar fits exactly',
+    (paginationHeight, paginationTop) => {
+      const onResize = vi.fn();
+      const wrapper = mountComponent(
+        { id: 'swapTransactions', full: true, extensive: true, onResize },
+        { default: '<div class="table"></div><div class="pagination"></div>' }
+      );
+      const pagination = wrapper.get('.pagination').element;
+      const height = 504;
+      const header = 56.25;
+      mockRect(wrapper.get('.s-card-stub').element, { width: 610, height });
+      mockRect(wrapper.get('.base-widget-content').element, { top: header, height: height - header });
+      mockRect(wrapper.get('.table').element, { top: header, height: height - header - 20 - paginationHeight });
+      mockRect(pagination, { top: paginationTop, height: paginationHeight });
+      Object.defineProperties(pagination, {
+        clientHeight: { value: Math.round(paginationHeight) },
+        scrollHeight: { value: Math.round(paginationHeight) },
+      });
+
+      resizeObserverInstances.at(-1)?.callback([], {} as ResizeObserver);
+      flushAnimationFrame();
+
+      expect(onResize).toHaveBeenCalledWith('swapTransactions', { width: 610, height });
+      wrapper.unmount();
+    }
+  );
+
+  it('includes real scroll overflow when measuring a constrained child', () => {
+    const onResize = vi.fn();
+    const wrapper = mountComponent({ id: 'swapForm', onResize }, { default: '<div class="content"></div>' });
+    const child = wrapper.get('.content').element;
+    mockRect(wrapper.get('.s-card-stub').element, { width: 320, height: 504 });
+    mockRect(wrapper.get('.base-widget-content').element, { top: 56, height: 448 });
+    mockRect(child, { top: 56, height: 448 });
+    Object.defineProperties(child, { clientHeight: { value: 448 }, scrollHeight: { value: 516 } });
+
+    resizeObserverInstances.at(-1)?.callback([], {} as ResizeObserver);
+    flushAnimationFrame();
+
+    expect(onResize).toHaveBeenCalledWith('swapForm', { width: 320, height: 572 });
+    wrapper.unmount();
   });
 
   it('batches repeated resize observer updates into a single animation frame', async () => {

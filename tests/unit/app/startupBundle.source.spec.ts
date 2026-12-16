@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
+import sdkApi from '@/lib/substrate/sdk/api.ts?raw';
+import sdkAccount from '@/lib/substrate/sdk/apiAccount.ts?raw';
 import assetsStoreSource from '@/stores/assets/index.ts?raw';
 import getTsBridgeProgressSource from '@/features/misc/lib/getTsBridgeProgress.ts?raw';
 import getTsSwapDraftSource from '@/features/misc/lib/getTsSwapDraft.ts?raw';
@@ -12,6 +16,20 @@ import appShellLayoutSource from '@/app/shell/AppShellLayout.vue?raw';
  * pulled a large library into the first render of every route that uses it.
  */
 describe('startup bundle guards', () => {
+  it('defers the RPC runtime and keyring until their respective initialization calls', () => {
+    for (const specifier of ['@polkadot/api', '@/lib/substrate/api']) {
+      expect(sdkApi).not.toContain(`from '${specifier}'`);
+      expect(sdkApi).toContain(`import('${specifier}')`);
+    }
+    expect(sdkAccount).toContain("import('@polkadot/ui-keyring')");
+    expect(sdkAccount).not.toMatch(/^import (?!type).*from '@polkadot\/ui-keyring'/m);
+  });
+
+  it('offers WOFF2 first and keeps the existing variable font fallback', () => {
+    const soraFonts = readFileSync('src/lib/soramitsu-ui/theme/fonts/Sora/index.css', 'utf8');
+    expect(soraFonts).toMatch(/src:\s*url\('\.\/Sora-VariableFont_wght\.woff2[\s\S]+Sora-VariableFont_wght\.ttf/);
+  });
+
   it('keeps ECharts out of the swap page by bypassing the chart widget barrel', () => {
     expect(swapPageSource).not.toContain("from '@/shared/ui/widgets'");
     expect(swapPageSource).toContain("import WidgetsGrid from '@/components/shared/Widget/Grid.vue'");

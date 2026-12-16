@@ -117,6 +117,8 @@
     "amountText": "Částka",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Skrytá aktiva",
+        "hide": "Skrýt aktivum",
         "receive": "Přijmout {symbol}",
         "remove": "Odebrat aktivum",
         "select": "Vyberte aktivum"
@@ -196,6 +198,10 @@
     },
     "backText": "Zpět",
     "balanceText": "Zůstatek",
+    "blockArrivals": {
+        "description": "Každý bod označuje jeden zde přijatý blok SORA v2. Širší vlny značí delší prodlevy mezi příjmy bloků.",
+        "label": "Příjem bloků"
+    },
     "blockNumberText": "Číslo bloku",
     "bots": {
         "above": "Prodat nad prahem",
@@ -741,6 +747,7 @@
             "noData": "Čekání na tržní data",
             "noSignal": "Žádný obchodní signál",
             "paused": "Obchodování pozastaveno",
+            "quoteSkipped": "Nabídka nedosáhla cíle. Ke směně nedošlo a žádný poplatek se neúčtoval.",
             "scheduled": "Plánovaný nákup",
             "sessionPaused": "Relace pozastavena. Pokračujte s čerstvými daty a souhlasem.",
             "started": "Simulovaná relace spuštěna",
@@ -748,7 +755,8 @@
             "threshold": "Cenový práh dosažen",
             "trade": "Směna",
             "warmup": "Shromažďování uzavřených svíček",
-            "continued": "Relace obnovena"
+            "continued": "Relace obnovena",
+            "breakEven": "Pozice se drží: kdyby bot prodal teď, měl by méně než počáteční rozpočet."
         },
         "export": "Exportovat",
         "externalSigning": "Externí peněženka požádá o podpis každého obchodu.",
@@ -1231,7 +1239,8 @@
                 "stepConfirm": "Zaškrtněte políčko a spusťte. Bot může směňovat jen v rámci těchto limitů.",
                 "stepPassword": "Zadejte heslo peněženky",
                 "stepWallet": "Schvalujte každou směnu ve své peněžence",
-                "title": "Spustit bota {symbol} naostro"
+                "title": "Spustit bota {symbol} naostro",
+                "untested": "Netestováno na historických datech. Bot používá jen aktuální ceny a drží se v rámci těchto limitů."
             },
             "disclaimer": "Výsledky pocházejí ze simulace na datech poolů SORA od {start} do {end} s dnešními poplatky (síťový poplatek {fee} XOR, poplatek poolu {swap}%) a skluzem 0,5%. Minulé výsledky nezaručují budoucí výnosy.",
             "drawdown": "Největší propad",
@@ -1261,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Připraven",
                 "thin": "Příliš malý pool",
-                "watch": "Bez bota"
+                "watch": "Bez bota",
+                "live": "Jen aktuální ceny"
             },
             "mesh": {
                 "summary": "Prošlo: {robust} · vyřazeno: {killed}",
@@ -1346,9 +1356,20 @@
                 "neutralAbove": "Cena je {value} oproti průměru za {window} h. Bot nakupuje při {threshold} nebo výš.",
                 "warmup": "Zatím není dost aktuálních cen na ověření pravidla.",
                 "unavailable": "Aktuální ceny teď nejsou k dispozici."
+            },
+            "live": {
+                "title": "Bez testu na historických datech",
+                "pool": "V poolu je teď {xor} XOR a {token} {symbol}",
+                "note": "Tento pool je příliš nový, aby se dal otestovat na historických datech. Bot používá aktuální ceny: nakupuje {symbol} po velkém poklesu ceny a prodává, když se cena zotaví.",
+                "dip": "Koupit po poklesu o",
+                "costs": "Každý swap stojí asi {fee} XOR plus poplatek poolu {swap}%.",
+                "roundTrip": "Prodejní hranice pokrývá nákup i prodej: asi {cost}% za cenový dopad a poplatky.",
+                "breakEven": "Bot prodává jen tehdy, když by mu po poplatcích zůstalo víc než počáteční rozpočet."
             }
         },
         "studio": {
+            "activeRangeTarget": "Při referenční ceně musí množství nabízené při nákupu pokrýt hodnotu příkazu a oba poplatky. Jakmile denní rozpětí dosáhne 15 %, musí pokrýt ještě 15 % navíc. Prodá celou pozici při čistém zisku alespoň 5 %. Přestane nakupovat, jakmile je zůstatek XOR alespoň o 10 % vyšší než na začátku. Otevřené pozice mohou ztrácet hodnotu.",
+            "adaptiveTarget": "K navýšení příkazů lze použít jen zisky z vypořádaných prodejů. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Je-li maximální příkaz nejvýše 3 XOR a součet obou síťových poplatků nepřesahuje 12 % počáteční částky, může navýšení činit až 70 % zisku, nejvýše však 45 % počáteční částky. U pozic ze zvýšených příkazů držených 12 až 24 hodin může bot v tomto případě přijmout čistý zisk 1,5 %, jinak 2 %. Kontrola ceny může nákupu zabránit. Pokles hodnoty od maxima může překročit odhady.",
             "botName": "{idea} · {symbol}",
             "calculating": "Výpočet…",
             "chart": {
@@ -1371,7 +1392,17 @@
                 "summary": "Nákupy: {buys}, prodeje: {sells} v obou polovinách.",
                 "title": "Cena a obchody"
             },
+            "costGuard": "Vynechá nákup, pokud odhadované náklady převýší rozdíl mezi nákupní a prodejní cenou.",
+            "curveTarget": "První příkaz může využít o 17,5 % více kapitálu ještě před dosažením zisku. Bot to dovolí pouze při dopadu na cenu nejvýše 2,5 %. Další navýšení se hradí pouze z realizovaných zisků. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Může dojít ke ztrátě.",
+            "dynamicMaximum": "Maximální výše příkazu",
+            "dynamicRange": "Základní příkaz {base} XOR · Nejvýše {max} XOR",
+            "dynamicRecoveryTarget": "V klidných dnech může při ocenění referenční cenou chybět k pokrytí příkazu a poplatků až 6 % hodnoty příkazu. Prvních 6 hodin po nákupu každé dávky bot cílí na zisk 25 % po odečtení poplatků, pokud do konce zbývá více než 24 hodin a dosavadní zisk je nižší než 30 % hodnoty příkazu. Jinak je u první dávky cílem po odečtení poplatků zisk 10 % po dobu 18 hodin, pak pokrytí nákladů. U dalších dávek je cílem 12 %, pak 5 %, 3 % nebo pokrytí nákladů. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více. Při kontrole nákupu se na poplatky počítá alespoň s 9 % hodnoty příkazu. Účtují se jen skutečné poplatky.",
+            "dynamicTarget": "Navýšení nesmí překročit čistý zisk z dokončených prodejů ani 50 % počáteční částky. Neprodané DAI se k navýšení příkazu nikdy nepoužijí. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Pokud bot drží pozici ze zvýšeného příkazu 12 až 24 hodin, může přijmout zisk 2 % po odečtení poplatků.",
+            "earlierTests": "Dřívější testy na {days} dnů",
+            "edgeTarget": "První příkaz může využít o 15 % více kapitálu ještě před dosažením zisku. Bot to dovolí pouze při dopadu na cenu nejvýše 2,5 %. Další navýšení se hradí pouze z realizovaných zisků. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Může dojít ke ztrátě.",
             "fairness": "První polovina slouží k ladění a druhá ke kontrole. Když budete nastavení měnit, dokud druhá polovina nebude vypadat dobře, kontrola už není poctivá. Minulé výsledky nezaručují budoucí výnosy.",
+            "fixedTerms": "Chcete-li tato ověřená nastavení změnit, vytvořte nového bota pro simulované obchodování.",
+            "guardedTarget": "Bot může snížit objem příkazu na 75 % nebo 50 % základu nebo ho vynechat. Rizikový rozpočet 8 % se počítá z nejvyšší hodnoty portfolia a platí jen pro nové nákupy. Ztráty mohou být vyšší. Pokud je prodej blokovaný nebo nedostupný, pozice se oceňuje nulou. XOR lze použít až po dokončení prodeje.",
             "idea": "Nápad",
             "intro": "Vyberte trh a nápad a pak vylaďte jeho pravidla na historických datech poolů SORA. Všechny pohledy ukazují stejnou volbu: klikněte na sloupec ve 3D grafu, posuňte čáry v cenovém grafu nebo zužte výběr čar v posledním grafu.",
             "labImportInvalid": "Tento návrh ze Strategy Studio je neplatný nebo nejsou dostupná metadata jeho tokenů. Před spuštěním experimentů jej znovu otevřete ze Studia.",
@@ -1386,9 +1417,15 @@
                 "title": "Výsledky podle nastavení"
             },
             "loading": "Načítání historických dat poolů…",
+            "lotCost": "Čeká, až odhadovaný výnos z prodeje pokryje tento nákup i oba síťové poplatky. Skutečný prodej může přesto znamenat ztrátu XOR.",
             "market": "Trh",
+            "momentumTarget": "V klidných dnech může při ocenění prvního nákupu denním maximem chybět k pokrytí příkazu a poplatků až 6 % hodnoty příkazu. U první dávky je cílem po odečtení poplatků zisk 10 % po dobu 18 hodin, pak pokrytí nákladů. U dalších dávek je cílem 12 %, ke konci pak 5 % nebo pokrytí nákladů. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více.",
             "newIdea": "Nový",
             "openLab": "Otevřít v Laboratoři strategií",
+            "openLot": "Stále otevřená",
+            "orbitRecoveryTarget": "Při poklesu může Chytrý nakoupit, i když při poslední uzavírací ceně chybí k pokrytí nákladů až 15 % částky příkazu. U takového nákupu na začátku relace může od 1 hodiny po nákupu až do chvíle těsně před uplynutím 18 hodin cílit na čistý zisk 2 %. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více. Při kontrole nákupu se na poplatky počítá alespoň s 9 % hodnoty příkazu. Účtují se jen skutečné poplatky.",
+            "orbitRisk": "Bot může snížit objem příkazu na 75 % nebo 50 % základu nebo ho vynechat. Pouze u prvního příkazu může použít také 97,5 % nebo 87,5 % základu. Rizikový rozpočet 8 % se počítá z nejvyšší hodnoty portfolia a platí jen pro nové nákupy. Ztráty mohou být vyšší. Pokud je prodej blokovaný nebo nedostupný, pozice se oceňuje nulou. XOR lze použít až po dokončení prodeje.",
+            "orbitTarget": "První příkaz může využít o 15 %, 17,5 % nebo 20 % více kapitálu ještě před dosažením zisku. Bot to dovolí pouze při dopadu na cenu nejvýše 2,5 %. Další navýšení se hradí pouze z realizovaných zisků. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Může dojít ke ztrátě.",
             "outcomes": {
                 "first": "První polovina",
                 "holding": "Čas v pozici",
@@ -1409,6 +1446,7 @@
                 "amount": "Velikost objednávky",
                 "average": "Průměr pro prodej",
                 "buy": "Nákup pod průměrem",
+                "ceiling": "Maximálně nad průměrem",
                 "choppy": "Podíl jedním směrem",
                 "choppyWindow": "Rozkolísanost za",
                 "drop": "Velikost propadu",
@@ -1427,14 +1465,32 @@
                 "percentile": "Nejvzácnější hodiny",
                 "pull": "Síla návratu",
                 "pullWindow": "Návrat měřený za",
+                "rise": "Minimální růst za 24 hodin",
                 "rsiWindow": "Pohyby za",
                 "sell": "Prodej nad průměrem",
                 "window": "Průměr za"
             },
+            "positionOpen": "Stále drží {amount} {symbol}. Výsledek zahrnuje odhad nákladů na prodej.",
+            "positionUnpriced": "Stále drží {amount} {symbol}. V rámci limitů bota nelze prodat celou pozici, proto se do výsledku započítává jako 0 XOR.",
+            "quoteTarget": "Minimální množství získané nákupem musí při průměrné ceně v okamžiku signálu pokrýt hodnotu příkazu, oba síťové poplatky a rezervu 10 %. Po odečtení obou poplatků musí prodej vynést alespoň o 5 % více, než je hodnota příkazu. Pozice může zůstat otevřená a ztrácet hodnotu.",
+            "rangeSwitchTarget": "Při referenční ceně musí množství nabízené při nákupu pokrýt hodnotu příkazu a oba poplatky, na slabším nebo kolísavějším trhu až o 15 % více. Prodá celou pozici při čistém zisku alespoň 10 %. Otevřené pozice mohou ztrácet hodnotu.",
+            "reboundTarget": "V klidných dnech může při ocenění referenční cenou chybět k pokrytí příkazu a poplatků až 6 % hodnoty příkazu. U první dávky je cílem po odečtení poplatků zisk 10 % po dobu 18 hodin, pak pokrytí nákladů. U dalších dávek je cílem 12 %, pak 5 %, 3 % nebo pokrytí nákladů. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více. Při kontrole nákupu se na poplatky počítá alespoň s 9 % hodnoty příkazu. Účtují se jen skutečné poplatky. Simulované nákupy využívají nejvýše 95 % limitu dopadu na cenu.",
             "recipes": {
+                "active-range": {
+                    "idea": "Používá horní kvartil posledních cen, aby nakupoval častěji. Když se rozpětí rozšíří, přejde na údaje za posledních 24 hodin.",
+                    "name": "Aktivní rozpětí"
+                },
+                "base": {
+                    "idea": "Nakoupí jednou po hlubokém propadu, když prodejní tlak poleví. Při prudkém růstu nebo návratu ceny nad průměr smění celou pozici zpět na XOR.",
+                    "name": "Hluboká korekce"
+                },
                 "breakout": {
                     "idea": "Nakupuje, když cena dosáhne nového maxima, a prodává, když klesne na nové minimum.",
                     "name": "Nové maximum"
+                },
+                "daily": {
+                    "idea": "Nakoupí jednou pod průměrem po růstu za posledních 24 hodin. Prodat se pokusí při prudkém růstu nebo návratu ceny nad průměr.",
+                    "name": "Denní zotavení"
                 },
                 "dip": {
                     "idea": "Nakupuje, když cena klesne výrazně pod svůj nedávný průměr, a prodává, když se zotaví. Tento nápad používají hotoví boti.",
@@ -1448,17 +1504,45 @@
                     "idea": "Nakupuje při poklesech jen tehdy, když se cena v poslední době po každém pohybu vracela k průměru.",
                     "name": "Pružný trh"
                 },
+                "exhaustion": {
+                    "idea": "Nakoupí jednou, když je cena výrazně pod průměrem a v poslední době převládají poklesy. Při prudkém růstu nebo návratu ceny nad průměr smění celou pozici zpět na XOR.",
+                    "name": "Přeprodaný token"
+                },
+                "momentum-range": {
+                    "idea": "Po krátkém růstu lze pro první nákup na začátku relace použít denní maximum, pokud je cena pod 110 % počáteční ceny sledovaného období a denní rozpětí pod 40 %.",
+                    "name": "Rozpětí s růstem"
+                },
+                "momentum-swing": {
+                    "idea": "Růst alespoň o 3 % za tři dny může umožnit první nákup. Při širším rozpětí musí být cena poblíž maxima za poslední dva dny. Po velkých ziscích může ke konci relace znovu nakoupit s menší rezervou.",
+                    "name": "Výkyv s růstem"
+                },
                 "oversold": {
                     "idea": "Nakupuje, když téměř každý nedávný pohyb ceny šel dolů, a prodává, když je cena zpět nad průměrem.",
                     "name": "Odraz po přeprodanosti"
+                },
+                "patient": {
+                    "idea": "Nakoupí jednou hluboko pod průměrem, když za 48 hodin ztráty převáží nad zisky. Prodat se pokusí při prudkém růstu nebo návratu ceny nad průměr.",
+                    "name": "Trpělivý nákup"
                 },
                 "peak": {
                     "idea": "Nakupuje, když je cena hluboko pod svým nedávným maximem, a prodává, když se vrátí k průměru.",
                     "name": "Hluboko pod maximem"
                 },
+                "quiet-range": {
+                    "idea": "Hledá slevy, když se ceny dva dny drží v úzkém rozpětí. Na první nákup musí zbývat více než 24 hodin. Po velkých ziscích si nechává větší rezervu.",
+                    "name": "Klidné rozpětí"
+                },
+                "quiet-swing": {
+                    "idea": "Obchoduje i v klidných obdobích. Může nakoupit později a po velkých ziscích přijmout menší slevy.",
+                    "name": "Klidný výkyv"
+                },
                 "range": {
                     "idea": "Nakupuje při poklesech jen tehdy, když se cena pohybuje sem a tam, a ne jedním směrem.",
                     "name": "Pokles v rozkolísaném trhu"
+                },
+                "range-switch": {
+                    "idea": "Při úzkém rozpětí nakupuje při poklesu pod průměr. Při velkých výkyvech používá medián nebo horní kvartil za posledních 24 hodin.",
+                    "name": "Změna rozpětí"
                 },
                 "rare-drop": {
                     "idea": "Nakupuje jen tehdy, když pokles v této hodině patří k největším za poslední hodiny a cena je výrazně pod průměrem.",
@@ -1468,20 +1552,87 @@
                     "idea": "Nakupuje při poklesu a prodává, když se cena zotaví, nebo jakmile rychle vyskočí.",
                     "name": "Rychlý odraz"
                 },
+                "rebound-range": {
+                    "idea": "V klidných dnech před použitím denního maxima ověří, zda se cena za dva dny zotavila. Další nabídky pro první nákup vyžadují více než 72 hodin do konce.",
+                    "name": "Rozpětí při zotavení"
+                },
+                "rebound-swing": {
+                    "idea": "Další nabídky pro první nákup umožňuje, dokud do konce nezbývá 48 hodin. Po velkých ziscích může ke konci relace znovu nakoupit s menší rezervou.",
+                    "name": "Výkyv při zotavení"
+                },
+                "rebound-target": {
+                    "idea": "Nakupuje pod průměrem. Po prudkém růstu nebo návratu ceny nad průměr ověřuje možnost prodeje.",
+                    "name": "Cíl při odrazu"
+                },
+                "recovery-range": {
+                    "idea": "Po ustálení cen hledá známky zotavení. Když zbývá málo času, některé výrazné slevy vynechá. Po velkých ziscích si nechává větší rezervu.",
+                    "name": "Rozpětí po ustálení cen"
+                },
+                "recovery-swing": {
+                    "idea": "Po ustálení cen hledá známky zotavení. Po velkých ziscích může znovu nakoupit s menší slevou.",
+                    "name": "Výkyv po ustálení cen"
+                },
+                "reserve-range": {
+                    "idea": "Používá nedávná maxima a horní kvartily. Při denním rozpětí 12–20 % mohou pohyby oběma směry snížit rezervu pro první nákup na 2 %.",
+                    "name": "Rozpětí s rezervou"
+                },
+                "reserve-swing": {
+                    "idea": "Řídí se pravidly strategie „Rozpětí s rezervou“. Je-li denní rozpětí větší než 20 % a menší než 50 %, může nedávné maximum umožnit první nákup s rezervou 8 %.",
+                    "name": "Výkyv s rezervou"
+                },
+                "session-pulse": {
+                    "idea": "Používá nedávná maxima a horní kvartily. Při denním rozpětí 12–20 % vyžaduje první nákup po odečtení poplatků rezervu 2 %. Další nákupy vyžadují 5 %.",
+                    "name": "Pulz relace"
+                },
+                "session-swing": {
+                    "idea": "Používá nedávná maxima a horní kvartily. Při denním rozpětí 12–20 % nebo novém maximu v širším rozpětí vyžaduje nákup po odečtení poplatků rezervu 5 %.",
+                    "name": "Výkyv v relaci"
+                },
+                "smart": {
+                    "idea": "Spojuje strategie „Rozpětí po ustálení cen“ a „Výkyv po ustálení cen“ v jednom simulačním botovi. Na začátku relace mohou nákup spustit i „Klidné rozpětí“ a „Rozpětí s růstem“, pokud obě dají signál k nákupu. Všechny čtyři sdílejí zůstatek i rozpočet na poplatky.",
+                    "name": "Chytrý"
+                },
                 "steady-dip": {
                     "idea": "Jako „Nakupovat při poklesu“, ale vynechá poklesy, když cena za poslední týden hodně klesla.",
                     "name": "Pokles v klidném týdnu"
                 },
+                "super-smart": {
+                    "idea": "Kombinuje čtyři strategie. Po prodeji se ziskem může znovu nakoupit s menší slevou. Ke konci relace zpřísňuje podmínky nákupu. Při růstu cen může snížit cílový zisk u dalších prodejů na 5 %. Může dojít ke ztrátě.",
+                    "name": "Superchytrý"
+                },
+                "super-smart-flex": {
+                    "idea": "Chytrý kombinuje čtyři strategie a upravuje velikost příkazů podle situace na trhu a poplatků.",
+                    "name": "Chytrý"
+                },
+                "swing-premium": {
+                    "idea": "Používá horní kvartil posledních cen. Jakmile denní rozpětí dosáhne 12 %, bere v úvahu jen posledních 24 hodin. Od 50 % vyžaduje větší slevu.",
+                    "name": "Prémie za výkyvy"
+                },
+                "swing-return": {
+                    "idea": "Používá horní kvartil posledních cen. Jakmile denní rozpětí dosáhne 12 %, bere v úvahu jen posledních 24 hodin.",
+                    "name": "Výnos z výkyvů"
+                },
                 "trend": {
                     "idea": "Nakupuje, když cena vystoupá nad svůj průměr, a prodává, když pod něj znovu klesne.",
                     "name": "Sledovat trend"
+                },
+                "turn": {
+                    "idea": "Počká na pokles, pohyb do strany a mírný růst. Pak jednou nakoupí. Při prudkém růstu nebo návratu ceny nad průměr smění celou pozici zpět na XOR.",
+                    "name": "Potvrzený obrat"
+                },
+                "two-way": {
+                    "idea": "Nakupuje pod průměrem, pokud cena za posledních 24 hodin rostla i klesala. Každou hodinu ověřuje, zda lze prodat celou pozici.",
+                    "name": "Pokles po výkyvech"
                 }
             },
+            "recoveryTarget": "V klidných dnech může při ocenění referenční cenou chybět k pokrytí příkazu a poplatků až 6 % hodnoty příkazu. Prvních 6 hodin po nákupu každé dávky bot cílí na zisk 25 % po odečtení poplatků, pokud do konce zbývá více než 24 hodin a dosavadní zisk je nižší než 30 % hodnoty příkazu. Jinak je u první dávky cílem po odečtení poplatků zisk 10 % po dobu 18 hodin, pak pokrytí nákladů. U dalších dávek je cílem 12 %, pak 5 %, 3 % nebo pokrytí nákladů. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více. Při kontrole nákupu se na poplatky počítá alespoň s 9 % hodnoty příkazu. Účtují se jen skutečné poplatky. Simulované nákupy využívají nejvýše 95 % limitu dopadu na cenu.",
+            "reserveTarget": "U první dávky je cílem zisk 10 % po odečtení poplatků. Po 96 hodinách stačí pokrýt náklady. U dalších dávek je cílem 12 %, po 60 hodinách 5 %. V posledních 96 hodinách se zpřísní podmínky pro další nákup. Zbývá-li 36 hodin, stačí pokrýt náklady. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více.",
             "result": {
                 "first": "První polovina",
                 "second": "Druhá polovina",
                 "title": "Vaše strategie"
             },
+            "roundTripCost": "Odhad nákladů na zpětnou směnu při stejné ceně",
             "rule": {
                 "drawdownBelow": "Cena vůči {window}hodinovému maximu pod {value}%",
                 "efficiencyBelow": "Méně než {value}% pohybů za {window} h šlo jedním směrem",
@@ -1490,12 +1641,21 @@
                 "rsiBelow": "Pohyby nahoru tvoří méně než {value}% všech pohybů za {window} h",
                 "sellAny": "Prodat, když platí některá z těchto podmínek"
             },
+            "saleMinimum": "Minimální výnos z prodeje",
+            "sessionMinimum": "Počáteční minimální výnos z prodeje",
+            "sessionTarget": "Přestane nakupovat 12 hodin před koncem. Cílí na čistý zisk 12 % z hodnoty příkazu, po 60 hodinách držení nakoupené dávky na 5 %. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více.",
+            "shieldTarget": "Navýšení nesmí překročit čistý zisk z dokončených prodejů ani 50 % počáteční částky. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. V posledních 72 hodinách bot důkladněji kontroluje opakované nákupy. U pozice z navýšeného příkazu držené 12 až 24 hodin může přijmout čistý zisk 1,5 %, pokud limit příkazu nepřesahuje 3 XOR a oba síťové poplatky dohromady nepřesahují 12 % počáteční částky. Jinak může přijmout 2 %. Může dojít ke ztrátě.",
+            "skippedQuotes": "Vynechané nabídky",
+            "smartTarget": "Při dalších nákupech používá bot „Chytrý“ strategii „Výkyv po ustálení cen“, pokud oba síťové poplatky dohromady nepřesáhnou 8 % hodnoty příkazu. Jinak použije „Rozpětí po ustálení cen“.",
             "steps": {
                 "check": "Ověřte ho na druhé polovině",
                 "paper": "Vyzkoušejte ho v simulaci",
                 "pick": "Vyberte trh a nápad",
                 "tune": "Vylaďte ho na první polovině"
             },
+            "superSmartTarget": "Bot provádí dodatečné kontroly u prvního nákupu, pokud součet síťových poplatků přesáhne 12 % hodnoty příkazu, a u dalších nákupů, pokud je dosavadní čistý zisk nižší než 25 % této hodnoty. Při posuzování slevy počítá „Chytrý“ každou řadu shodných zavíracích cen za sebou jen jednou. To může umožnit dřívější nákup nebo při poklesu cen zabránit dalším nákupům na konci relace. Kontroluje také cenové hladiny, které se udržely při dvou hodinových uzávěrkách po sobě. Po poklesu o 30 % nebo více za 48 hodin zpřísní podmínky nákupu.",
+            "swingPremiumTarget": "Při referenční ceně musí nabídka pokrýt hodnotu příkazu a oba poplatky a navíc až 20 %. Prodá celou pozici, pokud po odečtení poplatků získá alespoň o 8 % více, než je hodnota příkazu. Při čekání na tuto cenu může pozice zůstat otevřená ve ztrátě.",
+            "swingReturnTarget": "Nakoupí jen tehdy, když nabídka při referenční ceně pokryje hodnotu příkazu a oba poplatky. Obvykle vyžaduje dalších 15 %. Prodá celou pozici, pokud po odečtení poplatků získá alespoň o 2 % více, než je hodnota příkazu. Pozice může zůstat otevřená a ztrácet hodnotu.",
             "title": "Postavte si vlastního bota",
             "units": {
                 "hours": "{value} h",
@@ -1503,7 +1663,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Zůstatek XOR před prodejem {symbol}"
         },
         "receiveToken": "Obchodovaný token",
         "research": {
@@ -1650,7 +1811,8 @@
             "validationNote": "Každý test následuje po trénovacím období s mezerou jedné svíčky a novým kapitálem. Hledání parametrů vidí pouze trénovací data. Opakované úpravy pravidel po zobrazení výsledků mohou vést k přeučení na testovacích datech; vyhraď nové období pro závěrečné hodnocení.",
             "validationTitle": "Křížová validace",
             "validationWalkForward": "Postupné testování",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Aktuální ceny · netestováno"
         },
         "resume": "Pokračovat",
         "reusableCapital": "Opakovaně použitelný kapitál",
@@ -1854,6 +2016,11 @@
         "slippage": "Cenový skluz",
         "slowWindow": "Pomalé období",
         "spendToken": "Počáteční token",
+        "smartLaunch": {
+            "intro": "Chytrý kombinuje čtyři strategie a upravuje velikost příkazů podle situace na trhu a poplatků.",
+            "risk": "Před koncem může Chytrý prodat se ztrátou až 25 % částky příkazu. Mohou vám zůstat neprodané DAI a ztráta může být vyšší.",
+            "start": "Spustit automatické obchodování"
+        },
         "start": "Spustit",
         "startFlow": {
             "advanced": "Pokročilé",
@@ -2179,6 +2346,10 @@
     "bridgeText": "Most",
     "bridgeTransaction": {
         "allowToken": "Povolit {AppName} používat vaše {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Validátoři bridge čekají alespoň {seconds} sekund, než podepíší odchozí převod.",
+            "title": "Bezpečnostní prodleva"
+        },
         "approveToken": "Upozorňujeme, že token je nutné schválit pouze jednou. Pokud má vaše rozšíření více žádostí o schválení tokenu, nezapomeňte potvrdit pouze poslední a zbytek odmítnout.",
         "blocksLeft": "Zbývá {count} bloků...",
         "for": " pro ",
@@ -2239,6 +2410,19 @@
         "disclaimer": "Pro zachycení dokumentů v reálném čase je vyžadován přístup k fotoaparátu, aby se zabránilo podvodům.",
         "title": "Povolit přístup k fotoaparátu v nastavení prohlížeče"
     },
+    "burnActivity": {
+        "all": "Všechna zničení tokenů (XOR)",
+        "campaignHistory": "Historie kampaně TONSWAP",
+        "count": "Události zničení tokenů",
+        "coverage": "Dokončené bloky blockchainu {from}–{to}",
+        "loading": "Načítání potvrzených záznamů o zničení tokenu…",
+        "rewardsUnavailable": "Přidělení odměn a odhady nejsou k dispozici, dokud nebude ověřena historie kampaně.",
+        "scope": "Aktivita",
+        "title": "Potvrzené zničení tokenu (XOR)",
+        "tonswap": "Z toho: TONSWAP",
+        "unavailable": "Potvrzené záznamy o zničení tokenu nejsou k dispozici.",
+        "xor": "Zničené množství (XOR)"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Potvrdit přístup k Nexus",
         "copySoraNetworkTxHash": "Zkopírujte SORA Network TX hash",
@@ -2257,6 +2441,7 @@
             "backupInstruction": "Zapište si těchto 24 anglických slov přesně tak, jak jsou uvedena, a ve stejném pořadí. Uchovávejte je v soukromí a offline. Každý, kdo je zná, může tento účet ovládat.",
             "backupTitle": "Zapište si 24 slov pro obnovení",
             "campaignEnded": "Kampaň SOLSWAP pro spalování skončila. Adresu si stále můžete zkopírovat, ale zde ji už ke spalování použít nemůžete.",
+            "chooseTargetWallet": "Vyberte peněženku",
             "confirmDiscard": "Zahodit slova a adresu",
             "continue": "Pokračovat",
             "continueToAddress": "Pokračovat k adrese",
@@ -2265,6 +2450,7 @@
             "discard": "Zahodit tento účet",
             "discardTitle": "Zahodit tento nedokončený účet?",
             "discardWarning": "Slova a adresa budou z této stránky odstraněny. Po jejím zavření je zde nelze obnovit.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Dokončit zálohu",
             "formatWarning": "Easy Wallets tento účet SORA Nexus zatím neumí obnovit. Uložte si všech 24 slov ve správném pořadí a přesnou adresu. Peněženka s jinou metodou obnovení může zobrazit jinou adresu. Prostředky odeslané sem mohou být nedostupné, dokud nebude k dispozici kompatibilní způsob obnovení.",
             "generate": "Vytvořit adresu SORA Nexus na hlavní síti Minamoto",
@@ -2275,7 +2461,11 @@
             "mismatch": "Slova se neshodují. Zkontrolujte papírovou zálohu a zkuste to znovu.",
             "recoveryWarningTitle": "Než vytvoříte adresu SORA Nexus na hlavní síti Minamoto",
             "showWords": "Znovu zobrazit slova",
+            "soraWallet": "SORA Wallet",
             "step": "Krok {step} ze 3",
+            "targetWalletBackup": "Cílová peněženka: {wallet}",
+            "targetWalletHelp": "Vyberte peněženku, ve které chcete obnovit 24 slov. Polkaswap nedokáže obnovit účty SORA Nexus a nepotvrdil, že to umí některá vydaná verze peněženky. Před pálením obnovte slova v této peněžence a zkontrolujte, že zobrazuje přesně adresu, kterou jste si uložili. Pokud ne, na tuto adresu nepalte.",
+            "targetWalletLabel": "Cílová peněženka",
             "title": "Vytvořit adresu SORA Nexus na hlavní síti Minamoto",
             "useForBurn": "Použít pro spalování SOLSWAP",
             "verifyInstruction": "Zadejte tři požadovaná slova ze své písemné zálohy. Tato namátková kontrola neověřuje všechna slova.",
@@ -2287,6 +2477,18 @@
         "nexusRecipientRecoveryCheck": "Tuto adresu Nexus jsem uložil(a) a zkontroloval(a) a rozumím tomu, že k přístupu potřebuji kompatibilní software.",
         "nexusRecipientRecoveryWarning": "Spálení XOR je nevratné. Ověřte, že tato adresa SORA Nexus přesně odpovídá vaší uložené adrese; adresu zaznamenanou v transakci už potom nelze změnit. Easy Wallets zatím neumí obnovit adresy vytvořené zde.",
         "nexusRecipientWarning": "Váš účet SORA Nexus je v této vypalovací transakci veřejně zaznamenán.",
+        "nexusRecovery": {
+            "addressLabel": "Uložená adresa příjemce SORA Nexus",
+            "check": "Ověřit adresu",
+            "clear": "Vymazat",
+            "failed": "Slova a uložená adresa se neshodují nebo je záloha neplatná. Zkontrolujte obojí a zkuste to znovu.",
+            "intro": "Zadejte 24 slov z tohoto nástroje pro pálení a přesnou uloženou adresu příjemce. Ověření probíhá ve vašem zařízení a vaše slova neodesílá ani neukládá. Ověřuje pouze adresu; zůstatky a nároky se řeší samostatně.",
+            "legacy": "Tato adresa používá dřívější metodu Polkaswap. Polkaswap ji nedokáže obnovit a běžný import 24 slov do peněženky vytvoří jiný účet. Uchovejte slova a tuto přesnou adresu. Nepoužívejte tuto adresu pro nová pálení, dokud ji neotevře peněženka, kterou jste sami vyzkoušeli.",
+            "matched": "Vaše záloha odpovídá této adrese SORA Nexus.",
+            "phraseLabel": "24 slov pro obnovení",
+            "standard": "Tato adresa používá standardní metodu SORA Nexus Minamoto (BIP39 se SLIP-0010). Polkaswap nedokáže účet obnovit a nepotvrdil, že to umí některá vydaná verze peněženky. Obnovte slova ve své peněžence a porovnejte celou adresu, než se na ni spolehnete.",
+            "title": "Ověřit uloženou adresu pro pálení"
+        },
         "soraNetworkTxHashLabel": "SORA Network TX hash",
         "soraNexusXorLabel": "SORA Nexus XOR",
         "soraV3XorAmountTitle": "KOLIK {tokenSymbol} CHCETE?",
@@ -2396,8 +2598,22 @@
                 "return": "Návrat ke kampani TS",
                 "dismiss": "Propustit průvodce",
                 "receiptError": "Potvrzení se nepodařilo stáhnout. Zkuste to znovu. Záznam o spálení tokenů se nezměnil."
+            },
+            "burnMore": "Spálit další",
+            "more": "Jak to funguje",
+            "how": {
+                "enter": "Zadejte, kolik XOR chcete spálit, a zkontrolujte odhad TS.",
+                "burn": "Spalte je. XOR nenávratně zmizí.",
+                "claim": "Při spuštění si TS vyzvedněte na tonswap.org stejnou peněženkou."
+            },
+            "steps": {
+                "sent": "Odesláno",
+                "included": "V bloku",
+                "final": "Finální",
+                "reserved": "TS rezervováno"
             }
-        }
+        },
+        "sent": "Spálení odesláno. Součty se aktualizují, jakmile bude blok finální."
     },
     "buttons": {
         "chooseAToken": "Vybrat token",
@@ -2410,6 +2626,108 @@
     "cancelText": "Zrušit",
     "changeAccountText": "Změnit účet",
     "changeNetworkText": "Změňte síť v peněžence",
+    "chartStatistics": {
+        "above": "{hits} z {total} nad {value}",
+        "analysis": "Analýza grafu",
+        "anomalies": "Anomálie",
+        "anomalyHint": "Od dolního kvartilu předchozích {count} hodnot se odečte zvolený násobek mezikvartilového rozpětí a k hornímu se přičte. Body mimo tyto meze se označí.",
+        "averageLine": "Klouzavý průměr z 5 bodů",
+        "beyondLimit": "Mimo mez",
+        "change": "Změna",
+        "closedHint": "Počítají se jen ukončené intervaly v UTC. Po každé mezeře začíná nové okno.",
+        "days": "{count} d",
+        "deviation": "Směrodatná odchylka",
+        "distribution": "Rozdělení",
+        "downShocks": "Šoky dolů",
+        "downside": "Podíl poklesů",
+        "downsideHint": "Každý řádek ukazuje podíl součtu čtverců poklesů na součtu čtverců všech změn. Pokud se hodnoty v okně nemění, podíl není definován.",
+        "fees": "Poplatky",
+        "fit": "Lineární regrese",
+        "fitHint": "R² udává podíl variability, který vysvětluje regresní přímka.",
+        "fitted": "Vyrovnané hodnoty",
+        "flagged": "Označeno",
+        "highShift": "Vyšší volatilita",
+        "horizontal": "Vodorovná osa",
+        "hours": "{count} h",
+        "insufficient": "Žádné úplné okno. Zkuste kratší okno nebo jiný ukazatel.",
+        "joint": "Společné šoky",
+        "jointExpected": "Očekáváno",
+        "jointHint": "Každá změna se porovnává s předchozím RMS daného ukazatele. Počítají se jen intervaly s oběma referenčními hodnotami. Při kladném posunu se použije pozdější hodnota druhého ukazatele.",
+        "jointMissing": "Vyberte dva ukazatele s překrývající se historií a stejně dlouhými intervaly.",
+        "lift": "Poměr výskytů",
+        "liftHint": "Jde o poměr počtu společných šoků k počtu očekávanému při nezávislosti ukazatelů. Hodnota nad 1 znamená více společných šoků, než se očekávalo.",
+        "limits": "Meze",
+        "linearHint": "Pearsonův koeficient měří lineární závislost na stupnici od −1 do +1.",
+        "linearScale": "Lineární",
+        "linked": "Propojit grafy",
+        "linkHint": "Porovnejte v grafech hodnoty ze stejné hodiny nebo stejného dne.",
+        "logScale": "Log",
+        "logScaleHint": "Logaritmická stupnice zmenšuje velké změny a zachovává jejich znaménko. Hodnoty a meze zůstávají v původních jednotkách.",
+        "longestRuns": "Nejdelší série",
+        "lowerLimit": "Pod",
+        "lowShift": "Nižší volatilita",
+        "madHint": "Upravené Z-skóre porovnává aktuální hodnotu s předchozími {count} měřeními. Skóre nad +3,5 nebo pod −3,5 se označí. Je-li medián absolutních odchylek od mediánu nulový, skóre není definováno.",
+        "mean": "Průměr",
+        "median": "Medián",
+        "modifiedZ": "Upravené Z-skóre",
+        "moveHint": "Čáry ukazují velikost pohybu jako násobek předchozího RMS. Prázdné kroužky označují šoky při nulovém předchozím RMS.",
+        "moveSize": "Velikost pohybu",
+        "nextFlag": "Další anomálie",
+        "noBaseline": "Málo předchozích dat",
+        "noWindow": "Žádné úplné okno neobsahuje proměnlivé hodnoty v obou grafech. Zkuste kratší okno nebo jinou dvojici.",
+        "observations": "Pozorování",
+        "observed": "Pozorované hodnoty",
+        "offset": "Časový posun",
+        "oneDay": "1 den",
+        "oneHour": "1 hodina",
+        "otherMoves": "Ostatní pohyby",
+        "outside": "{hits} z {total} mimo rozsah {lower} – {upper}",
+        "p90": "90. percentil",
+        "paired": "Společné intervaly",
+        "pairMissing": "Vyberte grafy se stejným intervalem a alespoň třemi společnými měřeními, jejichž hodnoty se v obou grafech mění.",
+        "pairNote": "Zahrnuty jsou jen ukončené hodiny nebo dny v UTC, pro které jsou k dispozici obě hodnoty. Korelace neznamená příčinnou souvislost.",
+        "peak": "Maximum",
+        "pearson": "Pearsonovo r",
+        "perDay": "za den",
+        "perHour": "za hodinu",
+        "phiHint": "φ měří korelaci mezi dvěma indikátory výskytu šoku. Časová souvislost nedokazuje příčinu.",
+        "priorRms": "Předchozí RMS",
+        "priorSigma": "Předchozí σ",
+        "rank": "Pořadí",
+        "rankHint": "Spearmanův koeficient porovnává pořadí. Shodným hodnotám přiřazuje průměrné pořadí.",
+        "rankWindowsHint": "Každý řádek uvádí pořadí volatility ve srovnání s ostatními stejně dlouhými okny v tomto období. Shodné hodnoty mají stejné pořadí.",
+        "recentSigma": "Aktuální σ",
+        "relationships": "Vztahy",
+        "rmse": "Odmocnina ze střední kvadratické chyby",
+        "rolling": "Klouzavá korelace",
+        "rollingHint": "Každý bod porovnává posledních {count} intervalů včetně aktuálního. Při chybějících nebo konstantních hodnotách není korelace definována.",
+        "runHint": "Délka série je počet po sobě jdoucích porovnání označených ve stejném směru. Je-li předchozí σ nulová, poměr není definován.",
+        "sameDirection": "Stejný směr",
+        "sampleNote": "Výpočet zahrnuje pouze zobrazená pozorování. Všechna mají stejnou váhu, a to i za neúplné intervaly.",
+        "scatter": "Bodový graf",
+        "shiftHint": "Každá čára měří rozptýlení {count} po sobě jdoucích změn. Přerušovaná čára vychází z předchozího okna. Posun začíná, jakmile volatilita v jednom okně překročí zvolený násobek volatility ve druhém.",
+        "shifts": "Posuny",
+        "shockHint": "Z prvních {count} změn se vypočítá kvadratický průměr (RMS). Nová změna se označí, pokud v kterémkoli směru překročí zvolený násobek předchozího RMS. Její druhá mocnina pak dostane váhu 1/{count}.",
+        "shocks": "Šoky",
+        "shockShare": "Podíl šoků",
+        "shockShareHint": "Pásy ukazují příspěvek každé skupiny k aktuálnímu váženému průměru čtverců změn. Po mezeře v datech začíná výpočet znovu.",
+        "sigmaRatio": "Poměr volatilit",
+        "slope": "Směrnice",
+        "spearman": "Spearmanovo ρ",
+        "strongest": "Největší odchylky",
+        "trendHint": "Přímka ukazuje lineární trend ve společných intervalech. Stínovaný pás sahá na obě strany o jednu odmocninu ze střední kvadratické chyby.",
+        "trends": "Trendy",
+        "upperLimit": "Nad",
+        "upShocks": "Šoky vzhůru",
+        "variation": "Variační koeficient",
+        "vertical": "Svislá osa",
+        "volatility": "Volatilita",
+        "volatilityHint": "σ měří rozptýlení posledních {count} změn. Procentní změna z nulové hodnoty není definována.",
+        "volatilityRank": "Percentil volatility",
+        "volume": "Objem obchodů",
+        "window": "Okno",
+        "zScore": "Z-skóre"
+    },
     "closeText": "Zavřít",
     "code": {
         "allowanceError": "Zkontrolujte dostupnost fotoaparátu a oprávnění prohlížeče k jeho použití",
@@ -3142,6 +3460,7 @@
     "networkFeeText": "Síťový poplatek",
     "networkFeeTooltipText": "Síťový poplatek slouží k zajištění růstu a stabilního výkonu systému {Sora}.",
     "networkStatisticsText": "Síťové statistiky",
+    "networkVerifiedDays": "Ověřené dny v archivu",
     "newAccountsText": "Nové účty",
     "nextText": "Další",
     "noDataText": "Žádné údaje",
@@ -3472,6 +3791,7 @@
         "Explore/Tokens": "Tokeny",
         "ForAgents": "Pro agenty",
         "OrderBook": "Obchod",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Polkamarkt",
         "Pool": "Bazén",
         "Rewards": "Odměny",
@@ -3489,6 +3809,7 @@
     "pairIsNotCreated": "Tokenový pár není vytvořen",
     "points": {
         "accountsText": "{amount} účtů",
+        "activityGuide": "Bodové aktivity",
         "bridgeVolume": "Objem na mostě",
         "complete": "Dokončeno | Dokončit",
         "currently": "V současné době",
@@ -3510,6 +3831,7 @@
             "titleProgress": "Správa",
             "titleTask": "Uzamkněte XOR při hlasování o správě"
         },
+        "historyRequirement": "Body účtu a postup vyžadují ověřenou historii účtu.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Splaťte dluh KUSD během likvidací nebo uzavírání pozic",
             "titleProgress": "Objem Kensetsu",
@@ -3545,6 +3867,7 @@
             "titleProgress": "Objednávka",
             "titleTask": "Vytvořte limitní příkazy"
         },
+        "personalUnavailable": "Vaše body a postup jsou nedostupné, dokud nebude možné ověřit historii vašeho účtu.",
         "progress": "Pokrok",
         "referralRewards": {
             "descriptionTask": "Doporučte účty prostřednictvím doporučovacího systému",
@@ -3736,7 +4059,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Stáhnout PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3744,10 +4067,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Sdílet obrázek",
+            "telegram": "Sdílet odkaz na Telegramu",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Sdílet odkaz na X"
         },
         "sparkline": {
             "ariaLabel": "ANO {yes} / NE {no}",
@@ -4263,6 +4587,7 @@
     "swap": {
         "confirmSwap": "Potvrďte výměnu",
         "errorFetching": "Chyba při načítání dat",
+        "fiatValueChange": "Změna hodnoty ve fiat měně",
         "insufficientAmount": "Nedostatečné množství {tokenSymbol}",
         "insufficientLiquidity": "Nedostatečná likvidita",
         "liquidityProviderFee": "Poplatek poskytovatelům likvidity",
@@ -4279,7 +4604,9 @@
     },
     "swapText": "Výměna",
     "tokens": {
-        "assetId": "ID aktiva"
+        "assetId": "ID aktiva",
+        "assetOrder": "Nejprve nativní tokeny podle ID aktiva, pak ostatní podle symbolu",
+        "rowOrderHint": "Čísla řádků odpovídají aktuálnímu řazení. Výběrem # se nejprve zobrazí nativní tokeny podle ID aktiva a poté ostatní tokeny podle symbolu."
     },
     "tooltips": {
         "accounts": "Účty jsou digitální adresy, které uchovávají majetek uživatele v síti. Každý účet je spojen s jedinečnou veřejnou adresou a soukromým klíčem, který uživateli umožňuje přístup a správu jeho majetku.",
@@ -4292,6 +4619,17 @@
         "tvl": "{TVL} znamená Total Value Locked. Představuje tokeny zamčené v poolech v ekvivalentu dolaru.",
         "velocity": "Rychlost tokenu je průměrný počet změn účtů během období (měsíce). Udává úroveň obchodní aktivity a likvidity.",
         "volume": "Objem se vztahuje k celkovému množství aktiv, která byla zobchodována nebo vyměněna v síti za určité časové období. Objem je důležitou metrikou pro měření likvidity a celkové aktivity sítě."
+    },
+    "tradeChart": {
+        "avgBuy": "Prům. nákup",
+        "avgClose": "Prům. závěr",
+        "avgSell": "Prům. prodej",
+        "buy": "Nákup",
+        "closeHint": "Průměr viditelných závěrečných cen.",
+        "entry": "Vstup",
+        "mySwaps": "Moje směny",
+        "scope": "Vstup je první nákup v posledních 100 indexovaných směnách tohoto páru na vašem účtu. Průměrné nákupní a prodejní ceny se váží podle množství.",
+        "sell": "Prodej"
     },
     "transaction": {
         "amount": "@:amountText",
@@ -4715,25 +5053,32 @@
             "details": "Podívejte se na rozpis poplatků",
             "provider": "Poplatky poskytovatele karet zahrnuté v rozpočtu USD",
             "bridgeGas": "DAI schválení a překlenovací rezerva plynu",
+            "bridgeEthGas": "Rezerva plynu pro převod přes most",
             "bridge": "Konzervativní částka DAI za most",
+            "bridgeEth": "ETH odeslané na SORA",
             "conversionFee": "Poplatek poskytovatele konverze",
             "nativeTsFees": "SORA poplatky za výměnu a vypalování vyhrazené z výstupu XOR",
+            "priceImpact": "Cenový dopad směny na SORA",
             "reserveExplanation": "Rezervy sítě využívají aktuální údaje o poplatcích s marží. Pocházejí z ETH financovaného kartou; tento odhad nevyžaduje stávající zůstatek ETH. Nevyužité rezervy zůstávají ve vaší peněžence Ethereum.",
             "existing": "Stávající peněženka ETH, vyloučena z tohoto rozpočtu",
             "bridgeFee": "Samostatný překlenovací poplatek DAI",
             "nativeSwapFee": "SORA swapovací poplatek rezervován z výstupu XOR",
             "bridgeExplanation": "Normální příchozí převod DAI nemá žádný zvláštní poplatek DAI. Schválení Etherea a přenos plynu jsou vyhrazeny výše; načasování mostu a pozdější poplatky se mohou změnit.",
+            "bridgeEthExplanation": "Převod ETH na SORA nemá samostatný poplatek za most. Plyn v síti Ethereum je pro něj rezervován výše; načasování mostu se může změnit.",
             "refresh": "Obnovte kontrolu nákladů",
             "errors": {
                 "wallet": "Připojte zamýšlené účty Ethereum a SORA na hlavní síť a poté obnovte tuto kontrolu.",
                 "provider": "Poskytovatel karty nemohl uvést tento přesný rozpočet USD. Před zaplacením obnovte nebo zkontrolujte částku.",
                 "budget": "Tento rozpočet karty nezanechává dostatek ETH po odhadovaných nákladech na konverzi a přemostění. Před zaplacením zkontrolujte částku.",
+                "budgetEth": "Tento rozpočet karty nezanechává dostatek ETH po odečtení odhadovaného plynu pro most. Před zaplacením zkontrolujte částku.",
                 "expired": "Platnost této kontroly nákladů vypršela. Před zaplacením se obnovte.",
                 "gas": "Současné náklady na síť Ethereum nejsou k dispozici. Před zaplacením se obnovte.",
                 "simulation": "Tuto konverzi se nám pro váš účet nepodařilo simulovat. Před zaplacením obnovit; nebyla odeslána žádná transakce.",
                 "bridge": "Příchozí most DAI nebo jeho aktuální kontrola nákladů není k dispozici. Před zaplacením se obnovte.",
+                "bridgeEth": "Most ETH na SORA nebo jeho aktuální kontrola nákladů není k dispozici. Před zaplacením kontrolu obnovte.",
                 "conversion": "Převod ETH na DAI nelze v současné době ověřit v rámci 5% limitu cenového dopadu. Před zaplacením se obnovte.",
-                "liquidity": "Zbývající DAI aktuálně nemohou projít nativní kontrolou likvidity a poplatků XOR. Před zaplacením zkontrolujte částku nebo ji obnovte."
+                "liquidity": "Zbývající DAI aktuálně nemohou projít nativní kontrolou likvidity a poplatků XOR. Před zaplacením zkontrolujte částku nebo ji obnovte.",
+                "liquidityEth": "ETH, které dorazí na SORA, aktuálně nemůže projít kontrolou likvidity a poplatků XOR. Před zaplacením zkontrolujte částku nebo kontrolu obnovte."
             },
             "limits": "Tato kontrola vyprší po 30 sekundách. Stále platí dostupnost karty, konečná nabídka poskytovatele a pozdější kontroly peněženky. Zpracování karty může tento odhad přetrvat, takže ceny a poplatky budou před každou transakcí znovu kontrolovány; dodání není tímto odhadem zaručeno.",
             "netXor": "Odhadované XOR po poplatcích",
@@ -4986,7 +5331,7 @@
         "walletsDescription": "Vaše XOR bude uloženo v této SORA peněžence. Mějte k němu přístup a chraňte své informace pro obnovení.",
         "claimWallet": "SORA přijímající peněženka",
         "createClaimWallet": "Vytvořte nebo připojte svou SORA peněženku",
-        "swapDescription": "Vaše částka DAI je vyplněna. Prohlédněte si nejnovější nabídku a síťový poplatek a získejte XOR do své SORA peněženky.",
+        "swapDescription": "Vaše částka {asset} je vyplněna. Prohlédněte si nejnovější nabídku a síťový poplatek a získejte XOR do své SORA peněženky.",
         "initialEstimate": "Počáteční odhad · obnoven před výměnou",
         "receivingNotice": "XOR je doručeno do vaší peněženky SORA. Po potvrzení swapu jej můžete podržet, odeslat nebo použít.",
         "receivedTitle": "XOR přijato",
@@ -4998,7 +5343,7 @@
         "swapReceived": "Výměna potvrzena. XOR bylo přijato do vaší peněženky SORA.",
         "existingXor": "Zobrazit existující XOR v mé peněžence",
         "routes": {
-            "card": "Karta → ETH na Ethereum → DAI → převod na SORA → XOR v peněžence. Vyžaduje Ethereum a SORA peněženky. MoonPay kontroluje způsobilost, kontroly identity, minimální a konečné poplatky.",
+            "card": "Karta → ETH na Ethereum → převod na SORA → výměna ETH za XOR v peněžence. Stačí vám peněženka SORA: ETH na SORA za vás odešle dočasná peněženka Ethereum na této stránce. MoonPay kontroluje způsobilost, kontroly identity, minimální částky a konečné poplatky.",
             "ethereum": "ETH nebo USDT v síti Ethereum → DAI → přenést do SORA → XOR v peněžence. Stávající Ethereum DAI přeskočí konverzi. Ponechte si ETH pro síťové poplatky.",
             "ton": "Nativní TON nejprve potřebuje externí odkládací zařízení TON-to-USDT. USDT na TON → ETH na Ethereum prostřednictvím Symbiosis → DAI → převod na SORA → XOR ve vaší peněžence. Poskytovatel zajišťuje přenos TON a jeho obnovu. Ponechte si TON a ETH pro síťové poplatky.",
             "sora": "DAI ve vaší SORA peněžence → vyměňte za XOR. Odhad zahrnuje SORA swapovací poplatek."
@@ -5014,6 +5359,7 @@
             "xorBudget": "XOR již ve vaší peněžence SORA",
             "cardEth": "MoonPay aktuálně odhaduje doručení {eth} ETH. Ponechte si nějaké ETH na plyn; jejich vynaložením na poplatky se sníží případná částka XOR.",
             "method": "Toto je orientační plán, který se obnovuje každých 30 sekund. Odhady zahrnují konzervativní převod a vyrovnávací paměť skluzu. Částky poskytovatele, plyn a sazby se mohou před závěrečnou kontrolou změnit.",
+            "impact": "Aktuální cenový dopad {asset} → XOR: {impact} %. Limit je {limit} %.",
             "notice": "Tato trasa získává XOR na SORA mainnetu. Před podpisem zkontrolujte každou transakci.",
             "reason": {
                 "fees-insufficient": "Tato částka by po zaplacení swapovacího poplatku nezůstala utratit XOR. Zkuste větší množství.",
@@ -5025,7 +5371,8 @@
             "allowed": "Tento odhad splňuje limit cenového dopadu a po odhadovaném swapovacím poplatku zbývá utratit XOR. Sazby a poplatky se mohou změnit.",
             "feeReserve": "Odhadovaný swapový poplatek: {fees} XOR. Konzervativní utratitelná částka: {spendable} XOR.",
             "feesUnavailable": "Čeká se na aktuální swapovací poplatek z SORA mainnetu.",
-            "feesInsufficient": "Tato částka by po zaplacení swapovacího poplatku nezůstala utratit XOR. Zvyšte částku DAI a znovu zkontrolujte; musí také zůstat v rámci 5% limitu cenového dopadu."
+            "feesInsufficient": "Tato částka by po zaplacení swapovacího poplatku nezůstala utratit XOR. Zvyšte částku DAI a znovu zkontrolujte; musí také zůstat v rámci 15% limitu cenového dopadu.",
+            "blocked": "Cenový dopad přesahuje 15 %. Zkuste menší částku nebo počkejte na více likvidity."
         },
         "return": "Zpět na Koupit XOR",
         "resumeTitle": "Pokračovat v nákupu XOR",
@@ -5060,25 +5407,134 @@
             "useUsdt": "Zaplatit raději v USDT",
             "next": "Co bude dál",
             "steps": {
+                "walletsCard": "Připojte peněženku SORA. Na další obrazovce si ji můžete vytvořit. Peněženku Ethereum nepotřebujete.",
                 "walletsEthereum": "Připojte peněženku Ethereum, například MetaMask, a peněženku SORA. Peněženku SORA můžete vytvořit na další obrazovce.",
                 "walletSora": "Připojte svou peněženku SORA.",
                 "walletsTon": "Připojte své peněženky TON, Ethereum a SORA.",
-                "card": "Zaplaťte kartou v MoonPay. MoonPay pošle ETH do vaší peněženky Ethereum.",
+                "card": "Zaplaťte kartou v MoonPay. MoonPay pošle ETH do dočasné peněženky na této stránce.",
                 "ton": "Přesuňte své USDT z TON na Ethereum v aplikaci poskytovatele.",
                 "convert": "V peněžence Ethereum schvalte směnu na DAI a převod na SORA.",
+                "sendCard": "Tato stránka za vás odešle ETH na SORA.",
                 "transfer": "V peněžence Ethereum schvalte převod svých DAI na SORA.",
                 "swap": "V peněžence SORA schvalte směnu na XOR. Vaše XOR dorazí do této peněženky."
             },
             "stepsNote": "Nic se neodešle, dokud to neschválíte. Převody mezi sítěmi mohou trvat několik minut.",
+            "stepsNoteCard": "Z karty se vám nic nestrhne, dokud nezaplatíte v MoonPay. Převody mezi sítěmi mohou trvat několik minut.",
             "otherWays": "Další způsoby platby:",
             "inProgress": "Máte rozpracovaný nákup: {amount}."
         },
         "card": {
-            "description": "Zaplaťte kartou v MoonPay. MoonPay pošle ETH do vaší peněženky Ethereum a další kroky z něj udělají XOR.",
+            "description": "Zaplaťte kartou v MoonPay. MoonPay pošle ETH na níže uvedenou adresu Ethereum a další kroky z něj udělají XOR.",
             "copy": "Zkopírujte svou adresu Ethereum:",
             "paste": "Otevřete MoonPay. Až se zeptá na adresu peněženky, vložte tuto. Nepoužívejte svou adresu SORA.",
             "return": "Dokončete platbu v MoonPay a pak se vraťte na tuto stránku.",
             "open": "Zkopírovat adresu a otevřít MoonPay"
+        },
+        "run": {
+            "title": "Váš nákup",
+            "temporaryMode": "Dočasná peněženka na této stránce přijme ETH a podepíše za vás kroky v síti Ethereum.",
+            "ownMode": "Vaše peněženka Ethereum vás požádá o potvrzení každého kroku v síti Ethereum.",
+            "steps": {
+                "pay": {
+                    "title": "Zaplatit kartou",
+                    "detail": "Zkontrolujte částku níže a pak zaplaťte v MoonPay."
+                },
+                "receive": {
+                    "title": "MoonPay pošle ETH",
+                    "detail": "Čekání na MoonPay. Obvykle to trvá několik minut, někdy i déle.",
+                    "detailSaved": "Čekání na MoonPay. Obvykle to trvá několik minut, někdy i déle. Tuto stránku můžete zavřít. Nákup bude pokračovat, až se vrátíte."
+                },
+                "send": {
+                    "title": "Odeslat {asset} na SORA",
+                    "detail": "Tato stránka podepisuje převod.",
+                    "detailOwn": "Potvrďte převod ve své peněžence Ethereum."
+                },
+                "arrive": {
+                    "title": "{asset} dorazí na SORA",
+                    "detail": "Most obvykle potřebuje několik minut."
+                },
+                "swap": {
+                    "title": "Vyměnit {asset} za XOR",
+                    "detail": "Potvrďte směnu níže ve své peněžence SORA."
+                }
+            },
+            "done": "XOR je ve vaší peněžence SORA.",
+            "failures": {
+                "wallet": "Peněženku pro nákup se nepodařilo otevřít. Zkuste to znovu.",
+                "vault": "Peněženku pro nákup uloženou v tomto prohlížeči se nepodařilo otevřít. Obnovte ji pomocí její fráze pro obnovení.",
+                "liquidity": "Trh s XOR na SORA teď tuto částku nezvládne. Zkuste to později.",
+                "bridge": "Převod na SORA se zastavil. Zkuste to znovu."
+            },
+            "retry": "Zkusit znovu",
+            "wallet": "Peněženka pro nákup",
+            "savedFunds": "V dřívější dočasné peněžence je stále {amount}.",
+            "useSaved": "Dokončit nákup s ní",
+            "notSaved": "Tento prohlížeč stránce nedovolí uložit peněženku pro nákup. Před zaplacením si uložte její frázi pro obnovení.",
+            "walletNote": "Platby kartou používají dočasnou peněženku Ethereum na této stránce, takže potřebujete jen peněženku SORA.",
+            "ownWallet": "Použít místo toho vlastní peněženku Ethereum"
+        }
+    },
+    "temporaryWallet": {
+        "offerTitle": "Nemáte peněženku Ethereum? Použijte dočasnou",
+        "offerText": "Vytvoří se na této stránce a vydrží, dokud nezavřete kartu. MoonPay do ní pošle vaše ETH a každý další krok schválíte tady.",
+        "create": "Vytvořit dočasnou peněženku",
+        "restore": "Obnovit dočasnou peněženku",
+        "backupTitle": "Uložte si frázi pro obnovení",
+        "backupText": "Tato peněženka existuje jen na této kartě prohlížeče. Pokud se karta zavře dřív, než vaše peníze dorazí na SORA, získáte je zpět jen pomocí těchto 12 slov.",
+        "privateWarning": "Kdokoli, kdo zná tato slova, si může vzít peníze z této peněženky. Nesdílejte je s nikým.",
+        "phrase": "Fráze pro obnovení",
+        "address": "Adresa peněženky",
+        "copyPhrase": "Kopírovat frázi",
+        "copied": "Zkopírováno",
+        "download": "Stáhnout jako soubor",
+        "confirmSaved": "Frázi pro obnovení mám uloženou.",
+        "use": "Použít tuto peněženku",
+        "cancel": "Zrušit",
+        "restoreTitle": "Obnovit dočasnou peněženku",
+        "restoreText": "Zadejte frázi pro obnovení dočasné peněženky, kterou jste vytvořili na této stránce.",
+        "restoreWarning": "Nezadávejte sem frázi pro obnovení své hlavní peněženky.",
+        "restoreAction": "Obnovit peněženku",
+        "invalidPhrase": "Tato slova nejsou platná fráze pro obnovení. Zkontrolujte pravopis a pořadí.",
+        "openTitle": "Vaše dočasná peněženka je stále otevřená",
+        "useAgain": "Použít znovu",
+        "showPhrase": "Zobrazit frázi pro obnovení",
+        "hidePhrase": "Skrýt frázi pro obnovení",
+        "close": "Zavřít dočasnou peněženku",
+        "closeWarning": "V této peněžence je stále {amount}. Bez fráze pro obnovení o tyto peníze po jejím zavření přijdete.",
+        "closeWarningUnknown": "Zůstatek se nepodařilo ověřit. Pokud v této peněžence zůstaly peníze, potřebujete k jejich získání zpět frázi pro obnovení.",
+        "closeConfirm": "Přesto zavřít",
+        "keepOpen": "Nechat otevřenou",
+        "connectFailed": "Dočasnou peněženku se nepodařilo připojit. Zkuste to znovu.",
+        "active": "Dočasná peněženka na této stránce",
+        "keepPageOpen": "Používáte dočasnou peněženku. Nechte tuto stránku otevřenou, dokud nebude odeslán váš převod na SORA. Pokud se stránka zavře, obnovte peněženku pomocí její fráze pro obnovení.",
+        "leftover": "Po síťových poplatcích obvykle nějaké ETH zbude. Zůstane v této peněžence. Pokud ho chcete použít později, importujte frázi pro obnovení do libovolné aplikace peněženky Ethereum.",
+        "file": {
+            "title": "Polkaswap: dočasná peněženka Ethereum",
+            "created": "Vytvořeno",
+            "path": "Derivační cesta",
+            "help": "Pokud chcete tuto peněženku otevřít později, importujte frázi pro obnovení do aplikace peněženky Ethereum, například MetaMask, nebo použijte „Obnovit dočasnou peněženku“ na stránce Koupit XOR v Polkaswapu."
+        },
+        "request": {
+            "title": "Dočasná peněženka",
+            "convert": "Vyměnit {amount} ETH za alespoň {minimum} DAI",
+            "allowBridge": "Povolit mostu SORA přesunout {amount} DAI",
+            "allowBridgeAll": "Povolit mostu SORA přesunout z této peněženky libovolné množství DAI",
+            "bridge": "Odeslat {amount} DAI na SORA",
+            "bridgeEth": "Odeslat {amount} ETH na SORA",
+            "send": "Odeslat {amount} ETH",
+            "contract": "Volání kontraktu",
+            "from": "Z",
+            "to": "Na",
+            "soraAccount": "Účet SORA",
+            "otherSoraAccount": "Tento účet SORA není ten, který je připojený k Polkaswapu. Zvolte „Schválit“, jen pokud jste na něj opravdu chtěli poslat prostředky.",
+            "value": "Odesílané ETH",
+            "fee": "Síťový poplatek",
+            "feeValue": "asi {estimate} ETH, nejvýše {max} ETH",
+            "feeIncreased": "Síťové poplatky se zvýšily. Zkontrolujte nový poplatek a pak znovu schvalte.",
+            "note": "Nic se neodešle, dokud to neschválíte.",
+            "approve": "Schválit",
+            "reject": "Odmítnout",
+            "sending": "Odesílání…"
         }
     }
 }

@@ -22,11 +22,9 @@
       </info-line>
       <info-line v-if="full" :label="t('swap.route')">
         <div class="swap-route">
-          <div class="swap-route-paths s-flex">
-            <div v-for="(token, index) in swapRoute" class="swap-route-value" :key="token">
-              <span>{{ token }}</span>
-              <s-icon v-if="index !== swapRoute.length - 1" name="el-icon el-icon-arrow-right swap-route-icon"></s-icon>
-            </div>
+          <div v-for="(token, index) in swapRoute" :key="index" class="swap-route-value">
+            <s-icon v-if="index > 0" name="chevron-right-16" size="12" />
+            <span>{{ token }}</span>
           </div>
         </div>
       </info-line>
@@ -51,25 +49,24 @@
 </template>
 
 <script setup lang="ts">
-import { Operation, type CodecString, type NetworkFeesObject } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { Operation, type CodecString, type NetworkFeesObject } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { computed } from 'vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useTranslation } from '@/composables/useTranslation';
+import TransactionDetails from '@/components/shared/TransactionDetails.vue';
+import ValueStatusWrapper from '@/components/shared/ValueStatusWrapper.vue';
 import { useSwapStore } from '@/features/swap/stores/useSwapStore';
-import { createAsyncComponent } from '@/shared/ui/async';
 import type { SwapReview } from '../types/review';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { LPRewardsInfo } from '@sora-substrate/liquidity-proxy/build/types';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { LPRewardsInfo } from '@/lib/substrate/liquidity-proxy/types';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
-const ValueStatusWrapper = createAsyncComponent(() => import('@/components/shared/ValueStatusWrapper.vue'));
-const TransactionDetails = createAsyncComponent(() => import('@/components/shared/TransactionDetails.vue'));
 const FormattedAmount = WalletComponentFormattedAmount;
 const InfoLine = WalletComponentInfoLine;
 
@@ -117,9 +114,11 @@ const priceReversed = computed(() => props.review?.priceReversed ?? swapStore.pr
 
 const getAsset = (addr?: string) => assetsStore.assetDataByAddress(addr) as Nullable<AccountAsset>;
 
+/** Show reciprocal rates together once both sides of the live or reviewed pair are named. */
 const priceValues = computed(() => {
-  const fromSymbol = tokenFrom.value?.symbol ?? '';
-  const toSymbol = tokenTo.value?.symbol ?? '';
+  const fromSymbol = tokenFrom.value?.symbol?.trim();
+  const toSymbol = tokenTo.value?.symbol?.trim();
+  if (!fromSymbol || !toSymbol) return [];
 
   return [
     {
@@ -171,18 +170,18 @@ const assetSymbol = computed(() => (isExchangeB.value ? tokenFrom.value : tokenT
 <style lang="scss" scoped>
 .swap-route {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: $inner-spacing-mini;
+  justify-content: flex-end;
+  gap: $inner-spacing-tiny;
 
   &-value {
+    display: flex;
+    align-items: center;
+    gap: $inner-spacing-tiny;
     font-weight: 600;
-  }
-
-  &-icon {
-    color: var(--s-color-base-content-primary) !important;
-    font-size: 12px !important;
-    margin: 0 !important;
+    word-break: normal;
+    overflow-wrap: anywhere;
   }
 }
 </style>

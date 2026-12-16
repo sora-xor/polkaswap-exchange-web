@@ -33,7 +33,39 @@ Ethereum transaction hashes are not erased by missing explorer records, and fres
 history searches prefer a successful claim over failed duplicate attempts. The
 existing submission lock serializes wallet broadcasts across tabs.
 
+## Validator signing delay
+
+SORA v2 mainnet spec 142 sets the runtime constant `ethBridge.outgoingApprovalDelayMs` to 120,000 ms.
+Each bridge peer's offchain worker waits at least that long, counted from its own first eligible
+run for the request, before it signs an outgoing transfer. Until then the transfer stays
+`SORA_PENDING`, which used to look like a stalled transfer.
+
+The transaction page shows a **Security delay** notice while the row is an outgoing Hashi
+transfer in `SORA_PENDING`, its SORA extrinsic is not known to have failed or to have an unknown outcome (SDK status
+`error`, `invalid`, `usurped`, `dropped` or `finalitytimeout`), the row is not in a failed state, the node is connected, and the runtime
+the wallet has loaded has a delay of at least one second: "Bridge validators wait at least
+{seconds} seconds before they sign an outgoing transfer." `{seconds}` is the delay in whole
+seconds, rounded down.
+
+- The notice states the runtime's general rule only. It shows no countdown, no progress and no
+  block, and it does not say that this transfer is registered, finalized or being signed. The
+  page's existing status line, Retry and recovery controls are unchanged.
+- `EthBridgeApi.getOutgoingApprovalDelayMs()` reads the constant from the connected API object's
+  loaded metadata. It makes no RPC request and never throws; it returns 0 without an API, without
+  the constant, or for a value that is not a positive safe integer.
+- `useEthBridgeApprovalDelay` makes no provider request and reads no chain state or saved
+  history; it starts no subscription and no timer. Its only extra work is in memory: the computed
+  value, the decoded constant and the two translated strings. It re-reads the constant when the
+  row, the connection flag or the wallet's block number changes. A reconnect or node switch
+  toggles the connection flag, and a runtime upgrade shows with the next wallet block update. So
+  the notice cannot change signing, submission, tracking, receipts or recovery.
+- A row that history restoration left in `SORA_PENDING` after its request was frozen, failed or
+  completed on chain still shows the notice until the tracker updates the row. The notice says
+  nothing about such a row's outcome.
+
 Regression coverage lives in `tests/unit/utils/bridge/eth`,
 `tests/unit/lib/substrate/sdk/bridgeProxy/eth`, `tests/unit/stores/bridge/index.spec.ts`,
-and the BridgeTransaction page suites. Unit tests mock wallet, chain, and explorer
-responses; they never submit financial transactions or depend on network services.
+`tests/unit/composables/useEthBridgeApprovalDelay.spec.ts` (when the notice shows, and that it
+reads only the metadata constant), and the BridgeTransaction page suites. Unit tests mock wallet,
+chain, and explorer responses; they never submit financial transactions or depend on network
+services.

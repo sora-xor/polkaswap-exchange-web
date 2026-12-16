@@ -19,10 +19,21 @@ vi.mock('@/lib/soraneo-wallet/src/plugins/virtualScroller', () => ({
 }));
 
 import installWalletPlugins from '@/lib/soraneo-wallet/src/plugins';
+import installWalletRuntime from '@/lib/soraneo-wallet/src/plugins/runtime';
+import type { App } from 'vue';
 
 describe('wallet plugins/index', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('installs the embedded runtime without probing or installing the standalone UI', () => {
+    const app = {} as App;
+    installWalletRuntime(app);
+
+    expect(pluginMocks.installMaska).toHaveBeenCalledWith(app);
+    expect(pluginMocks.installVirtualScroller).toHaveBeenCalledWith(app);
+    expect(pluginMocks.installSoramitsuUI).not.toHaveBeenCalled();
   });
 
   it('installs wallet plugins without reinstalling soramitsu ui when the app already has it', () => {

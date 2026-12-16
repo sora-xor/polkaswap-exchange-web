@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { markRaw } from 'vue';
 
 import { ZeroStringValue } from '@/consts';
@@ -44,10 +44,12 @@ export const buildInitialBridgeState = (): BridgeState => ({
     soraNetworkFee: ZeroStringValue,
     externalTransferFee: ZeroStringValue,
     externalNetworkFee: ZeroStringValue,
+    externalNetworkFeeKey: '',
     externalNativeBalance: ZeroStringValue,
     externalBlockNumber: 0,
   },
   flags: {
+    externalNetworkFeeFetching: false,
     balancesFetching: false,
     feesAndLockedFundsFetching: false,
     isSignTxDialogVisible: false,
@@ -57,6 +59,7 @@ export const buildInitialBridgeState = (): BridgeState => ({
     page: 1,
     id: '',
     loading: {},
+    ethFailed: false,
     waitingForApprove: {},
     inProgressIds: {},
     notificationData: null,

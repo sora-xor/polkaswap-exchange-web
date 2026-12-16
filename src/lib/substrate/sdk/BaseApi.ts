@@ -1,4 +1,4 @@
-import { PriceVariant } from '@sora-substrate/liquidity-proxy';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
 import type { SubmittableExtrinsic } from '@polkadot/api-base/types';
 import { u8aToHex } from '@polkadot/util';
 
@@ -21,6 +21,22 @@ const SORA_NEXUS_RECIPIENT_MAX_UTF8_BYTES_PER_CHAR = 3;
 const SORA_NEXUS_XOR_BURN_REMARK_MAX_BYTES =
   SORA_NEXUS_BURN_REMARK_JSON_OVERHEAD_BYTES +
   SORA_NEXUS_RECIPIENT_INPUT_MAX_LENGTH * SORA_NEXUS_RECIPIENT_MAX_UTF8_BYTES_PER_CHAR;
+
+// These forms require a real quote, including an explicit zero, before allowing submission.
+const requiredFeeQuotes = new Set<Operation>([
+  Operation.Mint,
+  Operation.Burn,
+  Operation.RegisterAsset,
+  Operation.ReferralReserveXor,
+  Operation.ReferralUnreserveXor,
+  Operation.ReferralSetInvitedUser,
+  Operation.StakingBondExtra,
+  Operation.StakingUnbond,
+  Operation.DemeterFarmingDepositLiquidity,
+  Operation.DemeterFarmingWithdrawLiquidity,
+  Operation.DemeterFarmingStakeToken,
+  Operation.DemeterFarmingUnstakeToken,
+]);
 
 export class BaseApi<T = void> extends ApiAccount<T> {
   /**
@@ -92,6 +108,10 @@ export class BaseApi<T = void> extends ApiAccount<T> {
     [Operation.IssueSoulBoundToken]: '0',
     [Operation.Checkin]: '0',
   } as NetworkFeesObject;
+
+  /** Keep the complete operation list even when the last run had unavailable quotes. */
+  public readonly staticNetworkFeeDefaults = Object.freeze({ ...this.NetworkFee });
+  private staticFeeRevision = 0;
 
   /**
    * Builds the static staking.bond fee call for the runtime metadata version in use.
@@ -165,7 +185,7 @@ export class BaseApi<T = void> extends ApiAccount<T> {
         case Operation.ReferralUnreserveXor:
           return this.api.tx.referrals.unreserve(0);
         case Operation.ReferralSetInvitedUser:
-          return this.api.tx.referrals.setReferrer('');
+          return this.api.tx.referrals.setReferrer(mockAccountAddress);
         case Operation.DemeterFarmingDepositLiquidity:
           return this.api.tx.demeterFarmingPlatform.deposit(XOR.address, XOR.address, XOR.address, true, 0);
         case Operation.DemeterFarmingWithdrawLiquidity:
@@ -208,9 +228,9 @@ export class BaseApi<T = void> extends ApiAccount<T> {
         case Operation.XorlessTransfer:
           return this.api.tx.liquidityProxy.xorlessTransfer(DexId.XOR, '', '', 0, 0, 0, [], 'Disabled', null);
         case Operation.Mint:
-          return this.api.tx.assets.mint('', '', 0);
+          return this.api.tx.assets.mint(XOR.address, mockAccountAddress, 0);
         case Operation.Burn:
-          return this.api.tx.assets.burn('', 0);
+          return this.api.tx.assets.burn(XOR.address, 0);
         case Operation.BurnWithRemark:
           return this.api.tx.utility.batchAll([
             this.api.tx.assets.burn('', 0),
@@ -306,21 +326,29 @@ export class BaseApi<T = void> extends ApiAccount<T> {
   }
 
   /**
-   * Calc all required network fees. The result will be written to `NetworkFee` object.
-   *
-   * For example, `api.NetworkFee[Operation.AddLiquidity]`
+   * Publish one fee snapshot after all payment queries settle. An unavailable
+   * quote is omitted and retried on the next run. The optional guard lets the
+   * subscriber revoke a calculation on disconnect or a newer cached result.
    */
-  public async calcStaticNetworkFees(): Promise<void> {
-    const operations = Object.keys(this.NetworkFee) as Operation[];
+  public async calcStaticNetworkFees(isCurrent: () => boolean = () => true): Promise<void> {
+    const revision = ++this.staticFeeRevision;
+    const chain = this.connection?.api;
+    const operations = Object.keys(this.staticNetworkFeeDefaults) as Operation[];
+    const fees = {} as NetworkFeesObject;
 
-    const operationsPromises = operations.map(async (operation) => {
-      const extrinsic = this.getEmptyExtrinsic(operation);
+    await Promise.allSettled(
+      operations.map(async (operation) => {
+        const extrinsic = this.getEmptyExtrinsic(operation);
+        if (!extrinsic && requiredFeeQuotes.has(operation)) return;
 
-      if (extrinsic) {
-        this.NetworkFee[operation] = await this.getTransactionFee(extrinsic);
-      }
-    });
+        fees[operation] = extrinsic
+          ? await this.getTransactionFee(extrinsic, { strict: true })
+          : this.staticNetworkFeeDefaults[operation];
+      })
+    );
 
-    await Promise.allSettled(operationsPromises);
+    if (revision === this.staticFeeRevision && chain === this.connection?.api && isCurrent()) {
+      this.NetworkFee = fees;
+    }
   }
 }

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchBotMarketSnapshot } from '@/features/bot-trading/market';
 import { toCodec } from '@/features/bot-trading/amounts';
+import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
 import type { AgentStatus, AgentSwapQuote, AgentSwapRequest, PolkaswapAgentApi } from '@/features/agent-trading/types';
 import type { BotAsset, BotDefinition } from '@/features/bot-trading/types';
 import { botFixture } from './fixtures';
@@ -63,7 +65,156 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** Match the agent's single-leg natural amounts and raw codec metadata for a direct XYK buy. */
+function superSmartMarket(amount = '2', poolFee = '0.012') {
+  const bot = botFixture();
+  bot.status = 'running';
+  bot.assetIn = bot.policy.feeAsset = XOR;
+  bot.assetOut = DAI;
+  bot.strategy = {
+    ...bot.strategy,
+    kind: 'rules',
+    amount,
+    positionMode: 'round-trip',
+    exitFloor: 'quote-target',
+    quotePolicy: 'super-smart',
+  };
+  const pair = quoteFor(XOR, DAI, amount, '4', '3.9');
+  const leg = {
+    market: 'XYKPool',
+    input: XOR.address,
+    output: DAI.address,
+    income: amount,
+    outcome: '3.9',
+    fee: poolFee,
+  };
+  const fee = toCodec(leg.fee, XOR.decimals);
+  const quote = {
+    ...pair,
+    dexId: 0,
+    liquiditySources: [LiquiditySourceTypes.XYKPool, LiquiditySourceTypes.OrderBook],
+    distribution: [[leg]],
+    liquidityProviderFee: fee,
+    raw: { amount: pair.amountOutMeta.codec, amountWithoutImpact: pair.amountWithoutImpactMeta.codec, fee },
+  };
+  const h = harness(bot);
+  h.quoteSwap.mockResolvedValue(quote);
+  return { ...h, quote, leg };
+}
+
 describe('unsigned bot market snapshots', () => {
+  it.each([
+    ['2', '0.012'],
+    ['2.000000000000000001', '0.012000000000000001'],
+  ])(
+    'marks %s XOR at the SDK net spot for running Super Smart paper DAI without a second quote',
+    async (amount, fee) => {
+      const h = superSmartMarket(amount, fee);
+      const mark = await fetchBotMarketSnapshot(h.agent, h.bot);
+      expect(mark).toMatchObject({ close: '0.497', feeClose: '1' });
+      expect(h.quoteSwap).toHaveBeenCalledTimes(1);
+      expect(h.forbidden).not.toHaveBeenCalled();
+    }
+  );
+  it('uses the same net mark for a Flex paper session quoted at the approved ceiling', async () => {
+    const { bot, agent, quoteSwap } = superSmartMarket('3', '0.018');
+    bot.strategy.quotePolicy = 'super-smart-flex';
+    expect(await fetchBotMarketSnapshot(agent, bot)).toMatchObject({ close: '0.7455', feeClose: '1' });
+    expect(quoteSwap).toHaveBeenCalledTimes(1);
+  });
+
+  it('admits live Smart at its ceiling while withholding guarded depth from older live revisions', async () => {
+    const { bot, agent, quoteSwap, forbidden } = superSmartMarket('3', '0.018');
+    bot.mode = 'live';
+    bot.strategy.quotePolicy = 'super-smart-orbit';
+    bot.policy.maxTradeCodec[XOR.address] = toCodec('3', XOR.decimals);
+    expect(await fetchBotMarketSnapshot(agent, bot)).toMatchObject({
+      close: '0.7455',
+      guardedImpactPercent: '2.5',
+    });
+    bot.strategy.quotePolicy = 'super-smart-curve';
+    const old = await fetchBotMarketSnapshot(agent, bot);
+    expect(old.close).toBe('0.75');
+    expect(old.guardedImpactPercent).toBeUndefined();
+    expect(quoteSwap).toHaveBeenCalledTimes(2);
+    expect(forbidden).not.toHaveBeenCalled();
+  });
+
+  it('rounds guarded impact up from one direct XYK quote at the reviewed ceiling only', async () => {
+    const { bot, agent, quoteSwap, quote, leg, forbidden } = superSmartMarket('3', '0.018');
+    bot.strategy.quotePolicy = 'super-smart-guarded';
+    bot.policy.maxTradeCodec[XOR.address] = toCodec('3', XOR.decimals);
+    const pair = quoteFor(XOR, DAI, '3', '6', '5.9');
+    const direct = {
+      ...quote,
+      ...pair,
+      raw: { ...quote.raw, amount: pair.amountOutMeta.codec, amountWithoutImpact: pair.amountWithoutImpactMeta.codec },
+      distribution: [[{ ...leg, outcome: '5.9' }]],
+    };
+    quoteSwap.mockResolvedValueOnce(direct);
+    expect((await fetchBotMarketSnapshot(agent, bot)).guardedImpactPercent).toBe('1.666666666666666667');
+    expect(quoteSwap).toHaveBeenCalledTimes(1);
+    for (const patch of [
+      { distribution: [[leg, leg]] },
+      { raw: { ...quote.raw, amount: '1' } },
+      { request: { ...quote.request, slippageTolerance: '0.1' } },
+    ]) {
+      quoteSwap.mockResolvedValueOnce({ ...quote, ...patch });
+      expect((await fetchBotMarketSnapshot(agent, bot)).guardedImpactPercent).toBeUndefined();
+    }
+    bot.policy.maxTradeCodec[XOR.address] = toCodec('4', XOR.decimals);
+    expect((await fetchBotMarketSnapshot(agent, bot)).guardedImpactPercent).toBeUndefined();
+    bot.strategy.quotePolicy = 'super-smart-pulse';
+    bot.policy.maxTradeCodec[XOR.address] = toCodec('3', XOR.decimals);
+    expect((await fetchBotMarketSnapshot(agent, bot)).guardedImpactPercent).toBeUndefined();
+    expect(forbidden).not.toHaveBeenCalled();
+  });
+
+  it('does not deduct the pool fee from a reverse DAI input', async () => {
+    const { bot, agent, quoteSwap, quote, leg } = superSmartMarket();
+    bot.assetIn = DAI;
+    bot.assetOut = XOR;
+    quoteSwap.mockResolvedValueOnce({
+      ...quote,
+      ...quoteFor(DAI, XOR, '2', '4', '3.9'),
+      distribution: [[{ ...leg, input: DAI.address, output: XOR.address }]],
+    });
+    expect((await fetchBotMarketSnapshot(agent, bot)).close).toBe('0.5');
+  });
+  it('keeps the original mark for indirect, split or unverifiable pool fees', async () => {
+    const { bot, agent, quoteSwap, quote, leg } = superSmartMarket();
+    for (const patch of [
+      { dexId: 1 },
+      { route: [XOR.address, 'intermediate', DAI.address] },
+      { liquiditySources: [] },
+      { distribution: null },
+      { distribution: [[leg, leg]] },
+      { distribution: [[leg], [leg]] },
+      { distribution: [[{ ...leg, market: 'OrderBook' }]] },
+      { distribution: [[{ ...leg, input: DAI.address }]] },
+      { distribution: [[{ ...leg, income: '1' }]] },
+      { distribution: [[{ ...leg, outcome: '4' }]] },
+      { distribution: [[{ ...leg, fee: '0.013' }]] },
+      { liquidityProviderFee: '0' },
+      { raw: { ...quote.raw, fee: '0' } },
+      { raw: { ...quote.raw, amountWithoutImpact: '1' } },
+    ]) {
+      quoteSwap.mockResolvedValueOnce({ ...quote, ...patch });
+      expect((await fetchBotMarketSnapshot(agent, bot)).close).toBe('0.5');
+    }
+  });
+  it('leaves creation caps, live bots, goals, campaigns and other strategies unchanged', async () => {
+    const { bot, agent } = superSmartMarket();
+    const variants: Partial<BotDefinition>[] = [
+      { status: 'idle' },
+      { mode: 'live' },
+      { goal: { title: 'Goal', targetReturnPercent: '20', maxLossPercent: '5', durationMs: 60_000 } },
+      { discoveryCampaignId: 'campaign' },
+      { strategy: { ...bot.strategy, quotePolicy: 'smart' } },
+    ];
+    for (const variant of variants)
+      expect((await fetchBotMarketSnapshot(agent, { ...bot, ...variant })).close).toBe('0.5');
+  });
   it('uses the exact requested size and no-impact price without requiring a wallet or creating an intent', async () => {
     const h = harness();
     h.status.wallet.connected = false;

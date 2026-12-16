@@ -7,6 +7,7 @@ import StoreProductGallery from '@/features/store/components/StoreProductGallery
 import messages from '@/features/store/messages.en.json';
 import StorePage from '@/features/store/pages/StorePage.vue';
 import type { CommunityStoreCatalog, CommunityStoreOrder } from '@/features/store/types';
+import type { useCommunityStore } from '@/features/store/useCommunityStore';
 
 const shared = vi.hoisted(() => ({ context: null as ReturnType<typeof createContext> | null }));
 
@@ -89,7 +90,7 @@ function createContext() {
         : null
     ),
     refreshOrder: vi.fn(async () => {}),
-    recoverOrder: vi.fn(async (_id: string, _token: string) => {}),
+    recoverOrder: vi.fn<ReturnType<typeof useCommunityStore>['recoverOrder']>(),
     createPayment: vi.fn(async (_element: HTMLElement) => () => {}),
     resetOrder: vi.fn(),
   };
@@ -146,6 +147,11 @@ describe('community Store page', () => {
     await flushPromises();
     expect(wrapper.find('[data-testid="store-new-order"]').exists()).toBe(true);
     expect(wrapper.text()).toContain('Fulfillment volunteers have been notified.');
+    shared.context!.busy.value = true;
+    await flushPromises();
+    expect(wrapper.get('[data-testid="store-new-order"]').attributes('disabled')).toBeDefined();
+    shared.context!.busy.value = false;
+    await flushPromises();
     await wrapper.get('[data-testid="store-new-order"]').trigger('click');
     await flushPromises();
     expect(createUrl).toHaveBeenCalledOnce();
@@ -443,6 +449,40 @@ describe('community Store page', () => {
     expect(window.location.href).not.toContain('private-recovery-token');
   });
 
+  it('blocks new checkout and manual lookup until the previous session finishes restoring', async () => {
+    openStore();
+    shared.context!.loading.value = true;
+    const wrapper = render();
+    await wrapper.get('#store-recover-id').setValue('order-public-123');
+    await wrapper.get('#store-recover-token').setValue('private-recovery-token');
+    const checkout = wrapper.get('[data-testid="store-checkout"]');
+    const recover = wrapper.get('.store-recover__form button');
+    expect.soft(checkout.attributes('disabled')).toBeDefined();
+    expect.soft(recover.attributes('disabled')).toBeDefined();
+    shared.context!.loading.value = false;
+    await flushPromises();
+    expect(checkout.attributes('disabled')).toBeUndefined();
+    expect(recover.attributes('disabled')).toBeUndefined();
+  });
+
+  it('keeps the reviewed quantity fixed while its private order is saving', async () => {
+    openStore();
+    const wrapper = render();
+    const [decrease, increase] = wrapper.findAll('.store-quantity button');
+    await increase.trigger('click');
+    await wrapper.get('[data-testid="store-checkout"]').trigger('click');
+    shared.context!.busy.value = true;
+    await flushPromises();
+    expect.soft(decrease.attributes('disabled')).toBeDefined();
+    expect.soft(increase.attributes('disabled')).toBeDefined();
+    await increase.trigger('click');
+    expect(wrapper.get('.store-quantity output').text()).toBe('2');
+    shared.context!.busy.value = false;
+    await flushPromises();
+    await decrease.trigger('click');
+    expect(wrapper.get('.store-quantity output').text()).toBe('1');
+  });
+
   it('does not submit without valid delivery fields, agreement, and a supported quote', async () => {
     openStore();
     shared.context!.isConnected.value = true;
@@ -498,10 +538,76 @@ describe('community Store page', () => {
     expect(shared.context!.createPayment).not.toHaveBeenCalled();
   });
 
+  it('shows missing details by the recovery button and clears the alert on edit', async () => {
+    const wrapper = render();
+    const form = wrapper.get('.store-recover__form');
+    await form.get('#store-recover-id').setValue('  ');
+    expect(form.get('button').attributes('disabled')).toBeUndefined();
+    await form.trigger('submit');
+    expect(form.get('[role="alert"]').text()).toBe(messages.recoverRequired);
+    for (const input of form.findAll('input')) {
+      expect(input.attributes('aria-describedby')).toBe(form.get('[role="alert"]').attributes('id'));
+    }
+    expect(shared.context!.recoverOrder).not.toHaveBeenCalled();
+    await form.get('#store-recover-id').setValue('789798');
+    expect(form.find('[role="alert"]').exists()).toBe(false);
+  });
+
+  it('keeps a failed lookup beside the fields even when another receipt is open and refreshed', async () => {
+    const state = shared.context!;
+    state.order.value = { ...exampleOrder, status: 'shipped' };
+    state.status.value = 'shipped';
+    state.recoverOrder.mockResolvedValue({ ok: false, message: messages.recoverFailed });
+    const wrapper = render();
+    const form = wrapper.get('.store-recover__form');
+    const token = form.get<HTMLInputElement>('#store-recover-token');
+    await form.get('#store-recover-id').setValue('789798');
+    await token.setValue('mistyped');
+    await form.trigger('submit');
+    await flushPromises();
+    expect(form.get('[role="alert"]').text()).toBe(messages.recoverFailed);
+    expect(wrapper.findAll('[role="alert"]')).toHaveLength(1);
+    expect(token.attributes('type')).toBe('password');
+    expect(token.element.value).toBe('mistyped');
+    expect(wrapper.text()).not.toContain('mistyped');
+    state.error.value = messages.statusUnavailable;
+    await flushPromises();
+    expect(form.get('[role="alert"]').text()).toBe(messages.recoverFailed);
+    await token.setValue('corrected');
+    expect(form.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.get('[role="alert"]').text()).toBe(messages.statusUnavailable);
+  });
+
+  it('returns focus to the same receipt only after the corrected code succeeds', async () => {
+    const state = shared.context!;
+    state.order.value = { ...exampleOrder, status: 'shipped' };
+    state.status.value = 'shipped';
+    state.recoverOrder
+      .mockResolvedValueOnce({ ok: false, message: messages.recoverFailed })
+      .mockResolvedValueOnce({ ok: true });
+    const wrapper = render();
+    const focus = vi.spyOn(wrapper.get<HTMLElement>('[data-testid="store-receipt"]').element, 'focus');
+    const form = wrapper.get('.store-recover__form');
+    const token = form.get<HTMLInputElement>('#store-recover-token');
+    await form.get('#store-recover-id').setValue(exampleOrder.orderId);
+    await token.setValue('wrong-code');
+    await form.trigger('submit');
+    await flushPromises();
+    expect(focus).not.toHaveBeenCalled();
+    expect(token.element.value).toBe('wrong-code');
+    await token.setValue(exampleOrder.recoveryToken);
+    await form.trigger('submit');
+    await flushPromises();
+    expect(focus).toHaveBeenCalledOnce();
+    expect(token.element.value).toBe('');
+    expect(form.find('[role="alert"]').exists()).toBe(false);
+  });
+
   it('recovers an order through the relay with a private code, never URL navigation', async () => {
     shared.context!.recoverOrder.mockImplementation(async () => {
       shared.context!.order.value = { ...structuredClone(exampleOrder), status: 'shipped' };
       shared.context!.status.value = 'shipped';
+      return { ok: true };
     });
     const wrapper = render();
     await wrapper.get('#store-recover-id').setValue('order-public-123');

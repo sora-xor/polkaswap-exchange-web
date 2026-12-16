@@ -1,8 +1,15 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 
 import { Status } from '@soramitsu-ui/ui/types';
 
 const ZERO = FPNumber.ZERO;
+
+/** Treat incomplete, signed or sub-unit edits as empty for vault previews and submission checks. */
+export function parseVaultAmount(value: string, decimals?: number): FPNumber {
+  if (!/^\d+(?:\.\d*)?$/.test(value)) return ZERO;
+  const amount = FPNumber.fromNatural(value, decimals);
+  return amount.isFinity() && amount.isGtZero() ? amount : ZERO;
+}
 
 export function subtractWithFloor(value: FPNumber, amount: FPNumber): FPNumber {
   const result = value.sub(amount);

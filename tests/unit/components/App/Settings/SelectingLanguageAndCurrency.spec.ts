@@ -153,6 +153,7 @@ describe('settings dialogs (BVT)', () => {
         stubs: {
           DialogBase: defineComponent({
             name: 'DialogBase',
+            props: ['blurOverlay'],
             template: '<div><slot /><slot name="title" /></div>',
           }),
           SearchInput: defineComponent({
@@ -180,6 +181,8 @@ describe('settings dialogs (BVT)', () => {
     });
 
     expect(store.selectLanguageDialogVisibility).toBe(true);
+    expect(wrapper.getComponent({ name: 'DialogBase' }).props('blurOverlay')).toBe(false);
+    const scrollContainer = wrapper.get('.select-language-scrollbar').element;
 
     const vm = wrapper.vm as {
       query: string;
@@ -196,6 +199,8 @@ describe('settings dialogs (BVT)', () => {
     vm.query = 'fr';
     await flushPromises();
 
+    expect(wrapper.get('.select-language-scrollbar').element).toBe(scrollContainer);
+    expect(wrapper.get('.select-language-list__item').attributes('size')).toBe('lg');
     expect(vm.filteredEntries).toHaveLength(1);
     expect(vm.filteredEntries[0]).toMatchObject({
       key: 'fr',
@@ -220,8 +225,18 @@ describe('settings dialogs (BVT)', () => {
     expect(selectLanguageDialogSource).toContain('.select-language-list {');
     expect(selectLanguageDialogSource).toContain('flex-direction: column;');
     expect(selectLanguageDialogSource).toContain('box-sizing: border-box;');
-    expect(selectLanguageDialogSource).toContain('padding: 6px;');
     expect(selectLanguageDialogSource).toContain('overflow-x: hidden;');
+  });
+
+  it('keeps the final language row and its focus indicators clear of the scroll edges', () => {
+    const listStyles = selectLanguageDialogSource.match(/\.select-language-list\s*\{([^}]*)\}/)?.[1];
+    const rowStyles = selectLanguageDialogSource.match(/\.select-language-list__item\s*\{([\s\S]*?)\n\}/)?.[1];
+
+    expect(selectLanguageDialogSource).toMatch(/\.select-language-scrollbar\.el-scrollbar\s*\{[^}]*flex: 0 1 462px;/);
+    expect(listStyles).not.toContain('height:');
+    expect(listStyles).toContain('padding: 6px 12px 6px 6px;');
+    expect(rowStyles).toContain('--tw-ring-inset: inset;');
+    expect(rowStyles).toMatch(/&:focus-visible\s*\{\s*outline-offset: -4px !important;/);
   });
 
   it('uses the shared search focus helper for currency selection instead of raw autofocus', () => {
@@ -231,6 +246,16 @@ describe('settings dialogs (BVT)', () => {
     expect(selectCurrencyDialogSource).toContain('ref="search"');
     expect(selectCurrencyDialogSource).toContain('void focusSearchInput()');
     expect(selectCurrencyDialogSource).not.toContain('autofocus');
+  });
+
+  it('keeps the currency focus ring and keyboard outline inside the row and clear of the scrollbar', () => {
+    const rowStyles = selectCurrencyDialogSource.match(/\.select-currency-list__item\s*\{([\s\S]*?)\n\}/)?.[1];
+
+    expect(rowStyles).toContain('--tw-ring-inset: inset;');
+    expect(rowStyles).toContain('margin-right: 10px;');
+    expect(rowStyles).toContain('flex-shrink: 0;');
+    expect(rowStyles).toContain('min-height: 66px;');
+    expect(rowStyles).toMatch(/&:focus-visible\s*\{\s*outline-offset: -4px !important;/);
   });
 
   it('filters and selects a currency', async () => {

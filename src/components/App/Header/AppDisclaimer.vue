@@ -1,5 +1,6 @@
 <template>
   <s-modal
+    :key="isSwapPage ? 'modal' : 'panel'"
     v-model:show="disclaimerVisibility"
     :teleport-to="useViewportModal ? 'body' : null"
     :absolute="!useViewportModal"
@@ -54,12 +55,12 @@
 import { ref, computed, useId, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
+import { resolveDisclaimerVisibilityOnRouteChange } from '@/app/shell/policies/resolveDisclaimerVisibilityOnRouteChange';
 import { useTranslation } from '@/composables/useTranslation';
 import { Links, PageNames } from '@/consts';
 import { SModal } from '@/lib/soramitsu-ui/components/Modal';
 import { useSettingsStore } from '@/stores/settings';
 import { escapeHtml, sanitizeHtml } from '@/utils/sanitize';
-import { resolveDisclaimerVisibilityOnRouteChange } from '@/views/utils/resolveDisclaimerVisibilityOnRouteChange';
 
 defineOptions({ name: 'AppDisclaimer' });
 
@@ -147,6 +148,59 @@ watch(disclaimerVisibility, (visible) => {
     @include focus-outline;
   }
 }
+
+// Reopened terms share the available space with the page and scroll independently.
+.s-modal__root.disclaimer-modal--nonblocking[data-absolute] {
+  position: static;
+  z-index: auto;
+  box-sizing: border-box;
+  flex: 0 0 min(50%, 400px);
+  min-height: 0;
+  align-items: stretch;
+  padding-block-end: 0;
+
+  .s-modal__modal {
+    z-index: auto;
+    align-items: flex-start;
+  }
+
+  .disclaimer {
+    max-height: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  // Let the heading scroll with the terms when a landscape phone has little vertical space.
+  @media (max-height: 480px) {
+    .disclaimer {
+      display: block;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-block: $inner-spacing-small;
+    }
+
+    .disclaimer__header {
+      margin-bottom: $inner-spacing-mini;
+    }
+
+    .disclaimer__text {
+      overflow: visible;
+    }
+  }
+}
+
+// Leave room for the expanded menu, the full wallet card and the gutters.
+$notice-width: 400px;
+@media (min-width: $sidebar-max-width + $inner-window-width + $notice-width + 3 * $inner-spacing-medium) {
+  .app-main--wallet .app-body:has(> .disclaimer-modal--nonblocking) {
+    flex-direction: row-reverse;
+
+    > .disclaimer-modal--nonblocking {
+      flex-basis: $notice-width + $inner-spacing-medium;
+      padding-block-end: $inner-spacing-medium;
+      padding-inline-start: 0;
+    }
+  }
+}
 </style>
 
 <style lang="scss" scoped>
@@ -190,11 +244,29 @@ watch(disclaimerVisibility, (visible) => {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-right: 12px;
+    padding-inline-end: 12px;
     font-size: 16px;
     font-weight: 400;
     line-height: 1.6;
     color: var(--s-color-base-content-primary);
+
+    // The modal focuses the terms on open. Anchor the marker to the dialog so it stays put during scroll.
+    @media (forced-colors: none) {
+      &:focus-visible {
+        outline: none !important;
+
+        &::before {
+          content: '';
+          position: absolute;
+          margin-inline-start: -10px;
+          margin-block-start: 3px;
+          width: 3px;
+          height: 20px;
+          border-radius: 2px;
+          background-color: var(--s-color-focus-ring);
+        }
+      }
+    }
 
     h3 {
       font-size: 16px;
@@ -262,26 +334,6 @@ watch(disclaimerVisibility, (visible) => {
   justify-content: center;
   align-items: center;
   padding: 16px;
-}
-
-:global(.s-modal__root.disclaimer-modal--nonblocking) {
-  justify-content: flex-end !important;
-  align-items: flex-start !important;
-  padding-top: 16px !important;
-  padding-right: 0 !important;
-  pointer-events: none;
-}
-
-:global(.s-modal__root.disclaimer-modal--nonblocking .s-modal__modal) {
-  pointer-events: none;
-  width: auto;
-}
-
-:global(.s-modal__root.disclaimer-modal--nonblocking .disclaimer) {
-  pointer-events: auto;
-  width: 400px;
-  max-width: calc(100vw - 32px);
-  margin-right: 16px;
 }
 
 :global(.disclaimer-modal__dialog) {

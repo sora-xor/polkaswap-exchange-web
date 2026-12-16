@@ -117,6 +117,8 @@
     "amountText": "數量",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "已隱藏的資產",
+        "hide": "隱藏資產",
         "receive": "接收 {symbol}",
         "remove": "移除資產",
         "select": "選擇資產"
@@ -196,6 +198,10 @@
     },
     "backText": "返回",
     "balanceText": "餘額",
+    "blockArrivals": {
+        "description": "每個點代表這裡收到的一個 SORA v2 區塊。波形越寬，接收兩個區塊的時間間隔越長。",
+        "label": "區塊接收時間"
+    },
     "blockNumberText": "區塊編號",
     "bots": {
         "above": "高於閾值時賣出",
@@ -741,6 +747,7 @@
             "noData": "等待市場資料",
             "noSignal": "無交易信號",
             "paused": "交易已暫停",
+            "quoteSkipped": "報價未達目標。未執行兌換，也未收取費用。",
             "scheduled": "計劃買入",
             "sessionPaused": "會話已暫停。請獲取最新資料並重新授權後恢復。",
             "started": "模擬會話已啓動",
@@ -748,7 +755,8 @@
             "threshold": "已達到價格閾值",
             "trade": "兌換",
             "warmup": "正在收集足夠的已完成 K 線",
-            "continued": "工作階段已繼續"
+            "continued": "工作階段已繼續",
+            "breakEven": "繼續持有：現在賣出會使機器人的資金低於起始預算。"
         },
         "export": "導出",
         "externalSigning": "您的外部錢包會要求為每筆交易簽名。",
@@ -1231,7 +1239,8 @@
                 "stepConfirm": "勾選核取方塊後即可啟動。機器人只能在這些限額內兌換。",
                 "stepPassword": "輸入錢包密碼",
                 "stepWallet": "在錢包中核准每筆兌換",
-                "title": "啟動實盤：{symbol} 機器人"
+                "title": "啟動實盤：{symbol} 機器人",
+                "untested": "未以歷史資料測試。機器人僅使用即時價格，並始終在這些限額內執行。"
             },
             "disclaimer": "結果以 {start} 至 {end} 的 SORA 資金池資料模擬，並採用目前費用（{fee} XOR 網路手續費、{swap}% 資金池手續費）及 0.5% 滑價計算。過往績效不保證未來報酬。",
             "drawdown": "最大跌幅",
@@ -1261,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "可用",
                 "thin": "資金池過小",
-                "watch": "暫無機器人"
+                "watch": "暫無機器人",
+                "live": "僅即時價格"
             },
             "mesh": {
                 "summary": "通過 {robust} 個 · 淘汰 {killed} 個",
@@ -1346,9 +1356,20 @@
                 "neutralAbove": "價格相對其 {window} 小時均價為 {value}。機器人在 {threshold} 或更高時買入。",
                 "warmup": "近期價格還不夠，暫時無法檢查規則。",
                 "unavailable": "目前無法取得近期價格。"
+            },
+            "live": {
+                "title": "無歷史資料測試",
+                "pool": "資金池現有 {xor} XOR 與 {token} {symbol}",
+                "note": "此資金池太新，無法用歷史資料測試。機器人使用即時價格：價格大跌後買入 {symbol}，回升後賣出。",
+                "dip": "下跌多少後買入",
+                "costs": "每次兌換約需 {fee} XOR，另加 {swap}% 資金池手續費。",
+                "roundTrip": "賣出點已涵蓋一買一賣的成本：價格影響與費用合計約 {cost}%。",
+                "breakEven": "僅當扣除費用後機器人的資金仍高於起始預算時，才會賣出。"
             }
         },
         "studio": {
+            "activeRangeTarget": "按參考價計算，買入報價對應的代幣數量必須足以涵蓋訂單金額和兩筆費用。日內振幅達到 15% 時，需額外涵蓋 15%。淨報酬率至少達到 5% 才會全部賣出。當 XOR 餘額比初始餘額增加至少 10% 時，停止買入。尚未賣出的部位可能貶值。",
+            "adaptiveTarget": "只有已入帳的獲利可用於提高訂單金額。手續費準備金另行保留。買入時的價格影響最高為設定上限的 85%。若單筆訂單上限不超過 3 XOR，且兩筆網路手續費合計不超過初始訂單金額的 12%，每次增加的金額最多為獲利的 70%，且不得超過初始金額的 45%。提高訂單金額後持倉 12 至 24 小時，機器人在上述條件下可接受 1.5% 的淨收益，其他情況下為 2%。價格檢查可能阻止買入。實際回撤可能超過預估。",
             "botName": "{idea} · {symbol}",
             "calculating": "正在計算…",
             "chart": {
@@ -1371,7 +1392,17 @@
                 "summary": "前後兩段共買入 {buys} 次、賣出 {sells} 次。",
                 "title": "價格與交易"
             },
+            "costGuard": "當預估成本超過買賣價差時，略過買入。",
+            "curveTarget": "即使尚未獲利，首筆訂單也可能多用 17.5% 的資金。只有價格影響不超過 2.5% 時，機器人才允許這項增幅。後續訂單的增額僅使用已入帳的獲利。手續費準備金另行保留。買入時的價格影響最高為設定上限的 85%。交易可能虧損。",
+            "dynamicMaximum": "單筆訂單上限",
+            "dynamicRange": "基準訂單 {base} XOR · 最高 {max} XOR",
+            "dynamicRecoveryTarget": "行情平穩時，按參考價計算的價值可能低於訂單金額與費用總和，差額最多為訂單金額的 6%。若剩餘時間超過 24 小時且先前獲利低於訂單金額的 30%，每批代幣在持有的前 6 小時內，扣除費用後的目標收益為 25%。否則，首批代幣在持有的前 18 小時內，扣除費用後的目標收益為 10%，之後可接受保本賣出。後續每批目標為 12%，之後降至 5%、3% 或保本。結束前 12 小時停止買入。最後 6 小時內可虧損賣出，允許的虧損最高為訂單金額的 25%。未賣出的代幣可能虧損更多。買入檢查按訂單金額的至少 9% 估算費用，僅收取實際費用。",
+            "dynamicTarget": "每次增加的金額不得超過已完成賣出交易的淨利，也不得超過初始金額的 50%。尚未售出的 DAI 不能用來提高訂單金額，手續費準備金另行保留。買入時的價格影響最高為設定上限的 85%。若提高訂單金額後已持倉 12 至 24 小時，機器人可接受扣除手續費後 2% 的收益。",
+            "earlierTests": "先前的 {days} 天測試",
+            "edgeTarget": "即使尚未獲利，首筆訂單也可能多用 15% 的資金。只有價格影響不超過 2.5% 時，機器人才允許這項增幅。後續訂單的增額僅使用已入帳的獲利。手續費準備金另行保留。買入時的價格影響最高為設定上限的 85%。交易可能虧損。",
             "fairness": "前半段用於調整，後半段用於檢驗。如果您不斷修改設定，直到後半段看起來不錯，這就不再是公平的檢驗了。過往績效不保證未來報酬。",
+            "fixedTerms": "如要變更這些已審核的設定，請建立新的模擬交易機器人。",
+            "guardedTarget": "機器人可將訂單金額降至基準金額的 75% 或 50%，也可略過該訂單。風險預算為帳戶淨值峰值的 8%，僅用於評估新買單。實際虧損可能更大。若賣出受限或無法賣出，該部位按零計入淨值。只有完成賣出後，可用的 XOR 餘額才會增加。",
             "idea": "想法",
             "intro": "選擇一個市場和一個想法，然後用 SORA 資金池的歷史資料調整它的規則。所有圖表顯示的都是同一個選擇：點選 3D 圖中的柱子、拖曳價格圖上的線，或在最後一張圖中篩選線條。",
             "labImportInvalid": "此策略工作室草稿無效，或其代幣中繼資料無法取得。執行實驗前，請從工作室重新開啟。",
@@ -1386,9 +1417,15 @@
                 "title": "不同設定的結果"
             },
             "loading": "正在載入歷史資金池資料…",
+            "lotCost": "等到預估賣出所得足以抵銷本次買入成本和兩筆網路費再賣出。實際賣出時仍可能損失 XOR。",
             "market": "市場",
+            "momentumTarget": "行情平穩時，按日內最高價計算，首次買入的代幣價值可以低於訂單金額與費用總和，差額最多為訂單金額的 6%。首批代幣在持有的前 18 小時內，扣除費用後的目標收益為 10%，之後可接受保本賣出。後續每批目標為 12%，接近結束時降至 5% 或保本。結束前 12 小時停止買入。最後 6 小時內可虧損賣出，允許的虧損最高為訂單金額的 25%。未賣出的代幣可能虧損更多。",
             "newIdea": "新",
             "openLab": "在策略實驗室中開啟",
+            "openLot": "仍持倉",
+            "orbitRecoveryTarget": "價格回落時，即使按最近收盤價估算的價值低於成本，差額在訂單金額的 15% 以內，「智慧」仍可能買入。若在交易時段初期這樣買入，持有滿 1 小時但未滿 18 小時期間，淨收益目標可設為 2%。結束前 12 小時停止買入。最後 6 小時內可虧損賣出，允許的虧損最高為訂單金額的 25%。未賣出的代幣可能虧損更多。買入檢查按訂單金額的至少 9% 估算費用，僅收取實際費用。",
+            "orbitRisk": "機器人可將訂單金額降至基準金額的 75% 或 50%，也可略過該訂單。僅首筆訂單還可使用基準金額的 97.5% 或 87.5%。風險預算為帳戶淨值峰值的 8%，僅用於評估新買單。實際虧損可能更大。若賣出受限或無法賣出，該部位按零計入淨值。只有完成賣出後，可用的 XOR 餘額才會增加。",
+            "orbitTarget": "即使尚未獲利，首筆訂單也可能多用 15%、17.5% 或 20% 的資金。只有價格影響不超過 2.5% 時，機器人才允許這項增幅。後續訂單的增額僅使用已入帳的獲利。手續費準備金另行保留。買入時的價格影響最高為設定上限的 85%。交易可能虧損。",
             "outcomes": {
                 "first": "前半段",
                 "holding": "持有時間",
@@ -1409,6 +1446,7 @@
                 "amount": "每次買入金額",
                 "average": "賣出均價週期",
                 "buy": "低於均價買入",
+                "ceiling": "高於均價的最大幅度",
                 "choppy": "單向占比",
                 "choppyWindow": "震盪週期",
                 "drop": "急跌幅度",
@@ -1427,14 +1465,32 @@
                 "percentile": "最罕見小時",
                 "pull": "拉回力道",
                 "pullWindow": "拉回週期",
+                "rise": "24 小時最低漲幅",
                 "rsiWindow": "統計期間",
                 "sell": "高於均價賣出",
                 "window": "均價週期"
             },
+            "positionOpen": "仍持有 {amount} {symbol}。結果已計入預估賣出成本。",
+            "positionUnpriced": "仍持有 {amount} {symbol}。受機器人交易限制，無法全數賣出，因此這筆持倉在結果中以 0 XOR 計算。",
+            "quoteTarget": "以訊號出現時的均價計算，買入時最少能收到的代幣價值必須涵蓋訂單金額、兩筆網路費及訂單金額的 10% 作為緩衝。扣除兩筆費用後，賣出所得必須比訂單金額至少高 5%。持倉可能一直無法賣出，也可能貶值。",
+            "rangeSwitchTarget": "按參考價計算，買入報價對應的代幣數量必須足以涵蓋訂單金額和兩筆費用。市場走弱或波動加劇時，最多需額外涵蓋 15%。淨報酬率至少達到 10% 才會全部賣出。尚未賣出的部位可能貶值。",
+            "reboundTarget": "行情平穩時，按參考價計算的價值可能低於訂單金額與費用總和，差額最多為訂單金額的 6%。首批代幣在持有的前 18 小時內，扣除費用後的目標收益為 10%，之後可接受保本賣出。後續每批目標為 12%，之後降至 5%、3% 或保本。結束前 12 小時停止買入。最後 6 小時內可虧損賣出，允許的虧損最高為訂單金額的 25%。未賣出的代幣可能虧損更多。買入檢查按訂單金額的至少 9% 估算費用，僅收取實際費用。模擬買入的價格影響最高可達設定上限的 95%。",
             "recipes": {
+                "active-range": {
+                    "idea": "以近期價格的上四分位數為基準，提高買入頻率。波動區間擴大時，改用過去 24 小時的資料。",
+                    "name": "活躍區間"
+                },
+                "base": {
+                    "idea": "價格大幅下跌後，等賣壓減弱再買入一次。價格急漲或回升至均價上方時，將全部持倉換回 XOR。",
+                    "name": "深度回檔"
+                },
                 "breakout": {
                     "idea": "價格創新高時買入，創新低時賣出。",
                     "name": "創新高"
+                },
+                "daily": {
+                    "idea": "過去 24 小時價格上漲但仍低於均價時，買入一次。價格急漲或回升至均價上方時嘗試賣出。",
+                    "name": "單日回升"
                 },
                 "dip": {
                     "idea": "價格明顯低於近期均價時買入，回升後賣出。現成機器人用的就是這個想法。",
@@ -1448,17 +1504,45 @@
                     "idea": "只在價格近期每次變動後都被拉回均價附近時逢低買入。",
                     "name": "回彈市場"
                 },
+                "exhaustion": {
+                    "idea": "當代幣價格遠低於均價且近期跌幅占主導時，買入一次。價格急漲或回升至均價上方時，將全部持倉換回 XOR。",
+                    "name": "超賣折價"
+                },
+                "momentum-range": {
+                    "idea": "短暫上漲後，若價格低於回溯期初價格的 110%，且日內振幅低於 40%，交易初期的首次買入可參考日內最高價。",
+                    "name": "動能區間"
+                },
+                "momentum-swing": {
+                    "idea": "三天內漲幅達到 3% 以上，可滿足首次買入的條件之一。振幅較大時，價格須接近最近兩天的最高價。獲利較多後，接近結束時再次買入可減少預留的緩衝。",
+                    "name": "動能波段"
+                },
                 "oversold": {
                     "idea": "近期幾乎每次價格變動都是下跌時買入，價格回到均價之上後賣出。",
                     "name": "超跌反彈"
+                },
+                "patient": {
+                    "idea": "過去 48 小時累計跌幅超過漲幅，且價格遠低於均價時，買入一次。價格急漲或回升至均價上方時嘗試賣出。",
+                    "name": "耐心等跌"
                 },
                 "peak": {
                     "idea": "價格遠低於近期高點時買入，回升到均價時賣出。",
                     "name": "遠低於高點"
                 },
+                "quiet-range": {
+                    "idea": "價格連續兩天在狹窄區間內波動時，尋找折價買入的機會。僅在剩餘時間超過 24 小時時才可首次買入，獲利較多後會預留更大緩衝。",
+                    "name": "平靜區間"
+                },
+                "quiet-swing": {
+                    "idea": "行情平穩時也會交易。可在更晚的時候買入，獲利較多後可接受較小的折價。",
+                    "name": "平靜波段"
+                },
                 "range": {
                     "idea": "只在價格來回波動、而非單向走勢時逢低買入。",
                     "name": "震盪市逢低買入"
+                },
+                "range-switch": {
+                    "idea": "窄幅波動時，價格跌破均價就考慮買入。波動較大時，改用過去 24 小時價格的中位數或上四分位數。",
+                    "name": "區間切換"
                 },
                 "rare-drop": {
                     "idea": "只在本小時跌幅位居近幾小時最大之列，且價格明顯低於均價時買入。",
@@ -1468,20 +1552,87 @@
                     "idea": "逢低買入，然後在價格回升時賣出，或在價格快速上漲時立即賣出。",
                     "name": "快速反彈"
                 },
+                "rebound-range": {
+                    "idea": "行情平穩時，先檢查過去兩天價格是否回升，再參考日內最高價。僅當剩餘時間超過 72 小時，首次買入才可追加出價。",
+                    "name": "反彈區間"
+                },
+                "rebound-swing": {
+                    "idea": "首次買入可追加出價，直到剩餘時間降至 48 小時。獲利較多後，接近結束時再次買入可減少預留的緩衝。",
+                    "name": "反彈波段"
+                },
+                "rebound-target": {
+                    "idea": "在均價下方買入。價格急漲或回升至均價上方時，檢查是否符合賣出條件。",
+                    "name": "反彈目標"
+                },
+                "recovery-range": {
+                    "idea": "價格趨穩後，尋找回升跡象。剩餘時間不多時，即使折價較大，也會略過部分買入機會。獲利較多後會預留更大緩衝。",
+                    "name": "回升區間"
+                },
+                "recovery-swing": {
+                    "idea": "價格趨穩後，尋找回升跡象。獲利較多後，即使折價較小也可再次買入。",
+                    "name": "回升波段"
+                },
+                "reserve-range": {
+                    "idea": "參考近期高點和上四分位數。日內振幅為 12% 至 20% 時，若價格有漲有跌，首次買入需預留的緩衝可降至 2%。",
+                    "name": "預留區間"
+                },
+                "reserve-swing": {
+                    "idea": "沿用「預留區間」的規則。日內振幅大於 20% 且小於 50% 時，若近期高點符合條件，首次買入可採用 8% 的緩衝。",
+                    "name": "預留波段"
+                },
+                "session-pulse": {
+                    "idea": "參考近期高點和上四分位數。日內振幅為 12% 至 20% 時，首次買入扣除費用後需預留 2% 的緩衝，後續買入需預留 5%。",
+                    "name": "時段脈衝"
+                },
+                "session-swing": {
+                    "idea": "參考近期高點和上四分位數。日內振幅為 12% 至 20%，或振幅更大且價格創新高時，買入扣除費用後需預留 5% 的緩衝。",
+                    "name": "時段波段"
+                },
+                "smart": {
+                    "idea": "在同一個模擬機器人中結合「回升區間」和「回升波段」。交易初期，若「平靜區間」和「動能區間」同時發出買入訊號，也可觸發買入。四種策略共用同一筆餘額和手續費預算。",
+                    "name": "智慧"
+                },
                 "steady-dip": {
                     "idea": "與「逢低買入」類似，但過去一週價格大跌時不買。",
                     "name": "平穩週逢低買入"
                 },
+                "super-smart": {
+                    "idea": "結合四種策略。賣出獲利後，即使折價較小也可再次買入。交易時段即將結束時會收緊買入條件。行情上漲時，可將後續賣出的目標報酬率降至 5%。仍可能虧損。",
+                    "name": "超級智慧"
+                },
+                "super-smart-flex": {
+                    "idea": "「智慧」結合四種策略，依市場狀況和手續費調整訂單金額。",
+                    "name": "智慧"
+                },
+                "swing-premium": {
+                    "idea": "以近期價格的上四分位數為基準。日內振幅達到 12% 時，僅使用過去 24 小時的資料。振幅達到 50% 時，需要更大的折價才會買入。",
+                    "name": "波段溢價"
+                },
+                "swing-return": {
+                    "idea": "以近期價格的上四分位數為基準。日內振幅達到 12% 時，僅使用過去 24 小時的資料。",
+                    "name": "波段報酬"
+                },
                 "trend": {
                     "idea": "價格升到均價之上時買入，跌回均價之下時賣出。",
                     "name": "跟隨趨勢"
+                },
+                "turn": {
+                    "idea": "等價格下跌、盤整後小幅回升，再買入一次。價格急漲或回升至均價上方時，將全部持倉換回 XOR。",
+                    "name": "確認反轉"
+                },
+                "two-way": {
+                    "idea": "過去 24 小時價格有漲有跌時，在均價下方買入。每小時檢查一次能否賣出全部持倉。",
+                    "name": "震盪回落"
                 }
             },
+            "recoveryTarget": "行情平穩時，按參考價計算的價值可能低於訂單金額與費用總和，差額最多為訂單金額的 6%。若剩餘時間超過 24 小時且先前獲利低於訂單金額的 30%，每批代幣在持有的前 6 小時內，扣除費用後的目標收益為 25%。否則，首批代幣在持有的前 18 小時內，扣除費用後的目標收益為 10%，之後可接受保本賣出。後續每批目標為 12%，之後降至 5%、3% 或保本。結束前 12 小時停止買入。最後 6 小時內可虧損賣出，允許的虧損最高為訂單金額的 25%。未賣出的代幣可能虧損更多。買入檢查按訂單金額的至少 9% 估算費用，僅收取實際費用。模擬買入的價格影響最高可達設定上限的 95%。",
+            "reserveTarget": "首批代幣扣除費用後的目標收益為 10%，持有滿 96 小時後可接受保本賣出。後續每批目標為 12%，持有滿 60 小時後降至 5%。最後 96 小時內再次買入的條件更嚴格。剩餘 36 小時時，可接受保本賣出。結束前 12 小時停止買入。最後 6 小時內可虧損賣出，允許的虧損最高為訂單金額的 25%。未賣出的代幣可能虧損更多。",
             "result": {
                 "first": "前半段",
                 "second": "後半段",
                 "title": "您的策略"
             },
+            "roundTripCost": "按原價換回的預估成本",
             "rule": {
                 "drawdownBelow": "價格相對 {window} 小時高點低於 {value}%",
                 "efficiencyBelow": "{window} 小時內朝同一方向的變動少於 {value}%",
@@ -1490,12 +1641,21 @@
                 "rsiBelow": "{window} 小時內上漲次數少於全部變動的 {value}%",
                 "sellAny": "符合以下任一條件時賣出"
             },
+            "saleMinimum": "賣出最少可得",
+            "sessionMinimum": "初始最低賣出所得",
+            "sessionTarget": "結束前 12 小時停止買入。扣除費用後的目標收益為訂單金額的 12%，持有該批代幣滿 60 小時後降至 5%。最後 6 小時內可虧損賣出，允許的虧損最高為訂單金額的 25%。未賣出的代幣可能虧損更多。",
+            "shieldTarget": "每次增加的金額不得超過已完成賣出交易的淨利，也不得超過初始金額的 50%。手續費準備金另行保留。買入時的價格影響最高為設定上限的 85%。最後 72 小時內，機器人會在再次買入前進行額外檢查。提高訂單金額後持倉 12 至 24 小時，若單筆訂單上限不超過 3 XOR，且兩筆網路手續費合計不超過初始訂單金額的 12%，機器人可接受 1.5% 的淨收益。其他情況下可接受 2% 的淨收益。交易可能虧損。",
+            "skippedQuotes": "已略過的報價",
+            "smartTarget": "再次買入時，若兩筆網路手續費合計不超過訂單金額的 8%，「智慧」會使用「回升波段」。否則使用「回升區間」。",
             "steps": {
                 "check": "用後半段檢驗",
                 "paper": "進行模擬交易",
                 "pick": "選擇市場和想法",
                 "tune": "用前半段調整"
             },
+            "superSmartTarget": "首次買入時，若網路手續費合計超過訂單金額的 12%，機器人會額外檢查。再次買入時，若先前累計淨收益低於訂單金額的 25%，也會額外檢查。評估折價時，「智慧」將每一段連續相同的收盤價只計一次。這可能讓機器人提早買入，也可能在行情下跌時阻止交易時段結束前的再次買入。機器人也會檢查連續兩根小時線收盤時都守住的價位。若 48 小時內跌幅達到或超過 30%，就會收緊買入條件。",
+            "swingPremiumTarget": "按參考價計算，買入報價對應的代幣價值必須涵蓋訂單金額和兩筆費用，另需預留最高 20% 的緩衝。扣除費用後，賣出所得比訂單金額至少高 8% 才會全部賣出。等待這個價格期間，部位可能一直未能賣出並處於虧損狀態。",
+            "swingReturnTarget": "按參考價計算，只有買入報價對應的代幣價值足以涵蓋訂單金額和兩筆費用時才買入。通常還需額外涵蓋 15%。扣除費用後，賣出所得比訂單金額至少高 2% 才會全部賣出。持倉可能一直無法賣出，也可能貶值。",
             "title": "建立自己的機器人",
             "units": {
                 "hours": "{value} 小時",
@@ -1503,7 +1663,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "賣出 {symbol} 前的 XOR 餘額"
         },
         "receiveToken": "交易代幣",
         "research": {
@@ -1650,7 +1811,8 @@
             "validationNote": "每次測試均在訓練視窗之後進行，間隔一根蠟燭，並使用初始資金。參數搜尋僅使用訓練資料。在查看測試結果後反覆調整規則可能導致對測試集過度擬合；請保留新的期間用於最終評估。",
             "validationTitle": "交叉驗證",
             "validationWalkForward": "滾動驗證",
-            "verifiedHistory": "真實市場歷史"
+            "verifiedHistory": "真實市場歷史",
+            "liveData": "即時價格 · 未測試"
         },
         "resume": "恢復",
         "reusableCapital": "可重復投資的交易資金",
@@ -1854,6 +2016,11 @@
         "slippage": "滑點",
         "slowWindow": "長週期窗口",
         "spendToken": "初始代幣",
+        "smartLaunch": {
+            "intro": "「智慧」結合四種策略，依市場狀況和手續費調整訂單金額。",
+            "risk": "接近到期時，「智慧」可能虧損賣出，虧損可達訂單金額的 25%。你也可能仍持有未賣出的 DAI，承受更大的損失。",
+            "start": "啟動自動交易"
+        },
         "start": "啓動",
         "startFlow": {
             "advanced": "進階",
@@ -2179,6 +2346,10 @@
     "bridgeText": "橋接",
     "bridgeTransaction": {
         "allowToken": "允許 {AppName} 使用你的 {tokenSymbol}",
+        "approvalDelay": {
+            "description": "橋接驗證者會在簽署轉出交易前至少等待 {seconds} 秒。",
+            "title": "安全延遲"
+        },
         "approveToken": "請注意：每種代幣僅需核准一次。若外掛要求多次代幣核准，請僅確認最後一次並拒絕其餘請求。",
         "blocksLeft": "剩餘 {count} 個區塊...",
         "for": " 於 ",
@@ -2239,6 +2410,19 @@
         "disclaimer": "即時文件擷取需要攝影機訪問，以防止詐欺。",
         "title": "在瀏覽器設定中允許相機訪問"
     },
+    "burnActivity": {
+        "all": "所有 XOR 銷毀",
+        "campaignHistory": "TONSWAP 活動歷史",
+        "count": "銷毀事件",
+        "coverage": "最終確定的區塊鏈區塊 {from}–{to}",
+        "loading": "正在加載已確認的代幣銷毀記錄...",
+        "rewardsUnavailable": "在驗證活動歷史記錄之前，無法獲得獎勵分配和估算。",
+        "scope": "活動",
+        "title": "已確認的 XOR 銷毀",
+        "tonswap": "其中屬於 TONSWAP",
+        "unavailable": "確認的代幣銷毀記錄不可用。",
+        "xor": "已銷毀的 XOR"
+    },
     "burnPage": {
         "confirmNexusRecovery": "確認可存取 Nexus",
         "copySoraNetworkTxHash": "複製 SORA 網路 tx 哈希",
@@ -2257,6 +2441,7 @@
             "backupInstruction": "請依顯示的順序準確寫下這 24 個英文助記詞。請私下離線保存。任何持有這些助記詞的人都能控制此帳戶。",
             "backupTitle": "寫下 24 個復原助記詞",
             "campaignEnded": "SOLSWAP 銷毀活動已結束。您仍可複製此地址，但無法在這裡使用它進行銷毀。",
+            "chooseTargetWallet": "選擇錢包",
             "confirmDiscard": "捨棄助記詞和地址",
             "continue": "繼續",
             "continueToAddress": "繼續查看地址",
@@ -2265,6 +2450,7 @@
             "discard": "放棄此帳戶",
             "discardTitle": "放棄這個尚未完成的帳戶？",
             "discardWarning": "助記詞和地址將從此頁面移除。關閉後，您無法在這裡還原它們。",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "完成備份",
             "formatWarning": "Easy Wallets 目前尚無法還原此 SORA Nexus 帳戶。請依序保存全部 24 個助記詞及正確地址。使用其他還原方式的錢包可能會顯示不同地址。在有相容的還原方式之前，傳送至此處的資產可能無法存取。",
             "generate": "建立 Minamoto 主網 SORA Nexus 地址",
@@ -2275,7 +2461,11 @@
             "mismatch": "字詞不符。 請檢查紙本備份，然後再試一次。",
             "recoveryWarningTitle": "建立 Minamoto 主網 SORA Nexus 地址之前",
             "showWords": "再次查看助記詞",
+            "soraWallet": "SORA Wallet",
             "step": "第 {step} 步，共 3 步",
+            "targetWalletBackup": "目標錢包：{wallet}",
+            "targetWalletHelp": "選擇你打算用來還原這 24 個助記詞的錢包。Polkaswap 無法還原 SORA Nexus 帳戶，也未確認任何已發布的錢包版本可以還原。銷毀前，請在該錢包中還原助記詞，並確認它顯示的地址與你儲存的完全一致。如果不一致，請勿向該地址銷毀。",
+            "targetWalletLabel": "目標錢包",
             "title": "建立 Minamoto 主網 SORA Nexus 地址",
             "useForBurn": "用於 SOLSWAP 銷毀",
             "verifyInstruction": "請根據書面備份輸入指定的三個助記詞。這項抽查不會驗證所有助記詞。",
@@ -2287,6 +2477,18 @@
         "nexusRecipientRecoveryCheck": "我已保存並核對此 Nexus 地址，且了解需要相容的軟體才能存取該地址。",
         "nexusRecipientRecoveryWarning": "銷毀 XOR 後無法復原。請確認此 SORA Nexus 地址與您保存的地址完全相同；交易中記錄的地址之後無法變更。Easy Wallets 目前尚無法還原在此建立的地址。",
         "nexusRecipientWarning": "您的 SORA Nexus 帳戶會公開記錄在這筆銷毀交易中。",
+        "nexusRecovery": {
+            "addressLabel": "已儲存的 SORA Nexus 接收地址",
+            "check": "核對地址",
+            "clear": "清除",
+            "failed": "助記詞與已儲存的地址不符，或備份無效。請核對兩者後重試。",
+            "intro": "輸入此銷毀工具產生的 24 個助記詞及你儲存的完整接收地址。核對在你的裝置上進行，不會上傳或儲存助記詞。此操作僅核對地址；餘額及領取資格須另行確認。",
+            "legacy": "此地址使用 Polkaswap 舊版方法。Polkaswap 無法還原它，而一般的 24 詞錢包匯入會產生另一個帳戶。請保留助記詞和此完整地址。在你親自測試過的錢包能夠開啟它之前，不要將此地址用於新的銷毀。",
+            "matched": "你的備份與此 SORA Nexus 地址相符。",
+            "phraseLabel": "24 個復原助記詞",
+            "standard": "此地址使用標準 SORA Nexus Minamoto 方法（BIP39 加 SLIP-0010）。Polkaswap 無法還原該帳戶，也未確認任何已發布的錢包版本可以還原。請先在你的錢包中還原助記詞並核對完整地址，再依賴此地址。",
+            "title": "核對已儲存的銷毀接收地址"
+        },
         "soraNetworkTxHashLabel": "SORA 網路 tx 哈希",
         "soraNexusXorLabel": "SORA Nexus 異或",
         "soraV3XorAmountTitle": "您想要多少{tokenSymbol}？",
@@ -2396,8 +2598,22 @@
                 "return": "重返TS戰役",
                 "dismiss": "解散引導",
                 "receiptError": "無法下載憑證。請重試。您的代幣銷毀記錄未發生變化。"
+            },
+            "burnMore": "繼續銷毀",
+            "more": "如何運作",
+            "how": {
+                "enter": "輸入要銷毀的 XOR 數量，並查看 TS 估算。",
+                "burn": "執行銷毀。這些 XOR 將永久消失。",
+                "claim": "上線時使用同一錢包在 tonswap.org 領取 TS。"
+            },
+            "steps": {
+                "sent": "已送出",
+                "included": "已入塊",
+                "final": "已最終確認",
+                "reserved": "TS 已預留"
             }
-        }
+        },
+        "sent": "銷毀已送出。區塊最終確認後，您的合計會更新。"
     },
     "buttons": {
         "chooseAToken": "選擇代幣",
@@ -2410,6 +2626,108 @@
     "cancelText": "取消",
     "changeAccountText": "更改帳戶",
     "changeNetworkText": "更改錢包中的網絡",
+    "chartStatistics": {
+        "above": "共 {total} 個，其中 {hits} 個高於 {value}",
+        "analysis": "圖表分析",
+        "anomalies": "異常值",
+        "anomalyHint": "根據前 {count} 個觀測值計算四分位距，再乘以所選倍數。第一四分位數減去該結果即為下限，第三四分位數加上該結果即為上限。超出範圍的點會被標記。",
+        "averageLine": "5 點移動平均線",
+        "beyondLimit": "超出限值",
+        "change": "變化量",
+        "closedHint": "僅計入按 UTC 已結束的時段。資料中斷後，視窗會重新開始。",
+        "days": "{count} 天",
+        "deviation": "標準差",
+        "distribution": "分布",
+        "downShocks": "下行衝擊",
+        "downside": "下行占比",
+        "downsideHint": "每列顯示下跌時的變化量平方和占所有變化量平方和的比例。視窗內數值不變時，該占比無法定義。",
+        "fees": "手續費",
+        "fit": "線性擬合",
+        "fitHint": "R² 表示擬合直線可解釋的資料變異比例。",
+        "fitted": "擬合值",
+        "flagged": "已標記",
+        "highShift": "波動率升高",
+        "horizontal": "橫軸",
+        "hours": "{count} 小時",
+        "insufficient": "沒有完整的視窗。請嘗試縮短視窗或更換指標。",
+        "joint": "共同衝擊",
+        "jointExpected": "預期次數",
+        "jointHint": "每次變動都與該指標自身的前期均方根比較。僅計入兩個指標皆有基準值的時段。偏移為正時，使用第二個指標在較晚時間點的數值。",
+        "jointMissing": "請選擇歷史資料在時間上有重疊且時間間隔相同的兩個指標。",
+        "lift": "提升度",
+        "liftHint": "提升度是共同衝擊的實際次數與兩個指標相互獨立時的預期次數之比。大於 1 表示共同衝擊次數超出預期。",
+        "limits": "上下限",
+        "linearHint": "皮爾森係數衡量線性相關性，範圍為 −1 到 +1。",
+        "linearScale": "線性",
+        "linked": "連動圖表",
+        "linkHint": "比較各圖表中同一小時或同一天的數值。",
+        "logScale": "對數",
+        "logScaleHint": "對數刻度壓縮較大的變化，保留其正負號。數值與上下限仍使用原始單位。",
+        "longestRuns": "最長連續次數",
+        "lowerLimit": "低於",
+        "lowShift": "波動率降低",
+        "madHint": "修正 Z 分數將目前的數值與前 {count} 個觀測值比較。分數高於 +3.5 或低於 −3.5 的點會被標記。中位數絕對偏差為零時，分數無法定義。",
+        "mean": "平均值",
+        "median": "中位數",
+        "modifiedZ": "修正 Z 分數",
+        "moveHint": "線條顯示變動幅度是前期均方根的幾倍。空心圓標示前期均方根為零時發生的衝擊。",
+        "moveSize": "變動幅度",
+        "nextFlag": "下一個異常值",
+        "noBaseline": "先前資料不足",
+        "noWindow": "沒有資料完整且兩張圖表的數值皆有變化的視窗。請嘗試縮短視窗或更換圖表組合。",
+        "observations": "觀測數",
+        "observed": "觀測值",
+        "offset": "時間偏移",
+        "oneDay": "1 天",
+        "oneHour": "1 小時",
+        "otherMoves": "其他變動",
+        "outside": "共 {total} 個，其中 {hits} 個在 {lower} – {upper} 範圍外",
+        "p90": "第 90 百分位數",
+        "paired": "配對時段",
+        "pairMissing": "請選擇時間間隔相同、至少有三個時段可配對的圖表。兩組資料的數值都必須有變化。",
+        "pairNote": "僅計入按 UTC 已結束且兩項資料齊全的小時或日期。相關性不代表因果關係。",
+        "peak": "峰值",
+        "pearson": "皮爾森 r",
+        "perDay": "每天",
+        "perHour": "每小時",
+        "phiHint": "φ 衡量兩個指標是否發生衝擊的相關性。時間上的規律無法證明因果關係。",
+        "priorRms": "前期均方根",
+        "priorSigma": "前期 σ",
+        "rank": "排名",
+        "rankHint": "斯皮爾曼係數比較資料的排名。數值相同時採用平均排名。",
+        "rankWindowsHint": "每列顯示該視窗的波動率在所選時段內所有等長視窗中的排名。波動率相同的視窗並列。",
+        "recentSigma": "近期 σ",
+        "relationships": "相關性",
+        "rmse": "均方根誤差",
+        "rolling": "滾動相關性",
+        "rollingHint": "每個點比較截至該點的最近 {count} 個時段。資料缺漏或數值固定時，相關係數無法定義。",
+        "runHint": "連續次數是指連續標記為相同方向的比較次數。前期 σ 為零時，比值無法定義。",
+        "sameDirection": "同向",
+        "sampleNote": "僅根據圖中顯示的觀測值計算。每個觀測值的權重相同，包括不完整時段的觀測值。",
+        "scatter": "散佈圖",
+        "shiftHint": "每條線衡量連續 {count} 次變化的離散程度。虛線使用前一個視窗的資料。當一個視窗的波動率超過另一個視窗波動率與所選倍數的乘積時，波動轉換開始。",
+        "shifts": "波動轉換",
+        "shockHint": "以最初 {count} 次變動計算均方根（RMS）。後續每次變動的漲跌幅度若超過前一期均方根與所選倍數的乘積，就會加上標記。接著，該次變動的平方以 1/{count} 的權重計入計算。",
+        "shocks": "衝擊",
+        "shockShare": "衝擊占比",
+        "shockShareHint": "色帶顯示各組對目前加權均方值的貢獻。資料中斷後會重新計算。",
+        "sigmaRatio": "波動率比值",
+        "slope": "斜率",
+        "spearman": "斯皮爾曼 ρ",
+        "strongest": "最大偏差",
+        "trendHint": "直線顯示配對時段內的線性趨勢。陰影帶從直線向兩側各延伸一個均方根誤差。",
+        "trends": "趨勢",
+        "upperLimit": "高於",
+        "upShocks": "上行衝擊",
+        "variation": "變異係數",
+        "vertical": "縱軸",
+        "volatility": "波動率",
+        "volatilityHint": "σ 衡量最近 {count} 次變化的離散程度。起始值為零時，百分比變化無法定義。",
+        "volatilityRank": "波動率百分位",
+        "volume": "成交量",
+        "window": "視窗",
+        "zScore": "Z 分數"
+    },
     "closeText": "關閉",
     "code": {
         "allowanceError": "檢查您的相機可用性和瀏覽器權限以使用它",
@@ -3142,6 +3460,7 @@
     "networkFeeText": "網路費",
     "networkFeeTooltipText": "網路費用用於確保{Sora}系統的成長和效能穩定。",
     "networkStatisticsText": "網路統計",
+    "networkVerifiedDays": "已驗證的歷史日期",
     "newAccountsText": "新帳戶",
     "nextText": "下一步",
     "noDataText": "無數據",
@@ -3472,6 +3791,7 @@
         "Explore/Tokens": "代幣",
         "ForAgents": "對於代理商",
         "OrderBook": "貿易",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "波爾卡市場",
         "Pool": "泳池",
         "Rewards": "獎勵",
@@ -3489,6 +3809,7 @@
     "pairIsNotCreated": "未建立令牌對",
     "points": {
         "accountsText": "{amount} 帳戶",
+        "activityGuide": "積分活動",
         "bridgeVolume": "橋捲",
         "complete": "已完成 |完全的",
         "currently": "目前",
@@ -3510,6 +3831,7 @@
             "titleProgress": "治理",
             "titleTask": "治理投票中鎖定異或"
         },
+        "historyRequirement": "帳戶積分和進度需要經過驗證的帳戶歷史記錄。",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "在清算或平倉期間償還 KUSD 債務",
             "titleProgress": "劍集卷",
@@ -3545,6 +3867,7 @@
             "titleProgress": "訂單簿",
             "titleTask": "建立限價訂單"
         },
+        "personalUnavailable": "在驗證您的帳戶歷史記錄之前，您的積分和進度不可用。",
         "progress": "進展",
         "referralRewards": {
             "descriptionTask": "透過推薦系統推薦帳戶",
@@ -3736,7 +4059,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "下載 PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3744,10 +4067,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "分享圖片",
+            "telegram": "在 Telegram 分享連結",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "在 X 分享連結"
         },
         "sparkline": {
             "ariaLabel": "是的 {yes} / 否 {no}",
@@ -4263,6 +4587,7 @@
     "swap": {
         "confirmSwap": "確認交換",
         "errorFetching": "獲取資料時出錯",
+        "fiatValueChange": "法幣價值變化",
         "insufficientAmount": "{tokenSymbol} 數量不足",
         "insufficientLiquidity": "流動性不足",
         "liquidityProviderFee": "流動性提供者費用",
@@ -4279,7 +4604,9 @@
     },
     "swapText": "交換",
     "tokens": {
-        "assetId": "資產ID"
+        "assetId": "資產ID",
+        "assetOrder": "先依資產 ID 排列原生代幣，再依代幣符號排列其他代幣",
+        "rowOrderHint": "列號會隨目前的排序變動。選取 # 可先依資產 ID 排列原生代幣，再依代幣符號排列其他代幣。"
     },
     "tooltips": {
         "accounts": "帳戶是在網路上保存使用者資產的數位位址。每個帳戶都與唯一的公共地址和私鑰相關聯，允許使用者存取和管理其資產。",
@@ -4292,6 +4619,17 @@
         "tvl": "{TVL} 代表鎖定總價值。它代表鎖定在池中的美元等值代幣。",
         "velocity": "代幣流通速度是指在一段時間內（月）平均代幣更改帳戶的次數。它顯示交易活動和流動性的程度。",
         "volume": "交易量是指在特定時間內在網路上交易或交換的資產總量。交易量是衡量網路流動性和整體活動的重要指標。"
+    },
+    "tradeChart": {
+        "avgBuy": "買入均價",
+        "avgClose": "平均收盤價",
+        "avgSell": "賣出均價",
+        "buy": "買入",
+        "closeHint": "圖表可見範圍內收盤價的平均值。",
+        "entry": "進場價",
+        "mySwaps": "我的兌換",
+        "scope": "進場價為此交易對最近 100 筆已建立索引的個人兌換中首次買入的價格。買入和賣出均價依成交數量加權。",
+        "sell": "賣出"
     },
     "transaction": {
         "amount": "@:amountText",
@@ -4713,27 +5051,34 @@
             "delivery": "由卡片提供者提供的估計值 ETH",
             "reserved": "ETH 保留用於估計網路成本",
             "bridge": "橋樑的保守 DAI 金額",
+            "bridgeEth": "傳送到 SORA 的 ETH",
             "bridgeFee": "單獨的 DAI 過橋費",
             "provider": "卡片提供者費用包含在 USD 預算中",
             "bridgeGas": "DAI 核准和過渡氣體儲備",
+            "bridgeEthGas": "橋接轉帳 Gas 儲備",
             "conversionFee": "轉換提供者費用",
             "conversionGas": "轉換儲氣量",
             "nativeTsFees": "SORA 從 XOR 輸出保留的交換和銷毀費用",
+            "priceImpact": "SORA 上兌換的價格影響",
             "nativeSwapFee": "從 XOR 輸出保留 SORA 掉期費用",
             "existing": "現有錢包 ETH，不包括在此預算中",
             "limits": "此檢查將在 30 秒後過期。卡的可用性、最終提供者報價和後來的錢包審查仍然適用。卡處理的持續時間可能會超過此估計，因此每次交易前都會再次檢查價格和費用；此估算不保證交貨。",
             "reserveExplanation": "網路儲備使用當前費用數據並留有餘裕。他們來自卡片資助的 ETH；此估算不需要現有的 ETH 餘額。未使用的儲備金仍保留在您的以太坊錢包中。",
             "bridgeExplanation": "正常的 DAI 傳入轉帳沒有單獨的 DAI 費用。上面預留了以太幣審批和轉帳gas；過橋時間和後期費用可能會改變。",
+            "bridgeEthExplanation": "轉至 SORA 的 ETH 轉帳沒有單獨的橋接費用。其 Ethereum Gas 已在上方預留；橋接時間可能會改變。",
             "errors": {
                 "wallet": "連接主網上預期的以太坊和 SORA 帳戶，然後刷新此檢查。",
                 "bridge": "傳入的 DAI 橋接器或其目前成本檢查不可用。付款前刷新一下。",
+                "bridgeEth": "通往 SORA 的 ETH 橋接器或其目前成本檢查不可用。付款前請刷新。",
                 "budget": "在估計轉換和橋接成本之後，該卡預算沒有留下足夠的ETH。付款前請檢查金額。",
+                "budgetEth": "扣除估算的橋接 Gas 後，該卡片預算沒有留下足夠的 ETH。付款前請檢查金額。",
                 "provider": "卡片提供者無法提供準確的 USD 預算。付款前刷新或查看金額。",
                 "simulation": "我們無法為您的帳戶模擬此轉換。付款前刷新；沒有發送任何交易。",
                 "gas": "目前的以太坊網路成本無法得知。付款前刷新一下。",
                 "conversion": "目前無法在 5% 的價格影響限制內驗證 ETH 到 DAI 的轉換。付款前刷新一下。",
                 "expired": "該費用支票已過期。付款前刷新一下。",
-                "liquidity": "剩餘的 DAI 目前無法通過原生 XOR 流動性和費用檢查。付款前查看金額或刷新。"
+                "liquidity": "剩餘的 DAI 目前無法通過原生 XOR 流動性和費用檢查。付款前查看金額或刷新。",
+                "liquidityEth": "抵達 SORA 的 ETH 目前無法通過 XOR 流動性和費用檢查。付款前請檢查金額或刷新。"
             },
             "refresh": "刷新成本檢查",
             "netXor": "扣除費用後預計獲得的 XOR",
@@ -4986,7 +5331,7 @@
         "walletsDescription": "您的 XOR 將會保存在這個 SORA 錢包中。保持對其的存取並保護您的恢復資訊。",
         "claimWallet": "SORA 接收錢包",
         "createClaimWallet": "建立或連接您的 SORA 錢包",
-        "swapDescription": "您的 DAI 金額已填寫。查看最新報價和網路費用，以便在您的 SORA 錢包中接收 XOR。",
+        "swapDescription": "您的 {asset} 金額已填寫。查看最新報價和網路費用，以便在您的 SORA 錢包中接收 XOR。",
         "initialEstimate": "初步估計 · 交換前刷新",
         "receivingNotice": "XOR 已發送至您的 SORA 錢包。兌換確認後您可以保留、發送或使用。",
         "receivedTitle": "XOR 已收到",
@@ -4998,7 +5343,7 @@
         "swapReceived": "兌換已確認。您的 SORA 錢包收到了 XOR。",
         "existingXor": "查看我的錢包中現有的 XOR",
         "routes": {
-            "card": "卡片→以太坊上的ETH→DAI→轉帳到錢包中的SORA→XOR。需要以太坊和 SORA 錢包。 MoonPay 控制資格、身分檢查、最低費用和最終費用。",
+            "card": "卡片 → Ethereum 上的 ETH → 轉帳到 SORA → 在你的錢包中將 ETH 兌換為 XOR。你只需要一個 SORA 錢包：本頁面上的臨時 Ethereum 錢包會替你將 ETH 傳送到 SORA。MoonPay 決定購買資格、身分驗證、最低金額和最終費用。",
             "ethereum": "以太坊主網上的 ETH 或 USDT → DAI → 轉入錢包中的 SORA → XOR。現有的以太坊 DAI 跳過轉換。保留 ETH 作為網路費用。",
             "ton": "本機 TON 首先需要外部 TON 到 USDT 交換。 TON 上的 USDT → 以太坊上的 ETH 通過 Symbiosis → DAI → 轉帳到錢包中的 SORA → XOR。提供者處理 TON 傳輸及其復原。保留 TON 和 ETH 作為網路費用。",
             "sora": "DAI 在您的 SORA 錢包中 → 交換到 XOR。此估算考慮了 SORA 掉期費用。"
@@ -5014,6 +5359,7 @@
             "xorBudget": "XOR 已在您的 SORA 錢包中",
             "cardEth": "MoonPay 目前估計已交付 {eth} ETH。保留一些 ETH 作為氣體；將其用於費用將減少最終的 XOR 金額。",
             "method": "这是一个指示性计划，每 30 秒刷新一次。估计包括保守的转换和滑点缓冲。在最終審核之前，提供者的金額、天然氣和費率可能會有所變動。",
+            "impact": "目前 {asset} → XOR 價格影響：{impact}%。限制為 {limit}%。",
             "notice": "该路由在 SORA 主网上获取 XOR。簽署前檢查每筆交易。",
             "reason": {
                 "fees-insufficient": "在交换费用之后，该金额不会留下可花费的 XOR 。嘗試更大的量。",
@@ -5025,7 +5371,8 @@
             "allowed": "此估算滿足價格影響限制，並在估算掉期費用後留下可支出的 XOR 。費率和費用可能會有所變動。",
             "feeReserve": "預計掉期費用：{fees} XOR。保守可支出金額：{spendable} XOR。",
             "feesUnavailable": "等待 SORA 主網的目前交換費用。",
-            "feesInsufficient": "在交換費用之後，該金額不會留下可花費的 XOR 。增加 DAI 金額並再次檢查；它還必須保持在 5% 的價格影響限制之內。"
+            "feesInsufficient": "在交換費用之後，該金額不會留下可花費的 XOR 。增加 DAI 金額並再次檢查；它還必須保持在 15% 的價格影響限制之內。",
+            "blocked": "價格影響超過 15%。嘗試減少金額或等待更多流動性。"
         },
         "return": "返回購買 XOR",
         "resumeTitle": "繼續購買 XOR",
@@ -5060,25 +5407,134 @@
             "useUsdt": "改用 USDT 付款",
             "next": "接下來會發生什麼",
             "steps": {
+                "walletsCard": "連結一個 SORA 錢包。可以在下一個畫面建立一個。你不需要 Ethereum 錢包。",
                 "walletsEthereum": "連結一個 Ethereum 錢包（例如 MetaMask）和一個 SORA 錢包。你可以在下一個畫面建立 SORA 錢包。",
                 "walletSora": "連結你的 SORA 錢包。",
                 "walletsTon": "連結你的 TON、Ethereum 和 SORA 錢包。",
-                "card": "在 MoonPay 中用卡片付款。MoonPay 會將 ETH 傳送到你的 Ethereum 錢包。",
+                "card": "在 MoonPay 中用卡片付款。MoonPay 會將 ETH 傳送到本頁面上的臨時錢包。",
                 "ton": "在服務商的應用程式中將你的 USDT 從 TON 轉到 Ethereum。",
                 "convert": "在你的 Ethereum 錢包中，核准兌換為 DAI 以及轉帳到 SORA。",
+                "sendCard": "本頁面會替你將 ETH 傳送到 SORA。",
                 "transfer": "在你的 Ethereum 錢包中，核准將你的 DAI 轉帳到 SORA。",
                 "swap": "在你的 SORA 錢包中，核准兌換為 XOR。XOR 將進入該錢包。"
             },
             "stepsNote": "未經你核准，不會傳送任何資金。跨網路轉帳可能需要幾分鐘。",
+            "stepsNoteCard": "在 MoonPay 中付款前，不會從你的卡片扣款。跨網路轉帳可能需要幾分鐘。",
             "otherWays": "其他付款方式：",
             "inProgress": "你有一筆進行中的購買：{amount}。"
         },
         "card": {
-            "description": "在 MoonPay 中用卡片付款。MoonPay 會將 ETH 傳送到你的 Ethereum 錢包，後續步驟會將其換成 XOR。",
+            "description": "在 MoonPay 中用卡片付款。MoonPay 會將 ETH 傳送到下方的 Ethereum 地址，後續步驟會將其換成 XOR。",
             "copy": "複製你的 Ethereum 地址：",
             "paste": "開啟 MoonPay。當它要求填寫錢包地址時，貼上此地址。不要使用你的 SORA 地址。",
             "return": "在 MoonPay 中完成付款，然後回到此頁面。",
             "open": "複製地址並開啟 MoonPay"
+        },
+        "run": {
+            "title": "本次購買",
+            "temporaryMode": "本頁面上的臨時錢包會接收 ETH，並替你簽署 Ethereum 步驟。",
+            "ownMode": "你的 Ethereum 錢包會請你確認每個 Ethereum 步驟。",
+            "steps": {
+                "pay": {
+                    "title": "用卡片付款",
+                    "detail": "請核對下方金額，然後在 MoonPay 中付款。"
+                },
+                "receive": {
+                    "title": "MoonPay 傳送 ETH",
+                    "detail": "正在等待 MoonPay。通常需要幾分鐘，有時會更久。",
+                    "detailSaved": "正在等待 MoonPay。通常需要幾分鐘，有時會更久。你可以關閉此頁面，回來後購買會繼續進行。"
+                },
+                "send": {
+                    "title": "將 {asset} 傳送到 SORA",
+                    "detail": "本頁面會簽署這筆轉帳。",
+                    "detailOwn": "請在你的 Ethereum 錢包中確認轉帳。"
+                },
+                "arrive": {
+                    "title": "{asset} 抵達 SORA",
+                    "detail": "橋接通常需要幾分鐘。"
+                },
+                "swap": {
+                    "title": "將 {asset} 兌換為 XOR",
+                    "detail": "請在你的 SORA 錢包中確認下方的兌換。"
+                }
+            },
+            "done": "XOR 已存入你的 SORA 錢包。",
+            "failures": {
+                "wallet": "無法開啟購買錢包。請再試一次。",
+                "vault": "無法開啟儲存在此瀏覽器中的購買錢包。請使用助記詞復原該錢包。",
+                "liquidity": "SORA 上的 XOR 市場目前無法承接此金額。請稍後再試。",
+                "bridge": "轉至 SORA 的轉帳已中斷。請再試一次。"
+            },
+            "retry": "再試一次",
+            "wallet": "購買錢包",
+            "savedFunds": "先前的臨時錢包中仍有 {amount}。",
+            "useSaved": "用它完成購買",
+            "notSaved": "此瀏覽器不允許本頁面儲存購買錢包。付款前請先儲存其助記詞。",
+            "walletNote": "卡片付款會使用本頁面上的臨時 Ethereum 錢包，因此你只需要一個 SORA 錢包。",
+            "ownWallet": "改用我自己的 Ethereum 錢包"
+        }
+    },
+    "temporaryWallet": {
+        "offerTitle": "還沒有 Ethereum 錢包？使用臨時錢包",
+        "offerText": "臨時錢包在本頁面上建立，在您關閉分頁前都有效。MoonPay 會將您的 ETH 傳送到此錢包，之後的每個步驟都由您在這裡核准。",
+        "create": "建立臨時錢包",
+        "restore": "復原臨時錢包",
+        "backupTitle": "儲存您的助記詞",
+        "backupText": "此錢包只存在於目前的瀏覽器分頁中。如果在您的資金抵達 SORA 之前分頁就關閉了，這 12 個單字是取回資金的唯一方式。",
+        "privateWarning": "任何人只要擁有這些單字，就能拿走此錢包中的資金。切勿與任何人分享。",
+        "phrase": "助記詞",
+        "address": "錢包地址",
+        "copyPhrase": "複製助記詞",
+        "copied": "已複製",
+        "download": "下載為檔案",
+        "confirmSaved": "我已儲存助記詞。",
+        "use": "使用此錢包",
+        "cancel": "取消",
+        "restoreTitle": "復原臨時錢包",
+        "restoreText": "輸入您在本頁面建立的臨時錢包的助記詞。",
+        "restoreWarning": "請勿在此輸入您主要錢包的助記詞。",
+        "restoreAction": "復原錢包",
+        "invalidPhrase": "這些單字不是有效的助記詞。請檢查拼字和順序。",
+        "openTitle": "您的臨時錢包仍處於開啟狀態",
+        "useAgain": "再次使用",
+        "showPhrase": "顯示助記詞",
+        "hidePhrase": "隱藏助記詞",
+        "close": "關閉臨時錢包",
+        "closeWarning": "此錢包中仍有 {amount}。如果沒有助記詞，關閉後這些資金將會遺失。",
+        "closeWarningUnknown": "無法查詢餘額。如果此錢包中還有資金，您需要助記詞才能取回。",
+        "closeConfirm": "仍要關閉",
+        "keepOpen": "保持開啟",
+        "connectFailed": "臨時錢包無法連接。請再試一次。",
+        "active": "本頁面上的臨時錢包",
+        "keepPageOpen": "您正在使用臨時錢包。請保持此頁面開啟，直到您轉至 SORA 的轉帳送出。如果頁面關閉，請使用助記詞復原該錢包。",
+        "leftover": "支付網路費後，通常會有一部分 ETH 剩餘。這些 ETH 會留在此錢包中。如需日後使用，請將助記詞匯入任何 Ethereum 錢包應用程式。",
+        "file": {
+            "title": "Polkaswap 臨時 Ethereum 錢包",
+            "created": "建立時間",
+            "path": "衍生路徑",
+            "help": "如需日後開啟此錢包，請將助記詞匯入 MetaMask 等 Ethereum 錢包應用程式，或在 Polkaswap 的「購買 XOR」頁面使用「復原臨時錢包」。"
+        },
+        "request": {
+            "title": "臨時錢包",
+            "convert": "將 {amount} ETH 兌換為至少 {minimum} DAI",
+            "allowBridge": "允許 SORA 橋轉移 {amount} DAI",
+            "allowBridgeAll": "允許 SORA 橋從此錢包轉移任意數量的 DAI",
+            "bridge": "將 {amount} DAI 傳送到 SORA",
+            "bridgeEth": "將 {amount} ETH 傳送到 SORA",
+            "send": "傳送 {amount} ETH",
+            "contract": "呼叫合約",
+            "from": "從",
+            "to": "至",
+            "soraAccount": "SORA 帳戶",
+            "otherSoraAccount": "此 SORA 帳戶不是已連接到 Polkaswap 的帳戶。僅在您確實要傳送到此帳戶時才核准。",
+            "value": "傳送的 ETH",
+            "fee": "網路費",
+            "feeValue": "約 {estimate} ETH，最多 {max} ETH",
+            "feeIncreased": "網路費已上漲。請查看新的費用，然後再次核准。",
+            "note": "在您核准之前，不會傳送任何內容。",
+            "approve": "核准",
+            "reject": "拒絕",
+            "sending": "正在傳送…"
         }
     }
 }

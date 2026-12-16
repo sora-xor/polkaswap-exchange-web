@@ -117,6 +117,8 @@
     "amountText": "Montant",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Actifs masqués",
+        "hide": "Masquer l’actif",
         "receive": "Recevoir {symbol}",
         "remove": "Retirer l'actif",
         "select": "Sélectionnez un actif"
@@ -196,6 +198,10 @@
     },
     "backText": "Précédent",
     "balanceText": "Solde",
+    "blockArrivals": {
+        "description": "Chaque point représente un bloc SORA v2 reçu ici. Plus la vague est large, plus le délai entre deux arrivées est long.",
+        "label": "Arrivée des blocs"
+    },
     "blockNumberText": "Numéro de bloc",
     "bots": {
         "above": "Vendre au-dessus du seuil",
@@ -741,6 +747,7 @@
             "noData": "En attente des données de marché",
             "noSignal": "Aucun signal de transaction",
             "paused": "Trading suspendu",
+            "quoteSkipped": "La cotation était inférieure à l’objectif. Aucun échange ni frais.",
             "scheduled": "Achat programmé",
             "sessionPaused": "Session suspendue. Reprenez avec des données récentes et un nouveau consentement.",
             "started": "Session simulée démarrée",
@@ -748,7 +755,8 @@
             "threshold": "Seuil de prix atteint",
             "trade": "Échange",
             "warmup": "Collecte de bougies clôturées suffisantes",
-            "continued": "Session reprise"
+            "continued": "Session reprise",
+            "breakEven": "Position conservée : vendre maintenant ferait passer le bot sous son budget initial."
         },
         "export": "Exporter",
         "externalSigning": "Votre portefeuille externe demandera une signature pour chaque opération.",
@@ -1231,7 +1239,8 @@
                 "stepConfirm": "Cochez la case et démarrez. Le bot ne peut échanger que dans ces limites.",
                 "stepPassword": "Saisissez le mot de passe de votre portefeuille",
                 "stepWallet": "Approuvez chaque échange dans votre portefeuille",
-                "title": "Passer en réel avec le bot {symbol}"
+                "title": "Passer en réel avec le bot {symbol}",
+                "untested": "Non testé sur des données historiques. Le bot utilise uniquement les prix en temps réel et reste dans ces limites."
             },
             "disclaimer": "Résultats simulés sur les données des pools SORA du {start} au {end}, avec les frais actuels ({fee} XOR de frais réseau, {swap}% de frais de pool) et 0,5% de glissement. Les résultats passés ne garantissent pas les rendements futurs.",
             "drawdown": "Plus forte baisse",
@@ -1261,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Prêt",
                 "thin": "Pool trop petit",
-                "watch": "Pas de bot"
+                "watch": "Pas de bot",
+                "live": "Temps réel uniquement"
             },
             "mesh": {
                 "summary": "Validées : {robust} · rejetées : {killed}",
@@ -1346,9 +1356,20 @@
                 "neutralAbove": "Le prix est à {value} par rapport à sa moyenne sur {window} h. Le bot achète à {threshold} ou plus.",
                 "warmup": "Pas encore assez de prix récents pour vérifier la règle.",
                 "unavailable": "Les prix récents ne sont pas disponibles pour le moment."
+            },
+            "live": {
+                "title": "Aucun test sur données historiques",
+                "pool": "Le pool contient actuellement {xor} XOR et {token} {symbol}",
+                "note": "Ce pool est trop récent pour être testé sur des données historiques. Le bot utilise les prix en temps réel : il achète {symbol} après une forte baisse du prix et vend une fois le prix remonté.",
+                "dip": "Acheter après une baisse de",
+                "costs": "Chaque swap coûte environ {fee} XOR, plus {swap}% de frais de pool.",
+                "roundTrip": "Le seuil de vente couvre l’achat et la vente : environ {cost}% d’impact sur le prix et de frais.",
+                "breakEven": "Le bot ne vend que s’il reste au-dessus de son budget initial, frais déduits."
             }
         },
         "studio": {
+            "activeRangeTarget": "Au cours de référence, la quantité proposée à l’achat doit couvrir le montant de l’ordre et les deux frais, avec 15 % de plus dès que l’amplitude journalière atteint 15 %. Vend la totalité du lot dès que le gain net atteint au moins 5 %. Cesse d’acheter dès que le solde en XOR dépasse le solde initial d’au moins 10 %. Les positions ouvertes peuvent perdre de la valeur.",
+            "adaptiveTarget": "Seuls les gains encaissés peuvent financer des ordres plus importants. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Si le plafond par ordre ne dépasse pas 3 XOR et que les deux frais réseau totalisent au plus 12 % du montant initial, chaque hausse peut mobiliser jusqu’à 70 % des gains, dans la limite de 45 % du montant initial. Pour une position issue d’un ordre majoré et conservée 12 à 24 heures, le bot peut alors accepter un gain net de 1,5 %, contre 2 % dans les autres cas. Les contrôles de prix peuvent bloquer un achat. La baisse par rapport au plus haut peut dépasser les estimations.",
             "botName": "{idea} · {symbol}",
             "calculating": "Calcul en cours…",
             "chart": {
@@ -1371,7 +1392,17 @@
                 "summary": "Achats : {buys}, ventes : {sells} sur les deux moitiés.",
                 "title": "Prix et transactions"
             },
+            "costGuard": "N’achète pas si les coûts estimés dépassent l’écart entre les seuils d’achat et de vente.",
+            "curveTarget": "Le premier ordre peut mobiliser 17,5 % de capital supplémentaire avant tout gain. Le bot ne le permet que si l’impact sur le prix ne dépasse pas 2,5 %. Les hausses suivantes sont financées uniquement par les gains encaissés. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Des pertes sont possibles.",
+            "dynamicMaximum": "Montant maximal par ordre",
+            "dynamicRange": "Ordre de base {base} XOR · Maximum {max} XOR",
+            "dynamicRecoveryTarget": "Les jours calmes, la valeur au cours de référence peut être inférieure au montant de l’ordre frais inclus, avec un écart allant jusqu’à 6 % du montant de l’ordre. Pendant les 6 premières heures de chaque lot, le bot vise 25 % nets de frais s’il reste plus de 24 h et si les gains précédents sont inférieurs à 30 % du montant de l’ordre. Sinon, le premier lot vise 10 % nets de frais pendant 18 h, puis l’équilibre. Les suivants visent 12 %, puis 5 %, 3 % ou l’équilibre. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage. La vérification d’achat prévoit au moins 9 % du montant de l’ordre pour les frais. Seuls les frais réels sont facturés.",
+            "dynamicTarget": "Chaque hausse est limitée aux gains nets des ventes réalisées et ne peut dépasser 50 % du montant initial. Les DAI invendus ne financent jamais une hausse. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Si le bot conserve une position issue d’un ordre majoré pendant 12 à 24 heures, il peut accepter un gain de 2 % après déduction des frais.",
+            "earlierTests": "Tests précédents sur {days} jours",
+            "edgeTarget": "Le premier ordre peut mobiliser 15 % de capital supplémentaire avant tout gain. Le bot ne le permet que si l’impact sur le prix ne dépasse pas 2,5 %. Les hausses suivantes sont financées uniquement par les gains encaissés. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Des pertes sont possibles.",
             "fairness": "La première moitié sert à ajuster et la seconde à vérifier. Si vous changez les paramètres jusqu’à ce que la seconde moitié semble bonne, la vérification n’est plus équitable. Les résultats passés ne garantissent pas les rendements futurs.",
+            "fixedTerms": "Créez un nouveau bot de simulation pour modifier ces paramètres vérifiés.",
+            "guardedTarget": "Le bot peut réduire les ordres à 75 % ou 50 % du montant de base ou les ignorer. Le budget de risque de 8 % se calcule sur la valeur maximale du portefeuille et ne concerne que les nouveaux achats. Les pertes peuvent être supérieures. Si la vente est bloquée ou indisponible, la position est valorisée à zéro. Seules les ventes réalisées augmentent le solde disponible en XOR.",
             "idea": "Idée",
             "intro": "Choisissez un marché et une idée, puis ajustez ses règles sur les données historiques des pools SORA. Toutes les vues montrent le même choix : cliquez sur une colonne du graphique 3D, faites glisser les lignes du graphique des prix ou filtrez les lignes du dernier graphique.",
             "labImportInvalid": "Ce brouillon de Strategy Studio est invalide ou les métadonnées de ses jetons sont indisponibles. Rouvrez-le depuis Studio avant de lancer des expériences.",
@@ -1386,9 +1417,15 @@
                 "title": "Résultats par paramètre"
             },
             "loading": "Chargement des données historiques des pools…",
+            "lotCost": "Attend que le produit estimé de la vente couvre cet achat et les deux frais de réseau. La vente réelle peut quand même entraîner une perte en XOR.",
             "market": "Marché",
+            "momentumTarget": "Les jours calmes, la valeur du premier achat au sommet du jour peut être inférieure au montant de l’ordre frais inclus, avec un écart allant jusqu’à 6 % du montant de l’ordre. Le premier lot vise 10 % nets de frais pendant 18 h, puis l’équilibre. Les suivants visent 12 %, puis 5 % ou l’équilibre à l’approche de la fin. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage.",
             "newIdea": "Nouvelle",
             "openLab": "Ouvrir dans le Laboratoire de stratégies",
+            "openLot": "Toujours ouverte",
+            "orbitRecoveryTarget": "En cas de baisse, Intelligent peut acheter même s’il manque jusqu’à 15 % du montant de l’ordre pour couvrir les coûts au dernier cours de clôture. Pour un tel achat en début de session, l’objectif de gain net peut être de 2 % entre 1 h et un peu moins de 18 h après l’achat. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage. La vérification d’achat prévoit au moins 9 % du montant de l’ordre pour les frais. Seuls les frais réels sont facturés.",
+            "orbitRisk": "Le bot peut réduire les ordres à 75 % ou 50 % du montant de base ou les ignorer. Pour le premier ordre uniquement, il peut aussi utiliser 97,5 % ou 87,5 % du montant de base. Le budget de risque de 8 % se calcule sur la valeur maximale du portefeuille et ne concerne que les nouveaux achats. Les pertes peuvent être supérieures. Si la vente est bloquée ou indisponible, la position est valorisée à zéro. Seules les ventes réalisées augmentent le solde disponible en XOR.",
+            "orbitTarget": "Le premier ordre peut mobiliser 15 %, 17,5 % ou 20 % de capital supplémentaire avant tout gain. Le bot ne le permet que si l’impact sur le prix ne dépasse pas 2,5 %. Les hausses suivantes sont financées uniquement par les gains encaissés. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Des pertes sont possibles.",
             "outcomes": {
                 "first": "Première moitié",
                 "holding": "Temps en position",
@@ -1409,6 +1446,7 @@
                 "amount": "Taille de l’ordre",
                 "average": "Moyenne de revente",
                 "buy": "Achat sous la moyenne",
+                "ceiling": "Écart maximal au-dessus de la moyenne",
                 "choppy": "Part dans un sens",
                 "choppyWindow": "Allers-retours sur",
                 "drop": "Ampleur de la chute",
@@ -1427,14 +1465,32 @@
                 "percentile": "Heures les plus rares",
                 "pull": "Force du retour",
                 "pullWindow": "Retour mesuré sur",
+                "rise": "Hausse minimale sur 24 h",
                 "rsiWindow": "Mouvements sur",
                 "sell": "Vente au-dessus de la moyenne",
                 "window": "Moyenne sur"
             },
+            "positionOpen": "Le bot détient encore {amount} {symbol}. Le résultat inclut le coût estimé de la vente.",
+            "positionUnpriced": "Le bot détient encore {amount} {symbol}. Les limites du bot empêchent de vendre la totalité de cette position. Elle compte donc pour 0 XOR dans le résultat.",
+            "quoteTarget": "Au cours moyen observé lors du signal, la quantité minimale reçue à l’achat doit couvrir le montant de l’ordre, les deux frais de réseau et une marge de 10 %. Une fois les deux frais déduits, la vente doit rapporter au moins 5 % de plus que le montant de l’ordre. La position peut rester ouverte et perdre de la valeur.",
+            "rangeSwitchTarget": "Au cours de référence, la quantité proposée à l’achat doit couvrir le montant de l’ordre et les deux frais, avec une marge supplémentaire pouvant atteindre 15 % si le marché faiblit ou devient plus volatil. Vend la totalité du lot dès que le gain net atteint au moins 10 %. Les positions ouvertes peuvent perdre de la valeur.",
+            "reboundTarget": "Les jours calmes, la valeur au cours de référence peut être inférieure au montant de l’ordre frais inclus, avec un écart allant jusqu’à 6 % du montant de l’ordre. Le premier lot vise 10 % nets de frais pendant 18 h, puis l’équilibre. Les suivants visent 12 %, puis 5 %, 3 % ou l’équilibre. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage. La vérification d’achat prévoit au moins 9 % du montant de l’ordre pour les frais. Seuls les frais réels sont facturés. Les achats simulés utilisent au plus 95 % de la limite d’impact sur le prix.",
             "recipes": {
+                "active-range": {
+                    "idea": "Utilise le quartile supérieur des cours récents pour acheter plus souvent. Quand la fourchette s’élargit, le calcul porte sur les dernières 24 h.",
+                    "name": "Fourchette active"
+                },
+                "base": {
+                    "idea": "Achète une fois après un fort repli quand la pression vendeuse faiblit. Reconvertit toute la position en XOR si le cours bondit ou repasse au-dessus de sa moyenne.",
+                    "name": "Fort repli"
+                },
                 "breakout": {
                     "idea": "Achète quand le prix atteint un nouveau plus haut et vend quand il atteint un nouveau plus bas.",
                     "name": "Nouveau plus haut"
+                },
+                "daily": {
+                    "idea": "Achète une fois sous la moyenne après une hausse sur 24 h. Cherche à vendre si le cours bondit ou repasse au-dessus de la moyenne.",
+                    "name": "Reprise sur 24 h"
                 },
                 "dip": {
                     "idea": "Achète quand le prix passe nettement sous sa moyenne récente et vend quand il remonte. Les bots prêts à l’emploi suivent cette idée.",
@@ -1448,17 +1504,45 @@
                     "idea": "N’achète les baisses que si le prix est récemment revenu vers sa moyenne après chaque mouvement.",
                     "name": "Marché qui rebondit"
                 },
+                "exhaustion": {
+                    "idea": "Achète une fois si le cours est bien en dessous de sa moyenne et si les baisses dominent les mouvements récents. Reconvertit toute la position en XOR si le cours bondit ou repasse au-dessus de sa moyenne.",
+                    "name": "Décote de survente"
+                },
+                "momentum-range": {
+                    "idea": "Après une brève hausse, un premier achat en début de séance peut se baser sur le sommet du jour si le cours reste sous 110 % du cours initial de la période étudiée et l’amplitude journalière sous 40 %.",
+                    "name": "Fourchette avec élan"
+                },
+                "momentum-swing": {
+                    "idea": "Une hausse d’au moins 3 % sur trois jours peut permettre le premier achat. Si l’amplitude est plus grande, le cours doit être proche du plus haut des deux derniers jours. Après des gains importants, le bot peut racheter avec une marge réduite en fin de séance.",
+                    "name": "Swing avec élan"
+                },
                 "oversold": {
                     "idea": "Achète quand presque tous les mouvements récents du prix étaient à la baisse, puis vend quand le prix repasse au-dessus de sa moyenne.",
                     "name": "Rebond après survente"
+                },
+                "patient": {
+                    "idea": "Achète une fois bien en dessous de la moyenne si les pertes dépassent les gains sur 48 h. Cherche à vendre si le cours bondit ou repasse au-dessus de la moyenne.",
+                    "name": "Achat patient"
                 },
                 "peak": {
                     "idea": "Achète quand le prix est loin sous son plus haut récent et vend quand il remonte jusqu’à sa moyenne.",
                     "name": "Loin sous le plus haut"
                 },
+                "quiet-range": {
+                    "idea": "Cherche des décotes quand les cours restent dans une fourchette étroite pendant deux jours. Le premier achat exige plus de 24 h avant la fin. La marge reste plus élevée après des gains importants.",
+                    "name": "Fourchette calme"
+                },
+                "quiet-swing": {
+                    "idea": "Négocie aussi en période calme. Peut acheter plus tard et accepter de plus faibles décotes après des gains importants.",
+                    "name": "Swing calme"
+                },
                 "range": {
                     "idea": "N’achète les baisses que si le prix fait des allers-retours au lieu d’aller dans une seule direction.",
                     "name": "Baisse en marché sans tendance"
+                },
+                "range-switch": {
+                    "idea": "Quand la fourchette est étroite, achète sous la moyenne. En cas de fortes variations, utilise la médiane ou le quartile supérieur des dernières 24 h.",
+                    "name": "Changement de fourchette"
                 },
                 "rare-drop": {
                     "idea": "N’achète que si la baisse de cette heure fait partie des plus fortes des dernières heures et que le prix est nettement sous sa moyenne.",
@@ -1468,20 +1552,87 @@
                     "idea": "Achète la baisse, puis vend quand le prix remonte ou dès qu’il bondit rapidement.",
                     "name": "Rebond rapide"
                 },
+                "rebound-range": {
+                    "idea": "Les jours calmes, vérifie si le cours a rebondi sur deux jours avant d’utiliser le sommet du jour. Les offres supplémentaires pour le premier achat exigent plus de 72 h restantes.",
+                    "name": "Fourchette de rebond"
+                },
+                "rebound-swing": {
+                    "idea": "Autorise les offres supplémentaires pour le premier achat jusqu’à 48 h avant la fin. Après des gains importants, le bot peut racheter avec une marge réduite en fin de séance.",
+                    "name": "Swing de rebond"
+                },
+                "rebound-target": {
+                    "idea": "Achète sous la moyenne. Vérifie si la vente est possible quand le cours bondit ou repasse au-dessus de la moyenne.",
+                    "name": "Objectif de rebond"
+                },
+                "recovery-range": {
+                    "idea": "Cherche des signes de reprise une fois les cours stabilisés. Quand il reste peu de temps, le bot laisse passer certaines fortes décotes. Il garde une marge plus élevée après des gains importants.",
+                    "name": "Fourchette de reprise"
+                },
+                "recovery-swing": {
+                    "idea": "Cherche des signes de reprise une fois les cours stabilisés. Après des gains importants, le bot peut racheter avec une décote plus faible.",
+                    "name": "Swing de reprise"
+                },
+                "reserve-range": {
+                    "idea": "Utilise les sommets récents et les quartiles supérieurs. Avec une amplitude journalière de 12 à 20 %, des hausses et des baisses peuvent ramener la marge du premier achat à 2 %.",
+                    "name": "Fourchette avec réserve"
+                },
+                "reserve-swing": {
+                    "idea": "Suit les règles de « Fourchette avec réserve ». Si l’amplitude journalière dépasse 20 % et reste sous 50 %, un sommet récent peut permettre le premier achat avec une marge de 8 %.",
+                    "name": "Swing avec réserve"
+                },
+                "session-pulse": {
+                    "idea": "Utilise les sommets récents et les quartiles supérieurs. Pour une amplitude journalière de 12 à 20 %, le premier achat exige une marge de 2 % après déduction des frais. Les suivants exigent 5 %.",
+                    "name": "Pulsation de séance"
+                },
+                "session-swing": {
+                    "idea": "Utilise les sommets récents et les quartiles supérieurs. Pour une amplitude journalière de 12 à 20 % ou un nouveau sommet dans une plage plus large, chaque achat exige une marge de 5 % après déduction des frais.",
+                    "name": "Swing de séance"
+                },
+                "smart": {
+                    "idea": "Réunit « Fourchette de reprise » et « Swing de reprise » dans un seul bot de simulation. En début de session, « Fourchette calme » et « Fourchette avec élan » peuvent aussi déclencher un achat si leurs signaux concordent. Les quatre stratégies partagent le même solde et le même budget de frais.",
+                    "name": "Intelligent"
+                },
                 "steady-dip": {
                     "idea": "Comme « Acheter la baisse », mais ignore les baisses quand le prix a beaucoup chuté sur la dernière semaine.",
                     "name": "Baisse en semaine calme"
                 },
+                "super-smart": {
+                    "idea": "Combine quatre stratégies. Après des ventes bénéficiaires, le bot peut racheter avec une décote plus faible. Il durcit les critères d’achat en fin de session et peut ramener à 5 % le gain visé sur les ventes suivantes si les cours montent. Des pertes sont possibles.",
+                    "name": "Super intelligent"
+                },
+                "super-smart-flex": {
+                    "idea": "Intelligent combine quatre stratégies et adapte le montant des ordres au marché et aux frais.",
+                    "name": "Intelligent"
+                },
+                "swing-premium": {
+                    "idea": "Utilise le quartile supérieur des cours récents. Dès que l’amplitude journalière atteint 12 %, seules les dernières 24 h comptent. À partir de 50 %, une décote plus importante est nécessaire.",
+                    "name": "Prime sur fluctuations"
+                },
+                "swing-return": {
+                    "idea": "Utilise le quartile supérieur des cours récents. Dès que l’amplitude journalière atteint 12 %, seules les dernières 24 h comptent.",
+                    "name": "Rendement des fluctuations"
+                },
                 "trend": {
                     "idea": "Achète quand le prix passe au-dessus de sa moyenne et vend quand il repasse en dessous.",
                     "name": "Suivre la tendance"
+                },
+                "turn": {
+                    "idea": "Attend une baisse, une phase de stabilisation et une légère hausse avant d’acheter une fois. Reconvertit toute la position en XOR si le cours bondit ou repasse au-dessus de sa moyenne.",
+                    "name": "Retournement confirmé"
+                },
+                "two-way": {
+                    "idea": "Achète sous la moyenne si le cours a fluctué dans les deux sens sur 24 h. Vérifie chaque heure si la position entière peut être vendue.",
+                    "name": "Creux après fluctuations"
                 }
             },
+            "recoveryTarget": "Les jours calmes, la valeur au cours de référence peut être inférieure au montant de l’ordre frais inclus, avec un écart allant jusqu’à 6 % du montant de l’ordre. Pendant les 6 premières heures de chaque lot, le bot vise 25 % nets de frais s’il reste plus de 24 h et si les gains précédents sont inférieurs à 30 % du montant de l’ordre. Sinon, le premier lot vise 10 % nets de frais pendant 18 h, puis l’équilibre. Les suivants visent 12 %, puis 5 %, 3 % ou l’équilibre. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage. La vérification d’achat prévoit au moins 9 % du montant de l’ordre pour les frais. Seuls les frais réels sont facturés. Les achats simulés utilisent au plus 95 % de la limite d’impact sur le prix.",
+            "reserveTarget": "Le premier lot vise un gain net de frais de 10 %. Après 96 h, couvrir les frais et la mise suffit. Les lots suivants visent 12 %, puis 5 % après 60 h. Les conditions de rachat se durcissent dans les 96 dernières heures. À 36 h de la fin, le bot accepte une vente à l’équilibre. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage.",
             "result": {
                 "first": "Première moitié",
                 "second": "Seconde moitié",
                 "title": "Votre stratégie"
             },
+            "roundTripCost": "Coût estimé de la reconversion au même cours",
             "rule": {
                 "drawdownBelow": "Écart au plus haut {window} h inférieur à {value}%",
                 "efficiencyBelow": "Moins de {value}% des mouvements sur {window} h vont dans un seul sens",
@@ -1490,12 +1641,21 @@
                 "rsiBelow": "Les hausses font moins de {value}% des mouvements sur {window} h",
                 "sellAny": "Vendre quand l’une de ces conditions est remplie"
             },
+            "saleMinimum": "Montant minimal à la vente",
+            "sessionMinimum": "Montant minimal initial à la vente",
+            "sessionTarget": "Cesse d’acheter 12 h avant la fin. Vise un gain net de frais de 12 % du montant de l’ordre, puis de 5 % après 60 h de détention du lot. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage.",
+            "shieldTarget": "Chaque hausse est limitée aux gains nets des ventes réalisées et ne peut dépasser 50 % du montant initial. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Les achats répétés font l’objet de contrôles supplémentaires dans les 72 dernières heures. Après avoir conservé une position majorée pendant 12 à 24 heures, le bot peut accepter un gain net de 1,5 % si le plafond par ordre ne dépasse pas 3 XOR et si les deux frais réseau cumulés ne dépassent pas 12 % du montant initial. Sinon, il peut accepter 2 %. Des pertes sont possibles.",
+            "skippedQuotes": "Cotations ignorées",
+            "smartTarget": "Pour les achats suivants, « Intelligent » utilise « Swing de reprise » si les deux frais de réseau cumulés ne dépassent pas 8 % du montant de l’ordre. Sinon, il utilise « Fourchette de reprise ».",
             "steps": {
                 "check": "Vérifiez la seconde moitié",
                 "paper": "Essayez-la en simulation",
                 "pick": "Choisissez un marché et une idée",
                 "tune": "Ajustez-la sur la première moitié"
             },
+            "superSmartTarget": "Le bot fait des vérifications supplémentaires au premier achat si le total des frais réseau dépasse 12 % du montant de l’ordre, et aux achats suivants si les gains nets cumulés sont inférieurs à 25 % de ce montant. Pour évaluer la décote, « Intelligent » ne compte qu’une fois chaque série de cours de clôture identiques consécutifs. Cela peut permettre d’acheter plus tôt ou bloquer les rachats en fin de session si le marché baisse. Le bot vérifie aussi les niveaux de prix maintenus sur deux clôtures horaires consécutives. Il durcit ses critères d’achat après une baisse d’au moins 30 % en 48 heures.",
+            "swingPremiumTarget": "Au cours de référence, l’offre d’achat doit couvrir le montant de l’ordre et les deux frais, avec une marge supplémentaire pouvant atteindre 20 %. Vend le lot entier si le produit de la vente, frais déduits, dépasse le montant de l’ordre d’au moins 8 %. En attendant ce cours, la position peut rester ouverte en perte.",
+            "swingReturnTarget": "Achète uniquement si, au cours de référence, l’offre couvre le montant de l’ordre et les deux frais. Demande généralement 15 % de plus. Vend le lot entier si le produit de la vente, frais déduits, dépasse le montant de l’ordre d’au moins 2 %. La position peut rester ouverte et perdre de la valeur.",
             "title": "Créez votre propre bot",
             "units": {
                 "hours": "{value} h",
@@ -1503,7 +1663,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Solde en XOR avant la vente de {symbol}"
         },
         "receiveToken": "Jeton négocié",
         "research": {
@@ -1650,7 +1811,8 @@
             "validationNote": "Chaque test suit sa fenêtre d’entraînement avec une bougie d’écart et un nouveau capital. La recherche de paramètres ne voit que les données d’entraînement. Des ajustements répétés après consultation des résultats peuvent suradapter les règles au jeu de test ; réservez une nouvelle période pour l’évaluation finale.",
             "validationTitle": "Validation croisée",
             "validationWalkForward": "Validation progressive",
-            "verifiedHistory": "Historique réel du marché"
+            "verifiedHistory": "Historique réel du marché",
+            "liveData": "Prix en temps réel · non testé"
         },
         "resume": "Reprendre",
         "reusableCapital": "Capital de trading réutilisable",
@@ -1854,6 +2016,11 @@
         "slippage": "Glissement",
         "slowWindow": "Fenêtre lente",
         "spendToken": "Jeton initial",
+        "smartLaunch": {
+            "intro": "Intelligent combine quatre stratégies et adapte le montant des ordres au marché et aux frais.",
+            "risk": "À l’approche de l’échéance, Intelligent peut vendre à perte jusqu’à 25 % du montant de l’ordre. Il peut vous rester des DAI invendus et vos pertes peuvent être plus élevées.",
+            "start": "Lancer le trading automatique"
+        },
         "start": "Démarrer",
         "startFlow": {
             "advanced": "Avancé",
@@ -2179,6 +2346,10 @@
     "bridgeText": "Pont",
     "bridgeTransaction": {
         "allowToken": "Autoriser {AppName} à utiliser votre {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Les validateurs du pont attendent au moins {seconds} secondes avant de signer un transfert sortant.",
+            "title": "Délai de sécurité"
+        },
         "approveToken": "Veuillez noter qu'il n'est nécessaire d'approuver le jeton qu'une seule fois. Si votre extension a plusieurs demandes d'approbation de jetons, assurez-vous de ne confirmer que la dernière tout en rejetant le reste.",
         "blocksLeft": "{count} blocs restants...",
         "for": " pour ",
@@ -2239,6 +2410,19 @@
         "disclaimer": "L'accès à la caméra est requis pour la capture de documents en temps réel afin de prévenir la fraude.",
         "title": "Autoriser l'accès à la caméra dans les paramètres du navigateur"
     },
+    "burnActivity": {
+        "all": "Toutes les destructions de XOR",
+        "campaignHistory": "Historique de la campagne TONSWAP",
+        "count": "Opérations de destruction",
+        "coverage": "Blocs blockchain finalisés {from}–{to}",
+        "loading": "Chargement des enregistrements de destruction de jetons confirmés…",
+        "rewardsUnavailable": "Les allocations et les estimations de récompenses ne sont pas disponibles tant que l'historique de la campagne n'est pas vérifié.",
+        "scope": "Activité",
+        "title": "Destructions de XOR confirmées",
+        "tonswap": "Dont TONSWAP",
+        "unavailable": "Les enregistrements confirmés de destruction de jetons ne sont pas disponibles.",
+        "xor": "XOR détruits"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Confirmer l’accès à Nexus",
         "copySoraNetworkTxHash": "Copier le hachage d'émission du réseau SORA",
@@ -2257,6 +2441,7 @@
             "backupInstruction": "Notez ces 24 mots anglais exactement comme ils apparaissent, dans l’ordre. Gardez-les privés et hors ligne. Toute personne possédant ces mots peut contrôler ce compte.",
             "backupTitle": "Notez les 24 mots de récupération",
             "campaignEnded": "La campagne de destruction SOLSWAP est terminée. Vous pouvez encore copier cette adresse, mais vous ne pouvez plus l’utiliser ici pour une destruction.",
+            "chooseTargetWallet": "Choisir un portefeuille",
             "confirmDiscard": "Supprimer les mots et l’adresse",
             "continue": "Continuer",
             "continueToAddress": "Continuer vers l’adresse",
@@ -2265,6 +2450,7 @@
             "discard": "Supprimer ce compte",
             "discardTitle": "Supprimer ce compte inachevé ?",
             "discardWarning": "Les mots et l’adresse seront supprimés de cette page. Vous ne pourrez pas les récupérer ici après la fermeture.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Terminer la sauvegarde",
             "formatWarning": "Easy Wallets ne peut pas encore restaurer ce compte SORA Nexus. Conservez les 24 mots dans l’ordre ainsi que l’adresse exacte. Un portefeuille utilisant une autre méthode de récupération peut afficher une adresse différente. Les actifs envoyés à cette adresse pourraient être inaccessibles tant qu’une méthode de récupération compatible n’est pas disponible.",
             "generate": "Créer une adresse SORA Nexus sur le réseau principal Minamoto",
@@ -2275,7 +2461,11 @@
             "mismatch": "Les mots ne correspondent pas. Vérifiez votre sauvegarde papier et réessayez.",
             "recoveryWarningTitle": "Avant de créer une adresse SORA Nexus sur le réseau principal Minamoto",
             "showWords": "Revoir les mots",
+            "soraWallet": "SORA Wallet",
             "step": "Étape {step} sur 3",
+            "targetWalletBackup": "Portefeuille cible : {wallet}",
+            "targetWalletHelp": "Choisissez le portefeuille dans lequel vous comptez restaurer les 24 mots. Polkaswap ne peut pas restaurer les comptes SORA Nexus et n’a pas confirmé qu’une version publiée d’un portefeuille le peut. Avant de brûler, restaurez les mots dans ce portefeuille et vérifiez qu’il affiche exactement l’adresse que vous avez enregistrée. Sinon, ne brûlez pas vers cette adresse.",
+            "targetWalletLabel": "Portefeuille cible",
             "title": "Créer une adresse SORA Nexus sur le réseau principal Minamoto",
             "useForBurn": "Utiliser pour la destruction SOLSWAP",
             "verifyInstruction": "Saisissez les trois mots demandés à partir de votre sauvegarde écrite. Ce contrôle ponctuel ne vérifie pas tous les mots.",
@@ -2287,6 +2477,18 @@
         "nexusRecipientRecoveryCheck": "J’ai sauvegardé et vérifié cette adresse Nexus et je comprends qu’un logiciel compatible est nécessaire pour y accéder.",
         "nexusRecipientRecoveryWarning": "La destruction de XOR est irréversible. Vérifiez que cette adresse SORA Nexus correspond exactement à celle que vous avez sauvegardée ; l’adresse enregistrée dans la transaction ne pourra plus être modifiée. Easy Wallets ne peut pas encore restaurer les adresses créées ici.",
         "nexusRecipientWarning": "Votre compte SORA Nexus est enregistré publiquement dans cette transaction de gravure.",
+        "nexusRecovery": {
+            "addressLabel": "Adresse du destinataire SORA Nexus sauvegardée",
+            "check": "Vérifier l’adresse",
+            "clear": "Effacer",
+            "failed": "Les mots et l’adresse sauvegardée ne correspondent pas, ou la sauvegarde est invalide. Vérifiez les deux et réessayez.",
+            "intro": "Saisissez les 24 mots de cet outil de burn et le destinataire exact sauvegardé. Cette vérification s’exécute sur votre appareil sans téléverser ni sauvegarder vos mots. Elle vérifie uniquement l’adresse ; les soldes et les droits à réclamer sont distincts.",
+            "legacy": "Cette adresse utilise l’ancienne méthode de Polkaswap. Polkaswap ne peut pas la restaurer, et une importation ordinaire des 24 mots dans un portefeuille produit un autre compte. Conservez les mots et cette adresse exacte. N’utilisez pas cette adresse pour de nouveaux burns tant qu’un portefeuille que vous avez testé ne peut pas l’ouvrir.",
+            "matched": "Votre sauvegarde correspond à cette adresse SORA Nexus.",
+            "phraseLabel": "24 mots de récupération",
+            "standard": "Cette adresse utilise la méthode standard de SORA Nexus Minamoto (BIP39 avec SLIP-0010). Polkaswap ne peut pas restaurer le compte et n’a pas confirmé qu’une version publiée d’un portefeuille le peut. Restaurez les mots dans votre portefeuille et comparez l’adresse complète avant de vous y fier.",
+            "title": "Vérifier une adresse de burn sauvegardée"
+        },
         "soraNetworkTxHashLabel": "Hachage d'émission du réseau SORA",
         "soraNexusXorLabel": "SORA Nexus XOR",
         "soraV3XorAmountTitle": "COMBIEN DE {tokenSymbol} VOULEZ-VOUS ?",
@@ -2396,8 +2598,22 @@
                 "return": "Retour à la campagne TS",
                 "dismiss": "Rejeter le guide",
                 "receiptError": "Le reçu n’a pas pu être téléchargé. Réessayez. L’enregistrement de votre destruction de jetons reste inchangé."
+            },
+            "burnMore": "Brûler plus",
+            "more": "Comment ça marche",
+            "how": {
+                "enter": "Saisissez les XOR à brûler et vérifiez l’estimation de TS.",
+                "burn": "Brûlez-les. Les XOR disparaissent pour de bon.",
+                "claim": "Réclamez vos TS sur tonswap.org au lancement avec le même portefeuille."
+            },
+            "steps": {
+                "sent": "Envoyé",
+                "included": "Dans un bloc",
+                "final": "Définitif",
+                "reserved": "TS réservés"
             }
-        }
+        },
+        "sent": "Burn envoyé. Vos totaux se mettent à jour quand le bloc est définitif."
     },
     "buttons": {
         "chooseAToken": "Choisissez un jeton",
@@ -2410,6 +2626,108 @@
     "cancelText": "Annuler",
     "changeAccountText": "Changer de compte",
     "changeNetworkText": "Changer de réseau dans le portefeuille",
+    "chartStatistics": {
+        "above": "{hits} sur {total} au-dessus de {value}",
+        "analysis": "Analyse du graphique",
+        "anomalies": "Anomalies",
+        "anomalyHint": "Sur les {count} valeurs précédentes, on soustrait le multiple choisi de l’écart interquartile au premier quartile et on l’ajoute au troisième. Les points hors de ces limites sont signalés.",
+        "averageLine": "Moyenne mobile sur 5 points",
+        "beyondLimit": "Hors limite",
+        "change": "Variation",
+        "closedHint": "Seuls les intervalles terminés en UTC comptent. Toute lacune dans les données fait redémarrer la fenêtre.",
+        "days": "{count} jours",
+        "deviation": "Écart type",
+        "distribution": "Distribution",
+        "downShocks": "Chocs à la baisse",
+        "downside": "Part des baisses",
+        "downsideHint": "Chaque ligne indique la part des baisses dans la somme des variations au carré. Si les valeurs restent constantes dans la fenêtre, cette part n’est pas définie.",
+        "fees": "Frais",
+        "fit": "Ajustement linéaire",
+        "fitHint": "R² indique la part de la variation expliquée par la droite d’ajustement.",
+        "fitted": "Ajusté",
+        "flagged": "Points signalés",
+        "highShift": "Volatilité plus forte",
+        "horizontal": "Axe horizontal",
+        "hours": "{count} heures",
+        "insufficient": "Aucune fenêtre complète. Essayez une fenêtre plus courte ou un autre indicateur.",
+        "joint": "Chocs communs",
+        "jointExpected": "Attendus",
+        "jointHint": "Chaque variation est comparée à la RMS précédente de son indicateur. Seuls les intervalles disposant des deux valeurs de référence comptent. Un décalage positif utilise une valeur ultérieure du second indicateur.",
+        "jointMissing": "Choisissez deux indicateurs dont les historiques se chevauchent et dont les intervalles ont la même durée.",
+        "lift": "Rapport observé/attendu",
+        "liftHint": "On divise le nombre de chocs communs observés par le nombre attendu si les indicateurs étaient indépendants. Au-delà de 1, les chocs communs sont plus nombreux que prévu.",
+        "limits": "Limites",
+        "linearHint": "Le coefficient de Pearson mesure la relation linéaire sur une échelle de −1 à +1.",
+        "linearScale": "Linéaire",
+        "linked": "Lier les graphiques",
+        "linkHint": "Comparez les valeurs de la même heure ou du même jour sur les différents graphiques.",
+        "logScale": "Log",
+        "logScaleHint": "L’échelle logarithmique comprime les grandes variations et conserve leur signe. Les valeurs et les limites restent dans leurs unités d’origine.",
+        "longestRuns": "Séries les plus longues",
+        "lowerLimit": "En dessous",
+        "lowShift": "Volatilité plus faible",
+        "madHint": "Le score Z modifié compare le niveau actuel aux {count} relevés précédents. Les scores supérieurs à +3,5 ou inférieurs à −3,5 sont signalés. Si la médiane des écarts absolus à la médiane est nulle, le score n’est pas défini.",
+        "mean": "Moyenne",
+        "median": "Médiane",
+        "modifiedZ": "Score Z modifié",
+        "moveHint": "Les lignes indiquent l’amplitude du mouvement en multiples de la RMS précédente. Les cercles vides marquent les chocs pour lesquels la RMS précédente était nulle.",
+        "moveSize": "Amplitude",
+        "nextFlag": "Anomalie suivante",
+        "noBaseline": "Données antérieures insuffisantes",
+        "noWindow": "Aucune fenêtre complète ne présente de variation dans les deux graphiques. Essayez une fenêtre plus courte ou une autre paire.",
+        "observations": "Observations",
+        "observed": "Observé",
+        "offset": "Décalage temporel",
+        "oneDay": "1 jour",
+        "oneHour": "1 heure",
+        "otherMoves": "Autres mouvements",
+        "outside": "{hits} sur {total} hors de la plage {lower} – {upper}",
+        "p90": "90ᵉ centile",
+        "paired": "Intervalles communs",
+        "pairMissing": "Choisissez des graphiques de même intervalle avec au moins trois relevés simultanés dont les valeurs varient dans chaque série.",
+        "pairNote": "Seuls les jours ou les heures révolus en UTC pour lesquels les deux valeurs sont disponibles sont inclus. Une corrélation n’implique pas de causalité.",
+        "peak": "Pic",
+        "pearson": "r de Pearson",
+        "perDay": "par jour",
+        "perHour": "par heure",
+        "phiHint": "φ mesure la corrélation entre les deux indicateurs de présence d’un choc. Une régularité temporelle ne prouve pas un lien de causalité.",
+        "priorRms": "RMS précédente",
+        "priorSigma": "σ précédent",
+        "rank": "Rang",
+        "rankHint": "Spearman compare les rangs et attribue le rang moyen aux valeurs ex æquo.",
+        "rankWindowsHint": "Chaque ligne indique le rang de la volatilité par rapport aux autres fenêtres de même durée sur cette période. Les valeurs égales ont le même rang.",
+        "recentSigma": "σ récent",
+        "relationships": "Relations",
+        "rmse": "Racine de l’erreur quadratique moyenne",
+        "rolling": "Corrélation glissante",
+        "rollingHint": "Chaque point compare les {count} derniers intervalles, y compris l’intervalle actuel. La corrélation est indéfinie si des données manquent ou si les valeurs sont constantes.",
+        "runHint": "La longueur d’une série correspond au nombre de comparaisons consécutives signalées dans le même sens. Si le σ précédent est nul, le rapport n’est pas défini.",
+        "sameDirection": "Même sens",
+        "sampleNote": "Seules les observations affichées sont prises en compte. Elles ont toutes le même poids, y compris celles des intervalles incomplets.",
+        "scatter": "Nuage de points",
+        "shiftHint": "Chaque courbe mesure la dispersion de {count} variations consécutives. La courbe en pointillés utilise la fenêtre précédente. Un changement commence lorsque la volatilité d’une fenêtre dépasse celle de l’autre multipliée par le facteur choisi.",
+        "shifts": "Changements",
+        "shockHint": "Les {count} premières variations déterminent la moyenne quadratique (RMS). Chaque nouvelle variation est signalée si son amplitude, à la hausse ou à la baisse, dépasse le multiple choisi de la RMS précédente. Son carré reçoit ensuite un poids de 1/{count}.",
+        "shocks": "Chocs",
+        "shockShare": "Part des chocs",
+        "shockShareHint": "Les bandes indiquent la contribution de chaque groupe à la moyenne pondérée actuelle des carrés des variations. Toute lacune dans les données relance le calcul.",
+        "sigmaRatio": "Rapport de volatilité",
+        "slope": "Pente",
+        "spearman": "ρ de Spearman",
+        "strongest": "Écarts les plus importants",
+        "trendHint": "La droite montre la tendance linéaire sur les intervalles communs. La bande ombrée s’étend de chaque côté sur une distance égale à la racine de l’erreur quadratique moyenne.",
+        "trends": "Tendances",
+        "upperLimit": "Au-dessus",
+        "upShocks": "Chocs à la hausse",
+        "variation": "Coefficient de variation",
+        "vertical": "Axe vertical",
+        "volatility": "Volatilité",
+        "volatilityHint": "σ mesure la dispersion des {count} dernières variations. La variation en pourcentage n’est pas définie si la valeur de départ est nulle.",
+        "volatilityRank": "Centile de volatilité",
+        "volume": "Volume",
+        "window": "Fenêtre",
+        "zScore": "Score Z"
+    },
     "closeText": "Fermer",
     "code": {
         "allowanceError": "Vérifiez la disponibilité de votre caméra et les autorisations de votre navigateur pour l'utiliser",
@@ -3142,6 +3460,7 @@
     "networkFeeText": "Frais de réseau",
     "networkFeeTooltipText": "Les frais de réseau sont utilisés pour assurer la croissance et les performances stables du système {Sora}.",
     "networkStatisticsText": "Statistiques du réseau",
+    "networkVerifiedDays": "Jours vérifiés dans les archives",
     "newAccountsText": "Nouveaux comptes",
     "nextText": "Suivant",
     "noDataText": "Pas de données",
@@ -3472,6 +3791,7 @@
         "Explore/Tokens": "Jetons",
         "ForAgents": "Pour les mandataires",
         "OrderBook": "Commerce",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Marché aux puces",
         "Pool": "Piscine",
         "Rewards": "Récompenses",
@@ -3489,6 +3809,7 @@
     "pairIsNotCreated": "La paire de jetons n'est pas créée",
     "points": {
         "accountsText": "{amount} comptes",
+        "activityGuide": "Activités à points",
         "bridgeVolume": "Volume du pont",
         "complete": "Terminé | Terminer",
         "currently": "Actuellement",
@@ -3510,6 +3831,7 @@
             "titleProgress": "Gouvernance",
             "titleTask": "Verrouillez XOR dans le vote de gouvernance"
         },
+        "historyRequirement": "Les points de compte et la progression nécessitent un historique de compte vérifié.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Remboursez la dette en KUSD lors des liquidations ou de la fermeture de positions",
             "titleProgress": "Volume Kensetsu",
@@ -3545,6 +3867,7 @@
             "titleProgress": "Carnet de commandes",
             "titleTask": "Créer des ordres à cours limité"
         },
+        "personalUnavailable": "Vos points et votre progression ne seront pas disponibles tant que l'historique de votre compte n'aura pas été vérifié.",
         "progress": "Progrès",
         "referralRewards": {
             "descriptionTask": "Référez des comptes via le système de parrainage",
@@ -3736,7 +4059,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Télécharger le PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3744,10 +4067,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Partager l’image",
+            "telegram": "Partager le lien sur Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Partager le lien sur X"
         },
         "sparkline": {
             "ariaLabel": "OUI {yes} / NON {no}",
@@ -4263,6 +4587,7 @@
     "swap": {
         "confirmSwap": "Confirmer l'échange",
         "errorFetching": "Erreur lors de la récupération des données",
+        "fiatValueChange": "Variation de valeur en monnaie fiat",
         "insufficientAmount": "Solde {tokenSymbol} insuffisant",
         "insufficientLiquidity": "Liquidité insuffisante",
         "liquidityProviderFee": "Frais pour le fournisseur de liquidités",
@@ -4279,7 +4604,9 @@
     },
     "swapText": "Échanger",
     "tokens": {
-        "assetId": "ID Actif"
+        "assetId": "ID Actif",
+        "assetOrder": "Jetons natifs par ID d’actif, puis autres jetons par symbole",
+        "rowOrderHint": "Les lignes sont numérotées selon le tri en cours. Sélectionnez # pour afficher d’abord les jetons natifs par ID d’actif, puis les autres jetons par symbole."
     },
     "tooltips": {
         "accounts": "Les comptes sont des adresses numériques qui contiennent les actifs de l'utilisateur sur le réseau. Chaque compte est associé à une adresse publique unique et à une clé privée qui permet à l'utilisateur d'accéder et de gérer ses actifs.",
@@ -4292,6 +4619,17 @@
         "tvl": "{TVL} signifie Total Value Locked. Il représente les jetons verrouillés dans les pools en équivalent dollar.",
         "velocity": "La vélocité du jeton est le nombre de fois que le jeton change de compte au cours d'une période (mois) en moyenne. Il indique le niveau d'activité commerciale et de liquidité.",
         "volume": "Le volume fait référence au montant total des actifs qui ont été négociés ou échangés sur le réseau sur une période de temps spécifique. Le volume est une mesure importante pour mesurer la liquidité et l'activité globale du réseau."
+    },
+    "tradeChart": {
+        "avgBuy": "Achat moyen",
+        "avgClose": "Clôture moy.",
+        "avgSell": "Vente moyenne",
+        "buy": "Achat",
+        "closeHint": "Moyenne des cours de clôture visibles.",
+        "entry": "Entrée",
+        "mySwaps": "Mes échanges",
+        "scope": "L’entrée correspond au premier achat parmi vos 100 derniers échanges indexés pour cette paire. Les prix moyens d’achat et de vente sont pondérés par les quantités.",
+        "sell": "Vente"
     },
     "transaction": {
         "amount": "@:amountText",
@@ -4709,31 +5047,38 @@
             "description": "Nous vérifions ce budget par rapport à vos portefeuilles, aux coûts actuels du réseau et aux liquidités disponibles.",
             "checking": "Vérifier ce budget, vos comptes récepteurs, le gaz actuel et les liquidités disponibles…",
             "bridge": "Montant prudent de DAI pour le pont",
+            "bridgeEth": "ETH envoyé vers SORA",
             "convert": "ETH disponible pour la conversion",
             "reserved": "ETH conservé pour les coûts estimés du réseau",
             "details": "Voir le détail des frais",
             "provider": "Frais du fournisseur de carte inclus dans le budget USD",
             "delivery": "Estimation de ETH délivrée par le fournisseur de la carte",
             "bridgeGas": "Agrément DAI et réserve de gaz relais",
+            "bridgeEthGas": "Réserve de gaz pour le transfert par le pont",
             "bridgeFee": "Frais de pont distincts de DAI",
             "conversionFee": "Frais du fournisseur de conversion",
             "conversionGas": "Réserve de gaz de conversion",
             "nativeTsFees": "SORA frais d'échange et de gravure réservés à partir de la sortie XOR",
+            "priceImpact": "Impact sur le prix de l’échange sur SORA",
             "existing": "Portefeuille existant ETH, exclu de ce budget",
             "reserveExplanation": "Les réserves de réseau utilisent les données tarifaires actuelles avec une marge. Ils proviennent du ETH financé par la carte ; cette estimation ne nécessite pas de solde ETH existant. Les réserves inutilisées restent dans votre portefeuille Ethereum.",
             "nativeSwapFee": "SORA frais de swap réservés à partir de la sortie XOR",
             "limits": "Ce contrôle expire après 30 secondes. La disponibilité de la carte, le devis final du fournisseur et les avis ultérieurs du portefeuille s'appliquent toujours. Le traitement des cartes peut durer plus longtemps que cette estimation, c'est pourquoi les prix et les frais seront à nouveau vérifiés avant chaque transaction ; la livraison n'est pas garantie par ce devis.",
             "refresh": "Actualiser le contrôle des coûts",
             "bridgeExplanation": "Le transfert DAI entrant normal ne comporte pas de frais DAI distincts. L'approbation d'Ethereum et le gaz de transfert sont réservés ci-dessus ; le calendrier de transition et les frais ultérieurs peuvent changer.",
+            "bridgeEthExplanation": "Le transfert d’ETH vers SORA n’a pas de frais de pont distincts. Son gaz Ethereum est réservé ci-dessus ; la durée du pont peut changer.",
             "errors": {
                 "provider": "Le fournisseur de la carte n'a pas pu indiquer ce budget exact de USD. Actualisez ou vérifiez le montant avant de payer.",
                 "wallet": "Connectez les comptes Ethereum et SORA prévus sur le réseau principal, puis actualisez cette vérification.",
                 "budget": "Le budget de cette carte ne laisse pas suffisamment de ETH après les coûts estimés de conversion et de transition. Vérifiez le montant avant de payer.",
+                "budgetEth": "Le budget de cette carte ne laisse pas suffisamment d’ETH après le gaz estimé du pont. Vérifiez le montant avant de payer.",
                 "gas": "Les coûts actuels du réseau Ethereum ne sont pas disponibles. Actualisez avant de payer.",
                 "simulation": "Nous n'avons pas pu simuler cette conversion pour votre compte. Actualisez avant de payer ; aucune transaction n'a été envoyée.",
                 "liquidity": "Les DAI restants ne peuvent actuellement pas passer le contrôle de liquidité et de frais natif de XOR. Vérifiez le montant ou actualisez avant de payer.",
+                "liquidityEth": "L’ETH qui arrive sur SORA ne peut actuellement pas passer le contrôle de liquidité et de frais de XOR. Vérifiez le montant ou actualisez avant de payer.",
                 "conversion": "La conversion de ETH en DAI ne peut actuellement pas être vérifiée dans la limite d'impact sur le prix de 5 %. Actualisez avant de payer.",
                 "bridge": "Le pont DAI entrant ou son contrôle de coût actuel n'est pas disponible. Actualisez avant de payer.",
+                "bridgeEth": "Le pont ETH vers SORA ou son contrôle de coût actuel n’est pas disponible. Actualisez avant de payer.",
                 "expired": "Ce chèque de frais a expiré. Actualisez avant de payer."
             },
             "netXor": "Estimé XOR après frais",
@@ -4986,7 +5331,7 @@
         "walletsDescription": "Votre XOR sera conservé dans ce portefeuille SORA. Gardez-y accès et protégez vos informations de récupération.",
         "claimWallet": "SORA portefeuille de réception",
         "createClaimWallet": "Créez ou connectez votre portefeuille SORA",
-        "swapDescription": "Votre montant DAI est renseigné. Consultez le dernier devis et les frais de réseau pour recevoir XOR dans votre portefeuille SORA.",
+        "swapDescription": "Votre montant {asset} est renseigné. Consultez le dernier devis et les frais de réseau pour recevoir XOR dans votre portefeuille SORA.",
         "initialEstimate": "Estimation initiale · rafraîchie avant l'échange",
         "receivingNotice": "XOR est livré sur votre portefeuille SORA. Vous pouvez le conserver, l'envoyer ou l'utiliser une fois l'échange confirmé.",
         "receivedTitle": "XOR reçu",
@@ -4998,7 +5343,7 @@
         "swapReceived": "Échange confirmé. XOR a été reçu par votre portefeuille SORA.",
         "existingXor": "Afficher les XOR existants dans mon portefeuille",
         "routes": {
-            "card": "Carte → ETH sur Ethereum → DAI → virement vers SORA → XOR dans votre portefeuille. Nécessite les portefeuilles Ethereum et SORA. MoonPay contrôle l'éligibilité, les contrôles d'identité, les minimums et les frais finaux.",
+            "card": "Carte → ETH sur Ethereum → virement vers SORA → échange de l’ETH contre des XOR dans votre portefeuille. Seul un portefeuille SORA est nécessaire : un portefeuille Ethereum temporaire sur cette page envoie l’ETH vers SORA à votre place. MoonPay contrôle l’éligibilité, les contrôles d’identité, les minimums et les frais finaux.",
             "ethereum": "ETH ou USDT sur le réseau principal Ethereum → DAI → transférer vers SORA → XOR dans votre portefeuille. L'Ethereum DAI existant ignore la conversion. Conservez ETH pour les frais de réseau.",
             "ton": "Le TON natif a d'abord besoin d'un échange externe TON vers USDT. USDT sur TON → ETH sur Ethereum via Symbiosis → DAI → transférer vers SORA → XOR dans votre portefeuille. Le fournisseur gère le transfert TON et sa récupération. Conservez TON et ETH pour les frais de réseau.",
             "sora": "DAI dans votre portefeuille SORA → passez à XOR. L'estimation représente les frais de swap SORA."
@@ -5014,6 +5359,7 @@
             "xorBudget": "XOR déjà dans votre portefeuille SORA",
             "cardEth": "MoonPay estime actuellement que {eth} ETH sera livré. Gardez un peu de ETH pour le gaz ; le dépenser en frais réduira le montant éventuel de XOR.",
             "method": "Il s'agit d'un plan indicatif, actualisé toutes les 30 secondes. Les estimations incluent un tampon de conversion et de glissement conservateur. Les montants, le gaz et les tarifs du fournisseur peuvent changer avant l'examen final.",
+            "impact": "Impact actuel sur le prix {asset} → XOR : {impact} %. La limite est de {limit} %.",
             "notice": "Cette route acquiert XOR sur le réseau principal SORA. Examinez chaque transaction avant de signer.",
             "reason": {
                 "fees-insufficient": "Ce montant ne laisserait pas XOR dépensable après les frais de swap. Essayez une plus grande quantité.",
@@ -5025,7 +5371,8 @@
             "allowed": "Cette estimation respecte la limite d'impact sur le prix et laisse XOR à dépenser après les frais de swap estimés. Les tarifs et les frais peuvent changer.",
             "feeReserve": "Frais de swap estimés : {fees} XOR. Montant dépensable prudent : {spendable} XOR.",
             "feesUnavailable": "En attente des frais de swap actuels du réseau principal SORA.",
-            "feesInsufficient": "Ce montant ne laisserait pas XOR dépensable après les frais de swap. Augmentez le montant de DAI et vérifiez à nouveau ; il doit également rester dans la limite de 5 % d’impact sur les prix."
+            "feesInsufficient": "Ce montant ne laisserait pas XOR dépensable après les frais de swap. Augmentez le montant de DAI et vérifiez à nouveau ; il doit également rester dans la limite de 15 % d’impact sur les prix.",
+            "blocked": "L’impact sur le prix dépasse 15 %. Essayez un montant plus petit ou attendez qu’il y ait plus de liquidité."
         },
         "return": "Retourner à l'achat XOR",
         "resumeTitle": "Continuer à acheter XOR",
@@ -5060,25 +5407,134 @@
             "useUsdt": "Payer plutôt en USDT",
             "next": "Étapes suivantes",
             "steps": {
+                "walletsCard": "Connectez un portefeuille SORA. Vous pourrez en créer un à l’écran suivant. Vous n’avez pas besoin de portefeuille Ethereum.",
                 "walletsEthereum": "Connectez un portefeuille Ethereum, comme MetaMask, et un portefeuille SORA. Vous pourrez créer un portefeuille SORA à l’écran suivant.",
                 "walletSora": "Connectez votre portefeuille SORA.",
                 "walletsTon": "Connectez vos portefeuilles TON, Ethereum et SORA.",
-                "card": "Payez par carte dans MoonPay. MoonPay envoie de l’ETH à votre portefeuille Ethereum.",
+                "card": "Payez par carte dans MoonPay. MoonPay envoie de l’ETH à un portefeuille temporaire sur cette page.",
                 "ton": "Transférez vos USDT de TON vers Ethereum dans l’application du fournisseur.",
                 "convert": "Dans votre portefeuille Ethereum, approuvez l’échange en DAI et le transfert vers SORA.",
+                "sendCard": "Cette page envoie l’ETH vers SORA à votre place.",
                 "transfer": "Dans votre portefeuille Ethereum, approuvez le transfert de vos DAI vers SORA.",
                 "swap": "Dans votre portefeuille SORA, approuvez l’échange en XOR. Vos XOR arrivent dans ce portefeuille."
             },
             "stepsNote": "Rien n’est envoyé sans votre approbation. Les transferts entre réseaux peuvent prendre plusieurs minutes.",
+            "stepsNoteCard": "Rien n’est débité tant que vous n’avez pas payé dans MoonPay. Les transferts entre réseaux peuvent prendre plusieurs minutes.",
             "otherWays": "Autres moyens de paiement :",
             "inProgress": "Vous avez un achat en cours : {amount}."
         },
         "card": {
-            "description": "Payez par carte dans MoonPay. MoonPay envoie de l’ETH à votre portefeuille Ethereum, puis les étapes suivantes le convertissent en XOR.",
+            "description": "Payez par carte dans MoonPay. MoonPay envoie de l’ETH à l’adresse Ethereum ci-dessous, puis les étapes suivantes le convertissent en XOR.",
             "copy": "Copiez votre adresse Ethereum :",
             "paste": "Ouvrez MoonPay. Quand une adresse de portefeuille vous est demandée, collez celle-ci. N’utilisez pas votre adresse SORA.",
             "return": "Terminez le paiement dans MoonPay, puis revenez sur cette page.",
             "open": "Copier l’adresse et ouvrir MoonPay"
+        },
+        "run": {
+            "title": "Votre achat",
+            "temporaryMode": "Un portefeuille temporaire sur cette page reçoit l’ETH et signe les étapes Ethereum à votre place.",
+            "ownMode": "Votre portefeuille Ethereum vous demande de confirmer chaque étape Ethereum.",
+            "steps": {
+                "pay": {
+                    "title": "Payer par carte",
+                    "detail": "Vérifiez le montant ci-dessous, puis payez dans MoonPay."
+                },
+                "receive": {
+                    "title": "MoonPay envoie l’ETH",
+                    "detail": "En attente de MoonPay. Cela prend généralement quelques minutes, parfois plus.",
+                    "detailSaved": "En attente de MoonPay. Cela prend généralement quelques minutes, parfois plus. Vous pouvez fermer cette page. L’achat reprendra à votre retour."
+                },
+                "send": {
+                    "title": "Envoyer {asset} vers SORA",
+                    "detail": "Cette page signe le transfert.",
+                    "detailOwn": "Confirmez le transfert dans votre portefeuille Ethereum."
+                },
+                "arrive": {
+                    "title": "{asset} arrive sur SORA",
+                    "detail": "Le pont prend généralement plusieurs minutes."
+                },
+                "swap": {
+                    "title": "Échanger {asset} contre des XOR",
+                    "detail": "Confirmez l’échange ci-dessous dans votre portefeuille SORA."
+                }
+            },
+            "done": "Les XOR sont dans votre portefeuille SORA.",
+            "failures": {
+                "wallet": "Le portefeuille d’achat n’a pas pu être ouvert. Réessayez.",
+                "vault": "Le portefeuille d’achat enregistré dans ce navigateur n’a pas pu être ouvert. Restaurez-le avec sa phrase de récupération.",
+                "liquidity": "Le marché du XOR sur SORA ne peut pas absorber ce montant pour le moment. Réessayez plus tard.",
+                "bridge": "Le transfert vers SORA s’est arrêté. Réessayez."
+            },
+            "retry": "Réessayer",
+            "wallet": "Portefeuille d’achat",
+            "savedFunds": "Un portefeuille temporaire précédent contient encore {amount}.",
+            "useSaved": "Terminer l’achat avec celui-ci",
+            "notSaved": "Ce navigateur ne permet pas à la page d’enregistrer le portefeuille d’achat. Sauvegardez sa phrase de récupération avant de payer.",
+            "walletNote": "Les paiements par carte utilisent un portefeuille Ethereum temporaire sur cette page, vous n’avez donc besoin que d’un portefeuille SORA.",
+            "ownWallet": "Utiliser plutôt mon propre portefeuille Ethereum"
+        }
+    },
+    "temporaryWallet": {
+        "offerTitle": "Pas de portefeuille Ethereum ? Utilisez-en un temporaire",
+        "offerText": "Il est créé sur cette page et reste disponible jusqu’à ce que vous fermiez l’onglet. MoonPay y envoie votre ETH, et vous approuvez ici chaque étape suivante.",
+        "create": "Créer un portefeuille temporaire",
+        "restore": "Restaurer un portefeuille temporaire",
+        "backupTitle": "Sauvegardez votre phrase de récupération",
+        "backupText": "Ce portefeuille n’existe que dans cet onglet du navigateur. Si l’onglet se ferme avant que votre argent n’arrive sur SORA, ces 12 mots sont le seul moyen de le récupérer.",
+        "privateWarning": "Toute personne possédant ces mots peut prendre l’argent de ce portefeuille. Ne les partagez avec personne.",
+        "phrase": "Phrase de récupération",
+        "address": "Adresse du portefeuille",
+        "copyPhrase": "Copier la phrase",
+        "copied": "Copié",
+        "download": "Télécharger un fichier",
+        "confirmSaved": "J’ai sauvegardé la phrase de récupération.",
+        "use": "Utiliser ce portefeuille",
+        "cancel": "Annuler",
+        "restoreTitle": "Restaurer un portefeuille temporaire",
+        "restoreText": "Saisissez la phrase de récupération d’un portefeuille temporaire que vous avez créé sur cette page.",
+        "restoreWarning": "Ne saisissez pas ici la phrase de récupération de votre portefeuille principal.",
+        "restoreAction": "Restaurer le portefeuille",
+        "invalidPhrase": "Ces mots ne forment pas une phrase de récupération valide. Vérifiez l’orthographe et l’ordre.",
+        "openTitle": "Votre portefeuille temporaire est toujours ouvert",
+        "useAgain": "Le réutiliser",
+        "showPhrase": "Afficher la phrase de récupération",
+        "hidePhrase": "Masquer la phrase de récupération",
+        "close": "Fermer le portefeuille temporaire",
+        "closeWarning": "Ce portefeuille contient encore {amount}. Sans la phrase de récupération, cet argent est perdu dès que vous fermez le portefeuille.",
+        "closeWarningUnknown": "Le solde n’a pas pu être vérifié. S’il reste de l’argent dans ce portefeuille, vous avez besoin de la phrase de récupération pour le retrouver.",
+        "closeConfirm": "Fermer quand même",
+        "keepOpen": "Le garder ouvert",
+        "connectFailed": "Le portefeuille temporaire n’a pas pu se connecter. Réessayez.",
+        "active": "Portefeuille temporaire sur cette page",
+        "keepPageOpen": "Vous utilisez un portefeuille temporaire. Gardez cette page ouverte jusqu’à l’envoi de votre transfert vers SORA. Si la page se ferme, restaurez le portefeuille avec sa phrase de récupération.",
+        "leftover": "Après les frais de réseau, il reste généralement de l’ETH. Cet ETH est conservé dans ce portefeuille. Pour l’utiliser plus tard, importez la phrase de récupération dans n’importe quelle application de portefeuille Ethereum.",
+        "file": {
+            "title": "Portefeuille Ethereum temporaire de Polkaswap",
+            "created": "Date de création",
+            "path": "Chemin de dérivation",
+            "help": "Pour ouvrir ce portefeuille plus tard, importez la phrase de récupération dans une application de portefeuille Ethereum comme MetaMask, ou utilisez « Restaurer un portefeuille temporaire » sur la page Acheter XOR de Polkaswap."
+        },
+        "request": {
+            "title": "Portefeuille temporaire",
+            "convert": "Échanger {amount} ETH contre au moins {minimum} DAI",
+            "allowBridge": "Autoriser le pont SORA à déplacer {amount} DAI",
+            "allowBridgeAll": "Autoriser le pont SORA à déplacer n’importe quel montant de DAI depuis ce portefeuille",
+            "bridge": "Envoyer {amount} DAI vers SORA",
+            "bridgeEth": "Envoyer {amount} ETH vers SORA",
+            "send": "Envoyer {amount} ETH",
+            "contract": "Appeler un contrat",
+            "from": "De",
+            "to": "À",
+            "soraAccount": "Compte SORA",
+            "otherSoraAccount": "Ce compte SORA n’est pas celui qui est connecté à Polkaswap. N’appuyez sur « Approuver » que si vous vouliez vraiment envoyer des fonds vers ce compte.",
+            "value": "ETH envoyé",
+            "fee": "Frais de réseau",
+            "feeValue": "environ {estimate} ETH, au maximum {max} ETH",
+            "feeIncreased": "Les frais de réseau ont augmenté. Vérifiez les nouveaux frais, puis approuvez à nouveau.",
+            "note": "Rien n’est envoyé sans votre approbation.",
+            "approve": "Approuver",
+            "reject": "Refuser",
+            "sending": "Envoi…"
         }
     }
 }

@@ -1,8 +1,8 @@
 import { computed, onScopeDispose, ref, watch } from 'vue';
 import { toValue, type MaybeRefOrGetter } from 'vue';
 import type { GetTsPurpose } from '@/features/misc/lib/getTsFlow';
-import { toAssetId } from '@sora-substrate/sdk/build/assets';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
+import { toAssetId } from '@/lib/substrate/sdk/assets';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { useBridgeStore } from '@/stores/bridge';
 import { useWalletStore } from '@/stores/wallet';
@@ -26,7 +26,7 @@ export function useGetTsBridgeProgress(purpose: MaybeRefOrGetter<GetTsPurpose> =
   const web3 = useWeb3Store();
   const settings = useSettingsStore();
   const { plan } = useGetTsPlan(purpose);
-  useGetTsBridgeDraftTracking(purpose);
+  const retryDraft = useGetTsBridgeDraftTracking(purpose);
   const progress = ref<GetTsBridgeProgress>({ state: 'idle' });
   const refreshing = ref(false);
   let generation = 0;
@@ -35,12 +35,7 @@ export function useGetTsBridgeProgress(purpose: MaybeRefOrGetter<GetTsPurpose> =
     purpose: toValue(purpose),
     soraAddress: wallet.address,
     evmAddress: web3.evmAddress,
-    mainnet:
-      settings.nodeIsConnected &&
-      settings.soraNetwork === SoraNetwork.Prod &&
-      !!api.connection?.api?.isConnected &&
-      api.connection.api.genesisHash.toString().toLowerCase() === SORA_FUNDING_MAINNET_GENESIS &&
-      web3.ethBridgeEvmNetwork === 1,
+    mainnet: settings.nodeIsConnected && settings.soraNetwork === SoraNetwork.Prod && web3.ethBridgeEvmNetwork === 1,
   }));
   const matched = computed(() =>
     matchGetTsBridgeHistory(Object.values(bridge.historyRecord) as EthHistory[], context.value)
@@ -64,19 +59,26 @@ export function useGetTsBridgeProgress(purpose: MaybeRefOrGetter<GetTsPurpose> =
     refreshing.value = false;
     if (!context.value.reference) {
       progress.value = { state: 'idle' };
+      if (plan.value.bridgeDraft) await retryDraft();
       return;
     }
-    if (
-      !row ||
-      !chain?.isConnected ||
-      chain.genesisHash.toString().toLowerCase() !== SORA_FUNDING_MAINNET_GENESIS ||
-      !context.value.mainnet
-    ) {
+    if (!row || !chain?.isConnected || !context.value.mainnet) {
       progress.value = { state: 'unavailable', reference: context.value.reference };
       return;
     }
+    /** Genesis is available only after the selected API has initialized its metadata. */
+    const mainnet = () =>
+      api.connection?.api === chain &&
+      chain.isConnected &&
+      chain.genesisHash.toString().toLowerCase() === SORA_FUNDING_MAINNET_GENESIS;
     refreshing.value = true;
     try {
+      await chain.isReady;
+      if (requestId !== generation || key.value !== captured) return;
+      if (!mainnet()) {
+        progress.value = { state: 'unavailable', reference: context.value.reference };
+        return;
+      }
       const finalizedBlock = (await chain.rpc.chain.getFinalizedHead()).toString();
       const at = await chain.at(finalizedBlock);
       // Hashi's SORA storage network is 0; the corresponding EVM chain is Ethereum mainnet (1).
@@ -100,7 +102,8 @@ export function useGetTsBridgeProgress(purpose: MaybeRefOrGetter<GetTsPurpose> =
           request?.isIncoming && request.asIncoming[0].isTransfer ? request.asIncoming[0].asTransfer : null;
         result = evaluateGetTsBridgeProgress(row, {
           finalizedBlock,
-          status: status.toHuman() as string | null,
+          // Failed and Broken carry dispatch errors in their human-readable encodings.
+          status: status.isSome ? status.unwrap().type : null,
           ...(transfer
             ? {
                 ethereumHash: transfer.txHash.toString(),
@@ -113,12 +116,7 @@ export function useGetTsBridgeProgress(purpose: MaybeRefOrGetter<GetTsPurpose> =
         });
       }
       if (requestId === generation && key.value === captured) {
-        progress.value =
-          api.connection?.api === chain &&
-          chain.isConnected &&
-          chain.genesisHash.toString().toLowerCase() === SORA_FUNDING_MAINNET_GENESIS
-            ? result
-            : { state: 'unavailable', reference: row.externalHash, historyId: row.id };
+        progress.value = mainnet() ? result : { state: 'unavailable', reference: row.externalHash, historyId: row.id };
       }
     } catch {
       if (requestId === generation && key.value === captured)
@@ -136,7 +134,7 @@ export function useGetTsBridgeProgress(purpose: MaybeRefOrGetter<GetTsPurpose> =
     { immediate: true, flush: 'sync' }
   );
   const timer = setInterval(() => {
-    if (!refreshing.value && context.value.reference) void refresh();
+    if (!refreshing.value && (context.value.reference || plan.value.bridgeDraft)) void refresh();
   }, 15_000);
   onScopeDispose(() => {
     generation += 1;

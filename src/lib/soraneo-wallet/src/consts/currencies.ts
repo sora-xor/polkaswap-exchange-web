@@ -1,8 +1,9 @@
-import { Currency, type CurrencyFields } from '@/types/currency';
+import { Currency, type CurrencyFields } from '../types/currency';
 
 export const DaiCurrency = { key: Currency.DAI, name: 'Dai', symbol: '$' };
 
-export const Currencies = [
+/** Picker values double as the lowercase keys in DAI-relative rate snapshots. */
+export const Currencies: CurrencyFields[] = [
   DaiCurrency,
   { key: Currency.USD, name: 'US Dollar', symbol: '$' },
   { key: Currency.XOR, name: 'SORA', symbol: 'XOR' },
@@ -53,7 +54,7 @@ export const Currencies = [
   { key: Currency.XAG, name: 'Silver', symbol: 'XAG' },
   { key: Currency.XAU, name: 'Gold', symbol: 'XAU' },
   { key: Currency.ZAR, name: 'South African Rand', symbol: 'R' },
-] as Array<CurrencyFields>;
+];
 
 export function getCurrenciesState(isServiceUp: boolean): Array<CurrencyFields> {
   const disabled = !isServiceUp;

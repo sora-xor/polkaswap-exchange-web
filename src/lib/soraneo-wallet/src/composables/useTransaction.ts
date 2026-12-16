@@ -1,7 +1,8 @@
-import { TransactionStatus, Operation, type HistoryItem } from '@sora-substrate/sdk';
+import { Operation, type HistoryItem } from '@/lib/substrate/sdk';
 import { computed } from 'vue';
 
 import { useWalletStore } from '@/stores/wallet';
+import { beginTransactionSigningContext } from '@/lib/substrate/sdk/transactionSigningContext';
 import { delay } from '@/util';
 
 import { api } from '../api';
@@ -9,6 +10,7 @@ import {
   beginTransactionHistoryLookup,
   claimTransactionHistoryEntry,
   finishTransactionHistoryLookup,
+  transactionOutcome,
   type TransactionHistoryLookup,
 } from './transactionHistory';
 import { useLoading } from './useLoading';
@@ -67,27 +69,14 @@ export function useTransaction() {
   };
 
   const handleChangeTransaction = (value: Nullable<HistoryItem>, oldValue: Nullable<HistoryItem>): void => {
-    if (
-      !value ||
-      !value.status ||
-      ![TransactionStatus.InBlock, TransactionStatus.Finalized, TransactionStatus.Error].includes(
-        value.status as TransactionStatus
-      )
-    ) {
-      return;
+    if (!value?.id) return;
+    const outcome = transactionOutcome(value.status);
+    if (outcome === 'pending') return;
+
+    if (oldValue?.id !== value.id || transactionOutcome(oldValue.status) !== outcome) {
+      notification.showAppNotification(getOperationMessage(value, shouldBalanceBeHidden.value), outcome);
     }
-
-    const message = getOperationMessage(value, shouldBalanceBeHidden.value);
-    const isNewTx = !oldValue || oldValue.id !== value.id;
-
-    if (value.status === TransactionStatus.Error) {
-      notification.showAppNotification(message, 'error');
-    } else if (value.status === TransactionStatus.InBlock || isNewTx) {
-      if (isNewTx) {
-        notification.showAppNotification(message, 'success');
-      }
-      if (value.status === TransactionStatus.InBlock) return;
-    } else if (value.type === Operation.RegisterAsset && value.assetAddress) {
+    if (outcome === 'success' && value.type === Operation.RegisterAsset && value.assetAddress) {
       const alreadyExists = accountAssetsAddressTable.value[value.assetAddress];
       if (!alreadyExists) {
         addAsset(value.assetAddress)
@@ -100,7 +89,7 @@ export function useTransaction() {
       }
     }
 
-    removeActiveTxs([value.id as string]);
+    removeActiveTxs([value.id]);
   };
 
   const withNotifications = async (func: AsyncFnWithoutArgs): Promise<TransactionNotificationResult> => {
@@ -108,24 +97,32 @@ export function useTransaction() {
 
     await withChainApi(api, async () => {
       await notification.withAppNotification(async () => {
-        await walletStore.beforeTransactionSign(api);
-
-        const time = Date.now();
-        const historyLookup = beginTransactionHistoryLookup(api, api.historyList as HistoryItem[], time);
-
+        const signingPair = api.signer ? null : api.accountPair;
+        const finishSigningContext = beginTransactionSigningContext(api);
         try {
-          await func();
-          notification.showAppNotification(t('transactionSubmittedText'), 'info');
-          const tx = await waitForLastTransaction(historyLookup);
+          await walletStore.beforeTransactionSign(api);
 
-          if (tx) {
-            addActiveTransaction(tx.id as string);
-            result = { submitted: true, submittedAt: time, transaction: tx };
-          } else {
-            result = { submitted: true, submittedAt: time, historyTimedOut: true };
+          const time = Date.now();
+          const historyLookup = beginTransactionHistoryLookup(api, api.historyList as HistoryItem[], time);
+
+          try {
+            await func();
+            notification.showAppNotification(t('transactionSubmittedText'), 'info');
+            const tx = await waitForLastTransaction(historyLookup);
+
+            if (tx) {
+              addActiveTransaction(tx.id as string);
+              result = { submitted: true, submittedAt: time, transaction: tx };
+            } else {
+              result = { submitted: true, submittedAt: time, historyTimedOut: true };
+            }
+          } finally {
+            finishTransactionHistoryLookup(historyLookup);
           }
         } finally {
-          finishTransactionHistoryLookup(historyLookup);
+          finishSigningContext();
+          // Failed preflight and rejected signing must not retain an unlocked local key.
+          if (signingPair && !signingPair.isLocked) signingPair.lock();
         }
       });
     });

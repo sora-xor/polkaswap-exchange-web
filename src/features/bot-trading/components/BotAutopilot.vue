@@ -34,20 +34,24 @@
             </label>
             <label class="autopilot-field autopilot-input-token">
               <span>{{ t('bots.spendToken') }}</span>
-              <select v-model="assetInAddress" data-testid="autopilot-asset-in" :disabled="canResumeWatch" required>
-                <option v-for="asset in assets" :key="asset.address" :value="asset.address">
-                  {{ asset.symbol }}
-                </option>
-              </select>
+              <DropdownChip kind="token">
+                <select v-model="assetInAddress" data-testid="autopilot-asset-in" :disabled="canResumeWatch" required>
+                  <option v-for="asset in assets" :key="asset.address" :value="asset.address">
+                    {{ asset.symbol }}
+                  </option>
+                </select>
+              </DropdownChip>
             </label>
           </div>
           <label class="autopilot-field">
             <span>{{ t('bots.autopilot.maximizeToken') }}</span>
-            <select v-model="assetOutAddress" data-testid="autopilot-asset-out" :disabled="canResumeWatch" required>
-              <option v-for="asset in tradeAssets" :key="asset.address" :value="asset.address">
-                {{ asset.symbol }}
-              </option>
-            </select>
+            <DropdownChip kind="token">
+              <select v-model="assetOutAddress" data-testid="autopilot-asset-out" :disabled="canResumeWatch" required>
+                <option v-for="asset in tradeAssets" :key="asset.address" :value="asset.address">
+                  {{ asset.symbol }}
+                </option>
+              </select>
+            </DropdownChip>
           </label>
           <p
             v-if="draftError && stage !== 'watching'"
@@ -488,11 +492,13 @@
         <fieldset :disabled="busy">
           <label class="autopilot-field">
             <span>{{ t('bots.provider') }}</span>
-            <select v-model="provider" data-testid="autopilot-provider">
-              <option v-for="option in providers" :key="option" :value="option">
-                {{ t(`bots.providers.${option}`) }}
-              </option>
-            </select>
+            <DropdownChip kind="select">
+              <select v-model="provider" data-testid="autopilot-provider">
+                <option v-for="option in providers" :key="option" :value="option">
+                  {{ t(`bots.providers.${option}`) }}
+                </option>
+              </select>
+            </DropdownChip>
           </label>
           <label v-if="needsEndpoint" class="autopilot-field">
             <span>{{ t('bots.endpoint') }}</span>
@@ -880,6 +886,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
+import DropdownChip from '@/components/shared/Input/DropdownChip.vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { codec, fromCodec, toCodec } from '@/features/bot-trading/amounts';
 import { assessBotFundingPreflight } from '@/features/bot-trading/funding-preflight';
@@ -1825,11 +1832,8 @@ function displayAmount(value: string, decimals: number): string {
     color-mix(in srgb, var(--s-color-utility-surface, #fdf7fb) 58%, transparent)
   );
   box-shadow:
-    10px 10px 28px var(--s-shadow-color-dark, rgba(0, 0, 0, 0.1)),
-    -8px -8px 22px var(--s-shadow-color-light-dark, rgba(255, 255, 255, 0.8)),
+    var(--bot-shadow-raised),
     inset 0 1px 0 var(--s-shadow-color-light-dark, rgba(255, 255, 255, 0.8));
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 .autopilot-header {
   display: grid;
@@ -1846,9 +1850,6 @@ function displayAmount(value: string, decimals: number): string {
   font-size: 13px;
   line-height: 1.55;
   color: var(--s-color-base-content-secondary);
-}
-.autopilot-stage {
-  animation: autopilot-appear 180ms ease-out;
 }
 h2 {
   font-size: clamp(26px, 4vw, 36px);
@@ -1870,14 +1871,13 @@ fieldset {
   gap: 8px;
   min-width: 0;
   margin-top: 20px;
-  > span {
+  > span:first-child {
     color: var(--s-color-base-content-secondary);
     font-size: 12px;
   }
 }
 .autopilot-field input,
-.autopilot-field textarea,
-.autopilot-field select {
+.autopilot-field textarea {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -1894,23 +1894,8 @@ fieldset {
   font: inherit;
   transition: border-color 150ms;
 }
-.autopilot-field select {
-  appearance: none;
-  -webkit-appearance: none;
-  height: 48px;
-  padding-inline-end: 36px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 19px) 50%,
-    calc(100% - 14px) 50%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-}
 .autopilot-field input:focus,
-.autopilot-field textarea:focus,
-.autopilot-field select:focus {
+.autopilot-field textarea:focus {
   border-color: var(--s-color-action-text);
   outline: 1px solid var(--s-color-action-text);
 }
@@ -1923,18 +1908,10 @@ fieldset {
     margin-top: 0;
   }
 }
-.autopilot-input-token select {
-  height: 76px;
-  min-height: 76px;
-  font-size: 18px;
-}
-.autopilot-budget {
-  input {
-    font-size: 32px;
-    font-variant-numeric: tabular-nums;
-    min-height: 76px;
-    padding: 16px;
-  }
+.autopilot-budget input {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  padding-block: 0;
 }
 .autopilot-note {
   color: var(--s-color-base-content-secondary);
@@ -2188,16 +2165,6 @@ button:disabled {
   cursor: default;
   opacity: 0.45;
 }
-@keyframes autopilot-appear {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @keyframes autopilot-spin {
   to {
     transform: rotate(360deg);
@@ -2219,24 +2186,20 @@ button:disabled {
 }
 @media (max-width: 520px) {
   .autopilot {
-    padding: 20px 0 32px;
+    padding: 20px 0 8px;
     border: 0;
     border-radius: 0;
     background: none;
     box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .autopilot-stage,
   .autopilot-spinner {
     animation: none;
   }
   .autopilot-primary,
   .autopilot-secondary,
-  .autopilot-field input,
-  .autopilot-field select {
+  .autopilot-field input {
     transition: none;
   }
 }

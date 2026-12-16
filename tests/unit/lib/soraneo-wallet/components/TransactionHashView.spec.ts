@@ -1,7 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 import { HashType, SoraNetwork } from '@/consts';
+import SDropdown from '@/lib/soramitsu-ui/components/Select/SDropdown.vue';
+import SDropdownItem from '@/lib/soramitsu-ui/components/Select/SDropdownItem.vue';
 
 const settingsState = vi.hoisted(() => ({
   soraNetwork: 'Dev',
@@ -19,8 +22,7 @@ vi.mock('@/stores/settings', () => ({
 
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
-    t: (key: string, params?: Record<string, string>) =>
-      params?.explorer ? `${key}:${params.explorer}` : key,
+    t: (key: string, params?: Record<string, string>) => (params?.explorer ? `${key}:${params.explorer}` : key),
     TranslationConsts: {
       Polkadot: 'Polkadot',
       SORAScan: 'SORAScan',
@@ -76,6 +78,29 @@ describe('TransactionHashView', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it.each([HashType.ID, HashType.Block])('opens the %s menu above its field until Escape', async (type) => {
+    settingsState.soraNetwork = SoraNetwork.Prod;
+    const wrapper = mount(TransactionHashView, {
+      props: { translation: 'transaction.txId', value: '0xabc', type, block: '123456' },
+      global: {
+        components: { SDropdown, SDropdownItem },
+        stubs: { 's-input': true, 's-popover-panel': false },
+      },
+    });
+
+    await wrapper.get('.transaction-hash-view__menu').trigger('click');
+    const panel = document.body.querySelector('.transaction-hash-view-popper');
+    expect(panel?.getAttribute('x-placement')).toBe('top-end');
+    expect(Array.from(panel!.querySelectorAll('a'), (link) => link.textContent)).toEqual([
+      'transaction.viewIn:SoraMetrics',
+      'transaction.viewIn:Polkadot',
+    ]);
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await nextTick();
+    expect(document.body.contains(panel)).toBe(false);
   });
 
   it('uses a hash-view action class instead of the dropdown menu list class for explorer actions', () => {

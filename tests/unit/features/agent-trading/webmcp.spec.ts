@@ -237,6 +237,19 @@ describe('registerPolkaswapWebMcpTools', () => {
     await cleanup();
   });
 
+  it('cleans up a failed registration and permits retry on the same document', async () => {
+    const context = createModelContext();
+    const targetDocument = createDocument(context);
+    const agent = {} as PolkaswapAgentApi;
+    context.registerTool.mockRejectedValueOnce(new Error('registration failed'));
+    await expect(registerPolkaswapWebMcpTools(agent, targetDocument)).rejects.toThrow('registration failed');
+    expect(context.registerTool.mock.calls[0][1]?.signal.aborted).toBe(true);
+
+    const cleanup = await registerPolkaswapWebMcpTools(agent, targetDocument);
+    expect(context.tools).toHaveLength(POLKASWAP_MCP_TOOLS.length);
+    await cleanup();
+  });
+
   it('deduplicates concurrent registration and cleans up idempotently', async () => {
     const context = createModelContext();
     let releaseFirstRegistration: (() => void) | undefined;
@@ -253,7 +266,7 @@ describe('registerPolkaswapWebMcpTools', () => {
     const first = registerPolkaswapWebMcpTools(agent, targetDocument);
     const second = registerPolkaswapWebMcpTools(agent, targetDocument);
 
-    expect(context.registerTool).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(context.registerTool).toHaveBeenCalledTimes(1));
     releaseFirstRegistration?.();
     const [firstCleanup, secondCleanup] = await Promise.all([first, second]);
 

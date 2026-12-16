@@ -1,8 +1,8 @@
-import { FPNumber } from '@sora-substrate/math';
-import { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber } from '@/lib/substrate/math';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { createPinia, setActivePinia } from 'pinia';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MarketAlgorithms } from '@/consts';
@@ -11,14 +11,14 @@ import { useSwapStore } from '@/stores/swap';
 import { useWalletStore } from '@/stores/wallet';
 import { hasInsufficientBalance } from '@/utils';
 import { settingsStorage } from '@/utils/storage';
-import type { AccountBalance } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountBalance } from '@/lib/substrate/sdk/assets/types';
 
 type SwapMathDeps = {
   store: ReturnType<typeof useSwapStore>;
   settingsStore: ReturnType<typeof useSettingsStore>;
 };
 
-vi.mock('@sora-substrate/sdk/build/dex/consts', () => ({
+vi.mock('@/lib/substrate/sdk/dex/consts', () => ({
   DexId: { XOR: 0 },
 }));
 
@@ -405,6 +405,43 @@ describe('swap store', () => {
     store.resetSubscriptions();
     walletStore.accountState.address = '';
     walletStore.accountState.source = '';
+  });
+
+  it.each([false, true])('rebinds each balance once when reversing an exchangeByOutput=%s pair', async (byOutput) => {
+    const wallet = useWalletStore();
+    wallet.accountState.address = 'switch-account';
+    wallet.accountState.source = 'polkadot-js' as never;
+    vi.stubGlobal('__ASSETS_STORE_OVERRIDE', { assetDataByAddress: (address: string) => ({ ...XOR, address }) });
+    const store = useSwapStore();
+    const oldFrom = new Subject<AccountBalance>();
+    const oldTo = new Subject<AccountBalance>();
+    const nextFrom = new BehaviorSubject<AccountBalance>({ transferable: '300' } as AccountBalance);
+    const nextTo = new Subject<AccountBalance>();
+    const observe = walletApiMock.assets.getAssetBalanceObservable;
+    observe.mockReturnValueOnce(oldFrom).mockReturnValueOnce(oldTo);
+    store.setTokenFromAddress('A');
+    store.setTokenToAddress('B');
+    oldFrom.next({ transferable: '111' } as AccountBalance);
+    oldTo.next({ transferable: '222' } as AccountBalance);
+    store.setFromValue('1.000000000000000001');
+    store.setToValue('2.000000000000000002');
+    store.setExchangeB(byOutput);
+    observe.mockClear().mockReturnValueOnce(nextFrom).mockReturnValueOnce(nextTo);
+
+    await store.switchTokens();
+
+    expect(observe).toHaveBeenCalledTimes(2);
+    expect([oldFrom.observed, oldTo.observed]).toEqual([false, false]);
+    expect(store.tokenFrom?.balance?.transferable).toBe('300');
+    expect(store.tokenTo?.balance).toBeUndefined();
+    expect(store.isExchangeB).toBe(!byOutput);
+    expect(store.fromValue).toBe(byOutput ? '2.000000000000000002' : '');
+    expect(store.toValue).toBe(byOutput ? '' : '1.000000000000000001');
+    nextFrom.next({ transferable: '333' } as AccountBalance);
+    nextTo.next({ transferable: '444' } as AccountBalance);
+    expect(store.tokenFrom).toMatchObject({ address: 'B', balance: { transferable: '333' } });
+    expect(store.tokenTo).toMatchObject({ address: 'A', balance: { transferable: '444' } });
+    store.resetSubscriptions();
   });
 
   it('keeps balance subscriptions bound to each swap store and its wallet', () => {

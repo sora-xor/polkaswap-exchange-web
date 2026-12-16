@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { describe, expect, it } from 'vitest';
 
 import { allocateTonswapBurns, TONSWAP_START_BLOCK, TONSWAP_XOR_CAP } from '@/features/misc/lib/tonswapBurn';
@@ -32,8 +32,25 @@ describe('TONSWAP public receipts and previews', () => {
     expect(receipt.tsReserved).toBe(allocation.reward.toString());
     expect(receipt.xorBurned).toBe('2');
     expect(receipt.status).toBe('reserved-for-launch');
+    expect(receipt).not.toHaveProperty('recoveryPolicyHash');
+    expect(receipt).not.toHaveProperty('receiptId');
+    expect(receipt).not.toHaveProperty('claimOwner');
     expect(receipt.privateKey).toBeUndefined();
     expect(receipt.notice).toContain('receipt alone cannot authorize a claim');
+  });
+
+  it('keeps the original signer distinct from the recovery owner and includes the canonical event', () => {
+    const recoveryPolicyHash = `0x${'b'.repeat(64)}`;
+    const receiptId = `0x${'c'.repeat(64)}:19`;
+    const receipt = JSON.parse(
+      createTonswapReceipt({ ...finalized(), claimOwner: 'replacement', recoveryPolicyHash, receiptId })
+    );
+    expect(receipt).toMatchObject({
+      signingSoraAddress: 'owner',
+      claimOwner: 'replacement',
+      recoveryPolicyHash,
+      receiptId,
+    });
   });
 
   it('records the unrewarded amount when a finalized burn crosses the cap', () => {

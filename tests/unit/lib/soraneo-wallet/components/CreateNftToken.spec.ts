@@ -1,4 +1,5 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +11,10 @@ const registerAssetMock = vi.hoisted(() => vi.fn());
 vi.mock('@/stores/wallet', () => ({
   useWalletStore: () => ({
     nftStorage: null,
+    networkFees: { RegisterAsset: '1' },
+    accountAssetsAddressTable: { [XOR.address]: { balance: { transferable: '2' } } },
+    address: 'alice',
+    soraNetwork: 'test',
     isConfirmTxDialogDisabled: false,
     createNftStorageInstance: vi.fn(),
     navigate,
@@ -19,7 +24,10 @@ vi.mock('@/stores/wallet', () => ({
 vi.mock('@/lib/soraneo-wallet/src/composables/useTransaction', () => ({
   useTransaction: () => ({
     t: (key: string) => key,
-    withNotifications: vi.fn((handler: () => Promise<unknown>) => handler()),
+    withNotifications: vi.fn(async (handler: () => Promise<unknown>) => {
+      await handler();
+      return { submitted: true };
+    }),
     loading: ref(false),
   }),
 }));
@@ -42,6 +50,7 @@ vi.mock('@/lib/soraneo-wallet/src/composables/useNetworkFeeWarning', () => ({
 
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({
   api: {
+    address: 'alice',
     assets: {
       register: registerAssetMock,
     },
@@ -65,6 +74,7 @@ describe('Wallet CreateNftToken', () => {
     state.tokenName.value = 'Sample';
     state.tokenContentLink.value = 'https://example.com/nft.png';
     state.contentSrcLink.value = 'https://example.com/nft.png';
+    state.tokenContentIpfsParsed.value = 'QmToken';
 
     await state.onCreate();
 
@@ -95,4 +105,40 @@ describe('Wallet CreateNftToken', () => {
     expect(registerAssetMock).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith({ name: RouteNames.Wallet });
   });
+
+  it.each(['-1', '0', '1e3', '1.0000000000000000001', '1.1'])(
+    'blocks invalid supply %s before review and signing',
+    async (input) => {
+      registerAssetMock.mockClear();
+      const emit = vi.fn();
+      const { setup } = CreateNftToken as unknown as {
+        setup(
+          props: { step: Step },
+          ctx: unknown
+        ): {
+          tokenSymbol: { value: string };
+          tokenName: { value: string };
+          tokenSupply: { value: string };
+          tokenDescription: { value: string };
+          tokenContentLink: { value: string };
+          tokenContentIpfsParsed: { value: string };
+          isCreateDisabled: { value: boolean };
+          onCreate(): Promise<void>;
+          onConfirm(): Promise<void>;
+        };
+      };
+      const vm = setup({ step: Step.CreateNftToken }, { emit, expose: vi.fn() });
+      vm.tokenName.value = 'Sample';
+      vm.tokenSymbol.value = 'TKN';
+      vm.tokenSupply.value = input;
+      vm.tokenDescription.value = 'Test';
+      vm.tokenContentLink.value = 'https://example.test/ipfs/current/image.png';
+      vm.tokenContentIpfsParsed.value = 'current/image.png';
+      expect(vm.isCreateDisabled.value).toBe(true);
+      await vm.onCreate();
+      await vm.onConfirm();
+      expect(emit).not.toHaveBeenCalled();
+      expect(registerAssetMock).not.toHaveBeenCalled();
+    }
+  );
 });

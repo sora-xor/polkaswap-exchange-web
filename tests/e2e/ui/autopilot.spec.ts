@@ -80,6 +80,8 @@ interface FixtureWindow extends Window {
 /** Compile production presentation and orchestration; injected services never access providers, wallets or RPC. */
 test.beforeAll(async () => {
   const styles: string[] = [];
+  // The isolated app has no icon plugin. Embed the same chevron without fetching a font or contacting a server.
+  const chevron = await readFile('src/lib/soramitsu-ui/icons/icomoon/chevron-down-rounded-16.svg', 'base64');
   const bundle = await build({
     bundle: true,
     write: false,
@@ -88,7 +90,6 @@ test.beforeAll(async () => {
     globalName: 'AutopilotFixture',
     alias: {
       '@': path.resolve('src'),
-      '@sora-substrate/math': path.resolve('src/lib/substrate/math/index.ts'),
       vue: path.resolve('node_modules/vue/dist/vue.runtime.esm-bundler.js'),
     },
     define: {
@@ -242,7 +243,11 @@ test.beforeAll(async () => {
               onRefreshFunding:flow.refreshFunding,onStart:flow.start,onCancel:flow.cancel,onResume:flow.resume,
               onPause:trading.pauseBot,onStop:trading.stopBot,onAdvanced:()=>{}
             });
-          }}); app.mount('#fixture');
+          }});
+          app.component('s-icon', ({ name, size }) => name === 'chevron-down-rounded-16'
+            ? h('img', { src: 'data:image/svg+xml;base64,${chevron}', width: size, height: size, alt: '' })
+            : null);
+          app.mount('#fixture');
         }
         export function snapshot(){return {...clone(stats),stage:flow.stage.value,awaitingWallet:flow.awaitingWallet.value,walletConnected:walletConnected.value,desktopConnecting:flow.desktopConnecting.value,desktopConnected:flow.desktopConnected.value};}
         export function releaseCatalog(){catalogRelease?.();}
@@ -424,6 +429,8 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           const amount = document.querySelector<HTMLInputElement>('[data-testid="autopilot-capital"]')!;
           const token = document.querySelector<HTMLSelectElement>('[data-testid="autopilot-asset-in"]')!;
           const style = getComputedStyle(token);
+          const icon = token.parentElement!.querySelector('.dropdown-chip__icon')!.getBoundingClientRect();
+          const bounds = token.getBoundingClientRect();
           const canvas = document.createElement('canvas').getContext('2d')!;
           canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
           const text = token.selectedOptions[0].text;
@@ -431,7 +438,10 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           return {
             contentWidth: document.querySelector('#fixture')!.getBoundingClientRect().width,
             amountTop: amount.getBoundingClientRect().top,
-            tokenTop: token.getBoundingClientRect().top,
+            tokenTop: bounds.top,
+            iconInset: bounds.right - icon.right,
+            iconGap: icon.left - (bounds.right - Number.parseFloat(style.paddingRight)),
+            iconHit: document.elementFromPoint(icon.left + icon.width / 2, icon.top + icon.height / 2) === token,
             amountWidth: amount.getBoundingClientRect().width,
             tokenAvailableWidth:
               token.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight),
@@ -442,6 +452,9 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         expect(Math.abs(layout.amountTop - layout.tokenTop)).toBeLessThanOrEqual(1);
         expect(layout.amountWidth).toBeGreaterThanOrEqual(110);
         expect(layout.tokenTextWidth).toBeLessThanOrEqual(layout.tokenAvailableWidth);
+        expect(layout.iconInset).toBe(10);
+        expect(layout.iconGap).toBeGreaterThanOrEqual(8);
+        expect(layout.iconHit).toBe(true);
         for (const hidden of ['autopilot-password', 'autopilot-consent', 'autopilot-start', 'autopilot-review-form'])
           await expect(page.getByTestId(hidden)).toHaveCount(0);
         expect(await snapshot(page)).toMatchObject({

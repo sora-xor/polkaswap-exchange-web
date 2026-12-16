@@ -17,4 +17,10 @@ describe('Vaults source', () => {
     expect(vaultsSource).toContain('line-height: 1.8;');
     expect(vaultsSource).toContain('line-height: 25.2px;');
   });
+
+  it('spaces the disclaimer icon and heading equally in LTR and RTL', () => {
+    const disclaimer = vaultsSource.split('&-disclaimer {')[1];
+    expect(disclaimer).toMatch(/&__title\s*\{[^}]*\bgap: \$inner-spacing-mini;/);
+    expect(disclaimer).not.toMatch(/&__badge\s*\{[^}]*margin-(left|right):/);
+  });
 });

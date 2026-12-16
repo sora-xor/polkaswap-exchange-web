@@ -1,5 +1,5 @@
-import { Operation, TransactionStatus } from '@sora-substrate/sdk';
-import { BalanceType } from '@sora-substrate/sdk/build/assets/consts';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { BalanceType } from '@/lib/substrate/sdk/assets/consts';
 
 const BalanceKeys = BalanceType ?? {
   Free: 'Free',
@@ -322,6 +322,8 @@ export default {
     },
   },
   asset: {
+    hidden: 'Hidden assets',
+    hide: 'Hide asset',
     remove: 'Remove asset',
     select: 'Select an asset',
     receive: 'Receive {symbol}',

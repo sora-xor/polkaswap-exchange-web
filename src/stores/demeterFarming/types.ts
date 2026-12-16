@@ -1,9 +1,9 @@
-import type { FPNumber } from '@sora-substrate/math';
+import type { FPNumber } from '@/lib/substrate/math';
 import type {
   DemeterAccountPool,
   DemeterPool,
   DemeterRewardToken,
-} from '@sora-substrate/sdk/build/demeterFarming/types';
+} from '@/lib/substrate/sdk/demeterFarming/types';
 import type { Subscription } from 'rxjs';
 
 export type DemeterLiquidityParams = {

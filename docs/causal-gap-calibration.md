@@ -26,7 +26,7 @@ Before registration, this command performs only offline validation and prints
 manifest metadata, not market values:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs tsx -e 'import {verifyCausalGapPriorEvidence} from "./scripts/bots/run-causal-gap-calibration.ts"; verifyCausalGapPriorEvidence().then(x=>process.stdout.write(JSON.stringify({priorRegistration:x.priorRegistrationSha256,manifest:x.sha256,files:x.files.length})+"\n"))'
+node .yarn/releases/yarn-4.18.1.cjs tsx -e 'import {verifyCausalGapPriorEvidence} from "./scripts/bots/run-causal-gap-calibration.ts"; verifyCausalGapPriorEvidence().then(x=>process.stdout.write(JSON.stringify({priorRegistration:x.priorRegistrationSha256,manifest:x.sha256,files:x.files.length})+"\n"))'
 ```
 
 ## Prepare and execute once
@@ -35,8 +35,8 @@ After source, tests, protocol and offline verification are reviewed, replace
 `NEW_OUTPUT_DIRECTORY` with a new absolute directory whose parent exists:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/run-causal-gap-calibration.ts prepare NEW_OUTPUT_DIRECTORY
-node .yarn/releases/yarn-4.10.3.cjs tsx scripts/bots/run-causal-gap-calibration.ts run NEW_OUTPUT_DIRECTORY > NEW_OUTPUT_DIRECTORY/process.log 2>&1
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/run-causal-gap-calibration.ts prepare NEW_OUTPUT_DIRECTORY
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/run-causal-gap-calibration.ts run NEW_OUTPUT_DIRECTORY > NEW_OUTPUT_DIRECTORY/process.log 2>&1
 ```
 
 Preparation makes no network requests. It binds current source dependencies,
@@ -44,6 +44,10 @@ tests, protocol, configuration, Node executable, calibration hash and the exact
 prior-evidence manifest. Original prior files are copied unchanged under
 `reuse/prior/` and verified again before registration is written. Keep all bound
 files unchanged. The runner rechecks them before acquisition and after completion.
+Any later source change, including import-only rewrites such as the
+`@/lib/substrate` migration, stops an earlier registration with `changed-source`.
+Run or continue it only on a tree whose bound files are byte-identical to the
+registration; otherwise prepare a new one.
 
 The start marker is exclusive and forbids restart. All three candidates must
 complete episode zero before the remaining 27 episodes are collected unchanged.

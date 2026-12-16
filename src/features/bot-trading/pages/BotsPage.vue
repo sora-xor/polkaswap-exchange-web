@@ -8,7 +8,7 @@
           data-testid="bots-home-link"
           :to="botWorkspaceLocation('simple')"
         >
-          <span aria-hidden="true">←</span> {{ t('bots.autopilot.title') }}
+          <span aria-hidden="true">←</span> {{ t('bots.title') }}
         </RouterLink>
         <h1>{{ t('bots.title') }}</h1>
       </div>
@@ -65,16 +65,6 @@
         @connect="connectSoraWallet"
       />
     </section>
-    <QuantCommandCenter
-      v-if="workspaceView === 'simple'"
-      :assets="assets"
-      :load-fees="researchFees.load"
-      :load-history="playgroundHistory.load"
-      :busy="busy || !!startIntent"
-      @live="startQuant"
-      @paper="paperQuant"
-      @swap="openSwap"
-    />
     <p
       v-if="workspaceView === 'simple' && simpleEligibilityMessage"
       :class="{ 'bots-error': assetsError }"
@@ -83,75 +73,110 @@
     >
       {{ simpleEligibilityMessage }}
     </p>
-    <BotAutopilot
+    <SmartLaunch
       v-if="workspaceView === 'simple'"
-      :assets="assets"
-      :bots="bots"
-      :orders="goalOrderSnapshots[autopilot.selectedBot.value?.id ?? bots[0]?.id ?? '']"
-      :wallet-connected="walletConnected"
-      :wallet-address="soraAddress"
-      :external-wallet="externalWallet"
-      :stage="autopilot.stage.value"
-      :watch-next-check-at="autopilot.watchNextCheckAt.value"
-      :can-resume-watch="autopilot.canResumeWatch.value"
-      :recovery-input="autopilot.recoverableWatchInput.value"
-      :watch-recovery="autopilot.watchRecovery.value"
-      :can-refresh-desktop-request="autopilot.canRefreshDesktopRequest.value"
-      :busy="autopilot.busy.value || busy"
-      :error="autopilot.error.value ? message(autopilot.error.value) : ''"
-      :diagnostics="autopilot.diagnostics.value"
-      :diagnostics-completed-through="autopilot.diagnosticsCompletedThrough.value"
-      :ai-label="autopilot.aiLabel.value"
-      :desktop-supported="autopilot.desktopSupported.value"
-      :desktop-connecting="autopilot.desktopConnecting.value"
-      :desktop-connected="autopilot.desktopConnected.value"
-      :desktop-connection-id="autopilot.desktopConnectionId.value"
-      :desktop-context="autopilot.desktopContext.value"
-      :desktop-pending="autopilot.desktopPending.value"
-      :desktop-mode="autopilot.desktopMode.value"
-      :companion-connected="autopilot.companionConnected.value"
-      :companion-pairing="autopilot.companionPairing.value"
-      :companion-error="autopilot.companionError.value"
-      :awaiting-wallet="autopilot.awaitingWallet.value"
-      :desktop-link="autopilot.desktopLink.value"
-      :desktop-prompt="autopilot.desktopPrompt.value"
-      :progress="autopilot.progress.value ? t(autopilot.progress.value) : ''"
-      :review-bot="autopilot.reviewBot.value"
-      :funding="autopilot.funding.value"
-      :setup-funding="setupFunding"
-      :setup-funding-state="setupFundingState"
-      :funding-identity="connectionIdentity"
-      :active-ids="sessionActiveIds"
-      :selected-bot="autopilot.selectedBot.value"
-      @begin="autopilot.begin"
-      @go="autopilot.go"
-      @connect="autopilot.connect"
-      @connect-desktop="autopilot.connectDesktop"
-      @disconnect-desktop="autopilot.disconnectDesktop"
-      @desktop-acknowledge="autopilot.acknowledgeDesktop"
-      @desktop-draft="autopilot.submitDesktopDraft"
-      @companion-pair="autopilot.pairCompanion"
-      @companion-retry="autopilot.retryCompanionDraft"
-      @refresh-desktop-request="autopilot.refreshDesktopRequest"
-      @resume-watch="autopilot.resumeWatch"
-      @wallet="connectSoraWallet"
-      @research="autopilot.research"
-      @refresh-funding="autopilot.refreshFunding"
-      @read-setup-funding="readSetupFunding"
-      @start="autopilot.start"
-      @cancel="autopilot.cancel"
-      @pause="(id) => run(() => pauseBot(id))"
-      @stop="(id) => run(() => stopBot(id))"
-      @resume="autopilot.resume"
+      :busy="busy || loading || assetsLoading || !!startIntent || autopilot.busy.value || startSubmitting"
+      :preparing="!!launch"
+      @review="requestLaunch"
+      @cancel="cancelLaunch"
     />
+    <p v-if="error || localError" class="bots-error" role="alert">{{ message(localError || error) }}</p>
+    <details
+      v-if="workspaceView === 'simple'"
+      class="bots-tools"
+      data-testid="bots-ai-tools"
+      :open="
+        autopilot.canResumeWatch.value ||
+        !!autopilot.watchRecovery.value ||
+        !['welcome', 'fund'].includes(autopilot.stage.value)
+      "
+    >
+      <summary>{{ t('bots.autopilot.title') }}</summary>
+      <BotAutopilot
+        :assets="assets"
+        :bots="bots"
+        :orders="goalOrderSnapshots[autopilot.selectedBot.value?.id ?? bots[0]?.id ?? '']"
+        :wallet-connected="walletConnected"
+        :wallet-address="soraAddress"
+        :external-wallet="externalWallet"
+        :stage="autopilot.stage.value"
+        :watch-next-check-at="autopilot.watchNextCheckAt.value"
+        :can-resume-watch="autopilot.canResumeWatch.value"
+        :recovery-input="autopilot.recoverableWatchInput.value"
+        :watch-recovery="autopilot.watchRecovery.value"
+        :can-refresh-desktop-request="autopilot.canRefreshDesktopRequest.value"
+        :busy="autopilot.busy.value || busy || !!launch || !!startIntent"
+        :error="autopilot.error.value ? message(autopilot.error.value) : ''"
+        :diagnostics="autopilot.diagnostics.value"
+        :diagnostics-completed-through="autopilot.diagnosticsCompletedThrough.value"
+        :ai-label="autopilot.aiLabel.value"
+        :desktop-supported="autopilot.desktopSupported.value"
+        :desktop-connecting="autopilot.desktopConnecting.value"
+        :desktop-connected="autopilot.desktopConnected.value"
+        :desktop-connection-id="autopilot.desktopConnectionId.value"
+        :desktop-context="autopilot.desktopContext.value"
+        :desktop-pending="autopilot.desktopPending.value"
+        :desktop-mode="autopilot.desktopMode.value"
+        :companion-connected="autopilot.companionConnected.value"
+        :companion-pairing="autopilot.companionPairing.value"
+        :companion-error="autopilot.companionError.value"
+        :awaiting-wallet="autopilot.awaitingWallet.value"
+        :desktop-link="autopilot.desktopLink.value"
+        :desktop-prompt="autopilot.desktopPrompt.value"
+        :progress="autopilot.progress.value ? t(autopilot.progress.value) : ''"
+        :review-bot="autopilot.reviewBot.value"
+        :funding="autopilot.funding.value"
+        :setup-funding="setupFunding"
+        :setup-funding-state="setupFundingState"
+        :funding-identity="connectionIdentity"
+        :active-ids="sessionActiveIds"
+        :selected-bot="autopilot.selectedBot.value"
+        @begin="autopilot.begin"
+        @go="autopilot.go"
+        @connect="autopilot.connect"
+        @connect-desktop="autopilot.connectDesktop"
+        @disconnect-desktop="autopilot.disconnectDesktop"
+        @desktop-acknowledge="autopilot.acknowledgeDesktop"
+        @desktop-draft="autopilot.submitDesktopDraft"
+        @companion-pair="autopilot.pairCompanion"
+        @companion-retry="autopilot.retryCompanionDraft"
+        @refresh-desktop-request="autopilot.refreshDesktopRequest"
+        @resume-watch="autopilot.resumeWatch"
+        @wallet="connectSoraWallet"
+        @research="autopilot.research"
+        @refresh-funding="autopilot.refreshFunding"
+        @read-setup-funding="readSetupFunding"
+        @start="autopilot.start"
+        @cancel="autopilot.cancel"
+        @pause="(id) => run(() => pauseBot(id))"
+        @stop="(id) => run(() => stopBot(id))"
+        @resume="autopilot.resume"
+      />
+    </details>
+    <details
+      v-if="workspaceView === 'simple'"
+      class="bots-tools"
+      data-testid="bots-research-tools"
+      @toggle="revealResearch"
+    >
+      <summary>{{ t('bots.quant.title') }} · {{ t('bots.startFlow.tryStrategy') }}</summary>
+      <QuantCommandCenter
+        :defer="!researchOpened"
+        :assets="assets"
+        :load-fees="researchFees.load"
+        :load-history="playgroundHistory.load"
+        :busy="busy || !!startIntent || !!launch"
+        @live="startQuant"
+        @paper="paperQuant"
+        @swap="openSwap"
+      />
+    </details>
     <div
       v-show="workspaceView === 'lab'"
       :id="marketControlsId"
       class="bots-market-entry"
       data-testid="bots-market-entry"
     />
-    <p v-if="error || localError" class="bots-error" role="alert">{{ message(localError || error) }}</p>
-
     <nav v-if="workspaceView !== 'simple'" class="bots-view-tabs" :aria-label="t('bots.workspace')">
       <RouterLink
         data-testid="discovery-tab"
@@ -191,8 +216,9 @@
     </p>
     <div v-if="workspaceView !== 'simple' && workspaceView !== 'bots' && activeBots.length" class="playground-sessions">
       <div v-for="bot in activeBots" :key="bot.id">
-        <strong>{{ bot.name }}</strong
-        ><span>{{ t(`bots.status.${runtimePresentation(bot).state}`) }} · {{ runtimePresentation(bot).detail }}</span>
+        <strong>{{ bot.name }}</strong><span
+          >{{ t(`bots.status.${runtimePresentation(bot).state}`) }} · {{ runtimePresentation(bot).detail }}</span
+        >
         <button v-if="bot.status === 'running'" @click="run(() => pauseBot(bot.id))">{{ t('bots.pause') }}</button>
         <button @click="run(() => stopBot(bot.id))">{{ t('bots.stop') }}</button>
       </div>
@@ -300,8 +326,7 @@
                 data-testid="pause"
                 @click="run(() => pauseBot(selectedBot.id))"
               >
-                {{ t('bots.pause') }}</button
-              ><button
+                {{ t('bots.pause') }}</button><button
                 v-else-if="canContinueSelected"
                 class="primary"
                 data-testid="start"
@@ -342,8 +367,7 @@
             <span v-if="selectedBot.goal"
               >{{ t('bots.durationMinutes') }}: {{ selectedBot.policy.sessionDurationMs / 60000 }}</span
             >
-            <span>{{ t('bots.sessionExpiry') }}</span
-            ><strong>{{
+            <span>{{ t('bots.sessionExpiry') }}</span><strong>{{
               selectedBot.sessionExpiresAt ? time(selectedBot.sessionExpiresAt) : t('bots.noSession')
             }}</strong
             ><span v-if="selectedBot.mode === 'live' && externalWallet">{{ t('bots.externalSigning') }}</span>
@@ -379,7 +403,9 @@
             </template>
           </div>
           <section v-if="selectedBot.research" class="saved-research" data-testid="saved-research">
-            <h3>
+            <!-- A live-only bot was never backtested, so it is not "created from a backtest". -->
+            <h3 v-if="selectedBot.research.source === 'live'">{{ t('bots.research.liveData') }}</h3>
+            <h3 v-else>
               {{ t('bots.research.createdFrom') }} ·
               {{
                 t(
@@ -391,7 +417,10 @@
                 )
               }}
             </h3>
-            <p>
+            <p v-if="selectedBot.research.source === 'live'" data-testid="saved-research-untested">
+              {{ t('bots.quant.consent.untested') }}
+            </p>
+            <p v-else>
               {{ t(selectedGoalResearch ? 'bots.research.meanGoalReturn' : 'bots.research.studyReturn') }}:
               {{ selectedBot.research.returnPercent }}% · {{ t('bots.research.studyValidation') }}:
               {{
@@ -407,26 +436,21 @@
           </section>
           <div class="metrics-strip">
             <div>
-              <span>{{ t('bots.netPnl') }}</span
-              ><strong
+              <span>{{ t('bots.netPnl') }}</span><strong
                 >{{ netPnl }}<small>{{ selectedBot.assetIn.symbol }}</small></strong
               >
             </div>
             <div>
-              <span>{{ t('bots.netReturn') }}</span
-              ><strong>{{ returnPercent }}<small>%</small></strong>
+              <span>{{ t('bots.netReturn') }}</span><strong>{{ returnPercent }}<small>%</small></strong>
             </div>
             <div>
-              <span>{{ t('bots.drawdown') }}</span
-              ><strong>{{ drawdownPercent }}<small>%</small></strong>
+              <span>{{ t('bots.drawdown') }}</span><strong>{{ drawdownPercent }}<small>%</small></strong>
             </div>
             <div>
-              <span>{{ t('bots.swaps') }}</span
-              ><strong>{{ selectedBot.portfolio.trades }}</strong>
+              <span>{{ t('bots.swaps') }}</span><strong>{{ selectedBot.portfolio.trades }}</strong>
             </div>
             <div>
-              <span>{{ t('bots.networkFees') }}</span
-              ><strong
+              <span>{{ t('bots.networkFees') }}</span><strong
                 >{{ natural(selectedBot.portfolio.feesPaidCodec, selectedBot.policy.feeAsset.decimals)
                 }}<small>{{ selectedBot.policy.feeAsset.symbol }}</small></strong
               >
@@ -476,8 +500,9 @@
               </div>
             </div>
             <div class="chart-footer">
-              <span>{{ chartValues.length ? time(chartValues[0].timestamp) : '—' }}</span
-              ><span>{{ chartValues.length ? time(chartValues[chartValues.length - 1].timestamp) : '—' }}</span>
+              <span>{{ chartValues.length ? time(chartValues[0].timestamp) : '—' }}</span><span>{{
+                chartValues.length ? time(chartValues[chartValues.length - 1].timestamp) : '—'
+              }}</span>
             </div>
           </div>
           <section class="holdings-section">
@@ -487,8 +512,7 @@
             </div>
             <div class="holdings-list">
               <div v-for="asset in portfolioAssets" :key="asset.address">
-                <span class="asset-letter">{{ asset.symbol.slice(0, 1) }}</span
-                ><strong>{{ asset.symbol }}</strong
+                <span class="asset-letter">{{ asset.symbol.slice(0, 1) }}</span><strong>{{ asset.symbol }}</strong
                 ><span>{{ natural(selectedBot.portfolio.holdings[asset.address] || '0', asset.decimals) }}</span>
               </div>
             </div>
@@ -530,8 +554,9 @@
                   .slice(0, 50)"
                 :key="event.id"
               >
-                <time>{{ time(event.timestamp) }}</time
-                ><span class="event-kind" :class="event.kind">{{ t(`bots.events.${event.kind}`) }}</span>
+                <time>{{ time(event.timestamp) }}</time><span class="event-kind" :class="event.kind">{{
+                  t(`bots.events.${event.kind}`)
+                }}</span>
                 <div>
                   <p>{{ message(event.message) }}</p>
                   <code v-if="event.txHash" :title="event.txHash">{{ event.txHash }}</code>
@@ -545,12 +570,16 @@
             <div class="section-heading">
               <h3>{{ t('bots.settings') }}</h3>
             </div>
-            <p v-if="settingsLocked && !busy" class="field-note">{{ t('bots.stopToEdit') }}</p>
-            <fieldset :disabled="settingsLocked">
+            <p v-if="editor.strategy.exitFloor === 'quote-target'" class="field-note">
+              {{ quoteTerms(t, editor.strategy.quotePolicy) }}
+              {{ t(editor.mode === 'live' ? 'bots.smartLaunch.risk' : 'bots.studio.fixedTerms') }}
+            </p>
+            <p v-else-if="settingsLocked && !busy" class="field-note">{{ t('bots.stopToEdit') }}</p>
+            <fieldset :disabled="settingsLocked || editor.strategy.exitFloor === 'quote-target'">
               <label>{{ t('bots.name') }}<input v-model="editor.name" maxlength="64" required /></label
               ><label
                 >{{ t('bots.mode')
-                }}<select v-model="editor.mode" data-testid="mode">
+                }}<select v-model="editor.mode" :disabled="editor.strategy.exitFloor === 'lot-cost'" data-testid="mode">
                   <option value="paper">{{ t('bots.modes.paper') }}</option>
                   <option value="live">{{ t('bots.modes.live') }}</option>
                 </select></label
@@ -586,8 +615,9 @@
                   }}
                 </p>
               </details>
+              <p v-if="editor.strategy.exitFloor === 'lot-cost'" class="field-note">{{ t('bots.studio.lotCost') }}</p>
               <router-link
-                v-if="editor.strategy.kind === 'rules' && editor.strategy.rules"
+                v-if="editor.strategy.kind === 'rules' && editor.strategy.rules && !editor.strategy.positionMode"
                 :to="{
                   name: PageNames.Bots,
                   params: { section: 'lab' },
@@ -597,8 +627,10 @@
                 >{{ t('bots.rules.title') }} ↗</router-link
               >
               <label
-                >{{ t('bots.tradeAmount') }} · {{ selectedBot.assetIn.symbol
-                }}<input v-model="editor.strategy.amount" inputmode="decimal" required
+                >{{
+                  t(isDynamicPolicy(editor.strategy.quotePolicy) ? 'bots.studio.dynamicMaximum' : 'bots.tradeAmount')
+                }}
+                · {{ selectedBot.assetIn.symbol }}<input v-model="editor.strategy.amount" inputmode="decimal" required
               /></label>
               <label
                 >{{ t('bots.lab.intervalBlocks')
@@ -828,8 +860,7 @@
           />
           <form v-else-if="modal === 'create'" data-testid="create-form" @submit.prevent="submitCreate">
             <p class="paper-setup-note">
-              <strong>{{ t('bots.uxWorkspace.paperSimulation') }}</strong
-              >{{ t('bots.uxWorkspace.paperSetupNote') }}
+              <strong>{{ t('bots.uxWorkspace.paperSimulation') }}</strong>{{ t('bots.uxWorkspace.paperSetupNote') }}
             </p>
             <label
               >{{ t('bots.name') }}<input v-model="draft.name" data-testid="bot-name" maxlength="64" required
@@ -907,7 +938,7 @@
                     })
                   }}
                 </li>
-                <li>{{ t('bots.quant.consent.order', { amount: reviewBot.strategy.amount }) }}</li>
+                <li v-if="!smartReview">{{ t('bots.quant.consent.order', { amount: reviewBot.strategy.amount }) }}</li>
                 <li>
                   {{
                     t('bots.quant.consent.reserve', {
@@ -928,7 +959,14 @@
                   }}
                 </li>
               </ul>
-              <p class="quant-consent-evidence">
+              <p
+                v-if="startIntent.research.source === 'live'"
+                class="quant-consent-evidence"
+                data-testid="quant-consent-untested"
+              >
+                {{ t('bots.quant.consent.untested') }}
+              </p>
+              <p v-else class="quant-consent-evidence">
                 {{
                   t('bots.quant.consent.evidence', {
                     return: startIntent.research.returnPercent,
@@ -938,7 +976,7 @@
                 }}
               </p>
               <p
-                v-if="startIntent.quant.cadence?.daysPerEpisode && startIntent.quant.cadence.holdHours"
+                v-if="!smartReview && startIntent.quant.cadence?.daysPerEpisode && startIntent.quant.cadence.holdHours"
                 class="quant-consent-evidence"
                 data-testid="quant-consent-cadence"
               >
@@ -960,6 +998,12 @@
               </ol>
             </section>
             <p class="modal-intro">{{ t(startIntent ? 'bots.startFlow.reviewIntro' : 'bots.consentIntro') }}</p>
+            <section v-if="smartReview" class="review-smart" data-testid="smart-review">
+              <strong>{{ t('bots.smartLaunch.risk') }}</strong>
+              <p>{{ t('bots.studio.orbitTarget') }}</p>
+              <p>{{ t('bots.studio.orbitRecoveryTarget') }}</p>
+              <p>{{ t('bots.studio.orbitRisk') }}</p>
+            </section>
             <p v-if="startIntent" class="review-strategy" data-testid="review-strategy">
               <strong>{{ reviewBot.name }}</strong>
             </p>
@@ -975,7 +1019,7 @@
                 </div></template
               >
               <div>
-                <dt>{{ t('bots.tradeAmount') }}</dt>
+                <dt>{{ t(smartReview ? 'bots.studio.dynamicMaximum' : 'bots.tradeAmount') }}</dt>
                 <dd>{{ reviewBot.strategy.amount }} {{ reviewBot.assetIn.symbol }}</dd>
               </div>
               <div>
@@ -1239,6 +1283,7 @@
 </template>
 
 <script setup lang="ts">
+import { isDynamicPolicy, quoteTerms } from '@/features/bot-trading/quote-target';
 import { FPNumber } from '@/lib/substrate/math';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, useId, watch } from 'vue';
 import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router';
@@ -1263,6 +1308,10 @@ import BotRunList from '../components/BotRunList.vue';
 import QuantCommandCenter from '../components/quant/QuantCommandCenter.vue';
 import { useBotRuns } from '../runs';
 import type { QuantDeployPayload } from '../quant-deploy';
+import SmartLaunch from '../components/SmartLaunch.vue';
+import { hasLaunchPair, prepareLaunch } from '../smart-launch';
+import { fetchQuantArchiveText } from '../quant-history';
+import { STUDIO_DYNAMIC_POLICY, type StudioRecipeId } from '../quant-studio';
 import { useSwapStore } from '@/features/swap/stores/useSwapStore';
 import { buildRouteTokens } from '@/shared/navigation/useSelectedTokensRoute';
 import { useWalletStore } from '@/stores/wallet';
@@ -1467,7 +1516,11 @@ onUnmounted(() => {
   goalOrderRead++;
 });
 watch(workspaceView, (view, previous) => {
-  if (previous === 'simple' && view !== 'simple') autopilot.pauseForNavigation();
+  if (previous === 'simple' && view !== 'simple') {
+    cancelLaunch();
+    if (!startSubmitting.value && startIntent.value) cancelStartIntent();
+    autopilot.pauseForNavigation();
+  }
 });
 onBeforeRouteLeave(() => {
   // Leaving pauses public watch recovery and revokes pending setup and desktop tools.
@@ -1607,6 +1660,86 @@ const startSubmitting = ref(false);
 const startFunding = ref<BotFundingPreview | null>(null);
 let startIntentVersion = 0;
 const reviewBot = computed(() => startIntent.value?.draft ?? (startIntent.value ? null : selectedBot.value));
+const smartReview = computed(
+  () => reviewBot.value?.mode === 'live' && reviewBot.value.strategy.quotePolicy === STUDIO_DYNAMIC_POLICY
+);
+const researchOpened = ref(false);
+/** Defer the full market search until the user asks to compare markets. */
+function revealResearch(event: Event): void {
+  if ((event.currentTarget as HTMLDetailsElement).open) researchOpened.value = true;
+}
+
+const launch = ref<{ recipe: StudioRecipeId; network: string; identity?: string } | null>(null);
+/** A disconnected click may open the wallet picker, never a signer or an unattended grant. */
+async function requestLaunch(recipe: StudioRecipeId): Promise<void> {
+  if (launch.value || startIntent.value || busy.value || startSubmitting.value || autopilot.busy.value) return;
+  localError.value = '';
+  launch.value = { recipe, network: readNetworkIdentity() };
+  if (walletConnected.value) await prepareSelectedLaunch();
+  else if (!(await run(connectSoraWallet))) cancelLaunch();
+}
+
+/** Invalidating this reference prevents stale history or quote promises from opening another review. */
+function cancelLaunch(): void {
+  launch.value = null;
+}
+
+/** Recheck the account and the exact eligible assets after every asynchronous read. */
+async function prepareSelectedLaunch(): Promise<void> {
+  const pending = launch.value;
+  if (!pending || pending.identity !== undefined || !walletConnected.value || isSoraAccountDialogVisible.value) return;
+  pending.identity = readConnectionIdentity();
+  const assertCurrent = () => {
+    if (
+      pending !== launch.value ||
+      workspaceView.value !== 'simple' ||
+      !walletConnected.value ||
+      pending.network !== readNetworkIdentity() ||
+      pending.identity !== readConnectionIdentity() ||
+      !hasLaunchPair(assets.value)
+    )
+      throw new Error('bots.errors.stale');
+  };
+  try {
+    assertCurrent();
+    const name = t(`bots.studio.recipes.${pending.recipe}.name`);
+    const payload = await prepareLaunch(pending.recipe, name, {
+      assets: assets.value,
+      history: fetchQuantArchiveText,
+      now: Date.now,
+      fees: (bot, settings) => {
+        assertCurrent();
+        return researchFees.load(bot, settings);
+      },
+    });
+    assertCurrent();
+    cancelLaunch();
+    await startQuant(payload);
+  } catch (failure) {
+    if (launch.value !== pending) return;
+    cancelLaunch();
+    localError.value =
+      failure instanceof Error && /^bots\.errors\.[a-zA-Z]+$/.test(failure.message)
+        ? failure.message
+        : 'bots.errors.history';
+  }
+}
+
+watch([walletConnected, connectionIdentity, isSoraAccountDialogVisible], () => {
+  const pending = launch.value;
+  if (!pending) return;
+  if (
+    pending.network !== readNetworkIdentity() ||
+    (pending.identity !== undefined && pending.identity !== readConnectionIdentity())
+  ) {
+    cancelLaunch();
+    localError.value = 'bots.errors.session';
+  } else if (walletConnected.value && !isSoraAccountDialogVisible.value) void prepareSelectedLaunch();
+});
+watch(isSoraAccountDialogVisible, (visible, was) => {
+  if (was && !visible && !walletConnected.value && !isLoggedIn.value) cancelLaunch();
+});
+
 const reviewAssets = computed(() => {
   const bot = reviewBot.value;
   return bot
@@ -1617,6 +1750,7 @@ const reviewAssets = computed(() => {
 });
 
 const reviewCadence = computed(() => {
+  if (smartReview.value) return t('bots.startFlow.hourly');
   const interval = reviewBot.value?.strategy.intervalMs ?? 6000;
   if (interval === 86400000) return t('bots.startFlow.daily');
   if (interval === 3600000) return t('bots.startFlow.hourly');
@@ -1667,6 +1801,7 @@ async function startFromResearch(
 
 /** A Quant Loop selection enters the same wallet, funding and consent review as any researched bot. */
 async function startQuant(payload: QuantDeployPayload): Promise<void> {
+  if (launch.value || startIntent.value || busy.value || startSubmitting.value) return;
   // The intent is created synchronously, before any wallet or review await.
   const pending = startFromResearch(
     payload.bot,
@@ -2026,23 +2161,25 @@ async function savePlayground(
 }
 /** Save only configurable fields over the current bot so portfolio refreshes cannot be overwritten. */
 async function saveSettings(): Promise<void> {
-  if (!editor.value || !selectedBot.value) return;
   await run(async () => {
+    const selected = selectedBot.value;
+    const draft = editor.value;
+    if (!draft || !selected || draft.id !== selected.id || selected.strategy.exitFloor === 'quote-target') return;
     const next = {
-      ...selectedBot.value,
-      name: editor.value!.name,
-      mode: editor.value!.mode,
-      strategy: { ...editor.value!.strategy, intervalMs: editedIntervalMs() },
-      provider: editor.value!.provider,
-      model: editor.value!.model,
-      endpoint: editor.value!.endpoint,
-      goal: editor.value!.goal,
+      ...selected,
+      name: draft.name,
+      mode: draft.mode,
+      strategy: { ...draft.strategy, intervalMs: editedIntervalMs() },
+      provider: draft.provider,
+      model: draft.model,
+      endpoint: draft.endpoint,
+      goal: draft.goal,
       policy: {
-        ...editor.value!.policy,
+        ...draft.policy,
         sessionDurationMs: sessionMinutes.value * 60000,
         maxTradeCodec: {
-          [selectedBot.value!.assetIn.address]: toCodec(maxInput.value, selectedBot.value!.assetIn.decimals),
-          [selectedBot.value!.assetOut.address]: toCodec(maxOutput.value, selectedBot.value!.assetOut.decimals),
+          [selected.assetIn.address]: toCodec(maxInput.value, selected.assetIn.decimals),
+          [selected.assetOut.address]: toCodec(maxOutput.value, selected.assetOut.decimals),
         },
       },
     };
@@ -2312,6 +2449,7 @@ onUnmounted(() => {
   document.removeEventListener('visibilitychange', observeBrowserRuntime);
   window.removeEventListener('offline', observeBrowserRuntime);
   window.removeEventListener('online', observeBrowserRuntime);
+  cancelLaunch();
   cancelStartIntent();
   resetProviderDiscovery(true);
   playgroundHistory.clear();
@@ -2410,6 +2548,24 @@ onUnmounted(() => {
   }
 }
 /* Your bots: the same run list as the top bar, first on the page when bots run or wait. */
+.bots-tools {
+  border-block-end: 1px solid var(--bot-border);
+  summary {
+    padding: 16px 0;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--bot-accent);
+  }
+}
+.review-smart {
+  padding: 12px 0;
+  line-height: 1.5;
+  p {
+    margin: 8px 0 0;
+  }
+}
 .bots-runs {
   display: grid;
   gap: 10px;
@@ -2818,7 +2974,6 @@ onUnmounted(() => {
   }
 }
 .bots-top {
-  animation: workspace-enter 360ms ease both;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3723,7 +3878,6 @@ onUnmounted(() => {
 }
 @media (prefers-reduced-motion: reduce) {
   .bots-page,
-  .bots-top,
   .bots-view-tabs,
   .bot-modal,
   .runtime-strip.running i::after {

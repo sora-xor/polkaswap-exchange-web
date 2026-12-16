@@ -117,6 +117,8 @@
     "amountText": "Amount",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Hidden assets",
+        "hide": "Hide asset",
         "receive": "Receive {symbol}",
         "remove": "Remove asset",
         "select": "Select an asset"
@@ -196,6 +198,10 @@
     },
     "backText": "Back",
     "balanceText": "Balance",
+    "blockArrivals": {
+        "description": "Each dot marks a SORA v2 block received here. Wider waves mean longer gaps between arrivals.",
+        "label": "Block arrivals"
+    },
     "blockNumberText": "Block number",
     "bots": {
         "above": "Sell above threshold",
@@ -728,6 +734,7 @@
         },
         "events": {
             "aiRequired": "Waiting for an AI proposal",
+            "breakEven": "Holding: selling now would leave the bot below its starting budget.",
             "confirmed": "Swap finalized",
             "continued": "Run continued",
             "crossover": "Moving averages crossed",
@@ -742,6 +749,7 @@
             "noData": "Waiting for market data",
             "noSignal": "No trade signal",
             "paused": "Trading paused",
+            "quoteSkipped": "The quote fell short of the target. No swap or fee.",
             "scheduled": "Scheduled purchase",
             "sessionPaused": "Session paused. Resume with fresh data and consent.",
             "started": "Paper session started",
@@ -1231,7 +1239,8 @@
                 "stepConfirm": "Tick the box and start. The bot can only swap within these limits.",
                 "stepPassword": "Enter your wallet password",
                 "stepWallet": "Approve each swap in your wallet",
-                "title": "Go live with the {symbol} bot"
+                "title": "Go live with the {symbol} bot",
+                "untested": "Not tested on past data. The bot uses live prices only and stays within these limits."
             },
             "disclaimer": "Results are simulated on SORA pool data from {start} to {end}, using today's fees ({fee} XOR network fee, {swap}% pool fee) and 0.5% slippage. Past results do not guarantee future returns.",
             "drawdown": "Biggest drop",
@@ -1258,8 +1267,18 @@
                 "summary": "{wins} wins · {losses} losses",
                 "title": "Trade results"
             },
+            "live": {
+                "breakEven": "It sells only if the bot would still be above its starting budget after fees.",
+                "costs": "Each swap costs about {fee} XOR plus a {swap}% pool fee.",
+                "dip": "Buy after a drop of",
+                "note": "This pool is too new for a past test. The bot buys {symbol} after a big price drop and sells after it recovers, using live prices.",
+                "pool": "Pool now: {xor} XOR and {token} {symbol}",
+                "roundTrip": "The sell point covers a round trip: about {cost}% in price impact and fees.",
+                "title": "No past test"
+            },
             "marketStatus": {
                 "deploy": "Ready",
+                "live": "Live only",
                 "thin": "Pool too small",
                 "watch": "No bot"
             },
@@ -1429,6 +1448,7 @@
             "inspectTrade": "Select a ball to inspect its outcome and constraints",
             "kicker": "01 / Strategy laboratory",
             "ledgerNote": "One candidate per decision candle. Bars without a signal show a hypothetical buy; sell signals show the proposed sell. Table filters change the view, not the bot’s rules. All candidates remain in the visualization.",
+            "liveData": "Live prices · not tested",
             "liveFeeNote": "Fees observed at block {block} are assumptions for this backtest; historical fees may differ.",
             "liveFees": "Finalized-block fee assumptions",
             "loss": "Loss",
@@ -1727,6 +1747,11 @@
         },
         "slippage": "Slippage",
         "slowWindow": "Slow window",
+        "smartLaunch": {
+            "intro": "Smart combines four strategies and adjusts order sizes for market conditions and fees.",
+            "risk": "Smart can sell at a loss of up to 25% of the order near expiry. You can be left holding DAI and lose more.",
+            "start": "Start auto trading"
+        },
         "spendToken": "Starting token",
         "start": "Start",
         "startFlow": {
@@ -1777,6 +1802,8 @@
         "strategy": "Strategy",
         "strategyPreview": "Generated configuration",
         "studio": {
+            "activeRangeTarget": "The buy quote must cover the order and both fees at the reference price, plus 15% when the daily range reaches 15%. Sells the whole lot at a net gain of at least 5%. Stops buying once the XOR balance grows 10% above its starting value. Open positions can lose value.",
+            "adaptiveTarget": "Only settled gains can fund larger orders. The fee reserve stays separate. Buys use at most 85% of the impact limit. With a maximum of 3 XOR or less and both network fees totaling at most 12% of the starting order, increases use up to 70% of gains and 45% of the starting size. On larger orders held for 12 to 24 hours the bot can accept 1.5% net in this case, otherwise 2%. Price checks can block a buy. Drawdowns can exceed estimates.",
             "botName": "{idea} · {symbol}",
             "calculating": "Calculating…",
             "chart": {
@@ -1799,7 +1826,17 @@
                 "summary": "{buys} buys and {sells} sells across both halves.",
                 "title": "Price and trades"
             },
+            "costGuard": "Skips entries when estimated costs exceed the gap between the buy and sell levels.",
+            "curveTarget": "The first order can use 17.5% more capital before any gains. The bot requires a price impact of at most 2.5% for that increase. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
+            "dynamicMaximum": "Maximum order",
+            "dynamicRange": "Base order {base} XOR · Maximum {max} XOR",
+            "dynamicRecoveryTarget": "On quiet days, the value at a reference price can fall short of the order and fees by up to 6% of the order. During each lot’s first 6 hours, the bot targets 25% after fees if more than 24 hours remain and prior gains are below 30% of the order amount. Otherwise, the first lot targets a net gain of 10% for 18 hours, then break-even. Later lots target 12%, then 5%, 3% or break-even. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged.",
+            "dynamicTarget": "Each increase is limited to net gains from completed sales and 50% of the starting size. Unsold DAI never funds a larger order. The fee reserve stays separate. Buys use at most 85% of the impact limit. On a larger order held for 12 to 24 hours, the bot can accept a 2% gain after fees.",
+            "earlierTests": "Earlier {days}-day tests",
+            "edgeTarget": "The first order can use 15% more capital before any gains. The bot requires a price impact of at most 2.5% for that increase. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
             "fairness": "The first half is for tuning and the second half is the check. If you keep changing settings until the second half looks good, it is no longer a fair check. Past results do not guarantee future returns.",
+            "fixedTerms": "Create a new paper bot to change these reviewed settings.",
+            "guardedTarget": "The bot can cut orders to 75% or 50% of the base or skip them. The 8% risk budget is measured from peak equity and applies only to new purchases. Losses can be larger. A blocked or unavailable exit adds zero to equity. Only completed sales add spendable XOR.",
             "idea": "Idea",
             "intro": "Pick a market and an idea, then tune its rules on past SORA pool data. All views show the same choice: click a column in the 3D chart, drag the lines on the price chart, or narrow down the lines in the last chart.",
             "labImportInvalid": "This Strategy Studio draft is invalid or its token metadata is unavailable. Reopen it from Studio before running experiments.",
@@ -1814,9 +1851,15 @@
                 "title": "Results by setting"
             },
             "loading": "Loading past pool data…",
+            "lotCost": "Waits for the estimated sale to cover this purchase and both network fees. The actual sale can still lose XOR.",
             "market": "Market",
+            "momentumTarget": "On quiet days, the first buy valued at the daily high can fall short of covering the order and fees by up to 6% of the order. After fees, the first lot targets 10% for 18 hours, then break-even. Later lots target 12%, then 5% or break-even as time runs out. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more.",
             "newIdea": "New",
             "openLab": "Open in Strategy Lab",
+            "openLot": "Still open",
+            "orbitRecoveryTarget": "On a dip, Smart can buy even if the value at the last close falls short of costs by up to 15% of the order. For an early purchase like this, Smart can target a 2% net gain from hour 1 until just before hour 18. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged.",
+            "orbitRisk": "The bot can skip orders or reduce them to 75% or 50% of the base. Only the first order can also use 97.5% or 87.5% of the base. The 8% risk budget is measured from peak equity and applies only to new purchases. Losses can be larger. A blocked or unavailable exit adds zero to equity. Only completed sales add spendable XOR.",
+            "orbitTarget": "Before any gains, the first order can use up to 20% more capital. The increase can be 15%, 17.5%, or 20% and requires a price impact of at most 2.5%. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
             "outcomes": {
                 "first": "First half",
                 "holding": "Time holding",
@@ -1837,6 +1880,7 @@
                 "amount": "Order size",
                 "average": "Sell-back average",
                 "buy": "Buy below average",
+                "ceiling": "Max above average",
                 "choppy": "One-way share",
                 "choppyWindow": "Choppiness over",
                 "drop": "Drop size",
@@ -1855,14 +1899,32 @@
                 "percentile": "Rarest hours",
                 "pull": "Pull strength",
                 "pullWindow": "Pull measured over",
+                "rise": "Minimum 24-hour rise",
                 "rsiWindow": "Moves counted",
                 "sell": "Sell above average",
                 "window": "Average over"
             },
+            "positionOpen": "Still holding {amount} {symbol}. The result includes the estimated cost of selling it.",
+            "positionUnpriced": "Still holding {amount} {symbol}. This position adds 0 XOR to the result because a full sale is unavailable within the bot’s limits.",
+            "quoteTarget": "The minimum buy output, valued at the signal average, must cover the order, both network fees and a 10% buffer. A sale must return at least 5% more than the order after both fees. The position can stay open and lose value.",
+            "rangeSwitchTarget": "The buy quote must cover the order and both fees at the reference price, with up to 15% extra in weaker or more volatile markets. Sells the whole lot at a net gain of at least 10%. Open positions can lose value.",
+            "reboundTarget": "On quiet days, the value at a reference price can fall short of the order and fees by up to 6% of the order. After fees, the first lot targets 10% for 18 hours, then break-even. Later lots target 12%, then 5%, 3% or break-even. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged. Paper buys use up to 95% of the price impact limit.",
             "recipes": {
+                "active-range": {
+                    "idea": "Uses the upper quartile of recent prices to buy more often. Switches to the last 24 hours when the range widens.",
+                    "name": "Active range"
+                },
+                "base": {
+                    "idea": "Buys once after a deep dip when sellers have lost momentum. Swaps the whole position back to XOR on a jump or a recovery above average.",
+                    "name": "Deep pullback"
+                },
                 "breakout": {
                     "idea": "Buys when the price makes a new high and sells when it makes a new low.",
                     "name": "New high"
+                },
+                "daily": {
+                    "idea": "Buys once below average after a rise over 24 hours. Looks to sell on a jump or a recovery above average.",
+                    "name": "Daily recovery"
                 },
                 "dip": {
                     "idea": "Buys when the price falls well below its recent average and sells when it recovers. The ready-made bots use this idea.",
@@ -1876,17 +1938,45 @@
                     "idea": "Buys dips only when the price has recently been pulled back toward its average after each move.",
                     "name": "Bounce-back market"
                 },
+                "exhaustion": {
+                    "idea": "Buys once when the token is well below its average and losses dominate recent moves. Swaps the whole position back to XOR on a jump or a recovery above average.",
+                    "name": "Oversold discount"
+                },
+                "momentum-range": {
+                    "idea": "After a short rise, an early first buy can use the daily high if the price is below 110% of the lookback’s starting price and the daily range is under 40%.",
+                    "name": "Momentum range"
+                },
+                "momentum-swing": {
+                    "idea": "A three-day rise of at least 3% can qualify the first purchase. In wider ranges, the price must be near the two-day high. After large gains, it can buy again with a smaller cushion late in the session.",
+                    "name": "Momentum swing"
+                },
                 "oversold": {
                     "idea": "Buys when almost every recent price move was down, then sells when the price is back above its average.",
                     "name": "Oversold bounce"
+                },
+                "patient": {
+                    "idea": "Buys once at a deep discount when losses outweigh gains over 48 hours. Looks to sell on a jump or a recovery above average.",
+                    "name": "Patient dip"
                 },
                 "peak": {
                     "idea": "Buys when the price is far below its recent high and sells when it recovers to its average.",
                     "name": "Far below the high"
                 },
+                "quiet-range": {
+                    "idea": "Looks for discounts when prices stay in a tight range for two days. The first buy requires more than 24 hours left. It keeps a larger cushion after strong gains.",
+                    "name": "Quiet range"
+                },
+                "quiet-swing": {
+                    "idea": "Trades quiet periods too. It can buy later and accept smaller discounts after strong gains.",
+                    "name": "Quiet swing"
+                },
                 "range": {
                     "idea": "Buys dips only while the price has been moving back and forth instead of in one direction.",
                     "name": "Choppy-market dip"
+                },
+                "range-switch": {
+                    "idea": "Buys dips against the average in a narrow range. When prices swing widely, it uses the last day’s median or upper quartile instead.",
+                    "name": "Range switch"
                 },
                 "rare-drop": {
                     "idea": "Buys only when this hour's fall is among the biggest of recent hours and the price is well below its average.",
@@ -1896,20 +1986,87 @@
                     "idea": "Buys the dip, then sells either when the price recovers or as soon as it jumps quickly.",
                     "name": "Quick rebound"
                 },
+                "rebound-range": {
+                    "idea": "Checks for a two-day recovery before using the daily high on a quiet day. Extra first bids need more than 72 hours left.",
+                    "name": "Rebound range"
+                },
+                "rebound-swing": {
+                    "idea": "Allows extra first bids until 48 hours remain. After large gains it can buy again with a smaller cushion near the end.",
+                    "name": "Rebound swing"
+                },
+                "rebound-target": {
+                    "idea": "Buys below average. Checks for a sale after a jump or a recovery above the average.",
+                    "name": "Rebound target"
+                },
+                "recovery-range": {
+                    "idea": "Looks for a recovery after prices stabilize. It skips some deep discounts when little time remains and keeps a larger cushion after strong gains.",
+                    "name": "Recovery range"
+                },
+                "recovery-swing": {
+                    "idea": "Looks for a recovery after prices stabilize. After strong gains it can buy again at a smaller discount.",
+                    "name": "Recovery swing"
+                },
+                "reserve-range": {
+                    "idea": "Checks recent highs and upper quartiles. In a 12–20% daily range, two-way moves can lower the first purchase cushion to 2%.",
+                    "name": "Reserve range"
+                },
+                "reserve-swing": {
+                    "idea": "Uses Reserve range rules. When the daily range exceeds 20% but stays below 50%, a recent peak can qualify the first purchase with an 8% cushion.",
+                    "name": "Reserve swing"
+                },
+                "session-pulse": {
+                    "idea": "Uses recent highs and upper quartiles. With a daily range of 12–20%, the first purchase needs a 2% cushion after fees. Later purchases need 5%.",
+                    "name": "Session pulse"
+                },
+                "session-swing": {
+                    "idea": "Uses recent highs and upper quartiles. With a daily range of 12–20% or a new high in a wider range, a purchase needs 5% extra after fees.",
+                    "name": "Session swing"
+                },
+                "smart": {
+                    "idea": "Combines Recovery range and Recovery swing in one paper bot. Early in a session, Quiet range and Momentum range can also trigger a buy if both agree. All four share one balance and fee budget.",
+                    "name": "Smart"
+                },
                 "steady-dip": {
                     "idea": "Like Buy the dip, but skips dips while the price has fallen a lot over the past week.",
                     "name": "Dip in a calm week"
                 },
+                "super-smart": {
+                    "idea": "Combines four strategies. After profitable sales it can buy again on smaller discounts. It tightens entry checks near expiry and can lower repeat sale targets to 5% in a rising market. Losses are possible.",
+                    "name": "Super Smart"
+                },
+                "super-smart-flex": {
+                    "idea": "Smart combines four strategies and adjusts order sizes for market conditions and fees.",
+                    "name": "Smart"
+                },
+                "swing-premium": {
+                    "idea": "Uses the upper quartile of recent prices. At a 12% daily range it switches to the last 24 hours. At 50% it requires a deeper discount.",
+                    "name": "Swing premium"
+                },
+                "swing-return": {
+                    "idea": "Uses the upper quartile of recent prices. When the daily range reaches 12%, it uses only the last 24 hours.",
+                    "name": "Swing return"
+                },
                 "trend": {
                     "idea": "Buys when the price rises above its average and sells when it falls back below.",
                     "name": "Follow the trend"
+                },
+                "turn": {
+                    "idea": "Waits for a dip, sideways trading and a small rise before buying once. Swaps the whole position back to XOR on a jump or a recovery above average.",
+                    "name": "Confirmed turn"
+                },
+                "two-way": {
+                    "idea": "Buys below average when the price has moved both ways over 24 hours. Checks the whole position for a sale every hour.",
+                    "name": "Two-way dip"
                 }
             },
+            "recoveryTarget": "On quiet days, the value at a reference price can fall short of the order and fees by up to 6% of the order. During each lot’s first 6 hours, the bot targets 25% after fees if more than 24 hours remain and prior gains are below 30% of the order amount. Otherwise, the first lot targets a net gain of 10% for 18 hours, then break-even. Later lots target 12%, then 5%, 3% or break-even. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged. Paper buys use up to 95% of the price impact limit.",
+            "reserveTarget": "After fees, the first lot targets 10% and accepts break-even after 96 hours. Later lots target 12%, then 5% after 60 hours. Re-entry checks tighten in the last 96 hours. With 36 hours left, the bot accepts break-even. Buying stops with 12 hours left. In the last 6 hours, the bot can sell at a loss of up to 25% of the order. Unsold tokens can lose more.",
             "result": {
                 "first": "First half",
                 "second": "Second half",
                 "title": "Your strategy"
             },
+            "roundTripCost": "Estimated cost to swap back at the same price",
             "rule": {
                 "drawdownBelow": "Price vs {window}h high below {value}%",
                 "efficiencyBelow": "Under {value}% of the moves over {window}h went one way",
@@ -1918,12 +2075,21 @@
                 "rsiBelow": "Up moves are under {value}% of all moves over {window}h",
                 "sellAny": "Sell when any of these is true"
             },
+            "saleMinimum": "Minimum sale output",
+            "sessionMinimum": "Initial minimum sale output",
+            "sessionTarget": "Stops buying with 12 hours left. Targets 12% on the order after fees, then 5% after holding the lot for 60 hours. In the last 6 hours it can sell at a loss of up to 25% of the order. Unsold tokens can lose more.",
+            "shieldTarget": "Only settled gains fund larger orders, up to 50% above the starting size. The fee reserve stays separate. Buys use at most 85% of the price impact limit. The bot checks repeat buys more closely in the final 72 hours. After holding a larger position for 12 to 24 hours, it can accept a net gain of 1.5% if the order limit is at most 3 XOR and both network fees together are at most 12% of the starting order. Otherwise it can accept 2%. Losses are possible.",
+            "skippedQuotes": "Quotes skipped",
+            "smartTarget": "Smart uses Recovery swing for repeat buys when both network fees total at most 8% of the order. Otherwise it uses Recovery range.",
             "steps": {
                 "check": "Check the second half",
                 "paper": "Paper trade it",
                 "pick": "Pick a market and an idea",
                 "tune": "Tune it on the first half"
             },
+            "superSmartTarget": "Extra checks apply when opening fees exceed 12% of the order or prior net gains are below 25% on a repeat. Smart also counts consecutive identical closes once to check discounts. This can allow earlier buys or block late repeats in a falling market. It checks price levels held across two hourly closes and tightens buy rules after a drop of 30% or more in 48 hours.",
+            "swingPremiumTarget": "The buy quote must cover the order and both fees at the reference price, plus up to 20% extra. Sells the full lot for at least 8% above the order after fees. Waiting for this price can leave the position open at a loss.",
+            "swingReturnTarget": "Buys only when the quote covers the order and both fees at the reference price. Usually requires 15% extra. Sells the full lot for at least 2% above the order after fees. The position can stay open and lose value.",
             "title": "Build your own bot",
             "units": {
                 "hours": "{value} h",
@@ -1931,7 +2097,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "XOR balance before selling {symbol}"
         },
         "suggestionNote": "Review this deterministic strategy before applying it. Applying saves the configuration; it does not start trading.",
         "suggestStrategy": "Generate strategy",
@@ -2179,6 +2346,10 @@
     "bridgeText": "Bridge",
     "bridgeTransaction": {
         "allowToken": "Allow {AppName} to use your {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Bridge validators wait at least {seconds} seconds before they sign an outgoing transfer.",
+            "title": "Security delay"
+        },
         "approveToken": "Please note that it is only needed to approve the token once. If your extension has multiple token approval requests, make sure to only confirm the last one while rejecting the rest.",
         "blocksLeft": "{count} blocks left...",
         "for": " for ",
@@ -2239,6 +2410,19 @@
         "disclaimer": "Camera access is required for real-time document capture to prevent fraud.",
         "title": "Allow camera access in browser settings"
     },
+    "burnActivity": {
+        "all": "All XOR burns",
+        "campaignHistory": "TONSWAP campaign history",
+        "count": "Burn events",
+        "coverage": "Finalized blocks {from}–{to}",
+        "loading": "Loading finalized burn activity…",
+        "rewardsUnavailable": "Reward allocations and estimates are unavailable until campaign history is verified.",
+        "scope": "Activity",
+        "title": "Finalized XOR burns",
+        "tonswap": "Of which TONSWAP",
+        "unavailable": "Finalized burn activity is unavailable.",
+        "xor": "XOR burned"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Confirm Nexus access",
         "copySoraNetworkTxHash": "Copy SORA Network tx hash",
@@ -2257,6 +2441,7 @@
             "backupInstruction": "Write these 24 English words exactly as shown, in order. Keep them private and offline. Anyone with these words can control this account.",
             "backupTitle": "Write down 24 recovery words",
             "campaignEnded": "The SOLSWAP burn campaign has ended. You can still copy this address, but you cannot use it for a burn here.",
+            "chooseTargetWallet": "Choose a wallet",
             "confirmDiscard": "Discard words and address",
             "continue": "Continue",
             "continueToAddress": "Continue to address",
@@ -2265,6 +2450,7 @@
             "discard": "Discard this account",
             "discardTitle": "Discard this unfinished account?",
             "discardWarning": "The words and address will be removed from this page. You cannot recover them here after closing.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Finish backup",
             "formatWarning": "Easy Wallets cannot restore this SORA Nexus account yet. Save all 24 words in order and the exact address. A wallet using another recovery method may show a different address. Assets sent here may be inaccessible until compatible recovery is available.",
             "generate": "Create Minamoto mainnet SORA Nexus address",
@@ -2275,7 +2461,11 @@
             "mismatch": "The words do not match. Check your paper backup and try again.",
             "recoveryWarningTitle": "Before you create a Minamoto mainnet SORA Nexus address",
             "showWords": "Review words",
+            "soraWallet": "SORA Wallet",
             "step": "Step {step} of 3",
+            "targetWalletBackup": "Target wallet: {wallet}",
+            "targetWalletHelp": "Choose the wallet you plan to restore the 24 words in. Polkaswap cannot restore SORA Nexus accounts and has not confirmed that any wallet release can. Before you burn, restore the words in that wallet and check that it shows the exact address you saved. If it does not, do not burn to that address.",
+            "targetWalletLabel": "Target wallet",
             "title": "Create Minamoto mainnet SORA Nexus address",
             "useForBurn": "Use for SOLSWAP burn",
             "verifyInstruction": "Enter the three requested words from your written backup. This spot-check does not verify every word.",
@@ -2287,6 +2477,19 @@
         "nexusRecipientRecoveryCheck": "I saved and checked this Nexus address and understand I need compatible software to access it.",
         "nexusRecipientRecoveryWarning": "Burning XOR is irreversible. Confirm this exact SORA Nexus address matches your saved address; the address recorded in the transaction cannot be changed afterward. Easy Wallets cannot restore addresses created here yet.",
         "nexusRecipientWarning": "Your SORA Nexus account is recorded publicly in this burn transaction.",
+        "nexusRecovery": {
+            "addressLabel": "Saved SORA Nexus recipient address",
+            "check": "Check address",
+            "clear": "Clear",
+            "failed": "The words and saved address do not match, or the backup is invalid. Check both and try again.",
+            "intro": "Enter the 24 words from this burn tool and the exact recipient you saved. This check runs on your device and does not upload or save your words. It checks the address only; balances and claims are separate.",
+            "legacy": "This address uses the earlier Polkaswap method. Polkaswap cannot restore it, and an ordinary 24-word wallet import gives a different account. Keep the words and this exact address. Do not use this address for new burns until a wallet you have tested can open it.",
+            "matched": "Your backup matches this SORA Nexus address.",
+            "phraseLabel": "24 recovery words",
+            "standard": "This address uses the standard SORA Nexus Minamoto method (BIP39 with SLIP-0010). Polkaswap cannot restore the account and has not confirmed that any wallet release can. Restore the words in your wallet and compare the full address before you rely on it.",
+            "title": "Check a saved burn address"
+        },
+        "sent": "Burn sent. Your totals update when the block is final.",
         "soraNetworkTxHashLabel": "SORA Network tx hash",
         "soraNexusXorLabel": "SORA Nexus XOR",
         "soraV3XorAmountTitle": "HOW MUCH {tokenSymbol} DO YOU WANT?",
@@ -2295,6 +2498,7 @@
             "accountChanged": "Your account or amount changed. Reopen the burn dialog and review the quote.",
             "amount": "XOR to burn",
             "burn": "Burn XOR for TS",
+            "burnMore": "Burn more",
             "burnRecord": "Block {block}: {xor} XOR burned · {ts} TS reserved",
             "burnWarning": "Burning is irreversible. Rewards follow finalized transaction order, up to 1,753,357 XOR. Other burns may change your estimate; any amount above the cap earns no TS.",
             "cap": "Rewarded XOR cap",
@@ -2326,6 +2530,11 @@
             "excessRecord": "{xor} XOR above the cap earns no TS.",
             "excludedAccount": "SORA Trust burns do not earn TS. You can still burn XOR.",
             "feeUnavailable": "Waiting for the burn transaction fee.",
+            "how": {
+                "burn": "Burn it. The XOR is gone for good.",
+                "claim": "Claim your TS on tonswap.org at launch with the same wallet.",
+                "enter": "Enter the XOR you want to burn and check the TS estimate."
+            },
             "included": "Burn included in a block. Waiting for final confirmation.",
             "indexingDelayed": "Confirmation or indexing is taking longer than expected. Your transaction is still being tracked. You do not need to submit this burn again.",
             "invalidAmount": "Enter a positive XOR amount with at most 18 decimal places.",
@@ -2349,6 +2558,7 @@
             "live": "Live",
             "loading": "Loading finalized campaign burns…",
             "mainnetOnly": "This campaign is available on SORA mainnet.",
+            "more": "How it works",
             "notStarted": "The campaign starts at block 27,720,478.",
             "onboarding": {
                 "actions": {
@@ -2387,6 +2597,12 @@
             "rewardedBurns": "XOR burned for rewards",
             "rewardsUpdated": "Your reserved TS is updated.",
             "startBlock": "Starting block",
+            "steps": {
+                "final": "Final",
+                "included": "In a block",
+                "reserved": "TS reserved",
+                "sent": "Sent"
+            },
             "submitFailed": "The burn was not submitted. Review the current quote and try again.",
             "submitted": "Burn submitted. Reserved TS appears after the transaction is finalized and indexed.",
             "title": "Burn XOR for Tonswap",
@@ -2410,7 +2626,7 @@
         "bridgePreparationError": "This funding route could not be prepared. Check your network and wallet connection, then return to Buy XOR to try again.",
         "card": {
             "copy": "Copy your Ethereum address:",
-            "description": "Pay by card in MoonPay. MoonPay sends ETH to your Ethereum wallet, and the next steps turn it into XOR.",
+            "description": "Pay by card in MoonPay. MoonPay sends ETH to the Ethereum address below, and the next steps turn it into XOR.",
             "open": "Copy address and open MoonPay",
             "paste": "Open MoonPay. When it asks for a wallet address, paste this one. Do not use your SORA address.",
             "return": "Finish paying in MoonPay, then come back to this page."
@@ -2424,8 +2640,9 @@
         "initialEstimate": "Initial estimate · refreshed before the swap",
         "liquidity": {
             "allowed": "This estimate meets the price-impact limit and leaves spendable XOR after the estimated swap fee. Rates and fees can change.",
+            "blocked": "The price impact exceeds 15%. Try a smaller amount or wait for more liquidity.",
             "feeReserve": "Estimated swap fee: {fees} XOR. Conservative spendable amount: {spendable} XOR.",
-            "feesInsufficient": "This amount would not leave spendable XOR after the swap fee. Increase the DAI amount and check again; it must also stay within the 5% price-impact limit.",
+            "feesInsufficient": "This amount would not leave spendable XOR after the swap fee. Increase the DAI amount and check again; it must also stay within the 15% price-impact limit.",
             "feesUnavailable": "Waiting for the current swap fee from SORA mainnet.",
             "ready": "About {xor} XOR available after the swap fee"
         },
@@ -2442,6 +2659,7 @@
             "beforeGasXor": "Indicative XOR before Ethereum gas",
             "cardEth": "MoonPay currently estimates {eth} ETH delivered. Keep some ETH for gas; spending it on fees will reduce the eventual XOR amount.",
             "futureXor": "Estimated spendable XOR",
+            "impact": "Current {asset} → XOR price impact: {impact}%. The limit is {limit}%.",
             "method": "This is an indicative plan, refreshed every 30 seconds. Estimates include a conservative conversion and slippage buffer. Provider amounts, gas and rates can change before the final review.",
             "netXor": "After estimated SORA swap fees and a price buffer.",
             "notice": "This route acquires XOR on SORA mainnet. Review every transaction before signing.",
@@ -2459,10 +2677,53 @@
         "return": "Return to Buy XOR",
         "returnToPurchase": "Return to Buy XOR",
         "routes": {
-            "card": "Card → ETH on Ethereum → DAI → transfer to SORA → XOR in your wallet. Requires Ethereum and SORA wallets. MoonPay controls eligibility, identity checks, minimums and final fees.",
+            "card": "Card → ETH on Ethereum → transfer to SORA → swap ETH for XOR in your wallet. You need only a SORA wallet: a temporary Ethereum wallet on this page sends the ETH to SORA for you. MoonPay controls eligibility, identity checks, minimums and final fees.",
             "ethereum": "ETH or USDT on Ethereum mainnet → DAI → transfer to SORA → XOR in your wallet. Existing Ethereum DAI skips conversion. Keep ETH for network fees.",
             "sora": "DAI in your SORA wallet → swap to XOR. The estimate accounts for the SORA swap fee.",
             "ton": "Native TON first needs an external TON-to-USDT swap. USDT on TON → ETH on Ethereum through Symbiosis → DAI → transfer to SORA → XOR in your wallet. The provider handles the TON transfer and its recovery. Keep TON and ETH for network fees."
+        },
+        "run": {
+            "done": "XOR is in your SORA wallet.",
+            "failures": {
+                "bridge": "The transfer to SORA stopped. Try again.",
+                "liquidity": "The XOR market on SORA cannot take this amount right now. Try again later.",
+                "vault": "The purchase wallet saved in this browser could not be opened. Restore it from its recovery phrase.",
+                "wallet": "The purchase wallet could not be opened. Try again."
+            },
+            "notSaved": "This browser does not let the page save the purchase wallet. Save its recovery phrase before you pay.",
+            "ownMode": "Your Ethereum wallet asks you to confirm each Ethereum step.",
+            "ownWallet": "Use my own Ethereum wallet instead",
+            "retry": "Try again",
+            "savedFunds": "An earlier temporary wallet still holds {amount}.",
+            "steps": {
+                "arrive": {
+                    "detail": "The bridge usually needs several minutes.",
+                    "title": "{asset} arrives on SORA"
+                },
+                "pay": {
+                    "detail": "Check the amount below, then pay in MoonPay.",
+                    "title": "Pay by card"
+                },
+                "receive": {
+                    "detail": "Waiting for MoonPay. This usually takes a few minutes, sometimes longer.",
+                    "detailSaved": "Waiting for MoonPay. This usually takes a few minutes, sometimes longer. You can close this page; the purchase continues when you come back.",
+                    "title": "MoonPay sends ETH"
+                },
+                "send": {
+                    "detail": "This page signs the transfer.",
+                    "detailOwn": "Confirm the transfer in your Ethereum wallet.",
+                    "title": "Send {asset} to SORA"
+                },
+                "swap": {
+                    "detail": "Confirm the swap below in your SORA wallet.",
+                    "title": "Swap {asset} for XOR"
+                }
+            },
+            "temporaryMode": "A temporary wallet on this page receives the ETH and signs the Ethereum steps for you.",
+            "title": "Your purchase",
+            "useSaved": "Finish with it",
+            "wallet": "Purchase wallet",
+            "walletNote": "Card payments use a temporary Ethereum wallet on this page, so you only need a SORA wallet."
         },
         "start": {
             "cardBlocked": "Card payments start at {minimum}, but the SORA market can take only about {maximum} right now. Pay with crypto, or try again later.",
@@ -2483,16 +2744,19 @@
             "noPrice": "We could not get a price right now. Try again in a minute.",
             "otherWays": "Other ways to pay:",
             "steps": {
-                "card": "Pay by card in MoonPay. MoonPay sends ETH to your Ethereum wallet.",
+                "card": "Pay by card in MoonPay. MoonPay sends ETH to a temporary wallet on this page.",
                 "convert": "In your Ethereum wallet, approve the swap to DAI and the transfer to SORA.",
+                "sendCard": "The page sends the ETH to SORA for you.",
                 "swap": "In your SORA wallet, approve the swap to XOR. Your XOR arrives in that wallet.",
                 "ton": "Move your USDT from TON to Ethereum in the provider’s app.",
                 "transfer": "In your Ethereum wallet, approve the transfer of your DAI to SORA.",
+                "walletsCard": "Connect a SORA wallet. You can create one on the next screen. You don’t need an Ethereum wallet.",
                 "walletsEthereum": "Connect an Ethereum wallet, like MetaMask, and a SORA wallet. You can create a SORA wallet on the next screen.",
                 "walletSora": "Connect your SORA wallet.",
                 "walletsTon": "Connect your TON, Ethereum and SORA wallets."
             },
             "stepsNote": "Nothing is sent until you approve it. Transfers between networks can take several minutes.",
+            "stepsNoteCard": "Nothing is charged until you pay in MoonPay. Transfers between networks can take several minutes.",
             "ton": "USDT on TON (3 wallets)",
             "tooBig": "Too large for the SORA market right now. The most you can buy at once is about {amount}.",
             "tooBigUnknown": "Too large for the SORA market right now. Try a smaller amount.",
@@ -2504,7 +2768,7 @@
         },
         "stepsLabel": "Buy XOR steps",
         "subtitle": "Get XOR into your SORA wallet using card or crypto.",
-        "swapDescription": "Your DAI amount is filled in. Review the latest quote and network fee to receive XOR in your SORA wallet.",
+        "swapDescription": "Your {asset} amount is filled in. Review the latest quote and network fee to receive XOR in your SORA wallet.",
         "swapReceived": "Swap confirmed. XOR was received by your SORA wallet.",
         "title": "Buy XOR",
         "viewWallet": "View XOR in my wallet",
@@ -2516,6 +2780,108 @@
     "cancelText": "Cancel",
     "changeAccountText": "Change account",
     "changeNetworkText": "Change network in wallet",
+    "chartStatistics": {
+        "above": "{hits} of {total} above {value}",
+        "analysis": "Chart analysis",
+        "anomalies": "Anomalies",
+        "anomalyHint": "The limits extend beyond the prior {count} readings’ quartiles by the selected multiple of their interquartile range. Points outside are flagged.",
+        "averageLine": "5-point moving average",
+        "beyondLimit": "Beyond the limit",
+        "change": "Change",
+        "closedHint": "Only closed UTC intervals count. Gaps restart the window.",
+        "days": "{count} days",
+        "deviation": "Std. deviation",
+        "distribution": "Distribution",
+        "downShocks": "Downward shocks",
+        "downside": "Downside share",
+        "downsideHint": "Each row shows the share of squared changes from downward moves. A flat window has no share.",
+        "fees": "Fees",
+        "fit": "Linear fit",
+        "fitHint": "R² is the share of variation explained by the fitted line.",
+        "fitted": "Fitted",
+        "flagged": "Flagged",
+        "highShift": "Higher volatility",
+        "horizontal": "Horizontal axis",
+        "hours": "{count} hours",
+        "insufficient": "No complete window. Try a shorter window or a different metric.",
+        "joint": "Joint shocks",
+        "jointExpected": "Expected",
+        "jointHint": "Each change is tested against its own prior RMS. Only intervals with both baselines count. A positive offset compares the second metric later.",
+        "jointMissing": "Choose two metrics with overlapping history and the same interval size.",
+        "lift": "Lift",
+        "liftHint": "Lift compares the joint count with the count expected under independence. A value above 1 means more shared shocks than expected.",
+        "limits": "Limits",
+        "linearHint": "Pearson measures linear association from −1 to +1.",
+        "linearScale": "Linear",
+        "linked": "Link charts",
+        "linkHint": "Compare readings from the same hour or day across charts.",
+        "logScale": "Log",
+        "logScaleHint": "The log scale compresses large changes and preserves their sign. Values and limits stay in the original units.",
+        "longestRuns": "Longest runs",
+        "lowerLimit": "Below",
+        "lowShift": "Lower volatility",
+        "madHint": "The modified z-score compares the current level with the previous {count} readings. Values beyond ±3.5 are flagged. A zero median absolute deviation leaves the score undefined.",
+        "mean": "Mean",
+        "median": "Median",
+        "modifiedZ": "Modified z-score",
+        "moveHint": "The lines show move size as a multiple of prior RMS. Open circles mark shocks from zero RMS.",
+        "moveSize": "Move size",
+        "nextFlag": "Next anomaly",
+        "noBaseline": "Not enough prior data",
+        "noWindow": "No complete window with variation in both charts. Try a shorter window or a different pair.",
+        "observations": "Observations",
+        "observed": "Observed",
+        "offset": "Time offset",
+        "oneDay": "1 day",
+        "oneHour": "1 hour",
+        "otherMoves": "Other moves",
+        "outside": "{hits} of {total} outside {lower} – {upper}",
+        "p90": "90th percentile",
+        "paired": "Matched intervals",
+        "pairMissing": "Choose charts with the same interval and at least three matching readings that vary.",
+        "pairNote": "Only closed UTC hours or days with both readings are included. Correlation does not imply causation.",
+        "peak": "Peak",
+        "pearson": "Pearson r",
+        "perDay": "per day",
+        "perHour": "per hour",
+        "phiHint": "φ measures correlation between the two shock indicators. A timing pattern does not establish cause.",
+        "priorRms": "Prior RMS",
+        "priorSigma": "Previous σ",
+        "rank": "Rank",
+        "rankHint": "Spearman compares ranks, averaging ties.",
+        "rankWindowsHint": "Each row ranks volatility against other windows of the same length in this range. Ties share a rank.",
+        "recentSigma": "Recent σ",
+        "relationships": "Relationships",
+        "rmse": "Root mean square error",
+        "rolling": "Rolling correlation",
+        "rollingHint": "Each point compares the preceding {count} intervals, including that point. Gaps and constant values leave the correlation undefined.",
+        "runHint": "A run counts consecutive comparisons flagged in the same direction. A zero previous σ leaves the ratio undefined.",
+        "sameDirection": "Same direction",
+        "sampleNote": "Based on the displayed observations only. Each counts equally, including partial intervals.",
+        "scatter": "Scatter plot",
+        "shiftHint": "Each line measures the spread of {count} consecutive changes. The dashed line uses the preceding window. A shift starts when one window’s volatility exceeds the other by the selected factor.",
+        "shifts": "Shifts",
+        "shockHint": "The first {count} changes set the root mean square (RMS). Each new change is flagged if it exceeds the selected multiple of the prior RMS in either direction. Its squared size then gets a weight of 1/{count}.",
+        "shocks": "Shocks",
+        "shockShare": "Shock share",
+        "shockShareHint": "The bands show how much each group contributes to the current weighted mean square. Gaps restart the calculation.",
+        "sigmaRatio": "Volatility ratio",
+        "slope": "Slope",
+        "spearman": "Spearman ρ",
+        "strongest": "Largest deviations",
+        "trendHint": "The line shows the linear trend over matched intervals. The shaded band spans one root mean square error on either side.",
+        "trends": "Trends",
+        "upperLimit": "Above",
+        "upShocks": "Upward shocks",
+        "variation": "Coefficient of variation",
+        "vertical": "Vertical axis",
+        "volatility": "Volatility",
+        "volatilityHint": "σ measures the spread of the last {count} changes. Percentage changes from zero are undefined.",
+        "volatilityRank": "Volatility percentile",
+        "volume": "Volume",
+        "window": "Window",
+        "zScore": "Z-score"
+    },
     "closeText": "Close",
     "code": {
         "allowanceError": "Check your camera availability and browser permissions to use it",
@@ -3144,6 +3510,9 @@
         "cardResumeDescription": "You opened card checkout earlier. Check its status and the ETH in your receiving wallet before continuing or starting another purchase.",
         "cardReview": {
             "bridge": "Conservative DAI amount for the bridge",
+            "bridgeEth": "ETH sent to SORA",
+            "bridgeEthExplanation": "The ETH transfer to SORA has no separate bridge fee. Its Ethereum gas is reserved above; bridge timing can change.",
+            "bridgeEthGas": "Bridge transfer gas reserve",
             "bridgeExplanation": "The normal incoming DAI transfer has no separate DAI fee. Ethereum approval and transfer gas are reserved above; bridge timing and later fees can change.",
             "bridgeFee": "Separate DAI bridge fee",
             "bridgeGas": "DAI approval and bridge gas reserve",
@@ -3158,11 +3527,14 @@
             "details": "See the fee breakdown",
             "errors": {
                 "bridge": "The incoming DAI bridge or its current cost check is unavailable. Refresh before paying.",
+                "bridgeEth": "The ETH bridge to SORA or its current cost check is unavailable. Refresh before paying.",
                 "budget": "This card budget does not leave enough ETH after the estimated conversion and bridge costs. Review the amount before paying.",
+                "budgetEth": "This card budget does not leave enough ETH after the estimated bridge gas. Review the amount before paying.",
                 "conversion": "The ETH to DAI conversion cannot currently be verified within the 5% price-impact limit. Refresh before paying.",
                 "expired": "This cost check expired. Refresh before paying.",
                 "gas": "Current Ethereum network costs are unavailable. Refresh before paying.",
                 "liquidity": "The remaining DAI cannot currently pass the native XOR liquidity and fee check. Review the amount or refresh before paying.",
+                "liquidityEth": "The ETH that reaches SORA cannot currently pass the XOR liquidity and fee check. Review the amount or refresh before paying.",
                 "provider": "The card provider could not quote this exact USD budget. Refresh or review the amount before paying.",
                 "simulation": "We could not simulate this conversion for your account. Refresh before paying; no transaction was sent.",
                 "wallet": "Connect the intended Ethereum and SORA accounts on mainnet, then refresh this check."
@@ -3174,6 +3546,7 @@
             "nativeTsFees": "SORA swap and burn fees reserved from XOR output",
             "netBurnable": "Estimated XOR available to burn",
             "netXor": "Estimated XOR after fees",
+            "priceImpact": "Price impact of the swap on SORA",
             "provider": "Card provider fees included in the USD budget",
             "readyTs": "For {usd} USD, the current estimate leaves {xor} XOR available to burn after the listed reserves.",
             "readyXor": "For {usd} USD, the current estimate is {xor} XOR after the listed reserves.",
@@ -3820,6 +4193,7 @@
     "networkFeeText": "Network Fee",
     "networkFeeTooltipText": "Network fee is used to ensure {Sora} system's growth and stable performance.",
     "networkStatisticsText": "Network statistics",
+    "networkVerifiedDays": "Verified archive days",
     "newAccountsText": "New accounts",
     "nextText": "Next",
     "noDataText": "No data",
@@ -4152,6 +4526,7 @@
         "ForAgents": "For Agents",
         "GetTs": "Get TS",
         "OrderBook": "Trade",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Polkamarkt",
         "Pool": "Pool",
         "Rewards": "Rewards",
@@ -4167,6 +4542,7 @@
     "pairIsNotCreated": "Token pair isn't created",
     "points": {
         "accountsText": "{amount} accounts",
+        "activityGuide": "Points activities",
         "bridgeVolume": "Bridge volume",
         "complete": "Completed | Complete",
         "currently": "Currently",
@@ -4188,6 +4564,7 @@
             "titleProgress": "Governance",
             "titleTask": "Lock XOR in Governance Voting"
         },
+        "historyRequirement": "Account points and progress require verified account history.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Repay KUSD debt during liquidations or closing positions",
             "titleProgress": "Kensetsu volume",
@@ -4223,6 +4600,7 @@
             "titleProgress": "Orderbook",
             "titleTask": "Create Limit Orders"
         },
+        "personalUnavailable": "Your points and progress are unavailable until your account history can be verified.",
         "progress": "Progress",
         "referralRewards": {
             "descriptionTask": "Refer accounts through the referral system",
@@ -4423,9 +4801,10 @@
             "native": "Share",
             "preparing": "Preparing PNG...",
             "shareImage": "Share image",
+            "telegram": "Share link on Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Share link on X"
         },
         "sparkline": {
             "ariaLabel": "YES {yes} and NO {no} probability history",
@@ -4941,6 +5320,7 @@
     "swap": {
         "confirmSwap": "Confirm swap",
         "errorFetching": "Error fetching the data",
+        "fiatValueChange": "Fiat value change",
         "insufficientAmount": "Insufficient {tokenSymbol} amount",
         "insufficientLiquidity": "Insufficient liquidity",
         "liquidityProviderFee": "Liquidity Provider Fee",
@@ -4956,8 +5336,73 @@
         "swapOutputMessage": "Output is estimated. You will receive at least {transactionValue} or the transaction will revert."
     },
     "swapText": "Swap",
+    "temporaryWallet": {
+        "active": "Temporary wallet on this page",
+        "address": "Wallet address",
+        "backupText": "This wallet exists only in this browser tab. If the tab closes before your money reaches SORA, these 12 words are the only way to get it back.",
+        "backupTitle": "Save your recovery phrase",
+        "cancel": "Cancel",
+        "close": "Close temporary wallet",
+        "closeConfirm": "Close it anyway",
+        "closeWarning": "This wallet still holds {amount}. Without the recovery phrase, that money is lost when you close it.",
+        "closeWarningUnknown": "The balance could not be checked. If money is left in this wallet, you need the recovery phrase to get it back.",
+        "confirmSaved": "I saved the recovery phrase.",
+        "connectFailed": "The temporary wallet could not connect. Try again.",
+        "copied": "Copied",
+        "copyPhrase": "Copy phrase",
+        "create": "Make a temporary wallet",
+        "download": "Download as a file",
+        "file": {
+            "created": "Created",
+            "help": "To open this wallet later, import the recovery phrase into an Ethereum wallet app such as MetaMask, or use Restore a temporary wallet on the Polkaswap Buy XOR page.",
+            "path": "Derivation path",
+            "title": "Polkaswap temporary Ethereum wallet"
+        },
+        "hidePhrase": "Hide recovery phrase",
+        "invalidPhrase": "These words are not a valid recovery phrase. Check the spelling and the order.",
+        "keepOpen": "Keep it open",
+        "keepPageOpen": "You are using a temporary wallet. Keep this page open until your transfer to SORA is sent. If the page closes, restore the wallet with its recovery phrase.",
+        "leftover": "Some ETH is usually left over after network fees. It stays in this wallet. To use it later, import the recovery phrase into any Ethereum wallet app.",
+        "offerText": "It is made on this page and lasts until you close the tab. MoonPay sends your ETH to it, and you approve each next step here.",
+        "offerTitle": "No Ethereum wallet? Use a temporary one",
+        "openTitle": "Your temporary wallet is still open",
+        "phrase": "Recovery phrase",
+        "privateWarning": "Anyone with these words can take the money in this wallet. Do not share them.",
+        "request": {
+            "allowBridge": "Let the SORA bridge move {amount} DAI",
+            "allowBridgeAll": "Let the SORA bridge move any amount of DAI from this wallet",
+            "approve": "Approve",
+            "bridge": "Send {amount} DAI to SORA",
+            "bridgeEth": "Send {amount} ETH to SORA",
+            "contract": "Call a contract",
+            "convert": "Swap {amount} ETH for at least {minimum} DAI",
+            "fee": "Network fee",
+            "feeIncreased": "Network fees went up. Check the new fee, then approve again.",
+            "feeValue": "about {estimate} ETH, at most {max} ETH",
+            "from": "From",
+            "note": "Nothing is sent until you approve.",
+            "otherSoraAccount": "This SORA account is not the one connected to Polkaswap. Approve only if you meant to send to it.",
+            "reject": "Reject",
+            "send": "Send {amount} ETH",
+            "sending": "Sending…",
+            "soraAccount": "SORA account",
+            "title": "Temporary wallet",
+            "to": "To",
+            "value": "ETH sent"
+        },
+        "restore": "Restore a temporary wallet",
+        "restoreAction": "Restore wallet",
+        "restoreText": "Enter the recovery phrase of a temporary wallet you made on this page.",
+        "restoreTitle": "Restore a temporary wallet",
+        "restoreWarning": "Do not enter the recovery phrase of your main wallet here.",
+        "showPhrase": "Show recovery phrase",
+        "use": "Use this wallet",
+        "useAgain": "Use it again"
+    },
     "tokens": {
-        "assetId": "Asset ID"
+        "assetId": "Asset ID",
+        "assetOrder": "Native tokens by asset ID, then other tokens by symbol",
+        "rowOrderHint": "Row numbers follow the current sort. Select # to list native tokens by asset ID first, then other tokens by symbol."
     },
     "tooltips": {
         "accounts": "Accounts are digital addresses that hold user's assets on the network. Each account is associated with a unique public address and a private key that allows the user to access and manage their assets.",
@@ -4970,6 +5415,17 @@
         "tvl": "{TVL} stands for Total Value Locked. It represents tokens locked in the pools in the dollar equivalent.",
         "velocity": "Token velocity is the number of times token changes accounts during period (month) on average. It indicates the level of trading activity and liquidity.",
         "volume": "Volume refers to the total amount of assets that have been traded or exchanged on the network over a specific period of time. The volume is an important metric for measuring the liquidity and overall activity of the network."
+    },
+    "tradeChart": {
+        "avgBuy": "Avg buy",
+        "avgClose": "Avg close",
+        "avgSell": "Avg sell",
+        "buy": "Buy",
+        "closeHint": "Average of the visible closing prices.",
+        "entry": "Entry",
+        "mySwaps": "My swaps",
+        "scope": "Entry is the first buy in your last 100 indexed swaps for this pair. Buy and sell averages are weighted by amount.",
+        "sell": "Sell"
     },
     "transaction": {
         "amount": "@:amountText",

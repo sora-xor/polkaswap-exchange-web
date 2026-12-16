@@ -1,5 +1,9 @@
-import crypto, { AES, HmacSHA256, enc } from 'crypto-js';
-import { Cosigners, EncryptedKeyForCosigner, FinalEncryptedStructure } from '@sora-substrate/sdk';
+import crypto from 'crypto-js/core';
+import AES from 'crypto-js/aes';
+import HmacSHA256 from 'crypto-js/hmac-sha256';
+// WordArray.create must accept the Uint8Array returned by Web Crypto.
+import 'crypto-js/lib-typedarrays';
+import type { Cosigners, EncryptedKeyForCosigner, FinalEncryptedStructure } from '@/lib/substrate/sdk';
 import { u8aToHex } from '@polkadot/util';
 import { sr25519Agreement } from '@polkadot/util-crypto';
 
@@ -36,7 +40,7 @@ const isBrowserStorageAvailable = (): boolean => {
 
 const toBase64 = (bytes: Uint8Array): string => crypto.enc.Base64.stringify(crypto.lib.WordArray.create(bytes));
 
-const wordArrayToUint8Array = (wordArray: crypto.lib.WordArray): Uint8Array => {
+const wordArrayToUint8Array = (wordArray: { words: number[]; sigBytes: number }): Uint8Array => {
   const { words, sigBytes } = wordArray;
   const result = new Uint8Array(sigBytes);
 
@@ -105,7 +109,7 @@ const decryptWithKey = (message: string, key: string): string => {
   }
 
   try {
-    return decrypted.toString(enc.Utf8);
+    return decrypted.toString(crypto.enc.Utf8);
   } catch {
     return '';
   }
@@ -157,7 +161,7 @@ export class CryptoModule {
 
   _encryptMessage(keyHex: string, message: string): { encryptedData: string; iv: string } {
     const iv = crypto.lib.WordArray.random(16);
-    const encrypted = crypto.AES.encrypt(message, crypto.enc.Hex.parse(keyHex), {
+    const encrypted = AES.encrypt(message, crypto.enc.Hex.parse(keyHex), {
       iv: iv,
       mode: crypto.mode.CBC,
       padding: crypto.pad.Pkcs7,
@@ -170,7 +174,7 @@ export class CryptoModule {
   }
 
   _decryptMessage(keyHex: string, encryptedData: string, iv: string): string {
-    const decrypted = crypto.AES.decrypt(encryptedData, crypto.enc.Hex.parse(keyHex), {
+    const decrypted = AES.decrypt(encryptedData, crypto.enc.Hex.parse(keyHex), {
       iv: crypto.enc.Hex.parse(iv),
       mode: crypto.mode.CBC,
       padding: crypto.pad.Pkcs7,

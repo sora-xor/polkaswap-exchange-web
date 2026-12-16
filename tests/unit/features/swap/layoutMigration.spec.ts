@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getBreakpointFromWidth } from '@/components/shared/Widget/grid.utils';
+import { getBreakpointFromWidth, normalizeLayoutsWithDefaults } from '@/components/shared/Widget/grid.utils';
 import { buildSwapGridBreakpoints, DEFAULT_SWAP_LAYOUTS, SwapWidgets } from '@/features/swap/constants/layout';
 import { migrateSwapLayouts } from '@/features/swap/constants/layoutMigration';
 import type { ResponsiveLayouts } from '@/types/layout';
@@ -32,6 +32,27 @@ describe('Swap layout migration', () => {
     }
   );
 
+  it.each(['sm', 'md', 'lg'] as const)(
+    'reserves bottom space for empty Route cards in new and saved %s layouts',
+    (point) => {
+      const layout = DEFAULT_SWAP_LAYOUTS[point]!;
+      const route = layout.find(({ i }) => i === SwapWidgets.Distribution)!;
+      const supply = layout.find(({ i }) => i === SwapWidgets.SupplyChart)!;
+      expect(route.h).toBe(9);
+      expect(supply.y).toBeGreaterThanOrEqual(route.y + route.h);
+
+      const stored = { [point]: [{ ...route, h: 8, minH: 8 }] };
+      const normalized = normalizeLayoutsWithDefaults(stored, DEFAULT_SWAP_LAYOUTS, {
+        lg: 24,
+        md: 16,
+        sm: 12,
+        xs: 8,
+        xss: 4,
+      });
+      expect(normalized[point]).toEqual([route]);
+    }
+  );
+
   it('moves untouched desktop widgets into equal columns and removes Customize', () => {
     const result = migrateSwapLayouts(legacyDesktop);
     expect(result.lg?.map((widget) => widget.i)).toEqual([
@@ -39,10 +60,76 @@ describe('Swap layout migration', () => {
       SwapWidgets.Chart,
       SwapWidgets.Distribution,
     ]);
-    expect(result.lg?.find((widget) => widget.i === SwapWidgets.Form)).toMatchObject({ x: 4, y: 0, w: 8 });
-    expect(result.lg?.find((widget) => widget.i === SwapWidgets.Chart)).toMatchObject({ x: 12, y: 0, w: 8 });
-    expect(result.lg?.find((widget) => widget.i === SwapWidgets.Distribution)).toMatchObject({ x: 4, y: 20, w: 8 });
+    expect(result.lg?.find((widget) => widget.i === SwapWidgets.Form)).toMatchObject({ x: 2, y: 0, w: 10 });
+    expect(result.lg?.find((widget) => widget.i === SwapWidgets.Chart)).toMatchObject({ x: 12, y: 0, w: 10 });
+    expect(result.lg?.find((widget) => widget.i === SwapWidgets.Distribution)).toMatchObject({ x: 2, y: 20, w: 10 });
     expect(legacyDesktop.lg?.some((widget) => widget.i === SwapWidgets.Customise)).toBe(true);
+  });
+
+  it.each([
+    { point: 'md', left: 2, right: 8, width: 6, newLeft: 1, newWidth: 7 },
+    { point: 'lg', left: 4, right: 12, width: 8, newLeft: 2, newWidth: 10 },
+  ] as const)(
+    'widens saved $point columns without restoring hidden cards or losing heights',
+    ({ point, left, right, width, newLeft, newWidth }) => {
+      const form = { i: SwapWidgets.Form, x: left, y: 0, w: width, h: 35 };
+      const chart = { i: SwapWidgets.Chart, x: right, y: 0, w: width, h: 24 };
+      const history = { i: SwapWidgets.Transactions, x: right, y: 24, w: width, h: 26 };
+      const result = migrateSwapLayouts({ [point]: [form, chart, history] });
+
+      expect(result[point]).toEqual([
+        { ...form, x: newLeft, w: newWidth },
+        { ...chart, w: newWidth },
+        { ...history, w: newWidth },
+      ]);
+      expect(form.x).toBe(left);
+      expect(history.w).toBe(width);
+      expect(migrateSwapLayouts(result)).toEqual(result);
+    }
+  );
+
+  it('fits the default desktop chart and five trades together while keeping edited heights', () => {
+    const chart = { i: SwapWidgets.Chart, x: 8, y: 0, w: 6, h: 20 };
+    const history = { i: SwapWidgets.Transactions, x: 8, y: 20, w: 6, h: 20 };
+    const result = migrateSwapLayouts({ md: [chart, history] });
+
+    expect(result.md?.[0]).toMatchObject({ y: 0, h: 16 });
+    expect(result.md?.[1]).toMatchObject({ y: 16, h: 18 });
+    expect(migrateSwapLayouts(result)).toEqual(result);
+    const edited = migrateSwapLayouts({ md: [chart, { ...history, h: 40 }] });
+    expect(edited.md?.[0]).toMatchObject({ y: 0, h: 20 });
+    expect(edited.md?.[1]).toMatchObject({ y: 20, h: 40 });
+  });
+
+  it.each([
+    { x: 9, w: 6 },
+    { x: 8, w: 5 },
+  ])('preserves all saved columns when a card was moved or resized to x=$x w=$w', ({ x, w }) => {
+    const stored = {
+      md: [
+        { i: SwapWidgets.Form, x: 2, y: 0, w: 6, h: 35 },
+        { i: SwapWidgets.Chart, x: 8, y: 0, w: 6, h: 20 },
+        { i: SwapWidgets.Transactions, x, y: 20, w, h: 25 },
+      ],
+    };
+    expect(migrateSwapLayouts(stored)).toEqual(stored);
+  });
+
+  it('repairs a saved runaway Transactions height without resetting other layout edits', () => {
+    const history = { i: SwapWidgets.Transactions, x: 5, y: 7, w: 7, h: 641 };
+    const form = { i: SwapWidgets.Form, x: 0, y: 0, w: 5, h: 45 };
+    const custom = { ...history, h: 40 };
+    const result = migrateSwapLayouts({
+      sm: [form, history],
+      md: [custom],
+      lg: [legacyDesktop.lg![1], { ...history, h: 41 }],
+    });
+
+    expect(result.sm).toEqual([form, { ...history, h: 20 }]);
+    expect(result.md).toEqual([custom]);
+    expect(result.lg).toEqual([{ ...history, h: 18 }]);
+    expect(history.h).toBe(641);
+    expect(migrateSwapLayouts(result)).toEqual(result);
   });
 
   it('retains custom desktop geometry and hidden optional widgets', () => {

@@ -28,7 +28,8 @@ const createState = (): ButtonState => ({
   keyHandler: (event: KeyboardEvent) => {
     const currentTarget = event.currentTarget as HTMLElement | null;
 
-    if (!currentTarget || isAriaDisabled(currentTarget) || !KEYS.has(event.key)) {
+    // Let nested controls handle their own Enter and Space keys.
+    if (!currentTarget || event.target !== currentTarget || isAriaDisabled(currentTarget) || !KEYS.has(event.key)) {
       return;
     }
 

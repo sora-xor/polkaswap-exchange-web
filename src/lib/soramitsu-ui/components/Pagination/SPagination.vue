@@ -24,14 +24,6 @@ const props = withDefaults(
      * */
     total?: number;
     /**
-     * item count of each page, two-way bound
-     * */
-    pageSize?: number | null;
-    /**
-     * current page number, two-way bound
-     * */
-    currentPage?: number;
-    /**
      * options of item count per page
      * */
     pageSizes?: number[];
@@ -46,8 +38,6 @@ const props = withDefaults(
   }>(),
   {
     total: 0,
-    pageSize: null,
-    currentPage: 1,
     pageSizes: () => [10, 50, 100],
     sizesLabel: 'Rows per page',
     layout: '',
@@ -61,6 +51,7 @@ const emit = defineEmits<{
 
 const currentModel = defineModel<number>('currentPage', { default: 1 });
 const current = usePassiveModel(currentModel);
+/** A null page size selects the first configured option. */
 const sizeModel = defineModel<number | null>('pageSize', { default: null });
 const size = usePassiveModel(sizeModel);
 const numericSize = computed({

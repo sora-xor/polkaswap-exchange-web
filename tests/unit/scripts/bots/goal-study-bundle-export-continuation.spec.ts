@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -215,7 +215,8 @@ async function completedContinuationFixture() {
           requestSha256: digest(request),
           label: 'not-chain-evidence',
         });
-        return bundleEpisode(request, child.plan);
+        // A child block at every scheduled mark retains the full 1,440 valuations for each day.
+        return bundleEpisode(request, child.plan, 1);
       }),
   });
   try {
@@ -250,9 +251,13 @@ afterEach(async () => {
   await Promise.all(directories.splice(0).map((path) => rm(path, { recursive: true, force: true })));
 });
 
-describe('continuation bundle export parent integrity', () => {
+describe('completed continuation bundle export', () => {
+  let f: Awaited<ReturnType<typeof completedContinuationFixture>>;
+  beforeEach(async () => {
+    f = await completedContinuationFixture();
+  }, 60_000);
+
   it('exports every original failed-parent raw wrapper byte-for-byte after actual synthetic continuation completion', async () => {
-    const f = await completedContinuationFixture();
     expect(f.replayed).toBe(true);
     const before = new Map<string, Buffer>();
     const rawDirectory = join(f.parentDirectory, `raw-${f.requestSha256}`);
@@ -278,6 +283,9 @@ describe('continuation bundle export parent integrity', () => {
     expect(await readFile(join(f.input.outputDirectory, 'objects', failed.sha256 + '.bin'))).toEqual(failure);
     expect(await readFile(join(f.parentDirectory, `failed-${f.requestSha256}.json`))).toEqual(failure);
   }, 60000);
+});
+
+describe('continuation bundle export parent integrity', () => {
   it('rejects an unpinned parent inventory without publication or a child claim', async () => {
     const f = await preflightFixture();
     f.protocol.rawManifestSha256 = '0'.repeat(64);

@@ -3,6 +3,7 @@ import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import {
   parseIndexedPoolHistory,
   parseIndexedPoolHistoryWithEvidence,
+  parseIndexedQuantRows,
   type IndexedPoolHistoryRow,
 } from '@/features/bot-trading/pool-history';
 import type { BotAsset } from '@/features/bot-trading/types';
@@ -32,8 +33,8 @@ function observation(asset: BotAsset, offset = 0) {
       timestamp: open + 3590,
       blockHeight: 100 + offset * 600,
       nextBlockHeight: 101 + offset * 600,
-      blockHash: `0x${'1'.repeat(63)}${offset}`,
-      nextBlockHash: `0x${'2'.repeat(63)}${offset}`,
+      blockHash: `0x${(100 + offset * 600).toString(16).padStart(64, '0')}`,
+      nextBlockHash: `0x${(101 + offset * 600).toString(16).padStart(64, '0')}`,
       nextTimestamp: open + 3601,
       requestedSymbol: asset.symbol,
       symbol: asset.symbol,
@@ -302,12 +303,14 @@ describe('same-state XOR pool history', () => {
     change(h);
     expect(h.parse()).toMatchObject({ candles: [], missing: 1, denominationVerified: false });
     expect(parseIndexedPoolHistoryWithEvidence(h.rows, h.bot, context).boundaries).toEqual([]);
+    expect(() => parseIndexedQuantRows(h.rows, [XOR, KUSD], context)).toThrow('bots.errors.history');
   });
 
   it.each(['0', '-1', '1.5', '1e18', '01', (1n << 128n).toString()])('rejects invalid reserve %s', (value) => {
     const h = harness();
     h.input.closeEvidence.xorPool!.baseAssetReserves = value;
     expect(h.parse().missing).toBe(1);
+    expect(() => parseIndexedQuantRows(h.rows, [XOR, KUSD], context)).toThrow('bots.errors.history');
   });
 
   it('rejects evidence accessors without invoking them', () => {
@@ -320,6 +323,7 @@ describe('same-state XOR pool history', () => {
       },
     });
     expect(h.parse().missing).toBe(1);
+    expect(() => parseIndexedQuantRows(h.rows, [XOR, KUSD], context)).toThrow('bots.errors.history');
     expect(reads).toBe(0);
   });
 
@@ -340,5 +344,105 @@ describe('same-state XOR pool history', () => {
   ])('rejects invalid requested range or identity %o', (change) => {
     const h = harness();
     expect(() => parseIndexedPoolHistory(h.rows, h.bot, { ...context, ...change })).toThrow('bots.errors.history');
+    expect(() => parseIndexedQuantRows(h.rows, [XOR, KUSD], { ...context, ...change })).toThrow('bots.errors.history');
+  });
+});
+
+describe('complete indexed hours for Quant replay', () => {
+  const assets = [XOR, KUSD, VAL];
+  const twoHours = { ...context, endAt: START + 2 * HOUR };
+
+  /** Build matching synthetic hourly pages for the XOR reference and both markets. */
+  function page(hours = 2) {
+    return new Map(
+      assets.map((asset) => [asset.address, Array.from({ length: hours }, (_, offset) => observation(asset, offset))])
+    );
+  }
+
+  it('joins identical boundaries in time order with unscaled, independent u128 reserve pairs', () => {
+    const rows = page();
+    const input = rows.get(KUSD.address)![0];
+    input.closeEvidence.xorPool!.baseAssetReserves = ((1n << 128n) - 1n).toString();
+    input.closeEvidence.xorPool!.targetAssetReserves = '1000000000000000001';
+    Object.assign(input, {
+      id: `asset-${KUSD.address}-HOUR-${START / 1000}`,
+      timestamp: String(input.timestamp),
+      assetId: KUSD.address,
+      type: 'HOUR',
+    });
+    rows.get(XOR.address)!.reverse();
+    const result = parseIndexedQuantRows(rows, assets, twoHours);
+    input.closeEvidence.xorPool!.targetAssetReserves = '1';
+    expect(result).toEqual([
+      {
+        timestamp: START + HOUR,
+        denominator: '100',
+        blockHeight: 100,
+        blockHash: input.closeEvidence.blockHash,
+        nextBlockHash: input.closeEvidence.nextBlockHash,
+        pools: {
+          [KUSD.address]: ['340282366920938463463374607431768211455', '1000000000000000001'],
+          [VAL.address]: ['100000000000000000000', '20000'],
+        },
+      },
+      {
+        timestamp: START + 2 * HOUR,
+        denominator: '100',
+        blockHeight: 700,
+        blockHash: rows.get(XOR.address)![0].closeEvidence.blockHash,
+        nextBlockHash: rows.get(XOR.address)![0].closeEvidence.nextBlockHash,
+        pools: {
+          [KUSD.address]: ['100000000000000000000', '700000000'],
+          [VAL.address]: ['100000000000000000000', '20000'],
+        },
+      },
+    ]);
+  });
+
+  it('requires exactly the requested markets and the XOR reference', () => {
+    const rows = page();
+    expect(() => parseIndexedQuantRows(rows, [XOR, KUSD], twoHours)).toThrow('bots.errors.history');
+    expect(() => parseIndexedQuantRows(rows, [XOR, KUSD, KUSD], twoHours)).toThrow('bots.errors.history');
+    rows.delete(XOR.address);
+    expect(() => parseIndexedQuantRows(rows, [KUSD, VAL], twoHours)).toThrow('bots.errors.history');
+  });
+
+  it('accepts exactly one full page and rejects larger requests', () => {
+    const full = { ...context, endAt: START + 100 * HOUR };
+    expect(parseIndexedQuantRows(page(100), assets, full)).toHaveLength(100);
+    expect(() => parseIndexedQuantRows(page(101), assets, { ...full, endAt: full.endAt + HOUR })).toThrow(
+      'bots.errors.history'
+    );
+  });
+
+  it.each(['gap', 'duplicate', 'out of range', 'wrong id', 'wrong type', 'wrong asset', 'malformed time'])(
+    'rejects the full page when one market contains a %s',
+    (fault) => {
+      const rows = page();
+      const market = rows.get(VAL.address)!;
+      if (fault === 'gap') market.pop();
+      if (fault === 'duplicate') market[1] = market[0];
+      if (fault === 'out of range') market[1] = observation(VAL, 2);
+      if (fault === 'wrong id') Object.assign(market[1], { id: `asset-${VAL.address}-HOUR-${START / 1000}` });
+      if (fault === 'wrong type') Object.assign(market[1], { type: 'DAY' });
+      if (fault === 'wrong asset') Object.assign(market[1], { assetId: KUSD.address });
+      if (fault === 'malformed time') Object.assign(market[1], { timestamp: ' ' + market[1].timestamp });
+      expect(() => parseIndexedQuantRows(rows, assets, twoHours)).toThrow('bots.errors.history');
+    }
+  );
+
+  it.each([99, 100, 101])('rejects a regressed or contradictory closing height of %i', (height) => {
+    const rows = page();
+    for (const [, second] of rows.values()) {
+      second.closeEvidence.blockHeight = height;
+      second.closeEvidence.nextBlockHeight = height + 1;
+    }
+    expect(() => parseIndexedQuantRows(rows, assets, twoHours)).toThrow('bots.errors.history');
+  });
+
+  it('rejects a block hash reused at another height even when all markets agree', () => {
+    const rows = page();
+    for (const [first, second] of rows.values()) second.closeEvidence.blockHash = first.closeEvidence.blockHash;
+    expect(() => parseIndexedQuantRows(rows, assets, twoHours)).toThrow('bots.errors.history');
   });
 });

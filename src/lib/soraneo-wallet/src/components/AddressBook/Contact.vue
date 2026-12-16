@@ -14,7 +14,6 @@
         class="set-address__input"
         :placeholder="t('addressText')"
         :disabled="inputDisabled"
-        @update:model-value="defineIdentity"
       ></s-input>
       <template v-if="validAddress && isNotSoraAddress">
         <p class="wallet-send-address-warning">{{ t('addressBook.notSoraAddress') }}</p>
@@ -40,16 +39,17 @@
 </template>
 
 <script lang="ts" setup>
-import debounce from 'lodash/fp/debounce';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { useCopyAddress } from '@/composables/useCopyAddress';
 import { useDialogVisibility } from '@/composables/useDialog';
 import { useTranslation } from '@/composables/useTranslation';
-import type { Book, PolkadotJsAccount } from '@/types/common';
-import { formatAccountAddress, getAccountIdentity, validateAddress } from '@/util';
+import { useSettingsStore } from '@/stores/settings';
+import { formatAccountAddress, getAccountIdentity } from '@/util';
 
 import DialogBase from '../DialogBase.vue';
+
+import type { Book, PolkadotJsAccount } from '../../types/common';
 
 defineOptions({ name: 'AddressBookContactDialog' });
 
@@ -74,6 +74,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTranslation();
+const settingsStore = useSettingsStore();
 const { handleCopyAddress, copyTooltip } = useCopyAddress();
 
 const visibleModel = defineModel<boolean>('visible', { default: false });
@@ -81,7 +82,7 @@ const { isVisible, closeDialog } = useDialogVisibility(visibleModel, {
   onClose: () => emit('close'),
 });
 
-const addressInput = ref<any>(null);
+const addressInput = ref<{ focus: () => void } | null>(null);
 
 const address = ref('');
 const name = ref('');
@@ -97,14 +98,14 @@ const formattedSoraAddress = computed(() => formatAccountAddress(address.value))
 const emptyAddress = computed(() => !address.value.trim());
 const inputDisabled = computed(() => props.isEditMode);
 
-const validAddress = computed(() => validateAddress(address.value));
+const validAddress = computed(() => !!formattedSoraAddress.value);
 const isNotSoraAddress = computed(() => !!formattedSoraAddress.value && address.value.slice(0, 2) !== 'cn');
 
 const isAddressAdded = computed(() => {
   const matchedAccount = accounts.value.find(
     (account) => formatAccountAddress(account.address) === formattedSoraAddress.value
   );
-  return Boolean(book.value[address.value]) || Boolean(matchedAccount);
+  return Object.hasOwn(book.value, formattedSoraAddress.value) || Boolean(matchedAccount);
 });
 
 const isAddressPresented = computed(() => isAddressAdded.value && !props.isEditMode);
@@ -125,16 +126,29 @@ const tooltip = computed(() => t('addressBook.tooltip'));
 
 const copyValueAssetId = computed(() => copyTooltip(t('assets.assetId')));
 
-const defineIdentity = debounce(500)(async (value: string) => {
-  if (!value) {
+/** Clear the old identity immediately and retire pending reads on recipient, network or dialog changes. */
+watch(
+  [isVisible, formattedSoraAddress, () => settingsStore.soraNetwork],
+  ([visible, recipient], _, onCleanup) => {
     onChainIdentity.value = t('addressBook.none');
-    return;
-  }
-  const identity = await getAccountIdentity(value);
-  onChainIdentity.value = identity?.name ?? t('addressBook.none');
-});
+    if (!visible || !recipient) return;
 
+    let active = true;
+    const timer = setTimeout(async () => {
+      const identity = await getAccountIdentity(recipient);
+      if (active) onChainIdentity.value = identity?.name ?? t('addressBook.none');
+    }, 500);
+    onCleanup(() => {
+      active = false;
+      clearTimeout(timer);
+    });
+  },
+  { flush: 'sync' }
+);
+
+/** Save only the normalized address checked against the contact book. */
 const setContact = () => {
+  if (!isVisible.value || btnDisabled.value) return;
   const record = { address: formattedSoraAddress.value, name: formattedName.value };
   emit('add', record);
   closeDialog();
@@ -146,20 +160,24 @@ const resetState = () => {
   onChainIdentity.value = t('addressBook.none');
 };
 
-watch(isVisible, async (visible) => {
-  if (!visible) {
-    resetState();
-    return;
-  }
+watch(
+  isVisible,
+  async (visible) => {
+    if (!visible) {
+      resetState();
+      return;
+    }
 
-  if (props.prefilledAddress) {
-    address.value = props.prefilledAddress;
-    name.value = book.value[props.prefilledAddress] ?? '';
-  }
+    if (props.prefilledAddress) {
+      address.value = props.prefilledAddress;
+      name.value = book.value[props.prefilledAddress] ?? '';
+    }
 
-  await nextTick();
-  addressInput.value?.focus?.();
-});
+    await nextTick();
+    addressInput.value?.focus?.();
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>

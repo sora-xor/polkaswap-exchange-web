@@ -4,8 +4,6 @@ import { useRadiosSelector, useRadiosRegistration } from './util';
 import { usePassiveModel } from '@soramitsu-ui/ui/composables/passive-model';
 
 interface Props {
-  modelValue?: null | symbol | string | number | object;
-
   /**
    * @default '[role=radio]'
    */
@@ -16,7 +14,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: null,
   radioSelector: '[role=radio]',
   labelledBy: '',
   describedBy: '',

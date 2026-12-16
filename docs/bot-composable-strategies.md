@@ -114,9 +114,9 @@ Fractions are reduced by greatest common divisor. MAD has a fixed number of frac
 Evidence and reproducible commands:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs test:unit --project unit tests/unit/features/bot-trading/strategy-rules.spec.ts
-node .yarn/releases/yarn-4.10.3.cjs tsx --tsconfig output/bots-composable-research/audit-tsconfig.json output/bots-composable-research/audit-rules.ts
-node .yarn/releases/yarn-4.10.3.cjs tsx --tsconfig output/bots-composable-research/audit-tsconfig.json output/bots-composable-research/audit-extreme-decimals.ts
+node .yarn/releases/yarn-4.18.1.cjs test:unit --project unit tests/unit/features/bot-trading/strategy-rules.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs tsx --tsconfig output/bots-composable-research/audit-tsconfig.json output/bots-composable-research/audit-rules.ts
+node .yarn/releases/yarn-4.18.1.cjs tsx --tsconfig output/bots-composable-research/audit-tsconfig.json output/bots-composable-research/audit-extreme-decimals.ts
 ```
 
 The pure module's 72 focused tests passed, including exact formulas, preceding-window exclusions, Type-7 interpolation, signed thresholds, constant ties, malformed configuration, decimal limits, chronology, all/any warm-up, immutable inputs, and detached per-observation caching. ESLint passed for the module and tests. Audit outputs are `output/bots-composable-research/runtime-audit.json` and `runtime-audit.log`; broader integration/build/browser evidence is recorded separately.

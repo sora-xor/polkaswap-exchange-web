@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk/types';
+
+// The SDK emits lowercase status keys in persisted history.
+vi.mock('@/lib/substrate/sdk', async () => ({
+  ...(await import('@stubs/sora-sdk')),
+  TransactionStatus: (await import('@/lib/substrate/sdk/types')).TransactionStatus,
+}));
 
 const beforeTransactionSign = vi.hoisted(() => vi.fn(async () => undefined));
 const useWalletStoreMock = vi.hoisted(() => vi.fn());
@@ -9,6 +16,7 @@ const getOperationMessageMock = vi.hoisted(() => vi.fn(() => 'operation-message'
 const delayMock = vi.hoisted(() => vi.fn(async (): Promise<void> => undefined));
 const api = vi.hoisted(() => ({
   api: { isReady: Promise.resolve() },
+  accountPair: null as { isLocked: boolean; lock: () => void } | null,
   historyList: [] as Array<{ id: string; startTime: string }>,
 }));
 
@@ -93,11 +101,13 @@ describe('useTransaction', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    api.accountPair = null;
     delayMock.mockResolvedValue(undefined);
     api.historyList = [];
     walletStore = reactive({
       isWalletLoaded: true,
       shouldBalanceBeHidden: false,
+      addAsset: vi.fn(async () => undefined),
       accountAssetsAddressTable: {},
       beforeTransactionSign,
       addActiveTransaction: vi.fn(),
@@ -108,6 +118,41 @@ describe('useTransaction', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it.each([TransactionStatus.Finalized, TransactionStatus.Error, TransactionStatus.Invalid, TransactionStatus.Usurped])(
+    'waits for the %s outcome and then removes the active transaction',
+    (status) => {
+      const { handleChangeTransaction } = useTransaction();
+      const included = { id: 'tx', type: Operation.Swap, status: TransactionStatus.InBlock };
+      handleChangeTransaction(included, null);
+      expect(showAppNotificationMock).not.toHaveBeenCalled();
+      expect(walletStore.removeActiveTransactions).not.toHaveBeenCalled();
+
+      handleChangeTransaction({ ...included, status }, included);
+      expect(showAppNotificationMock).toHaveBeenCalledExactlyOnceWith(
+        'operation-message',
+        status === TransactionStatus.Finalized ? 'success' : 'error'
+      );
+      expect(walletStore.removeActiveTransactions).toHaveBeenCalledExactlyOnceWith(['tx']);
+    }
+  );
+
+  it('tracks a registered asset when the first observed status is finalized', async () => {
+    const { handleChangeTransaction } = useTransaction();
+    handleChangeTransaction(
+      {
+        id: 'registered',
+        status: TransactionStatus.Finalized,
+        type: Operation.RegisterAsset,
+        assetAddress: 'registered-asset',
+        symbol: 'REG',
+      },
+      null
+    );
+    await Promise.resolve();
+    expect(walletStore.addAsset).toHaveBeenCalledExactlyOnceWith('registered-asset');
+    expect(showAppNotificationMock).toHaveBeenCalledWith('addAsset.success', 'success');
   });
 
   it('resolves the wallet store and tracks same-millisecond history insertion', async () => {
@@ -236,5 +281,29 @@ describe('useTransaction', () => {
     await promise;
 
     expect(walletStore.addActiveTransaction).toHaveBeenCalledWith('tx-delayed');
+  });
+
+  it('relocks the captured key after preflight failure without locking a newly selected account', async () => {
+    const original = {
+      isLocked: true,
+      lock: vi.fn(() => {
+        original.isLocked = true;
+      }),
+    };
+    const replacement = { isLocked: false, lock: vi.fn() };
+    api.accountPair = original;
+    beforeTransactionSign.mockImplementationOnce(async () => {
+      original.isLocked = false;
+    });
+    const { withNotifications } = useTransaction();
+    const pending = withNotifications(async () => {
+      api.accountPair = replacement;
+      throw new Error('changed review');
+    });
+    await expect(pending).rejects.toThrow('changed review');
+    expect(original.isLocked).toBe(true);
+    expect(original.lock).toHaveBeenCalledOnce();
+    expect(replacement.lock).not.toHaveBeenCalled();
+    api.accountPair = null;
   });
 });

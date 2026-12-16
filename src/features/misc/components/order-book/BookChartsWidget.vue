@@ -6,7 +6,7 @@
     :request-entity-id="orderBookId"
     :request-method="requestMethod"
     :request-subscription="requestSubscription"
-    is-available
+    :is-available="!!orderBookId"
     class="order-book-chart"
   ></price-chart-widget>
 </template>
@@ -27,7 +27,7 @@ const { baseAsset, quoteAsset, dexId, orderBookId: storeOrderBookId } = useOrder
 const orderBookStore = useOrderBookStore();
 
 const orderBookId = computed<Nullable<string>>(() => {
-  if (!(baseAsset.value && quoteAsset.value && dexId.value)) return null;
+  if (!baseAsset.value || !quoteAsset.value || dexId.value == null) return null;
   return [dexId.value, baseAsset.value.address, quoteAsset.value.address].join('-');
 });
 

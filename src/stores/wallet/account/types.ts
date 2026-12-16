@@ -8,7 +8,7 @@ import type {
   Blacklist,
   UnlockPeriodDays,
   WhitelistArrayItem,
-} from '@sora-substrate/sdk/build/assets/types';
+} from '@/lib/substrate/sdk/assets/types';
 import type { Subscription, Subject } from 'rxjs';
 
 export type CreateAccountArgs = {
@@ -57,11 +57,12 @@ export type AccountState = {
   isMST: boolean;
 };
 
-export type VestedTransferFeeParams = {
+/** The fee and submission share one recipient and one block-based schedule. */
+export type VestedTransferParams = {
+  to: string;
+  startBlock: number;
   asset: Asset | AccountAsset;
   amount: string;
   vestingPercent: number;
   unlockPeriodInDays: UnlockPeriodDays;
 };
-
-export type VestedTransferParams = VestedTransferFeeParams & { to: string; start: number; current: number };

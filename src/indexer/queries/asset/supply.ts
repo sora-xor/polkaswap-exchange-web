@@ -1,5 +1,7 @@
-import { FPNumber } from '@sora-substrate/math';
-import { VAL, PSWAP } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber } from '@/lib/substrate/math';
+import { isBalanceCodec } from '@/lib/soraneo-wallet/src/util/assetAmount';
+import { marketRequestOptions } from '@/indexer/queries/asset/batches';
+import { VAL, PSWAP, VAL_CIRCULATING_DIFF, PSWAP_CIRCULATING_DIFF } from '@/lib/substrate/sdk/assets/consts';
 import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { gql } from '@urql/core';
 
@@ -12,16 +14,11 @@ import type {
   ConnectionQueryResponse,
 } from '@/lib/soraneo-wallet/src/services/indexer/types';
 
-const CIRCULATING_DIFF = {
-  [VAL.address]: 33449609.3779,
-  [PSWAP.address]: 6345014420.6195,
-};
-
 export type ChartData = {
   timestamp: number;
-  value: number;
-  mint: number;
-  burn: number;
+  value: FPNumber;
+  mint: FPNumber;
+  burn: FPNumber;
 };
 
 const PolkaswapAssetSupplyQuery = gql<ConnectionQueryResponse<AssetSnapshotEntity>>`
@@ -54,52 +51,28 @@ const PolkaswapAssetSupplyQuery = gql<ConnectionQueryResponse<AssetSnapshotEntit
   }
 `;
 
-/** Preserve known zero flows but reject unavailable values instead of coercing them to zero. */
-const toAmountValue = (value: unknown): FPNumber | null => {
-  if (typeof value !== 'string' || value.length > 160 || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value)) return null;
-  return value.includes('.') ? new FPNumber(value) : FPNumber.fromCodecValue(value);
+/** The indexer serializes both whole and fractional flows in natural units. */
+const toFlow = (value: unknown): FPNumber | null => {
+  if (typeof value !== 'string' || value.length > 160 || !/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(value)) return null;
+  return FPNumber.fromNatural(value);
 };
 
-/** Detects whether indexer snapshots contain a supply value worth rendering. */
-const hasUsableSupplyData = (items: readonly ChartData[]): boolean =>
-  items.some((item) => Number.isFinite(item.value) && item.value > 0);
-
-const applyCirculatingDiff = (items: readonly ChartData[], diff: number): ChartData[] =>
-  hasUsableSupplyData(items) ? items.map((item) => ({ ...item, value: item.value - diff })) : [...items];
-
-/** Supply charts require the observed supply, mint and burn together; archive close-only rows are skipped. */
-const parse = (node: AssetSnapshotEntity): ChartData | null => {
-  if (
-    !node ||
-    typeof node !== 'object' ||
-    typeof node.supply !== 'string' ||
-    node.supply.length > 160 ||
-    !/^(?:0|[1-9]\d*)$/.test(node.supply)
-  )
-    return null;
+/** Supply alone is a chain balance. Archive close-only rows lack the required observations. */
+const parse = (node: AssetSnapshotEntity, decimals: number): ChartData | null => {
+  if (!isBalanceCodec(node?.supply) || !/^(?:0|[1-9]\d*)$/.test(node.supply)) return null;
   if (
     (typeof node.timestamp !== 'string' && typeof node.timestamp !== 'number') ||
     !/^\d+$/.test(String(node.timestamp))
   )
     return null;
   const timestamp = Number(node.timestamp) * 1000;
-  const supplyValue = FPNumber.fromCodecValue(node.supply);
-  const mint = toAmountValue(node.mint);
-  const burn = toAmountValue(node.burn);
-  if (
-    !mint ||
-    !burn ||
-    !supplyValue.isFinity() ||
-    !mint.isFinity() ||
-    !burn.isFinity() ||
-    !Number.isSafeInteger(timestamp)
-  )
-    return null;
-  const values = [supplyValue.toNumber(), mint.toNumber(), burn.toNumber()];
-  if (values.some((value) => !Number.isFinite(value) || value < 0)) return null;
-  return { timestamp, value: values[0], mint: values[1], burn: values[2] };
+  const mint = toFlow(node.mint);
+  const burn = toFlow(node.burn);
+  if (!mint || !burn || !Number.isSafeInteger(timestamp)) return null;
+  return { timestamp, value: FPNumber.fromCodecValue(node.supply, decimals), mint, burn };
 };
 
+/** Prefer the active network when applying production-only circulating supply corrections. */
 const resolveSoraNetwork = async (): Promise<string> => {
   try {
     return useSettingsStore().soraNetwork ?? (await waitForSoraNetworkFromEnv());
@@ -108,20 +81,25 @@ const resolveSoraNetwork = async (): Promise<string> => {
   }
 };
 
+/** Read exact supply and flows for the selected token and interval, newest first. */
 export async function fetchAssetSupplyData(
   id: string,
   from: number,
   to: number,
-  type: SnapshotTypes
+  type: SnapshotTypes,
+  decimals = FPNumber.DEFAULT_PRECISION
 ): Promise<ChartData[]> {
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > FPNumber.DEFAULT_PRECISION) return [];
   const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
   const data = await polkaswapIndexer.services.explorer.fetchAllEntities(
     PolkaswapAssetSupplyQuery,
     { id, from, to, type },
-    parse
+    (node) => parse(node, decimals),
+    marketRequestOptions
   );
+  if (!data) throw new Error('Asset supply query failed');
 
-  const indexedData = (data ?? []).filter((item): item is ChartData => item !== null);
+  const indexedData = data.filter((item): item is ChartData => item !== null);
 
   if (![VAL.address, PSWAP.address].includes(id)) {
     return indexedData;
@@ -130,6 +108,10 @@ export async function fetchAssetSupplyData(
   const env = await resolveSoraNetwork();
   if (env !== 'Prod') return indexedData;
 
-  const diff = CIRCULATING_DIFF[id];
-  return applyCirculatingDiff(indexedData, diff);
+  const diff = id === VAL.address ? VAL_CIRCULATING_DIFF : PSWAP_CIRCULATING_DIFF;
+  return indexedData.flatMap((item) => {
+    if (item.value.isZero()) return [item];
+    if (FPNumber.lt(item.value, diff)) return [];
+    return [{ ...item, value: item.value.sub(diff) }];
+  });
 }

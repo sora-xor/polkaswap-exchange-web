@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
+import { defineAsyncComponent, defineComponent, h } from 'vue';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Layout, LayoutWidget, ResponsiveLayouts } from '@/types/layout';
@@ -140,6 +140,56 @@ describe('WidgetsGrid', () => {
     });
   });
 
+  it('keeps grid geometry while deferring a hidden widget import until it is enabled', async () => {
+    const loadWidget = vi.fn(async () => defineComponent(() => () => h('span', 'Optional chart')));
+    const Chart = defineAsyncComponent(loadWidget);
+    const wrapper = mount(Grid, {
+      props: { defaultLayouts, modelValue: baseModel },
+      slots: {
+        'widget-1': () => h('span', 'Swap form'),
+        'widget-2': () => h(Chart),
+      },
+    });
+
+    expect(wrapper.findAll('.grid-item-stub')).toHaveLength(2);
+    await flushPromises();
+    expect(wrapper.text()).toBe('Swap form');
+    expect(loadWidget).not.toHaveBeenCalled();
+
+    await wrapper.setProps({ modelValue: { ...baseModel, 'widget-2': true } });
+    await flushPromises();
+    expect(loadWidget).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).toContain('Optional chart');
+    wrapper.unmount();
+  });
+
+  it('mounts only the saved widgets for the measured breakpoint and restores defaults on reset', async () => {
+    const [first, second] = defaultLayouts.lg!;
+    layoutsStorageMock.get.mockReturnValue(JSON.stringify({ lg: [first], md: [second] }));
+    const firstSlot = vi.fn(() => h('span', 'Default'));
+    const wrapper = mount(Grid, {
+      props: {
+        gridId: 'test-grid',
+        defaultLayouts: { lg: [first, second], md: [first, second] },
+        breakpoints: { lg: 2300, md: 1440, sm: 1024, xs: 768, xss: 0 },
+        modelValue: baseModel,
+      },
+      slots: { 'widget-1': firstSlot, 'widget-2': () => h('span', 'Saved') },
+    });
+    await flushPromises();
+    expect(firstSlot).not.toHaveBeenCalled();
+    expect(wrapper.text()).toBe('Saved');
+
+    layoutsStorageMock.remove.mockImplementationOnce(() => {
+      throw new DOMException('Read-only', 'SecurityError');
+    });
+    wrapper.vm.reset();
+    await flushPromises();
+    expect(wrapper.text()).toBe('Default');
+    expect(layoutsStorageMock.get).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
   it('supports modelValue/update:modelValue in addition to legacy value/input', async () => {
     const wrapper = await mountGrid({
       value: undefined,
@@ -240,6 +290,10 @@ describe('WidgetsGrid', () => {
 
     wrapper.vm.onResize('widget-1', { width: 0, height: 400 });
     expect(wrapper.vm.layout[0].h).toBeGreaterThan(10);
+    const measured = wrapper.vm.layout;
+    wrapper.vm.onResize('widget-1', { width: 410, height: 400 });
+    wrapper.vm.onResize('removed-widget', { width: 410, height: 900 });
+    expect(wrapper.vm.layout).toBe(measured);
   });
 
   it('preserves measured content height when optional widgets are shown or hidden', async () => {
@@ -262,6 +316,70 @@ describe('WidgetsGrid', () => {
     expect(wrapper.vm.layout.map(({ i }) => i)).toEqual(['widget-1']);
     expect(wrapper.vm.layout[0].h).toBe(measuredHeight);
     expect(defaultLayouts.lg![0].h).toBe(4);
+  });
+
+  it('holds observer measurements until release and saves only the settled user size', async () => {
+    const wrapper = await mountGrid({
+      autoResize: true,
+      resizable: true,
+      persistOnlyUserEdits: true,
+      modelValue: { 'widget-1': true, 'widget-2': true },
+    });
+    const grid = wrapper.findComponent({ name: 'GridLayoutStub' });
+    const initial = wrapper.vm.layout;
+    layoutsStorageMock.set.mockClear();
+
+    grid.vm.$emit('resize-start', 'widget-1');
+    wrapper.vm.onResize('widget-1', { width: 450, height: 600 });
+    wrapper.vm.onResize('widget-2', { width: 350, height: 140 });
+    wrapper.vm.onResize('widget-1', { width: 500, height: 240 });
+    expect(wrapper.vm.layout).toBe(initial);
+    expect(initial.map(({ h }) => h)).toEqual([4, 4]);
+    expect(layoutsStorageMock.set).not.toHaveBeenCalled();
+
+    initial[0].h = 12;
+    wrapper.vm.onUserLayoutEdit();
+    grid.vm.$emit('resize-end', 'widget-1');
+    grid.vm.$emit('layout-updated', initial);
+    expect(wrapper.vm.layout).toBe(initial);
+    expect(wrapper.vm.layout.map(({ h }) => h)).toEqual([12, 6]);
+    expect(layoutsStorageMock.set).toHaveBeenCalledTimes(1);
+
+    wrapper.vm.onResize('widget-1', { width: 508, height: 240 });
+    expect(wrapper.vm.layout[0].h).toBe(12);
+    wrapper.vm.onResize('widget-1', { width: 508, height: 400 });
+    expect(wrapper.vm.layout[0].h).toBe(16);
+    wrapper.vm.onResize('widget-1', { width: 508, height: 240 });
+    expect(wrapper.vm.layout[0].h).toBe(12);
+    expect(layoutsStorageMock.set).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps unchanged content visible on height-only resizes and clears measurements on reset', async () => {
+    const wrapper = await mountGrid({ autoResize: true, resizable: true, persistOnlyUserEdits: true });
+    const grid = wrapper.findComponent({ name: 'GridLayoutStub' });
+    wrapper.vm.onResize('widget-1', { width: 400, height: 240 });
+    expect(wrapper.vm.layout[0].h).toBe(10);
+    grid.vm.$emit('resize-start', 'widget-1');
+    wrapper.vm.layout[0].h = 6;
+    grid.vm.$emit('resize-end', 'widget-1');
+    expect(wrapper.vm.layout[0].h).toBe(10);
+
+    wrapper.vm.reset();
+    grid.vm.$emit('resize-start', 'widget-1');
+    grid.vm.$emit('resize-end', 'widget-1');
+    expect(wrapper.vm.layout[0].h).toBe(4);
+  });
+
+  it('resumes content sizing without saving an interrupted gesture', async () => {
+    const wrapper = await mountGrid({ autoResize: true, resizable: true, persistOnlyUserEdits: true });
+    const grid = wrapper.findComponent({ name: 'GridLayoutStub' });
+    grid.vm.$emit('resize-start', 'widget-1');
+    wrapper.vm.onResize('widget-1', { width: 360, height: 800 });
+    grid.vm.$emit('resize-cancel', 'widget-1');
+    expect(wrapper.vm.layout[0].h).toBe(4);
+    wrapper.vm.onResize('widget-1', { width: 400, height: 240 });
+    expect(wrapper.vm.layout[0].h).toBe(10);
+    expect(layoutsStorageMock.set).not.toHaveBeenCalled();
   });
 
   it('stores layouts under CID-scoped key on IPFS paths', async () => {
@@ -310,15 +428,43 @@ describe('WidgetsGrid', () => {
     expect(layoutsStorageMock.set).not.toHaveBeenCalled();
   });
 
-  it('falls back to defaults when stored layouts payload is invalid', async () => {
+  it.each(['{"not-valid-json"', '{"lg":{}}'])('falls back to defaults for invalid stored layout %s', async (raw) => {
     window.history.replaceState({}, '', '/ipfs/QmBrokenCid/index.html');
-    layoutsStorageMock.get.mockReturnValueOnce('{"not-valid-json"');
+    layoutsStorageMock.get.mockReturnValueOnce(raw);
 
     const wrapper = await mountGrid();
 
     expect(layoutsStorageMock.remove).toHaveBeenCalledWith('QmBrokenCid::test-grid');
     const emitted = wrapper.emitted('update:modelValue') ?? [];
-    expect(emitted.length).toBeGreaterThan(0);
+    expect(emitted.at(-1)).toEqual([baseModel]);
+  });
+
+  it('renders default widgets when layout preferences cannot be read', async () => {
+    layoutsStorageMock.get.mockImplementationOnce(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    const wrapper = mount(Grid, {
+      props: { gridId: 'test-grid', defaultLayouts, modelValue: baseModel },
+      slots: { 'widget-1': 'Default', 'widget-2': 'Hidden' },
+    });
+    await flushPromises();
+    expect(wrapper.text()).toBe('Default');
+    wrapper.unmount();
+  });
+
+  it('renders a normalized saved layout even when the browser rejects the storage write', async () => {
+    layoutsStorageMock.get.mockReturnValueOnce(JSON.stringify({ lg: [defaultLayouts.lg![1]] }));
+    layoutsStorageMock.set.mockImplementationOnce(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const wrapper = mount(Grid, {
+      props: { gridId: 'test-grid', defaultLayouts, modelValue: baseModel },
+      slots: { 'widget-1': 'Default', 'widget-2': 'Saved' },
+    });
+    await flushPromises();
+    expect(layoutsStorageMock.set).toHaveBeenCalledOnce();
+    expect(wrapper.text()).toBe('Saved');
+    wrapper.unmount();
   });
 
   it('normalizes stored layouts against default constraints', async () => {

@@ -1,0 +1,4 @@
+base_xor,paired,unequal_approval,better_cash,tied_cash,worse_cash,mean_cash_delta_xor,min_cash_delta_xor,max_cash_delta_xor,lower_dd,tied_dd,higher_dd,mean_dd_delta_pp,more_trips,equal_trips,fewer_trips,latest_own_delta_xor,latest_wide_delta_xor,unique_cash_deltas,same_fill_hours,unique_losing_entry_hours_curve,unique_losing_entry_hours_orbit
+2,168,0,122,0,46,0.009677172324182192,-0.026716124100567903,0.01806928121763206,118,50,0,-0.021369047619047619,0,168,0,0.001304480403630276,0.001304480403630276,11,168,0,0
+1,168,0,0,168,0,0,0,0,0,168,0,0,0,168,0,0,0,1,168,0,0
+3,168,0,0,168,0,0,0,0,0,168,0,0,0,168,0,0,0,1,168,1,1

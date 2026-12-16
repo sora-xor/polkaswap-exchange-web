@@ -37,7 +37,7 @@
           :token="debtToken"
           :slider-value="borrowValuePercent"
           :disabled="loading"
-          :max="maxBorrowPerMaxCollateralNumber"
+          :max="maxBorrowPerMaxCollateralFp.toString()"
           @max="handleMaxBorrowValue"
           @slide="handleBorrowPercentChange"
           @select="openSelectTokenDialog(false)"
@@ -108,8 +108,8 @@
 </template>
 
 <script setup lang="ts">
-import { Operation, FPNumber } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { Operation, FPNumber } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -123,17 +123,17 @@ import { useNotification } from '@/composables/useNotification';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { LtvTranslations } from '@/modules/vault/consts';
-import { getLtvStatus } from '@/modules/vault/util';
+import { getLtvStatus, parseVaultAmount } from '@/modules/vault/util';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useVaultStore } from '@/stores/vault';
 import { useWalletStore } from '@/stores/wallet';
-import { asZeroValue, getAssetBalance, hasInsufficientBalance } from '@/utils';
+import { getAssetBalance, hasInsufficientBalance } from '@/utils';
 
 import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
-import type { CodecString, NetworkFeesObject } from '@sora-substrate/sdk';
-import type { AccountAsset, Asset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { Collateral } from '@sora-substrate/sdk/build/kensetsu/types';
+import type { CodecString, NetworkFeesObject } from '@/lib/substrate/sdk';
+import type { AccountAsset, Asset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { Collateral } from '@/lib/substrate/sdk/kensetsu/types';
 import type { Nullable } from '@/types/common';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
@@ -144,15 +144,8 @@ const InfoLine = WalletComponentInfoLine;
 const { t } = useTranslation();
 const { withNotifications, loading } = useTransaction();
 const { showAppAlert } = useNotification();
-const {
-  Zero,
-  Hundred,
-  getFPNumber,
-  getFPNumberFromCodec,
-  formatCodecNumber,
-  getFiatAmountByCodecString,
-  getFiatAmountByFPNumber,
-} = useFormattedAmount();
+const { Zero, Hundred, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString, getFiatAmountByFPNumber } =
+  useFormattedAmount();
 const settingsStore = useSettingsStore();
 const walletStore = useWalletStore();
 const assetsStore = useAssetsStore();
@@ -196,18 +189,10 @@ const collateralId = computed(() => {
 const collateral = computed(() => collaterals.value[collateralId.value] ?? null);
 const maxLtv = computed(() => collateral.value?.riskParams.liquidationRatioReversed ?? HundredNumber);
 const minDeposit = computed(() => collateral.value?.riskParams.minDeposit ?? Zero);
-const isCollateralZero = computed(() => asZeroValue(collateralValue.value));
-const isBorrowZero = computed(() => asZeroValue(borrowValue.value));
-
-const collateralValueFp = computed(() => {
-  if (isCollateralZero.value) return Zero;
-  return getFPNumber(collateralValue.value, collateralToken.value?.decimals);
-});
-
-const borrowValueFp = computed(() => {
-  if (isBorrowZero.value) return Zero;
-  return getFPNumber(borrowValue.value, debtToken.value?.decimals);
-});
+const collateralValueFp = computed(() => parseVaultAmount(collateralValue.value, collateralToken.value?.decimals));
+const borrowValueFp = computed(() => parseVaultAmount(borrowValue.value, debtToken.value?.decimals));
+const isCollateralZero = computed(() => collateralValueFp.value.isZero());
+const isBorrowZero = computed(() => borrowValueFp.value.isZero());
 
 const collateralAssetBalance = computed<CodecString>(() => getAssetBalance(collateralToken.value));
 
@@ -239,6 +224,9 @@ const isIncorrectCollateral = computed(() => {
 
 const isLtvGtHundred = computed(() => ltv.value?.gt(Hundred) ?? false);
 
+/** A block update can reduce the available debt after the amount was entered. */
+const isBorrowMoreThanAvailable = computed(() => borrowValueFp.value.gt(maxBorrowPerCollateralValueOrAvailable.value));
+
 const disabled = computed(
   () =>
     loading.value ||
@@ -248,7 +236,8 @@ const disabled = computed(
     isInsufficientBalance.value ||
     !ltv.value ||
     isBorrowZero.value ||
-    isLtvGtHundred.value
+    isLtvGtHundred.value ||
+    isBorrowMoreThanAvailable.value
 );
 
 const collateralValuePercent = computed(() => {
@@ -306,8 +295,6 @@ const maxBorrowPerMaxCollateralFp = computed(() => {
   const maxBorrow = maxSafeDebt.sub(maxSafeDebt.mul(borrowTax.value));
   return maxBorrow.gt(kusdAvailable.value) ? kusdAvailable.value : maxBorrow;
 });
-
-const maxBorrowPerMaxCollateralNumber = computed(() => maxBorrowPerMaxCollateralFp.value.toNumber());
 
 const maxBorrowCodec = computed<CodecString>(() => {
   if (availableCollateralBalanceFp.value.lt(minDeposit.value)) return ZeroStringValue;
@@ -406,6 +393,9 @@ const errorMessage = computed(() => {
   }
   if (isLtvGtHundred.value) {
     return t('kensetsu.error.insufficientCollateral');
+  }
+  if (isBorrowMoreThanAvailable.value) {
+    return t('kensetsu.error.borrowMoreThanAvailable');
   }
   return '';
 });

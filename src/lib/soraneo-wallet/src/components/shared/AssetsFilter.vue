@@ -1,12 +1,25 @@
 <template>
   <div class="assets-filter-wrapper">
     <div :class="computedClasses">
-      <s-popover-panel popper-class="assets-filter" trigger="click" :visible-arrow="false">
+      <s-popover-panel
+        v-model:show="filterOpen"
+        :teleport-to="inTokenPicker ? null : 'body'"
+        popper-class="assets-filter"
+        trigger="click"
+        placement="bottom-start"
+        :visible-arrow="false"
+      >
         <div class="assets-filter__headline">
           <div class="assets-filter__text">{{ t('filter.show') }}</div>
-          <div class="assets-filter__text--reset" @click="resetFilter">{{ t('filter.reset') }}</div>
+          <div v-button class="assets-filter__text--reset" @click="resetFilter">{{ t('filter.reset') }}</div>
         </div>
-        <s-radio-group v-model="selectedFilter" class="assets-filter-options">
+        <s-radio-group
+          v-model="selectedFilter"
+          class="assets-filter-options"
+          @click="closePickerFilter"
+          @keydown.enter="closePickerFilter"
+          @keydown.space="closePickerFilter"
+        >
           <s-radio v-for="(filter, index) in filterOptionsText" :key="index" size="small" :label="getLabel(index)">
             {{ filter }}
           </s-radio>
@@ -19,7 +32,7 @@
           </div>
         </div>
         <template #reference>
-          <div v-button class="assets-filter__button">
+          <div ref="trigger" v-button class="assets-filter__button" :aria-expanded="filterOpen">
             {{ showText }}:
             <span class="assets-filter__button-option">{{ chosenOptionText }}</span>
             <s-icon class="assets-filter__button-icon" name="basic-settings-24" size="14px"></s-icon>
@@ -31,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
 import { AddAssetTabs } from '@/consts';
@@ -42,10 +55,13 @@ const props = withDefaults(
   defineProps<{
     modelValue?: boolean;
     showOnlyVerifiedSwitch?: boolean;
+    /** Keep options beside the trigger inside the dialog and uncover the list after selection. */
+    inTokenPicker?: boolean;
   }>(),
   {
     modelValue: false,
     showOnlyVerifiedSwitch: false,
+    inTokenPicker: false,
   }
 );
 
@@ -57,6 +73,8 @@ const { t, TranslationConsts } = useTranslation();
 const settingsStore = useSettingsStore();
 
 const loading = ref(false);
+const filterOpen = ref(false);
+const trigger = ref<HTMLElement | null>(null);
 
 const assetsFilter = computed<FilterOptions>(() => settingsStore.assetsFilter ?? FilterOptions.All);
 
@@ -76,9 +94,18 @@ const computedClasses = computed(() => ['assets-filter-wrapper__content'].join('
 
 const getLabel = (index: number) => Object.values(FilterOptions)[index];
 
+/** Allow the radio group to emit its pending model update before unmounting it. */
+const closePickerFilter = async () => {
+  if (!props.inTokenPicker) return;
+  await nextTick();
+  filterOpen.value = false;
+  trigger.value?.focus({ preventScroll: true });
+};
+
 const resetFilter = () => {
   selectedFilter.value = FilterOptions.All;
   isVerifiedOnly.value = true;
+  void closePickerFilter();
 };
 
 const filterOptionsText = computed(() => [
@@ -140,27 +167,26 @@ $size-px: 16px;
 
 .assets-filter {
   &.el-popover {
-    background-color: var(--s-color-utility-body);
+    background-color: var(--s-color-utility-surface);
+    box-shadow: var(--s-shadow-dialog);
     border-radius: $size-px;
     color: var(--s-color-base-content-primary);
     border: none;
     padding: $size-px $size-px 0 $size-px;
     font-size: var(--s-font-size-small);
-    .el-radio {
-      font-weight: 300;
-      margin-right: 20px;
-      & .el-radio__label {
-        font-size: var(--s-font-size-small);
-      }
+    .s-radio {
+      display: flex;
+      align-items: center;
+      min-height: 32px;
     }
   }
 
   &__headline {
     display: flex;
+    justify-content: space-between;
+    gap: $inner-spacing-big;
 
     .assets-filter__text--reset {
-      position: absolute;
-      right: 16px;
       color: var(--s-color-theme-accent);
 
       &:hover {

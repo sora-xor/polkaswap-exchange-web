@@ -1,30 +1,4 @@
-<script setup lang="ts">
-import { computed } from 'vue';
-import type { Component } from 'vue';
-import { SSpinner } from '../Spinner';
-
-defineOptions({
-  name: 'SIcon',
-  inheritAttrs: true,
-});
-
-const props = withDefaults(
-  defineProps<{
-    name?: string;
-    size?: string | number;
-    tooltipText?: string;
-  }>(),
-  {
-    name: '',
-    tooltipText: '',
-  }
-);
-
-const ICON_COMPONENTS = import.meta.glob('../../icons/icomoon/*.svg', {
-  eager: true,
-  import: 'default',
-}) as Record<string, Component>;
-
+<script lang="ts">
 const LEGACY_LOADING_ICON = 'el-icon-loading';
 
 const ELEMENT_ICON_MAP: Record<string, string> = {
@@ -43,6 +17,29 @@ const ELEMENT_ICON_MAP: Record<string, string> = {
   'el-icon-link': 'basic-link-24',
   'el-icon-success': 'basic-circle-checked-24',
 };
+</script>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { ICON_COMPONENTS } from '@/lib/soramitsu-ui/components/Icon/svgRegistry';
+import { SSpinner } from '../Spinner';
+
+defineOptions({
+  name: 'SIcon',
+  inheritAttrs: true,
+});
+
+const props = withDefaults(
+  defineProps<{
+    name?: string;
+    size?: string | number;
+    tooltipText?: string;
+  }>(),
+  {
+    name: '',
+    tooltipText: '',
+  }
+);
 
 const rawName = computed(() => props.name.trim());
 

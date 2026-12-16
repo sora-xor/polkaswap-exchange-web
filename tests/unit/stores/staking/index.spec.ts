@@ -596,19 +596,38 @@ describe('staking store', () => {
     expect(store.unbondPeriod).toBe(7);
   });
 
-  it('uses safe defaults when the chain api is unavailable', async () => {
+  it('preserves a reported zero for every dynamic staking fee', async () => {
+    const store = useStakingStore();
+    shared.getNominateNetworkFee.mockResolvedValueOnce('0');
+    shared.getBondAndNominateNetworkFee.mockResolvedValueOnce('0');
+    shared.getPayoutNetworkFee.mockResolvedValueOnce('0');
+
+    await expect(store.getNominateNetworkFee()).resolves.toBe('0');
+    await expect(store.getBondAndNominateNetworkFee()).resolves.toBe('0');
+    await expect(store.getPayoutNetworkFee({ payouts: [{ era: '10', validators: ['validator-1'] }] })).resolves.toBe(
+      '0'
+    );
+  });
+
+  it('leaves dynamic fees unavailable when the chain api is unavailable', async () => {
     const store = useStakingStore();
 
     (api as { api?: unknown; connection?: { api?: unknown } }).api = null;
     (api as { api?: unknown; connection?: { api?: unknown } }).connection = { api: null };
 
-    await expect(store.getNominateNetworkFee()).resolves.toBe('0');
+    await expect(store.getNominateNetworkFee()).resolves.toBeNull();
+    await expect(store.getBondAndNominateNetworkFee()).resolves.toBeNull();
+    await expect(
+      store.getPayoutNetworkFee({ payouts: [{ era: '10', validators: ['validator-1'] }] })
+    ).resolves.toBeNull();
     await store.getStakingInfo();
     await store.getUnbondPeriod();
     await store.subscribeOnActiveEra();
     await store.subscribeOnCurrentEra();
 
     expect(shared.getNominateNetworkFee).not.toHaveBeenCalled();
+    expect(shared.getBondAndNominateNetworkFee).not.toHaveBeenCalled();
+    expect(shared.getPayoutNetworkFee).not.toHaveBeenCalled();
     expect(shared.getMyStakingInfo).not.toHaveBeenCalled();
     expect(shared.getUnbondPeriod).not.toHaveBeenCalled();
     expect(shared.getActiveEraObservable).not.toHaveBeenCalled();

@@ -25,6 +25,8 @@ const props = withDefaults(
 const container = ref<HTMLDivElement>();
 const element = ref<Nullable<SVGSVGElement>>(null);
 
+defineExpose({ element });
+
 function clearContainer(): void {
   if (container.value?.firstChild) {
     container.value.firstChild.remove();

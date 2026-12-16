@@ -1,5 +1,6 @@
 <template>
   <confirm-bridge-transaction-dialog
+    v-if="modalData"
     v-bind="{ ...forwardedAttrs, ...modalData }"
     v-model:visible="visibility"
     :confirm-button-text="t('moonpay.buttons.transfer')"
@@ -17,7 +18,8 @@
 </template>
 
 <script lang="ts" setup>
-import { ETH } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber } from '@/lib/substrate/math';
+import { ETH, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { computed, useAttrs } from 'vue';
 
 import ConfirmBridgeTransactionDialog from '@/components/shared/Dialog/ConfirmBridgeTransaction.vue';
@@ -27,8 +29,8 @@ import { useTranslation } from '@/composables/useTranslation';
 import { useMoonpayStore } from '@/stores/moonpay';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 
 defineOptions({
   name: 'MoonpayConfirmation',
@@ -54,24 +56,29 @@ const visibility = computed({
   },
 });
 
+/** History stores codec fees. The shared bridge confirmation takes display amounts and natural-unit fees. */
 const modalData = computed(() => {
   const data = bridgeTransactionData.value as EthHistory | null;
 
-  if (!data) return {};
+  if (!data) return null;
 
   const asset = getAsset(data.assetAddress as string) as RegisteredAccountAsset | undefined;
   const nativeAsset = getAsset(ETH.address) as RegisteredAccountAsset | undefined;
+  if (!asset || !nativeAsset) return null;
 
   return {
     isSoraToEvm: false,
-    amount: data.amount,
-    amount2: data.amount2,
+    amountSend: data.amount,
+    amountReceived: data.amount2,
     asset,
-    nativeAsset,
+    nativeToken: nativeAsset,
     network: data.externalNetwork,
     networkType: data.externalNetworkType,
-    externalNetworkFee: data.externalNetworkFee,
-    soraNetworkFee: data.soraNetworkFee,
+    externalNetworkFee: FPNumber.fromCodecValue(
+      data.externalNetworkFee ?? '0',
+      nativeAsset.externalDecimals ?? ETH.decimals
+    ).toString(),
+    soraNetworkFee: FPNumber.fromCodecValue(data.soraNetworkFee ?? '0', XOR.decimals).toString(),
   };
 });
 

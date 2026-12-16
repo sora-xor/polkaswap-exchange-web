@@ -1,10 +1,10 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 
 import { POLKAMARKT_COLLATERAL_ASSET } from '../consts';
 
-import type { CodecString } from '@sora-substrate/sdk';
+import type { CodecString } from '@/lib/substrate/sdk';
 
-const PERCENT_BASIS_POINTS = 10_000n;
+const FULL_PERCENT_CODEC = BigInt(new FPNumber('100').toCodecString());
 const ZERO_CODEC = '0';
 const MAX_SLIPPAGE_PERCENT = new FPNumber('10');
 const NON_NEGATIVE_DECIMAL_PATTERN = /^\d+(?:\.\d+)?$/;
@@ -57,7 +57,8 @@ export function isValidPolkamarktSlippage(slippagePercent: string | number): boo
 }
 
 /**
- * Applies slippage to an output codec amount and returns the minimum accepted amount.
+ * Round the permitted loss down to whole codec units. Rounding the output down
+ * instead could discard the last unit or exceed the requested slippage.
  */
 export function applySlippageMinimum(value: CodecString, slippagePercent: string | number): CodecString {
   if (!isValidPolkamarktSlippage(slippagePercent)) {
@@ -65,14 +66,8 @@ export function applySlippageMinimum(value: CodecString, slippagePercent: string
   }
 
   const amount = BigInt(value || ZERO_CODEC);
-  const parsed = new FPNumber(String(slippagePercent));
-  const basisPointsText = parsed.mul(new FPNumber('100')).toFixed(0);
-  const basisPoints = BigInt(basisPointsText);
-
-  if (basisPoints <= 0n) return amount.toString();
-  if (basisPoints >= PERCENT_BASIS_POINTS) return ZERO_CODEC;
-
-  return ((amount * (PERCENT_BASIS_POINTS - basisPoints)) / PERCENT_BASIS_POINTS).toString();
+  const slippage = BigInt(new FPNumber(String(slippagePercent).trim()).toCodecString());
+  return (amount - (amount * slippage) / FULL_PERCENT_CODEC).toString();
 }
 
 /**

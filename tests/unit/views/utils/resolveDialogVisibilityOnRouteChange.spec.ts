@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveDialogVisibilityOnRouteChange } from '@/views/utils/resolveDialogVisibilityOnRouteChange';
+import { resolveDialogVisibilityOnRouteChange } from '@/app/shell/policies/resolveDialogVisibilityOnRouteChange';
 
 describe('resolveDialogVisibilityOnRouteChange', () => {
   it('keeps dialog closed when it is already hidden', () => {

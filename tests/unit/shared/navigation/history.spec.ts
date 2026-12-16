@@ -1,32 +1,40 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { hasHistoryBackPrefix, resolveHistoryBackLocation } from '@/shared/navigation/history';
+import {
+  hasHistoryBackPrefix,
+  normalizeHistoryLocation,
+  normalizeRoutePath,
+  resolveHistoryBackLocation,
+} from '@/shared/navigation/history';
 
 describe('shared navigation history', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('reads the browser history back location', () => {
-    const originalState = window.history.state;
-    vi.stubGlobal('history', {
-      ...window.history,
-      state: { back: '/swap/XOR-ETH' },
-    });
-
+    vi.stubGlobal('history', { state: { back: '/swap/XOR-ETH' } });
     expect(resolveHistoryBackLocation()).toBe('/swap/XOR-ETH');
-
-    vi.stubGlobal('history', window.history);
-    Object.defineProperty(window.history, 'state', { value: originalState, configurable: true });
+    expect(hasHistoryBackPrefix('/swap')).toBe(true);
   });
 
   it('returns null when the browser history state does not expose a string back location', () => {
-    const originalState = window.history.state;
-    vi.stubGlobal('history', {
-      ...window.history,
-      state: { back: 123 },
-    });
+    vi.stubGlobal('history', { state: { back: 123 } });
+    expect(resolveHistoryBackLocation()).toBeNull();
+  });
+
+  it('handles hash routes without a browser', () => {
+    vi.stubGlobal('window', undefined);
 
     expect(resolveHistoryBackLocation()).toBeNull();
+    expect(normalizeHistoryLocation('  #swap/XOR-ETH  ')).toBe('/swap/XOR-ETH');
+  });
 
-    vi.stubGlobal('history', window.history);
-    Object.defineProperty(window.history, 'state', { value: originalState, configurable: true });
+  it('keeps literal paths distinct from browser URL resolution', () => {
+    expect(normalizeRoutePath('  ../trade/XOR  ')).toBe('/../trade/XOR');
+    expect(normalizeRoutePath('  #  ')).toBe('');
+    expect(normalizeHistoryLocation('../trade/XOR?tab=orders#')).toBe('/trade/XOR?tab=orders');
+    expect(normalizeHistoryLocation('https://[invalid/#trade/XOR?tab=orders')).toBe('/trade/XOR?tab=orders');
   });
 
   it('matches normalized back locations by route prefix', () => {

@@ -1,4 +1,5 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { CHART_PRICE_PRECISION, chartPriceRatio } from '@/utils/fp';
 
 import type { OCLH, SnapshotItem } from '@/types/chart';
 
@@ -27,12 +28,19 @@ export const formatPriceValue = (value: FPNumber, precision: number, symbol: str
   return `${formatAmount(value, precision)} ${symbol}`;
 };
 
+/** Compute a quote-per-base ratio before converting to a plotting coordinate. */
 export const dividePrice = (priceA: number, priceB: number): number => {
-  return priceB !== 0 ? priceA / priceB : 0;
+  return chartPriceRatio(
+    new FPNumber(priceA, CHART_PRICE_PRECISION),
+    new FPNumber(priceB, CHART_PRICE_PRECISION)
+  ).value.toNumber();
 };
 
+/** The quote's extrema change direction when inverted. Keep both wicks outside the candle body. */
 export const dividePrices = (priceA: OCLH, priceB: OCLH): OCLH => {
-  return priceA.map((price, index) => dividePrice(price, priceB[index])) as OCLH;
+  const ratios = priceA.map((price, index) => dividePrice(price, priceB[index])) as OCLH;
+  if (ratios.some((value) => value <= 0)) return ratios;
+  return [ratios[0], ratios[1], Math.min(...ratios), Math.max(...ratios)];
 };
 
 export const mergeSnapshots = (a: Nullable<SnapshotItem>, b: Nullable<SnapshotItem>): SnapshotItem => {
@@ -57,7 +65,9 @@ export const aggregateSnapshotsByInterval = (
 
   const buckets: SnapshotItem[] = [];
 
-  for (const item of [...collection].filter((item) => Number.isFinite(item.timestamp)).sort((a, b) => a.timestamp - b.timestamp)) {
+  for (const item of [...collection]
+    .filter((item) => Number.isFinite(item.timestamp))
+    .sort((a, b) => a.timestamp - b.timestamp)) {
     const timestamp = Math.floor(item.timestamp / intervalMs) * intervalMs;
     const lastBucket = buckets[buckets.length - 1];
 

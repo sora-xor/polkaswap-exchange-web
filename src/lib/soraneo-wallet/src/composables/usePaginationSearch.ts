@@ -24,13 +24,15 @@ export function usePaginationSearch() {
     query.value = '';
   };
 
-  const sortTransactions = <T extends { startTime?: number | string }>(
-    transactions: T[],
-    isAscendingOrder = false
-  ): T[] => {
-    return transactions.sort((a, b) =>
-      a.startTime && b.startTime ? (isAscendingOrder ? +b.startTime - +a.startTime : +a.startTime - +b.startTime) : 0
-    );
+  /** Keep undated rows last and preserve input order for equal timestamps in either direction. */
+  const sortTransactions = <T extends { startTime?: number | string }>(transactions: T[], newestFirst = false): T[] => {
+    return transactions.sort((a, b) => {
+      const first = Number(a.startTime ?? NaN);
+      const second = Number(b.startTime ?? NaN);
+      if (!Number.isFinite(first)) return Number.isFinite(second) ? 1 : 0;
+      if (!Number.isFinite(second)) return -1;
+      return newestFirst ? second - first : first - second;
+    });
   };
 
   const getPageItems = <T>(items: T[], customStartIndex?: number, customLastIndex?: number): T[] => {

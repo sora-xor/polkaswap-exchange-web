@@ -79,7 +79,8 @@
   - Route churn between pool/staking and swap tears down route-scoped connect dialogs and preserves immediate post-navigation swap control clickability (`stability.spec.ts`).
   - Route changes force-close route-scoped web3 dialogs (SORA account/provider/network/sub-node/sub-account) to prevent stale modal hitboxes after navigation (`App.vue` + `resolveDialogVisibilityOnRouteChange.ts`).
   - Authenticated wallet overlays cover account settings, account rename/export/delete dialogs, MST onboarding, nested address-book dialogs, and MST overlay teardown across hash churn with immediate post-navigation swap clickability (`wallet-overlays.spec.ts`).
-  - Footer node and statistics dialogs close on `Escape`, outside click, hash navigation, and viewport breakpoint changes, can be reopened immediately after each close mode, and preserve immediate swap settings clickability after each close path (`footer-dialogs.spec.ts`).
+  - The footer node dialog closes on `Escape`, outside click, hash navigation, and viewport breakpoint changes. It can reopen immediately, and swap settings remain clickable after each close.
+  - The footer indexer shows read-only status text. Hovering keeps the default cursor and full opacity, and clicking opens no popover or dialog (`footer-dialogs.spec.ts`).
   - Swap `Connect account` dialog stays within viewport bounds on extra-narrow mobile screens.
   - Swap `Select token` dialog stays within viewport bounds on extra-narrow mobile screens, can be reopened after close, and no longer leaves a transient post-close hitbox that blocks immediate button clicks.
   - Swap market settings dialog stays within viewport bounds on extra-narrow mobile screens and no longer blocks immediate re-clicks on the settings trigger after close.

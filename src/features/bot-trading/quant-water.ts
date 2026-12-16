@@ -265,7 +265,7 @@ const BUBBLES: readonly BubbleDesign[] = [
     spinAxis: normalize([0.12, 1, 0.1]),
   },
   {
-    rest: [0.72, 0.5, 0.62],
+    rest: [0.72, 0.4, 0.62],
     radius: 0.27,
     hertz: 1.1,
     drift: [0.04, 0.05, 0.03],
@@ -273,7 +273,7 @@ const BUBBLES: readonly BubbleDesign[] = [
     spinAxis: normalize([-0.2, 1, 0.15]),
   },
   {
-    rest: [-0.98, -0.38, 0.46],
+    rest: [-0.88, -0.38, 0.46],
     radius: 0.19,
     hertz: 1.4,
     drift: [0.035, 0.04, 0.025],
@@ -296,6 +296,10 @@ const LOBE_RATIO = Math.sqrt(30 / 8);
 const DAMPING = 0.09;
 const MAX_SHAPE = 0.14;
 const MAX_LOBE = 0.06;
+const REACH_MARGIN = 0.01;
+const MAX_REACH = 1 + MAX_SHAPE + MAX_LOBE + REACH_MARGIN;
+/** Extra room for the antialiased rim, in scene units. */
+const EDGE_GAP = 0.02;
 const MAX_OFFSET = 0.16;
 const STEP = 1 / 240;
 /** Coins sway ±0.75 rad around their axis, one sway every 14 s at rest. */
@@ -368,6 +372,13 @@ function tensorNorm(q: readonly number[]): number {
   return Math.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2 + 2 * (q[3] ** 2 + q[4] ** 2 + q[5] ** 2));
 }
 
+/** Keep the largest possible wobble inside the sloping camera planes so the limit stays steady as the drop rings. */
+function constrainCenter(position: number, z: number, radius: number, halfView: number): number {
+  const slope = halfView / WATER_CAMERA_DISTANCE;
+  const limit = (WATER_CAMERA_DISTANCE - z) * slope - radius * MAX_REACH * Math.hypot(1, slope) - EDGE_GAP;
+  return Math.min(limit, Math.max(-limit, position));
+}
+
 /**
  * Bubbles follow slow Lissajous drift plus a damped spring offset, and their surfaces carry an
  * idle wobble plus damped l = 2 / l = 3 oscillators excited by pointer pushes. Everything is
@@ -404,10 +415,13 @@ export function createWaterSimulation(): WaterSimulation {
     const design = BUBBLES[index];
     const offset = state[index].offset;
     const phase = drift + design.phase;
+    const x = design.rest[0] + design.drift[0] * Math.sin(phase * 0.9) + offset[0];
+    const y = design.rest[1] + design.drift[1] * Math.sin(phase * 1.15 + 1.3) + offset[1];
+    const z = design.rest[2] + design.drift[2] * Math.sin(phase * 0.7 + 2.1) + offset[2];
     return [
-      design.rest[0] + design.drift[0] * Math.sin(phase * 0.9) + offset[0],
-      design.rest[1] + design.drift[1] * Math.sin(phase * 1.15 + 1.3) + offset[1],
-      design.rest[2] + design.drift[2] * Math.sin(phase * 0.7 + 2.1) + offset[2],
+      constrainCenter(x, z, design.radius, WATER_VIEW[0]),
+      constrainCenter(y, z, design.radius, WATER_VIEW[1]),
+      z,
     ];
   }
 
@@ -530,7 +544,7 @@ export function createWaterSimulation(): WaterSimulation {
         ]);
         frame.lobes.set([axis[0], axis[1], axis[2], lobe], index * 4);
         // |nᵀQn| ≤ ‖Q‖ and |P3| ≤ 1 bound the surface; the margin covers float rounding.
-        frame.reach[index] = 1 + Math.min(norm, MAX_SHAPE) + Math.abs(lobe) + 0.01;
+        frame.reach[index] = 1 + Math.min(norm, MAX_SHAPE) + Math.abs(lobe) + REACH_MARGIN;
         const angle = SWAY * Math.sin(sway + design.phase) + bubble.spin;
         frame.spins.set(worldToCoin(design.spinAxis, angle), index * 9);
       });

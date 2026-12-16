@@ -9,6 +9,7 @@
     <s-table
       class="orderbook-whitelist-table"
       :data="tableItems"
+      :adapt-breakpoint="0"
       :highlight-current-row="false"
       @row-click="chooseBook"
     >
@@ -18,9 +19,7 @@
         </template>
         <template #default="{ row }">
           <pair-token-logo :first-token="row.baseAsset" :second-token="row.targetAsset" size="small"></pair-token-logo>
-          <div class="book-pair">
-            <div>{{ row.pair }}</div>
-          </div>
+          <span class="book-pair">{{ row.pair }}</span>
         </template>
       </s-table-column>
       <s-table-column width="130">
@@ -28,7 +27,8 @@
           <span>{{ t('priceText') }}</span>
         </template>
         <template #default="{ row }">
-          <formatted-amount :value="row.price" fiat-sign=""></formatted-amount>
+          <formatted-amount v-if="row.price != null" :value="row.price" fiat-sign=""></formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <s-table-column width="110">
@@ -44,7 +44,8 @@
           <span>1D %</span>
         </template>
         <template #default="{ row }">
-          <price-change :value="row.priceChange"></price-change>
+          <price-change v-if="row.priceChange != null" :value="row.priceChange"></price-change>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <s-table-column width="176">
@@ -71,8 +72,9 @@
 </template>
 
 <script setup lang="ts">
-import { OrderBookStatus } from '@sora-substrate/liquidity-proxy';
-import { FPNumber } from '@sora-substrate/sdk';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
+import { OrderBookStatus } from '@/lib/substrate/liquidity-proxy';
+import { FPNumber } from '@/lib/substrate/sdk';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
 import PriceChange from '@/components/shared/PriceChange.vue';
 import { computed } from 'vue';
@@ -84,8 +86,8 @@ import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount
 import { useAssetsStore } from '@/stores/assets';
 import { getBookDecimals } from '@/utils/orderBook';
 
-import type { OrderBookId } from '@sora-substrate/liquidity-proxy';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { OrderBookId } from '@/lib/substrate/liquidity-proxy';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { Nullable } from '@/types/common';
 
 interface BookFields {
@@ -93,8 +95,8 @@ interface BookFields {
   pair: string;
   baseAsset?: Nullable<AccountAsset>;
   targetAsset?: Nullable<AccountAsset>;
-  price: string;
-  priceChange: FPNumber;
+  price: string | null;
+  priceChange: FPNumber | null;
   volumeNumber: number;
   volume: string;
   status: string;
@@ -160,8 +162,8 @@ const tableItems = computed<BookFields[]>(() => {
     const { base, quote } = value.orderBookId;
     const decimals = getBookDecimals(value);
     const stats = orderBooksStats.value[orderBookKey];
-    const price = (stats?.price ?? FPNumber.ZERO).dp(decimals);
-    const priceChange = stats?.priceChange ?? FPNumber.ZERO;
+    const price = stats?.price?.toLocaleString(decimals) ?? null;
+    const priceChange = price == null ? null : (stats?.priceChange ?? null);
     const volume = stats?.volume ?? FPNumber.ZERO;
     const baseAsset = assetsStore.assetDataByAddress(base);
     const targetAsset = assetsStore.assetDataByAddress(quote);
@@ -172,7 +174,7 @@ const tableItems = computed<BookFields[]>(() => {
       targetAsset,
       pair: `${baseAsset?.symbol}-${targetAsset?.symbol}`,
       status: value.status,
-      price: price.toLocaleString(),
+      price,
       priceChange,
       volumeNumber: volume.toNumber(),
       volume: volume.toLocaleString(),
@@ -225,50 +227,11 @@ defineExpose({
 </script>
 
 <style lang="scss">
-.orderbook-whitelist {
-  &-table {
-    width: 700px;
-    border-bottom-left-radius: var(--s-border-radius-small);
-    border-bottom-right-radius: var(--s-border-radius-small);
-    display: flex;
-    flex-flow: column nowrap;
-    flex: 1;
-
-    // overwrite table styles
-    .el-table__body-wrapper {
-      height: 400px;
-      background-color: var(--s-color-utility-body);
-      scrollbar-width: none;
-
-      &::-webkit-scrollbar {
-        display: none;
-      }
-    }
-
-    .el-table__header-wrapper {
-      .el-table__header thead th {
-        background-color: rgba(231, 218, 221, 0.45);
-        .cell {
-          font-weight: 400 !important;
-        }
-      }
-    }
-
-    tr.el-table__row {
-      background-color: var(--s-color-utility-body);
-    }
-  }
-}
-
-.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
-  background-color: rgba(42, 23, 31, 0.06);
-  cursor: pointer;
-}
-
 .order-book-popover {
+  $row-height: 56px;
+
   width: 700px;
-  background-color: var(--s-color-utility-body);
-  border-radius: var(--s-border-radius-small);
+  max-width: 100%;
 
   @include tablet(true) {
     width: 624px;
@@ -278,23 +241,52 @@ defineExpose({
     width: 370px;
   }
 
-  .cell {
+  &__title {
     display: flex;
     align-items: center;
-
-    .book-pair {
-      display: inline-block;
-      font-weight: 500;
-    }
+    gap: $inner-spacing-mini;
+    padding: $inner-spacing-mini $basic-spacing $inner-spacing-medium;
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 24px;
   }
 
-  .price {
-    color: var(--s-color-status-info);
+  // Fit the 48px header and seven rows when space permits. Only the table scrolls.
+  .orderbook-whitelist-table {
+    max-height: min(48px + 7 * $row-height, 70dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .s-table__header-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .s-table__th {
+    background-color: var(--s-color-base-border-secondary);
+    color: var(--s-color-base-content-secondary);
+  }
+
+  .s-table__td {
+    height: $row-height;
+    padding-block: $inner-spacing-mini;
+  }
+
+  .s-table-cell-default__content {
+    display: flex;
+    align-items: center;
+  }
+
+  .book-pair {
+    font-weight: 500;
+    word-break: normal;
   }
 
   .status-tooltip {
-    margin-left: $inner-spacing-mini;
-    margin-bottom: 3px;
+    display: flex;
+    margin-inline-start: $inner-spacing-mini;
 
     &__trigger {
       display: inline-flex;
@@ -310,19 +302,6 @@ defineExpose({
     }
   }
 
-  &__title {
-    height: 40px;
-    line-height: 40px;
-    font-weight: 500;
-    font-size: 17px;
-    margin-left: $basic-spacing;
-    color: var(--s-color-base-content-primary);
-
-    .el-tooltip {
-      margin-left: $inner-spacing-mini;
-    }
-  }
-
   .status-live {
     color: var(--status-day-success, #34ad87);
     text-transform: uppercase;
@@ -333,18 +312,6 @@ defineExpose({
     color: var(--status-day-error, #f754a3);
     text-transform: uppercase;
     font-weight: 600;
-  }
-}
-
-[design-system-theme='dark'] {
-  .orderbook-whitelist {
-    &-table {
-      .el-table__header-wrapper {
-        .el-table__header thead th {
-          background-color: #693d81;
-        }
-      }
-    }
   }
 }
 </style>

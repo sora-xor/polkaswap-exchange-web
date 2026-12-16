@@ -1,5 +1,7 @@
-import { FPNumber, Operation, type NetworkFeesObject, type CodecString } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber, Operation, type NetworkFeesObject, type CodecString } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { depositUnits } from '@/lib/substrate/sdk/poolXyk/deposit';
+import { isBalanceCodec } from '@/lib/soraneo-wallet/src/util/assetAmount';
 import { computed } from 'vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
@@ -7,13 +9,13 @@ import { ZeroStringValue } from '@/consts';
 import { usePoolStore } from '@/stores/pool';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
 /**
  * Shared pool token state (replacement for `BaseTokenPairMixin`).
  */
 export function usePoolTokenPair() {
-  const { formatCodecNumber, formatStringValue } = useFormattedAmount();
+  const { formatStringValue } = useFormattedAmount();
   const poolStore = usePoolStore();
   const settingsStore = useSettingsStore();
 
@@ -27,24 +29,27 @@ export function usePoolTokenPair() {
   const price = computed(() => poolStore.addLiquidityPrice);
   const priceReversed = computed(() => poolStore.addLiquidityPriceReversed);
 
-  const networkFee = computed<CodecString>(() => {
+  const quotedFee = computed(() => {
     const operation = isAvailable.value ? Operation.AddLiquidity : Operation.CreatePair;
 
-    return networkFees.value?.[operation] ?? ZeroStringValue;
+    return poolStore.addLiquidityReady ? networkFees.value?.[operation] : undefined;
   });
 
-  const formattedFee = computed(() => formatCodecNumber(networkFee.value));
+  const hasNetworkFee = computed(() => isBalanceCodec(quotedFee.value));
+  const networkFee = computed<CodecString>(() => (isBalanceCodec(quotedFee.value) ? quotedFee.value : ZeroStringValue));
+  const formattedFee = computed(() =>
+    hasNetworkFee.value ? FPNumber.fromCodecValue(networkFee.value, XOR.decimals).toLocaleString(XOR.decimals) : '—'
+  );
   const formattedPrice = computed(() => formatStringValue(price.value));
   const formattedPriceReversed = computed(() => formatStringValue(priceReversed.value));
 
-  const emptyAssets = computed(() => {
-    if (!(firstTokenValue.value || secondTokenValue.value)) return true;
-
-    const first = new FPNumber(firstTokenValue.value || ZeroStringValue);
-    const second = new FPNumber(secondTokenValue.value || ZeroStringValue);
-
-    return first.isNaN() || first.isZero() || second.isNaN() || second.isZero();
-  });
+  const emptyAssets = computed(
+    () =>
+      !firstToken.value ||
+      !secondToken.value ||
+      !depositUnits(firstTokenValue.value, firstToken.value.decimals) ||
+      !depositUnits(secondTokenValue.value, secondToken.value.decimals)
+  );
 
   return {
     XOR_SYMBOL: XOR.symbol,
@@ -57,6 +62,7 @@ export function usePoolTokenPair() {
     price,
     priceReversed,
     networkFee,
+    hasNetworkFee,
     formattedFee,
     formattedPrice,
     formattedPriceReversed,

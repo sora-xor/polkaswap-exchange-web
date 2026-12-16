@@ -1,13 +1,17 @@
-import { Operation, TransactionStatus } from '@sora-substrate/sdk';
-import { BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 
 const getTransactionEventsMock = vi.hoisted(() => vi.fn());
 const getEvmTransactionFeeMock = vi.hoisted(() => vi.fn(() => '0.01'));
 const getEvmTransactionReceiptByHashMock = vi.hoisted(() => vi.fn());
 const ethBridgeApiMock = vi.hoisted(() => ({
+  address: 'sora-address',
+  accountPair: { isLocked: true, lock: vi.fn() },
+  getHistory: vi.fn(),
   api: {
     events: {
       ethBridge: {
@@ -47,20 +51,22 @@ const createReducer = (
     getBridgeHistoryInstance?: ReturnType<typeof vi.fn>;
     signExternalOutgoing?: ReturnType<typeof vi.fn>;
     isTransactionInProgress?: ReturnType<typeof vi.fn>;
+    beforeTransactionSign?: ReturnType<typeof vi.fn>;
+    getActiveTransaction?: ReturnType<typeof vi.fn>;
   } = {}
 ) =>
   new EthBridgeOutgoingReducer({
     addAsset: vi.fn(),
-    getAssetByAddress: vi.fn(),
+    getAssetByAddress: vi.fn((address: string) => ({ address })),
     getTransaction: () => tx,
     updateTransaction,
     updateHistory: vi.fn(),
     showNotification: vi.fn(),
-    getActiveTransaction: () => tx,
+    getActiveTransaction: options.getActiveTransaction ?? (() => tx),
     addTransactionToProgress: vi.fn(),
     removeTransactionFromProgress: vi.fn(),
     isTransactionInProgress: options.isTransactionInProgress ?? vi.fn(() => false),
-    beforeTransactionSign: vi.fn(),
+    beforeTransactionSign: options.beforeTransactionSign ?? vi.fn(),
     boundaryStates: {
       [Operation.EthBridgeOutgoing]: {
         done: ETH_BRIDGE_STATES.EVM_COMMITED,
@@ -75,11 +81,16 @@ const createReducer = (
 describe('EthBridgeOutgoingReducer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    ethBridgeApiMock.accountPair.isLocked = true;
+    vi.stubGlobal('navigator', {
+      locks: { request: vi.fn((_name, _options, run: () => Promise<void>) => run()) },
+    });
     getEvmTransactionFeeMock.mockReturnValue('0.01');
     getEvmTransactionReceiptByHashMock.mockResolvedValue(null);
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -375,6 +386,91 @@ describe('EthBridgeOutgoingReducer', () => {
     expect(tx.errorMessage).toBeUndefined();
   });
 
+  it.each(['cancelled', 'submitted', 'submitted before dismissal', 'changed', 'removed', 'account changed'])(
+    'stops an outgoing draft that was %s while the wallet prompt was open',
+    async (reason) => {
+      const tx = {
+        id: 'draft',
+        type: Operation.EthBridgeOutgoing,
+        transactionState: ETH_BRIDGE_STATES.SORA_SUBMITTED,
+        from: 'sora-address',
+        to: '0xrecipient',
+        amount: '1',
+        assetAddress: 'asset-id',
+        externalNetwork: 1,
+      } as const;
+      const controller = new AbortController();
+      ethBridgeApiMock.getHistory.mockReturnValue(tx);
+      const beforeTransactionSign = vi.fn(async () => {
+        if (reason === 'submitted before dismissal') {
+          ethBridgeApiMock.getHistory.mockReturnValue({ ...tx, txId: '0xsigned' });
+          throw new Error('Cancelled');
+        }
+        ethBridgeApiMock.accountPair.isLocked = false;
+        if (reason === 'cancelled') controller.abort();
+        if (reason === 'submitted') ethBridgeApiMock.getHistory.mockReturnValue({ ...tx, txId: '0xsigned' });
+        if (reason === 'changed') ethBridgeApiMock.getHistory.mockReturnValue({ ...tx, amount: '2' });
+        if (reason === 'removed') ethBridgeApiMock.getHistory.mockReturnValue(null);
+        if (reason === 'account changed') ethBridgeApiMock.getHistory.mockReturnValue({ ...tx, from: 'other' });
+      });
+      const update = vi.fn();
+      const reducer = createReducer(tx, update, { beforeTransactionSign });
+
+      await expect(reducer.changeState(tx, controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+      expect(beforeTransactionSign).toHaveBeenCalledExactlyOnceWith(ethBridgeApiMock);
+      expect(ethBridgeApiMock.accountPair.lock).toHaveBeenCalledTimes(reason === 'submitted before dismissal' ? 0 : 1);
+      expect(ethBridgeApiMock.transfer).not.toHaveBeenCalled();
+      expect(update).not.toHaveBeenCalled();
+    }
+  );
+
+  it('checks persisted evidence inside the cross-tab lock before asking the wallet', async () => {
+    const tx = {
+      id: 'draft',
+      type: Operation.EthBridgeOutgoing,
+      transactionState: ETH_BRIDGE_STATES.SORA_SUBMITTED,
+      from: 'sora-address',
+      to: '0xrecipient',
+      amount: '1',
+      assetAddress: 'asset-id',
+      externalNetwork: 1,
+    } as const;
+    const beforeTransactionSign = vi.fn();
+    const reducer = createReducer(tx, vi.fn(), { beforeTransactionSign });
+    ethBridgeApiMock.getHistory.mockReturnValue({ ...tx, hash: '0xregistered' });
+    await expect(reducer.changeState(tx)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(navigator.locks.request).toHaveBeenCalledWith(
+      'polkaswap:eth-bridge:sora-submit:1:draft',
+      { mode: 'exclusive' },
+      expect.any(Function)
+    );
+    expect(beforeTransactionSign).not.toHaveBeenCalled();
+    expect(ethBridgeApiMock.transfer).not.toHaveBeenCalled();
+  });
+
+  it('clears a previous signing error when the same VAL draft is approved on retry', async () => {
+    const tx = {
+      id: 'retry-val',
+      type: Operation.EthBridgeOutgoing,
+      transactionState: ETH_BRIDGE_STATES.SORA_SUBMITTED,
+      from: 'sora-address',
+      to: '0xrecipient',
+      amount: '66800',
+      assetAddress: 'val',
+      externalNetwork: 1,
+      errorMessage: 'Transaction sign visibility store is unavailable.',
+      endTime: 123,
+    } as const;
+    const update = vi.fn((_id: string, params: Record<string, unknown>) => Object.assign(tx, params));
+    const reducer = createReducer(tx, update);
+    ethBridgeApiMock.getHistory.mockReturnValue(tx);
+    await reducer.changeState(tx);
+    expect(tx.transactionState).toBe(ETH_BRIDGE_STATES.SORA_PENDING);
+    expect(tx.errorMessage).toBeUndefined();
+    expect(tx.endTime).toBeUndefined();
+    expect(ethBridgeApiMock.transfer).toHaveBeenCalledExactlyOnceWith({ address: 'val' }, tx.to, '66800', tx.id);
+  });
+
   it('reconciles an ambiguously submitted SORA extrinsic without signing it twice', async () => {
     const tx = {
       id: 'tx-outgoing',
@@ -391,7 +487,7 @@ describe('EthBridgeOutgoingReducer', () => {
     });
     const reducer = createReducer(tx, updateTransaction);
 
-    (reducer as any).getAssetByAddress = vi.fn(() => ({ address: 'asset-id' }));
+    ethBridgeApiMock.getHistory.mockReturnValue(tx);
     ethBridgeApiMock.transfer.mockImplementationOnce(async () => {
       tx.txId = '0xsigned-extrinsic-hash';
       throw new Error('RPC response lost');
@@ -406,6 +502,309 @@ describe('EthBridgeOutgoingReducer', () => {
     });
     expect(tx.endTime).toBeUndefined();
     expect(tx.errorMessage).toBeUndefined();
+  });
+
+  it.each([true, false])(
+    'reconciles a lost send response, including the SDK error status (legacy %s)',
+    async (legacy) => {
+      const tx: EthHistory & Record<string, unknown> = {
+        id: 'lost',
+        type: Operation.EthBridgeOutgoing,
+        transactionState: legacy ? ETH_BRIDGE_STATES.SORA_REJECTED : ETH_BRIDGE_STATES.SORA_SUBMITTED,
+        from: 'sora-address',
+        to: '0xrecipient',
+        amount: '66800',
+        assetAddress: 'val',
+        externalNetwork: 1,
+      };
+      const persisted = { txId: '0xsigned', status: TransactionStatus.Error, errorMessage: 'RPC response lost' };
+      if (legacy) Object.assign(tx, persisted);
+      ethBridgeApiMock.getHistory.mockReturnValue(tx);
+      if (!legacy)
+        ethBridgeApiMock.transfer.mockImplementationOnce(async () => {
+          Object.assign(tx, persisted);
+          throw new Error('RPC response lost');
+        });
+      const fetchHistoryElements = vi
+        .fn()
+        .mockResolvedValueOnce([])
+        .mockResolvedValue([
+          {
+            id: '0xsigned',
+            module: 'ethBridge',
+            address: tx.from,
+            blockHash: '0xblock',
+            blockHeight: '99',
+            execution: { success: true },
+            data: { requestHash: '0xrequest' },
+          },
+        ]);
+      ethBridgeApiMock.getRequestStatus.mockResolvedValue(BridgeTxStatus.Ready);
+      ethBridgeApiMock.getApprovedRequest.mockResolvedValue({ to: tx.to });
+      const signExternalOutgoing = vi.fn();
+      const reducer = createReducer(
+        tx,
+        vi.fn((_, params) => Object.assign(tx, params)),
+        {
+          getBridgeHistoryInstance: vi.fn().mockResolvedValue({ fetchHistoryElements }),
+          signExternalOutgoing,
+        }
+      );
+      await reducer.process(tx);
+      expect(tx).toMatchObject({
+        transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+        status: TransactionStatus.Error,
+        txId: '0xsigned',
+      });
+      expect(fetchHistoryElements).toHaveBeenCalledWith(tx.from, 0, ['0xsigned']);
+      await reducer.process(tx);
+      expect(tx).toMatchObject({
+        transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
+        status: TransactionStatus.Finalized,
+        hash: '0xrequest',
+        txId: '0xsigned',
+        blockId: '0xblock',
+        payload: { hashiReadOnlyRecovery: true },
+      });
+      expect(tx.errorMessage).toBeUndefined();
+      expect(ethBridgeApiMock.transfer).toHaveBeenCalledTimes(legacy ? 0 : 1);
+      expect(signExternalOutgoing).not.toHaveBeenCalled();
+    }
+  );
+
+  it('ignores mismatched history and stops after a confirmed source failure, without rewrapping the error', async () => {
+    const tx = {
+      id: 'lost',
+      type: Operation.EthBridgeOutgoing,
+      transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+      status: TransactionStatus.Error,
+      txId: '0xsigned',
+      from: 'sora-address',
+      errorMessage: 'unknown',
+    };
+    const entry = {
+      module: 'ethBridge',
+      address: tx.from,
+      blockHash: '0xblock',
+      blockHeight: '99',
+      execution: { success: false },
+    };
+    const fetchHistoryElements = vi
+      .fn()
+      .mockResolvedValueOnce([{ ...entry, id: 'other' }])
+      .mockResolvedValue([{ ...entry, id: tx.txId }]);
+    const update = vi.fn((_, params) => Object.assign(tx, params));
+    const reducer = createReducer(tx, update, {
+      getBridgeHistoryInstance: vi.fn().mockResolvedValue({ fetchHistoryElements }),
+    });
+    await reducer.process(tx as EthHistory);
+    expect(tx).not.toHaveProperty('blockId');
+    await reducer.process(tx as EthHistory);
+    expect(tx).toMatchObject({
+      transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+      blockId: '0xblock',
+      status: TransactionStatus.Error,
+    });
+    update.mockClear();
+    await reducer.process(tx as EthHistory);
+    expect(update).not.toHaveBeenCalled();
+    expect(fetchHistoryElements).toHaveBeenCalledTimes(2);
+    expect(ethBridgeApiMock.transfer).not.toHaveBeenCalled();
+  });
+
+  it.each([BridgeTxStatus.Failed, BridgeTxStatus.Broken])(
+    'stops polling a terminal Hashi request (%s)',
+    async (status) => {
+      const tx = {
+        id: 'terminal',
+        type: Operation.EthBridgeOutgoing,
+        transactionState: ETH_BRIDGE_STATES.SORA_PENDING,
+        hash: '0xrequest',
+        blockId: '0xblock',
+        txId: '0xsigned',
+        externalNetwork: 1,
+      };
+      ethBridgeApiMock.getRequestStatus.mockResolvedValue(status);
+      ethBridgeApiMock.getApprovedRequest.mockResolvedValue(null);
+      const reducer = createReducer(
+        tx,
+        vi.fn((_, params) => Object.assign(tx, params))
+      );
+      await reducer.process(tx as EthHistory);
+      expect(tx).toMatchObject({
+        transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+        payload: { hashiRequestFailure: status },
+      });
+      await reducer.process(tx as EthHistory);
+      expect(ethBridgeApiMock.getApprovedRequest).toHaveBeenCalledTimes(1);
+      expect(ethBridgeApiMock.transfer).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    'unclaimed',
+    'pending',
+    'consumed',
+    'inconclusive',
+    'replaced',
+    'missing receipt',
+    'another sender',
+    'fingerprint',
+  ])(
+    'preserves the original claim until a mined revert and an idle unused request are proven (%s)',
+    async (scenario) => {
+      const tx: EthHistory & Record<string, unknown> = {
+        id: 'retry',
+        type: Operation.EthBridgeOutgoing,
+        transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
+        to: '0xrecipient',
+        txId: '0xsigned',
+        hash: '0xrequest',
+        externalHash: '0xrevert',
+        externalNetwork: 1,
+        externalBlockId: '0xblock',
+        externalNetworkFee: '100',
+        payload: { note: 'saved' },
+      };
+      ethBridgeApiMock.getHistory.mockReturnValue(tx);
+      getEvmTransactionReceiptByHashMock.mockResolvedValue(
+        scenario === 'missing receipt' ? null : { status: 0, from: scenario === 'another sender' ? '0xother' : tx.to }
+      );
+      const getOutgoingClaimStatus = vi.fn(async () => {
+        if (scenario === 'replaced') tx.externalHash = '0xnewer';
+        if (scenario === 'fingerprint') tx.payload.evmSubmission = { nonce: 2 };
+        return ['replaced', 'fingerprint'].includes(scenario) ? 'unclaimed' : scenario;
+      });
+      const signExternalOutgoing = vi.fn();
+      const create = () =>
+        createReducer(
+          tx,
+          vi.fn((_, params) => Object.assign(tx, params)),
+          {
+            signExternalOutgoing,
+            getBridgeHistoryInstance: vi.fn().mockResolvedValue({ getOutgoingClaimStatus }),
+          }
+        );
+      await create().changeState(tx);
+      expect(signExternalOutgoing).not.toHaveBeenCalled();
+      if (scenario === 'unclaimed') {
+        expect(tx.transactionState).toBe(ETH_BRIDGE_STATES.EVM_REJECTED);
+        expect(tx.externalHash).toBeUndefined();
+        expect(tx.externalNetworkFee).toBeUndefined();
+        expect(tx.externalBlockId).toBeUndefined();
+        expect(tx.payload).toEqual({ note: 'saved', hashiRevertedClaims: ['0xrevert'] });
+        expect(getOutgoingClaimStatus).toHaveBeenCalledWith(tx.to, tx.hash, 1);
+        tx.transactionState = ETH_BRIDGE_STATES.EVM_SUBMITTED;
+        await create().process(tx);
+        expect(tx.transactionState).toBe(ETH_BRIDGE_STATES.EVM_REJECTED);
+        expect(signExternalOutgoing).not.toHaveBeenCalled();
+      } else {
+        expect(tx.externalHash).toBe(scenario === 'replaced' ? '0xnewer' : '0xrevert');
+        expect(tx.payload.hashiRevertedClaims).toBeUndefined();
+      }
+      expect(ethBridgeApiMock.transfer).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['revert', 'lost response'])(
+    'only prompts for a claim after an explicit second action following %s',
+    async (reason) => {
+      const tx: EthHistory & Record<string, unknown> = {
+        id: 'retry',
+        type: Operation.EthBridgeOutgoing,
+        transactionState: ETH_BRIDGE_STATES.EVM_SUBMITTED,
+        to: '0xrecipient',
+        txId: '0xsigned',
+        hash: '0xrequest',
+        externalNetwork: 1,
+        payload: reason === 'revert' ? { hashiRevertedClaims: ['0xrevert'] } : { hashiReadOnlyRecovery: true },
+      };
+      const signExternalOutgoing = vi.fn().mockResolvedValue({ hash: '0xnewer' });
+      const create = () =>
+        createReducer(
+          tx,
+          vi.fn((_, params) => Object.assign(tx, params)),
+          {
+            signExternalOutgoing,
+            getBridgeHistoryInstance: vi
+              .fn()
+              .mockResolvedValue({ findEthTxBySoraHash: vi.fn().mockResolvedValue(null) }),
+          }
+        );
+      await create().process(tx);
+      expect(tx.transactionState).toBe(ETH_BRIDGE_STATES.EVM_REJECTED);
+      expect(signExternalOutgoing).not.toHaveBeenCalled();
+      const confirmed = create();
+      await confirmed.changeState(tx);
+      await confirmed.changeState(tx);
+      expect(signExternalOutgoing).toHaveBeenCalledExactlyOnceWith(tx.id, expect.any(Function));
+      expect(tx).toMatchObject({ externalHash: '0xnewer', transactionState: ETH_BRIDGE_STATES.EVM_PENDING });
+      expect(ethBridgeApiMock.transfer).not.toHaveBeenCalled();
+    }
+  );
+
+  it('does not turn a stale tab’s status check into consent to send after another tab has archived the revert', async () => {
+    const tx: EthHistory & Record<string, unknown> = {
+      id: 'retry',
+      type: Operation.EthBridgeOutgoing,
+      transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
+      to: '0xrecipient',
+      txId: '0xsigned',
+      hash: '0xrequest',
+      externalNetwork: 1,
+      payload: { hashiRevertedClaims: ['0xrevert'] },
+    };
+    const signExternalOutgoing = vi.fn();
+    const reducer = createReducer(
+      tx,
+      vi.fn((_, params) => Object.assign(tx, params)),
+      {
+        signExternalOutgoing,
+        getActiveTransaction: vi.fn(() => ({ ...tx, externalHash: '0xrevert' })),
+      }
+    );
+    await reducer.process(tx);
+    expect(tx.transactionState).toBe(ETH_BRIDGE_STATES.EVM_REJECTED);
+    expect(signExternalOutgoing).not.toHaveBeenCalled();
+    expect(ethBridgeApiMock.transfer).not.toHaveBeenCalled();
+  });
+
+  it('stops at a matching reverted claim when recovering a wallet fingerprint', async () => {
+    const tx: EthHistory & Record<string, unknown> = {
+      id: 'retry',
+      type: Operation.EthBridgeOutgoing,
+      transactionState: ETH_BRIDGE_STATES.EVM_SUBMITTED,
+      to: '0xrecipient',
+      txId: '0xsigned',
+      hash: '0xrequest',
+      externalNetwork: 1,
+      payload: {
+        hashiRevertedClaims: ['0xrevert'],
+        evmSubmission: {
+          from: '0xrecipient',
+          to: '0xbridge',
+          nonce: 10,
+          data: '0x12',
+          value: '0',
+          startTimestamp: 100,
+        },
+      },
+    };
+    const signExternalOutgoing = vi.fn();
+    const findEthTxBySubmissionFingerprint = vi.fn().mockResolvedValue({ hash: '0xfailed', isError: '1' });
+    const reducer = createReducer(
+      tx,
+      vi.fn((_, params) => Object.assign(tx, params)),
+      {
+        signExternalOutgoing,
+        getBridgeHistoryInstance: vi.fn().mockResolvedValue({ findEthTxBySubmissionFingerprint }),
+      }
+    );
+    await reducer.changeState(tx);
+    expect(tx).toMatchObject({ externalHash: '0xfailed', transactionState: ETH_BRIDGE_STATES.EVM_PENDING });
+    expect(tx.payload.hashiRevertedClaims).toEqual(['0xrevert']);
+    expect(signExternalOutgoing).not.toHaveBeenCalled();
+    expect(ethBridgeApiMock.transfer).not.toHaveBeenCalled();
   });
 
   it('keeps polling through indexer lag and advances without a user Retry', async () => {
@@ -746,7 +1145,7 @@ describe('EthBridgeOutgoingReducer', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('asks for a fresh Ethereum signature when the restored matching transaction failed', async () => {
+  it('keeps an explorer-reported failed claim for a read-only receipt check instead of asking to sign', async () => {
     const tx = {
       id: 'tx-outgoing',
       type: Operation.EthBridgeOutgoing,
@@ -767,12 +1166,11 @@ describe('EthBridgeOutgoingReducer', () => {
     await reducer.onEvmSubmitted(tx.id, signExternalOutgoing);
 
     expect(findEthTxBySoraHash).toHaveBeenCalledWith('0xrecipient', '0xrequest-hash', 123);
-    expect(signExternalOutgoing).toHaveBeenCalledWith(tx.id, expect.any(Function));
-    expect(tx.externalHash).toBe('0xretry-evm-hash');
-    expect(tx.externalNetworkFee).toBe('0.01');
+    expect(signExternalOutgoing).not.toHaveBeenCalled();
+    expect(tx.externalHash).toBe('0xfailed-evm-hash');
   });
 
-  it('asks for a fresh Ethereum signature when the restored transaction receipt failed', async () => {
+  it('retains the failed receipt until the user checks the old claim status', async () => {
     const tx = {
       id: 'tx-outgoing',
       type: Operation.EthBridgeOutgoing,
@@ -790,13 +1188,14 @@ describe('EthBridgeOutgoingReducer', () => {
     const signExternalOutgoing = vi.fn().mockResolvedValue({ hash: '0xretry-evm-hash' });
     const reducer = createReducer(tx, updateTransaction, { getBridgeHistoryInstance, signExternalOutgoing });
 
-    getEvmTransactionReceiptByHashMock.mockResolvedValueOnce({ status: 0 });
-
     await reducer.onEvmSubmitted(tx.id, signExternalOutgoing);
-
+    tx.externalNetwork = 1;
+    tx.transactionState = ETH_BRIDGE_STATES.EVM_REJECTED;
+    getEvmTransactionReceiptByHashMock.mockResolvedValueOnce({ status: 0 });
+    await reducer.changeState(tx);
     expect(getEvmTransactionReceiptByHashMock).toHaveBeenCalledWith('0xfailed-evm-hash');
-    expect(signExternalOutgoing).toHaveBeenCalledWith(tx.id, expect.any(Function));
-    expect(tx.externalHash).toBe('0xretry-evm-hash');
+    expect(signExternalOutgoing).not.toHaveBeenCalled();
+    expect(tx.externalHash).toBe('0xfailed-evm-hash');
   });
 
   it('persists prepared EVM submission evidence before sending and clears it after a successful signature', async () => {

@@ -1,19 +1,23 @@
 import { FPNumber } from '@/lib/substrate/math';
 import { codec, fromCodec, percent, toCodec } from './amounts';
-import { remainingFeeReserveCodec } from './allocation';
+import { remainingFeeReserveCodec, spendableHoldingCodec } from './allocation';
 import { assessGoalTradeAdmission } from './goalAdmission';
 import { copyBotGoal, evaluateBotGoal } from './goals';
 import {
+  acceptsPaperQuote,
   applyPaperFill,
+  assertReplayCadence,
   copyStrategyConfig,
   decimalRatio,
   evaluateStrategy,
   parseBotPrice,
   portfolioPerformance,
+  recordEquityPoint,
   requiredStrategyCandles,
   valuePortfolio,
   validateStrategy,
   type PaperFill,
+  type ReplayFees,
 } from './engine';
 import {
   createPlaygroundBot,
@@ -21,6 +25,7 @@ import {
   type PlaygroundSettings,
   type PlaygroundSource,
 } from './playground';
+import { isDynamicPolicy } from './quote-target';
 import type {
   BacktestResult,
   BacktestTrade,
@@ -605,12 +610,6 @@ function fillCosts(bot: BotDefinition, fill: PaperFill, candle: BotCandle): Rese
   };
 }
 
-/** Each action uses the observed route and network costs for that swap direction. */
-interface ReplayFees {
-  buy: { feeCodec: string; swapFeePercent: string; priceImpactPercent: string };
-  sell: { feeCodec: string; swapFeePercent: string; priceImpactPercent: string };
-}
-
 /**
  * Replay the runtime's exact signal, next-close fill, and inventory rules. Keep
  * only the longest SMA window in signal evaluation, avoiding quadratic history
@@ -658,8 +657,9 @@ function* replay(
     current.state.previousSignal = warmup?.previousSignal;
     current.state = evaluateStrategy(current, [...context], context.at(-1)!.timestamp).state;
   }
-  const initial = valuePortfolio(current, candles[0]);
-  const equity = [{ timestamp: candles[0].timestamp - 1, value: initial, benchmark: initial }];
+  const opening = recordEquityPoint(current, candles[0].timestamp - 1, candles[0], fees);
+  const initial = opening.value;
+  const equity = [opening];
   const candidates: ResearchCandidate[] = [];
   const tradeMarkers: BacktestTrade[] = [];
   const costs: ResearchCosts = { networkFeeXor: '0', networkFeeInCapital: '0', swapFeeInCapital: '0' };
@@ -682,8 +682,10 @@ function* replay(
   let avoidedLoss = ZERO;
   let selectedCount = 0;
   const endpoint = candles[candles.length - 1];
+  // Every selected hourly study or validation fold has its own exclusive deadline, independent of warmup.
+  const expiresAt = endpoint.timestamp + HOUR;
   const window = requiredStrategyCandles(bot.strategy);
-  equity.push({ timestamp: candles[0].timestamp, value: initial, benchmark: initial });
+  equity.push({ ...opening, timestamp: candles[0].timestamp });
   for (let index = 0; index < candles.length - 1; index++) {
     const decisionCandle = candles[index];
     const execution = candles[index + 1];
@@ -691,20 +693,21 @@ function* replay(
     const decision = evaluateStrategy(
       { ...current, state: { ...current.state, lastTradeAt: 0 } },
       observed.slice(Math.max(0, context.length + index - window + 1), context.length + index + 1),
-      decisionCandle.timestamp
+      decisionCandle.timestamp,
+      fees
     );
     const proposal = decision.proposal;
     current.state = { ...decision.state, lastTradeAt: current.state.lastTradeAt };
-    // Allocation-blocked signals retain their direction and fail the balance gate.
-    // Other hold bars show a hypothetical buy, explicitly gated by no signal.
+    // A blocked round-trip sale still values the spendable lot. Keep hypothetical sizing for empty allocations.
     const noAllocation = proposal.reason === 'bots.events.noAllocation';
     const action = decision.blockedAction ?? (proposal.action === 'sell' ? 'sell' : 'buy');
-    const amount =
-      proposal.action !== 'hold'
-        ? proposal.amount
-        : noAllocation && action === 'sell'
-          ? rounded(decimalRatio(fp(bot.strategy.amount), parseBotPrice(decisionCandle.close)), bot.assetOut)
-          : bot.strategy.amount;
+    let amount = proposal.action === 'hold' ? (decision.blockedAmount ?? bot.strategy.amount) : proposal.amount;
+    if (decision.blockedAction === 'sell') {
+      if (noAllocation)
+        amount = rounded(decimalRatio(fp(bot.strategy.amount), parseBotPrice(decisionCandle.close)), bot.assetOut);
+      else if (bot.strategy.positionMode === 'round-trip')
+        amount = fromCodec(spendableHoldingCodec(current, bot.assetOut.address), bot.assetOut.decimals);
+    }
     const directionFees = fees[action];
     const fill = proposedFill(
       current,
@@ -715,7 +718,14 @@ function* replay(
       directionFees.swapFeePercent,
       directionFees.priceImpactPercent
     );
-    const checks = checksFor(current, fill, proposal.action !== 'hold' || noAllocation, execution);
+    const quoteSkipped =
+      proposal.action !== 'hold' &&
+      !acceptsPaperQuote(current, fill, decision.quoteReference, fees, {
+        at: execution.timestamp,
+        expiresAt,
+        saleTrend: decision.saleTrend,
+      });
+    const checks = checksFor(current, fill, !quoteSkipped && (proposal.action !== 'hold' || noAllocation), execution);
     if (current.goal) {
       checks.push({
         key: 'priceImpact',
@@ -745,11 +755,11 @@ function* replay(
       price: execution.close,
       amount,
       selected,
-      reason: proposal.reason,
+      reason: quoteSkipped ? 'bots.events.quoteSkipped' : proposal.reason,
       checks,
     };
     if (selected) {
-      current.portfolio = applyPaperFill(current, fill);
+      current.portfolio = applyPaperFill(current, fill, fees);
       current.state.lastTradeAt = execution.timestamp;
       if (current.goal) current.goalState = evaluateBotGoal(current, execution.timestamp, execution);
       if (trace)
@@ -788,14 +798,10 @@ function* replay(
       }
     }
     decisions.push(evidence);
-    const value = valuePortfolio(current, execution);
-    equity.push({
-      timestamp: execution.timestamp,
-      value,
-      benchmark: valuePortfolio(current, execution, current.portfolio.initial),
-    });
+    const point = recordEquityPoint(current, execution.timestamp, execution, fees);
+    equity.push(point);
     if (trace) {
-      const currentValue = fp(value);
+      const currentValue = fp(point.value);
       peak = peak.max(currentValue);
       if (peak.gt(ZERO)) drawdown = drawdown.max(decimalRatio(peak.sub(currentValue), peak).mul(HUNDRED));
     }
@@ -830,7 +836,7 @@ function* replay(
             trades: current.portfolio.trades,
             drawdownPercent: drawdown.toString(),
             returnPercent: fp(initial).gt(ZERO)
-              ? decimalRatio(fp(value).sub(fp(initial)), fp(initial))
+              ? decimalRatio(fp(point.value).sub(fp(initial)), fp(initial))
                   .mul(HUNDRED)
                   .toString()
               : '0',
@@ -971,6 +977,8 @@ function buyAndHoldBenchmark(bot: BotDefinition, source: ResearchSource, fees: R
   const initial = valuePortfolio(bot, candles[0], bot.portfolio.initial);
   const passive: BotDefinition = {
     ...bot,
+    // The passive benchmark invests all available capital once, independently of the strategy's lot size.
+    strategy: isDynamicPolicy(bot.strategy.quotePolicy) ? { ...bot.strategy, quotePolicy: undefined } : bot.strategy,
     policy: {
       ...bot.policy,
       maxTradeCodec: { ...bot.policy.maxTradeCodec, [bot.assetIn.address]: available.toString() },
@@ -998,7 +1006,7 @@ function buyAndHoldBenchmark(bot: BotDefinition, source: ResearchSource, fees: R
     { timestamp: candles[0].timestamp, value: initial, benchmark: initial },
     ...candles.slice(1).map((candle) => ({
       timestamp: candle.timestamp,
-      value: valuePortfolio(passive, candle),
+      value: valuePortfolio(passive, candle, undefined, fees),
       benchmark: valuePortfolio(passive, candle, passive.portfolio.initial),
     })),
   ];
@@ -1137,9 +1145,9 @@ function* researchSteps(
   const selected = copySource(source, settings, now);
   const strategy = options.strategy ? copyStrategyConfig(options.strategy) : undefined;
   const bot = makeBot(settings, assets, selected.history.candles[0], now, strategy);
+  assertReplayCadence(bot.strategy, selected.history.candles);
   if (options.goal !== undefined) bot.goal = copyEpisodeGoal(options.goal, settings, selected);
-  if (!bot.goal && options.outputTradeLimitCodec !== undefined)
-    throw new Error('bots.errors.config');
+  if (!bot.goal && options.outputTradeLimitCodec !== undefined) throw new Error('bots.errors.config');
   const hasWarmupCandles = options.warmupCandles !== undefined;
   const warmup = copyEpisodeWarmup(options.warmupCandles, selected.history.candles[0].timestamp);
   const outputTradeLimitCodec = options.outputTradeLimitCodec;
@@ -1154,12 +1162,15 @@ function* researchSteps(
     bot.policy.feeAsset.decimals
   );
   const feeCodec = toCodec(feeAmount, bot.policy.feeAsset.decimals);
+  if (strategy?.exitFloor === 'quote-target' && typeof settings.sellNetworkFeeXor !== 'string')
+    throw new Error('bots.errors.quote');
   const sellFeeCodec = toCodec(settings.sellNetworkFeeXor ?? settings.networkFeeXor, bot.policy.feeAsset.decimals);
   const sellNetworkFeeXor = fromCodec(sellFeeCodec, bot.policy.feeAsset.decimals);
   const sellSwapFeePercent = settings.sellSwapFeePercent ?? settings.swapFeePercent;
   const priceImpactPercent = settings.priceImpactPercent === undefined ? '0' : settings.priceImpactPercent;
   const sellPriceImpactPercent = settings.sellPriceImpactPercent === undefined ? '0' : settings.sellPriceImpactPercent;
   const fees: ReplayFees = {
+    slippagePercent: settings.slippagePercent,
     buy: { feeCodec, swapFeePercent: settings.swapFeePercent, priceImpactPercent },
     sell: { feeCodec: sellFeeCodec, swapFeePercent: sellSwapFeePercent, priceImpactPercent: sellPriceImpactPercent },
   };
@@ -1295,6 +1306,7 @@ export function runResearch(
 export function compareResearchResult(result: ResearchResult, warmupCandles = 0): ResearchEvaluationEvidence {
   const assumptions = result.assumptions;
   const fees: ReplayFees = {
+    slippagePercent: assumptions.slippagePercent,
     buy: {
       feeCodec: assumptions.feeCodec,
       swapFeePercent: assumptions.swapFeePercent,

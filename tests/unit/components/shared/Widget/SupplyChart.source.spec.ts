@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import chartLoaderSource from '@/composables/useStatsChart.ts?raw';
 import supplyChartSource from '@/components/shared/Widget/SupplyChart.vue?raw';
 
 describe('SupplyChart source', () => {
@@ -20,22 +21,16 @@ describe('SupplyChart source', () => {
     expect(supplyChartSource).toContain("import SelectToken from '@/components/shared/SelectAsset/SelectToken.vue';");
   });
 
-  it('refreshes supply data when the runtime indexer endpoint changes', () => {
-    expect(supplyChartSource).toContain('const indexerEndpoint = computed(() => {');
-    expect(supplyChartSource).toContain('watch(indexerEndpoint, (endpoint, previousEndpoint) => {');
-    expect(supplyChartSource).toContain('if (!endpoint || endpoint === previousEndpoint) return;');
-    expect(supplyChartSource).toContain('updateData();');
-  });
-
   it('applies an explicit supply axis range so small movements are visible', () => {
-    expect(supplyChartSource).toContain('const supplyRange = computed(() => getSupplyRange(data.value));');
-    expect(supplyChartSource).toContain('const mintBurnRange = computed(() => getMintBurnRange(data.value));');
+    expect(supplyChartSource).toContain('const supplyRange = computed(() => getSupplyRange(plot.value));');
+    expect(supplyChartSource).toContain('const mintBurnRange = computed(() => getMintBurnRange(plot.value));');
     expect(supplyChartSource).toContain('...(mintBurnRange.value ?? {}),');
     expect(supplyChartSource).toContain('...(supplyRange.value ?? {}),');
   });
 
   it('queries through the current wall-clock time so fresh snapshots after the bucket boundary are included', () => {
-    expect(supplyChartSource).toContain('const now = Math.floor(Date.now() / 1000);');
+    expect(chartLoaderSource).toContain('requestedAt.value = Date.now();');
+    expect(supplyChartSource).toContain('const now = Math.floor(nowMs / 1000);');
     expect(supplyChartSource).not.toContain('Math.floor(Date.now() / (seconds * 1000)) * seconds');
   });
 });

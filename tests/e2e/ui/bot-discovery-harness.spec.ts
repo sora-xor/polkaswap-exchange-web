@@ -151,8 +151,8 @@ test('finalist approval needs funding review and consent; campaign pause, unlock
   await expect(focusedCandidate.locator('.discovery-candidate-select')).toHaveAttribute('aria-pressed', 'false');
   const spotlight = page.getByTestId('discovery-candidate-spotlight');
   await expect(spotlight).toBeVisible();
-  await expect(spotlight.locator('[data-period="training"]')).toContainText('3%');
-  await expect(spotlight.locator('[data-period="holdout"]')).toContainText('3%');
+  await expect(spotlight.locator('[data-period="training"]')).toContainText('3.00%');
+  await expect(spotlight.locator('[data-period="holdout"]')).toContainText('3.00%');
   await expect(point).toBeInViewport();
   await spotlight.getByTestId('discovery-spotlight-view').click();
   await expect(focusedCandidate).toBeFocused();
@@ -160,7 +160,7 @@ test('finalist approval needs funding review and consent; campaign pause, unlock
   const comparison = page.getByTestId('discovery-finalist-compare');
   await expect(comparison).toBeVisible();
   await expect(comparison.getByTestId('discovery-finalist-card')).toHaveAttribute('data-finalist-id', candidateId!);
-  await expect(comparison).toContainText('3%');
+  await expect(comparison).toContainText('3.00%');
   await expect(comparison).toContainText('12');
   await page.getByTestId('discovery-review').click();
   await expect(page.getByTestId('discovery-authorize')).toHaveCount(0);
@@ -243,7 +243,7 @@ test('mobile finalist comparison keeps measured evidence readable without horizo
   await page.locator('.discovery-candidate-select').click();
   const comparison = page.getByTestId('discovery-finalist-compare');
   await expect(comparison).toBeVisible();
-  await expect(comparison).toContainText('3%');
+  await expect(comparison).toContainText('3.00%');
   await expect(comparison).toContainText('12');
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const metricSize = await comparison
@@ -291,8 +291,8 @@ test('crowded results remain inspectable and same-pair finalists keep their rule
   await second.click();
   const spotlight = chart.getByTestId('discovery-candidate-spotlight');
   await expect(spotlight).toHaveAttribute('data-candidate-id', 'candidate-2');
-  await expect(spotlight.locator('[data-period="training"]')).toContainText('3.00001%');
-  await expect(spotlight.locator('[data-period="holdout"]')).toContainText('1.5%');
+  await expect(spotlight.locator('[data-period="training"] dd[title="3.00001%"]')).toHaveText('3.00%');
+  await expect(spotlight.locator('[data-period="holdout"] dd[title="1.5%"]')).toHaveText('1.50%');
   await expect(second).toBeInViewport();
   await chart.screenshot({ path: testInfo.outputPath('mobile-populated-chart.png') });
   await interrupted.click();

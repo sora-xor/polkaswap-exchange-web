@@ -1,0 +1,1978 @@
+/** Minimum outputs for paper-only XOR strategies. Prices have 36 decimals. Amounts use token base units. */
+import { DAI } from '@/lib/substrate/sdk/assets/consts';
+import {
+  curveExpansionFits,
+  guardedRegime,
+  guardedRoute,
+  guardedOrder,
+  type GuardedBudget,
+  type GuardedRegime,
+} from './guarded-order';
+import { percent } from './amounts';
+import type { StrategyRules } from './strategy-rules';
+import type { BotAsset } from './types';
+
+type AdaptivePolicy =
+  | 'super-smart-adaptive'
+  | 'super-smart-shield'
+  | 'super-smart-edge'
+  | 'super-smart-pulse'
+  | 'super-smart-guarded'
+  | 'super-smart-curve'
+  | 'super-smart-orbit';
+type DynamicPolicy = 'super-smart-flex' | AdaptivePolicy;
+type SuperSmartPolicy = 'super-smart' | DynamicPolicy;
+type SmartPolicy = 'smart' | SuperSmartPolicy;
+type RecoveryPolicy = 'recovery-range' | 'recovery-swing' | SmartPolicy;
+type QuietPolicy = 'quiet-range' | 'quiet-swing' | RecoveryPolicy;
+type ReboundPolicy = 'rebound-range' | 'rebound-swing' | QuietPolicy;
+
+/** Missing on the original fixed 10% entry / 5% exit strategies. */
+export type QuotePolicy =
+  | 'range-switch'
+  | 'active-range'
+  | 'swing-return'
+  | 'swing-premium'
+  | 'session-swing'
+  | 'session-pulse'
+  | 'reserve-range'
+  | 'reserve-swing'
+  | ReboundPolicy
+  | 'momentum-range'
+  | 'momentum-swing';
+
+const HOUR = 3_600_000;
+
+/** Initial net sale gain as a percentage of the first order. */
+const SALE_TARGETS: Record<QuotePolicy, bigint> = {
+  smart: 25n,
+  'super-smart': 25n,
+  'super-smart-flex': 25n,
+  'super-smart-adaptive': 25n,
+  'super-smart-shield': 25n,
+  'super-smart-edge': 25n,
+  'super-smart-pulse': 25n,
+  'super-smart-guarded': 25n,
+  'super-smart-curve': 25n,
+  'super-smart-orbit': 25n,
+  'active-range': 5n,
+  'range-switch': 10n,
+  'swing-return': 2n,
+  'swing-premium': 8n,
+  'session-swing': 12n,
+  'session-pulse': 12n,
+  'reserve-range': 10n,
+  'reserve-swing': 10n,
+  'rebound-range': 10n,
+  'rebound-swing': 10n,
+  'recovery-range': 25n,
+  'recovery-swing': 25n,
+  'quiet-range': 10n,
+  'quiet-swing': 10n,
+  'momentum-range': 10n,
+  'momentum-swing': 10n,
+};
+
+/** Share the exact DAI identity check across the picker, historical replay and paper engine. */
+export function isPracticeDai(asset: BotAsset): boolean {
+  return asset.address === DAI.address && asset.decimals === DAI.decimals && asset.symbol === DAI.symbol;
+}
+
+/** Preserve the Curve recovery checks for later paper reviews. */
+export function usesCurveRules(policy?: string): policy is 'super-smart-curve' | 'super-smart-orbit' {
+  return policy === 'super-smart-curve' || policy === 'super-smart-orbit';
+}
+
+/** Versioned paper strategies with whole-lot marks and a persistent peak-equity budget. */
+export function usesGuardedRules(
+  policy?: string
+): policy is 'super-smart-guarded' | 'super-smart-curve' | 'super-smart-orbit' {
+  return policy === 'super-smart-guarded' || usesCurveRules(policy);
+}
+
+/** Retain Pulse's common entry and exit checks for subsequent reviews. */
+export function usesPulseRules(policy?: string): boolean {
+  return policy === 'super-smart-pulse' || usesGuardedRules(policy);
+}
+
+/**
+ * Only these review versions may risk additional opening capital.
+ * Older paper sessions must always open at their reviewed base.
+ */
+export function hasVariableOpening(policy?: string): boolean {
+  return policy === 'super-smart-edge' || usesPulseRules(policy);
+}
+
+/** Fee-dependent policies require the original directional fee review on each new bid. */
+export function isAdaptivePolicy(policy?: string): policy is AdaptivePolicy {
+  return policy === 'super-smart-adaptive' || policy === 'super-smart-shield' || hasVariableOpening(policy);
+}
+
+/** Previously reviewed paper bots keep their original sizing and sale policy. */
+export function isDynamicPolicy(policy?: string): policy is DynamicPolicy {
+  return policy === 'super-smart-flex' || isAdaptivePolicy(policy);
+}
+
+/** All Super Smart variants require continuous history and frozen price evidence. */
+export function isSuperSmartPolicy(policy?: string): policy is SuperSmartPolicy {
+  return policy === 'super-smart' || isDynamicPolicy(policy);
+}
+
+/** Automatic presets are paper-only and require the verified XOR to DAI pair. */
+export function isSmartPolicy(policy?: string): policy is SmartPolicy {
+  return policy === 'smart' || isSuperSmartPolicy(policy);
+}
+
+/** Recovery applies an extra execution-time check to the full lookback before buying. */
+export function isRecoveryPolicy(policy?: QuotePolicy): policy is RecoveryPolicy {
+  return policy === 'recovery-range' || policy === 'recovery-swing' || isSmartPolicy(policy);
+}
+
+/** Quiet presets also consider discounts during periods of low price movement. */
+export function isQuietPolicy(policy?: QuotePolicy): policy is QuietPolicy {
+  return policy === 'quiet-range' || policy === 'quiet-swing' || isRecoveryPolicy(policy);
+}
+
+/** These paper policies reserve impact headroom and use an entry cost allowance. */
+export function isReboundPolicy(policy?: QuotePolicy): policy is ReboundPolicy {
+  return policy === 'rebound-range' || policy === 'rebound-swing' || isQuietPolicy(policy);
+}
+
+/** Percentage of the reviewed impact limit available to a Rebound purchase. */
+export const REBOUND_BID_LIMIT_PERCENT = 95;
+/** Review prices the maximum lot, so even a smaller Dynamic bid keeps additional headroom. */
+export const DYNAMIC_BID_LIMIT_PERCENT = 85;
+
+/** Leave more room for the reverse swap on costly repeats or when little profit has been banked. */
+export function bidImpactLimit(
+  policy: QuotePolicy | undefined,
+  order: bigint,
+  fees: bigint,
+  settledGain?: bigint
+): 85 | 90 | 95 {
+  if (isDynamicPolicy(policy)) return DYNAMIC_BID_LIMIT_PERCENT;
+  return isSmartPolicy(policy) && settledGain !== undefined && (settledGain * 10n < order || fees * 100n > order * 12n)
+    ? 90
+    : REBOUND_BID_LIMIT_PERCENT;
+}
+
+/** Apply a percentage of the reviewed ceiling without rounding the quoted impact. */
+export function withinReboundBidImpact(
+  absoluteImpact: string,
+  ceiling: string,
+  limit: 85 | 90 | 95 = REBOUND_BID_LIMIT_PERCENT
+): boolean {
+  return percent(absoluteImpact).mul(100).lte(percent(ceiling).mul(limit));
+}
+
+/** Momentum entries use only prices already observed when the quote was requested. */
+export function isMomentumPolicy(policy?: QuotePolicy): boolean {
+  return policy === 'momentum-range' || policy === 'momentum-swing' || isReboundPolicy(policy);
+}
+
+/** These policies tighten late re-entry when earlier sales have earned little XOR. */
+export function isReservePolicy(policy?: QuotePolicy): boolean {
+  return policy === 'reserve-range' || policy === 'reserve-swing' || isMomentumPolicy(policy);
+}
+
+/** These paper policies can accept a loss during the last six hours of a fixed session. */
+export function isSessionPolicy(policy?: QuotePolicy): boolean {
+  return policy === 'session-swing' || policy === 'session-pulse' || isReservePolicy(policy);
+}
+
+/** Use the time left at execution. An omitted clock supplies only the initial display target. */
+export function quotePhase(
+  policy: QuotePolicy | undefined,
+  remainingMs: number | undefined,
+  firstPurchase = false
+): 'regular' | 'exit-only' | 'settle' {
+  if (!isSessionPolicy(policy) || remainingMs === undefined) return 'regular';
+  if (!Number.isSafeInteger(remainingMs) || remainingMs <= 0) throw new Error('bots.errors.session');
+  if (remainingMs <= 6 * HOUR) return 'settle';
+  if (firstPurchase && policy === 'quiet-range' && remainingMs <= 24 * HOUR) return 'exit-only';
+  return remainingMs <= 12 * HOUR ? 'exit-only' : 'regular';
+}
+
+/** Stored JSON can contain arrays or inherited property names. Never coerce them to a policy. */
+function isQuotePolicy(value: unknown): value is QuotePolicy {
+  return typeof value === 'string' && Object.hasOwn(SALE_TARGETS, value);
+}
+
+/** A frozen price and the extra percentage of principal required above the two fees. */
+export interface QuoteReference {
+  /** Calculated from completed closes, shared across sessions without mutable portfolio state. */
+  regime?: GuardedRegime;
+  /** Recent peak for an eligible first-purchase pullback. Frozen with the completed closes. */
+  pullbackHigh?: bigint;
+  /** Session-specific evidence, attached to a copy when freezing a guarded bid. */
+  budget?: GuardedBudget;
+  price36: bigint;
+  bufferPercent: bigint;
+  /** Independent bids calculated from the same completed observation, never the next pool. */
+  smart?: { firstPurchase: boolean; quiet: QuoteReference; momentum: QuoteReference; support?: DailySupport };
+  momentum?: {
+    quiet: boolean;
+    high36: bigint;
+    firstHigh?: bigint;
+    quartile?: bigint;
+    rebound?: ReboundPolicy;
+    recovery?: RecoverySignal;
+    blocked?: boolean;
+    breakEven?: boolean;
+    rising?: boolean;
+    /** Additional first-purchase prices on quiet days. The regular price is the full-window upper quartile. */
+    tightHigh?: bigint;
+    high48?: bigint;
+    peak?: bigint;
+    /** Frozen close after a decline, available only when buying again. */
+    pullback?: bigint;
+  };
+}
+
+/** Size the reviewed cap from the selected starting principal. Round down to a base unit. */
+export function superSmartMaximum(base: bigint): bigint {
+  if (typeof base !== 'bigint' || base <= 0n || (base * 3n) / 2n >= 1n << 128n) throw new Error('bots.errors.amount');
+  return (base * 3n) / 2n;
+}
+
+/** Recover the exact starting principal from the reviewed cap. Reject a noncanonical amount. */
+export function superSmartBase(maximum: bigint): bigint {
+  if (typeof maximum !== 'bigint' || maximum <= 0n) throw new Error('bots.errors.amount');
+  const base = (maximum * 2n + 2n) / 3n;
+  if (superSmartMaximum(base) !== maximum) throw new Error('bots.errors.amount');
+  return base;
+}
+
+/**
+ * Keep the reviewed ceiling within 30% of the 10 XOR paper balance for faster repeats.
+ * The fee comparison uses the starting order so a larger proposed trade cannot qualify itself.
+ */
+export function adaptiveRepeats(policy: QuotePolicy | undefined, maximum: bigint, fees?: bigint): boolean {
+  if (!isAdaptivePolicy(policy)) return false;
+  if (typeof fees !== 'bigint' || fees < 0n) throw new Error('bots.errors.quote');
+  return maximum <= 3n * 10n ** 18n && fees * 100n <= superSmartBase(maximum) * 12n;
+}
+
+/** Maximum opening before any gains. Round down and stay within the reviewed ceiling. */
+export function openingLimit(maximum: bigint, fees: bigint, policy?: QuotePolicy): bigint {
+  const base = superSmartBase(maximum);
+  if (!adaptiveRepeats('super-smart-edge', maximum, fees)) return base;
+  if (policy === 'super-smart-orbit') return (base * 6n) / 5n;
+  return usesCurveRules(policy) ? (base * 47n) / 40n : (base * 115n) / 100n;
+}
+
+/** Verify an exact enlarged principal on restore. Live admission also recomputes the frozen choice. */
+export function validOpeningIncrease(order: bigint, maximum: bigint, fees: bigint, policy?: QuotePolicy): boolean {
+  if (!hasVariableOpening(policy)) return false;
+  const base = superSmartBase(maximum);
+  const cap = openingLimit(maximum, fees, policy);
+  if (order <= base || order > cap) return false;
+  return (
+    order === cap || (policy === 'super-smart-orbit' && (order === (base * 47n) / 40n || order === (base * 23n) / 20n))
+  );
+}
+
+/** Only the first lot may use the smaller pullback or falling-market steps. */
+export function orbitReducedOpening(order: bigint, base: bigint): boolean {
+  return order > 0n && (order === (7n * base) / 8n || order === (39n * base) / 40n);
+}
+
+/** An enlarged opening risks initial capital. It must also fit the absolute 2.5% impact budget. */
+export function requiresLowImpact(
+  policy: QuotePolicy | undefined,
+  maximum: bigint,
+  order: bigint,
+  firstLot: boolean
+): boolean {
+  return hasVariableOpening(policy) && firstLot && order > superSmartBase(maximum);
+}
+
+/**
+ * Freeze one input from settled proceeds, reviewed directional fees and completed closes.
+ * Recompute from the same evidence on admission, before charging either fee.
+ */
+export function superSmartOrder(
+  maximum: bigint,
+  reference: QuoteReference,
+  settledGain?: bigint,
+  reviewedFees?: bigint
+): bigint {
+  let desired = proposedPrincipal(maximum, reference, settledGain, reviewedFees);
+  if (!usesGuardedRules(reference.momentum?.rebound)) return desired;
+  if (reviewedFees === undefined) return 0n;
+  const base = superSmartBase(maximum);
+  if (
+    usesCurveRules(reference.momentum.rebound) &&
+    settledGain !== undefined &&
+    desired > base &&
+    reference.budget &&
+    // The extra reversal hurdle applies to the faster reinvestment schedule.
+    // Costlier repeats retain their original support and peak-loss constraints.
+    adaptiveRepeats(reference.momentum.rebound, maximum, reviewedFees) &&
+    !curveExpansionFits(desired, maximum, reviewedFees, reference.budget)
+  )
+    desired = base;
+  return guardedOrder(desired, base, maximum, reviewedFees, reference.budget, reference.regime);
+}
+
+/** Upper bound from the original signal and settled proceeds, before execution risk. */
+function proposedPrincipal(
+  maximum: bigint,
+  reference: QuoteReference,
+  settledGain?: bigint,
+  reviewedFees?: bigint
+): bigint {
+  const base = superSmartBase(maximum);
+  const support = reference.smart?.support;
+  const recovery = reference.momentum?.recovery;
+  const policy = reference.momentum?.rebound;
+  if (
+    !isDynamicPolicy(policy) ||
+    !support?.sustained ||
+    !recovery ||
+    reference.smart?.firstPurchase !== (settledGain === undefined) ||
+    (settledGain !== undefined && typeof settledGain !== 'bigint')
+  )
+    throw new Error('bots.errors.strategy');
+  if (support.sustained.crash || recovery.high >= support.close * 2n) return base;
+  if (settledGain === undefined) {
+    // Require a discount in both elapsed time and distinct price observations.
+    if (
+      hasVariableOpening(policy) &&
+      reviewedFees !== undefined &&
+      reference.momentum?.quiet &&
+      support.events &&
+      support.events.median >= support.close &&
+      recovery.quartile * 100n >= support.close * 115n &&
+      support.sustained.second * 100n >= support.close * 120n
+    ) {
+      const limit = openingLimit(maximum, reviewedFees, policy);
+      if (policy !== 'super-smart-orbit' || limit === base || !reference.regime) return limit;
+      // Require a sustained 5% recovery before tilting the middle step up or down.
+      if (support.sustained.day * 100n < support.close * 105n) return (47n * base) / 40n;
+      return reference.regime.delayBps > 100n ? (23n * base) / 20n : limit;
+    }
+    if (
+      policy === 'super-smart-orbit' &&
+      reference.regime &&
+      reviewedFees !== undefined &&
+      adaptiveRepeats(policy, maximum, reviewedFees)
+    ) {
+      if (reference.pullbackHigh) return (7n * base) / 8n;
+      // Two widths of intraday travel can yield a 2% entry cushion even while
+      // prices are falling. Remove one sizing step in that conflicting regime.
+      if (
+        !reference.momentum?.quiet &&
+        reference.bufferPercent === 2n &&
+        reference.regime.trendBps < 0n &&
+        reference.regime.tailBps <= 1000n &&
+        2n * recovery.high < 3n * support.close
+      )
+        return (39n * base) / 40n;
+    }
+    return base;
+  }
+  if (settledGain <= 0n) return base;
+  const order = superSmartExpandedOrder(maximum, settledGain, policy, reviewedFees);
+  if (adaptiveRepeats(policy, maximum, reviewedFees)) {
+    // A one-hour jump alone cannot justify spending the additional reserve.
+    if (usesPulseRules(policy) && order > base + (3n * settledGain) / 5n && support.sustained.day < support.close)
+      return base;
+    // On a volatile day, require either a larger profit buffer or sustained recovery room.
+    if (
+      !reference.momentum?.quiet &&
+      settledGain * 100n < order * 45n &&
+      support.sustained.day * 100n < support.close * 115n
+    )
+      return base;
+  } else if (
+    support.sustained.day * 5n < support.close * 6n ||
+    (reference.bufferPercent === 25n && settledGain * 2n >= base)
+  ) {
+    // Below the daily support requirement, only a well funded repeat with
+    // support on two days and low reversal cost may still grow.
+    if (
+      policy === 'super-smart-orbit' &&
+      reviewedFees !== undefined &&
+      withinRepeatBudget(maximum, reviewedFees) &&
+      reference.momentum?.quiet &&
+      reference.bufferPercent !== 25n &&
+      support.sustained.second * 100n >= support.close * 115n &&
+      reference.regime &&
+      reference.regime.delayBps <= 200n &&
+      reference.regime.tailBps <= 1000n &&
+      reference.budget &&
+      reference.budget.impactBps <= 300n
+    ) {
+      if (
+        2n * settledGain >= order &&
+        order > base &&
+        order <= maximum &&
+        curveExpansionFits(order, maximum, reviewedFees, reference.budget)
+      )
+        return order;
+    }
+    return base;
+  }
+  return order;
+}
+
+/**
+ * Reinvest two thirds of settled gains up to 40% of the starting order. Beyond that
+ * point retain at least the same absolute cushion. Limit further exposure to 40%
+ * of the starting order plus one sixteenth of gains. Both limits round down.
+ */
+function repeatIncrease(base: bigint, gain: bigint): bigint {
+  const retained = (2n * base + 14n) / 15n;
+  const available = gain * 5n <= base * 2n ? (2n * gain) / 3n : gain - retained;
+  const limit = (2n * base) / 5n + gain / 16n;
+  return available < limit ? available : limit;
+}
+
+/** The only permitted larger principal, also checked when a stored paper position resumes. */
+export function superSmartExpandedOrder(
+  maximum: bigint,
+  settledGain: bigint,
+  policy: QuotePolicy = 'super-smart-flex',
+  reviewedFees?: bigint
+): bigint {
+  const base = superSmartBase(maximum);
+  if (typeof settledGain !== 'bigint') throw new Error('bots.errors.strategy');
+  if (settledGain <= 0n) return base;
+  const adaptive = adaptiveRepeats(policy, maximum, reviewedFees);
+  let increase = (settledGain * 3n) / 4n;
+  let limit = maximum;
+  if (adaptive) {
+    if (hasVariableOpening(policy)) {
+      // Begin with 60% of settled net gains.
+      let available = (3n * settledGain) / 5n;
+      if (usesCurveRules(policy)) {
+        // Release gains above a retained 3/16 of base continuously. Avoid a
+        // sudden increase when a settled lot takes gains past half the base.
+        const excess = settledGain - (3n * base + 15n) / 16n;
+        if (excess > available) available = excess;
+        const upper = (2n * settledGain) / 3n;
+        if (available > upper) available = upper;
+        if (policy === 'super-smart-orbit') {
+          // Beyond 9/16 of base, taper the marginal release from 2/3 to 2/5.
+          const taper = (3n * base + 8n * settledGain) / 20n;
+          if (available > taper) available = taper;
+        }
+      } else if (policy === 'super-smart-guarded' && settledGain * 2n >= base) available = (2n * settledGain) / 3n;
+      else if (usesPulseRules(policy)) {
+        // Between half and three fifths of the base, the faster release is
+        // bounded by the retained fifth and then by the 10% marginal schedule.
+        const room = settledGain - (base + 4n) / 5n;
+        const slow = (3n * base) / 10n + settledGain / 10n;
+        const release = room < slow ? room : slow;
+        if (release > available) available = release;
+      }
+      const cap =
+        policy === 'super-smart-orbit'
+          ? (9n * base) / 20n + settledGain / 32n
+          : (2n * base) / 5n + settledGain / (usesCurveRules(policy) ? 12n : 16n);
+      increase = available < cap ? available : cap;
+    } else if (policy === 'super-smart-shield') increase = repeatIncrease(base, settledGain);
+    else {
+      increase = (settledGain * 7n) / 10n;
+      limit = (base * 145n) / 100n;
+    }
+  }
+  if (
+    policy === 'super-smart-orbit' &&
+    !adaptive &&
+    reviewedFees !== undefined &&
+    withinRepeatBudget(maximum, reviewedFees)
+  ) {
+    // Beyond 40% of base, halve the marginal reinvestment rate for costlier repeats.
+    const cap = (3n * base) / 20n + (3n * settledGain) / 8n;
+    if (increase > cap) increase = cap;
+  }
+  const expanded = base + increase;
+  const order = expanded < limit ? expanded : limit;
+  // Sized so the 25% expiry loss allowance fits inside the bank. An unsold lot can lose more.
+  return settledGain * 4n >= order ? order : base;
+}
+
+/** Keep the displayed terms in sync with the policy saved in a paper bot. */
+export function quoteTermsKey(policy?: QuotePolicy): string {
+  if (policy === 'super-smart-orbit') return 'bots.studio.orbitTarget';
+  if (usesCurveRules(policy)) return 'bots.studio.curveTarget';
+  if (hasVariableOpening(policy)) return 'bots.studio.edgeTarget';
+  if (policy === 'super-smart-shield') return 'bots.studio.shieldTarget';
+  if (policy === 'super-smart-adaptive') return 'bots.studio.adaptiveTarget';
+  if (policy === 'super-smart-flex') return 'bots.studio.dynamicTarget';
+  if (isSuperSmartPolicy(policy)) return 'bots.studio.superSmartTarget';
+  if (policy === 'smart') return 'bots.studio.smartTarget';
+  if (isRecoveryPolicy(policy)) return 'bots.studio.recoveryTarget';
+  if (isReboundPolicy(policy)) return 'bots.studio.reboundTarget';
+  if (isMomentumPolicy(policy)) return 'bots.studio.momentumTarget';
+  if (isReservePolicy(policy)) return 'bots.studio.reserveTarget';
+  if (isSessionPolicy(policy)) return 'bots.studio.sessionTarget';
+  if (policy === 'swing-return') return 'bots.studio.swingReturnTarget';
+  if (policy === 'swing-premium') return 'bots.studio.swingPremiumTarget';
+  if (policy === 'range-switch') return 'bots.studio.rangeSwitchTarget';
+  if (policy === 'active-range') return 'bots.studio.activeRangeTarget';
+  return 'bots.studio.quoteTarget';
+}
+
+/** Keep entry, routing and settlement terms separate for long strategy reviews. */
+export function quoteTermKeys(policy?: QuotePolicy): string[] {
+  const keys = [quoteTermsKey(policy)];
+  if (usesGuardedRules(policy))
+    keys.push(policy === 'super-smart-orbit' ? 'bots.studio.orbitRisk' : 'bots.studio.guardedTarget');
+  if (isDynamicPolicy(policy)) keys.push('bots.studio.superSmartTarget');
+  if (isSuperSmartPolicy(policy)) keys.push('bots.studio.smartTarget');
+  if (policy === 'super-smart-orbit') keys.push('bots.studio.orbitRecoveryTarget');
+  else if (isSmartPolicy(policy))
+    keys.push(isDynamicPolicy(policy) ? 'bots.studio.dynamicRecoveryTarget' : 'bots.studio.recoveryTarget');
+  return keys;
+}
+
+/** Compact reviews and the editor use the same terms as the full overview. */
+export function quoteTerms(t: (key: string) => string, policy?: QuotePolicy): string {
+  return quoteTermKeys(policy)
+    .map((key) => t(key))
+    .join(' ');
+}
+
+/**
+ * Stop taking new exposure after a settled 10% gain in Active range. The initial
+ * allocation includes the fee reserve. Unsold tokens and hypothetical proceeds never count.
+ */
+export function xorTargetReached(policy: QuotePolicy | undefined, initial: bigint, balance: bigint): boolean {
+  return policy === 'active-range' && balance * 10n >= initial * 11n;
+}
+
+/** The first mandatory condition supplies the lookback. A range policy checks every exit offer. */
+export function quoteTargetWindow(rules: StrategyRules, policy?: QuotePolicy): number {
+  const first = rules.entry.conditions[0];
+  if (
+    rules.entry.operator !== 'all' ||
+    first?.kind !== 'deviation' ||
+    first.direction !== 'below' ||
+    !Number.isInteger(first.window) ||
+    first.window < 2 ||
+    first.window > 200
+  )
+    throw new Error('bots.errors.strategy');
+  if (policy === undefined) {
+    if (!first.threshold.startsWith('-')) throw new Error('bots.errors.strategy');
+  } else if (
+    !isQuotePolicy(policy) ||
+    first.window < 96 ||
+    first.window > 192 ||
+    rules.entry.conditions.length !== 1 ||
+    rules.exit !== null ||
+    !/^(0|[1-9]\d?|100)$/.test(first.threshold)
+  )
+    throw new Error('bots.errors.strategy');
+  return first.window;
+}
+
+/** Use the lower order statistic so a price spike never gets interpolated into the reference. */
+function rankedClose(prices: readonly bigint[], quartile: 1 | 2 | 3): bigint {
+  const sorted = [...prices].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return sorted[Math.floor(((sorted.length - 1) * quartile) / 4)];
+}
+
+/** A flat path or an up-move share of 40% or less keeps the additional entry cushion. */
+function weakRecovery(prices: readonly bigint[]): boolean {
+  let up = 0n;
+  let down = 0n;
+  for (let i = prices.length - 72; i < prices.length; i++) {
+    const change = prices[i] - prices[i - 1];
+    if (change > 0n) up += change;
+    else down -= change;
+  }
+  return up * 5n <= (up + down) * 2n;
+}
+
+/**
+ * A narrow day alone says little about the direction of a move. Waive the extra
+ * cushion only after a bounce or when the older peak has stayed out of reach
+ * for half a window. Wider days are handled separately.
+ */
+function narrowReference(prices: readonly bigint[]): QuoteReference {
+  const recent = prices.slice(Math.floor(prices.length / 2));
+  const recentLow = recent.reduce((a, b) => (a < b ? a : b));
+  const recentHigh = recent.reduce((a, b) => (a > b ? a : b));
+  const peak = prices.reduce((a, b) => (a > b ? a : b));
+  const bounced = prices[prices.length - 1] * 100n >= recentLow * 110n;
+  const lowerHigh = recentHigh * 100n <= peak * 85n;
+  return { price36: rankedClose(prices, 3), bufferPercent: bounced || lowerHigh ? 0n : 15n };
+}
+
+/** A smaller first bid cushion requires at least two range widths of travel within these 24 closes. */
+function reserveCushion(day: readonly bigint[], high: bigint, low: bigint, firstPurchase: boolean): bigint {
+  if (firstPurchase) {
+    let distance = 0n;
+    for (let i = 1; i < day.length; i++) {
+      const change = day[i] - day[i - 1];
+      distance += change < 0n ? -change : change;
+    }
+    if (distance >= 2n * (high - low)) return 2n;
+  }
+  return rankedClose(day, 3) === high ? 4n : 5n;
+}
+
+/** Freeze the extra bid at the signal close. The clock and fee checks belong to the fill. */
+function momentumReference(
+  prices: readonly bigint[],
+  policy: QuotePolicy,
+  firstPurchase: boolean
+): NonNullable<QuoteReference['momentum']> {
+  const day = prices.slice(-24);
+  const high = day.reduce((a, b) => (a > b ? a : b));
+  const low = day.reduce((a, b) => (a < b ? a : b));
+  const quiet = high * 100n < low * 112n;
+  const high36 = prices.slice(-36).reduce((a, b) => (a > b ? a : b));
+  const close = day[23];
+  const base = { quiet, high36 };
+  if (!firstPurchase || high === low || (quiet && (close - low) * 4n < high - low)) return base;
+  const threeDays = prices[prices.length - 72];
+  if (policy === 'momentum-range') {
+    if (high * 10n >= low * 14n || close * 10n >= prices[0] * 11n) return base;
+    const rising = close * 100n >= (quiet ? day[0] * 102n : threeDays * 105n);
+    return rising ? { ...base, firstHigh: high } : base;
+  }
+  if (high * 2n >= low * 3n || close * 100n < threeDays * 103n) return base;
+  const twoDays = prices.slice(-48);
+  const bottom = twoDays.reduce((a, b) => (a < b ? a : b));
+  const top = twoDays.reduce((a, b) => (a > b ? a : b));
+  if (!quiet && (close - bottom) * 4n < (top - bottom) * 3n) return base;
+  return { ...base, firstHigh: high, quartile: rankedClose(prices, 3) };
+}
+
+/** Immutable price tests for a Recovery decision. No execution-hour prices enter these comparisons. */
+interface RecoverySignal {
+  quartile: bigint;
+  high: bigint;
+  day: bigint;
+  steady: boolean;
+  surge: boolean;
+  rising: boolean;
+  compact: boolean;
+  dip: boolean;
+}
+
+/** Track both the recent and full-window peaks so a stale quartile alone cannot justify a late purchase. */
+function recoverySignal(
+  prices: readonly bigint[],
+  regular: QuoteReference,
+  day: readonly bigint[],
+  high: bigint,
+  low: bigint
+): RecoverySignal {
+  const close = day[23];
+  const quiet = high * 100n < low * 112n;
+  const two = prices.slice(-48);
+  const top = two.reduce((a, b) => (a > b ? a : b));
+  const bottom = two.reduce((a, b) => (a < b ? a : b));
+  const peak = prices.reduce((a, b) => (a > b ? a : b));
+  const trough = prices.reduce((a, b) => (a < b ? a : b));
+  const nearHigh = high > low && (close - low) * 4n >= (high - low) * 3n;
+  return {
+    quartile: quiet ? regular.price36 : rankedClose(prices, 3),
+    high: peak,
+    day: high,
+    steady: quiet && regular.bufferPercent === 0n && close >= day[0] && close >= two[0],
+    surge: high * 100n < low * 105n && nearHigh,
+    rising:
+      quiet &&
+      nearHigh &&
+      (close - bottom) * 4n >= (top - bottom) * 3n &&
+      close * 100n >= day[0] * 101n &&
+      close * 100n >= two[0] * 101n,
+    compact: top * 100n < bottom * 112n && close >= prices[prices.length - 72],
+    dip:
+      peak >= 2n * trough &&
+      high * 100n > low * 120n &&
+      high * 2n < low * 3n &&
+      close * 100n <= two[0] * 85n &&
+      (close - low) * 4n <= high - low,
+  };
+}
+
+/**
+ * A moderate daily move needs a wider backdrop. On quiet days require the recovery
+ * to hold across both the 24 and 48 completed closes before allowing an extra bid.
+ * Repeat entries use their own signal and never inherit a first-purchase exception.
+ */
+function reboundReference(
+  prices: readonly bigint[],
+  policy: ReboundPolicy,
+  firstPurchase: boolean,
+  regular: QuoteReference
+): QuoteReference {
+  const day = prices.slice(-24);
+  const high = day.reduce((a, b) => (a > b ? a : b));
+  const low = day.reduce((a, b) => (a < b ? a : b));
+  const quiet = high * 100n < low * 112n;
+  const close = day[23];
+  const threeDays = prices[prices.length - 72];
+  const rising = close * 100n >= threeDays * 103n;
+  const useQuiet = isQuietPolicy(policy);
+  const high36 = prices.slice(-36).reduce((a, b) => (a > b ? a : b));
+  const signal: NonNullable<QuoteReference['momentum']> = { quiet, high36, rebound: policy };
+  if (isRecoveryPolicy(policy)) signal.recovery = recoverySignal(prices, regular, day, high, low);
+  const base = { ...regular, momentum: signal };
+  if (!firstPurchase) {
+    signal.rising = quiet && rising;
+    if (useQuiet && close * 100n <= threeDays * 90n) signal.pullback = close;
+    return base;
+  }
+  if (high * 100n >= low * 136n) return base;
+
+  const twoDays = prices.slice(-48);
+  const bottom = twoDays.reduce((a, b) => (a < b ? a : b));
+  const top = twoDays.reduce((a, b) => (a > b ? a : b));
+  if (!quiet && high * 100n <= low * 120n) {
+    const peak = prices.reduce((a, b) => (a > b ? a : b));
+    const trough = prices.reduce((a, b) => (a < b ? a : b));
+    if (peak * 100n < trough * 136n) return { ...regular, momentum: { ...signal, blocked: true } };
+    if (top * 100n >= bottom * 140n) return { ...regular, momentum: { ...signal, firstHigh: high, breakEven: true } };
+    if (high * 100n < low * 115n) base.bufferPercent = 6n;
+  }
+  if (quiet) {
+    if (useQuiet) {
+      if (high * 100n < low * 105n && top * 100n < bottom * 112n) signal.tightHigh = high;
+      if (close * 100n >= threeDays * 105n) signal.high48 = top;
+      if (regular.bufferPercent === 0n && close * 100n <= threeDays * 95n)
+        signal.peak = prices.reduce((a, b) => (a > b ? a : b));
+    }
+    if (
+      high === low ||
+      close < day[0] ||
+      close * 100n < twoDays[0] * 101n ||
+      (close - low) * 4n < high - low ||
+      (close - bottom) * 4n < top - bottom
+    )
+      return base;
+  } else if ((useQuiet ? close < threeDays : !rising) || (close - bottom) * 4n < (top - bottom) * 3n) return base;
+  return { ...base, momentum: { ...signal, firstHigh: high, quartile: rankedClose(prices, 3) } };
+}
+
+/** Frozen hourly and price-change statistics. All prices have 36 decimals. */
+interface DailySupport {
+  start: bigint;
+  end: bigint;
+  close: bigint;
+  median: bigint;
+  lowerQuartile: bigint;
+  sustained: { halfDay: bigint; day: bigint; second: bigint; recovered: boolean; crash: boolean; pullback?: boolean };
+  events?: { median: bigint; quartile: bigint; falling: boolean };
+}
+
+/** Highest level reached by both closes of an adjacent pair inside [start, end). */
+function sustainedHigh(prices: readonly bigint[], start: number, end: number): bigint {
+  let best = 0n;
+  for (let i = start + 1; i < end; i++) {
+    const lower = prices[i] < prices[i - 1] ? prices[i] : prices[i - 1];
+    if (lower > best) best = lower;
+  }
+  return best;
+}
+
+/**
+ * Anchor complete days at the signal close. Count each day once, including tied peaks.
+ * Super Smart lookbacks contain at least four complete days. Ignore any older partial day.
+ */
+function sustainedSupport(prices: readonly bigint[], adaptive: boolean): DailySupport['sustained'] {
+  const end = prices.length;
+  const close = prices[end - 1];
+  const previous = prices[end - 49];
+  const day = sustainedHigh(prices, end - 24, end);
+  let best = day;
+  let second = 0n;
+  for (let stop = end - 24; stop >= 24; stop -= 24) {
+    const peak = sustainedHigh(prices, stop - 24, stop);
+    if (peak > best) {
+      second = best;
+      best = peak;
+    } else if (peak > second) second = peak;
+  }
+  return {
+    halfDay: sustainedHigh(prices, end - 12, end),
+    day,
+    second,
+    recovered: close >= prices[end - 25] && close >= previous,
+    crash: close * 10n <= previous * 7n,
+    ...(adaptive ? { pullback: close * 100n <= prices[end - 25] * 94n || close * 100n <= previous * 94n } : {}),
+  };
+}
+
+/**
+ * Freeze the weakest move among the top tenth of trailing 24-hour moves. Cross products
+ * preserve ties and sub-basis-point differences without storing a rounded percentage.
+ */
+function dailySupport(prices: readonly bigint[], adaptive: boolean): DailySupport {
+  // Give each contiguous run one vote. Returning to a previous price is a new observation.
+  const runs = prices.filter((price, i) => i === 0 || price !== prices[i - 1]);
+  const close = prices[prices.length - 1];
+  const events =
+    runs.length >= 24
+      ? {
+          median: rankedClose(runs, 2),
+          quartile: rankedClose(runs, 3),
+          falling: close < prices[prices.length - 49],
+        }
+      : undefined;
+  const moves = prices.slice(24).map((end, i) => ({ start: prices[i], end }));
+  moves.sort((a, b) => {
+    const difference = a.end * b.start - b.end * a.start;
+    return difference > 0n ? -1 : difference < 0n ? 1 : 0;
+  });
+  return {
+    ...moves[Math.ceil(moves.length / 10) - 1],
+    close,
+    median: rankedClose(prices.slice(-24), 2),
+    lowerQuartile: rankedClose(prices, 1),
+    sustained: sustainedSupport(prices, adaptive),
+    ...(events && { events }),
+  };
+}
+
+/**
+ * Screen a quiet pullback using distinct prices as well as elapsed time.
+ * Require a preceding downtick and a recent high 6% to under 24% above the close.
+ * A thin sample needs a narrow range. A deeper dislocation needs two days of
+ * support and a close in the bottom quartile with a recent full-window peak.
+ */
+function orbitPullbackHigh(prices: readonly bigint[], reference: QuoteReference): bigint | undefined {
+  const support = reference.smart?.support;
+  const signal = reference.momentum;
+  const recovery = signal?.recovery;
+  if (
+    !support ||
+    !signal?.quiet ||
+    !recovery ||
+    !reference.regime ||
+    reference.regime.tailBps > 1000n ||
+    support.sustained.crash ||
+    recovery.high >= 2n * support.close
+  )
+    return;
+  const { close } = support;
+  let prior = prices.length - 2;
+  while (prior >= 0 && prices[prior] === close) prior--;
+  if (prior < 0 || prices[prior] <= close) return;
+  const high = prices.slice(-48).reduce((a, b) => (a > b ? a : b));
+  if (100n * high < 106n * close || 100n * high >= 124n * close) return;
+  let changes = 0;
+  for (let i = prices.length - 23; i < prices.length; i++) if (prices[i] !== prices[i - 1]) changes++;
+  const quiet =
+    (!support.events || changes <= 2) &&
+    recovery.quartile * 100n >= close * 102n &&
+    recovery.high * 100n < close * 112n;
+  const deep =
+    recovery.quartile * 100n >= close * 106n &&
+    support.sustained.second * 10n >= close * 11n &&
+    high === recovery.high &&
+    close <= support.lowerQuartile;
+  return quiet || deep ? high : undefined;
+}
+
+/**
+ * Freeze a bid from completed closes, including the signal close. In a wide daily range,
+ * an older average may be stale. Shorten the lookback and demand more room for a recovery.
+ */
+export function quoteReference(
+  closes: readonly bigint[],
+  rules: StrategyRules,
+  policy?: QuotePolicy,
+  firstPurchase = false
+): QuoteReference {
+  const window = quoteTargetWindow(rules, policy);
+  const prices = closes.slice(-window);
+  if (prices.length !== window || prices.some((p) => p <= 0n)) throw new Error('bots.errors.history');
+  if (isSmartPolicy(policy)) {
+    const condition = rules.entry.conditions[0];
+    if (condition.kind !== 'deviation') throw new Error('bots.errors.strategy');
+    /** A custom Studio lookback is an upper bound on every member's history. */
+    const member = (id: 'quiet-range' | 'momentum-range', hours: number) =>
+      quoteReference(
+        prices,
+        {
+          ...rules,
+          entry: { operator: 'all', conditions: [{ ...condition, window: Math.min(window, hours) }] },
+        },
+        id,
+        firstPurchase
+      );
+    const regular = quoteReference(prices, rules, 'reserve-range', firstPurchase);
+    const recovery = reboundReference(prices, policy, firstPurchase, regular);
+    const reference: QuoteReference = {
+      ...recovery,
+      ...(usesGuardedRules(policy) ? { regime: guardedRegime(prices) } : {}),
+      smart: {
+        firstPurchase,
+        quiet: member('quiet-range', 120),
+        momentum: member('momentum-range', 144),
+        ...(isSuperSmartPolicy(policy) ? { support: dailySupport(prices, isAdaptivePolicy(policy)) } : {}),
+      },
+    };
+    if (policy === 'super-smart-orbit' && firstPurchase) reference.pullbackHigh = orbitPullbackHigh(prices, reference);
+    return reference;
+  }
+  if (policy && isMomentumPolicy(policy)) {
+    const regular = quoteReference(prices, rules, 'reserve-range', firstPurchase);
+    if (isReboundPolicy(policy)) return reboundReference(prices, policy, firstPurchase, regular);
+    return {
+      ...regular,
+      momentum: momentumReference(prices, policy, firstPurchase),
+    };
+  }
+  if (policy) {
+    const day = prices.slice(-24);
+    const high = day.reduce((a, b) => (a > b ? a : b));
+    const low = day.reduce((a, b) => (a < b ? a : b));
+    if (isSessionPolicy(policy)) {
+      if (high * 100n < low * 112n) return narrowReference(prices);
+      if (high * 100n >= low * 150n) return { price36: rankedClose(day, 3), bufferPercent: 25n };
+      if (high * 100n <= low * 120n) {
+        if (isReservePolicy(policy))
+          return { price36: high, bufferPercent: reserveCushion(day, high, low, firstPurchase) };
+        return { price36: high, bufferPercent: policy === 'session-pulse' && firstPurchase ? 2n : 5n };
+      }
+      // Reserve swing can use a recent peak only before the first fill of this session.
+      const allowPeak = policy === 'session-swing' || (policy === 'reserve-swing' && firstPurchase);
+      if (allowPeak && day.slice(-12).includes(high) && prices.every((p) => p <= high)) {
+        return { price36: high, bufferPercent: policy === 'reserve-swing' ? 8n : 5n };
+      }
+      return { price36: rankedClose(day, 3), bufferPercent: 10n };
+    }
+    if (policy === 'swing-return' || policy === 'swing-premium') {
+      if (high * 100n < low * 112n) return narrowReference(prices);
+      const extra = policy === 'swing-premium' && high * 100n >= low * 150n;
+      return { price36: rankedClose(day, 3), bufferPercent: extra ? 20n : 15n };
+    }
+    const active = policy === 'active-range';
+    if (high * 100n >= low * 115n) {
+      const rising = day[23] > day[18];
+      return { price36: rankedClose(day, active || rising ? 3 : 2), bufferPercent: 15n };
+    }
+    if (active) return { price36: rankedClose(prices, 3), bufferPercent: 0n };
+  }
+  return {
+    price36: prices.reduce((a, b) => a + b) / BigInt(window),
+    bufferPercent: policy === undefined ? 10n : weakRecovery(prices) ? 5n : 0n,
+  };
+}
+
+/** Round up so one fractional base unit never weakens the target. */
+function target(order: bigint, buyFee: bigint, sellFee: bigint, percent: bigint): bigint {
+  if (order <= 0n || buyFee < 0n || sellFee < 0n || percent < 0n || percent > 100n)
+    throw new Error('bots.errors.amount');
+  return order + buyFee + sellFee + (order * percent + 99n) / 100n;
+}
+
+/** Round a quoted minimum up to whole base units of the output token. */
+function quotedMinimum(xor: bigint, scale: bigint, price: bigint): bigint {
+  if (typeof price !== 'bigint' || price <= 0n) throw new Error('bots.errors.history');
+  return (xor * scale + price - 1n) / price;
+}
+
+/**
+ * Check the actual offer as well as the minimum output. When little time remains, a large
+ * discount to the upper quartile without enough room at the peak can follow a sudden drop.
+ * A missing settled gain identifies the first purchase. A zero settled gain is a repeat.
+ */
+export function acceptsRecoveryBid(
+  reference: QuoteReference,
+  remainingMs: number,
+  decimals: number,
+  order: bigint,
+  buyFee: bigint,
+  sellFee: bigint,
+  output: bigint,
+  settledGain?: bigint
+): boolean {
+  const signal = reference.momentum;
+  const evidence = signal?.recovery;
+  if (
+    !isRecoveryPolicy(signal?.rebound) ||
+    signal?.blocked ||
+    !evidence ||
+    !Number.isSafeInteger(remainingMs) ||
+    remainingMs <= 0 ||
+    !Number.isInteger(decimals) ||
+    decimals < 0 ||
+    decimals > 36 ||
+    typeof order !== 'bigint' ||
+    order <= 0n ||
+    typeof output !== 'bigint' ||
+    output <= 0n ||
+    typeof buyFee !== 'bigint' ||
+    buyFee < 0n ||
+    typeof sellFee !== 'bigint' ||
+    sellFee < 0n ||
+    (settledGain !== undefined && typeof settledGain !== 'bigint')
+  )
+    return false;
+  const { high, quartile, day, steady, surge, rising, compact, dip } = evidence;
+  if (
+    typeof high !== 'bigint' ||
+    typeof quartile !== 'bigint' ||
+    typeof day !== 'bigint' ||
+    quartile <= 0n ||
+    day <= 0n ||
+    high < quartile ||
+    high < day ||
+    [steady, surge, rising, compact, dip].some((flag) => typeof flag !== 'boolean')
+  )
+    return false;
+  if (
+    remainingMs <= 48 * HOUR &&
+    settledGain !== undefined &&
+    reference.bufferPercent === 25n &&
+    (settledGain * 100n < order * 10n || (isSuperSmartPolicy(signal.rebound) && remainingMs <= 24 * HOUR))
+  )
+    return false;
+  // In the last day a price already above both prior closes leaves little time for another recovery.
+  if (
+    isDynamicPolicy(signal.rebound) &&
+    remainingMs <= 24 * HOUR &&
+    settledGain !== undefined &&
+    reference.smart?.support?.sustained?.recovered !== false
+  )
+    return false;
+  const repeat = hasVariableOpening(signal.rebound) && settledGain !== undefined;
+  if (repeat && remainingMs <= 26 * HOUR && reference.bufferPercent === 25n) {
+    // A stale peak twice the sustained daily price cannot support a volatile late entry.
+    const sustained = reference.smart?.support?.sustained?.day;
+    if (typeof sustained !== 'bigint' || high >= 2n * sustained) return false;
+  }
+  // Leave room to settle before budgeting five full recovery days.
+  const unprotected = repeat && settledGain * 4n < order;
+  const opening = usesCurveRules(signal.rebound) && settledGain === undefined;
+  if (opening && remainingMs <= 126 * HOUR) {
+    // A daily rebound below the two-day close needs cost coverage at the
+    // second-highest sustained daily price, independent of an isolated spike.
+    const sustained = reference.smart?.support?.sustained;
+    if (!reference.regime || !sustained || typeof sustained.second !== 'bigint' || sustained.second <= 0n) return false;
+    if (reference.regime.trendBps > 0n && !sustained.recovered) {
+      const scale = 10n ** BigInt(36 + decimals - 18);
+      if (output * sustained.second < (order + buyFee + sellFee) * scale) return false;
+    }
+  }
+  if (remainingMs > (unprotected ? 126 : opening ? 122 : 120) * HOUR) return true;
+  const scale = 10n ** BigInt(36 + decimals - 18);
+  const covered = entryCost(order, buyFee, sellFee);
+  return (
+    output < quotedMinimum(covered + (order * 15n + 99n) / 100n, scale, quartile) ||
+    output >= quotedMinimum(covered + (order * 40n + 99n) / 100n, scale, high)
+  );
+}
+
+/** Include the minimum network allowance only when screening an entry. */
+function entryCost(order: bigint, buyFee: bigint, sellFee: bigint): bigint {
+  const full = target(order, buyFee, sellFee, 0n);
+  const provision = target(order, 0n, 0n, 9n);
+  return provision > full ? provision : full;
+}
+
+/**
+ * Each extra first bid must clear its own reference AND its applicable quartile floor.
+ * Compare the qualifying bids only after converting both legs to output base units.
+ */
+function openingMinimum(
+  signal: NonNullable<QuoteReference['momentum']>,
+  remainingMs: number,
+  price36: bigint,
+  order: bigint,
+  covered: bigint,
+  scale: bigint,
+  regular: bigint
+): bigint {
+  const { rebound, quiet, firstHigh, quartile } = signal;
+  const cutoff = rebound === 'rebound-range' ? 72 : rebound ? 48 : 96;
+  const recovery = isRecoveryPolicy(rebound) ? signal.recovery : undefined;
+  if (recovery && remainingMs <= 24 * HOUR) {
+    const floor = quotedMinimum(covered + (order * 10n + 99n) / 100n, scale, price36);
+    return floor > regular ? floor : regular;
+  }
+  if (!recovery && remainingMs <= cutoff * HOUR) return regular;
+  const affordable = (covered - order) * 100n <= order * 12n;
+  let minimum = regular;
+  /** Positive cushions round up and allowed shortfalls round down. */
+  function consider(price: bigint, cushion: bigint, floorPrice?: bigint, shortfall = 15n) {
+    const value = covered + (order * cushion + (cushion > 0n ? 99n : 0n)) / 100n;
+    let bid = quotedMinimum(value, scale, price);
+    if (floorPrice !== undefined) {
+      const floor = quotedMinimum(covered - (order * shortfall) / 100n, scale, floorPrice);
+      if (floor > bid) bid = floor;
+    }
+    if (bid < minimum) minimum = bid;
+  }
+  if (recovery) {
+    const { day, high, quartile: upper } = recovery;
+    if (affordable && (recovery.rising || (remainingMs > 48 * HOUR && recovery.compact))) consider(day, -6n, upper);
+    if (remainingMs > 120 * HOUR) {
+      if (recovery.surge) consider(high, 50n, upper);
+      if (recovery.steady) consider(high, 10n, upper, 5n);
+      if (affordable && recovery.dip) consider(day, 20n, upper, 0n);
+    }
+    if (remainingMs <= cutoff * HOUR) return minimum;
+  }
+  if (firstHigh !== undefined && (!quiet || affordable))
+    consider(firstHigh, quiet ? -6n : rebound && signal.breakEven ? 0n : 6n, quartile);
+  if (isQuietPolicy(rebound) && quiet) {
+    if (affordable && signal.tightHigh !== undefined) consider(signal.tightHigh, -6n, price36, 10n);
+    if (signal.high48 !== undefined) consider(signal.high48, 6n, price36);
+    if (remainingMs > 96 * HOUR && signal.peak !== undefined) consider(signal.peak, 10n, price36, 5n);
+  }
+  return minimum;
+}
+
+/** Which bid admitted a Smart purchase. A confirmed bid needs both short-window strategies. */
+export type SmartBid = 'recovery-range' | 'recovery-swing' | 'confirmed';
+
+/**
+ * Screen expensive Super Smart openings and repeats without
+ * enough settled gains to absorb a 25% settlement loss. Historical marks are scenarios,
+ * never executable prices. The extra 1% allowance is not debited from the wallet.
+ */
+function superSmartMinimum(
+  support: DailySupport,
+  { high, day, quartile }: RecoverySignal,
+  quiet: boolean,
+  scale: bigint,
+  order: bigint,
+  fees: bigint,
+  settledGain?: bigint
+): bigint {
+  if (
+    !support.sustained ||
+    [
+      support.start,
+      support.end,
+      support.close,
+      support.median,
+      support.lowerQuartile,
+      day,
+      high,
+      quartile,
+      support.sustained.halfDay,
+      support.sustained.day,
+      support.sustained.second,
+    ].some((price) => typeof price !== 'bigint' || price <= 0n || price > high) ||
+    support.sustained.halfDay > support.sustained.day ||
+    support.sustained.day > day ||
+    typeof support.sustained.recovered !== 'boolean' ||
+    typeof support.sustained.crash !== 'boolean' ||
+    (support.sustained.recovered && support.sustained.crash) ||
+    support.close > day ||
+    support.median > day ||
+    support.lowerQuartile > quartile ||
+    (support.events !== undefined &&
+      (!support.events ||
+        typeof support.events.falling !== 'boolean' ||
+        typeof support.events.median !== 'bigint' ||
+        typeof support.events.quartile !== 'bigint' ||
+        support.events.median <= 0n ||
+        support.events.median > support.events.quartile ||
+        support.events.quartile > high))
+  )
+    throw new Error('bots.errors.strategy');
+  if (settledGain === undefined ? fees * 100n <= order * 12n : settledGain * 4n >= order) return 0n;
+
+  const cost = order + fees;
+  const hurdle = entryCost(order, fees, 0n) - order + (order + 99n) / 100n;
+  const supported = support.end * order >= support.start * (order + hurdle);
+  const discount = supported ? 0n : quotedMinimum(cost + 3n * hurdle, scale, high);
+  // In a narrow daily range, the full lookback's upper quartile can independently cover costs.
+  const quietFloor = quiet ? quotedMinimum(cost, scale, quartile) : undefined;
+  let minimum = discount;
+  if (settledGain !== undefined) {
+    // Either cover the session at the signal close or clear another hurdle at the daily high.
+    const atClose = quotedMinimum(cost - settledGain, scale, support.close);
+    const atHigh = quotedMinimum(cost + hurdle, scale, day);
+    const repeat = atClose < atHigh ? atClose : atHigh;
+    if (repeat > minimum) minimum = repeat;
+  }
+  return quietFloor !== undefined && quietFloor < minimum ? quietFloor : minimum;
+}
+
+/** Fraction of a quote withheld on each leg, expressed as a ratio rather than a percentage. */
+type Slippage = { numerator: bigint; denominator: bigint };
+
+/**
+ * Budget for the network allowance and the two compounded slippage haircuts.
+ * This is a screen on principal only. Fills still pay the actual fees and pool costs.
+ */
+function withinQuietBudget(order: bigint, covered: bigint, slippage?: Slippage, limit = 11n): boolean {
+  if (!slippage) return false;
+  const { numerator: s, denominator: d } = slippage;
+  if (typeof s !== 'bigint' || typeof d !== 'bigint' || s < 0n || s >= d) return false;
+  const haircut = s * (2n * d - s);
+  return 100n * ((covered - order) * d * d + order * haircut) <= limit * order * d * d;
+}
+
+/**
+ * Reuse only settled gains as evidence for a smaller Recovery discount. In the final
+ * two days the daily high and the full-window quartile must both support every bid.
+ * All prices are frozen at the signal. Round each hurdle up before comparing bids.
+ */
+function superSmartRepeat(
+  reference: QuoteReference,
+  remainingMs: number,
+  scale: bigint,
+  order: bigint,
+  fees: bigint,
+  gain: bigint,
+  recovery: bigint,
+  slippage?: Slippage
+): bigint {
+  const support = reference.smart?.support;
+  const signal = reference.momentum;
+  if (!support || !signal?.recovery) throw new Error('bots.errors.strategy');
+  const { quartile, day } = signal.recovery;
+  const { events } = support;
+  const covered = entryCost(order, fees, 0n);
+  const atQuartile = quotedMinimum(covered, scale, quartile);
+  if (remainingMs <= 48 * HOUR) {
+    if (events?.falling) {
+      const atChanges = quotedMinimum(covered + (order * 5n + 99n) / 100n, scale, events.quartile);
+      if (atChanges > recovery) recovery = atChanges;
+    }
+    const atHigh = quotedMinimum(covered + (order * 10n + 99n) / 100n, scale, day);
+    if (atQuartile > recovery) recovery = atQuartile;
+    return atHigh > recovery ? atHigh : recovery;
+  }
+  if (fees * 100n > order * 12n || gain * 4n < order) return recovery;
+  // An established gain allows a repeat supported by both the hourly and price-change distributions.
+  if (events && gain * 100n >= order * 60n && reference.bufferPercent !== 25n) {
+    const median = quotedMinimum(covered + (order * 10n + 99n) / 100n, scale, events.median);
+    const bid = median > atQuartile ? median : atQuartile;
+    if (bid < recovery) recovery = bid;
+  }
+  // A spike in the latest close alone cannot justify a repeat.
+  const price = support.close < support.lowerQuartile ? support.close : support.lowerQuartile;
+  const supported = quotedMinimum(covered + (order * 5n + 99n) / 100n, scale, price);
+  if (supported < recovery) recovery = supported;
+  if (remainingMs > 96 * HOUR) {
+    const median = quotedMinimum(covered + (order * 15n + 99n) / 100n, scale, support.median);
+    if (median < recovery) recovery = median;
+  } else if (
+    gain * 100n >= order * 60n &&
+    signal.quiet &&
+    reference.bufferPercent === 15n &&
+    withinQuietBudget(order, covered, slippage)
+  ) {
+    const quiet = quotedMinimum(covered + (order * 6n + 99n) / 100n, scale, quartile);
+    if (quiet < recovery) recovery = quiet;
+  }
+  return recovery;
+}
+
+/** Only add new opportunities when the reviewed ceiling and both fees fit the risk budget. */
+function withinRepeatBudget(maximum: bigint, fees: bigint): boolean {
+  return maximum <= 3n * 10n ** 18n && fees * 100n <= superSmartBase(maximum) * 15n;
+}
+
+/**
+ * Estimate recovery at several prices from the signal. Alternative bids may reduce
+ * the Recovery minimum. A late risk floor binds every competing strategy.
+ */
+function guardedBid(
+  support: DailySupport,
+  signal: NonNullable<QuoteReference['momentum']>,
+  buffer: bigint,
+  remaining: number,
+  maximum: bigint,
+  order: bigint,
+  fees: bigint,
+  gain: bigint | undefined,
+  scale: bigint,
+  recovery: bigint,
+  floor: bigint
+): { recovery: bigint; floor: bigint } {
+  const { close, sustained } = support;
+  const { high, quartile } = signal.recovery!;
+  const base = superSmartBase(maximum);
+  const cost = order + fees;
+  const eligible = !sustained.crash && high < 2n * close && withinRepeatBudget(maximum, fees);
+
+  // Two separate days must each sustain the recovery price for an unexpanded order.
+  if (eligible && remaining > 72 * HOUR && signal.quiet && order === base && fees * 100n <= base * 12n) {
+    const days = quotedMinimum(cost * 110n, scale, sustained.second * 100n);
+    const peak = quotedMinimum(cost * 140n, scale, high * 100n);
+    const bid = days > peak ? days : peak;
+    if (bid < recovery) recovery = bid;
+  }
+  /** Round once, directly into output units, including the full cost and a margin in basis points. */
+  const required = (price: bigint, margin: bigint) =>
+    quotedMinimum(cost * 10_000n + order * margin, scale, price * 10_000n);
+  const pulse = usesPulseRules(signal.rebound) && adaptiveRepeats(signal.rebound, maximum, fees);
+  if (
+    usesCurveRules(signal.rebound) &&
+    eligible &&
+    !pulse &&
+    gain !== undefined &&
+    gain * 2n >= order &&
+    signal.quiet &&
+    (order === base || (signal.rebound === 'super-smart-orbit' && order > base)) &&
+    remaining > 120 * HOUR
+  ) {
+    // Costlier repeats can ease the recovery minimum by 2% (3% if enlarged) when two
+    // days support the exit target and the peak leaves a larger margin.
+    const bid = [
+      required(sustained.second, 300n),
+      required(high, 2000n),
+      ((order > base ? 97n : 98n) * recovery + 99n) / 100n,
+    ].reduce((a, b) => (a > b ? a : b));
+    if (bid < recovery) recovery = bid;
+  }
+  if (pulse && eligible) {
+    // Every historical mark must cover the same executable quote. An opening
+    // requires two quartiles. A repeat requires a prior gain covering expiry risk.
+    const events = support.events;
+    const opening = gain === undefined;
+    if (
+      usesCurveRules(signal.rebound) &&
+      opening &&
+      order === base &&
+      remaining > 126 * HOUR &&
+      buffer !== 25n &&
+      sustained.recovered
+    ) {
+      // Require two sustained prices to cover the full cost and a peak with
+      // a 40% surplus before allowing a 6% shortfall at the last close.
+      const near = required(close, -600n);
+      const days = required(sustained.day < sustained.second ? sustained.day : sustained.second, 0n);
+      const peak = quotedMinimum(cost * 140n, scale, high * 100n);
+      const supported = days > peak ? days : peak;
+      const bid = near > supported ? near : supported;
+      if (bid < recovery) recovery = bid;
+    }
+    const backed = opening
+      ? signal.quiet && events && remaining <= 24 * HOUR
+      : remaining > 24 * HOUR && 4n * gain >= order;
+    if (backed) {
+      const normal = support.median < sustained.day ? support.median : sustained.day;
+      const near = opening ? required(close, 0n) : quotedMinimum(cost - (order * 2n) / 100n, scale, close);
+      const levels = [
+        near,
+        required(normal, 500n),
+        required(quartile, opening ? 500n : 1000n),
+        required(sustained.second, 1500n),
+        required(high, 2500n),
+      ];
+      if (opening && events) levels.push(required(events.quartile, 1000n));
+      const bid = levels.reduce((x, y) => (x > y ? x : y));
+      if (bid < recovery) recovery = bid;
+    }
+    // During a recovery, price changes can overstate the time spent near a high.
+    // Require a second source of support when the two quartiles diverge.
+    if (
+      opening &&
+      signal.quiet &&
+      sustained.recovered &&
+      events &&
+      remaining <= 144 * HOUR &&
+      events.quartile * 100n > quartile * 103n
+    ) {
+      const stable = required(sustained.day > quartile ? sustained.day : quartile, 0n);
+      const changes = required(events.quartile, 500n);
+      const minimum = stable < changes ? stable : changes;
+      if (minimum > floor) floor = minimum;
+    }
+  }
+  if (gain === undefined) return { recovery, floor };
+  if (eligible && close <= sustained.day) {
+    const reference = sustained.day < quartile ? sustained.day : quartile;
+    const supported = required(reference, 1000n);
+    const current = required(close, 400n);
+    const bid = supported > current ? supported : current;
+    if (bid < recovery) recovery = bid;
+  }
+  if (hasVariableOpening(signal.rebound)) {
+    // A single jump can qualify only inside half the quiet-day band and
+    // with confirmation from both price distributions.
+    if (
+      eligible &&
+      remaining > 48 * HOUR &&
+      close > sustained.day &&
+      close * 100n <= sustained.day * 106n &&
+      support.events
+    ) {
+      const reference = support.events.quartile < quartile ? support.events.quartile : quartile;
+      const confirmed = required(reference, 1000n);
+      const current = required(close, 500n);
+      const peak = required(high, 3000n);
+      const bid = confirmed > current ? confirmed : current;
+      const minimum = bid > peak ? bid : peak;
+      if (minimum < recovery) recovery = minimum;
+    }
+    // Preserve a day for recovery before the last two hours of settlement.
+    if (remaining <= 26 * HOUR) {
+      if (buffer >= 10n) {
+        const days = required(sustained.second, 1500n);
+        if (days > floor) floor = days;
+      }
+      if (order > base) {
+        const late = required(quartile, 1500n);
+        if (late > floor) floor = late;
+      }
+    }
+  }
+  if (remaining <= 72 * HOUR) {
+    if (remaining <= 24 * HOUR || buffer === 25n) {
+      const late = required(quartile, remaining <= 24 * HOUR ? 1200n : 0n);
+      if (late > floor) floor = late;
+    }
+    if (pulse && signal.quiet && gain * 4n < order) {
+      const today = required(sustained.day, 0n);
+      const twoDays = required(sustained.second, 1000n);
+      const supportFloor = today < twoDays ? today : twoDays;
+      if (supportFloor > floor) floor = supportFloor;
+      if (remaining <= 54 * HOUR && sustained.recovered) {
+        const rebound = required(sustained.day, 500n);
+        if (rebound > floor) floor = rebound;
+      }
+    }
+    if (order > base && gain * 100n < 45n * order) {
+      const current = required(close, 150n);
+      const peak = required(high, pulse ? 4000n : 3000n);
+      const margin = current < peak ? current : peak;
+      if (margin > floor) floor = margin;
+    }
+  }
+  return { recovery, floor };
+}
+
+/**
+ * Tighten the minimum for every bid after a crash or on an expensive late opening.
+ * The supplemental Recovery swing bid needs a quiet pullback, an enlarged order and
+ * coverage at both the decision close and the full-window high. Compare exact products
+ * before rounding to DAI units. A mark here is only a screen, never a fill.
+ */
+function adaptiveBid(
+  signal: NonNullable<QuoteReference['momentum']>,
+  support: DailySupport,
+  buffer: bigint,
+  maximum: bigint | undefined,
+  remainingMs: number,
+  order: bigint,
+  fees: bigint,
+  gain: bigint | undefined,
+  scale: bigint,
+  recovery: bigint,
+  floor: bigint
+): { recovery: bigint; floor: bigint } {
+  if (!maximum || !signal.recovery || order > maximum) throw new Error('bots.errors.strategy');
+  const base = superSmartBase(maximum);
+  const cost = order + fees;
+  const { sustained, close } = support;
+  const { high } = signal.recovery;
+  if (sustained.crash) {
+    const recent = quotedMinimum(cost * 120n, scale, sustained.halfDay * 100n);
+    if (recent > floor) floor = recent;
+  }
+  // More than a quarter of the initial 10 XOR balance on a single opening.
+  if (gain === undefined && order * 4n > 10n ** 19n && remainingMs <= 72 * HOUR && fees * 100n > order * 8n) {
+    const late = quotedMinimum(cost * 115n, scale, sustained.day * 100n);
+    if (late > floor) floor = late;
+  }
+  if (gain !== undefined && order > base && adaptiveRepeats(signal.rebound, maximum, fees)) {
+    const atClose = quotedMinimum(order * 98n, scale, close * 100n);
+    const atPeak = quotedMinimum(order * 120n + fees * 100n, scale, high * 100n);
+    if (atClose > floor) floor = atClose;
+    if (atPeak > floor) floor = atPeak;
+    if (
+      gain * 4n >= order &&
+      remainingMs > 48 * HOUR &&
+      fees * 100n <= order * 8n &&
+      signal.quiet &&
+      sustained.pullback === true &&
+      !sustained.recovered &&
+      !sustained.crash &&
+      high < close * 2n
+    ) {
+      const swing = quotedMinimum(cost * 120n, scale, high * 100n);
+      if (swing < recovery) recovery = swing;
+    }
+  }
+  if (signal.rebound === 'super-smart-shield' || hasVariableOpening(signal.rebound))
+    return guardedBid(support, signal, buffer, remainingMs, maximum, order, fees, gain, scale, recovery, floor);
+  return { recovery, floor };
+}
+
+/**
+ * All members compete for one lot. Use the stricter of the two confirming minimums, then
+ * compare it with Recovery in output base units. The full-window Recovery veto still applies.
+ */
+export function smartEntryQuote(
+  reference: QuoteReference,
+  remainingMs: number,
+  decimals: number,
+  order: bigint,
+  buyFee: bigint,
+  sellFee: bigint,
+  settledGain?: bigint,
+  slippage?: Slippage,
+  maximum?: bigint
+) {
+  const { smart, momentum } = reference;
+  if (
+    !smart ||
+    smart.firstPurchase !== (settledGain === undefined) ||
+    !isSmartPolicy(momentum?.rebound) ||
+    !momentum.recovery ||
+    momentum.blocked ||
+    smart.quiet?.momentum?.rebound !== 'quiet-range' ||
+    !smart.momentum?.momentum ||
+    smart.momentum.momentum.rebound !== undefined
+  )
+    throw new Error('bots.errors.strategy');
+
+  /** Use the same order, network quotes, session clock and settled balance for all bids. */
+  const bid = (policy: QuotePolicy, signal: QuoteReference) =>
+    minimumEntryOutput(
+      signal.price36,
+      decimals,
+      order,
+      buyFee,
+      sellFee,
+      signal.bufferPercent,
+      settledGain === undefined ? undefined : { policy, remainingMs, settledGain },
+      { reference: signal, remainingMs }
+    );
+  // Leave at least one percentage point inside the 9% allowance before reducing the repeat cushion.
+  const primary: SmartBid =
+    settledGain !== undefined && (buyFee + sellFee) * 100n <= order * 8n ? 'recovery-swing' : 'recovery-range';
+  let recovery = bid(primary, {
+    price36: reference.price36,
+    bufferPercent: reference.bufferPercent,
+    momentum: { ...momentum, rebound: primary },
+  });
+  let floor = 0n;
+  if (isSuperSmartPolicy(momentum.rebound)) {
+    const scale = 10n ** BigInt(36 + decimals - 18);
+    const fees = buyFee + sellFee;
+    const support = smart.support;
+    if (!support) throw new Error('bots.errors.strategy');
+    floor = superSmartMinimum(support, momentum.recovery, momentum.quiet, scale, order, fees, settledGain);
+    const { sustained, events } = support;
+    const covered = entryCost(order, buyFee, sellFee);
+    if (settledGain !== undefined) {
+      recovery = superSmartRepeat(reference, remainingMs, scale, order, fees, settledGain, recovery, slippage);
+    } else if (events && remainingMs > 120 * HOUR && fees * 100n > order * 9n && fees * 4n < order) {
+      const hourly = momentum.recovery.quartile;
+      if (momentum.quiet && reference.bufferPercent === 0n) {
+        // The event quartile covers all fees. The hourly mark may fall short by 5%.
+        const atChanges = quotedMinimum(covered, scale, events.quartile);
+        const atHours = quotedMinimum(covered - (order * 5n) / 100n, scale, hourly);
+        const opening = atChanges > atHours ? atChanges : atHours;
+        if (opening < recovery) recovery = opening;
+        if (opening < floor) floor = opening;
+      }
+      if (sustained.recovered && reference.bufferPercent !== 25n) {
+        // Two distinct days must support the extra margin. Keep the ordinary screening floor.
+        const atDays = quotedMinimum(covered + (order * 15n + 99n) / 100n, scale, sustained.second);
+        const atHours = quotedMinimum(covered, scale, hourly);
+        const opening = atDays > atHours ? atDays : atHours;
+        if (opening < recovery) recovery = opening;
+      }
+    }
+    // These floors bind both the Recovery bid and the alternative confirmed by two strategies.
+    const wideOpening = settledGain === undefined && !momentum.quiet && fees * 100n < order * 9n;
+    if (wideOpening) {
+      const daily = quotedMinimum(covered - (order * 5n) / 100n, scale, sustained.day);
+      if (daily > floor) floor = daily;
+    }
+    // After a steep decline tighten repeat bids and openings already subject to extra cost checks.
+    if (sustained.crash && (settledGain !== undefined || wideOpening || fees * 100n > order * 12n)) {
+      const recent = quotedMinimum(covered + (order * 10n + 99n) / 100n, scale, sustained.halfDay);
+      if (recent > floor) floor = recent;
+    }
+    if (isAdaptivePolicy(momentum.rebound)) {
+      ({ recovery, floor } = adaptiveBid(
+        momentum,
+        support,
+        reference.bufferPercent,
+        maximum,
+        remainingMs,
+        order,
+        fees,
+        settledGain,
+        scale,
+        recovery,
+        floor
+      ));
+      // If fees plus compounded slippage consume the normal 9% allowance, a
+      // larger quiet repeat needs break-even support today or a two-day margin.
+      if (
+        hasVariableOpening(momentum.rebound) &&
+        settledGain !== undefined &&
+        maximum !== undefined &&
+        momentum.quiet &&
+        remainingMs <= 96 * HOUR &&
+        order > superSmartBase(maximum) &&
+        !withinQuietBudget(order, order + fees, slippage, 9n)
+      ) {
+        const today = quotedMinimum(order + fees, scale, sustained.day);
+        const twoDays = quotedMinimum(6n * order + 5n * fees, scale, 5n * sustained.second);
+        const supported = today < twoDays ? today : twoDays;
+        if (supported > floor) floor = supported;
+      }
+    }
+  }
+  const guarded = usesGuardedRules(momentum.rebound);
+  if (guarded && (!reference.budget || !reference.regime)) throw new Error('bots.errors.quote');
+  const route = guarded ? guardedRoute(reference.regime!, reference.budget!.impactBps) : undefined;
+  if (
+    usesCurveRules(momentum.rebound) &&
+    settledGain === undefined &&
+    maximum !== undefined &&
+    remainingMs > (momentum.rebound === 'super-smart-orbit' ? 138 : 144) * HOUR &&
+    momentum.quiet &&
+    reference.regime!.tailBps <= 100n &&
+    adaptiveRepeats(momentum.rebound, maximum, buyFee + sellFee) &&
+    order === superSmartBase(maximum)
+  ) {
+    const { close, sustained } = smart.support!;
+    const high = momentum.recovery.high;
+    if (!sustained.crash && high < 2n * close) {
+      // With a small tail, Orbit also allows the six hours before the six-day cutoff.
+      // Bound shortfalls at the close,
+      // both sustained levels and the peak. The defensive floor still applies.
+      const cost = order + buyFee + sellFee;
+      const scale = 10n ** BigInt(36 + decimals - 18);
+      const daily = sustained.day < sustained.second ? sustained.day : sustained.second;
+      const bid = [
+        quotedMinimum(cost * 100n - 12n * order, scale, 100n * close),
+        quotedMinimum(cost * 100n - 10n * order, scale, 100n * daily),
+        quotedMinimum(cost * 100n - 6n * order, scale, 100n * high),
+      ].reduce((a, b) => (a > b ? a : b));
+      if (bid < recovery) recovery = bid;
+    }
+  }
+  if (
+    momentum.rebound === 'super-smart-orbit' &&
+    reference.pullbackHigh &&
+    settledGain === undefined &&
+    maximum !== undefined &&
+    order === (7n * superSmartBase(maximum)) / 8n &&
+    remainingMs > 144 * HOUR &&
+    adaptiveRepeats(momentum.rebound, maximum, buyFee + sellFee)
+  ) {
+    // Limit shortfalls at the decision close and the two-day peak. Neither
+    // this bid nor a competing strategy can waive the ordinary entry floors.
+    const scale = 10n ** BigInt(36 + decimals - 18);
+    const cost = order + buyFee + sellFee;
+    const near = quotedMinimum(100n * cost - 15n * order, scale, 100n * smart.support!.close);
+    const peak = quotedMinimum(100n * cost - 9n * order, scale, 100n * reference.pullbackHigh);
+    const bid = near > peak ? near : peak;
+    if (bid < recovery) recovery = bid;
+  }
+  let minimum = recovery;
+  // In an orderly rebound both short-window strategies may jointly admit a bid
+  // until three days remain. A quiet decline under stress needs independent support.
+  if (
+    remainingMs > (route === 'rebound' ? 72 : 120) * HOUR &&
+    !smart.quiet.momentum.blocked &&
+    !smart.momentum.momentum.blocked
+  ) {
+    const quiet = bid('quiet-range', smart.quiet);
+    const trend = bid('momentum-range', smart.momentum);
+    const confirmed = quiet > trend ? quiet : trend;
+    if (confirmed < minimum) minimum = confirmed;
+  }
+  if (route === 'defensive' && momentum.quiet && reference.regime!.trendBps < 0n && settledGain === undefined) {
+    // In a falling or disorderly market a single high is insufficient.
+    // Require a fee-covering recovery at a high sustained on two separate days.
+    const sustainable = quotedMinimum(
+      order + buyFee + sellFee,
+      10n ** BigInt(36 + decimals - 18),
+      smart.support!.sustained.second
+    );
+    if (sustainable > floor) floor = sustainable;
+  }
+  if (floor > minimum) minimum = floor;
+  return { minimum, recovery, primary };
+}
+
+/**
+ * Require the offered tokens at the signal reference to cover both fees and the entry cushion.
+ * In the final four days, a reserve re-entry also needs 30% of the order in combined settled
+ * gain and prospective gain at that reference. Prior losses raise the required output.
+ */
+export function minimumEntryOutput(
+  price36: bigint,
+  tokenDecimals: number,
+  order: bigint,
+  buyFee: bigint,
+  sellFee: bigint,
+  bufferPercent = 10n,
+  reentry?: { policy?: QuotePolicy; remainingMs: number; settledGain: bigint },
+  momentum?: { reference: QuoteReference; remainingMs: number; slippage?: Slippage; maximum?: bigint }
+): bigint {
+  if (price36 <= 0n || !Number.isInteger(tokenDecimals) || tokenDecimals < 0 || tokenDecimals > 36)
+    throw new Error('bots.errors.amount');
+  if (reentry?.policy !== undefined && !isQuotePolicy(reentry.policy)) throw new Error('bots.errors.strategy');
+  if (reentry && isReservePolicy(reentry.policy)) {
+    if (!Number.isSafeInteger(reentry.remainingMs) || reentry.remainingMs <= 0) throw new Error('bots.errors.session');
+    if (typeof reentry.settledGain !== 'bigint') throw new Error('bots.errors.amount');
+  }
+  const signal = momentum?.reference.momentum;
+  const rebound = signal?.rebound;
+  if (rebound !== undefined || isReboundPolicy(reentry?.policy)) {
+    if (!isReboundPolicy(rebound) || (reentry && reentry.policy !== rebound) || signal?.blocked)
+      throw new Error('bots.errors.strategy');
+  }
+  // The 9% entry allowance never changes actual expenses or the sale cost basis.
+  const full = target(order, buyFee, sellFee, 0n);
+  const margin = rebound ? entryCost(order, buyFee, sellFee) - full : 0n;
+  let required = target(order, buyFee, sellFee, bufferPercent) + margin;
+  const scale = 10n ** BigInt(36 + tokenDecimals - 18);
+  if (momentum) {
+    const { reference, remainingMs } = momentum;
+    if (!Number.isSafeInteger(remainingMs) || remainingMs <= 0 || (reentry && reentry.remainingMs !== remainingMs))
+      throw new Error('bots.errors.session');
+    if (
+      !signal ||
+      typeof signal.quiet !== 'boolean' ||
+      reference.price36 !== price36 ||
+      reference.bufferPercent !== bufferPercent ||
+      typeof signal.high36 !== 'bigint' ||
+      signal.high36 <= 0n
+    )
+      throw new Error('bots.errors.strategy');
+    if (isRecoveryPolicy(rebound) && !signal.recovery) throw new Error('bots.errors.strategy');
+    if (isSmartPolicy(rebound))
+      return smartEntryQuote(
+        reference,
+        remainingMs,
+        tokenDecimals,
+        order,
+        buyFee,
+        sellFee,
+        reentry?.settledGain,
+        momentum.slippage,
+        momentum.maximum
+      ).minimum;
+    if (!reentry)
+      return openingMinimum(
+        signal,
+        remainingMs,
+        price36,
+        order,
+        full + margin,
+        scale,
+        quotedMinimum(required, scale, price36)
+      );
+    if (isRecoveryPolicy(rebound) && bufferPercent === 25n) {
+      const gains = reentry.settledGain * 100n;
+      if (remainingMs > 96 * HOUR && gains >= order * 20n && (buyFee + sellFee) * 100n > order * 15n)
+        required = target(order, buyFee, sellFee, 18n) + margin;
+      if (remainingMs <= 96 * HOUR && gains >= order * 25n && gains < order * 60n)
+        required = target(order, buyFee, sellFee, 20n) + margin;
+    }
+    if (isMomentumPolicy(reentry.policy) && reentry.settledGain * 100n >= order * 60n) {
+      if (remainingMs > 96 * HOUR) {
+        if (signal.quiet) price36 = signal.high36;
+        if (signal.quiet || bufferPercent < 6n) required = target(order, buyFee, sellFee, 6n) + margin;
+      } else if (
+        (reentry.policy === 'momentum-swing' ||
+          rebound === 'rebound-swing' ||
+          rebound === 'quiet-swing' ||
+          rebound === 'recovery-swing') &&
+        signal.quiet &&
+        bufferPercent === 15n
+      )
+        required = target(order, buyFee, sellFee, 5n) + margin;
+    }
+  }
+  if (!reentry || !isReservePolicy(reentry.policy)) return quotedMinimum(required, scale, price36);
+
+  const { remainingMs, settledGain } = reentry;
+  const protectedMinimum = target(order, buyFee, sellFee, 30n) + margin - settledGain;
+  if (remainingMs <= 96 * HOUR) {
+    // Only the regular quiet-day bid can use the smaller reserve. Alternatives still need 30%.
+    const regularFloor =
+      isRecoveryPolicy(rebound) && signal?.quiet && remainingMs > 48 * HOUR && settledGain >= 0n
+        ? target(order, buyFee, sellFee, 15n) + margin - settledGain
+        : protectedMinimum;
+    if (regularFloor > required) required = regularFloor;
+  }
+  let minimum = quotedMinimum(required, scale, price36);
+  if (!signal || !rebound || settledGain * 100n >= order * 60n) return minimum;
+
+  // A repeat can qualify against a recent high or the signal close after a fall.
+  // Both alternatives still require 30% including already settled gains.
+  const pullback = isQuietPolicy(rebound) && remainingMs > 24 * HOUR && settledGain >= 0n ? signal.pullback : undefined;
+  const rising = signal.quiet && signal.rising && remainingMs > 96 * HOUR;
+  if (pullback !== undefined || rising) {
+    const bid = target(order, buyFee, sellFee, pullback !== undefined ? 5n : 10n) + margin;
+    const price = pullback ?? signal.high36;
+    const alternative = quotedMinimum(bid > protectedMinimum ? bid : protectedMinimum, scale, price);
+    if (alternative < minimum) minimum = alternative;
+  }
+  // Apply the weak-gain guard last so neither alternative can bypass it.
+  if (isQuietPolicy(rebound) && remainingMs <= 120 * HOUR && settledGain * 100n < order * 5n) {
+    const floor = quotedMinimum(target(order, buyFee, sellFee, 6n) + margin, scale, price36);
+    if (floor > minimum) minimum = floor;
+  }
+  return minimum;
+}
+
+/**
+ * Freeze only completed prices before seeing the sale quote. Repeats need a 5%
+ * daily rise with at most 50% range. An older opening can wait through a 1–10%
+ * range or a qualifying rise that still closes in the upper half of its range.
+ */
+export function superSmartExitTrend(closes36: readonly bigint[], opening = false): boolean {
+  const prior = closes36.at(-25);
+  if (typeof prior !== 'bigint' || prior <= 0n) return false;
+  let low = closes36.at(-1)!;
+  let high = low;
+  for (let i = closes36.length - 24; i < closes36.length; i++) {
+    const close = closes36[i];
+    if (typeof close !== 'bigint' || close <= 0n) return false;
+    if (close < low) low = close;
+    if (close > high) high = close;
+  }
+  const close = closes36.at(-1)!;
+  const rising = close * 100n >= prior * 105n && high * 2n <= low * 3n;
+  if (!opening) return rising;
+  return high * 100n >= low * 101n && (high * 10n <= low * 11n || (rising && close * 2n >= high + low));
+}
+
+/** Price a full sale after both fees. Only the explicit settlement phase can realize a loss. */
+export function minimumExitOutput(
+  order: bigint,
+  buyFee: bigint,
+  sellFee: bigint,
+  policy?: QuotePolicy,
+  remainingMs?: number,
+  ageMs?: number,
+  firstLot = true,
+  settledGain = 0n,
+  saleTrend = false,
+  maximum?: bigint
+): bigint {
+  if (policy !== undefined && !isQuotePolicy(policy)) throw new Error('bots.errors.strategy');
+  let percent = policy === undefined ? 5n : SALE_TARGETS[policy];
+  if (isSessionPolicy(policy)) {
+    const age = ageMs !== undefined && Number.isSafeInteger(ageMs) ? ageMs : 0;
+    const guarded =
+      (policy === 'super-smart-shield' || hasVariableOpening(policy)) &&
+      maximum !== undefined &&
+      withinRepeatBudget(maximum, buyFee + sellFee);
+    if (quotePhase(policy, remainingMs) === 'settle') {
+      // Recent lots and qualifying older openings can wait for break-even.
+      // The last two hours retain the original rounded-down loss allowance.
+      const patient =
+        usesPulseRules(policy) &&
+        firstLot &&
+        saleTrend === true &&
+        age >= 96 * HOUR &&
+        maximum !== undefined &&
+        adaptiveRepeats(policy, maximum, buyFee + sellFee);
+      const wait = guarded && (age < 36 * HOUR || patient) && remainingMs !== undefined && remainingMs > 2 * HOUR;
+      return target(order, buyFee, sellFee, 0n) - (wait ? 0n : order / 4n);
+    }
+    if (isMomentumPolicy(policy)) {
+      const left = remainingMs ?? Number.MAX_SAFE_INTEGER;
+      const ahead = !firstLot && settledGain * 100n >= order * 60n;
+      if (left <= 12 * HOUR || (left <= 36 * HOUR && age >= 24 * HOUR) || (ahead && left <= 96 * HOUR))
+        return target(order, buyFee, sellFee, 0n);
+      if (
+        isRecoveryPolicy(policy) &&
+        age < 6 * HOUR &&
+        left > 24 * HOUR &&
+        (firstLot || settledGain * 100n < order * 30n)
+      )
+        percent = 25n;
+      else if (firstLot) percent = age >= 18 * HOUR ? 0n : 10n;
+      else if (
+        isReboundPolicy(policy) &&
+        age >= 24 * HOUR &&
+        (settledGain * 5n < order || (guarded && settledGain * 4n < order))
+      )
+        percent = 3n;
+      else percent = age >= (ahead ? 48 : 60) * HOUR ? 5n : 12n;
+      if (
+        isSuperSmartPolicy(policy) &&
+        !firstLot &&
+        saleTrend === true &&
+        age >= 12 * HOUR &&
+        settledGain >= 0n &&
+        settledGain * 100n < order * 30n &&
+        percent > 5n
+      )
+        percent = 5n;
+      // A base repeat with settled gains and a recovery trend can release
+      // funds at 3% after a day if it began with at most four days to sell.
+      if (
+        usesPulseRules(policy) &&
+        !firstLot &&
+        maximum !== undefined &&
+        order === superSmartBase(maximum) &&
+        adaptiveRepeats(policy, maximum, buyFee + sellFee) &&
+        saleTrend === true &&
+        age >= 24 * HOUR &&
+        left <= 96 * HOUR - age &&
+        settledGain * 100n >= 35n * order &&
+        settledGain * 2n < order &&
+        percent > 3n
+      )
+        percent = 3n;
+      // Costlier supported repeats opened with over five days can take 3% after two days.
+      if (
+        usesCurveRules(policy) &&
+        !firstLot &&
+        maximum !== undefined &&
+        guarded &&
+        !adaptiveRepeats(policy, maximum, buyFee + sellFee) &&
+        (order === superSmartBase(maximum) || (policy === 'super-smart-orbit' && order > superSmartBase(maximum))) &&
+        2n * settledGain >= order &&
+        age >= 48 * HOUR &&
+        remainingMs !== undefined &&
+        left > 120 * HOUR - age &&
+        percent > 3n
+      )
+        percent = 3n;
+      // A small pullback purchase may lock in a short-lived 2% net rebound.
+      if (
+        policy === 'super-smart-orbit' &&
+        firstLot &&
+        maximum !== undefined &&
+        remainingMs !== undefined &&
+        order === (7n * superSmartBase(maximum)) / 8n &&
+        adaptiveRepeats(policy, maximum, buyFee + sellFee) &&
+        age >= HOUR &&
+        age < 18 * HOUR &&
+        left > 144 * HOUR - age &&
+        percent > 2n
+      )
+        percent = 2n;
+      // Only enlarged repeats can take the shorter profit target. Earlier break-even
+      // and settlement decisions above still take precedence.
+      if (
+        isDynamicPolicy(policy) &&
+        !firstLot &&
+        maximum !== undefined &&
+        order > superSmartBase(maximum) &&
+        order <= maximum &&
+        settledGain * 4n >= order
+      ) {
+        const adaptive = adaptiveRepeats(policy, maximum, buyFee + sellFee);
+        if (adaptive && left <= 96 * HOUR && settledGain * 2n >= order) return target(order, buyFee, sellFee, 0n);
+        if (age >= 12 * HOUR && age <= 24 * HOUR) {
+          if (adaptive) return target(order, buyFee, sellFee, 0n) + (order * 3n + 199n) / 200n;
+          percent = 2n;
+        }
+        if (adaptive && age >= 48 * HOUR && settledGain * 5n >= order * 2n && percent > 5n) percent = 5n;
+      }
+    } else if (isReservePolicy(policy)) {
+      // A small positive hurdle near expiry can strand a lot even when the quote recovers every fee.
+      if ((firstLot && age >= 96 * HOUR) || (remainingMs !== undefined && remainingMs <= 36 * HOUR))
+        return target(order, buyFee, sellFee, 0n);
+      if (!firstLot) percent = age >= 60 * HOUR ? 5n : 12n;
+    } else if (age >= 60 * HOUR) percent = 5n;
+  }
+  return target(order, buyFee, sellFee, percent);
+}

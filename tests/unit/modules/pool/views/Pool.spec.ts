@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { computed, defineComponent, h, ref } from 'vue';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { useNumberFormatter } from '@/composables/useNumberFormatter';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loginState = ref(false);
@@ -45,7 +46,7 @@ vi.mock('@/composables/useTranslation', () => ({
 vi.mock('@/composables/useFormattedAmount', () => ({
   __esModule: true,
   useFormattedAmount: () => ({
-    formatCodecNumber: (value: string) => `formatted-${value}`,
+    formatCodecNumber: useNumberFormatter().formatCodecNumber,
     formatStringValue: (value: string) => `formatted-${value}`,
     getFiatAmountByCodecString: () => '10',
   }),
@@ -267,6 +268,29 @@ describe('Pool.vue', () => {
     expect(wrapper.find('.pair-logo-stub').attributes('data-size')).toBe('medium');
   });
 
+  it('renders amounts using each underlying token precision even when the LP token has 18 decimals', () => {
+    loginState.value = true;
+    assetLookup['addr-1'].decimals = 12;
+    assetLookup['addr-2'].decimals = 6;
+    poolStoreMock.accountLiquidity = [
+      {
+        address: 'pool-addr-1',
+        firstAddress: 'addr-1',
+        secondAddress: 'addr-2',
+        firstBalance: '1500000000000',
+        secondBalance: '2250000',
+        poolShare: '12.5',
+        decimals: 18,
+        decimals2: 18,
+      },
+    ];
+
+    const wrapper = mountPoolView();
+    const rows = wrapper.findAll('.info-line-stub');
+    expect(rows[0].attributes('value')).toBe('1.5');
+    expect(rows[1].attributes('value')).toBe('2.25');
+  });
+
   it('triggers add and remove actions for existing liquidity', async () => {
     loginState.value = true;
     const wrapper = mountPoolView();
@@ -300,7 +324,7 @@ describe('Pool.vue', () => {
         secondBalance: '200',
         symbol: 'POOLXYK',
         decimals: 18,
-        decimals2: 18,
+        decimals2: 0,
         balance: '10',
         name: 'Pool XYK Token',
         poolShare: '25',
@@ -316,5 +340,6 @@ describe('Pool.vue', () => {
     expect(wrapper.find('.pool-info-container--empty').exists()).toBe(false);
     expect(wrapper.find('.collapse-item-stub').exists()).toBe(true);
     expect(wrapper.text()).toContain('XOR-unknownAssetText');
+    expect(wrapper.findAll('.info-line-stub')[1].attributes('value')).toBe('200');
   });
 });

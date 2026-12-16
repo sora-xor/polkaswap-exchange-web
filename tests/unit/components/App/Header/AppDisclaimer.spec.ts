@@ -1,17 +1,17 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, nextTick, reactive } from 'vue';
 
 import appDisclaimerSource from '@/components/App/Header/AppDisclaimer.vue?raw';
 
-const { settingsStoreMock, route } = vi.hoisted(() => ({
+const route = reactive({ name: 'Swap' });
+const { settingsStoreMock } = vi.hoisted(() => ({
   settingsStoreMock: {
     disclaimerVisibility: true,
     userDisclaimerApprove: false,
     setUserDisclaimerApprove: vi.fn(),
     setDisclaimerDialogVisibility: vi.fn(),
   },
-  route: { name: 'Swap' },
 }));
 
 vi.mock('@/stores/settings', () => ({ useSettingsStore: () => settingsStoreMock }));
@@ -144,6 +144,29 @@ describe('AppDisclaimer', () => {
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
   });
 
+  it('releases the Swap focus trap when the open notice moves to Wallet', async () => {
+    settingsStoreMock.userDisclaimerApprove = true;
+    const wrapper = createWrapper();
+    const swap = wrapper.getComponent({ name: 'SModal' });
+    expect(swap.props('focusTrap')).toBe(true);
+
+    route.name = 'Wallet';
+    await nextTick();
+    const wallet = wrapper.getComponent({ name: 'SModal' });
+    // SModal installs its focus trap only at setup.
+    expect(wallet.element).not.toBe(swap.element);
+    expect(wallet.props()).toMatchObject({
+      show: true,
+      teleportTo: null,
+      focusTrap: false,
+      showOverlay: false,
+      closeOnEsc: true,
+    });
+    await wrapper.get('.disclaimer__header-close-btn').trigger('click');
+    expect(settingsStoreMock.setDisclaimerDialogVisibility).toHaveBeenCalledWith(false);
+    wrapper.unmount();
+  });
+
   it('allows close and overlay dismissal after approval', async () => {
     settingsStoreMock.userDisclaimerApprove = true;
     const wrapper = createWrapper();
@@ -163,7 +186,23 @@ describe('AppDisclaimer', () => {
     expect(appDisclaimerSource).toContain('max-height: calc(100dvh - 32px);');
     expect(appDisclaimerSource).toContain('font-size: 16px;');
     expect(appDisclaimerSource).toContain('overflow-y: auto;');
-    expect(appDisclaimerSource).toContain(':global(.s-modal__root.disclaimer-modal--nonblocking)');
-    expect(appDisclaimerSource).toContain(':global(.s-modal__root.disclaimer-modal--nonblocking .s-modal__modal)');
+  });
+
+  it('replaces the terms focus box with a marker only outside forced colors mode', () => {
+    const terms = appDisclaimerSource.split('&__text {')[1].split('&__summary {')[0];
+    expect(terms).toMatch(/@media \(forced-colors: none\)\s*\{\s*&:focus-visible\s*\{\s*outline: none !important;/);
+    expect(terms).toMatch(/&::before\s*\{[^}]*background-color: var\(--s-color-focus-ring\);/);
+  });
+
+  it('reserves space for the reopened terms above the page or beside a wide wallet', () => {
+    expect(appDisclaimerSource).toMatch(/\.disclaimer-modal--nonblocking[^{]*\{[^}]*position: static;/);
+    expect(appDisclaimerSource).toContain('flex: 0 0 min(50%, 400px);');
+    expect(appDisclaimerSource).toMatch(/\.app-main--wallet [^{]+\{\s*flex-direction: row-reverse;/);
+  });
+
+  it('uses one scroll area for both the heading and terms on short screens', () => {
+    const shortScreen = appDisclaimerSource.split('@media (max-height: 480px)')[1];
+    expect(shortScreen).toMatch(/\.disclaimer\s*\{[^}]*overflow-y: auto;/);
+    expect(shortScreen).toMatch(/\.disclaimer__text\s*\{[^}]*overflow: visible;/);
   });
 });

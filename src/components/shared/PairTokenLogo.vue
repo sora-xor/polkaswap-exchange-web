@@ -11,7 +11,7 @@ import { computed } from 'vue';
 import { LogoSize, ObjectInit } from '@/consts';
 import { createAsyncComponent } from '@/shared/ui/async';
 
-import type { AccountAsset, Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountAsset, Asset } from '@/lib/substrate/sdk/assets/types';
 
 const TokenLogo = createAsyncComponent(() => import('@/lib/soraneo-wallet/src/components/TokenLogo.vue'));
 
@@ -48,7 +48,7 @@ const computedClasses = computed(() => {
 .pair-logo {
   position: relative;
   display: inline-block;
-  margin-right: $inner-spacing-mini;
+  margin-inline-end: $inner-spacing-mini;
   flex-shrink: 0;
 
   .token-logo {

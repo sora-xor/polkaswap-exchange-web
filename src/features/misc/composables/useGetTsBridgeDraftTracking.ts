@@ -1,5 +1,5 @@
 import { computed, watch, toValue, type MaybeRefOrGetter } from 'vue';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { useBridgeStore } from '@/stores/bridge';
 import { useWalletStore } from '@/stores/wallet';
@@ -10,8 +10,8 @@ import type { GetTsPurpose } from '@/features/misc/lib/getTsFlow';
 import { SORA_FUNDING_MAINNET_GENESIS } from '@/features/misc/lib/tonswapLiquidity';
 import { useGetTsPlan } from './useGetTsPlan';
 
-/** Recovers only an explicitly reviewed bridge row across reloads or navigation, without inferring completion. */
-export function useGetTsBridgeDraftTracking(purpose: MaybeRefOrGetter<GetTsPurpose> = 'ts'): void {
+/** Observes the reviewed row and returns a retry for transport reconnects that leave the reactive context unchanged. */
+export function useGetTsBridgeDraftTracking(purpose: MaybeRefOrGetter<GetTsPurpose> = 'ts') {
   const bridge = useBridgeStore();
   const wallet = useWalletStore();
   const web3 = useWeb3Store();
@@ -20,12 +20,7 @@ export function useGetTsBridgeDraftTracking(purpose: MaybeRefOrGetter<GetTsPurpo
   const context = computed(() => ({
     soraAddress: wallet.address,
     evmAddress: web3.evmAddress,
-    mainnet:
-      settings.nodeIsConnected &&
-      settings.soraNetwork === SoraNetwork.Prod &&
-      web3.ethBridgeEvmNetwork === 1 &&
-      !!api.connection?.api?.isConnected &&
-      api.connection.api.genesisHash?.toString().toLowerCase() === SORA_FUNDING_MAINNET_GENESIS,
+    mainnet: settings.nodeIsConnected && settings.soraNetwork === SoraNetwork.Prod && web3.ethBridgeEvmNetwork === 1,
   }));
   const reviewedRow = computed(() => {
     const draft = plan.value.bridgeDraft;
@@ -33,6 +28,7 @@ export function useGetTsBridgeDraftTracking(purpose: MaybeRefOrGetter<GetTsPurpo
     const matches = (Object.values(bridge.historyRecord ?? {}) as EthHistory[]).filter((row) => row.id === draft.id);
     return matches.length === 1 ? matches[0] : null;
   });
+  let retry: (() => Promise<void>) | undefined;
   watch(
     () =>
       JSON.stringify([
@@ -51,9 +47,39 @@ export function useGetTsBridgeDraftTracking(purpose: MaybeRefOrGetter<GetTsPurpo
           reviewedRow.value.externalHash,
         ],
       ]),
-    () => {
-      if (reviewedRow.value) trackBridgeSubmission(reviewedRow.value, context.value);
+    (_, __, onCleanup) => {
+      const row = reviewedRow.value;
+      if (!row?.externalHash || !context.value.mainnet) return;
+      let waitingFor: typeof api.connection.api | undefined;
+      onCleanup(() => {
+        waitingFor = undefined;
+        retry = undefined;
+      });
+      /** Allow only one readiness check per connection for the same reviewed draft. */
+      retry = async () => {
+        const chain = api.connection?.api;
+        if (!chain?.isConnected || waitingFor === chain) return;
+        waitingFor = chain;
+        try {
+          await chain.isReady;
+          if (
+            waitingFor !== chain ||
+            api.connection?.api !== chain ||
+            !chain.isConnected ||
+            chain.genesisHash.toString().toLowerCase() !== SORA_FUNDING_MAINNET_GENESIS
+          )
+            return;
+        } catch {
+          // Keep the reviewed pointer if the node cannot initialize its metadata.
+          return;
+        } finally {
+          if (waitingFor === chain) waitingFor = undefined;
+        }
+        trackBridgeSubmission(row, context.value);
+      };
+      void retry();
     },
     { immediate: true, flush: 'sync' }
   );
+  return () => retry?.();
 }

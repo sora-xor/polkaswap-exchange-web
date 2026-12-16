@@ -117,6 +117,8 @@
     "amountText": "Số lượng",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Tài sản đã ẩn",
+        "hide": "Ẩn tài sản",
         "receive": "Nhận {symbol}",
         "remove": "Loại bỏ tài sản",
         "select": "Chọn tài sản"
@@ -196,6 +198,10 @@
     },
     "backText": "Trở lại",
     "balanceText": "Số dư",
+    "blockArrivals": {
+        "description": "Mỗi chấm đánh dấu một khối SORA v2 nhận được tại đây. Sóng càng rộng thì thời gian giữa hai lần nhận khối càng dài.",
+        "label": "Thời điểm nhận khối"
+    },
     "blockNumberText": "Số block",
     "bots": {
         "above": "Bán trên ngưỡng",
@@ -741,6 +747,7 @@
             "noData": "Đang chờ dữ liệu thị trường",
             "noSignal": "Không có tín hiệu giao dịch",
             "paused": "Đã tạm dừng giao dịch",
+            "quoteSkipped": "Báo giá chưa đạt mục tiêu. Không có giao dịch hoán đổi và không mất phí.",
             "scheduled": "Mua theo lịch",
             "sessionPaused": "Phiên đã tạm dừng. Tiếp tục với dữ liệu mới và sự đồng ý.",
             "started": "Đã bắt đầu phiên mô phỏng",
@@ -748,7 +755,8 @@
             "threshold": "Đã đạt ngưỡng giá",
             "trade": "Hoán đổi",
             "warmup": "Đang thu thập đủ nến đã đóng",
-            "continued": "Đã tiếp tục phiên"
+            "continued": "Đã tiếp tục phiên",
+            "breakEven": "Giữ vị thế: nếu bán lúc này, số vốn của bot sẽ thấp hơn ngân sách ban đầu."
         },
         "export": "Xuất",
         "externalSigning": "Ví bên ngoài sẽ yêu cầu chữ ký cho mỗi giao dịch.",
@@ -1231,7 +1239,8 @@
                 "stepConfirm": "Đánh dấu vào ô rồi bắt đầu. Bot chỉ có thể hoán đổi trong các giới hạn này.",
                 "stepPassword": "Nhập mật khẩu ví",
                 "stepWallet": "Phê duyệt từng giao dịch hoán đổi trong ví",
-                "title": "Giao dịch thật với bot {symbol}"
+                "title": "Giao dịch thật với bot {symbol}",
+                "untested": "Chưa thử nghiệm trên dữ liệu quá khứ. Bot chỉ dùng giá hiện tại và luôn ở trong các giới hạn này."
             },
             "disclaimer": "Kết quả được mô phỏng trên dữ liệu pool SORA từ {start} đến {end}, theo mức phí hiện tại (phí mạng {fee} XOR, phí pool {swap}%) và trượt giá 0.5%. Kết quả trong quá khứ không đảm bảo lợi nhuận trong tương lai.",
             "drawdown": "Mức giảm lớn nhất",
@@ -1261,7 +1270,8 @@
             "marketStatus": {
                 "deploy": "Sẵn sàng",
                 "thin": "Pool quá nhỏ",
-                "watch": "Chưa có bot"
+                "watch": "Chưa có bot",
+                "live": "Chỉ dùng giá hiện tại"
             },
             "mesh": {
                 "summary": "{robust} đạt · {killed} bị loại",
@@ -1346,9 +1356,20 @@
                 "neutralAbove": "Giá đang ở {value} so với mức trung bình {window} giờ. Bot mua ở mức {threshold} hoặc cao hơn.",
                 "warmup": "Chưa đủ giá gần đây để kiểm tra quy tắc.",
                 "unavailable": "Hiện chưa có giá gần đây."
+            },
+            "live": {
+                "title": "Không có thử nghiệm trên dữ liệu quá khứ",
+                "pool": "Pool hiện có: {xor} XOR và {token} {symbol}",
+                "note": "Pool này quá mới để thử nghiệm trên dữ liệu quá khứ. Bot dùng giá hiện tại: mua {symbol} sau khi giá giảm mạnh và bán khi giá hồi phục.",
+                "dip": "Mua sau khi giá giảm",
+                "costs": "Mỗi lần hoán đổi tốn khoảng {fee} XOR, cộng thêm phí pool {swap}%.",
+                "roundTrip": "Ngưỡng bán đã bù cho cả lượt mua và lượt bán: khoảng {cost}% gồm tác động giá và phí.",
+                "breakEven": "Bot chỉ bán nếu sau khi trừ phí, số vốn còn lại vẫn cao hơn ngân sách ban đầu."
             }
         },
         "studio": {
+            "activeRangeTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm 15% khi biên độ ngày đạt 15%. Bán toàn bộ lô khi lãi ròng đạt ít nhất 5%. Ngừng mua khi số dư XOR cao hơn số dư ban đầu ít nhất 10%. Vị thế đang mở có thể mất giá.",
+            "adaptiveTarget": "Chỉ lợi nhuận đã nhận mới được dùng để tăng quy mô lệnh. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu hạn mức mỗi lệnh không quá 3 XOR và tổng hai khoản phí mạng không quá 12% giá trị lệnh ban đầu, mỗi lần tăng có thể dùng tới 70% lợi nhuận nhưng không vượt quá 45% giá trị lệnh ban đầu. Với tài sản mua bằng lệnh tăng quy mô và được giữ từ 12 đến 24 giờ, bot có thể chấp nhận lãi ròng 1,5% trong trường hợp này, còn các trường hợp khác là 2%. Việc kiểm tra giá có thể chặn lệnh mua. Mức sụt giảm từ đỉnh có thể vượt ước tính.",
             "botName": "{idea} · {symbol}",
             "calculating": "Đang tính…",
             "chart": {
@@ -1371,7 +1392,17 @@
                 "summary": "{buys} lần mua và {sells} lần bán trong cả hai nửa.",
                 "title": "Giá và giao dịch"
             },
+            "costGuard": "Bỏ qua lệnh mua khi chi phí ước tính vượt quá chênh lệch giữa mức mua và mức bán.",
+            "curveTarget": "Lệnh đầu tiên có thể dùng thêm 17,5% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
+            "dynamicMaximum": "Quy mô lệnh tối đa",
+            "dynamicRange": "Lệnh cơ sở {base} XOR · Tối đa {max} XOR",
+            "dynamicRecoveryTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Trong 6 giờ đầu sau khi mua mỗi lô, bot đặt mục tiêu lãi sau phí 25% nếu còn hơn 24 giờ và lãi trước đó dưới 30% giá trị lệnh. Nếu không, lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế.",
+            "dynamicTarget": "Mỗi lần tăng chỉ được dùng lãi ròng từ các giao dịch bán đã hoàn tất và không được vượt quá 50% quy mô ban đầu. Bot không bao giờ dùng DAI chưa bán để tăng lệnh. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Nếu đã giữ tài sản mua bằng lệnh tăng quy mô từ 12 đến 24 giờ, bot có thể chấp nhận mức lãi 2% sau khi trừ phí.",
+            "earlierTests": "Các lần thử trước kéo dài {days} ngày",
+            "edgeTarget": "Lệnh đầu tiên có thể dùng thêm 15% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
             "fairness": "Nửa đầu dùng để tinh chỉnh, nửa sau dùng để kiểm tra. Nếu bạn cứ đổi cài đặt cho đến khi nửa sau trông tốt, phép kiểm tra đó không còn công bằng nữa. Kết quả trong quá khứ không đảm bảo lợi nhuận trong tương lai.",
+            "fixedTerms": "Hãy tạo bot giao dịch thử mới để thay đổi các cài đặt đã xem xét này.",
+            "guardedTarget": "Bot có thể giảm lệnh xuống 75% hoặc 50% mức cơ sở hoặc bỏ qua lệnh. Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Nếu không thể bán hoặc lệnh bán bị chặn, vị thế được định giá bằng 0. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng.",
             "idea": "Ý tưởng",
             "intro": "Chọn một thị trường và một ý tưởng, rồi tinh chỉnh quy tắc trên dữ liệu pool SORA trong quá khứ. Mọi biểu đồ đều hiển thị cùng một lựa chọn: nhấp vào một cột trong biểu đồ 3D, kéo các đường trên biểu đồ giá, hoặc lọc bớt các đường ở biểu đồ cuối.",
             "labImportInvalid": "Bản nháp Studio chiến lược này không hợp lệ hoặc siêu dữ liệu token không khả dụng. Hãy mở lại bản nháp từ Studio trước khi chạy thử nghiệm.",
@@ -1386,9 +1417,15 @@
                 "title": "Kết quả theo cài đặt"
             },
             "loading": "Đang tải dữ liệu pool trong quá khứ…",
+            "lotCost": "Chờ đến khi số tiền bán ước tính đủ bù chi phí mua lần này và cả hai khoản phí mạng. Khi bán thực tế vẫn có thể lỗ XOR.",
             "market": "Thị trường",
+            "momentumTarget": "Vào ngày ít biến động, giá trị lần mua đầu tính theo đỉnh giá ngày có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5% hoặc hòa vốn khi gần hết phiên. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
             "newIdea": "Mới",
             "openLab": "Mở trong Phòng thử nghiệm chiến lược",
+            "openLot": "Vẫn mở",
+            "orbitRecoveryTarget": "Khi giá giảm, Thông minh có thể mua dù giá trị theo giá đóng cửa gần nhất còn thiếu tới 15% giá trị lệnh để bù chi phí. Với lần mua như vậy vào đầu phiên, mục tiêu lãi ròng có thể là 2% từ lúc đã mua được 1 giờ đến trước khi đủ 18 giờ. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế.",
+            "orbitRisk": "Bot có thể giảm lệnh xuống 75% hoặc 50% mức cơ sở hoặc bỏ qua lệnh. Riêng với lệnh đầu tiên, bot còn có thể dùng 97,5% hoặc 87,5% mức cơ sở. Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Nếu không thể bán hoặc lệnh bán bị chặn, vị thế được định giá bằng 0. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng.",
+            "orbitTarget": "Lệnh đầu tiên có thể dùng thêm 15%, 17,5% hoặc 20% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
             "outcomes": {
                 "first": "Nửa đầu",
                 "holding": "Thời gian nắm giữ",
@@ -1409,6 +1446,7 @@
                 "amount": "Mỗi lần mua",
                 "average": "Trung bình để bán",
                 "buy": "Mua dưới trung bình",
+                "ceiling": "Mức vượt trung bình tối đa",
                 "choppy": "Tỷ lệ một chiều",
                 "choppyWindow": "Độ giằng co trong",
                 "drop": "Mức giảm",
@@ -1427,14 +1465,32 @@
                 "percentile": "Giờ hiếm nhất",
                 "pull": "Lực kéo",
                 "pullWindow": "Đo lực kéo trong",
+                "rise": "Mức tăng tối thiểu trong 24 giờ",
                 "rsiWindow": "Khoảng đếm biến động",
                 "sell": "Bán trên trung bình",
                 "window": "Trung bình trong"
             },
+            "positionOpen": "Bot vẫn giữ {amount} {symbol}. Kết quả đã tính chi phí bán ước tính.",
+            "positionUnpriced": "Bot vẫn giữ {amount} {symbol}. Bot không thể bán toàn bộ vị thế này trong giới hạn đã đặt nên giá trị của vị thế được tính là 0 XOR trong kết quả.",
+            "quoteTarget": "Tính theo giá trung bình lúc có tín hiệu, lượng tối thiểu nhận được khi mua phải đủ bù giá trị lệnh, cả hai khoản phí mạng và phần dự phòng 10%. Sau khi trừ cả hai khoản phí, số tiền bán được phải cao hơn giá trị lệnh ít nhất 5%. Vị thế có thể vẫn mở và mất giá.",
+            "rangeSwitchTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm tối đa 15% khi thị trường yếu hoặc biến động mạnh hơn. Bán toàn bộ lô khi lãi ròng đạt ít nhất 10%. Vị thế đang mở có thể mất giá.",
+            "reboundTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế. Lệnh mua mô phỏng dùng tối đa 95% giới hạn tác động giá.",
             "recipes": {
+                "active-range": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây để mua thường xuyên hơn. Chuyển sang dữ liệu 24 giờ qua khi biên độ mở rộng.",
+                    "name": "Vùng giá chủ động"
+                },
+                "base": {
+                    "idea": "Mua một lần sau đợt giảm sâu khi áp lực bán đã yếu đi. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Điều chỉnh sâu"
+                },
                 "breakout": {
                     "idea": "Mua khi giá lập đỉnh mới và bán khi giá lập đáy mới.",
                     "name": "Đỉnh mới"
+                },
+                "daily": {
+                    "idea": "Mua một lần dưới mức trung bình sau khi giá tăng trong 24 giờ. Tìm cơ hội bán khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Phục hồi trong ngày"
                 },
                 "dip": {
                     "idea": "Mua khi giá xuống thấp hơn hẳn mức trung bình gần đây và bán khi giá hồi lại. Các bot dựng sẵn dùng ý tưởng này.",
@@ -1448,17 +1504,45 @@
                     "idea": "Chỉ mua khi giá giảm nếu gần đây giá thường bị kéo về mức trung bình sau mỗi lần biến động.",
                     "name": "Thị trường hay bật lại"
                 },
+                "exhaustion": {
+                    "idea": "Mua một lần khi giá token thấp hơn nhiều so với mức trung bình và gần đây chủ yếu giảm. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Chiết khấu do quá bán"
+                },
+                "momentum-range": {
+                    "idea": "Sau một nhịp tăng ngắn, lần mua đầu phiên có thể dùng đỉnh giá ngày nếu giá dưới 110% mức giá đầu kỳ quan sát và biên độ ngày dưới 40%.",
+                    "name": "Biên độ theo đà"
+                },
+                "momentum-swing": {
+                    "idea": "Mức tăng ít nhất 3% trong ba ngày có thể cho phép mua lần đầu. Khi biên độ rộng hơn, giá phải gần đỉnh của hai ngày qua. Sau khi lãi lớn, bot có thể mua lại với mức dự phòng thấp hơn vào cuối phiên.",
+                    "name": "Dao động theo đà"
+                },
                 "oversold": {
                     "idea": "Mua khi gần như mọi biến động giá gần đây đều là giảm, rồi bán khi giá quay lại trên mức trung bình.",
                     "name": "Bật lại sau chuỗi giảm"
+                },
+                "patient": {
+                    "idea": "Mua một lần thấp hơn nhiều so với mức trung bình khi mức giảm vượt mức tăng trong 48 giờ. Tìm cơ hội bán khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Kiên nhẫn chờ giá giảm"
                 },
                 "peak": {
                     "idea": "Mua khi giá thấp hơn nhiều so với đỉnh gần đây và bán khi giá hồi về mức trung bình.",
                     "name": "Xa dưới đỉnh"
                 },
+                "quiet-range": {
+                    "idea": "Tìm cơ hội mua chiết khấu khi giá giữ trong biên độ hẹp suốt hai ngày. Chỉ mua lần đầu khi còn hơn 24 giờ. Sau khi lãi lớn, bot giữ mức dự phòng cao hơn.",
+                    "name": "Biên độ hẹp"
+                },
+                "quiet-swing": {
+                    "idea": "Giao dịch cả khi thị trường ít biến động. Có thể mua muộn hơn và chấp nhận mức chiết khấu nhỏ hơn sau khi lãi lớn.",
+                    "name": "Dao động nhẹ"
+                },
                 "range": {
                     "idea": "Chỉ mua khi giá giảm trong lúc giá dao động lên xuống thay vì đi theo một hướng.",
                     "name": "Nhịp giảm khi giá giằng co"
+                },
+                "range-switch": {
+                    "idea": "Khi biên độ hẹp, mua lúc giá giảm xuống dưới mức trung bình. Khi giá biến động mạnh, dùng trung vị hoặc tứ phân vị trên của giá trong 24 giờ qua.",
+                    "name": "Chuyển vùng giá"
                 },
                 "rare-drop": {
                     "idea": "Chỉ mua khi mức giảm của giờ này thuộc nhóm lớn nhất trong các giờ gần đây và giá thấp hơn hẳn mức trung bình.",
@@ -1468,20 +1552,87 @@
                     "idea": "Mua khi giá giảm, rồi bán khi giá hồi lại hoặc ngay khi giá tăng vọt.",
                     "name": "Hồi phục nhanh"
                 },
+                "rebound-range": {
+                    "idea": "Vào ngày ít biến động, kiểm tra xem giá đã phục hồi trong hai ngày qua chưa trước khi dùng đỉnh giá ngày. Chỉ cho phép đặt giá bổ sung cho lần mua đầu khi còn hơn 72 giờ.",
+                    "name": "Biên độ hồi giá"
+                },
+                "rebound-swing": {
+                    "idea": "Cho phép đặt giá bổ sung cho lần mua đầu cho đến khi còn 48 giờ. Sau khi lãi lớn, bot có thể mua lại với mức dự phòng thấp hơn vào cuối phiên.",
+                    "name": "Dao động hồi giá"
+                },
+                "rebound-target": {
+                    "idea": "Mua dưới mức trung bình. Kiểm tra khả năng bán sau khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Mục tiêu hồi giá"
+                },
+                "recovery-range": {
+                    "idea": "Tìm dấu hiệu phục hồi sau khi giá ổn định. Khi còn ít thời gian, bot bỏ qua một số cơ hội mua với chiết khấu lớn. Sau khi lãi lớn, bot giữ mức dự phòng cao hơn.",
+                    "name": "Biên độ phục hồi"
+                },
+                "recovery-swing": {
+                    "idea": "Tìm dấu hiệu phục hồi sau khi giá ổn định. Sau khi lãi lớn, bot có thể mua lại với mức chiết khấu thấp hơn.",
+                    "name": "Dao động phục hồi"
+                },
+                "reserve-range": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20%, biến động giá hai chiều có thể giảm mức dự phòng cho lần mua đầu xuống 2%.",
+                    "name": "Biên độ có dự phòng"
+                },
+                "reserve-swing": {
+                    "idea": "Áp dụng quy tắc của “Biên độ có dự phòng”. Khi biên độ ngày lớn hơn 20% nhưng nhỏ hơn 50%, một đỉnh giá gần đây có thể cho phép mua lần đầu với mức dự phòng 8%.",
+                    "name": "Dao động có dự phòng"
+                },
+                "session-pulse": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20%, lần mua đầu cần khoản dự phòng 2% sau khi trừ phí. Các lần mua sau cần 5%.",
+                    "name": "Nhịp phiên"
+                },
+                "session-swing": {
+                    "idea": "Dùng các đỉnh giá gần đây và tứ phân vị trên. Khi biên độ ngày là 12–20% hoặc giá lập đỉnh mới trong biên độ rộng hơn, mỗi lần mua cần thêm 5% sau khi trừ phí.",
+                    "name": "Dao động trong phiên"
+                },
+                "smart": {
+                    "idea": "Kết hợp “Biên độ phục hồi” và “Dao động phục hồi” trong một bot mô phỏng. Đầu phiên, “Biên độ hẹp” và “Biên độ theo đà” cũng có thể kích hoạt lệnh mua nếu cả hai cùng báo mua. Cả bốn chiến lược dùng chung số dư và ngân sách phí.",
+                    "name": "Thông minh"
+                },
                 "steady-dip": {
                     "idea": "Giống “Mua khi giá giảm”, nhưng bỏ qua khi giá đã giảm nhiều trong tuần qua.",
                     "name": "Nhịp giảm trong tuần yên ắng"
                 },
+                "super-smart": {
+                    "idea": "Kết hợp bốn chiến lược. Sau khi bán có lãi, bot có thể mua lại với mức chiết khấu thấp hơn. Bot siết chặt điều kiện mua khi gần hết phiên và có thể hạ mục tiêu lợi nhuận cho các lần bán sau xuống 5% khi thị trường đi lên. Vẫn có thể bị lỗ.",
+                    "name": "Siêu thông minh"
+                },
+                "super-smart-flex": {
+                    "idea": "Thông minh kết hợp bốn chiến lược và điều chỉnh quy mô lệnh theo điều kiện thị trường và phí.",
+                    "name": "Thông minh"
+                },
+                "swing-premium": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây. Khi biên độ ngày đạt 12%, chỉ dùng dữ liệu 24 giờ qua. Khi biên độ đạt 50%, cần mức chiết khấu lớn hơn.",
+                    "name": "Phần bù dao động giá"
+                },
+                "swing-return": {
+                    "idea": "Dùng tứ phân vị trên của giá gần đây. Khi biên độ ngày đạt 12%, chỉ dùng dữ liệu 24 giờ qua.",
+                    "name": "Lợi nhuận từ dao động giá"
+                },
                 "trend": {
                     "idea": "Mua khi giá lên trên mức trung bình và bán khi giá quay xuống dưới.",
                     "name": "Theo xu hướng"
+                },
+                "turn": {
+                    "idea": "Chờ giá giảm, đi ngang rồi tăng nhẹ trước khi mua một lần. Đổi toàn bộ vị thế về XOR khi giá tăng vọt hoặc phục hồi trên mức trung bình.",
+                    "name": "Đảo chiều đã xác nhận"
+                },
+                "two-way": {
+                    "idea": "Mua dưới mức trung bình nếu giá đã có cả lúc tăng và lúc giảm trong 24 giờ qua. Mỗi giờ kiểm tra xem có thể bán toàn bộ vị thế hay không.",
+                    "name": "Nhịp giảm sau dao động"
                 }
             },
+            "recoveryTarget": "Vào ngày ít biến động, giá trị tính theo giá tham chiếu có thể thiếu tới 6% giá trị lệnh để bù đủ lệnh và phí. Trong 6 giờ đầu sau khi mua mỗi lô, bot đặt mục tiêu lãi sau phí 25% nếu còn hơn 24 giờ và lãi trước đó dưới 30% giá trị lệnh. Nếu không, lô đầu đặt mục tiêu lãi sau phí 10% trong 18 giờ, sau đó chỉ cần hòa vốn. Các lô sau nhắm tới 12%, rồi 5%, 3% hoặc hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế. Lệnh mua mô phỏng dùng tối đa 95% giới hạn tác động giá.",
+            "reserveTarget": "Mục tiêu lợi nhuận sau phí của lô đầu là 10%. Sau 96 giờ, chỉ cần hòa vốn. Các lô sau nhắm tới 12%, giảm còn 5% sau 60 giờ. Điều kiện mua lại nghiêm ngặt hơn trong 96 giờ cuối. Khi còn 36 giờ, chỉ cần hòa vốn. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
             "result": {
                 "first": "Nửa đầu",
                 "second": "Nửa sau",
                 "title": "Chiến lược của bạn"
             },
+            "roundTripCost": "Chi phí ước tính để đổi lại ở cùng mức giá",
             "rule": {
                 "drawdownBelow": "Giá so với đỉnh {window} giờ thấp hơn {value}%",
                 "efficiencyBelow": "Dưới {value}% biến động trong {window} giờ đi theo một hướng",
@@ -1490,12 +1641,21 @@
                 "rsiBelow": "Số lần tăng dưới {value}% tổng số biến động trong {window} giờ",
                 "sellAny": "Bán khi có bất kỳ điều kiện nào đúng"
             },
+            "saleMinimum": "Số tiền bán được tối thiểu",
+            "sessionMinimum": "Số tiền bán được tối thiểu ban đầu",
+            "sessionTarget": "Ngừng mua khi còn 12 giờ. Mục tiêu lợi nhuận sau phí là 12% giá trị lệnh, giảm còn 5% sau khi giữ lô đã mua trong 60 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn.",
+            "shieldTarget": "Mỗi lần tăng chỉ được dùng lãi ròng từ các giao dịch bán đã hoàn tất và không được vượt quá 50% quy mô ban đầu. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Trong 72 giờ cuối, bot kiểm tra kỹ hơn trước khi mua lại. Sau khi giữ tài sản mua bằng lệnh đã tăng quy mô từ 12 đến 24 giờ, bot có thể chấp nhận lãi ròng 1,5% nếu hạn mức mỗi lệnh không quá 3 XOR và tổng hai khoản phí mạng không quá 12% giá trị lệnh ban đầu. Trong các trường hợp khác, bot có thể chấp nhận 2%. Giao dịch có thể thua lỗ.",
+            "skippedQuotes": "Báo giá đã bỏ qua",
+            "smartTarget": "Với các lần mua tiếp theo, bot “Thông minh” dùng “Dao động phục hồi” nếu tổng hai khoản phí mạng không vượt quá 8% giá trị lệnh. Nếu vượt mức này, bot dùng “Biên độ phục hồi”.",
             "steps": {
                 "check": "Kiểm tra trên nửa sau",
                 "paper": "Thử giao dịch mô phỏng",
                 "pick": "Chọn thị trường và ý tưởng",
                 "tune": "Tinh chỉnh trên nửa đầu"
             },
+            "superSmartTarget": "Bot kiểm tra thêm lần mua đầu nếu tổng phí mạng vượt 12% giá trị lệnh và các lần mua sau nếu lãi ròng tích lũy dưới 25% giá trị lệnh. Khi đánh giá mức chiết khấu, bot “Thông minh” chỉ tính một lần cho mỗi chuỗi giá đóng cửa liên tiếp giống nhau. Nhờ đó, bot có thể mua sớm hơn hoặc chặn việc mua lại cuối phiên khi thị trường giảm. Bot cũng kiểm tra các mức giá giữ được qua hai lần đóng cửa theo giờ liên tiếp. Nếu giá giảm từ 30% trở lên trong 48 giờ, bot sẽ siết chặt điều kiện mua.",
+            "swingPremiumTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm tối đa 20%. Bán toàn bộ lô nếu số tiền thu về sau khi trừ phí cao hơn giá trị lệnh ít nhất 8%. Trong khi chờ mức giá này, vị thế có thể vẫn mở và chịu lỗ.",
+            "swingReturnTarget": "Chỉ mua khi lượng nhận được theo báo giá, tính theo giá tham chiếu, đủ bù giá trị lệnh và cả hai khoản phí. Thường cần thêm 15%. Bán toàn bộ lô nếu số tiền thu về sau khi trừ phí cao hơn giá trị lệnh ít nhất 2%. Vị thế có thể vẫn mở và mất giá.",
             "title": "Tự tạo bot của bạn",
             "units": {
                 "hours": "{value} giờ",
@@ -1503,7 +1663,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Số dư XOR trước khi bán {symbol}"
         },
         "receiveToken": "Token giao dịch",
         "research": {
@@ -1650,7 +1811,8 @@
             "validationNote": "Mỗi lần kiểm tra diễn ra sau giai đoạn huấn luyện, cách một nến và bắt đầu với vốn mới. Việc tìm tham số chỉ xem dữ liệu huấn luyện. Liên tục chỉnh quy tắc sau khi xem kết quả có thể gây quá khớp với tập kiểm tra; hãy dành một giai đoạn mới để đánh giá cuối cùng.",
             "validationTitle": "Xác thực chéo",
             "validationWalkForward": "Cuốn chiếu",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Giá hiện tại · chưa thử nghiệm"
         },
         "resume": "Tiếp tục",
         "reusableCapital": "Vốn giao dịch có thể tái sử dụng",
@@ -1854,6 +2016,11 @@
         "slippage": "Trượt giá",
         "slowWindow": "Cửa sổ chậm",
         "spendToken": "Token ban đầu",
+        "smartLaunch": {
+            "intro": "Thông minh kết hợp bốn chiến lược và điều chỉnh quy mô lệnh theo điều kiện thị trường và phí.",
+            "risk": "Gần cuối phiên, Thông minh có thể bán lỗ tới 25% giá trị lệnh. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "start": "Bắt đầu giao dịch tự động"
+        },
         "start": "Bắt đầu",
         "startFlow": {
             "advanced": "Nâng cao",
@@ -2179,6 +2346,10 @@
     "bridgeText": "Cầu nối",
     "bridgeTransaction": {
         "allowToken": "Cho phép {AppName} được dùng {tokenSymbol} của bạn",
+        "approvalDelay": {
+            "description": "Các validator của cầu nối chờ ít nhất {seconds} giây trước khi ký một giao dịch chuyển ra ngoài.",
+            "title": "Thời gian chờ bảo mật"
+        },
         "approveToken": "Xin lưu ý rằng chỉ cần phê duyệt token một lần. Nếu tiện ích mở rộng của bạn có nhiều yêu cầu phê duyệt token, hãy đảm bảo chỉ xác nhận yêu cầu cuối cùng trong khi từ chối phần còn lại.",
         "blocksLeft": "{count} block còn lại...",
         "for": " cho ",
@@ -2239,6 +2410,19 @@
         "disclaimer": "Cần có quyền truy cập máy ảnh để chụp tài liệu theo thời gian thực nhằm ngăn chặn gian lận.",
         "title": "Cho phép truy cập máy ảnh trong cài đặt trình duyệt"
     },
+    "burnActivity": {
+        "all": "Tất cả lượt đốt XOR",
+        "campaignHistory": "Lịch sử chiến dịch TONSWAP",
+        "count": "Sự kiện đốt",
+        "coverage": "Khối blockchain đã hoàn thiện {from}–{to}",
+        "loading": "Đang tải bản ghi hủy mã thông báo đã được xác nhận…",
+        "rewardsUnavailable": "Phân bổ và ước tính phần thưởng không có sẵn cho đến khi lịch sử chiến dịch được xác minh.",
+        "scope": "Hoạt động",
+        "title": "Các lượt đốt XOR đã xác nhận",
+        "tonswap": "Trong đó thuộc TONSWAP",
+        "unavailable": "Bản ghi hủy mã thông báo đã được xác nhận không có sẵn.",
+        "xor": "Lượng XOR đã đốt"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Xác nhận quyền truy cập Nexus",
         "copySoraNetworkTxHash": "Sao chép hàm băm tx của Mạng SORA",
@@ -2257,6 +2441,7 @@
             "backupInstruction": "Hãy viết 24 từ tiếng Anh này đúng như hiển thị và theo đúng thứ tự. Giữ chúng riêng tư và ngoại tuyến. Bất kỳ ai có những từ này đều có thể kiểm soát tài khoản.",
             "backupTitle": "Viết lại 24 từ khôi phục",
             "campaignEnded": "Chiến dịch đốt SOLSWAP đã kết thúc. Bạn vẫn có thể sao chép địa chỉ này nhưng không thể dùng nó để đốt tại đây.",
+            "chooseTargetWallet": "Chọn ví",
             "confirmDiscard": "Hủy các từ và địa chỉ",
             "continue": "Tiếp tục",
             "continueToAddress": "Tiếp tục đến địa chỉ",
@@ -2265,6 +2450,7 @@
             "discard": "Hủy tài khoản này",
             "discardTitle": "Hủy tài khoản chưa hoàn tất này?",
             "discardWarning": "Các từ và địa chỉ sẽ bị xóa khỏi trang này. Bạn sẽ không thể khôi phục chúng ở đây sau khi đóng.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Hoàn tất sao lưu",
             "formatWarning": "Easy Wallets hiện chưa thể khôi phục tài khoản SORA Nexus này. Hãy lưu đủ 24 từ theo đúng thứ tự và địa chỉ chính xác. Ví dùng phương pháp khôi phục khác có thể hiển thị một địa chỉ khác. Tài sản gửi đến đây có thể không truy cập được cho đến khi có phương pháp khôi phục tương thích.",
             "generate": "Tạo địa chỉ SORA Nexus trên mạng chính Minamoto",
@@ -2275,7 +2461,11 @@
             "mismatch": "Các từ không khớp. Kiểm tra bản sao lưu giấy của bạn và thử lại.",
             "recoveryWarningTitle": "Trước khi tạo địa chỉ SORA Nexus trên mạng chính Minamoto",
             "showWords": "Xem lại các từ",
+            "soraWallet": "SORA Wallet",
             "step": "Bước {step} trong 3",
+            "targetWalletBackup": "Ví đích: {wallet}",
+            "targetWalletHelp": "Chọn ví mà bạn định khôi phục 24 từ. Polkaswap không thể khôi phục tài khoản SORA Nexus và chưa xác nhận có phiên bản ví đã phát hành nào làm được. Trước khi đốt, hãy khôi phục các từ trong ví đó và kiểm tra rằng ví hiển thị đúng địa chỉ bạn đã lưu. Nếu không, đừng đốt đến địa chỉ đó.",
+            "targetWalletLabel": "Ví đích",
             "title": "Tạo địa chỉ SORA Nexus trên mạng chính Minamoto",
             "useForBurn": "Dùng để đốt SOLSWAP",
             "verifyInstruction": "Nhập ba từ được yêu cầu từ bản sao lưu bạn đã viết. Bước kiểm tra mẫu này không xác minh mọi từ.",
@@ -2287,6 +2477,18 @@
         "nexusRecipientRecoveryCheck": "Tôi đã lưu và kiểm tra địa chỉ Nexus này, đồng thời hiểu rằng mình cần phần mềm tương thích để truy cập địa chỉ đó.",
         "nexusRecipientRecoveryWarning": "Việc đốt XOR không thể đảo ngược. Hãy xác nhận địa chỉ SORA Nexus này khớp chính xác với địa chỉ bạn đã lưu; địa chỉ được ghi trong giao dịch sẽ không thể thay đổi sau đó. Easy Wallets hiện chưa thể khôi phục các địa chỉ được tạo tại đây.",
         "nexusRecipientWarning": "Tài khoản SORA Nexus của bạn được ghi lại công khai trong giao dịch ghi này.",
+        "nexusRecovery": {
+            "addressLabel": "Địa chỉ người nhận SORA Nexus đã lưu",
+            "check": "Kiểm tra địa chỉ",
+            "clear": "Xóa",
+            "failed": "Các từ và địa chỉ đã lưu không khớp, hoặc bản sao lưu không hợp lệ. Hãy kiểm tra cả hai và thử lại.",
+            "intro": "Nhập 24 từ từ công cụ đốt này và địa chỉ người nhận chính xác bạn đã lưu. Việc kiểm tra chạy trên thiết bị của bạn và không tải lên hoặc lưu các từ. Chỉ địa chỉ được kiểm tra; số dư và quyền nhận được xác minh riêng.",
+            "legacy": "Địa chỉ này dùng phương thức cũ của Polkaswap. Polkaswap không thể khôi phục địa chỉ này, và việc nhập 24 từ vào ví theo cách thông thường sẽ tạo tài khoản khác. Hãy giữ các từ và đúng địa chỉ này. Đừng dùng địa chỉ này cho lần đốt mới cho đến khi một ví bạn đã tự kiểm tra mở được nó.",
+            "matched": "Bản sao lưu của bạn khớp với địa chỉ SORA Nexus này.",
+            "phraseLabel": "24 từ khôi phục",
+            "standard": "Địa chỉ này dùng phương thức tiêu chuẩn của SORA Nexus Minamoto (BIP39 với SLIP-0010). Polkaswap không thể khôi phục tài khoản và chưa xác nhận có phiên bản ví đã phát hành nào làm được. Hãy khôi phục các từ trong ví của bạn và so sánh toàn bộ địa chỉ trước khi tin dùng.",
+            "title": "Kiểm tra địa chỉ đốt đã lưu"
+        },
         "soraNetworkTxHashLabel": "Băm tx mạng SORA",
         "soraNexusXorLabel": "SORA Nexus XOR",
         "soraV3XorAmountTitle": "BẠN MUỐN BAO NHIÊU {tokenSymbol}?",
@@ -2396,8 +2598,22 @@
                 "return": "Trở lại chiến dịch TS",
                 "dismiss": "Hướng dẫn loại bỏ",
                 "receiptError": "Không thể tải biên nhận xuống. Hãy thử lại. Bản ghi đốt token của bạn không thay đổi."
+            },
+            "burnMore": "Đốt thêm",
+            "more": "Cách hoạt động",
+            "how": {
+                "enter": "Nhập số XOR bạn muốn đốt và xem ước tính TS.",
+                "burn": "Đốt. Số XOR đó mất vĩnh viễn.",
+                "claim": "Nhận TS trên tonswap.org khi ra mắt bằng chính ví đó."
+            },
+            "steps": {
+                "sent": "Đã gửi",
+                "included": "Trong khối",
+                "final": "Hoàn tất",
+                "reserved": "Đã đặt trước TS"
             }
-        }
+        },
+        "sent": "Đã gửi lệnh đốt. Tổng số của bạn cập nhật khi khối được hoàn tất."
     },
     "buttons": {
         "chooseAToken": "Chọn 1 token",
@@ -2410,6 +2626,108 @@
     "cancelText": "Huỷ bỏ",
     "changeAccountText": "Thay đổi tài khoản",
     "changeNetworkText": "Thay đổi mạng trong ví",
+    "chartStatistics": {
+        "above": "{hits} trên {total} vượt {value}",
+        "analysis": "Phân tích biểu đồ",
+        "anomalies": "Điểm bất thường",
+        "anomalyHint": "Với {count} giá trị trước đó, lấy khoảng tứ phân vị nhân với hệ số đã chọn. Trừ kết quả này khỏi tứ phân vị thứ nhất và cộng vào tứ phân vị thứ ba để xác định hai giới hạn. Các điểm nằm ngoài giới hạn được đánh dấu.",
+        "averageLine": "Trung bình trượt 5 điểm",
+        "beyondLimit": "Vượt giới hạn",
+        "change": "Thay đổi",
+        "closedHint": "Chỉ tính các khoảng thời gian đã kết thúc theo UTC. Khi thiếu dữ liệu, cửa sổ bắt đầu lại.",
+        "days": "{count} ngày",
+        "deviation": "Độ lệch chuẩn",
+        "distribution": "Phân phối",
+        "downShocks": "Cú sốc giảm",
+        "downside": "Tỷ trọng giảm",
+        "downsideHint": "Mỗi hàng cho biết tỷ trọng của các lần giảm trong tổng bình phương của mọi thay đổi. Tỷ trọng không xác định nếu giá trị không đổi trong cả cửa sổ.",
+        "fees": "Phí",
+        "fit": "Hồi quy tuyến tính",
+        "fitHint": "R² là tỷ lệ biến thiên được giải thích bởi đường hồi quy.",
+        "fitted": "Ước tính",
+        "flagged": "Đã đánh dấu",
+        "highShift": "Biến động cao hơn",
+        "horizontal": "Trục ngang",
+        "hours": "{count} giờ",
+        "insufficient": "Không có cửa sổ đầy đủ. Hãy thử cửa sổ ngắn hơn hoặc một chỉ số khác.",
+        "joint": "Cú sốc chung",
+        "jointExpected": "Kỳ vọng",
+        "jointHint": "Mỗi thay đổi được so sánh với RMS trước đó của chính chỉ số ấy. Chỉ tính các khoảng có đủ hai giá trị tham chiếu. Độ lệch dương dùng giá trị của chỉ số thứ hai ở thời điểm muộn hơn.",
+        "jointMissing": "Chọn hai chỉ số có dữ liệu lịch sử trùng nhau về thời gian và cùng độ dài mỗi khoảng.",
+        "lift": "Hệ số nâng",
+        "liftHint": "Hệ số nâng là số cú sốc chung chia cho số kỳ vọng nếu hai chỉ số độc lập. Giá trị trên 1 nghĩa là có nhiều cú sốc chung hơn kỳ vọng.",
+        "limits": "Giới hạn",
+        "linearHint": "Pearson đo mức độ liên hệ tuyến tính trên thang từ −1 đến +1.",
+        "linearScale": "Tuyến tính",
+        "linked": "Liên kết biểu đồ",
+        "linkHint": "So sánh các giá trị trong cùng một giờ hoặc cùng một ngày trên các biểu đồ.",
+        "logScale": "Log",
+        "logScaleHint": "Thang lôgarit thu hẹp các thay đổi lớn và giữ nguyên dấu của chúng. Các giá trị và giới hạn vẫn dùng đơn vị ban đầu.",
+        "longestRuns": "Chuỗi dài nhất",
+        "lowerLimit": "Dưới",
+        "lowShift": "Biến động thấp hơn",
+        "madHint": "Điểm Z hiệu chỉnh so sánh mức hiện tại với {count} giá trị trước đó. Điểm trên +3,5 hoặc dưới −3,5 được đánh dấu. Nếu trung vị của các độ lệch tuyệt đối so với trung vị bằng 0, điểm không xác định.",
+        "mean": "Trung bình",
+        "median": "Trung vị",
+        "modifiedZ": "Điểm Z hiệu chỉnh",
+        "moveHint": "Các đường biểu thị độ lớn biến động theo bội số của RMS trước đó. Vòng tròn rỗng đánh dấu các cú sốc khi RMS trước đó bằng 0.",
+        "moveSize": "Độ lớn biến động",
+        "nextFlag": "Điểm bất thường tiếp theo",
+        "noBaseline": "Thiếu dữ liệu trước đó",
+        "noWindow": "Không có cửa sổ đầy đủ nào có giá trị biến thiên ở cả hai biểu đồ. Hãy thử cửa sổ ngắn hơn hoặc một cặp khác.",
+        "observations": "Số quan sát",
+        "observed": "Quan sát",
+        "offset": "Độ lệch thời gian",
+        "oneDay": "1 ngày",
+        "oneHour": "1 giờ",
+        "otherMoves": "Biến động khác",
+        "outside": "{hits} trên {total} nằm ngoài khoảng {lower} – {upper}",
+        "p90": "Phân vị thứ 90",
+        "paired": "Khoảng thời gian chung",
+        "pairMissing": "Chọn các biểu đồ có cùng khoảng thời gian và ít nhất ba thời điểm đo trùng nhau. Giá trị ở cả hai chuỗi phải thay đổi.",
+        "pairNote": "Chỉ tính những giờ hoặc ngày đã kết thúc theo UTC và có đủ cả hai giá trị. Tương quan không đồng nghĩa với quan hệ nhân quả.",
+        "peak": "Đỉnh",
+        "pearson": "r Pearson",
+        "perDay": "mỗi ngày",
+        "perHour": "mỗi giờ",
+        "phiHint": "φ đo tương quan giữa hai biến biểu thị có xảy ra cú sốc hay không. Quy luật về thời gian không chứng minh quan hệ nhân quả.",
+        "priorRms": "RMS trước đó",
+        "priorSigma": "σ trước đó",
+        "rank": "Thứ hạng",
+        "rankHint": "Spearman so sánh thứ hạng và gán hạng trung bình cho các giá trị bằng nhau.",
+        "rankWindowsHint": "Mỗi hàng xếp hạng độ biến động so với các cửa sổ khác có cùng độ dài trong khoảng này. Các giá trị bằng nhau có cùng thứ hạng.",
+        "recentSigma": "σ gần nhất",
+        "relationships": "Mối liên hệ",
+        "rmse": "Căn bậc hai của sai số bình phương trung bình",
+        "rolling": "Tương quan trượt",
+        "rollingHint": "Mỗi điểm so sánh {count} khoảng thời gian gần nhất, gồm cả khoảng hiện tại. Hệ số tương quan không xác định khi thiếu dữ liệu hoặc khi giá trị không đổi.",
+        "runHint": "Độ dài chuỗi là số lần so sánh liên tiếp được đánh dấu theo cùng một hướng. Tỷ số không xác định nếu σ trước đó bằng 0.",
+        "sameDirection": "Cùng chiều",
+        "sampleNote": "Chỉ tính các quan sát đang hiển thị. Mọi quan sát đều có trọng số bằng nhau, kể cả những quan sát trong khoảng thời gian chưa trọn vẹn.",
+        "scatter": "Biểu đồ phân tán",
+        "shiftHint": "Mỗi đường đo mức độ phân tán của {count} thay đổi liên tiếp. Đường nét đứt sử dụng cửa sổ trước đó. Chuyển dịch bắt đầu khi độ biến động của một cửa sổ vượt quá độ biến động của cửa sổ kia nhân với hệ số đã chọn.",
+        "shifts": "Chuyển dịch",
+        "shockHint": "Dùng {count} thay đổi đầu tiên để tính căn bậc hai của trung bình các bình phương (RMS). Mỗi thay đổi mới, dù tăng hay giảm, được đánh dấu nếu độ lớn vượt quá RMS trước đó nhân với hệ số đã chọn. Sau đó, bình phương của thay đổi này nhận trọng số 1/{count}.",
+        "shocks": "Cú sốc",
+        "shockShare": "Tỷ trọng cú sốc",
+        "shockShareHint": "Các dải cho biết mức đóng góp của từng nhóm vào trung bình có trọng số hiện tại của các bình phương thay đổi. Phép tính bắt đầu lại khi thiếu dữ liệu.",
+        "sigmaRatio": "Tỷ số biến động",
+        "slope": "Độ dốc",
+        "spearman": "ρ Spearman",
+        "strongest": "Độ lệch lớn nhất",
+        "trendHint": "Đường thẳng cho thấy xu hướng tuyến tính trong các khoảng thời gian chung. Độ rộng của dải tô màu ở mỗi bên đường thẳng bằng căn bậc hai của sai số bình phương trung bình.",
+        "trends": "Xu hướng",
+        "upperLimit": "Trên",
+        "upShocks": "Cú sốc tăng",
+        "variation": "Hệ số biến thiên",
+        "vertical": "Trục dọc",
+        "volatility": "Độ biến động",
+        "volatilityHint": "σ đo mức độ phân tán của {count} thay đổi gần nhất. Không thể xác định mức thay đổi theo phần trăm khi giá trị ban đầu bằng 0.",
+        "volatilityRank": "Phân vị độ biến động",
+        "volume": "Khối lượng giao dịch",
+        "window": "Cửa sổ",
+        "zScore": "Điểm Z"
+    },
     "closeText": "Đóng",
     "code": {
         "allowanceError": "Kiểm tra máy ảnh và quyền sử dụng máy ảnh của trình duyệ",
@@ -3142,6 +3460,7 @@
     "networkFeeText": "Phí Mạng",
     "networkFeeTooltipText": "Phí mạng được sử dụng để đảm bảo hệ thống {Sora} phát triển và hoạt động ổn định.",
     "networkStatisticsText": "thống kê mạng",
+    "networkVerifiedDays": "Các ngày đã xác minh trong kho lưu trữ",
     "newAccountsText": "tài khoản mới",
     "nextText": "Kế tiếp",
     "noDataText": "Không có dữ liệu",
@@ -3472,6 +3791,7 @@
         "Explore/Tokens": "Token",
         "ForAgents": "Dành cho đại lý",
         "OrderBook": "Buôn bán",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Polkamarkt",
         "Pool": "Bể bơi",
         "Rewards": "Phần thưởng",
@@ -3489,6 +3809,7 @@
     "pairIsNotCreated": "Cặp token này chưa được tạo",
     "points": {
         "accountsText": "{amount} tài khoản",
+        "activityGuide": "Hoạt động tích điểm",
         "bridgeVolume": "Khối lượng cầu",
         "complete": "Đã hoàn thành | Hoàn thành",
         "currently": "Hiện nay",
@@ -3510,6 +3831,7 @@
             "titleProgress": "Quản trị",
             "titleTask": "Khóa XOR trong Bỏ phiếu Quản trị"
         },
+        "historyRequirement": "Điểm tài khoản và tiến độ yêu cầu lịch sử tài khoản được xác minh.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Trả nợ KUSD trong quá trình thanh lý hoặc đóng vị thế",
             "titleProgress": "Khối lượng Kensetsu",
@@ -3545,6 +3867,7 @@
             "titleProgress": "Sổ lệnh",
             "titleTask": "Tạo lệnh giới hạn"
         },
+        "personalUnavailable": "Điểm và tiến trình của bạn không có sẵn cho đến khi lịch sử tài khoản của bạn có thể được xác minh.",
         "progress": "Tiến triển",
         "referralRewards": {
             "descriptionTask": "Giới thiệu tài khoản thông qua hệ thống giới thiệu",
@@ -3736,7 +4059,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Tải PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3744,10 +4067,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Chia sẻ ảnh",
+            "telegram": "Chia sẻ liên kết trên Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Chia sẻ liên kết trên X"
         },
         "sparkline": {
             "ariaLabel": "CÓ {yes} / KHÔNG {no}",
@@ -4263,6 +4587,7 @@
     "swap": {
         "confirmSwap": "Xác nhận hoán đổi",
         "errorFetching": "Lỗi khi tìm nạp dữ liệu",
+        "fiatValueChange": "Thay đổi giá trị theo tiền pháp định",
         "insufficientAmount": "Số lượng {tokenSymbol} không đủ",
         "insufficientLiquidity": "Thanh khoản không đủ",
         "liquidityProviderFee": "Phí cho nhà cung cấp thanh khoản",
@@ -4279,7 +4604,9 @@
     },
     "swapText": "Hoán đổi",
     "tokens": {
-        "assetId": "ID tài sản"
+        "assetId": "ID tài sản",
+        "assetOrder": "Token gốc theo ID tài sản, sau đó là các token khác theo mã token",
+        "rowOrderHint": "Số thứ tự của các hàng thay đổi theo cách sắp xếp hiện tại. Chọn # để hiển thị token gốc theo ID tài sản trước, sau đó là các token khác theo mã token."
     },
     "tooltips": {
         "accounts": "Tài khoản là địa chỉ kỹ thuật số chứa tài sản của người dùng trên mạng. Mỗi tài khoản được liên kết với một địa chỉ công khai duy nhất và một khóa riêng cho phép người dùng truy cập và quản lý tài sản của họ.",
@@ -4292,6 +4619,17 @@
         "tvl": "{TVL} là viết tắt của Tổng giá trị bị khóa. Nó đại diện cho các mã thông báo bị khóa trong các nhóm tính bằng đô la tương đương.",
         "velocity": "Tốc độ mã thông báo là số lần mã thông báo thay đổi tài khoản trung bình trong khoảng thời gian (tháng). Nó cho biết mức độ hoạt động giao dịch và tính thanh khoản.",
         "volume": "Khối lượng đề cập đến tổng số lượng tài sản đã được giao dịch hoặc trao đổi trên mạng trong một khoảng thời gian cụ thể. Khối lượng là một số liệu quan trọng để đo tính thanh khoản và hoạt động tổng thể của mạng."
+    },
+    "tradeChart": {
+        "avgBuy": "Giá mua TB",
+        "avgClose": "Đóng cửa TB",
+        "avgSell": "Giá bán TB",
+        "buy": "Mua",
+        "closeHint": "Trung bình các mức giá đóng cửa đang hiển thị.",
+        "entry": "Giá vào",
+        "mySwaps": "Hoán đổi của tôi",
+        "scope": "Giá vào là giá mua đầu tiên trong 100 lượt hoán đổi gần nhất của bạn được lập chỉ mục cho cặp này. Giá mua và bán trung bình được tính theo trọng số khối lượng.",
+        "sell": "Bán"
     },
     "transaction": {
         "amount": "@:amountText",
@@ -4712,9 +5050,11 @@
             "reserved": "ETH được giữ lại để ước tính chi phí mạng",
             "conversionGas": "dự trữ khí chuyển đổi",
             "bridge": "Số tiền bảo thủ DAI cho cây cầu",
+            "bridgeEth": "ETH gửi sang SORA",
             "convert": "ETH có sẵn để chuyển đổi",
             "bridgeFee": "Lệ phí cầu riêng DAI",
             "bridgeGas": "DAI phê duyệt và dự trữ khí cầu",
+            "bridgeEthGas": "Dự trữ gas cho lệnh chuyển qua cầu nối",
             "conversionFee": "Phí nhà cung cấp chuyển đổi",
             "provider": "Phí nhà cung cấp thẻ được bao gồm trong ngân sách USD",
             "nativeSwapFee": "SORA phí hoán đổi được đặt trước từ đầu ra XOR",
@@ -4722,18 +5062,23 @@
             "limits": "Kiểm tra này hết hạn sau 30 giây. Tính khả dụng của thẻ, báo giá cuối cùng của nhà cung cấp và đánh giá ví sau này vẫn được áp dụng. Việc xử lý thẻ có thể tồn tại lâu hơn ước tính này, vì vậy giá và phí sẽ được kiểm tra lại trước mỗi giao dịch; việc giao hàng không được đảm bảo bởi ước tính này.",
             "reserveExplanation": "Dự trữ mạng sử dụng dữ liệu phí hiện tại có biên độ. Chúng đến từ ETH được tài trợ bằng thẻ; ước tính này không yêu cầu số dư ETH hiện có. Dự trữ chưa sử dụng vẫn còn trong ví Ethereum của bạn.",
             "bridgeExplanation": "Chuyển khoản DAI đến thông thường không có phí DAI riêng. Việc phê duyệt và chuyển giao Ethereum được bảo lưu ở trên; thời gian cầu và phí sau này có thể thay đổi.",
+            "bridgeEthExplanation": "Lệnh chuyển ETH sang SORA không có phí cầu nối riêng. Gas Ethereum của lệnh này được dự trữ ở trên; thời gian qua cầu nối có thể thay đổi.",
             "nativeTsFees": "SORA phí hoán đổi và đốt được đặt trước từ đầu ra XOR",
+            "priceImpact": "Tác động giá của giao dịch hoán đổi trên SORA",
             "existing": "Ví hiện tại ETH, được loại trừ khỏi ngân sách này",
             "refresh": "Làm mới kiểm tra chi phí",
             "errors": {
                 "wallet": "Kết nối các tài khoản Ethereum và SORA dự định trên mạng chính, sau đó làm mới bước kiểm tra này.",
                 "budget": "Ngân sách thẻ này không còn đủ ETH sau chi phí chuyển đổi và cầu nối ước tính. Xem lại số tiền trước khi thanh toán.",
+                "budgetEth": "Ngân sách thẻ này không còn đủ ETH sau phí gas cầu nối ước tính. Xem lại số tiền trước khi thanh toán.",
                 "conversion": "Hiện không thể xác minh chuyển đổi ETH thành DAI trong giới hạn tác động giá 5%. Làm mới trước khi thanh toán.",
                 "simulation": "Chúng tôi không thể mô phỏng chuyển đổi này cho tài khoản của bạn. Làm mới trước khi thanh toán; không có giao dịch nào được gửi đi.",
                 "provider": "Nhà cung cấp thẻ không thể báo giá chính xác ngân sách USD này. Làm mới hoặc xem lại số tiền trước khi thanh toán.",
                 "gas": "Chi phí mạng Ethereum hiện tại không có sẵn. Làm mới trước khi thanh toán.",
                 "bridge": "Cầu DAI đến hoặc kiểm tra chi phí hiện tại của nó không khả dụng. Làm mới trước khi thanh toán.",
+                "bridgeEth": "Cầu nối ETH sang SORA hoặc kiểm tra chi phí hiện tại của nó không khả dụng. Làm mới trước khi thanh toán.",
                 "liquidity": "DAI còn lại hiện không thể vượt qua quá trình kiểm tra tính thanh khoản và phí XOR gốc. Xem lại số tiền hoặc làm mới trước khi thanh toán.",
+                "liquidityEth": "Lượng ETH đến SORA hiện không thể vượt qua quá trình kiểm tra tính thanh khoản và phí XOR. Xem lại số tiền hoặc làm mới trước khi thanh toán.",
                 "expired": "Kiểm tra chi phí này đã hết hạn. Làm mới trước khi thanh toán."
             },
             "netXor": "XOR ước tính sau phí",
@@ -4986,7 +5331,7 @@
         "walletsDescription": "XOR của bạn sẽ được giữ trong ví SORA này. Giữ quyền truy cập vào nó và bảo vệ thông tin khôi phục của bạn.",
         "claimWallet": "SORA nhận ví",
         "createClaimWallet": "Tạo hoặc kết nối ví SORA của bạn",
-        "swapDescription": "Số tiền DAI của bạn đã được điền. Xem lại báo giá và phí mạng mới nhất để nhận XOR trong ví SORA của bạn.",
+        "swapDescription": "Số tiền {asset} của bạn đã được điền. Xem lại báo giá và phí mạng mới nhất để nhận XOR trong ví SORA của bạn.",
         "initialEstimate": "Ước tính ban đầu · được làm mới trước khi hoán đổi",
         "receivingNotice": "XOR được gửi tới ví SORA của bạn. Bạn có thể giữ, gửi hoặc sử dụng nó sau khi việc hoán đổi được xác nhận.",
         "receivedTitle": "XOR đã nhận",
@@ -4998,7 +5343,7 @@
         "swapReceived": "Đã xác nhận hoán đổi. XOR đã được nhận bởi ví SORA của bạn.",
         "existingXor": "Xem XOR hiện có trong ví của tôi",
         "routes": {
-            "card": "Thẻ → ETH trên Ethereum → DAI → chuyển tới SORA → XOR trong ví của bạn. Yêu cầu ví Ethereum và SORA. MoonPay kiểm soát tính đủ điều kiện, kiểm tra danh tính, mức phí tối thiểu và phí cuối cùng.",
+            "card": "Thẻ → ETH trên Ethereum → chuyển tới SORA → đổi ETH lấy XOR trong ví của bạn. Bạn chỉ cần một ví SORA: một ví Ethereum tạm thời trên trang này sẽ gửi ETH sang SORA thay cho bạn. MoonPay kiểm soát tính đủ điều kiện, kiểm tra danh tính, số tiền tối thiểu và phí cuối cùng.",
             "ethereum": "ETH hoặc USDT trên mạng chính Ethereum → DAI → chuyển tới SORA → XOR trong ví của bạn. Ethereum hiện tại DAI bỏ qua chuyển đổi. Giữ ETH để trả phí mạng.",
             "ton": "Bản địa TON trước tiên cần hoán đổi TON-to-USDT bên ngoài. USDT trên TON → ETH trên Ethereum thông qua Symbiosis → DAI → chuyển tới SORA → XOR trong ví của bạn. Nhà cung cấp xử lý việc chuyển TON và việc khôi phục nó. Giữ TON và ETH để trả phí mạng.",
             "sora": "DAI trong ví SORA của bạn → đổi sang XOR. Ước tính chiếm phí hoán đổi SORA."
@@ -5014,6 +5359,7 @@
             "xorBudget": "XOR đã có trong ví SORA của bạn",
             "cardEth": "MoonPay hiện ước tính {eth} ETH đã phân phối. Giữ lại một ít ETH để đổ xăng; chi tiêu vào phí sẽ làm giảm số tiền XOR cuối cùng.",
             "method": "Đây là kế hoạch biểu thị, được làm mới sau mỗi 30 giây. Các ước tính bao gồm khoảng đệm chuyển đổi và trượt giá vừa phải. Số tiền, gas và giá của nhà cung cấp có thể thay đổi trước lần đánh giá cuối cùng.",
+            "impact": "Tác động giá {asset} → XOR hiện tại: {impact}%. Giới hạn là {limit}%.",
             "notice": "Tuyến đường này thu được XOR trên mạng chính SORA. Xem lại mọi giao dịch trước khi ký.",
             "reason": {
                 "fees-insufficient": "Số tiền này sẽ không còn XOR có thể chi tiêu sau phí hoán đổi. Hãy thử một số tiền lớn hơn.",
@@ -5025,7 +5371,8 @@
             "allowed": "Ước tính này đáp ứng giới hạn tác động đến giá và để lại XOR có thể chi tiêu sau phí hoán đổi ước tính. Tỷ giá và phí có thể thay đổi.",
             "feeReserve": "Phí hoán đổi ước tính: {fees} XOR. Số tiền có thể chi tiêu thận trọng: {spendable} XOR.",
             "feesUnavailable": "Đang chờ phí hoán đổi hiện tại từ mạng chính SORA.",
-            "feesInsufficient": "Số tiền này sẽ không còn XOR có thể chi tiêu sau phí hoán đổi. Tăng số tiền DAI và kiểm tra lại; nó cũng phải nằm trong giới hạn tác động giá 5%."
+            "feesInsufficient": "Số tiền này sẽ không còn XOR có thể chi tiêu sau phí hoán đổi. Tăng số tiền DAI và kiểm tra lại; nó cũng phải nằm trong giới hạn tác động giá 15%.",
+            "blocked": "Tác động giá vượt quá 15%. Hãy thử số tiền nhỏ hơn hoặc chờ đến khi có thêm thanh khoản."
         },
         "resumeTitle": "Tiếp tục mua XOR",
         "return": "Quay lại mua XOR",
@@ -5060,25 +5407,134 @@
             "useUsdt": "Trả bằng USDT thay thế",
             "next": "Điều gì xảy ra tiếp theo",
             "steps": {
+                "walletsCard": "Kết nối một ví SORA. Bạn có thể tạo một ví ở màn hình tiếp theo. Bạn không cần ví Ethereum.",
                 "walletsEthereum": "Kết nối một ví Ethereum, như MetaMask, và một ví SORA. Bạn có thể tạo ví SORA ở màn hình tiếp theo.",
                 "walletSora": "Kết nối ví SORA của bạn.",
                 "walletsTon": "Kết nối các ví TON, Ethereum và SORA của bạn.",
-                "card": "Thanh toán bằng thẻ trong MoonPay. MoonPay gửi ETH đến ví Ethereum của bạn.",
+                "card": "Thanh toán bằng thẻ trong MoonPay. MoonPay gửi ETH đến một ví tạm thời trên trang này.",
                 "ton": "Chuyển USDT của bạn từ TON sang Ethereum trong ứng dụng của nhà cung cấp.",
                 "convert": "Trong ví Ethereum, phê duyệt việc đổi sang DAI và chuyển sang SORA.",
+                "sendCard": "Trang này gửi ETH sang SORA thay cho bạn.",
                 "transfer": "Trong ví Ethereum, phê duyệt việc chuyển DAI của bạn sang SORA.",
                 "swap": "Trong ví SORA, phê duyệt việc đổi sang XOR. XOR của bạn sẽ về ví đó."
             },
             "stepsNote": "Không có gì được gửi cho đến khi bạn phê duyệt. Chuyển tiền giữa các mạng có thể mất vài phút.",
+            "stepsNoteCard": "Thẻ của bạn không bị trừ tiền cho đến khi bạn thanh toán trong MoonPay. Chuyển tiền giữa các mạng có thể mất vài phút.",
             "otherWays": "Cách thanh toán khác:",
             "inProgress": "Bạn có một giao dịch mua đang thực hiện: {amount}."
         },
         "card": {
-            "description": "Thanh toán bằng thẻ trong MoonPay. MoonPay gửi ETH đến ví Ethereum của bạn, và các bước tiếp theo sẽ chuyển nó thành XOR.",
+            "description": "Thanh toán bằng thẻ trong MoonPay. MoonPay gửi ETH đến địa chỉ Ethereum bên dưới, và các bước tiếp theo sẽ chuyển nó thành XOR.",
             "copy": "Sao chép địa chỉ Ethereum của bạn:",
             "paste": "Mở MoonPay. Khi được hỏi địa chỉ ví, hãy dán địa chỉ này. Không dùng địa chỉ SORA của bạn.",
             "return": "Hoàn tất thanh toán trong MoonPay, rồi quay lại trang này.",
             "open": "Sao chép địa chỉ và mở MoonPay"
+        },
+        "run": {
+            "title": "Giao dịch mua của bạn",
+            "temporaryMode": "Một ví tạm thời trên trang này nhận ETH và ký các bước Ethereum thay cho bạn.",
+            "ownMode": "Ví Ethereum của bạn sẽ yêu cầu bạn xác nhận từng bước Ethereum.",
+            "steps": {
+                "pay": {
+                    "title": "Thanh toán bằng thẻ",
+                    "detail": "Kiểm tra số tiền bên dưới, rồi thanh toán trong MoonPay."
+                },
+                "receive": {
+                    "title": "MoonPay gửi ETH",
+                    "detail": "Đang chờ MoonPay. Việc này thường mất vài phút, đôi khi lâu hơn.",
+                    "detailSaved": "Đang chờ MoonPay. Việc này thường mất vài phút, đôi khi lâu hơn. Bạn có thể đóng trang này; giao dịch mua sẽ tiếp tục khi bạn quay lại."
+                },
+                "send": {
+                    "title": "Gửi {asset} sang SORA",
+                    "detail": "Trang này ký lệnh chuyển.",
+                    "detailOwn": "Xác nhận lệnh chuyển trong ví Ethereum của bạn."
+                },
+                "arrive": {
+                    "title": "{asset} về đến SORA",
+                    "detail": "Cầu nối thường cần vài phút."
+                },
+                "swap": {
+                    "title": "Đổi {asset} lấy XOR",
+                    "detail": "Xác nhận việc đổi bên dưới trong ví SORA của bạn."
+                }
+            },
+            "done": "XOR đã có trong ví SORA của bạn.",
+            "failures": {
+                "wallet": "Không thể mở ví mua hàng. Hãy thử lại.",
+                "vault": "Không thể mở ví mua hàng đã lưu trong trình duyệt này. Hãy khôi phục ví bằng cụm từ khôi phục của ví.",
+                "liquidity": "Thị trường XOR trên SORA hiện không nhận được số tiền này. Hãy thử lại sau.",
+                "bridge": "Việc chuyển sang SORA đã dừng lại. Hãy thử lại."
+            },
+            "retry": "Thử lại",
+            "wallet": "Ví mua hàng",
+            "savedFunds": "Một ví tạm thời trước đó vẫn còn {amount}.",
+            "useSaved": "Hoàn tất bằng ví đó",
+            "notSaved": "Trình duyệt này không cho phép trang lưu ví mua hàng. Hãy lưu cụm từ khôi phục của ví trước khi thanh toán.",
+            "walletNote": "Thanh toán bằng thẻ dùng một ví Ethereum tạm thời trên trang này, nên bạn chỉ cần một ví SORA.",
+            "ownWallet": "Dùng ví Ethereum của riêng tôi"
+        }
+    },
+    "temporaryWallet": {
+        "offerTitle": "Chưa có ví Ethereum? Hãy dùng ví tạm thời",
+        "offerText": "Ví này được tạo trên trang này và tồn tại cho đến khi bạn đóng thẻ trình duyệt. MoonPay gửi ETH của bạn vào ví này, và bạn phê duyệt từng bước tiếp theo tại đây.",
+        "create": "Tạo ví tạm thời",
+        "restore": "Khôi phục ví tạm thời",
+        "backupTitle": "Lưu cụm từ khôi phục",
+        "backupText": "Ví này chỉ tồn tại trong thẻ trình duyệt này. Nếu thẻ này bị đóng trước khi tiền của bạn đến SORA, 12 từ này là cách duy nhất để lấy lại tiền.",
+        "privateWarning": "Bất kỳ ai có các từ này đều có thể lấy tiền trong ví này. Không chia sẻ chúng với bất kỳ ai.",
+        "phrase": "Cụm từ khôi phục",
+        "address": "Địa chỉ ví",
+        "copyPhrase": "Sao chép cụm từ",
+        "copied": "Đã sao chép",
+        "download": "Tải xuống dưới dạng tệp",
+        "confirmSaved": "Tôi đã lưu cụm từ khôi phục.",
+        "use": "Dùng ví này",
+        "cancel": "Hủy",
+        "restoreTitle": "Khôi phục ví tạm thời",
+        "restoreText": "Nhập cụm từ khôi phục của ví tạm thời bạn đã tạo trên trang này.",
+        "restoreWarning": "Không nhập cụm từ khôi phục từ ví chính của bạn vào đây.",
+        "restoreAction": "Khôi phục ví",
+        "invalidPhrase": "Các từ này không phải là cụm từ khôi phục hợp lệ. Hãy kiểm tra chính tả và thứ tự.",
+        "openTitle": "Ví tạm thời của bạn vẫn đang mở",
+        "useAgain": "Dùng lại",
+        "showPhrase": "Hiện cụm từ khôi phục",
+        "hidePhrase": "Ẩn cụm từ khôi phục",
+        "close": "Đóng ví tạm thời",
+        "closeWarning": "Ví này vẫn còn {amount}. Nếu không có cụm từ khôi phục, số tiền đó sẽ bị mất khi bạn đóng ví.",
+        "closeWarningUnknown": "Không thể kiểm tra số dư. Nếu ví này còn tiền, bạn cần cụm từ khôi phục để lấy lại.",
+        "closeConfirm": "Vẫn đóng",
+        "keepOpen": "Giữ mở",
+        "connectFailed": "Không thể kết nối ví tạm thời. Hãy thử lại.",
+        "active": "Ví tạm thời trên trang này",
+        "keepPageOpen": "Bạn đang dùng ví tạm thời. Hãy giữ trang này mở cho đến khi lệnh chuyển của bạn sang SORA được gửi đi. Nếu trang bị đóng, hãy khôi phục ví bằng cụm từ khôi phục của ví.",
+        "leftover": "Sau khi trả phí mạng, ví thường còn dư một số ETH. Số ETH này vẫn nằm trong ví. Để dùng sau, hãy nhập cụm từ khôi phục vào bất kỳ ứng dụng ví Ethereum nào.",
+        "file": {
+            "title": "Ví Ethereum tạm thời của Polkaswap",
+            "created": "Ngày tạo",
+            "path": "Đường dẫn dẫn xuất",
+            "help": "Để mở ví này sau, hãy nhập cụm từ khôi phục vào một ứng dụng ví Ethereum như MetaMask, hoặc dùng “Khôi phục ví tạm thời” trên trang “Mua XOR” của Polkaswap."
+        },
+        "request": {
+            "title": "Ví tạm thời",
+            "convert": "Đổi {amount} ETH lấy ít nhất {minimum} DAI",
+            "allowBridge": "Cho phép cầu nối SORA chuyển {amount} DAI",
+            "allowBridgeAll": "Cho phép cầu nối SORA chuyển bất kỳ lượng DAI nào từ ví này",
+            "bridge": "Gửi {amount} DAI sang SORA",
+            "bridgeEth": "Gửi {amount} ETH sang SORA",
+            "send": "Gửi {amount} ETH",
+            "contract": "Gọi hợp đồng",
+            "from": "Từ",
+            "to": "Đến",
+            "soraAccount": "Tài khoản SORA",
+            "otherSoraAccount": "Tài khoản SORA này không phải là tài khoản đã kết nối với Polkaswap. Chỉ phê duyệt nếu bạn thực sự muốn gửi đến tài khoản này.",
+            "value": "ETH gửi đi",
+            "fee": "Phí mạng",
+            "feeValue": "khoảng {estimate} ETH, tối đa {max} ETH",
+            "feeIncreased": "Phí mạng đã tăng. Hãy kiểm tra phí mới, rồi phê duyệt lại.",
+            "note": "Không có gì được gửi cho đến khi bạn phê duyệt.",
+            "approve": "Phê duyệt",
+            "reject": "Từ chối",
+            "sending": "Đang gửi…"
         }
     }
 }

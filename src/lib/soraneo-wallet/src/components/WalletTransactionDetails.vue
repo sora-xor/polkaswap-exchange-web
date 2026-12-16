@@ -136,14 +136,15 @@
 </template>
 
 <script lang="ts">
-import { TransactionStatus, Operation, FPNumber } from '@sora-substrate/sdk';
-import { KnownSymbols, XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { TransactionStatus, Operation, FPNumber } from '@/lib/substrate/sdk';
+import { KnownSymbols, XOR } from '@/lib/substrate/sdk/assets/consts';
 import dayjs from 'dayjs';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import { useEthBridgeTransaction } from '../composables/useEthBridgeTransaction';
 import { useNotification } from '../composables/useNotification';
 import { useNumberFormatter } from '../composables/useNumberFormatter';
+import { walletHistoryOutcome } from '../composables/transactionHistory';
 import { useWalletStore } from '@/stores/wallet';
 
 import { api } from '../api';
@@ -155,7 +156,7 @@ import TransactionHashView from './TransactionHashView.vue';
 import AdarTxDetails from './WalletAdarTxDetails.vue';
 
 import type { PolkadotJsAccount, AssetsTable } from '../types/common';
-import type { HistoryItem } from '@sora-substrate/sdk';
+import type { HistoryItem } from '@/lib/substrate/sdk';
 
 export default {
   components: {
@@ -169,7 +170,7 @@ export default {
     const walletStore = useWalletStore();
     const { t, formatDate, showAppNotification, dayjsLocale } = useNotification();
     const { getFPNumber, getFPNumberFromCodec, formatCodecNumber, formatStringValue } = useNumberFormatter();
-    const { isEthBridgeTxToCompleted, isEthBridgeTxFromFailed, isEthBridgeTxToFailed } = useEthBridgeTransaction();
+    const bridge = useEthBridgeTransaction();
 
     const minAmountOfXorForSign = ref(0);
     const currentAmountOfXorSignerHas = ref(0);
@@ -178,16 +179,9 @@ export default {
     const assetsDataTable = computed(() => walletStore.assetsDataTable);
     const account = computed(() => walletStore.account);
     const selectedTransaction = computed(() => walletStore.selectedTransaction);
-    const isCompleteTransaction = computed(() =>
-      [TransactionStatus.InBlock, TransactionStatus.Finalized].includes(
-        selectedTransaction.value.status as TransactionStatus
-      )
-    );
-    const isFailedTransaction = computed(() =>
-      [TransactionStatus.Error, TransactionStatus.Invalid].includes(
-        selectedTransaction.value.status as TransactionStatus
-      )
-    );
+    const outcome = computed(() => walletHistoryOutcome(selectedTransaction.value, bridge));
+    const isCompleteTransaction = computed(() => outcome.value === 'success');
+    const isFailedTransaction = computed(() => outcome.value === 'error');
     const statusClass = computed(() => getStatusClassValue(isFailedTransaction.value));
     const statusTitle = computed(() => {
       if (isFailedTransaction.value) return t('transaction.statuses.failed');
@@ -499,6 +493,7 @@ export default {
       xor,
       getMainAccountName,
       transactionFee,
+      networkFeeSymbol,
       transactionComment,
       transactionFromAddress,
       transactionToAddress,

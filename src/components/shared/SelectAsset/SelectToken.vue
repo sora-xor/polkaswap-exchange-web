@@ -19,28 +19,30 @@
       ></search-input>
 
       <s-tab :label="t('selectToken.assets.title')" name="assets">
-        <assets-filter class="token-filter-options"></assets-filter>
+        <assets-filter class="token-filter-options" in-token-picker></assets-filter>
       </s-tab>
 
-      <s-tab :disabled="disabledCustom" :label="t('selectToken.custom.title')" name="custom" class="asset-select__info">
-        <template v-if="customAsset">
-          <span v-if="alreadyAttached">{{ t('selectToken.custom.alreadyAttached') }}</span>
+      <s-tab :disabled="disabledCustom" :label="t('selectToken.custom.title')" name="custom">
+        <div class="asset-select__info">
+          <template v-if="customAsset">
+            <span v-if="alreadyAttached">{{ t('selectToken.custom.alreadyAttached') }}</span>
 
-          <add-asset-details-card
-            v-else
-            :asset="customAsset"
-            :theme="libraryTheme"
-            :whitelist="whitelist"
-            :whitelist-ids-by-symbol="whitelistIdsBySymbol"
-            :loading="loading"
-            @add="handleAddAsset"
-          ></add-asset-details-card>
-        </template>
+            <add-asset-details-card
+              v-else
+              :asset="customAsset"
+              :theme="libraryTheme"
+              :whitelist="whitelist"
+              :whitelist-ids-by-symbol="whitelistIdsBySymbol"
+              :loading="loading"
+              @add="handleAddAsset"
+            ></add-asset-details-card>
+          </template>
 
-        <span v-else-if="searchQuery">{{ t('selectToken.custom.notFound') }}</span>
+          <span v-else-if="searchQuery">{{ t('selectToken.custom.notFound') }}</span>
 
-        <div v-if="connected && sortedNonWhitelistAccountAssets.length" class="token-list_text">
-          {{ sortedNonWhitelistAccountAssets.length }} {{ t('selectToken.custom.text') }}
+          <div v-if="connected && sortedNonWhitelistAccountAssets.length" class="token-list_text">
+            {{ sortedNonWhitelistAccountAssets.length }} {{ t('selectToken.custom.text') }}
+          </div>
         </div>
       </s-tab>
 
@@ -64,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
@@ -85,7 +87,7 @@ import { createAsyncComponent } from '@/shared/ui/async';
 import { sortAssets } from '@/utils';
 
 import type { Nullable } from '@/types/common';
-import type { Asset, AccountAsset, RegisteredAccountAsset, Whitelist } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset, AccountAsset, RegisteredAccountAsset, Whitelist } from '@/lib/substrate/sdk/assets/types';
 import WalletAssetsFilter from '@/lib/soraneo-wallet/src/components/shared/AssetsFilter.vue';
 import WalletDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletSearchInput from '@/lib/soraneo-wallet/src/components/Input/SearchInput.vue';
@@ -275,16 +277,15 @@ const filterWhitelistedAssets = <T extends Asset>(items: T[]): T[] => {
   return items.filter((asset) => api.assets.isWhitelist(asset, whitelist.value));
 };
 
-const whitelistAssets = computed(() => {
-  if (props.isAddLiquidity) {
-    const filtered = props.isFirstTokenSelected
-      ? filterWhitelistedAssets(mainLPSources.value)
-      : filterWhitelistedAssets(assets.value.filter((asset) => asset.address !== XOR.address));
-    return getAssetsSubset(filtered, selectedAssetsFilter.value);
-  }
-
-  return getAssetsSubset(filterWhitelistedAssets(assets.value), selectedAssetsFilter.value);
+/** Determine eligibility before applying Show so an empty category can still display “No results”. */
+const eligibleWhitelistAssets = computed(() => {
+  if (!props.isAddLiquidity) return filterWhitelistedAssets(assets.value);
+  return props.isFirstTokenSelected
+    ? filterWhitelistedAssets(mainLPSources.value)
+    : filterWhitelistedAssets(assets.value.filter((asset) => asset.address !== XOR.address));
 });
+
+const whitelistAssets = computed(() => getAssetsSubset(eligibleWhitelistAssets.value, selectedAssetsFilter.value));
 
 const getAssetWithBalance = (address?: string): Nullable<RegisteredAccountAsset> =>
   assetsStore.assetDataByAddress(address);
@@ -368,11 +369,11 @@ const customAsset = computed<Nullable<Asset>>(() => nonWhitelistAssets.value[sea
 const shouldAssetsListBeShown = computed(
   () => !(isCustomTabActive.value && !activeAssetsList.value.length && searchQuery.value)
 );
-const hasReadyAssetsForActiveTab = computed(() =>
-  isCustomTabActive.value
-    ? Boolean(sortedNonWhitelistAccountAssets.value.length)
-    : Boolean(whitelistAssetsList.value.length)
-);
+const hasReadyAssetsForActiveTab = computed(() => {
+  if (isCustomTabActive.value) return Boolean(sortedNonWhitelistAccountAssets.value.length);
+  if (!whitelistAssets.value.length) return Boolean(eligibleWhitelistAssets.value.length);
+  return Boolean(whitelistAssetsList.value.length);
+});
 const shouldAssetsListBeRendered = computed(() => {
   if (!isVisible.value || !isAssetsListHydrated.value) return false;
   return shouldAssetsListBeShown.value && (Boolean(activeAssetsList.value.length) || hasReadyAssetsForActiveTab.value);

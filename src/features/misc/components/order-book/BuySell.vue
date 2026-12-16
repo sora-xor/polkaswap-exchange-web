@@ -22,13 +22,15 @@
             <div class="order-book-pair-data-item">
               <span>{{ t('priceText') }}</span>
               <span class="order-book-pair-data-item__value order-book-fiat">
-                <formatted-amount :value="orderBookPrice" />
+                <formatted-amount v-if="orderBookPrice != null" :value="orderBookPrice" />
+                <market-unavailable v-else />
               </span>
             </div>
             <div class="order-book-pair-data-item">
               <span>{{ t('orderBook.change') }}</span>
               <span class="order-book-pair-data-item__value">
-                <price-change :value="orderBookPriceChange" />
+                <price-change v-if="orderBookPriceChange != null" :value="orderBookPriceChange" />
+                <market-unavailable v-else />
               </span>
             </div>
             <div class="order-book-pair-data-item">
@@ -116,7 +118,7 @@
           <template v-else-if="userReachedSpotLimit || userReachedOwnLimit">
             <error />
           </template>
-          <template v-else-if="isLimitOrder && !quoteValue">{{ t('orderBook.setPrice') }}</template>
+          <template v-else-if="isLimitOrder && isInvalidPrice">{{ t('orderBook.setPrice') }}</template>
           <template v-else-if="isBalanceLessThanStepSize">
             <error />
           </template>
@@ -151,6 +153,7 @@
         <s-button
           v-else
           type="primary"
+          :disabled="submitting"
           class="btn s-typography-button--medium"
           :class="[computedBtnClass, { 'order-book-connect-btn': !isLoggedIn }]"
           @click="handleOrderPlacement"
@@ -177,7 +180,7 @@
 
     <place-confirm
       v-model:visible="confirmDialogVisible"
-      :is-insufficient-balance="isInsufficientBalance"
+      :is-insufficient-balance="buttonDisabled || submitting"
       :is-buy-side="isBuySide"
       :is-market-type="isMarketType"
       @confirm="placeOrder"
@@ -186,10 +189,11 @@
 </template>
 
 <script setup lang="ts">
-import { PriceVariant, OrderBookStatus } from '@sora-substrate/liquidity-proxy';
-import { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { DexId } from '@sora-substrate/sdk/build/dex/consts';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
+import { PriceVariant, OrderBookStatus } from '@/lib/substrate/liquidity-proxy';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
+import { DexId } from '@/lib/substrate/sdk/dex/consts';
 import PlaceConfirm from '@/features/misc/components/order-book/Dialogs/PlaceOrder.vue';
 import PairListPopover from '@/features/misc/components/order-book/Popovers/PairListPopover.vue';
 import PlaceTransactionDetails from '@/features/misc/components/order-book/TransactionDetails.vue';
@@ -224,6 +228,8 @@ import { useTranslation } from '@/composables/useTranslation';
 import { useSettingsStore } from '@/stores/settings';
 import { useSwapStore } from '@/stores/swap';
 import { useAssetsStore } from '@/stores/assets';
+import { useWalletStore } from '@/stores/wallet';
+import { AppError } from '@/util';
 import type { OrderBookStats } from '@/types/orderBook';
 import {
   asZeroValue,
@@ -234,13 +240,12 @@ import {
   hasInsufficientXorForFee,
   isMaxButtonAvailable,
 } from '@/utils';
-import { getBookDecimals, MAX_ORDERS_PER_SIDE, MAX_ORDERS_PER_USER } from '@/utils/orderBook';
+import { MAX_ORDERS_PER_SIDE, MAX_ORDERS_PER_USER } from '@/utils/orderBook';
 
-import type { OrderBook, OrderBookPriceVolume } from '@sora-substrate/liquidity-proxy';
-import type { CodecString, NetworkFeesObject } from '@sora-substrate/sdk';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { LimitOrder } from '@sora-substrate/sdk/build/orderBook/types';
-import type { Subscription } from 'rxjs';
+import type { OrderBook, OrderBookPriceVolume } from '@/lib/substrate/liquidity-proxy';
+import type { CodecString, NetworkFeesObject } from '@/lib/substrate/sdk';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { LimitOrder } from '@/lib/substrate/sdk/orderBook/types';
 
 const {
   tokenFrom,
@@ -259,8 +264,7 @@ const assetsStore = useAssetsStore();
 const { t } = useTranslation();
 const { confirmDialogVisible, confirmOrExecute } = useConfirmDialog();
 const { isLoggedIn, connectSoraWallet } = useInternalConnect();
-const { getFPNumber, getFPNumberFromCodec, formatCodecNumber, formatStringValue, getStringFromCodec } =
-  useFormattedAmount();
+const { getFPNumber } = useFormattedAmount();
 const { withNotifications } = useTransaction();
 const {
   baseAsset,
@@ -270,6 +274,8 @@ const {
   dexId,
   baseValue,
   quoteValue,
+  amountPrecision,
+  bookPrecision,
   limitOrderType,
   side,
   amountSliderValue,
@@ -283,13 +289,14 @@ const { updateBalanceSubscription, updateOrderBooksStats } = useOrderBookManagem
 const vm = getCurrentInstance();
 const isSwapBackNavigation = computed(() => hasHistoryBackPrefix('/swap'));
 const settingsStore = useSettingsStore();
+const walletStore = useWalletStore();
 const networkFees = computed(() => settingsStore.networkFees as NetworkFeesObject);
 const slippageTolerance = computed(() => settingsStore.slippageTolerance);
 const xor = computed(() => assetsStore.xor as AccountAsset);
 
 const visibleBookList = ref(false);
 const limitForSinglePriceReached = ref(false);
-const quoteSubscription = ref<Subscription | null>(null);
+const submitting = ref(false);
 const marketQuotePrice = ref('');
 const reason = ref('');
 const reading = ref('');
@@ -325,15 +332,22 @@ const hasExplainableError = computed(() => Boolean(reason.value && reading.value
 const formattedAmountAtPrice = computed(() => {
   if (!(baseValue.value && quoteValue.value)) return '';
 
+  const priceDecimals = isMarketType.value ? quoteAsset.value?.decimals : bookPrecision.value;
   return t('orderBook.tradingPair.total', {
-    amount: formatStringValue(baseValue.value),
+    amount: getFPNumber(baseValue.value).toLocaleString(amountPrecision.value),
     symbol: baseSymbol.value,
-    amount2: formatStringValue(quoteValue.value || marketQuotePrice.value),
+    amount2: getFPNumber(quoteValue.value).toLocaleString(priceDecimals),
     symbol2: quoteSymbol.value,
   });
 });
 
-const formattedTotal = computed(() => getFPNumber(baseValue.value).mul(getFPNumber(quoteValue.value)).toLocaleString());
+/** A weighted market price is for display only. The quote supplies the actual trade total. */
+const orderTotal = computed(() =>
+  isMarketType.value
+    ? getFPNumber(isBuySide.value ? fromValue.value : toValue.value, quoteAsset.value?.decimals)
+    : getFPNumber(baseValue.value).mul(getFPNumber(quoteValue.value))
+);
+const formattedTotal = computed(() => orderTotal.value.toLocaleString(quoteAsset.value?.decimals));
 
 const shouldErrorTooltipBeShown = computed(() => isLoggedIn.value && hasExplainableError.value);
 
@@ -344,18 +358,6 @@ const setError = ({ reason: nextReason, reading: nextReading }: { reason: string
   reason.value = nextReason;
   reading.value = nextReading;
 };
-
-const amountPrecision = computed(() => {
-  const orderBook = currentOrderBook.value;
-  if (!orderBook) return 0;
-  return orderBook.stepLotSize.decimals;
-});
-
-const bookPrecision = computed(() => {
-  const orderBook = currentOrderBook.value;
-  if (!orderBook) return 0;
-  return getBookDecimals(orderBook);
-});
 
 const baseSymbol = computed(() => baseAsset.value?.symbol ?? '');
 const quoteSymbol = computed(() => quoteAsset.value?.symbol ?? '');
@@ -405,30 +407,35 @@ const isInsufficientBalance = computed(() => {
   const token = tokenFrom.value;
   if (!token) return false;
 
-  let value = '';
-
-  if (isBuySide.value) {
-    const quoteFP = new FPNumber(quoteValue.value || '0');
-    const baseFP = new FPNumber(baseValue.value || '0');
-    value = quoteFP.mul(baseFP).toString();
-  } else {
-    value = baseValue.value;
+  let value = isBuySide.value ? orderTotal.value.toString() : baseValue.value;
+  if (isBuySide.value && isMarketType.value && tokenTo.value && marketQuotePrice.value) {
+    const maximum = api.swap.getMinMaxValue(
+      token,
+      tokenTo.value,
+      fromValue.value,
+      toValue.value,
+      true,
+      slippageTolerance.value
+    );
+    value = FPNumber.fromCodecValue(maximum, token.decimals).toString();
   }
 
   return preparedForSwap.value && hasInsufficientBalance(token, value, networkFee.value);
 });
 
 const isZeroAmount = computed(() => asZeroValue(baseValue.value));
-const isZeroPrice = computed(() => asZeroValue(quoteValue.value));
-const hasZeroAmount = computed(() => isZeroAmount.value || isZeroPrice.value);
+const isInvalidPrice = computed(() => {
+  const price = new FPNumber(quoteValue.value || '0');
+  return !price.isFinity() || !price.isGtZero();
+});
+const hasZeroAmount = computed(() => isZeroAmount.value || isInvalidPrice.value);
 
 const orderBookPrice = computed(() => {
-  const price = orderBookStats.value?.price ?? FPNumber.ZERO;
-  const decimals = getBookDecimals(currentOrderBook.value);
-  return price.dp(decimals).toLocaleString();
+  const price = orderBookStats.value?.price;
+  return price?.toLocaleString(bookPrecision.value) ?? null;
 });
 
-const orderBookPriceChange = computed(() => orderBookStats.value?.priceChange ?? FPNumber.ZERO);
+const orderBookPriceChange = computed(() => (orderBookStats.value?.price ? orderBookStats.value.priceChange : null));
 const orderBookVolume = computed(() => (orderBookStats.value?.volume ?? FPNumber.ZERO).toLocaleString());
 const marketOptionDisabled = computed(() => orderBookStatus.value === OrderBookStatus.PlaceAndCancel);
 
@@ -504,9 +511,7 @@ const handleSlideInputChange = (percent: string) => {
 
   const value = calculateOrderBookSliderAmount(percent, maxPossibleAmount.value, amountPrecision.value);
 
-  if (!value.isZero()) {
-    handleInputFieldBase(value.toString());
-  }
+  handleInputFieldBase(value.isZero() ? '' : value.toString());
 };
 
 const handleInputFieldQuote = (preciseValue: string) => {
@@ -515,45 +520,12 @@ const handleInputFieldQuote = (preciseValue: string) => {
   void checkInputValidation();
 };
 
-const resetQuoteSubscription = () => {
-  quoteSubscription.value?.unsubscribe();
-  quoteSubscription.value = null;
-};
-
-const subscribeOnBookQuote = () => {
-  resetQuoteSubscription();
-
-  if (!(baseValue.value && swapTokensSelected.value)) return;
-
-  const inputAsset = (tokenFrom.value as AccountAsset)?.address;
-  const outputAsset = (tokenTo.value as AccountAsset)?.address;
-  if (!inputAsset || !outputAsset) return;
-
-  const sources = [LiquiditySourceTypes.OrderBook];
-  const observableQuote = api.swap.getSwapQuoteObservable(inputAsset, outputAsset, sources, dexId.value);
-
-  if (!observableQuote) return;
-
-  quoteSubscription.value = observableQuote.subscribe(async ({ quote }) => {
-    const {
-      result: { amount },
-    } = quote(inputAsset, outputAsset, baseValue.value, isBuySide.value, sources);
-
-    if (FPNumber.fromCodecValue(amount).isZero() || limitOrderType.value === LimitOrderType.limit) {
-      resetQuoteSubscription();
-      quoteValue.value = '';
-      setToValue('');
-      marketQuotePrice.value = '';
-      return;
-    }
-
-    marketQuotePrice.value = FPNumber.fromCodecValue(amount)
-      .div(FPNumber.fromNatural(baseValue.value || '0'))
-      .dp(bookPrecision.value)
-      .toString();
-
-    prepareValuesForSwap(amount);
-  });
+/** Withdraws both the displayed price and the exact amounts used by the swap call. */
+const clearMarketQuote = () => {
+  marketQuotePrice.value = '';
+  quoteValue.value = '';
+  setFromValue('');
+  setToValue('');
 };
 
 const handleInputFieldBase = (preciseValue: string) => {
@@ -561,25 +533,13 @@ const handleInputFieldBase = (preciseValue: string) => {
   baseValue.value = value;
   amountSliderValue.value = getPercent(value);
   void checkInputValidation();
-
-  if (!value) {
-    resetQuoteSubscription();
-  }
-
-  if (isMarketType.value) {
-    if (value) {
-      subscribeOnBookQuote();
-    } else {
-      quoteValue.value = '';
-    }
-  }
 };
 
-const prepareValuesForSwap = (amount: CodecString) => {
+const prepareValuesForSwap = (total: FPNumber) => {
   if (!swapTokensSelected.value || asZeroValue(baseValue.value)) return;
 
-  const from = isBuySide.value ? getStringFromCodec(amount) : baseValue.value;
-  const to = isBuySide.value ? baseValue.value : getStringFromCodec(amount);
+  const from = isBuySide.value ? total.toString() : baseValue.value;
+  const to = isBuySide.value ? baseValue.value : total.toString();
 
   setFromValue(from);
   setToValue(to);
@@ -608,16 +568,6 @@ const toggleBookList = () => {
 };
 const handleTabClick = () => {
   setTokens();
-
-  if (!isMarketType.value) {
-    resetQuoteSubscription();
-  }
-
-  if (isMarketType.value) {
-    quoteValue.value = '';
-    if (baseValue.value) subscribeOnBookQuote();
-  }
-
   void checkInputValidation();
 };
 
@@ -625,19 +575,55 @@ const isPriceUnique = (statedPrice: string) => {
   return isOrderBookPriceUnique(!isBuySide.value ? asks.value : bids.value, statedPrice);
 };
 
+/** A price-level capacity check applies only to the selected side, pair and limit price. */
+const priceLevel = computed(() =>
+  isMarketType.value || isInvalidPrice.value
+    ? null
+    : ([baseAsset.value?.address, quoteAsset.value?.address, side.value, quoteValue.value] as const)
+);
+let capacityRequest = 0;
+watch(
+  priceLevel,
+  () => {
+    limitForSinglePriceReached.value = false;
+  },
+  { flush: 'sync' }
+);
+
 const singlePriceReachedLimit = async () => {
-  if (isMarketType.value || !quoteValue.value) return false;
+  const level = priceLevel.value;
+  if (!level?.[0] || !level[1]) return false;
 
-  const limitReached = !(await api.orderBook.isOrderPlaceable(
-    baseAsset.value.address,
-    quoteAsset.value.address,
-    side.value,
-    quoteValue.value
-  ));
-
-  limitForSinglePriceReached.value = limitReached;
+  const request = ++capacityRequest;
+  const limitReached = !(await api.orderBook.isOrderPlaceable(level[0], level[1], level[2], level[3]));
+  if (request === capacityRequest && level === priceLevel.value) limitForSinglePriceReached.value = limitReached;
   return limitReached;
 };
+
+/** Keep the accepted amounts, market settings and wallet identity stable through wallet preparation. */
+const draftKey = computed(() =>
+  JSON.stringify([
+    walletStore.address,
+    walletStore.soraNetwork,
+    dexId.value,
+    baseAsset.value?.address,
+    quoteAsset.value?.address,
+    side.value,
+    limitOrderType.value,
+    baseValue.value,
+    isLimitOrder.value ? quoteValue.value : '',
+  ])
+);
+const orderKey = computed(() =>
+  JSON.stringify([
+    draftKey.value,
+    networkFee.value,
+    ...(isMarketType.value
+      ? [tokenFrom.value?.address, tokenTo.value?.address, fromValue.value, toValue.value, slippageTolerance.value]
+      : []),
+  ])
+);
+let reviewedOrder = '';
 
 const handleOrderPlacement = async () => {
   if (!isLoggedIn.value) {
@@ -645,11 +631,9 @@ const handleOrderPlacement = async () => {
     return;
   }
 
-  if (isMarketType.value) {
-    subscribeOnBookQuote();
-  }
-
-  confirmOrExecute(placeOrder);
+  if (buttonDisabled.value || submitting.value) return;
+  reviewedOrder = orderKey.value;
+  await confirmOrExecute(placeOrder);
 };
 
 const placeMarketOrder = () =>
@@ -668,25 +652,44 @@ const placeLimitOrder = () =>
   api.orderBook.placeLimitOrder(baseAsset.value, quoteAsset.value, quoteValue.value, baseValue.value, side.value);
 
 const placeOrder = async () => {
-  const isLimitReached = await singlePriceReachedLimit();
-  if (isLimitReached) {
-    vm?.proxy?.$alert(t('orderBook.error.singlePriceLimit.reading'), { title: t('errorText') });
-    return;
-  }
+  if (submitting.value || buttonDisabled.value || !isLoggedIn.value || !reviewedOrder) return;
+  submitting.value = true;
+  try {
+    const isLimitReached = await singlePriceReachedLimit();
+    if (orderKey.value !== reviewedOrder) {
+      vm?.proxy?.$alert(t('ux.swap.status.reviewChanged'), { title: t('errorText') });
+      return;
+    }
+    if (isLimitReached) {
+      vm?.proxy?.$alert(t('orderBook.error.singlePriceLimit.reading'), { title: t('errorText') });
+      return;
+    }
 
-  await withNotifications(async () => {
-    const orderExtrinsic = isMarketType.value ? placeMarketOrder : placeLimitOrder;
-    await orderExtrinsic();
-    resetValues(true);
-  });
+    await withNotifications(async () => {
+      if (orderKey.value !== reviewedOrder || buttonDisabled.value || !isLoggedIn.value)
+        throw new AppError({ key: 'ux.swap.status.reviewChanged' });
+      const submittedDraft = draftKey.value;
+      const orderExtrinsic = isMarketType.value ? placeMarketOrder : placeLimitOrder;
+      await orderExtrinsic();
+      if (reviewedOrder && draftKey.value === submittedDraft) resetValues(true);
+    });
+  } finally {
+    submitting.value = false;
+    reviewedOrder = '';
+  }
 };
+let validationRequest = 0;
 const checkInputValidation = async () => {
+  const request = ++validationRequest;
   setError({ reason: '', reading: '' });
 
   if (orderBookStatus.value === OrderBookStatus.Stop) return;
 
   if (isLimitOrder.value) {
-    if ((await singlePriceReachedLimit()) && quoteValue.value)
+    const level = priceLevel.value;
+    const limitReached = await singlePriceReachedLimit();
+    if (request !== validationRequest || level !== priceLevel.value || !isLimitOrder.value) return;
+    if (limitReached && quoteValue.value)
       return setError({
         reason: t('orderBook.error.singlePriceLimit.reason'),
         reading: t('orderBook.error.singlePriceLimit.reading'),
@@ -731,6 +734,7 @@ const checkInputValidation = async () => {
   if (isMarketType.value) {
     // wait until any market quote being set to avoid error appearance
     await delay(300);
+    if (request !== validationRequest || !isMarketType.value) return;
 
     if (!marketQuotePrice.value && !isZeroAmount.value) {
       return setError({
@@ -803,6 +807,61 @@ watch([baseAsset, quoteAsset], () => {
   setTokens();
 });
 
+// The live quote belongs to exactly one amount, pair and direction. Discard it before the next read.
+const stopMarketQuote = watch(
+  [
+    isMarketType,
+    baseValue,
+    isBuySide,
+    dexId,
+    () => baseAsset.value?.address,
+    () => quoteAsset.value?.address,
+    () => tokenFrom.value?.address,
+    () => tokenTo.value?.address,
+    () => walletStore.soraNetwork,
+    () => settingsStore.nodeIsConnected,
+    orderBookStatus,
+  ],
+  ([market, base, buying, dex, baseAddress, quoteAddress, input, output], [wasMarket], onCleanup) => {
+    if (!market && !wasMarket) return;
+    clearMarketQuote();
+    if (
+      !market ||
+      asZeroValue(base) ||
+      !input ||
+      !output ||
+      !settingsStore.nodeIsConnected ||
+      orderBookStatus.value !== OrderBookStatus.Trade
+    )
+      return;
+    if (input !== (buying ? quoteAddress : baseAddress) || output !== (buying ? baseAddress : quoteAddress)) return;
+    const sources = [LiquiditySourceTypes.OrderBook];
+    const stream = api.swap.getSwapQuoteObservable(input, output, sources, dex);
+    if (!stream) return;
+
+    const subscription = stream.subscribe({
+      next: ({ quote, isAvailable }) => {
+        try {
+          if (!isAvailable) return clearMarketQuote();
+          const {
+            result: { amount },
+          } = quote(input, output, base, buying, sources);
+          const total = FPNumber.fromCodecValue(amount, quoteAsset.value?.decimals);
+          if (!total.isFinity() || !total.gt(FPNumber.ZERO)) return clearMarketQuote();
+          marketQuotePrice.value = total.div(new FPNumber(base)).toString();
+          prepareValuesForSwap(total);
+        } catch {
+          clearMarketQuote();
+        }
+      },
+      error: clearMarketQuote,
+      complete: clearMarketQuote,
+    });
+    onCleanup(() => subscription.unsubscribe());
+  },
+  { flush: 'sync', immediate: true }
+);
+
 watch(visibleBookList, (value) => {
   resetValues();
   if (value) {
@@ -828,10 +887,12 @@ onMounted(() => {
     prevSwapFromAddress.value = tokenFrom.value.address;
     prevSwapToAddress.value = tokenTo.value.address;
   }
+  setTokens();
 });
 
 onBeforeUnmount(() => {
-  resetQuoteSubscription();
+  stopMarketQuote();
+  reviewedOrder = '';
   updateBalanceSubscription(true);
 
   if (prevSwapFromAddress.value && prevSwapToAddress.value) {
@@ -860,15 +921,14 @@ const buttonDisabled = computed(() => {
   if (!isLoggedIn.value) return false;
 
   if (limitOrderType.value === LimitOrderType.limit) {
-    if (!baseValue.value || !quoteValue.value) return true;
+    if (hasZeroAmount.value) return true;
     if (!isPriceBeyondPrecision.value) return true;
 
     if (orderBookStatus.value === OrderBookStatus.PlaceAndCancel) {
       if (priceExceedsSpread.value) return true;
     }
   } else {
-    if (!baseValue.value) return true;
-    if (!marketQuotePrice.value) return true;
+    if (marketOptionDisabled.value || hasZeroAmount.value || !marketQuotePrice.value) return true;
   }
 
   if (isOutOfAmountBounds.value || isInsufficientXorForFee.value || isInsufficientBalance.value) return true;
@@ -996,8 +1056,10 @@ const isMaxAmountAvailable = computed(() => {
 }
 
 .order-book-whitelist.el-popover {
+  @include popper-content;
+  padding: $inner-spacing-mini 0;
+  border: 1px solid color-mix(in srgb, var(--s-color-control-border) 55%, var(--s-color-base-border-secondary));
   border-radius: var(--s-border-radius-small);
-  padding: 0;
 }
 
 .set-widget {

@@ -1,13 +1,13 @@
-import { computed, ref, watch } from 'vue';
+import { computed, markRaw, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
-import debounce from 'lodash/fp/debounce';
-import { FPNumber } from '@sora-substrate/math';
+import debounce from 'lodash/debounce';
+import { FPNumber } from '@/lib/substrate/math';
 import { Operation, type HistoryItem, type NetworkFeesObject } from '@/lib/substrate/sdk/types';
 
 import { DefaultPassphraseTimeout } from '@/consts';
 import type { EditableAlertObject, WalletAssetFilters } from '@/consts';
 import type { Theme } from '@/consts/theme';
-import { excludePoolXYKAssets } from '@sora-substrate/sdk/build/assets';
+import { excludePoolXYKAssets } from '@/lib/substrate/sdk/assets';
 import { api as walletApi } from '@/lib/soraneo-wallet/src/api';
 import {
   accountIdBasedOperations,
@@ -32,7 +32,8 @@ import {
   syncWalletCurrentRoute,
 } from '@/platform/wallet/navigation';
 import { initialState as createAccountState } from '@/stores/wallet/account/state';
-import type { AccountState, VestedTransferFeeParams, VestedTransferParams } from '@/stores/wallet/account/types';
+import { useWalletAssetVisibility } from '@/stores/wallet/assetVisibility';
+import type { AccountState, VestedTransferParams } from '@/stores/wallet/account/types';
 import { initialState as createSettingsState } from '@/stores/wallet/settings/state';
 import { normalizeTheme } from '@/stores/wallet/settings/theme';
 import type { SettingsState } from '@/stores/wallet/settings/types';
@@ -75,11 +76,12 @@ import { isAppStorageSource, loginApi, logoutApi, updateApiSigner } from '@/lib/
 import { sanitizeNftBlacklistPayload, sanitizeWhitelistPayload } from '@/lib/soraneo-wallet/src/util/security';
 import type { ExternalHistoryParams } from '@/lib/soraneo-wallet/src/types/history';
 import { resolvePreferredIndexer } from '@/stores/wallet/utils/indexers';
+import { StatsCoreNotReadyError } from '@/lib/soraneo-wallet/src/services/indexer/coreRefresh';
 import type { Book, Nullable } from '@/types/common';
 import type { AppWallet } from '@/lib/soraneo-wallet/src/consts';
 import type { TransactionSignVisibilityController } from '@/lib/soraneo-wallet/src/util';
 import { resolveVersionedStaticAssetUrl } from '@/utils/staticAssets';
-import { parseStoredBoolean, parseStoredFiniteNumber, parseStoredJson } from '@/utils/storageParsing';
+import { parseStoredBoolean, parseStoredJson } from '@/utils/storageParsing';
 import { waitForAccountPair } from '@/utils/walletReady';
 
 import type {
@@ -96,7 +98,7 @@ import type {
   RegisteredAccountAsset,
   Whitelist,
   WhitelistArrayItem,
-} from '@sora-substrate/sdk/build/assets/types';
+} from '@/lib/substrate/sdk/assets/types';
 
 type AssetsTable = Record<string, Asset | RegisteredAccountAsset>;
 type AccountAssetsTable = Record<string, AccountAsset>;
@@ -125,6 +127,32 @@ const isNetworkFeesObject = (value: unknown): value is NetworkFeesObject =>
   value !== null &&
   !Array.isArray(value) &&
   Object.values(value).every((fee) => typeof fee === 'string' && /^\d+$/.test(fee));
+
+// Earlier snapshots could contain a placeholder zero for an unsupported asset or referral call.
+const NETWORK_FEE_QUOTE_VERSION = 2;
+
+type NetworkFeeCache = {
+  quoteVersion: number;
+  genesisHash: string;
+  network: string | null;
+  runtime: number;
+  multiplier: number;
+  fees: NetworkFeesObject;
+};
+
+/** Accept only schedules bound to the current quoting rules and chain identity. */
+const isNetworkFeeCache = (value: unknown): value is NetworkFeeCache => {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Partial<NetworkFeeCache>;
+  return (
+    record.quoteVersion === NETWORK_FEE_QUOTE_VERSION &&
+    typeof record.genesisHash === 'string' &&
+    (typeof record.network === 'string' || record.network === null) &&
+    typeof record.runtime === 'number' &&
+    typeof record.multiplier === 'number' &&
+    isNetworkFeesObject(record.fees)
+  );
+};
 
 let indexerServicesModulePromise: Promise<IndexerServicesModule> | null = null;
 let alertsServiceModulePromise: Promise<AlertsServiceModule> | null = null;
@@ -221,7 +249,10 @@ export const useWalletStore = defineStore('wallet', () => {
   const settingsState = ref<SettingsState>(createSettingsState());
   const transactionsState = ref<TransactionsState>(createTransactionsState());
 
-  const storageUpdatesSubscription = ref<Nullable<VoidFunction>>(null);
+  let storageUpdatesSubscription: ReturnType<typeof debounce> | null = null;
+  let assetsSubscriptionId = 0;
+  let cancelAssetsRead: VoidFunction | null = null;
+  let alertsSubscriptionId = 0;
   let accountAssetsLoadingRequestId = 0;
   let cancelAccountAssetsRetry: VoidFunction | null = null;
   let accountAssetsOwnerAddress = '';
@@ -231,6 +262,8 @@ export const useWalletStore = defineStore('wallet', () => {
   let accountTransition: Promise<void> = Promise.resolve();
   let externalHistorySubscriptionId = 0;
   let externalHistoryRequestId = 0;
+  let fiatPriceSubscriptionId = 0;
+  let feeSubscriptionId = 0;
   let pendingMstSubscriptionId = 0;
 
   const address = computed(() => accountState.value.address ?? '');
@@ -280,7 +313,7 @@ export const useWalletStore = defineStore('wallet', () => {
   const shouldBalanceBeHidden = computed(() => Boolean(settingsState.value.shouldBalanceBeHidden));
   const apiKeys = computed(() => ({ ...(settingsState.value.apiKeys ?? {}) }) as Record<string, string>);
   const moonpayApiKey = computed(() => settingsState.value.apiKeys?.moonpay ?? '');
-  const currency = computed(() => (settingsState.value.currency as Nullable<string>) ?? null);
+  const currency = computed(() => settingsState.value.currency);
   const theme = computed(() => (settingsState.value.theme as Nullable<Theme>) ?? null);
   const libraryTheme = computed(() => normalizeTheme(settingsState.value.theme as Theme));
   const currencySymbol = computed(() =>
@@ -329,6 +362,7 @@ export const useWalletStore = defineStore('wallet', () => {
   const isMstWarningVisible = computed(() => Boolean(settingsState.value.isMSTAvailable));
   const isMSTAvailable = computed(() => Boolean(settingsState.value.isMSTAvailable));
   const soraNetwork = computed(() => (settingsState.value.soraNetwork as Nullable<string>) ?? null);
+  const { hiddenAssetAddresses, setAssetHidden } = useWalletAssetVisibility(address, soraNetwork);
   const formatWalletAddress = (nextAddress: string, isFormatted?: boolean): string =>
     walletApi.formatAddress(nextAddress, isFormatted);
   const getPassword = (accountAddress: string): Nullable<string> => {
@@ -391,30 +425,40 @@ export const useWalletStore = defineStore('wallet', () => {
     accountState.value.availableWallets = wallets as AccountState['availableWallets'];
   };
 
+  /** Release the pending inventory read as well as the live registration stream. */
   const resetAssetsSubscription = (): void => {
+    assetsSubscriptionId += 1;
+    cancelAssetsRead?.();
+    cancelAssetsRead = null;
     accountState.value.assetsSubscription?.();
     accountState.value.assetsSubscription = null;
   };
 
-  const getAssets = async (): Promise<void> => {
-    const allAssets = await Promise.race([
-      walletApi.assets.getAssets(true, whitelist.value, blacklist.value),
-      new Promise<never>((_resolve, reject) => {
-        setTimeout(() => reject(new Error('Request Timeout')), UPDATE_ASSETS_TIMEOUT);
-      }),
-    ]);
-    const filtered = excludePoolXYKAssets(allAssets);
-
-    setAssets(filtered);
-  };
-
+  /** A replacement connection owns both the snapshot and any subsequently registered assets. */
   const subscribeOnAssets = async (): Promise<void> => {
     resetAssetsSubscription();
-    await getAssets();
+    const subscriptionId = assetsSubscriptionId;
+    const isCurrent = (): boolean => subscriptionId === assetsSubscriptionId;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const allAssets = await Promise.race([
+        walletApi.assets.getAssets(true, whitelist.value, blacklist.value),
+        new Promise<null>((resolve, reject) => {
+          cancelAssetsRead = () => resolve(null);
+          timeout = setTimeout(() => reject(new Error('Request Timeout')), UPDATE_ASSETS_TIMEOUT);
+        }),
+      ]);
+      if (!isCurrent() || !allAssets) return;
+      setAssets(excludePoolXYKAssets(allAssets));
+    } finally {
+      clearTimeout(timeout);
+      if (isCurrent()) cancelAssetsRead = null;
+    }
 
     const indexer = await getCurrentIndexerService();
+    if (!isCurrent()) return;
     const subscription = indexer.services.explorer.asset.createNewAssetsSubscription((newAssets) => {
-      if (!newAssets.length) {
+      if (!isCurrent() || !newAssets.length) {
         return;
       }
 
@@ -425,7 +469,8 @@ export const useWalletStore = defineStore('wallet', () => {
       }
     }, console.error);
 
-    accountState.value.assetsSubscription = subscription;
+    if (isCurrent()) accountState.value.assetsSubscription = subscription;
+    else subscription();
   };
 
   /** Cancels pending account hydration and live callbacks before detaching the SDK subscriptions. */
@@ -670,13 +715,14 @@ export const useWalletStore = defineStore('wallet', () => {
     }
   };
 
+  /** Return the IDs on this participant page, including cached rows and excluding filtered or invalid ones. */
   const getExternalHistory = async ({
     address = '',
     assetAddress = '',
     pageAmount = 8,
     page = 1,
     query = {},
-  }: ExternalHistoryParams = {}): Promise<void> => {
+  }: ExternalHistoryParams = {}): Promise<string[] | undefined> => {
     const requestId = externalHistoryRequestId;
     const activeAddress = accountState.value.address;
     const isCurrentRequest = (): boolean =>
@@ -705,6 +751,7 @@ export const useWalletStore = defineStore('wallet', () => {
 
       const { nodes, totalCount } = response;
       const buffer: Record<string, HistoryItem> = {};
+      const pageIds = new Set<string>();
       const removeInternalIds: string[] = [];
       const removeExternalUpdatesIds: string[] = [];
       const historyNodes = Array.isArray(nodes) ? nodes : [];
@@ -712,7 +759,9 @@ export const useWalletStore = defineStore('wallet', () => {
       for (const transaction of historyNodes) {
         const id = typeof transaction?.id === 'string' ? transaction.id.trim() : '';
 
-        if (!(id && !(id in transactionsState.value.externalHistory))) {
+        if (!id || pageIds.has(id)) continue;
+        if (Object.hasOwn(transactionsState.value.externalHistory, id)) {
+          pageIds.add(id);
           continue;
         }
 
@@ -734,6 +783,7 @@ export const useWalletStore = defineStore('wallet', () => {
         }
 
         buffer[id] = historyItem.id === historyItemId ? historyItem : { ...historyItem, id: historyItemId };
+        pageIds.add(id);
 
         if (id in walletApi.history) {
           removeInternalIds.push(id);
@@ -765,6 +815,7 @@ export const useWalletStore = defineStore('wallet', () => {
         ...buffer,
       });
       setExternalHistoryTotal(normalizeHistoryTotalCount(totalCount));
+      return [...pageIds];
     } catch (error) {
       console.error(error);
     }
@@ -781,8 +832,9 @@ export const useWalletStore = defineStore('wallet', () => {
 
     const nextValue = Object.freeze({ ...(accountState.value.fiatPriceObject || {}), ...value });
 
-    accountState.value.alertSubject?.next(nextValue);
     accountState.value.fiatPriceObject = nextValue;
+    // An unrelated tick must not trigger a new alert against a cached quote.
+    accountState.value.alertSubject?.next(value);
   };
 
   const clearFiatPriceObject = (): void => {
@@ -790,82 +842,118 @@ export const useWalletStore = defineStore('wallet', () => {
   };
 
   const resetFiatPriceSubscription = (): void => {
+    fiatPriceSubscriptionId += 1;
     accountState.value.fiatPriceSubscription?.();
     accountState.value.fiatPriceSubscription = null;
   };
 
-  const getFiatPriceObjectUsingIndexer = async (): Promise<void> => {
-    let data: Nullable<FiatPriceObject> = null;
+  // A source can disappear without a replacement subscription being started.
+  watch(
+    [soraNetwork, indexerType, () => (indexerType.value ? indexers.value[indexerType.value]?.endpoint : null)],
+    () => {
+      resetFiatPriceSubscription();
+      clearFiatPriceObject();
+      resetExternalHistorySubscription();
+      resetExternalHistory();
+    },
+    { flush: 'sync' }
+  );
 
+  /** Read one snapshot, keeping unavailable exact quotes out of the alternative price feed. */
+  const getFiatPriceObjectUsingIndexer = async (
+    indexer: CurrentIndexer,
+    isCurrent: () => boolean
+  ): Promise<Nullable<FiatPriceObject>> => {
     try {
-      const indexer = await getCurrentIndexerService();
-      data = await indexer.services.explorer.price.getFiatPriceObject();
+      const data = await indexer.services.explorer.price.getFiatPriceObject();
+      if (data) return data;
     } catch (error) {
+      if (!isCurrent() || error instanceof StatsCoreNotReadyError) return null;
       console.warn('[wallet] Polkaswap indexer fiat prices are unavailable.', error);
     }
 
-    if (!data && settingsState.value.sorametricsApiEndpoint) {
-      try {
-        const { fetchSorametricsTokenPrices } = await loadSorametricsServices();
-        data = await fetchSorametricsTokenPrices(settingsState.value.sorametricsApiEndpoint);
-      } catch (error) {
-        console.warn('[wallet] Sorametrics fiat prices are unavailable.', error);
-      }
-    }
+    const endpoint = sorametricsApiEndpoint.value;
+    if (!endpoint || !isCurrent()) return null;
 
-    if (data) {
-      setFiatPriceObject(data);
-    } else {
-      clearFiatPriceObject();
+    try {
+      const { fetchSorametricsTokenPrices } = await loadSorametricsServices();
+      if (!isCurrent() || endpoint !== sorametricsApiEndpoint.value) return null;
+      const prices = await fetchSorametricsTokenPrices(endpoint);
+      return endpoint === sorametricsApiEndpoint.value ? prices : null;
+    } catch (error) {
+      console.warn('[wallet] Sorametrics fiat prices are unavailable.', error);
+      return null;
     }
   };
 
-  const getFiatPriceUpdatesUsingIndexer = async (): Promise<void> => {
-    const indexer = await getCurrentIndexerService();
-    const data = await indexer.services.explorer.price.getFiatPriceUpdates();
+  /** The exact stream supplies the full priced set, including removals since the last block. */
+  const replaceIndexerPrices = (prices: Nullable<FiatPriceObject>): void => {
+    setFiatPriceObject(prices ?? {});
+    accountState.value.alertSubject?.next(accountState.value.fiatPriceObject);
+  };
 
-    if (data) {
-      updateFiatPriceObject(data);
+  /** A missing stream payload can trigger a read that finishes after a newer price frame. */
+  const getFiatPriceUpdatesUsingIndexer = async (indexer: CurrentIndexer, isCurrent: () => boolean): Promise<void> => {
+    try {
+      let complete = false;
+      const data = await indexer.services.explorer.price.getFiatPriceUpdates(false, (prices) => {
+        complete = true;
+        if (isCurrent()) replaceIndexerPrices(prices);
+      });
+
+      if (isCurrent() && !complete && data) updateFiatPriceObject(data);
+    } catch (error) {
+      if (!isCurrent()) return;
+      if (error instanceof StatsCoreNotReadyError) clearFiatPriceObject();
+      else console.warn('[wallet] Polkaswap indexer fiat prices are unavailable.', error);
     }
   };
 
-  const subscribeOnFiatUsingCurrentIndexer = async (): Promise<void> => {
+  /** Own the initial read, stream and any follow-up reads under the same subscription. */
+  const subscribeOnFiatPrice = async (): Promise<void> => {
     resetFiatPriceSubscription();
+    const subscriptionId = fiatPriceSubscriptionId;
+    const isCurrent = (): boolean => subscriptionId === fiatPriceSubscriptionId;
 
     const indexer = await getCurrentIndexerService();
+    if (!isCurrent()) return;
+    const initial = await getFiatPriceObjectUsingIndexer(indexer, isCurrent);
+    if (!isCurrent()) return;
+    setFiatPriceObject(initial ?? {});
+
+    let revision = 0;
     const subscription = indexer.services.explorer.price.createFiatPriceSubscription(
-      (priceObject) => {
-        if (priceObject) {
+      (priceObject, complete) => {
+        if (!isCurrent()) return;
+        const frame = ++revision;
+        if (complete) {
+          replaceIndexerPrices(priceObject);
+        } else if (priceObject) {
           updateFiatPriceObject(priceObject);
         } else {
-          void getFiatPriceUpdatesUsingIndexer();
+          void getFiatPriceUpdatesUsingIndexer(indexer, () => isCurrent() && frame === revision);
         }
       },
       () => undefined
     );
 
-    accountState.value.fiatPriceSubscription = subscription;
-  };
-
-  const useFiatValuesFromIndexer = async (): Promise<void> => {
-    await getFiatPriceObjectUsingIndexer();
-    await subscribeOnFiatUsingCurrentIndexer();
-  };
-
-  const subscribeOnFiatPrice = async (): Promise<void> => {
-    await useFiatValuesFromIndexer();
-  };
-
-  const subscribeOnAlerts = async (): Promise<void> => {
-    const alertsApiService = await loadAlertsApiService();
-    const alertSubject = alertsApiService.createPriceAlertSubscription();
-
-    accountState.value.alertSubject = alertSubject;
+    if (isCurrent()) accountState.value.fiatPriceSubscription = subscription;
+    else subscription();
   };
 
   const resetAlertsSubscription = (): void => {
+    alertsSubscriptionId += 1;
     accountState.value.alertSubject?.unsubscribe();
     accountState.value.alertSubject = null;
+  };
+
+  /** Prevent a delayed service import from restoring alerts after teardown. */
+  const subscribeOnAlerts = async (): Promise<void> => {
+    resetAlertsSubscription();
+    const subscriptionId = alertsSubscriptionId;
+    const alertsApiService = await loadAlertsApiService();
+    if (subscriptionId !== alertsSubscriptionId) return;
+    accountState.value.alertSubject = markRaw(alertsApiService.createPriceAlertSubscription());
   };
 
   const resetBlockNumberSubscription = (): void => {
@@ -883,76 +971,87 @@ export const useWalletStore = defineStore('wallet', () => {
     settingsState.value.blockNumberSubscription = subscription;
   };
 
+  /** A previous connection's fee schedule must not be displayed during a refresh. */
+  const clearNetworkFees = (): void => {
+    walletApi.NetworkFee = { ...walletApi.staticNetworkFeeDefaults };
+    settingsState.value.networkFees = {} as NetworkFeesObject;
+  };
+
   const resetFeeMultiplierAndRuntimeSubscriptions = (): void => {
+    feeSubscriptionId += 1;
     settingsState.value.feeMultiplierAndRuntimeSubscriptions?.unsubscribe();
     settingsState.value.feeMultiplierAndRuntimeSubscriptions = null;
+    clearNetworkFees();
   };
 
-  const updateNetworkFees = (value: NetworkFeesObject = {} as NetworkFeesObject): void => {
-    const nextNetworkFees = { ...value };
+  watch(soraNetwork, resetFeeMultiplierAndRuntimeSubscriptions, { flush: 'sync' });
 
-    settingsState.value.networkFees = nextNetworkFees;
-    runtimeStorage.set('networkFees', JSON.stringify(nextNetworkFees));
-  };
-
-  const setNetworkFees = (value: NetworkFeesObject = {} as NetworkFeesObject): void => {
-    const nextNetworkFees = { ...value };
-
-    settingsState.value.networkFees = nextNetworkFees;
-    walletApi.NetworkFee = nextNetworkFees;
-  };
-
-  const setFeeMultiplier = (multiplier: number): void => {
-    settingsState.value.feeMultiplier = multiplier;
-    runtimeStorage.set('feeMultiplier', multiplier);
-  };
-
-  const setRuntimeVersion = (version: number): void => {
-    settingsState.value.runtimeVersion = version;
-    runtimeStorage.set('version', version);
-  };
-
+  /** Only the current runtime and multiplier on the originating chain may publish fees. */
   const subscribeOnFeeMultiplierAndRuntime = async (): Promise<void> => {
     resetFeeMultiplierAndRuntimeSubscriptions();
+    const subscriptionId = feeSubscriptionId;
+    const network = soraNetwork.value;
+    const chain = walletApi.connection?.api;
+    const genesisHash = chain?.genesisHash?.toString().toLowerCase() ?? '';
+    const isActive = (): boolean =>
+      subscriptionId === feeSubscriptionId &&
+      chain === walletApi.connection?.api &&
+      genesisHash === (chain?.genesisHash?.toString().toLowerCase() ?? '');
 
     const { combineLatest } = await loadRxjs();
+    if (!isActive()) return;
+    let revision = 0;
     const subscription = combineLatest([
       walletApi.system.getRuntimeVersionObservable(),
       walletApi.system.getNetworkFeeMultiplierObservable(),
     ]).subscribe(async ([runtime, multiplier]) => {
-      const runtimeVersion = runtimeStorage.get('version');
-      const feeMultiplier = runtimeStorage.get('feeMultiplier');
-      const networkFeesValue = runtimeStorage.get('networkFees');
-      const localMultiplier = parseStoredFiniteNumber(feeMultiplier, 0, (value) => value >= 0);
-      const localRuntime = parseStoredFiniteNumber(
-        runtimeVersion,
-        0,
-        (value) => Number.isSafeInteger(value) && value >= 0
-      );
-      const localNetworkFees = parseStoredJson(networkFeesValue, {} as NetworkFeesObject, isNetworkFeesObject);
+      if (!isActive()) return;
+      const frame = ++revision;
+      const isCurrent = (): boolean => isActive() && frame === revision;
+      const cacheable =
+        /^0x[\da-f]{64}$/.test(genesisHash) &&
+        runtime !== null &&
+        Number.isSafeInteger(runtime) &&
+        runtime > 0 &&
+        Number.isFinite(multiplier) &&
+        multiplier >= 0;
+      const cached = cacheable
+        ? parseStoredJson<NetworkFeeCache | null>(runtimeStorage.get('networkFees'), null, isNetworkFeeCache)
+        : null;
 
-      if (
-        localRuntime === runtime &&
-        localMultiplier === multiplier &&
-        areLocalNetworkFeesOkay(localNetworkFees, walletApi.NetworkFee)
-      ) {
-        setNetworkFees(localNetworkFees);
-        return;
+      const cacheHit =
+        cached &&
+        cached.genesisHash === genesisHash &&
+        cached.network === network &&
+        cached.runtime === runtime &&
+        cached.multiplier === multiplier &&
+        areLocalNetworkFeesOkay(cached.fees, walletApi.staticNetworkFeeDefaults);
+      if (cacheHit) {
+        walletApi.NetworkFee = cached.fees;
+      } else {
+        clearNetworkFees();
+        await walletApi.calcStaticNetworkFees(isCurrent);
+        if (!isCurrent()) return;
       }
 
-      if (localMultiplier !== multiplier) {
-        setFeeMultiplier(multiplier);
-      }
+      const fees = { ...walletApi.NetworkFee };
+      settingsState.value.networkFees = fees;
+      settingsState.value.feeMultiplier = multiplier;
+      settingsState.value.runtimeVersion = runtime ?? 0;
 
-      if (runtime && localRuntime !== runtime) {
-        setRuntimeVersion(runtime);
+      if (cacheable && !cacheHit && areLocalNetworkFeesOkay(fees, walletApi.staticNetworkFeeDefaults)) {
+        // Read one bound record on reconnect, even if another tab updates the legacy metadata keys.
+        runtimeStorage.set(
+          'networkFees',
+          JSON.stringify({ quoteVersion: NETWORK_FEE_QUOTE_VERSION, network, genesisHash, runtime, multiplier, fees })
+        );
+        runtimeStorage.set('feeMultiplier', multiplier);
+        runtimeStorage.set('version', runtime);
       }
-
-      await walletApi.calcStaticNetworkFees();
-      updateNetworkFees(walletApi.NetworkFee);
     });
 
-    settingsState.value.feeMultiplierAndRuntimeSubscriptions = subscription;
+    if (isActive()) settingsState.value.feeMultiplierAndRuntimeSubscriptions = subscription;
+    else subscription.unsubscribe();
   };
 
   const resetAccountState = (): void => {
@@ -967,7 +1066,7 @@ export const useWalletStore = defineStore('wallet', () => {
     nextAccountState.assetsSubscription = accountState.value.assetsSubscription;
     nextAccountState.availableWallets = accountState.value.availableWallets;
 
-    accountState.value = nextAccountState;
+    accountState.value = { ...nextAccountState, alertSubject: accountState.value.alertSubject };
   };
 
   const toggleHideBalance = (): void => {
@@ -1115,33 +1214,54 @@ export const useWalletStore = defineStore('wallet', () => {
     }
   };
 
-  const transfer = async ({ to, amount }: { to: string; amount: string }): Promise<void> => {
-    const asset = getWalletCurrentParams<{ asset?: Nullable<AccountAsset> }>().asset ?? null;
-
-    if (!asset) {
-      console.warn('[Transfer]: Route asset is unavailable');
-      return;
+  /** Compare the reviewed token with the live route and signer immediately before dispatch. */
+  const assertTransferContext = (asset: Pick<AccountAsset, 'address' | 'decimals'>): void => {
+    const routeAsset = getWalletCurrentParams<{ asset?: Nullable<AccountAsset> }>().asset;
+    if (
+      !asset?.address ||
+      routeAsset?.address !== asset.address ||
+      routeAsset.decimals !== asset.decimals ||
+      !isLoggedIn.value ||
+      !walletApi.address ||
+      walletApi.address !== formatWalletAddress(address.value)
+    ) {
+      throw new Error('Transfer context changed');
     }
+  };
 
+  const transfer = async ({
+    asset,
+    to,
+    amount,
+  }: {
+    asset: AccountAsset;
+    to: string;
+    amount: string;
+  }): Promise<void> => {
+    assertTransferContext(asset);
     await walletApi.assets.simpleTransfer(asset, to, amount);
   };
 
+  /** Use the recipient and start block that will be included in the signed schedule. */
   const getVestedTransferFee = async ({
     asset,
     amount,
+    startBlock,
     vestingPercent,
     unlockPeriodInDays,
-  }: VestedTransferFeeParams): Promise<Nullable<FPNumber>> => {
+    to,
+  }: VestedTransferParams): Promise<Nullable<FPNumber>> => {
     try {
+      assertTransferContext(asset);
       return await walletApi.assets.getVestedTransferFee(
         asset,
         amount,
-        settingsState.value.blockNumber,
+        startBlock,
         vestingPercent,
-        unlockPeriodInDays
+        unlockPeriodInDays,
+        to
       );
-    } catch (error) {
-      console.warn('[Vested Transfer Fee]:', error);
+    } catch {
       return null;
     }
   };
@@ -1152,12 +1272,9 @@ export const useWalletStore = defineStore('wallet', () => {
     amount,
     vestingPercent,
     unlockPeriodInDays,
-    start,
-    current,
+    startBlock,
   }: VestedTransferParams): Promise<void> => {
-    const diff = Math.floor((start - current) / 6_000);
-    const startBlock = diff > 0 ? settingsState.value.blockNumber + diff : settingsState.value.blockNumber;
-
+    assertTransferContext(asset);
     await walletApi.assets.vestedTransfer(asset, to, amount, startBlock, vestingPercent, unlockPeriodInDays);
   };
 
@@ -1270,7 +1387,7 @@ export const useWalletStore = defineStore('wallet', () => {
   };
 
   const setFiatCurrency = (value?: Currency): void => {
-    settingsState.value.currency = (value ?? DAI_CURRENCY_KEY) as Currency;
+    settingsState.value.currency = value ?? DAI_CURRENCY_KEY;
     settingsStorage.set('currency', settingsState.value.currency);
   };
 
@@ -1666,7 +1783,7 @@ export const useWalletStore = defineStore('wallet', () => {
   const subscribeToStorageUpdates = (): void => {
     resetStorageUpdatesSubscription();
 
-    storageUpdatesSubscription.value = debounce(100)(() => {
+    storageUpdatesSubscription = debounce(() => {
       const nextAddress = storage.get('address') || '';
       const nextSource = storage.get('source') as AppWallet;
 
@@ -1680,18 +1797,19 @@ export const useWalletStore = defineStore('wallet', () => {
         syncAccountWithStorage();
         syncAccountHistory();
       }
-    }) as VoidFunction;
+    }, 100);
 
-    window.addEventListener('storage', storageUpdatesSubscription.value);
+    window.addEventListener('storage', storageUpdatesSubscription);
   };
 
   const resetStorageUpdatesSubscription = (): void => {
-    if (!storageUpdatesSubscription.value) {
+    if (!storageUpdatesSubscription) {
       return;
     }
 
-    window.removeEventListener('storage', storageUpdatesSubscription.value);
-    storageUpdatesSubscription.value = null;
+    window.removeEventListener('storage', storageUpdatesSubscription);
+    storageUpdatesSubscription.cancel();
+    storageUpdatesSubscription = null;
   };
 
   const createSignDialogController = (): TransactionSignVisibilityController => ({
@@ -1727,6 +1845,8 @@ export const useWalletStore = defineStore('wallet', () => {
     accountAssetsLoading,
     accountAssetsLoaded,
     setAccountAssets,
+    hiddenAssetAddresses,
+    setAssetHidden,
     isAssetPinned,
     fiatPriceObject,
     assetsDataTable,

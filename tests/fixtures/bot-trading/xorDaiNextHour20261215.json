@@ -1,0 +1,8 @@
+{
+  "notice": "SORA v2 mainnet XOR/DAI PoolXYK reserves in base units for the verified hour after xorDaiExtension20261215. All 13 overlapping closes matched. Excludes the incomplete 02:00 UTC close.",
+  "sourceSHA256": "a1514b90b037028fe3c7a6cecfa5b6bf9e98db064e2d745bfde56e4f133a1ed4",
+  "previousBlock": "0x6aa90a3dd31180ab8551143ea991a68e889cab601c800e2ae4e4bf3a88fe5e53",
+  "lastBlock": "0xe67a46d82de09e6f3b4dcdd858b6e8f146f2e0622308da3ef1fef12c10185fb3",
+  "endAt": 1797296400000,
+  "pair": ["112428130253391729072", "463772224092804734428"]
+}

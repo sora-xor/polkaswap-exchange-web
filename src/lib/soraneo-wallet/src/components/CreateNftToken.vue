@@ -79,6 +79,7 @@
       <s-float-input
         v-model="tokenSupply"
         has-locale-string
+        format-on-blur
         :placeholder="t('createToken.nft.supply.placeholder')"
         :decimals="decimals"
         :delimiters="delimiters"
@@ -101,15 +102,19 @@
         class="wallet-settings-create-token_action s-typography-button--large"
         type="primary"
         :loading="loading"
-        :disabled="isCreateDisabled"
+        :disabled="isCreateDisabled || unavailable || submitting"
         @click="onCreate"
       >
         <template v-if="!tokenContentLink.trim() && !file">{{ t('createToken.provideContent') }}</template>
         <template v-else-if="!tokenSymbol">{{ t('createToken.enterSymbol') }}</template>
         <template v-else-if="!tokenName.trim()">{{ t('createToken.enterName') }}</template>
-        <template v-else-if="!+tokenSupply">{{ t('createToken.enterSupply') }}</template>
+        <template v-else-if="!supply">{{ t('createToken.enterSupply') }}</template>
         <template v-else-if="!tokenDescription">{{ t('createToken.enterTokenDescription') }}</template>
         <template v-else-if="badSource">{{ t('createToken.provideContent') }}</template>
+        <template v-else-if="!fee">{{ t('noDataText') }}</template>
+        <template v-else-if="isInsufficientXorForFee">{{
+          t('insufficientBalanceText', { tokenSymbol: XOR_SYMBOL })
+        }}</template>
         <template v-else>{{ t('createTokenTextNFT') }}</template>
       </s-button>
     </template>
@@ -131,33 +136,39 @@
       <s-button
         class="wallet-settings-create-token_action s-typography-button--large"
         type="primary"
-        :disabled="!hasEnoughXor"
+        :disabled="isCreateDisabled || unavailable || submitting || reviewChanged"
         :loading="loading"
         @click="onConfirm"
       >
-        <template v-if="!hasEnoughXor">{{ t('insufficientBalanceText', { symbol: XOR_SYMBOL }) }}</template>
+        <template v-if="reviewChanged">{{ t('ux.swap.status.reviewChanged') }}</template>
+        <template v-else-if="!fee">{{ t('noDataText') }}</template>
+        <template v-else-if="isInsufficientXorForFee">{{
+          t('insufficientBalanceText', { tokenSymbol: XOR_SYMBOL })
+        }}</template>
         <template v-else>{{ t('confirmText') }}</template>
       </s-button>
     </template>
 
-    <wallet-fee v-if="!isCreateDisabled && showFee" :value="fee"></wallet-fee>
+    <wallet-fee v-if="fee && !isCreateDisabled && showFee" :value="fee"></wallet-fee>
   </div>
 </template>
 
 <script lang="ts">
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { MaxTotalSupply, XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
+import { MaxTotalSupply, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { computed, ref, type PropType } from 'vue';
 
 import type { WalletNavigationTarget } from '@/platform/wallet/navigation';
 import { useWalletStore } from '@/stores/wallet';
 
+import { useAssetSubmission } from '../composables/useAssetSubmission';
+import { parseTokenSupply } from '../util/assetAmount';
 import { useNetworkFeeWarning } from '../composables/useNetworkFeeWarning';
 import { useNumberFormatter } from '../composables/useNumberFormatter';
 import { useTransaction } from '../composables/useTransaction';
 import { api } from '../api';
 import { RouteNames, Step } from '../consts';
-import { IMAGE_MIME_TYPES } from '../util/image';
+import { useNftContent } from '../composables/useNftContent';
 import { IpfsStorage } from '../util/ipfsStorage';
 
 import AccountConfirmationOption from './Account/Settings/ConfirmationOption.vue';
@@ -166,8 +177,6 @@ import InfoLine from './InfoLine.vue';
 import NetworkFeeWarningDialog from './NetworkFeeWarning.vue';
 import NftDetails from './NftDetails.vue';
 import WalletFee from './WalletFee.vue';
-
-import type { NFTStorage } from 'nft.storage';
 
 export default {
   components: {
@@ -180,7 +189,7 @@ export default {
   },
   props: {
     step: {
-      default: Step.CreateSimpleToken,
+      default: Step.CreateNftToken,
       type: String as PropType<Step>,
     },
   },
@@ -188,76 +197,77 @@ export default {
   setup(props, { emit }) {
     const walletStore = useWalletStore();
     const { t, withNotifications, loading } = useTransaction();
-    const { getCorrectSupply, getFPNumberFromCodec } = useNumberFormatter();
-    const { allowFeePopup, networkFees, xorBalance, isXorSufficientForNextTx } = useNetworkFeeWarning();
+    const { getCorrectSupply } = useNumberFormatter();
+    const { allowFeePopup, isXorSufficientForNextTx } = useNetworkFeeWarning();
 
-    const uploader = ref<{ resetFileInput?: () => void }>();
+    const {
+      uploader,
+      imageLoading,
+      fileExceedsLimit,
+      badSource,
+      contentSrcLink,
+      tokenContentIpfsParsed,
+      tokenContentLink,
+      file,
+      hasContent,
+      upload,
+      showLimit,
+      hideLimit,
+      handleInputLinkChange,
+      clear,
+      resolveContentPath,
+    } = useNftContent();
     const tokenSymbolMask = 'AAAAAAA';
     const tokenNameMask = { mask: 'Z*', tokens: { Z: { pattern: /[0-9a-zA-Z ]/ } } };
     const maxTotalSupply = MaxTotalSupply;
     const delimiters = FPNumber.DELIMITERS_CONFIG;
     const XOR_SYMBOL = XOR.symbol;
     const FILE_SIZE_LIMIT = 100;
-    const imageLoading = ref(false);
-    const fileExceedsLimit = ref(false);
-    const badSource = ref(false);
-    const contentSrcLink = ref('');
-    const tokenContentIpfsParsed = ref('');
-    const tokenContentLink = ref('');
     const tokenSymbol = ref('');
     const tokenName = ref('');
     const tokenDescription = ref('');
     const tokenSupply = ref('');
     const showFee = ref(true);
-    const file = ref<Nullable<File>>(null);
     const extensibleSupply = ref(false);
     const divisible = ref(false);
 
-    const nftStorage = computed(() => walletStore.nftStorage);
     const isConfirmTxDisabled = computed(() => walletStore.isConfirmTxDialogDisabled);
     const decimals = computed(() => calcDecimals(divisible.value));
-    const isCreateDisabled = computed(() => {
-      return (
-        !(tokenSymbol.value && tokenName.value.trim() && +tokenSupply.value && tokenDescription.value.trim()) ||
-        badSource.value ||
-        !(file.value || tokenContentLink.value)
-      );
-    });
-    const fee = computed((): FPNumber => getFPNumberFromCodec(networkFees.value.RegisterAsset));
-    const formattedFee = computed(() => fee.value.toLocaleString());
+    const supply = computed(() => parseTokenSupply(tokenSupply.value, decimals.value));
+    const { fee, isInsufficientXorForFee, unavailable, submitting, submitAsset, beginReview, reviewChanged } =
+      useAssetSubmission(Operation.RegisterAsset, () => [
+        props.step,
+        tokenSymbol.value,
+        tokenName.value,
+        tokenSupply.value,
+        extensibleSupply.value,
+        divisible.value,
+        tokenDescription.value,
+        tokenContentLink.value,
+        tokenContentIpfsParsed.value,
+        file.value,
+      ]);
+    const formattedFee = computed(() => fee.value?.toLocaleString(XOR.decimals) ?? t('noDataText'));
+    const isCreateDisabled = computed(
+      () =>
+        !(
+          tokenSymbol.value.trim() &&
+          tokenName.value.trim() &&
+          supply.value &&
+          tokenDescription.value.trim() &&
+          hasContent.value
+        )
+    );
     const contentSource = computed(() => {
       if (file.value) return t('createToken.nft.source.value');
       return IpfsStorage.getStorageHostname(tokenContentLink.value);
     });
-    const hasEnoughXor = computed(() => FPNumber.gte(xorBalance.value, fee.value));
-
-    const createNftStorageInstance = () => walletStore.createNftStorageInstance();
-
     const navigate = (options: WalletNavigationTarget): void => {
       walletStore.navigate(options);
     };
 
     function calcDecimals(isDivisible: boolean): number {
       return isDivisible ? FPNumber.DEFAULT_PRECISION : 0;
-    }
-
-    async function upload(uploadedFile: File): Promise<void> {
-      imageLoading.value = true;
-      file.value = uploadedFile;
-      contentSrcLink.value = await IpfsStorage.fileToBase64(uploadedFile);
-      badSource.value = false;
-      imageLoading.value = false;
-      tokenContentLink.value = '';
-    }
-
-    function showLimit(): void {
-      contentSrcLink.value = '';
-      fileExceedsLimit.value = true;
-    }
-
-    function hideLimit(): void {
-      contentSrcLink.value = '';
-      fileExceedsLimit.value = false;
     }
 
     function handleChangeDivisible(value: boolean): void {
@@ -267,117 +277,41 @@ export default {
       }
     }
 
-    function resetFileInput(): void {
-      file.value = null;
-      imageLoading.value = false;
-    }
-
-    function isValidType(type: string): boolean {
-      return Object.values(IMAGE_MIME_TYPES).includes(type);
-    }
-
-    async function checkImageFromSource(url: string): Promise<void> {
-      imageLoading.value = true;
-      badSource.value = false;
-
-      try {
-        const response = await fetch(url);
-        const buffer = await response.blob();
-        imageLoading.value = false;
-
-        if (isValidType(buffer.type)) {
-          badSource.value = false;
-          contentSrcLink.value = url;
-          tokenContentIpfsParsed.value = IpfsStorage.getIpfsPath(url);
-        } else {
-          badSource.value = true;
-          contentSrcLink.value = '';
-        }
-      } catch {
-        badSource.value = true;
-        contentSrcLink.value = '';
-      }
-
-      resetFileInput();
-    }
-
-    function handleInputLinkChange(link: string): void {
-      uploader.value?.resetFileInput?.();
-      resetFileInput();
-      fileExceedsLimit.value = false;
-      contentSrcLink.value = '';
-
-      try {
-        new URL(link);
-      } catch {
-        badSource.value = true;
-        return;
-      }
-
-      void checkImageFromSource(link);
-    }
-
     function handleTextAreaInput(e: KeyboardEvent): boolean | void {
       if (/^[A-Za-z0-9 _',.#]+$/.test(e.key)) return true;
       e.preventDefault();
     }
 
-    function clear(): void {
-      tokenContentLink.value = '';
-      contentSrcLink.value = '';
-      resetFileInput();
-    }
-
-    async function storeNftImage(imageFile: File): Promise<void> {
-      const content = (await IpfsStorage.fileToBuffer(imageFile)) as ArrayBuffer;
-
-      if (!(nftStorage.value as NFTStorage | null)) {
-        await createNftStorageInstance();
-      }
-
-      try {
-        const metadata = await (nftStorage.value as NFTStorage).store({
-          name: imageFile.name,
-          description: tokenDescription.value,
-          image: await createNftStorageFile([content], imageFile.name, { type: imageFile.type }),
-        });
-
-        tokenContentIpfsParsed.value = IpfsStorage.getIpfsPath(metadata.embed().image.href);
-      } catch (error) {
-        console.error('Error while storing NFT content:', error);
-      }
-    }
-
-    async function registerNftAsset(): Promise<void> {
-      if (!tokenContentIpfsParsed.value.trim()) {
-        throw new Error('IPFS Token issue');
-      }
+    /** Prepare the reviewed image and revalidate before asking the SDK to register it. */
+    async function registerNftAsset(assertCurrent: () => void): Promise<void> {
+      const content = await resolveContentPath(tokenDescription.value, assertCurrent);
+      assertCurrent();
+      if (!content) throw new Error('IPFS Token issue');
       return api.assets.register(
-        tokenSymbol.value,
+        tokenSymbol.value.trim(),
         tokenName.value.trim(),
         tokenSupply.value,
         extensibleSupply.value,
         !divisible.value,
-        { content: tokenContentIpfsParsed.value, description: tokenDescription.value.trim() }
+        { content, description: tokenDescription.value.trim() }
       );
     }
 
+    /** Review only a representable supply with a known, affordable fee. */
     async function onCreate(): Promise<void> {
       if (
-        !tokenSymbol.value.length ||
-        !tokenSupply.value.length ||
-        !tokenDescription.value.length ||
-        !tokenName.value.length ||
-        badSource.value
-      ) {
+        props.step !== Step.CreateNftToken ||
+        isCreateDisabled.value ||
+        unavailable.value ||
+        submitting.value ||
+        loading.value
+      )
         return;
-      }
-
       tokenSupply.value = getCorrectSupply(tokenSupply.value, decimals.value);
+      beginReview();
 
-      emit('showTabs');
-
-      if (allowFeePopup.value && hasEnoughXor.value && !isXorSufficientForNextTx({ type: Operation.RegisterAsset })) {
+      if (allowFeePopup.value && !isXorSufficientForNextTx({ type: Operation.RegisterAsset })) {
+        emit('showTabs');
         emit('showHeader');
         showFee.value = false;
         emit('stepChange', Step.Warn);
@@ -387,22 +321,23 @@ export default {
       if (isConfirmTxDisabled.value) {
         await onConfirm();
       } else {
+        emit('showTabs');
         showFee.value = true;
         emit('stepChange', Step.ConfirmNftToken);
       }
     }
 
+    /** Submit once and avoid navigating away from a newer form after asynchronous work. */
     async function onConfirm(): Promise<void> {
-      await withNotifications(async () => {
-        if (!hasEnoughXor.value) {
-          throw new Error('insufficientBalanceText');
-        }
-        if (file.value) {
-          await storeNftImage(file.value);
-        }
-        await registerNftAsset();
-        navigate({ name: RouteNames.Wallet });
-      });
+      if (loading.value) return;
+      const submitted = await submitAsset(
+        withNotifications,
+        () =>
+          !isCreateDisabled.value &&
+          (props.step === Step.ConfirmNftToken || (props.step === Step.CreateNftToken && isConfirmTxDisabled.value)),
+        registerNftAsset
+      );
+      if (submitted) navigate({ name: RouteNames.Wallet });
     }
 
     function confirmNextTxFailure(): void {
@@ -442,7 +377,11 @@ export default {
       fee,
       formattedFee,
       contentSource,
-      hasEnoughXor,
+      isInsufficientXorForFee,
+      reviewChanged,
+      unavailable,
+      submitting,
+      supply,
       upload,
       showLimit,
       hideLimit,
@@ -456,15 +395,6 @@ export default {
     };
   },
 };
-
-async function createNftStorageFile(
-  fileBits: BlobPart[],
-  fileName: string,
-  options: FilePropertyBag
-): Promise<import('nft.storage').File> {
-  const { File: ImageNFT } = await import('nft.storage');
-  return new ImageNFT(fileBits, fileName, options);
-}
 </script>
 
 <style lang="scss" scoped>

@@ -23,6 +23,7 @@
       :placeholder="t('createToken.tokenSupply.placeholder')"
       :decimals="decimals"
       has-locale-string
+      format-on-blur
       :delimiters="delimiters"
       :max="maxTotalSupply"
       :disabled="loading"
@@ -37,10 +38,11 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber } from '@sora-substrate/sdk';
-import { MaxTotalSupply } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { MaxTotalSupply } from '@/lib/substrate/sdk/assets/consts';
 import { computed, ref } from 'vue';
 
+import { parseTokenSupply } from '@/lib/soraneo-wallet/src/util/assetAmount';
 import { useTranslation } from '@/composables/useTranslation';
 import { useNumberFormatter } from '@/composables/useNumberFormatter';
 import { api } from '@/lib/soraneo-wallet/src/api';
@@ -68,14 +70,8 @@ const tokenName = ref('');
 const tokenSupply = ref('');
 const extensibleSupply = ref(false);
 
-const hasPositiveSupply = computed(() => {
-  try {
-    const supply = new FPNumber(tokenSupply.value || '0', decimals);
-    return supply.isFinity() && FPNumber.gt(supply, FPNumber.ZERO);
-  } catch {
-    return false;
-  }
-});
+const draft = computed(() => [tokenSymbol.value, tokenName.value, tokenSupply.value, extensibleSupply.value]);
+const hasPositiveSupply = computed(() => !!parseTokenSupply(tokenSupply.value, decimals));
 const isCreateDisabled = computed(() => {
   return !(tokenSymbol.value.trim() && tokenName.value.trim() && hasPositiveSupply.value);
 });
@@ -100,11 +96,12 @@ const resetForm = () => {
 const registerAsset = async (): Promise<void> => {
   if (isCreateDisabled.value) return;
 
-  tokenSupply.value = getCorrectSupply(tokenSupply.value, decimals);
-  await api.assets.register(tokenSymbol.value.trim(), tokenName.value.trim(), tokenSupply.value, extensibleSupply.value);
+  const supply = getCorrectSupply(tokenSupply.value, decimals);
+  await api.assets.register(tokenSymbol.value.trim(), tokenName.value.trim(), supply, extensibleSupply.value);
 };
 
 defineExpose({
+  draft,
   tokenSymbol,
   tokenName,
   tokenSupply,

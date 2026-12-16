@@ -1,6 +1,6 @@
-import { FPNumber, Operation, type CodecString } from '@sora-substrate/sdk';
+import { FPNumber, Operation, type CodecString } from '@/lib/substrate/sdk';
 import type { DemeterLiquidityParams } from '@/stores/demeterFarming/types';
-import type { DemeterAccountPool, DemeterPool } from '@sora-substrate/sdk/build/demeterFarming/types';
+import type { DemeterAccountPool, DemeterPool } from '@/lib/substrate/sdk/demeterFarming/types';
 import type { Component } from 'vue';
 import { defineComponent, ref } from 'vue';
 import { mount } from '@vue/test-utils';
@@ -9,6 +9,13 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import StakeDialog from '@/modules/staking/demeter/components/StakeDialog.vue';
 
 const tokenInputStubRef = vi.hoisted(() => ({ component: null as Component | null }));
+const networkFees = ref<Partial<Record<Operation, string>>>({});
+
+// The shared SDK stub omits Demeter operation keys, which would make all four fee entries collide.
+vi.mock('@/lib/substrate/sdk', async () => ({
+  ...(await import('@stubs/sora-sdk')),
+  Operation: (await import('@/lib/substrate/sdk/types')).Operation,
+}));
 
 vi.mock('@/components/shared/Input/TokenInput.vue', () => {
   tokenInputStubRef.component = defineComponent({
@@ -41,10 +48,7 @@ vi.mock('@/composables/useTranslation', () => ({
 
 vi.mock('@/stores/settings', () => ({
   useSettingsStore: () => ({
-    networkFees: {
-      [Operation.DemeterFarmingDepositLiquidity]: '1000000000',
-      [Operation.DemeterFarmingWithdrawLiquidity]: '2000000000',
-    },
+    networkFees: networkFees.value,
     shouldBalanceBeHidden: false,
   }),
 }));
@@ -172,6 +176,12 @@ const baseProps = {
 
 describe('Demeter StakeDialog', () => {
   beforeEach(() => {
+    networkFees.value = {
+      [Operation.DemeterFarmingStakeToken]: '3000000000',
+      [Operation.DemeterFarmingUnstakeToken]: '4000000000',
+      [Operation.DemeterFarmingDepositLiquidity]: '1000000000',
+      [Operation.DemeterFarmingWithdrawLiquidity]: '2000000000',
+    };
     const statusApi = buildStatusApi();
     useDemeterPoolStatusMock.mockReturnValue(statusApi);
     useDemeterPoolCardMock.mockReturnValue(buildPoolCardApi());
@@ -227,6 +237,80 @@ describe('Demeter StakeDialog', () => {
     expect(button.attributes('disabled')).toBeDefined();
   });
 
+  it.each([
+    [false, true, '3000000000'],
+    [false, false, '4000000000'],
+    [true, true, '1000000000'],
+    [true, false, '2000000000'],
+  ] as const)('quotes the matching operation (farm=%s, add=%s)', (isFarm, isAdding, fee) => {
+    const status = buildStatusApi({ isFarm: ref(isFarm) });
+    useDemeterPoolStatusMock.mockReturnValue(status);
+    const wrapper = mount(StakeDialog, {
+      props: { ...baseProps, visible: true, isAdding },
+      global: { stubs },
+    });
+    expect(status.getFiatAmountByCodecString).toHaveBeenCalledWith(fee);
+    wrapper.unmount();
+  });
+
+  it.each([
+    { isFarm: false, isAdding: true, value: '-1' },
+    { isFarm: false, isAdding: false, value: '-' },
+    { isFarm: true, isAdding: true, value: '-' },
+    { isFarm: true, isAdding: false, value: '-10' },
+    { isFarm: true, isAdding: false, value: '101' },
+  ])(
+    'rejects invalid deposit or withdrawal amounts ($value, farm=$isFarm, add=$isAdding)',
+    async ({ isFarm, isAdding, value }) => {
+      useDemeterPoolStatusMock.mockReturnValue(buildStatusApi({ isFarm: ref(isFarm) }));
+      const wrapper = mount(StakeDialog, {
+        props: { ...baseProps, visible: true, isAdding },
+        global: { stubs },
+      });
+      wrapper
+        .getComponent({ name: isFarm ? 'SFloatInputStub' : 'TokenInputStub' })
+        .vm.$emit('update:modelValue', value);
+      await wrapper.vm.$nextTick();
+      wrapper.getComponent<(typeof stubs)['s-button']>('.action-button').vm.$emit('click');
+      expect(wrapper.emitted(isAdding ? 'add' : 'remove')).toBeUndefined();
+      expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+      wrapper.unmount();
+    }
+  );
+
+  it('rechecks deposit availability when a pool is removed before confirmation', async () => {
+    const status = buildStatusApi();
+    useDemeterPoolStatusMock.mockReturnValue(status);
+    const wrapper = mount(StakeDialog, { props: { ...baseProps, visible: true }, global: { stubs } });
+    wrapper.getComponent({ name: 'TokenInputStub' }).vm.$emit('update:modelValue', '1');
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeUndefined();
+    status.depositDisabled.value = true;
+    await wrapper.vm.$nextTick();
+    wrapper.getComponent<(typeof stubs)['s-button']>('.action-button').vm.$emit('click');
+    expect(wrapper.emitted('add')).toBeUndefined();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('withdraws an absent stake fee and accepts an explicit zero quote', async () => {
+    const wrapper = mount(StakeDialog, { props: { ...baseProps, visible: true }, global: { stubs } });
+    const input = wrapper.getComponent({ name: 'TokenInputStub' });
+    input.vm.$emit('update:modelValue', '1');
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeUndefined();
+    delete networkFees.value[Operation.DemeterFarmingStakeToken];
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+    expect(input.props('isMaxAvailable')).toBe(false);
+    wrapper.getComponent<(typeof stubs)['s-button']>('.action-button').vm.$emit('click');
+    expect(wrapper.emitted('add')).toBeUndefined();
+    networkFees.value[Operation.DemeterFarmingStakeToken] = '0';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeUndefined();
+    wrapper.unmount();
+  });
+
   it('applies the Demeter percentage input class and three-digit state for max farm removal', async () => {
     useDemeterPoolStatusMock.mockReturnValue(buildStatusApi({ isFarm: ref(true), hasStake: ref(true) }));
 
@@ -242,5 +326,8 @@ describe('Demeter StakeDialog', () => {
     const input = wrapper.get('.float-input-stub');
     expect(input.classes()).toContain('demeter-stake-part');
     expect(input.classes()).toContain('three-char');
+    await wrapper.get('.action-button').trigger('click');
+    const payload = wrapper.emitted('remove')?.[0]?.[0] as DemeterLiquidityParams;
+    expect(payload.value.toString()).toBe('50');
   });
 });

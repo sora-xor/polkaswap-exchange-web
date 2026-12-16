@@ -1,5 +1,6 @@
 import cryptoRandomString from 'crypto-random-string';
-import { AES, enc } from 'crypto-js';
+import AES from 'crypto-js/aes';
+import Utf8 from 'crypto-js/enc-utf8';
 
 import type { AccountState } from '@/stores/wallet/account/types';
 import type { Nullable } from '@/types/common';
@@ -37,7 +38,7 @@ export function readAccountPassphrase(
     return null;
   }
 
-  return AES.decrypt(encryptedPassphrase, sessionKey).toString(enc.Utf8);
+  return AES.decrypt(encryptedPassphrase, sessionKey).toString(Utf8);
 }
 
 /**

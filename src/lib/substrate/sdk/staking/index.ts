@@ -1,5 +1,5 @@
 import { assert } from '@polkadot/util';
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { map, of } from 'rxjs';
 
 import { Messages } from '../logger';
@@ -18,7 +18,7 @@ import { StakingRewardsDestination } from './types';
 import type { u32 } from '@polkadot/types-codec';
 import type { Observable } from '@polkadot/types/types';
 import type { KeyringPair } from '@polkadot/keyring/types';
-import type { CodecString, NumberLike } from '@sora-substrate/math';
+import type { CodecString, NumberLike } from '@/lib/substrate/math';
 import type { Api } from '../api';
 import type {
   ValidatorInfo,
@@ -834,7 +834,7 @@ export class StakingModule<T> {
     ];
     const call = this.root.api.tx.utility.batchAll(transactions);
 
-    return await this.root.getTransactionFee(call);
+    return await this.root.getTransactionFee(call, { strict: true });
   }
 
   /**
@@ -948,7 +948,7 @@ export class StakingModule<T> {
   }
 
   public async getNominateNetworkFee(args: { validators: string[] }): Promise<CodecString> {
-    return await this.root.getTransactionFee(this.root.api.tx.staking.nominate(args.validators));
+    return await this.root.getTransactionFee(this.root.api.tx.staking.nominate(args.validators), { strict: true });
   }
 
   /**
@@ -1035,6 +1035,6 @@ export class StakingModule<T> {
       transactions.unshift(setPayeeTransaction);
     }
     const call = transactions.length > 1 ? this.root.api.tx.utility.batchAll(transactions) : transactions[0];
-    return await this.root.getTransactionFee(call);
+    return await this.root.getTransactionFee(call, { strict: true });
   }
 }

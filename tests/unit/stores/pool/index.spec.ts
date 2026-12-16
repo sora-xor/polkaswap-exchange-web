@@ -1,9 +1,11 @@
-import { FPNumber as MathFPNumber } from '@sora-substrate/math';
-import { FPNumber as SDKFPNumber } from '@sora-substrate/sdk';
+import { FPNumber as MathFPNumber } from '@/lib/substrate/math';
+import { FPNumber as SDKFPNumber } from '@/lib/substrate/sdk';
+import { Api } from '@/lib/substrate/sdk/api';
 import { createPinia, setActivePinia } from 'pinia';
 import { ReplaySubject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { AddLiquidityFocusedField } from '@/stores/pool/types';
 import { usePoolStore } from '@/stores/pool';
 
 const shared = vi.hoisted(() => {
@@ -19,7 +21,7 @@ const shared = vi.hoisted(() => {
   };
 
   const assetsStore = {
-    assetDataByAddress: vi.fn((address?: string) => (address ? null : null)),
+    assetDataByAddress: vi.fn<(address?: string) => { address: string; symbol: string; decimals: number } | null>(),
   };
 
   const demeterFarmingStore = {
@@ -47,20 +49,20 @@ const shared = vi.hoisted(() => {
   const getUserPoolsSubscription = vi.fn(() => ({ unsubscribe: userPoolsUnsubscribe }));
   const unsubscribeFromAllUpdates = vi.fn();
   const getPoolPropertiesObservable = vi.fn(() => ({
-    subscribe: (callback: (value: unknown) => void) => {
-      callback(true);
+    subscribe: (callback: (value: string[] | null) => void) => {
+      callback(['pool', 'fees']);
       return { unsubscribe: availabilityUnsubscribe };
     },
   }));
   const getReservesObservable = vi.fn(() => ({
     subscribe: (callback: (value: string[]) => void) => {
-      callback(['100', '200']);
+      callback(['100000000000000000000', '200000000000000000000']);
       return { unsubscribe: reservesUnsubscribe };
     },
   }));
   const getTotalSupplyObservable = vi.fn(() => ({
-    subscribe: (callback: (value: string) => void) => {
-      callback('300');
+    subscribe: (callback: (value: string | null) => void) => {
+      callback('300000000000000000000');
       return { unsubscribe: totalSupplyUnsubscribe };
     },
   }));
@@ -114,7 +116,7 @@ const shared = vi.hoisted(() => {
 
   const getAssetInfo = vi.fn(async (address: string) => ({ address }));
 
-  const getPoolsApyObject = vi.fn(async () => ({ '0xpool': '0.12' }));
+  const getPoolsApyObject = vi.fn(async (): Promise<Record<string, string>> => ({ '0xpool': '0.12' }));
   const createPoolsApySubscription = vi.fn((handler: (value: Record<string, string>) => void) => {
     handler({ '0xpool': '0.25' });
     return poolApyUnsubscribe;
@@ -270,42 +272,9 @@ vi.mock('@/lib/soraneo-wallet/src/api', () => ({
 vi.mock('@tests/stubs/walletRuntime', async () => {
   const { createWalletMock } = await import('@tests/stubs/createWalletMock');
 
-  return createWalletMock({
-    api: {
-      divideAssets: shared.divideAssets,
-      dex: {
-        update: shared.dexUpdate,
-        get baseAssetsIds() {
-          return shared.baseAssetsIds;
-        },
-        get poolBaseAssetsIds() {
-          return shared.poolBaseAssetsIds;
-        },
-      },
-      poolXyk: {
-        estimatePoolTokensMinted: shared.estimatePoolTokensMinted,
-        add: shared.add,
-        create: shared.create,
-        remove: shared.remove,
-        getUserPoolsSubscription: shared.getUserPoolsSubscription,
-        unsubscribeFromAllUpdates: shared.unsubscribeFromAllUpdates,
-        getPoolPropertiesObservable: shared.getPoolPropertiesObservable,
-        getReservesObservable: shared.getReservesObservable,
-        getTotalSupplyObservable: shared.getTotalSupplyObservable,
-        accountLiquidityLoaded: shared.accountLiquidityLoaded,
-        updated: shared.updated,
-        get accountLiquidity() {
-          return shared.accountLiquidity;
-        },
-      },
-      ceresLiquidityLocker: {
-        getLockerDataObservable: shared.getLockerDataObservable,
-      },
-      assets: {
-        getAssetInfo: shared.getAssetInfo,
-      },
-    },
-  });
+  // Use the same concrete API mock in SDK and wallet imports.
+  const { api } = await import('@/lib/soraneo-wallet/src/api');
+  return { ...createWalletMock(), api };
 });
 
 describe('pool store', () => {
@@ -422,12 +391,8 @@ describe('pool store', () => {
     expect(store.removeLiquidityLiquidity).toEqual(shared.accountLiquidity[0]);
     expect(store.removeLiquidityFirstToken?.symbol).toBe('BASE');
     expect(store.removeLiquiditySecondToken?.symbol).toBe('QUOTE');
-    expect(store.removeLiquidityPrice).toBe(
-      `${shared.accountLiquidity[0].firstBalance}/${shared.accountLiquidity[0].secondBalance}`
-    );
-    expect(store.removeLiquidityPriceReversed).toBe(
-      `${shared.accountLiquidity[0].secondBalance}/${shared.accountLiquidity[0].firstBalance}`
-    );
+    expect(store.removeLiquidityPrice).toBe('20/32');
+    expect(store.removeLiquidityPriceReversed).toBe('32/20');
   });
 
   it('calculates counter amounts with each asset precision', () => {
@@ -449,6 +414,64 @@ describe('pool store', () => {
     store.addLiquidity.firstTokenValue = '0.5';
     store.updateAddLiquiditySecondTokenValue();
     expect(store.addLiquidity.secondTokenValue).toBe('0.5');
+
+    store.addLiquidity.reserve = ['3000000000000', '1000000000000000000'];
+    store.addLiquidity.firstTokenValue = '1';
+    store.updateAddLiquiditySecondTokenValue();
+    expect(store.addLiquidity.secondTokenValue).toBe('0.333333333333333333');
+
+    store.addLiquidity.secondTokenValue = '0.123456789012345678';
+    store.updateAddLiquidityFirstTokenValue();
+    expect(store.addLiquidity.firstTokenValue).toBe('0.370370367037');
+  });
+
+  it('quotes both removal prices in natural units when the assets have different decimals', () => {
+    const sdk = Object.create(Api.prototype) as Api;
+    const divideAssets = sdk.divideAssets.bind(sdk);
+    shared.divideAssets.mockImplementationOnce(divideAssets).mockImplementationOnce(divideAssets);
+    shared.assetsStore.assetDataByAddress.mockImplementation((address?: string) => {
+      if (address === 'base') return { address, symbol: 'BASE', decimals: 18 };
+      if (address === 'quote') return { address, symbol: 'QUOTE', decimals: 6 };
+      return null;
+    });
+    const store = usePoolStore();
+    store.accountLiquidity = [{ ...shared.accountLiquidity[0], secondBalance: '32000000', reserveB: '80000000' }];
+    store.setRemoveLiquidityAddresses({ firstAddress: 'base', secondAddress: 'quote' });
+
+    expect(store.removeLiquidityPrice).toBe('0.625');
+    expect(store.removeLiquidityPriceReversed).toBe('1.6');
+  });
+
+  it('matches the chain when the intermediate reserve product is below one fixed-point unit', async () => {
+    const store = usePoolStore();
+    store.addLiquidity.firstTokenAddress = 'base';
+    store.addLiquidity.secondTokenAddress = 'quote';
+    store.addLiquidity.reserve = ['100000000000000000', '200000000000000000'];
+
+    await store.setAddLiquidityFirstTokenValue('0.000000000000000001');
+    expect(store.addLiquiditySecondTokenValue).toBe('');
+    await store.setAddLiquidityFirstTokenValue('0.000000000000000005');
+    expect(store.addLiquiditySecondTokenValue).toBe('0.00000000000000001');
+  });
+
+  it('clears invalid counter amounts and skips autofill without two positive reserves', async () => {
+    const store = usePoolStore();
+    store.addLiquidity.firstTokenAddress = 'base';
+    store.addLiquidity.secondTokenAddress = 'quote';
+    store.addLiquidity.reserve = ['100', '200'];
+
+    await store.setAddLiquidityFirstTokenValue('1');
+    expect(store.addLiquiditySecondTokenValue).toBe('2');
+    await store.setAddLiquidityFirstTokenValue('NaN');
+    expect(store.addLiquiditySecondTokenValue).toBe('');
+    await store.setAddLiquidityFirstTokenValue('-1');
+    expect(store.addLiquiditySecondTokenValue).toBe('');
+
+    for (const reserve of ['0', 'invalid']) {
+      store.addLiquidity.reserve = [reserve, '200'];
+      await store.setAddLiquidityFirstTokenValue('1');
+      expect(store.addLiquiditySecondTokenValue).toBe('');
+    }
   });
 
   it('subscribes native pool state and strategic apy without the legacy bridge', async () => {
@@ -566,6 +589,125 @@ describe('pool store', () => {
     expect(store.accountLiquidity).toEqual(shared.accountLiquidity);
   });
 
+  it('shows the current share before editing and requires an existing position for small top-ups', async () => {
+    const store = usePoolStore();
+    await store.setAddLiquidityDataFromLiquidity({ firstAddress: 'base', secondAddress: 'quote' });
+    store.accountLiquidity = [{ ...shared.accountLiquidity[0], balance: '60000000000000000000' }];
+    expect(store.addLiquidityShareOfPool).toBe('20');
+    await store.setAddLiquidityFirstTokenValue('0.00001');
+    await store.submitAddLiquidity();
+    expect(shared.add).toHaveBeenCalledOnce();
+    store.accountLiquidity = [];
+    await expect(store.submitAddLiquidity()).rejects.toThrow();
+    expect(shared.add).toHaveBeenCalledOnce();
+  });
+
+  it('rejects direct submission after logout, even with public pool data still present', async () => {
+    const store = usePoolStore();
+    await store.setAddLiquidityDataFromLiquidity({ firstAddress: 'base', secondAddress: 'quote' });
+    await store.setAddLiquidityFirstTokenValue('1');
+    shared.walletStore.isLoggedIn = false;
+    await expect(store.submitAddLiquidity()).rejects.toThrow();
+    expect(shared.add).not.toHaveBeenCalled();
+    expect(shared.create).not.toHaveBeenCalled();
+  });
+
+  it('keeps new-pair creation unavailable until every pool read resolves and revokes it on error', async () => {
+    const store = usePoolStore();
+    const properties = new ReplaySubject<string[] | null>(1);
+    const supply = new ReplaySubject<string | null>(1);
+    shared.getPoolPropertiesObservable.mockReturnValueOnce({
+      subscribe: (next, error?: () => void) => {
+        const sub = properties.subscribe(next, error);
+        return { unsubscribe: vi.fn(() => sub.unsubscribe()) };
+      },
+    });
+    shared.getTotalSupplyObservable.mockReturnValueOnce({
+      subscribe: (next) => {
+        const sub = supply.subscribe(next);
+        return { unsubscribe: vi.fn(() => sub.unsubscribe()) };
+      },
+    });
+    shared.getReservesObservable.mockReturnValueOnce({
+      subscribe: (callback) => {
+        callback(['0', '0']);
+        return { unsubscribe: shared.reservesUnsubscribe };
+      },
+    });
+    await store.setAddLiquidityDataFromLiquidity({ firstAddress: 'base', secondAddress: 'quote' });
+    await store.setAddLiquidityFirstTokenValue('10');
+    await store.setAddLiquiditySecondTokenValue('20');
+    await expect(store.submitAddLiquidity()).rejects.toThrow();
+    properties.next(null);
+    await expect(store.submitAddLiquidity()).rejects.toThrow();
+    expect(shared.create).not.toHaveBeenCalled();
+    supply.next(null);
+    await store.submitAddLiquidity();
+    expect(shared.create).toHaveBeenCalledTimes(1);
+    properties.next(['pool', 'fees']);
+    await store.submitAddLiquidity();
+    expect(shared.add).toHaveBeenCalledTimes(1);
+    properties.error(new Error('disconnected'));
+    await expect(store.submitAddLiquidity()).rejects.toThrow();
+    expect(shared.create).toHaveBeenCalledTimes(1);
+    expect(shared.add).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears pending estimates and ignores old callbacks even when the same pair is reselected', async () => {
+    const store = usePoolStore();
+    let emit!: (value: string[]) => void;
+    shared.getReservesObservable.mockReturnValueOnce({
+      subscribe: (callback) => {
+        emit = callback;
+        callback(['100', '200']);
+        return { unsubscribe: shared.reservesUnsubscribe };
+      },
+    });
+    await store.setAddLiquidityDataFromLiquidity({ firstAddress: 'base', secondAddress: 'quote' });
+    await store.setAddLiquidityFirstTokenValue('10');
+    await store.resetAddLiquiditySubscriptions();
+    expect(store.addLiquidity.reserve).toBeNull();
+    expect(store.addLiquidityShareOfPool).toBe('0');
+    await expect(store.submitAddLiquidity()).rejects.toThrow();
+    await store.updateAddLiquiditySubscriptions();
+    emit(['100', '500']);
+    expect(store.addLiquiditySecondTokenValue).toBe('20');
+    expect(store.addLiquidityReady).toBe(true);
+  });
+
+  it.each(['selection', 'teardown', 'navigation'])('drops delayed pair lookups after %s', async (action) => {
+    const store = usePoolStore();
+    let resolve!: (asset: { address: string }) => void;
+    shared.getAssetInfo.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done;
+      })
+    );
+    const pending = store.setAddLiquidityDataFromLiquidity({ firstAddress: 'base', secondAddress: 'quote' });
+    if (action === 'selection') await store.setAddLiquidityFirstTokenAddress('base');
+    if (action === 'teardown') await store.resetAddLiquidityData();
+    if (action === 'navigation')
+      await store.setAddLiquidityDataFromLiquidity({ firstAddress: 'base', secondAddress: '' });
+    resolve({ address: 'base' });
+    await pending;
+    expect(store.addLiquidity.firstTokenAddress).toBe(action === 'teardown' ? '' : 'base');
+    expect(store.addLiquidity.secondTokenAddress).toBe('');
+    expect(shared.getPoolPropertiesObservable).not.toHaveBeenCalled();
+  });
+
+  it.each(['-1', '1e2', '1.0000000000000000001', '340282366920938463464', '0'])(
+    'rejects %s without rounding it into an order',
+    async (value) => {
+      const store = usePoolStore();
+      await store.setAddLiquidityDataFromLiquidity({ firstAddress: 'base', secondAddress: 'quote' });
+      await store.setAddLiquidityFirstTokenValue(value);
+      expect(store.addLiquiditySecondTokenValue).toBe('');
+      await expect(store.submitAddLiquidity()).rejects.toThrow();
+      expect(shared.add).not.toHaveBeenCalled();
+      expect(shared.create).not.toHaveBeenCalled();
+    }
+  );
+
   it('updates add-liquidity values and dispatches pool add/create calls natively', async () => {
     const store = usePoolStore();
 
@@ -597,6 +739,11 @@ describe('pool store', () => {
     );
 
     store.addLiquidity.isAvailable = false;
+    await expect(store.submitAddLiquidity()).rejects.toThrow();
+    expect(shared.create).not.toHaveBeenCalled();
+
+    store.addLiquidity.reserve = ['0', '0'];
+    store.addLiquidity.totalSupply = '0';
     await store.submitAddLiquidity();
 
     expect(shared.create).toHaveBeenCalledTimes(1);
@@ -613,14 +760,14 @@ describe('pool store', () => {
   it('clears cached add-liquidity balances when the next account already tracks the token', async () => {
     const store = usePoolStore();
     store.addLiquidity.firstTokenAddress = 'base';
-    store.updateAddLiquidityTokenSubscription('firstTokenValue');
+    store.updateAddLiquidityTokenSubscription(AddLiquidityFocusedField.First);
     const staleCallback = shared.balanceAdd.mock.calls[0][1].updateBalance;
     staleCallback({ transferable: '900' });
     expect(store.addLiquidity.firstTokenBalance?.transferable).toBe('900');
 
     shared.walletStore.address = 'account-b';
     shared.walletStore.accountAssetsAddressTable = { base: true };
-    store.updateAddLiquidityTokenSubscription('firstTokenValue');
+    store.updateAddLiquidityTokenSubscription(AddLiquidityFocusedField.First);
     expect(store.addLiquidity.firstTokenBalance).toBeNull();
     staleCallback({ transferable: '999' });
     expect(store.addLiquidity.firstTokenBalance).toBeNull();
@@ -628,7 +775,7 @@ describe('pool store', () => {
 
     shared.walletStore.address = 'account-a';
     shared.walletStore.accountAssetsAddressTable = {};
-    store.updateAddLiquidityTokenSubscription('firstTokenValue');
+    store.updateAddLiquidityTokenSubscription(AddLiquidityFocusedField.First);
     shared.balanceAdd.mock.calls[1][1].updateBalance({ transferable: '25' });
     staleCallback({ transferable: '999' });
     expect(store.addLiquidity.firstTokenBalance?.transferable).toBe('25');
@@ -696,6 +843,123 @@ describe('pool store', () => {
     expect(shared.getTotalSupplyObservable).toHaveBeenLastCalledWith('base', 'quote');
   });
 
+  it.each(['first', 'second'])('clears the percentage when the %s output is capped at zero', async (side) => {
+    const store = usePoolStore();
+    const first = side === 'first';
+    // A partial share of one base unit rounds down even with unlocked LP tokens.
+    const dust = first ? { reserveA: '1', firstBalance: '0' } : { reserveB: '1', secondBalance: '0' };
+    store.accountLiquidity = [{ ...shared.accountLiquidity[0], ...dust }];
+    store.setRemoveLiquidityAddresses({ firstAddress: 'base', secondAddress: 'quote' });
+    await store.setRemoveLiquidityPart('50');
+    const max = first ? store.removeLiquidityFirstTokenBalance : store.removeLiquiditySecondTokenBalance;
+    expect(max.toString()).toBe('0');
+    if (first) await store.setRemoveLiquidityFirstTokenAmount(max.toString());
+    else await store.setRemoveLiquiditySecondTokenAmount(max.toString());
+
+    expect(store.removeLiquidityRemovePart).toBe('');
+    expect(store.removeLiquidityLiquidityAmount).toBe('');
+    expect(first ? store.removeLiquiditySecondTokenAmount : store.removeLiquidityFirstTokenAmount).toBe('');
+    await expect(store.submitRemoveLiquidity()).rejects.toThrow('Invalid liquidity withdrawal');
+    expect(shared.remove).not.toHaveBeenCalled();
+  });
+
+  it('preserves a single six-decimal unit in a position below one LP', async () => {
+    const store = usePoolStore();
+    shared.assetsStore.assetDataByAddress.mockImplementation((address) => ({
+      address: address!,
+      symbol: 'TOKEN',
+      decimals: address === 'base' ? 18 : 6,
+    }));
+    store.accountLiquidity = [
+      {
+        ...shared.accountLiquidity[0],
+        balance: '500000000000000000',
+        totalSupply: '1000000000000000000',
+        secondBalance: '2',
+        reserveB: '4',
+      },
+    ];
+    store.setRemoveLiquidityAddresses({ firstAddress: 'base', secondAddress: 'quote' });
+    expect(store.removeLiquiditySecondTokenBalance.toString()).toBe('0.000001');
+    await store.setRemoveLiquiditySecondTokenAmount('0.000001');
+    expect(store.removeLiquidityLiquidityAmount).toBe('0.5');
+    expect(store.removeLiquidityFirstTokenAmount).toBe('24.999999999999975');
+    await store.setRemoveLiquidityPart('50');
+    expect(store.removeLiquiditySecondTokenAmount).toBe('0');
+    await expect(store.submitRemoveLiquidity()).rejects.toThrow();
+    expect(shared.remove).not.toHaveBeenCalled();
+  });
+
+  it('uses the exact reserve ratio for repeating fractions and never upgrades a partial quote to Max', async () => {
+    const store = usePoolStore();
+    const three = '3000000000000000000';
+    store.accountLiquidity = [
+      {
+        ...shared.accountLiquidity[0],
+        balance: three,
+        totalSupply: three,
+        firstBalance: three,
+        reserveA: three,
+        secondBalance: '6000000000000000000',
+        reserveB: '6000000000000000000',
+      },
+    ];
+    store.setRemoveLiquidityAddresses({ firstAddress: 'base', secondAddress: 'quote' });
+    await store.setRemoveLiquidityFirstTokenAmount('1');
+    expect(store.removeLiquidityLiquidityAmount).toBe('1');
+    expect(store.removeLiquiditySecondTokenAmount).toBe('1.999999999999999333');
+    await store.setRemoveLiquidityFirstTokenAmount('2.999999999999999999');
+    expect(store.removeLiquidityRemovePart).not.toBe('100');
+    await store.submitRemoveLiquidity();
+    expect(shared.remove).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      '2.999999999999999999',
+      three,
+      '6000000000000000000',
+      three,
+      '0.01'
+    );
+  });
+
+  it.each(['-1', '1e1', 'Infinity', 'NaN', '0', '', '20.000000000000000001', '0.0000000000000000001'])(
+    'blocks an invalid or excessive removal %s after a valid quote',
+    async (value) => {
+      const store = usePoolStore();
+      store.accountLiquidity = shared.accountLiquidity;
+      store.setRemoveLiquidityAddresses({ firstAddress: 'base', secondAddress: 'quote' });
+      await store.setRemoveLiquidityPart('50');
+      await store.setRemoveLiquidityFirstTokenAmount(value);
+      expect(store.removeLiquidityLiquidityAmount).toBe('');
+      await expect(store.submitRemoveLiquidity()).rejects.toThrow();
+      expect(shared.remove).not.toHaveBeenCalled();
+    }
+  );
+
+  it('uses both full reserves when all pool shares are withdrawn and disallows sending after a new lock', async () => {
+    const store = usePoolStore();
+    store.accountLiquidity = [{ ...shared.accountLiquidity[0], balance: shared.accountLiquidity[0].totalSupply }];
+    store.setRemoveLiquidityAddresses({ firstAddress: 'base', secondAddress: 'quote' });
+    await store.setRemoveLiquidityPart('100');
+    expect(store.removeLiquidityOutputs.map((output) => output.toString())).toEqual(['50', '80']);
+    store.accountLockedLiquidity = [
+      { assetA: 'base', assetB: 'quote', poolTokens: MathFPNumber.ONE, unlockingTimestamp: 2_000_000_000 },
+    ];
+    await expect(store.submitRemoveLiquidity()).rejects.toThrow();
+    expect(shared.remove).not.toHaveBeenCalled();
+  });
+
+  it.each(['-1', '101', '0', '0.1', '1e2'])('invalidates a previous quote on invalid percentage %s', async (value) => {
+    const store = usePoolStore();
+    store.accountLiquidity = shared.accountLiquidity;
+    store.setRemoveLiquidityAddresses({ firstAddress: 'base', secondAddress: 'quote' });
+    await store.setRemoveLiquidityPart('100');
+    await store.setRemoveLiquidityPart(value);
+    expect(store.removeLiquidityLiquidityAmount).toBe('');
+    await expect(store.submitRemoveLiquidity()).rejects.toThrow();
+    expect(shared.remove).not.toHaveBeenCalled();
+  });
+
   it('updates remove-liquidity amounts and dispatches native remove calls', async () => {
     const store = usePoolStore();
     store.accountLiquidity = shared.accountLiquidity as any;
@@ -704,12 +968,14 @@ describe('pool store', () => {
     await store.setRemoveLiquidityPart('50');
 
     expect(store.removeLiquidityLiquidityAmount).toBe('20');
-    expect(store.removeLiquidityFirstTokenAmount).toBe('10');
-    expect(store.removeLiquiditySecondTokenAmount).toBe('16');
+    // SORA v2 accounts for the virtual 1,000 LP base units on a partial withdrawal.
+    expect(store.removeLiquidityFirstTokenAmount).toBe('9.9999999999999999');
+    expect(store.removeLiquiditySecondTokenAmount).toBe('15.99999999999999984');
 
     await store.setRemoveLiquidityFirstTokenAmount('5');
     await Promise.resolve();
-    expect(store.removeLiquiditySecondTokenAmount).toBe('8');
+    expect(store.removeLiquiditySecondTokenAmount).toBe('7.99999999999999992');
+    expect(store.removeLiquidityOutputs[0].toString()).toBe('4.99999999999999995');
 
     await store.submitRemoveLiquidity();
 

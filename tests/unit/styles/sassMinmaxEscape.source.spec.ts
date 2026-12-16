@@ -26,6 +26,7 @@ function sassCalls(css: string): string {
 describe('Sass minmax() escapes in grid templates', () => {
   it.each([
     'src/features/misc/pages/ForAgentsPage.vue',
+    'src/features/swap/components/widgets/Transactions.vue',
     'src/features/rewards/pages/PointSystemV2Page.vue',
     'src/features/polkamarkt/components/CreateMarketDialog.vue',
     'src/features/polkamarkt/components/PricingCurvePositionChart.vue',

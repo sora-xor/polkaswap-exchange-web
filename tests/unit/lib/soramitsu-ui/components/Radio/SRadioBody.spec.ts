@@ -33,6 +33,19 @@ describe('SRadioBody', () => {
     expect(wrapper.find('.s-radio-body__description').exists()).toBe(false);
   });
 
+  it('keeps the gap between the indicator and label when the row runs right to left', () => {
+    const wrapper = mount(SRadioBody, {
+      attrs: { dir: 'rtl' },
+      props: { type: 'default', size: 'md', labelId: 'language', descriptionId: '' },
+      slots: { atom: '<span class="radio-atom" />', label: 'Divehi' },
+    });
+
+    const row = wrapper.get('.flex');
+    expect(row.classes()).toContain('gap-2');
+    expect(row.classes()).not.toContain('space-x-2');
+    expect(row.get('.radio-atom + label').text()).toBe('Divehi');
+  });
+
   it('renders description content only for bordered radios with descriptions', () => {
     const wrapper = mount(SRadioBody, {
       props: {

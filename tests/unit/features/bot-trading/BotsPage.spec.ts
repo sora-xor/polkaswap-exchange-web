@@ -10,8 +10,12 @@ import type { BotDefinition, BotOrder, BotResearchSnapshot } from '@/features/bo
 import BotsPage from '@/features/bot-trading/pages/BotsPage.vue';
 import { AUTOPILOT_IMPACT_PREFLIGHT_MESSAGE, isAutopilotErrorKey } from '@/features/bot-trading/autopilot-diagnostics';
 import * as autopilotExposure from '@/features/bot-trading/autopilot-exposure';
+import * as launch from '@/features/bot-trading/smart-launch';
+import { quantResearchSettings, quantStrategy, type QuantDeployPayload } from '@/features/bot-trading/quant-deploy';
+import { normalizeStudioState, studioCandidate, STUDIO_SMART_RECIPE } from '@/features/bot-trading/quant-studio';
+import { createResearchBot } from '@/features/bot-trading/research';
 import { goalStorageBot, goalStorageOrder, GOAL_TEST_START } from './goal-storage-fixtures';
-import { KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { DAI, KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
 import {
   copyAutopilotTrainingWatchDiagnostics,
   copyAutopilotWatchFailure,
@@ -31,6 +35,9 @@ const mocks = vi.hoisted(() => ({
   createAi: vi.fn(),
   runs: null as unknown as {
     items: { value: Array<{ id: string; state: string }> };
+    busy: { value: boolean };
+    failure: { value: null };
+    stateOf: (item: BotDefinition) => string;
     pause: ReturnType<typeof vi.fn>;
     resume: ReturnType<typeof vi.fn>;
     stop: ReturnType<typeof vi.fn>;
@@ -252,7 +259,9 @@ describe('BotsPage', () => {
   beforeEach(async () => {
     router = createRouter({
       history: createMemoryHistory(),
-      routes: botTradingRoutes.map((route) => ({ ...route, component: {} })),
+      routes: botTradingRoutes.map(({ path, name, redirect }) =>
+        redirect ? { path, redirect } : { path, name, component: {} }
+      ),
     });
     await router.push('/bots/lab');
     await router.isReady();
@@ -315,9 +324,15 @@ describe('BotsPage', () => {
     wrapper.unmount();
   });
 
-  it('opens the beginner flow by default and keeps the research workspace under Advanced', async () => {
+  it('opens with Smart, keeps the AI form under its own disclosure and links to Advanced', async () => {
     await router.push('/bots');
     const wrapper = render();
+    expect(wrapper.get('[data-testid="smart-launch"]').isVisible()).toBe(true);
+    const ai = wrapper.get<HTMLDetailsElement>('[data-testid="bots-ai-tools"]');
+    expect(ai.element.open).toBe(false);
+    expect(wrapper.get('[data-testid="autopilot-go"]').isVisible()).toBe(false);
+    await ai.get('summary').trigger('click');
+    expect(ai.element.open).toBe(true);
     expect(wrapper.get('[data-testid="autopilot-go"]').isVisible()).toBe(true);
     expect(wrapper.get('[data-testid="autopilot-capital"]').isVisible()).toBe(true);
     expect(wrapper.get('[data-testid="autopilot-asset-out"]').isVisible()).toBe(true);
@@ -326,6 +341,7 @@ describe('BotsPage', () => {
     await wrapper.get('[data-testid="bots-advanced"]').trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.params.section).toBe('lab');
+    expect(wrapper.find('[data-testid="smart-launch"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="create-goal"]').isVisible()).toBe(true);
     expect(state.startBot).not.toHaveBeenCalled();
     wrapper.unmount();
@@ -874,6 +890,37 @@ describe('BotsPage', () => {
     wrapper.unmount();
   });
 
+  it('labels a saved live-only bot as untested instead of created from a backtest', async () => {
+    const live = {
+      ...bot(),
+      research: {
+        version: 1 as const,
+        source: 'live' as const,
+        testedAt: 3,
+        startAt: 1,
+        endAt: 2,
+        coverage: 1,
+        validation: 'none' as const,
+        trainPercent: 50,
+        folds: 2,
+        optimized: false,
+        returnPercent: '0',
+        drawdownPercent: '0',
+        trades: 0,
+      },
+    };
+    state.bots.value = [live];
+    state.selectedId.value = 'bot-1';
+    await router.push('/bots/my-bots?bot=bot-1');
+    const wrapper = render();
+    const saved = wrapper.get('[data-testid="saved-research"]');
+    expect(saved.get('h3').text()).toBe('bots.research.liveData');
+    expect(saved.text()).not.toContain('bots.research.createdFrom');
+    expect(saved.get('[data-testid="saved-research-untested"]').text()).toBe('bots.quant.consent.untested');
+    expect(saved.text()).not.toContain('bots.research.studyReturn');
+    wrapper.unmount();
+  });
+
   it('does not substitute another bot for a record absent from this browser', async () => {
     state.bots.value = [bot()];
     state.selectedId.value = 'bot-1';
@@ -1058,6 +1105,62 @@ describe('BotsPage', () => {
     expect(state.stopBot).toHaveBeenCalledWith('bot-1');
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
     expect(state.startBot).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('keeps cost-aware buybacks in paper mode with their position policy intact', async () => {
+    const existing = bot();
+    existing.strategy = {
+      ...existing.strategy,
+      kind: 'rules',
+      positionMode: 'round-trip',
+      exitFloor: 'lot-cost',
+      rules: {
+        version: 1,
+        entry: { operator: 'all', conditions: [{ kind: 'trend', window: 2, direction: 'below' }] },
+        exit: { operator: 'all', conditions: [{ kind: 'trend', window: 2, direction: 'above' }] },
+      },
+    };
+    state.bots.value = [existing];
+    state.selectedId.value = existing.id;
+    const wrapper = render();
+    expect(wrapper.get('[data-testid="mode"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.find('[data-testid="bot-edit-rules"]').exists()).toBe(false);
+    expect(wrapper.get('.bot-inspector').text()).toContain('bots.studio.lotCost');
+    await wrapper.get('.bot-inspector form').trigger('submit');
+    await flushPromises();
+    expect(state.updateBot.mock.calls.at(-1)?.[0]).toMatchObject({
+      mode: 'paper',
+      strategy: { positionMode: 'round-trip', exitFloor: 'lot-cost' },
+    });
+    wrapper.unmount();
+  });
+
+  it('keeps reviewed quote terms read-only even while a bot is idle', async () => {
+    const existing = bot();
+    existing.strategy = {
+      ...existing.strategy,
+      kind: 'rules',
+      positionMode: 'round-trip',
+      exitFloor: 'quote-target',
+      rules: {
+        version: 1,
+        entry: {
+          operator: 'all',
+          conditions: [{ kind: 'deviation', window: 48, direction: 'below', threshold: '-10' }],
+        },
+        exit: null,
+      },
+    };
+    state.bots.value = [existing];
+    state.selectedId.value = existing.id;
+    const wrapper = render();
+    expect(wrapper.get('.bot-inspector fieldset').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.bot-inspector').text()).toContain('bots.studio.fixedTerms');
+    expect(wrapper.find('[data-testid="bot-edit-rules"]').exists()).toBe(false);
+    await wrapper.get('.bot-inspector form').trigger('submit');
+    await flushPromises();
+    expect(state.updateBot).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 
@@ -1679,7 +1782,9 @@ describe('BotsPage', () => {
     router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        ...botTradingRoutes.map((route) => ({ ...route, component: BotsPage })),
+        ...botTradingRoutes.map(({ path, name, redirect }) =>
+          redirect ? { path, redirect } : { path, name, component: BotsPage }
+        ),
         { path: '/outside', component: { template: '<div data-testid="outside-route">Outside</div>' } },
       ],
     });
@@ -1800,7 +1905,7 @@ describe('BotsPage', () => {
       await flushPromises();
       await wrapper.get('[data-testid="autopilot-watch-resume"]').trigger('click');
       await flushPromises();
-      expect(wrapper.get('[data-testid="autopilot-watching"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="autopilot-watching"]').exists()).toBe(true);
       expect(wrapper.findComponent({ name: 'BotAutopilot' }).props('error')).toBe(localizedCause);
       const active = wrapper.get('[data-testid="autopilot-watch-error"]');
       expect(active.text()).toContain(localizedCause);
@@ -1841,6 +1946,157 @@ describe('BotsPage', () => {
     } finally {
       wrapper.unmount();
     }
+  });
+
+  describe('XOR / DAI launch', () => {
+    beforeEach(async () => {
+      await router.push('/bots');
+      state.assets.value = [XOR, DAI];
+      mocks.translate.mockImplementation((key: string, params?: Record<string, unknown>) =>
+        params ? `${key} ${JSON.stringify(params)}` : key
+      );
+    });
+
+    /** Build the unsigned template locally without reading the archive or requesting a quote. */
+    function launchPayload(recipe: typeof STUDIO_SMART_RECIPE | 'dip' = STUDIO_SMART_RECIPE): QuantDeployPayload {
+      const candidate = studioCandidate(normalizeStudioState({ recipe, values: { amount: launch.LIVE_BASE } }));
+      const settings = quantResearchSettings({ asset: DAI });
+      const template = createResearchBot(settings, [XOR, DAI], Date.now(), quantStrategy(candidate));
+      template.name = `bots.studio.recipes.${recipe}.name`;
+      template.policy.sessionDurationMs = launch.launchDays(recipe) * 86_400_000;
+      return {
+        bot: template,
+        settings,
+        research: completedResearch(),
+        denomination: { genesisHash: 'genesis', denominator: '1' },
+        sessionDurationMs: template.policy.sessionDurationMs,
+        cadence: { episodes: 0, daysPerEpisode: null, holdHours: null, lastEntryAt: null },
+      };
+    }
+
+    it('defaults to one Smart option, shows its limits and requires approval before saving and starting', async () => {
+      const payload = launchPayload();
+      const prepare = vi.spyOn(launch, 'prepareLaunch').mockResolvedValue(payload);
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      const strategy = form.get<HTMLSelectElement>('[data-testid="live-strategy"]');
+      expect(strategy.element.value).toBe(STUDIO_SMART_RECIPE);
+      const choices = Array.from(strategy.element.options, (option) => option.value);
+      expect(choices.filter((id) => id.includes('smart'))).toEqual([STUDIO_SMART_RECIPE]);
+      expect(choices).toEqual(expect.arrayContaining(['dip', 'trend']));
+      expect(form.get('[data-testid="smart-start"]').text()).toBe('bots.smartLaunch.start');
+      expect(form.text()).toContain('bots.smartLaunch.intro');
+      expect(form.text()).toContain('bots.smartLaunch.risk');
+      expect(form.findAll('dd').map((dd) => dd.text())).toEqual([
+        '10 XOR',
+        '2 XOR',
+        '3 XOR',
+        'bots.quant.consent.sessionDays {"count":14}',
+      ]);
+      expect(prepare).not.toHaveBeenCalled();
+      await form.get('form').trigger('submit');
+      await flushPromises();
+      expect(prepare).toHaveBeenCalledWith(
+        STUDIO_SMART_RECIPE,
+        payload.bot.name,
+        expect.objectContaining({
+          assets: [XOR, DAI],
+        })
+      );
+      expect(state.prepareLiveBot).toHaveBeenCalledWith(payload.bot, payload.research, payload.denomination, {
+        sessionDurationMs: 14 * 86_400_000,
+      });
+      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.smartLaunch.risk');
+      expect(wrapper.get('[data-testid="review-funding"]').text()).toContain('bots.startFlow.fundingReady');
+      expect(wrapper.get('[data-testid="authorize-start"]').attributes('disabled')).toBeDefined();
+      await wrapper.get('[data-testid="wallet-password"]').setValue('test-password');
+      await wrapper.get('[data-testid="consent-form"]').trigger('submit');
+      await flushPromises();
+      expect(state.saveLiveBot).not.toHaveBeenCalled();
+      expect(state.startBot).not.toHaveBeenCalled();
+      await wrapper.get('[data-testid="consent-checkbox"]').setValue(true);
+      await wrapper.get('[data-testid="consent-form"]').trigger('submit');
+      await flushPromises();
+      expect(state.previewLiveFunding).toHaveBeenCalledTimes(2);
+      expect(state.saveLiveBot).toHaveBeenCalledOnce();
+      expect(state.startBot).toHaveBeenCalledWith('review-bot', {
+        password: 'test-password',
+        expectedConnection: 'review-connection',
+      });
+      expect(mocks.createAi).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it('keeps the selected manual rule through wallet connection and opens only its one-day review', async () => {
+      const payload = launchPayload('dip');
+      const prepare = vi.spyOn(launch, 'prepareLaunch').mockResolvedValue(payload);
+      const connection = mocks.connection as {
+        isLoggedIn: ReturnType<typeof ref<boolean>>;
+        isSoraAccountDialogVisible: ReturnType<typeof ref<boolean>>;
+      };
+      state.walletConnected.value = false;
+      connection.isLoggedIn.value = false;
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      await form.get('[data-testid="live-strategy"]').setValue('dip');
+      expect(form.text()).toContain('bots.studio.recipes.dip.idea');
+      expect(form.text()).not.toContain('bots.smartLaunch.risk');
+      expect(
+        form
+          .findAll('dd')
+          .slice(-2)
+          .map((dd) => dd.text())
+      ).toEqual(['2 XOR', 'bots.startFlow.durationHours {"count":24}']);
+      await form.get('form').trigger('submit');
+      await flushPromises();
+      expect(mocks.connect).toHaveBeenCalledOnce();
+      expect(prepare).not.toHaveBeenCalled();
+      connection.isLoggedIn.value = true;
+      state.walletConnected.value = true;
+      await flushPromises();
+      expect(prepare).not.toHaveBeenCalled();
+      connection.isSoraAccountDialogVisible.value = false;
+      await flushPromises();
+      expect(prepare).toHaveBeenCalledExactlyOnceWith('dip', payload.bot.name, expect.any(Object));
+      expect(state.prepareLiveBot).toHaveBeenCalledWith(payload.bot, payload.research, payload.denomination, {
+        sessionDurationMs: 86_400_000,
+      });
+      expect(wrapper.get('[data-testid="review-strategy"]').text()).toContain(payload.bot.name);
+      expect(wrapper.find('[data-testid="smart-review"]').exists()).toBe(false);
+      expect(state.saveLiveBot).not.toHaveBeenCalled();
+      expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it.each(['cancel', 'account change'])('discards a delayed result after %s', async (reason) => {
+      let resolve!: (payload: QuantDeployPayload) => void;
+      const prepare = vi.spyOn(launch, 'prepareLaunch').mockReturnValue(
+        new Promise((done) => {
+          resolve = done;
+        })
+      );
+      state.readConnectionIdentity.mockImplementation(() => state.connectionIdentity.value);
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      await form.get('form').trigger('submit');
+      expect(form.attributes('aria-busy')).toBe('true');
+      expect(form.get('[data-testid="live-strategy"]').attributes('disabled')).toBeDefined();
+      expect(form.get('[data-testid="smart-start"]').attributes('disabled')).toBeDefined();
+      await form.get('form').trigger('submit');
+      expect(prepare).toHaveBeenCalledOnce();
+      if (reason === 'cancel') await form.get('[data-testid="smart-cancel"]').trigger('click');
+      else state.connectionIdentity.value = 'new-account';
+      await flushPromises();
+      expect(form.attributes('aria-busy')).toBe('false');
+      expect(form.get('[data-testid="smart-start"]').attributes('disabled')).toBeUndefined();
+      resolve(launchPayload());
+      await flushPromises();
+      expect(wrapper.find('[data-testid="consent-form"]').exists()).toBe(false);
+      expect(state.prepareLiveBot).not.toHaveBeenCalled();
+      expect(state.saveLiveBot).not.toHaveBeenCalled();
+      expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
   });
 
   describe('Quant Loop command center', () => {
@@ -1904,7 +2160,7 @@ describe('BotsPage', () => {
       };
     }
 
-    it('renders the research above the AI goal flow with the real fee and history loaders', async () => {
+    it('defers research until opened and keeps the fee and history loaders available on reopening', async () => {
       await router.push('/bots');
       const wrapper = render();
       const center = wrapper.getComponent({ name: 'QuantCommandCenter' });
@@ -1912,7 +2168,24 @@ describe('BotsPage', () => {
       expect(center.props('loadFees')).toBe(mocks.loadFees);
       expect(center.props('loadHistory')).toBe(mocks.loadHistory);
       const html = wrapper.html();
-      expect(html.indexOf('quant-command-center-stub')).toBeLessThan(html.indexOf('data-testid="autopilot"'));
+      expect(html.indexOf('data-testid="smart-launch"')).toBeLessThan(html.indexOf('data-testid="autopilot"'));
+      expect(html.indexOf('data-testid="autopilot"')).toBeLessThan(html.indexOf('quant-command-center-stub'));
+      const tools = wrapper.get<HTMLDetailsElement>('[data-testid="bots-research-tools"]');
+      expect(tools.element.open).toBe(false);
+      expect(center.props('defer')).toBe(true);
+      expect(mocks.createAi).not.toHaveBeenCalled();
+      expect(mocks.loadHistory).not.toHaveBeenCalled();
+      expect(mocks.loadFees).not.toHaveBeenCalled();
+      await tools.get('summary').trigger('click');
+      await tools.trigger('toggle');
+      expect(tools.element.open).toBe(true);
+      expect(center.props('defer')).toBe(false);
+      await tools.get('summary').trigger('click');
+      await tools.trigger('toggle');
+      expect(tools.element.open).toBe(false);
+      expect(center.props('defer')).toBe(false);
+      expect(state.prepareLiveBot).not.toHaveBeenCalled();
+      expect(state.startBot).not.toHaveBeenCalled();
       await router.push('/bots/lab');
       await flushPromises();
       expect(wrapper.findComponent({ name: 'QuantCommandCenter' }).exists()).toBe(false);
@@ -1956,6 +2229,39 @@ describe('BotsPage', () => {
       await flushPromises();
       expect(state.saveLiveBot).toHaveBeenCalledTimes(1);
       expect(state.startBot).toHaveBeenCalledWith('review-bot', expect.objectContaining({ password: 'local-secret' }));
+      wrapper.unmount();
+    });
+
+    it('says a live-only bot is untested instead of showing test results', async () => {
+      mocks.translate.mockImplementation((key: string, params?: Record<string, unknown>) =>
+        params ? `${key} ${JSON.stringify(params)}` : key
+      );
+      await router.push('/bots');
+      const wrapper = render();
+      const base = quantPayload();
+      const payload = {
+        ...base,
+        research: {
+          ...base.research,
+          source: 'live' as const,
+          validation: 'none' as const,
+          trainPercent: 50,
+          folds: 2,
+          optimized: false,
+          returnPercent: '0',
+          drawdownPercent: '0',
+          trades: 0,
+        },
+        cadence: { episodes: 0, daysPerEpisode: null, holdHours: null, lastEntryAt: null },
+      };
+      wrapper.getComponent({ name: 'QuantCommandCenter' }).vm.$emit('live', payload);
+      await flushPromises();
+      const summary = wrapper.get('[data-testid="quant-consent"]');
+      expect(wrapper.get('[data-testid="quant-consent-untested"]').text()).toBe('bots.quant.consent.untested');
+      expect(summary.text()).not.toContain('bots.quant.consent.evidence');
+      expect(wrapper.find('[data-testid="quant-consent-cadence"]').exists()).toBe(false);
+      expect(summary.text()).toContain('bots.quant.consent.sessionDays {"count":7}');
+      expect(state.startBot).not.toHaveBeenCalled();
       wrapper.unmount();
     });
 
@@ -2015,7 +2321,9 @@ describe('BotsPage initial public eligibility visibility', () => {
   beforeEach(async () => {
     router = createRouter({
       history: createMemoryHistory(),
-      routes: botTradingRoutes.map((route) => ({ ...route, component: {} })),
+      routes: botTradingRoutes.map(({ path, name, redirect }) =>
+        redirect ? { path, redirect } : { path, name, component: {} }
+      ),
     });
     await router.push('/bots');
     await router.isReady();

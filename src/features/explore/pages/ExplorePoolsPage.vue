@@ -57,13 +57,14 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount
+          <formatted-amount v-if="row.priceUSDFormatted != null"
             is-fiat-value
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
             :value="row.priceUSDFormatted"
             class="explore-table-item-price"
           ></formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <!-- APY -->
@@ -133,14 +134,16 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount
+          <formatted-amount v-if="row.tvlFormatted != null"
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
+            fiat-default-rounding
             :value="row.tvlFormatted.amount"
             class="explore-table-item-price explore-table-item-amount"
           >
             {{ row.tvlFormatted.suffix }}
           </formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
     </s-table>
@@ -158,10 +161,11 @@
 </template>
 
 <script lang="ts" setup>
-import { KnownAssets } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, ref, watch } from 'vue';
+import { KnownAssets } from '@/lib/substrate/sdk/assets/consts';
+import { computed, watch } from 'vue';
 
 import { SortDirection } from '@soramitsu-ui/ui/types';
+import { useExploreMarketData } from '@/composables/useExploreMarketData';
 import { useExploreTable } from '@/composables/useExploreTable';
 import { useLoading } from '@/composables/useLoading';
 import { createCoalescedAsyncTask } from '@/utils/asyncTask';
@@ -179,12 +183,13 @@ import { usePoolStore } from '@/stores/pool';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
 
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
+import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
 import SortButton from '@/components/shared/Button/SortButton.vue';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
 
 defineOptions({
   name: 'ExplorePoolsPage',
@@ -220,7 +225,13 @@ const indexerEndpoint = computed(() => {
 
 const getAsset = (address?: string) => assetsStore.assetDataByAddress(address);
 const accountLiquidity = computed<readonly AccountLiquidity[]>(() => poolStore.accountLiquidity ?? []);
-const poolsData = ref<readonly PoolData[]>([]);
+const whitelistSignature = computed(() => whitelistAssets.value.map((asset) => asset.address).join(';'));
+const { data: poolsData, load } = useExploreMarketData<readonly PoolData[]>(
+  indexerEndpoint,
+  whitelistSignature,
+  [],
+  () => fetchPoolsData(allowedAssets.value)
+);
 
 const items = computed<PoolExploreTableItem[]>(() =>
   buildPoolTableItems({
@@ -261,15 +272,9 @@ const {
 } = table;
 
 const isLoggedIn = computed(() => walletStore.isLoggedIn);
-const whitelistSignature = computed(() => whitelistAssets.value.map((asset) => asset.address).join(';'));
 
 const updateExploreData = createCoalescedAsyncTask(async () => {
-  await withLoading(async () => {
-    await withParentLoading(async () => {
-      const data = await fetchPoolsData(allowedAssets.value);
-      poolsData.value = Object.freeze(data ?? []);
-    });
-  });
+  await withLoading(() => withParentLoading(load));
 });
 
 watch(

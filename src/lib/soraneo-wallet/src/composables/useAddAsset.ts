@@ -1,14 +1,15 @@
-import { computed, ref } from 'vue';
+import { computed, getCurrentScope, onScopeDispose, ref, watch } from 'vue';
 
 import { useWalletStore } from '@/stores/wallet';
 
+import { api } from '../api';
 import { RouteNames } from '../consts';
 
 import { useLoading } from './useLoading';
 import { useNotification } from './useNotification';
 
 import type { WalletNavigationTarget } from '@/platform/wallet/navigation';
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 
 export function useAddAsset() {
   const walletStore = useWalletStore();
@@ -20,6 +21,22 @@ export function useAddAsset() {
   const selectedAsset = ref<Nullable<Asset>>(null);
   const selectedAssets = ref<Asset[]>([]);
   const search = ref('');
+  const context = computed(() => ({ address: walletStore.address, network: walletStore.soraNetwork }));
+  let disposed = false;
+
+  if (getCurrentScope()) {
+    watch(
+      context,
+      () => {
+        selectedAsset.value = null;
+        selectedAssets.value = [];
+      },
+      { flush: 'sync' }
+    );
+    onScopeDispose(() => {
+      disposed = true;
+    });
+  }
 
   const assets = computed(() => walletStore.assets);
   const accountAssets = computed(() => walletStore.accountAssets);
@@ -62,12 +79,32 @@ export function useAddAsset() {
     });
   };
 
-  const addAccountAsset = async (addedAsset: Nullable<Asset>): Promise<void> => {
-    const asset: Partial<Asset> = addedAsset || {};
+  /** Add the reviewed selection once, stopping if the wallet changes or an asset fails to load. */
+  const addAccountAsset = async (selection: Nullable<Asset> | Asset[]): Promise<boolean> => {
+    if (!selection || loadingApi.loading.value || disposed) return false;
+    const batch = Array.isArray(selection) ? [...selection] : [selection];
+    const original = context.value;
+    if (!original.address || !original.network || !batch.length || batch.some((asset) => !asset.address)) return false;
+    const chain = api.connection?.api;
+    const isCurrent = () =>
+      !disposed && original === context.value && api.address === original.address && chain === api.connection?.api;
 
-    await withLoading(async () => await addAsset(asset.address as string));
-    navigate({ name: RouteNames.Wallet, params: { asset: addedAsset } });
-    showAppNotification(t('addAsset.success', { symbol: asset.symbol || '' }), 'success');
+    return withLoading(async () => {
+      for (const asset of batch) {
+        if (!isCurrent()) return false;
+        if (api.assets.getAsset(asset.address)) continue;
+        await addAsset(asset.address);
+        if (!isCurrent()) return false;
+        // The store also resolves on SDK errors. The SDK list updates before the balance subscription does.
+        if (!api.assets.getAsset(asset.address)) {
+          showAppNotification(t('unknownErrorText'), 'error');
+          return false;
+        }
+        showAppNotification(t('addAsset.success', { symbol: asset.symbol }), 'success');
+      }
+      navigate({ name: RouteNames.Wallet, params: { asset: batch[0] } });
+      return true;
+    });
   };
 
   const handleSelectAsset = (asset: Asset): void => {

@@ -1,19 +1,20 @@
 import { createPinia, setActivePinia } from 'pinia';
+import { Interface } from 'ethers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
 
 const shared = vi.hoisted(() => {
   const moonpayApi = {
     publicKey: '',
-    getTransactionsByExtId: vi.fn(async () => []),
-    getCurrencies: vi.fn(async () => []),
+    getTransactionsByExtId: vi.fn<() => Promise<unknown>>(),
+    getCurrencies: vi.fn<() => Promise<unknown>>(),
   };
   const walletStore = {
     isLoggedIn: true,
     address: '5FAKEADDRESS',
   };
-  const waitForEvmTransaction = vi.fn(async () => undefined);
-  const getEvmTransaction = vi.fn(async () => null);
+  const waitForEvmTransaction = vi.fn<() => Promise<{ status: number | null; hash: string } | null>>();
+  const getEvmTransaction = vi.fn<() => Promise<{ data: string; to: string; hash: string; value?: bigint } | null>>();
 
   return {
     moonpayApi,
@@ -50,7 +51,7 @@ describe('moonpay store', () => {
     shared.moonpayApi.getCurrencies.mockReset();
     shared.moonpayApi.getCurrencies.mockResolvedValue([]);
     shared.waitForEvmTransaction.mockReset();
-    shared.waitForEvmTransaction.mockResolvedValue(undefined);
+    shared.waitForEvmTransaction.mockResolvedValue({ status: 1, hash: '0xhash' });
     shared.getEvmTransaction.mockReset();
     shared.getEvmTransaction.mockResolvedValue(null);
   });
@@ -129,6 +130,21 @@ describe('moonpay store', () => {
 
     expect(shared.moonpayApi.getTransactionsByExtId).not.toHaveBeenCalled();
   });
+
+  it.each(['missing key', 'logout', 'missing account'])(
+    'clears previous history on a fresh lookup with %s',
+    async (change) => {
+      const store = useMoonpayStore();
+      store.api.publicKey = change === 'missing key' ? '' : 'test';
+      if (change === 'logout') shared.walletStore.isLoggedIn = false;
+      if (change === 'missing account') shared.walletStore.address = '';
+      store.transactions = [{ id: 'old' }] as never;
+      const request = vi.spyOn(store.api, 'getTransactionsByExtId').mockResolvedValue([]);
+      await store.getTransactions(true);
+      expect(request).not.toHaveBeenCalled();
+      expect(store.transactions).toEqual([]);
+    }
+  );
 
   it('ignores an old account response and lets the new account fetch without waiting for it', async () => {
     const store = useMoonpayStore();
@@ -255,7 +271,8 @@ describe('moonpay store', () => {
     shared.getEvmTransaction.mockResolvedValue({
       data: '0x',
       to: '0xreceiver',
-      value: '1000000000000000000',
+      hash: '0xhash',
+      value: 1000000000000000000n,
     });
 
     const result = await store.getTransactionTranserData('0xhash');
@@ -268,10 +285,40 @@ describe('moonpay store', () => {
     });
   });
 
+  it.each([null, { status: null, hash: '0xhash' }, { status: 0, hash: '0xhash' }, { status: 1, hash: '0xother' }])(
+    'rejects an unconfirmed, reverted or unrelated receipt %j',
+    async (receipt) => {
+      shared.waitForEvmTransaction.mockResolvedValue(receipt);
+      shared.getEvmTransaction.mockResolvedValue({ hash: '0xhash', data: '0x', to: '0xreceiver', value: 1n });
+      expect(await useMoonpayStore().getTransactionTranserData('0xhash')).toBeNull();
+      expect(shared.getEvmTransaction).not.toHaveBeenCalled();
+    }
+  );
+
+  it('keeps all ERC-20 base units for conversion with the registered external precision', async () => {
+    const recipient = '0x1111111111111111111111111111111111111111';
+    const data = new Interface(['function transfer(address to, uint256 value)']).encodeFunctionData('transfer', [
+      recipient,
+      9007199254740993n,
+    ]);
+    shared.getEvmTransaction.mockResolvedValue({ hash: '0xhash', data, to: '0xtoken' });
+    expect(await useMoonpayStore().getTransactionTranserData('0xhash')).toEqual({
+      amount: '9007199254740993',
+      address: '0xtoken',
+      to: recipient,
+    });
+  });
+
+  it('rejects a different transaction after a matching receipt', async () => {
+    shared.getEvmTransaction.mockResolvedValue({ hash: '0xother', data: '0x', to: '0xreceiver', value: 1n });
+    expect(await useMoonpayStore().getTransactionTranserData('0xhash')).toBeNull();
+  });
+
   it('returns null when ethereum transaction parsing fails', async () => {
     const store = useMoonpayStore();
     shared.getEvmTransaction.mockResolvedValue({
       data: '0xdeadbeef',
+      hash: '0xhash',
       to: '0xtoken',
     });
 

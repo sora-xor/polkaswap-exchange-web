@@ -17,107 +17,50 @@
       ></select-token>
     </template>
 
-    <s-table
-      ref="tableRef"
-      v-loading="loading"
-      :data="tableItems"
-      :fit="false"
-      :highlight-current-row="false"
-      :adapt-breakpoint="TRANSACTIONS_TABLE_ADAPT_BREAKPOINT"
-      size="small"
-      class="explore-table"
-    >
-      <s-table-column width="88">
-        <template #header>
-          <span>{{ t('transaction.startTime') }}</span>
-        </template>
-        <template v-slot="{ row }">
-          <div class="explore-table-item-date">
-            <div>{{ row.datetime.date }}</div>
-            <div>{{ row.datetime.time }}</div>
+    <div v-loading="loading" class="tx-history">
+      <div v-if="tableItems.length" role="table" :aria-label="tc('transactionText', 2)">
+        <div role="row" class="tx-row tx-header">
+          <div role="columnheader" class="tx-date">{{ t('transaction.startTime') }}</div>
+          <div role="columnheader">{{ t('removeLiquidity.input') }}</div>
+          <div role="columnheader">{{ t('removeLiquidity.output') }}</div>
+          <div role="columnheader" class="tx-account">{{ tc('accountText', 1) }}</div>
+          <div role="columnheader" class="tx-links" :aria-label="t('transaction.title')">
+            <s-icon name="basic-eye-no-24" size="16px"></s-icon>
           </div>
-        </template>
-      </s-table-column>
-      <s-table-column width="112" header-align="right" align="right">
-        <template #header>
-          <span>{{ t('removeLiquidity.input') }}</span>
-        </template>
-        <template v-slot="{ row }">
-          <formatted-amount-with-fiat-value
-            class="explore-table-item-token tx-amount"
-            :font-size-rate="FontSizeRate.SMALL"
-            :value="row.inputAmount"
-            :fiat-value="row.inputAmountUSD"
-          ></formatted-amount-with-fiat-value>
-        </template>
-      </s-table-column>
-      <s-table-column width="112" header-align="right" align="right">
-        <template #header>
-          <span>{{ t('removeLiquidity.output') }}</span>
-        </template>
-        <template v-slot="{ row }">
-          <formatted-amount-with-fiat-value
-            class="explore-table-item-token tx-amount"
-            :font-size-rate="FontSizeRate.SMALL"
-            :value="row.outputAmount"
-            :fiat-value="row.outputAmountUSD"
-          ></formatted-amount-with-fiat-value>
-        </template>
-      </s-table-column>
-      <s-table-column width="90" header-align="left" align="left">
-        <template #header>
-          <span>{{ t('transfers.from') }}</span>
-        </template>
-        <template v-slot="{ row }">
-          <div class="explore-table-cell">
-            <token-logo
-              size="small"
-              class="explore-table-item-logo explore-table-item-logo--plain"
-              :token="row.inputAsset"
-              :token-symbol="row.inputAssetSymbol"
-            ></token-logo>
-            <span class="explore-table-item-token">{{ row.inputAssetSymbol }}</span>
-          </div>
-        </template>
-      </s-table-column>
-      <s-table-column width="90" header-align="left" align="left">
-        <template #header>
-          <span>{{ t('transfers.to') }}</span>
-        </template>
-        <template v-slot="{ row }">
-          <div class="explore-table-cell">
-            <token-logo
-              size="small"
-              class="explore-table-item-logo explore-table-item-logo--plain"
-              :token="row.outputAsset"
-              :token-symbol="row.outputAssetSymbol"
-            ></token-logo>
-            <span class="explore-table-item-token">{{ row.outputAssetSymbol }}</span>
-          </div>
-        </template>
-      </s-table-column>
-      <s-table-column width="116">
-        <template #header>
-          <span>{{ tc('accountText', 1) }}</span>
-        </template>
-        <template v-slot="{ row }">
-          <formatted-address :value="row.address" :symbols="8"></formatted-address>
-        </template>
-      </s-table-column>
-      <s-table-column width="44" header-align="center" align="center">
-        <template #header>
-          <s-icon name="basic-eye-no-24" size="16px"></s-icon>
-        </template>
-        <template v-slot="{ row }">
-          <links-dropdown v-if="row.links.length" :links="row.links"></links-dropdown>
-        </template>
-      </s-table-column>
-      <template #empty>
-        <div class="swap-transactions-widget__empty" role="status">
-          <span v-if="!loading">{{ t('history.emptySearch') }}</span>
         </div>
-      </template>
-    </s-table>
+        <div v-for="row in tableItems" :key="row.id" role="row" class="tx-row" data-testid="table-row">
+          <div role="cell" class="tx-date">
+            <span>{{ row.datetime.date }}</span>
+            <span>{{ row.datetime.time }}</span>
+          </div>
+          <div v-for="(side, index) in row.sides" :key="index" role="cell" class="tx-side">
+            <token-logo size="small" :token="side.asset" :token-symbol="side.symbol"></token-logo>
+            <formatted-amount-with-fiat-value
+              class="tx-amount"
+              :font-size-rate="FontSizeRate.SMALL"
+              :asset-symbol="side.symbol"
+              :value="side.amount"
+              :fiat-value="side.fiat"
+            ></formatted-amount-with-fiat-value>
+          </div>
+          <div role="cell" class="tx-account">
+            <formatted-address :value="row.address" :symbols="8"></formatted-address>
+          </div>
+          <div role="cell" class="tx-links">
+            <links-dropdown
+              v-if="row.links.length"
+              :links="row.links"
+              role="button"
+              aria-haspopup="menu"
+              :aria-label="t('transaction.title')"
+            ></links-dropdown>
+          </div>
+        </div>
+      </div>
+      <div v-else class="swap-transactions-widget__empty" role="status">
+        <span v-if="!loading">{{ t('history.emptySearch') }}</span>
+      </div>
+    </div>
 
     <history-pagination
       v-if="total > 0"
@@ -133,13 +76,12 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber, Operation } from '@sora-substrate/sdk';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
 import dayjs from 'dayjs/esm';
 import { computed, watch, type Ref } from 'vue';
 
 import type { AssetsTable } from '@/lib/soraneo-wallet/src/types/common';
 import { useIndexerDataFetch } from '@/composables/useIndexerDataFetch';
-import { useScrollableTable } from '@/composables/useScrollableTable';
 import { useWidgetTokenSelect } from '@/composables/useWidgetTokenSelect';
 import { useTranslation } from '@/composables/useTranslation';
 import { type ExplorerLink, FontSizeRate, SoraNetwork } from '@/consts';
@@ -150,23 +92,25 @@ import { useWalletStore } from '@/stores/wallet';
 import { type FetchVariables } from '@/types/indexers';
 import { soraExplorerLinks, showMostFittingValue } from '@/utils';
 
-import type { HistoryItem } from '@sora-substrate/sdk';
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { HistoryItem } from '@/lib/substrate/sdk';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import WalletComponentFormattedAmountWithFiatValue from '@/lib/soraneo-wallet/src/components/FormattedAmountWithFiatValue.vue';
 import WalletComponentFormattedAddress from '@/lib/soraneo-wallet/src/components/shared/FormattedAddress.vue';
 import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
 
+/** Each side keeps its asset and both amounts together as the card reflows. */
+type SwapSide = {
+  asset: Nullable<Asset>;
+  symbol: string;
+  amount: string;
+  fiat: string;
+};
+
 type TableItem = {
+  id: string;
   address: string;
-  inputAsset: Nullable<Asset>;
-  inputAssetSymbol: string;
-  outputAsset: Nullable<Asset>;
-  outputAssetSymbol: string;
-  inputAmount: string;
-  inputAmountUSD: string;
-  outputAmount: string;
-  outputAmountUSD: string;
+  sides: [SwapSide, SwapSide];
   datetime: {
     date: string;
     time: string;
@@ -204,8 +148,6 @@ const soraNetwork = computed(() => settingsStore.soraNetwork as Nullable<SoraNet
 const assetsDataTable = computed(() => (walletStore.assetsDataTable as AssetsTable) ?? ({} as AssetsTable));
 const operations = [Operation.Swap];
 const fromTimestamp = dayjs().subtract(1, 'week').startOf('day').unix();
-/** Disables generated card rows; transaction history is denser and clearer as a scrollable table. */
-const TRANSACTIONS_TABLE_ADAPT_BREAKPOINT = -1;
 
 let indexerLoadingRef: Nullable<Ref<boolean>> = null;
 let parseHistoryWarningShown = false;
@@ -284,7 +226,7 @@ const { loading, pageAmount, currentPage, total, lastPage, visibleItems, handleP
 indexerLoadingRef = loading;
 
 const tableItems = computed<TableItem[]>(() =>
-  visibleItems.value.map((item) => {
+  visibleItems.value.map((item, index): TableItem => {
     const txId = item.id ?? '';
     const blockId = item.blockId ?? '';
     const address = item.from ?? '';
@@ -300,22 +242,17 @@ const tableItems = computed<TableItem[]>(() =>
     const links = soraExplorerLinks(soraNetwork.value, txId, blockId);
 
     return {
+      id: txId || `${blockId}-${index}`,
       address,
-      inputAsset,
-      inputAssetSymbol,
-      outputAsset,
-      outputAssetSymbol,
-      inputAmount,
-      inputAmountUSD,
-      outputAmount,
-      outputAmountUSD,
+      sides: [
+        { asset: inputAsset, symbol: inputAssetSymbol, amount: inputAmount, fiat: inputAmountUSD },
+        { asset: outputAsset, symbol: outputAssetSymbol, amount: outputAmount, fiat: outputAmountUSD },
+      ],
       datetime: { date: date.format('M/DD'), time: date.format('HH:mm:ss') },
       links,
     };
   })
 );
-
-const { tableRef } = useScrollableTable({ tableItems });
 
 const assetsAddresses = computed(() => {
   const token = selectedToken.value;
@@ -331,40 +268,37 @@ watch(
 );
 </script>
 
-<style lang="scss">
-@include explore-table;
-
-.swap-transactions-widget {
-  .tx-amount.formatted-amount__container {
-    text-align: inherit;
-    & > * {
-      width: 100%;
-      text-align: inherit;
-    }
-  }
-}
-</style>
-
 <style lang="scss" scoped>
 .swap-transactions-widget {
+  container: swap-transactions / inline-size;
+
   :deep(.base-widget-header) {
     gap: 8px;
     padding: 16px 20px 8px;
   }
 
   :deep(.base-widget-title) {
+    flex: 1 1 auto;
     min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 16px;
     line-height: 24px;
   }
 
+  :deep(.base-widget-types) {
+    max-width: 100%;
+  }
+
   :deep(button.el-button.neumorphic.token-select-button) {
+    max-width: 100%;
     height: 32px;
     border: 1px solid var(--s-color-base-border-secondary);
     box-shadow: none;
     background: transparent;
 
     .token-select-button__text {
+      overflow: hidden;
+      text-overflow: ellipsis;
       font-size: 14px;
       font-weight: 600 !important;
       line-height: 20px;
@@ -377,53 +311,144 @@ watch(
     }
   }
 
-  :deep(.explore-table.s-table) {
+  .tx-history {
+    font-variant-numeric: tabular-nums;
+    color: var(--s-color-base-content-primary);
+  }
+
+  .tx-row {
+    display: grid;
+    grid-template-columns: 60px repeat(2, #{'minmax(0, 1fr)'}) 86px 24px;
+    align-items: center;
+    column-gap: clamp(10px, 2.1cqi, 24px);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--s-color-base-border-secondary);
+    font-size: 13px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .tx-header {
+    color: var(--s-color-base-content-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .tx-date[role='cell'] {
+    display: flex;
+    justify-self: start;
+    flex-wrap: wrap;
+    column-gap: 6px;
+    color: var(--s-color-base-content-secondary);
+    font-size: 12px;
+    line-height: 16px;
+    direction: ltr;
+  }
+
+  .tx-side {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .tx-amount {
+    flex-direction: column;
+    align-items: stretch;
     min-width: 0;
-    width: 100%;
-    scrollbar-width: thin;
+    flex-wrap: nowrap;
+    white-space: normal;
+    text-align: start;
 
-    // Preserve readable columns in narrow widgets and use any extra desktop width.
-    .s-table__header,
-    .s-table__body {
-      min-width: 100%;
-    }
-
-    .s-table__th {
-      height: 40px;
-      background: transparent;
-    }
-
-    .s-table__header-cell {
-      font-size: 11px;
-      line-height: 16px;
-      letter-spacing: 0.06em;
-      white-space: nowrap;
+    :deep(.formatted-amount) {
       word-break: normal;
-      overflow-wrap: normal;
+      overflow-wrap: anywhere;
     }
 
-    .s-table__td {
-      height: 64px;
-      background: transparent;
-    }
-
-    .s-table-cell-default {
+    :deep(.formatted-amount__symbol) {
+      display: inline-block;
+      max-width: 100%;
       font-size: 13px;
-      line-height: 20px;
+      font-weight: 500;
     }
 
-    .s-table__th:last-child .s-table__header-cell,
-    .s-table__td:last-child .s-table-cell-default {
-      padding-inline: 8px;
+    :deep(.formatted-amount--fiat-value) {
+      font-size: 12px;
+      line-height: 18px;
     }
   }
 
-  .explore-table-item-date {
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
+  .tx-account :deep(.formatted-address) {
+    // The wallet clips the full address to show its prefix before the suffix.
+    direction: ltr;
+    max-width: 100%;
+  }
 
-    > :last-child {
-      color: var(--s-color-base-content-secondary);
+  .tx-links {
+    display: flex;
+    justify-content: center;
+  }
+
+  @container swap-transactions (max-width: 559px) {
+    .tx-row {
+      padding-inline: 12px;
+      column-gap: 10px;
+    }
+
+    .tx-side {
+      gap: 5px;
+      font-size: 13px;
+
+      :deep(.asset-logo) {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  // Keep both trade amounts on the first line, with metadata and the explorer menu below.
+  @container swap-transactions (max-width: 519px) {
+    .tx-row {
+      grid-template-columns: repeat(2, #{'minmax(0, 1fr)'});
+      row-gap: 4px;
+    }
+
+    .tx-header .tx-date,
+    .tx-header .tx-account,
+    .tx-header .tx-links {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    .tx-date[role='cell'] {
+      grid-area: 2 / 1;
+    }
+
+    .tx-account[role='cell'] {
+      grid-area: 2 / 2;
+      padding-inline-end: 32px;
+      text-align: end;
+    }
+
+    .tx-links[role='cell'] {
+      grid-area: 2 / 2;
+      justify-self: end;
+    }
+  }
+
+  @container swap-transactions (max-width: 299px) {
+    :deep(.base-widget-header) {
+      padding-inline: 12px;
+      gap: 4px;
+    }
+
+    :deep(.token-select-button__logo) {
+      display: none;
     }
   }
 
@@ -440,7 +465,8 @@ watch(
   }
 
   .explore-table-pagination {
-    padding: 0 20px 16px;
+    flex-wrap: wrap;
+    padding: 0 16px 16px;
   }
 }
 </style>

@@ -47,32 +47,31 @@
         :label-tooltip="t('networkFeeTooltipText')"
         :value="networkFeeFormatted"
         :asset-symbol="xorSymbol"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
+        :fiat-value="networkFee === null ? undefined : getFiatAmountByCodecString(networkFee)"
         is-formatted
-      ></InfoLine>
+        ><template v-if="networkFee === null">{{ t('noDataText') }}</template></InfoLine
+      >
     </div>
   </DialogBase>
 </template>
 
 <script lang="ts" setup>
-import { Operation } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { useAssetSubmission } from '@/lib/soraneo-wallet/src/composables/useAssetSubmission';
+import { parseAssetAmount } from '@/lib/soraneo-wallet/src/util/assetAmount';
+import { Operation } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
-import { ObjectInit, ZeroStringValue } from '@/consts';
+import { ObjectInit } from '@/consts';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import type { OwnedAsset } from '@/modules/dashboard/types';
-import { useAssetsStore } from '@/stores/assets';
-import { useSettingsStore } from '@/stores/settings';
-import type { Nullable } from '@/types/common';
 
 import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
-import type { CodecString, NetworkFeesObject } from '@sora-substrate/sdk';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 import WalletComponentAddressBookInput from '@/lib/soraneo-wallet/src/components/AddressBook/Input.vue';
@@ -94,9 +93,7 @@ const props = withDefaults(
 
 const { t } = useTranslation();
 const { loading, withNotifications } = useTransaction();
-const { formatCodecNumber, getFiatAmountByCodecString, getFPNumberFromCodec } = useFormattedAmount();
-const settingsStore = useSettingsStore();
-const assetsStore = useAssetsStore();
+const { formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const value = ref('');
@@ -107,24 +104,30 @@ const xorSymbol = XOR.symbol;
 const asset = computed(() => props.asset);
 const editableFiat = computed(() => props.editableFiat);
 
-const networkFees = computed(() => settingsStore.networkFees as NetworkFeesObject | undefined);
-const accountXor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
-
-const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.Mint] ?? ZeroStringValue);
-const fpNetworkFee = computed(() => getFPNumberFromCodec(networkFee.value));
-const xorBalance = computed(() => getFPNumberFromCodec(accountXor.value?.balance?.transferable ?? ZeroStringValue));
+const { networkFee, isInsufficientXorForFee, unavailable, submitting, submitAsset } = useAssetSubmission(
+  Operation.Mint,
+  () => [isVisible.value, asset.value?.address, asset.value?.decimals, value.value, address.value]
+);
 
 const tokenSymbol = computed(() => asset.value?.symbol ?? '');
 const title = computed(() => `Mint ${tokenSymbol.value}`);
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
+const networkFeeFormatted = computed(() =>
+  networkFee.value === null ? undefined : formatCodecNumber(networkFee.value)
+);
 
 const trimmedAddress = computed(() => address.value.trim());
 const emptyAddress = computed(() => trimmedAddress.value.length === 0);
 const validAddress = computed(() => !emptyAddress.value && api.validateAddress(trimmedAddress.value));
-const emptyValue = computed(() => !Number(value.value));
-const isInsufficientXorForFee = computed(() => xorBalance.value.sub(fpNetworkFee.value).isLtZero());
+const amount = computed(() => (asset.value?.address ? parseAssetAmount(value.value, asset.value.decimals) : null));
+const emptyValue = computed(() => !amount.value);
 const disabled = computed(
-  () => loading.value || isInsufficientXorForFee.value || emptyValue.value || !validAddress.value
+  () =>
+    loading.value ||
+    submitting.value ||
+    unavailable.value ||
+    emptyValue.value ||
+    !validAddress.value ||
+    asset.value?.isMintable === false
 );
 
 /**
@@ -141,11 +144,15 @@ const resetForm = () => {
 const handleMint = async () => {
   if (disabled.value || !asset.value) return;
 
-  const result = await withNotifications(async () => {
-    await api.assets.mint(asset.value, value.value, trimmedAddress.value);
-  });
+  const submitted = await submitAsset(
+    withNotifications,
+    () => isVisible.value && !!amount.value && validAddress.value && asset.value.isMintable !== false,
+    async () => {
+      await api.assets.mint(asset.value, value.value, trimmedAddress.value);
+    }
+  );
 
-  if (result.submitted) {
+  if (submitted) {
     isVisible.value = false;
   }
 };

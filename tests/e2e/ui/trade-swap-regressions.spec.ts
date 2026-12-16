@@ -174,14 +174,16 @@ test.beforeEach(async ({ page }) => {
 
 test('keeps manual announcement controls centered and keyboard operable', async ({ page }) => {
   const consoleErrors = trackConsole(page);
+  // The header can render before the startup request finishes. Supply the fixture at its source.
+  await page.route(/\/marketing\.json(?:\?|$)/, (route) =>
+    route.fulfill({
+      json: [
+        { title: 'First announcement', img: '', link: '#/swap' },
+        { title: 'Second announcement', img: '', link: '#/trade' },
+      ],
+    })
+  );
   await openSwap(page);
-  await page.evaluate(() => {
-    const pinia = (window as Record<string, any>).__PS_ACTIVE_PINIA__;
-    pinia?._s?.get('settings')?.setAdsArray([
-      { title: 'First announcement', img: '', link: '#/swap' },
-      { title: 'Second announcement', img: '', link: '#/trade' },
-    ]);
-  });
 
   const announcements = page.getByRole('navigation', { name: 'Announcements' });
   const previous = announcements.getByRole('button', { name: 'Previous announcement' });
@@ -526,50 +528,40 @@ test('keeps wallet connect card header border reset aligned with production', as
   expect(headerBorder?.borderBottomColor).toBe('rgba(0, 0, 0, 0)');
 });
 
-test('keeps swap route widget with visible bottom spacing', async ({ page }) => {
+test('keeps visible space below the last Route token before entering a swap amount', async ({ page }) => {
   await openSwap(page);
+  const route = page.locator('[data-widget-id="swapDistribution"] .base-widget');
+  await expect(route.locator('.el-skeleton__item').first()).toBeVisible();
+  await waitForNextPaint(page);
 
-  const spacing = await page.evaluate(() => {
-    const routeWidget = Array.from(document.querySelectorAll('.base-widget')).find((widget) => {
-      const title = widget.querySelector('.base-widget-title')?.textContent?.replace(/\s+/g, ' ').trim().toLowerCase();
-      return title === 'route';
-    }) as HTMLElement | undefined;
+  const spacing = await route.evaluate((routeWidget) => {
+    const content = routeWidget.querySelector('.base-widget-content')!;
+    const distribution = content.querySelector('.distribution')!;
+    const lastStep = distribution.querySelector('.distribution-step:last-child')!;
+    const lastToken = lastStep.querySelector('.distribution-asset')!;
 
-    if (!routeWidget) return { ready: false, contentBottomGap: null };
-
-    const content = routeWidget.querySelector('.base-widget-content') as HTMLElement | null;
-    const distribution = routeWidget.querySelector('.distribution') as HTMLElement | null;
-    const steps = distribution ? Array.from(distribution.querySelectorAll('.distribution-step')) : [];
-    const lastStep = steps.length ? (steps[steps.length - 1] as HTMLElement) : null;
-
-    if (!content || !distribution || !lastStep) {
-      return { ready: false, contentBottomGap: null };
-    }
-
-    const contentRect = content.getBoundingClientRect();
-    const lastStepRect = lastStep.getBoundingClientRect();
+    // The content box can extend past the card's clipped edge.
+    const cardRect = routeWidget.getBoundingClientRect();
+    const tokenRect = lastToken.getBoundingClientRect();
     const distributionStyles = getComputedStyle(distribution);
     const lastStepStyles = getComputedStyle(lastStep);
 
     return {
-      ready: true,
       distributionTag: distribution.tagName,
-      contentBottomGap: Math.round(contentRect.bottom - lastStepRect.bottom),
+      visibleBottomGap: Math.round(cardRect.bottom - tokenRect.bottom),
       contentPaddingBottom: Math.round(Number.parseFloat(getComputedStyle(content).paddingBottom)),
       distributionPaddingBottom: Math.round(Number.parseFloat(distributionStyles.paddingBottom)),
-      distributionMarginBottom: Math.round(Number.parseFloat(getComputedStyle(distribution).marginBottom)),
+      distributionMarginBottom: Math.round(Number.parseFloat(distributionStyles.marginBottom)),
       lastStepMarginBottom: Math.round(Number.parseFloat(lastStepStyles.marginBottom)),
     };
   });
 
-  expect(spacing.ready).toBe(true);
-  expect(['DIV', 'UL']).toContain(spacing.distributionTag);
-  expect(spacing.contentBottomGap).not.toBeNull();
+  expect(spacing.distributionTag).toBe('UL');
   expect(spacing.contentPaddingBottom).toBe(16);
   expect(spacing.distributionPaddingBottom).toBe(8);
   expect(spacing.distributionMarginBottom).toBe(0);
   expect(spacing.lastStepMarginBottom).toBe(0);
-  expect(spacing.contentBottomGap ?? 0).toBeGreaterThanOrEqual(16);
+  expect(spacing.visibleBottomGap).toBeGreaterThanOrEqual(16);
 });
 
 test('uses the production polkaswap loader styling for loading indicators', async ({ page }) => {
@@ -677,19 +669,24 @@ test('keeps the swap fiat price aligned with the token amount input', async ({ p
   await expect
     .poll(async () =>
       page.evaluate((xorAddress) => {
-        const pinia = (window as Record<string, any>).__PS_ACTIVE_PINIA__;
-        const walletStore = pinia?._s?.get('wallet');
+        type WalletFixture = {
+          isWalletLoaded: boolean;
+          accountState: { fiatPriceObject: Readonly<Record<string, string>> };
+          fiatPriceObject: Readonly<Record<string, string>>;
+        };
+        const pinia = (window as Window & { __PS_ACTIVE_PINIA__?: { _s: Map<string, WalletFixture> } })
+          .__PS_ACTIVE_PINIA__;
+        const walletStore = pinia?._s.get('wallet');
 
-        if (!walletStore?.accountState) {
-          return false;
-        }
+        // Initial network selection clears unsourced prices. Install the layout fixture after that reset.
+        if (!walletStore?.isWalletLoaded) return false;
 
         walletStore.accountState.fiatPriceObject = Object.freeze({ [xorAddress]: '1000000000000000000' });
         return walletStore.fiatPriceObject?.[xorAddress] === '1000000000000000000';
       }, XOR_ADDRESS)
     )
     .toBe(true);
-  await expect(page.locator('.swap-form .token-input--fiat').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.swap-form .token-input--fiat .el-input__inner').first()).toBeVisible({ timeout: 15_000 });
 
   const metrics = await page.evaluate(() => {
     const tokenInput = document.querySelector('.swap-form .s-input.token-input') as HTMLElement | null;
@@ -1255,14 +1252,16 @@ test('keeps swap token icon sizing aligned with production contract', async ({ p
     }, selector);
   };
 
-  const selectedTokenIcon = await readIcon('.swap-form .token-select-button .asset-logo');
-
-  expect(selectedTokenIcon).not.toBeNull();
-  expect(selectedTokenIcon?.className).toContain('asset-logo--small');
-  expect(selectedTokenIcon?.width).toBe(24);
-  expect(selectedTokenIcon?.height).toBe(24);
-  expect(selectedTokenIcon?.lineHeight).toBe('24px');
-  expect(selectedTokenIcon?.fontSize).toBe('18px');
+  // The selector is visible during its entry animation, before the icon reaches its final size.
+  await expect
+    .poll(() => readIcon('.swap-form .token-select-button .asset-logo'))
+    .toMatchObject({
+      className: expect.stringContaining('asset-logo--small'),
+      width: 24,
+      height: 24,
+      lineHeight: '24px',
+      fontSize: '18px',
+    });
 });
 
 test('keeps the choose-token trigger on the production button contract', async ({ page }) => {

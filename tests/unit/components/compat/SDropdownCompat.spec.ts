@@ -145,4 +145,20 @@ describe('SDropdown', () => {
 
     expect(arrow.attributes('data-icon')).toBe('el-icon-arrow-down el-icon--right');
   });
+
+  it('handles keys on the wrapper but leaves nested button activation to the browser', async () => {
+    const wrapper = mount(SDropdown, {
+      slots: { default: '<button>Scan</button>', menu: '<li>Import</li>' },
+      props: { type: 'ellipsis' },
+      global: { stubs: { 's-popover-panel': false } },
+    });
+    mountedWrappers.push(wrapper);
+
+    await wrapper.get('button').trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('update:show')).toBeUndefined();
+    await wrapper.get('button').trigger('click');
+    expect(wrapper.emitted('update:show')).toEqual([[true]]);
+    await wrapper.get('.s-dropdown').trigger('keydown', { key: ' ' });
+    expect(wrapper.emitted('update:show')).toEqual([[true], [false]]);
+  });
 });

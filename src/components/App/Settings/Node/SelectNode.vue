@@ -128,15 +128,6 @@ function getTitle(node: Node): string {
     .s-radio-atom {
       display: none;
     }
-
-    > .flex.space-x-2 {
-      column-gap: 0;
-    }
-
-    > .flex.space-x-2 > :not([hidden]) ~ :not([hidden]) {
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-    }
   }
 
   .el-radio__label,

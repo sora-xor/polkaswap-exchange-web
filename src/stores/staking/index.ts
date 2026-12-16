@@ -9,8 +9,8 @@ import type { StakingState } from '@/stores/staking/types';
 import { useWalletStore } from '@/stores/wallet';
 
 import type { Nullable } from '@/types/common';
-import type { NumberLike } from '@sora-substrate/math';
-import type { CodecString } from '@sora-substrate/sdk';
+import type { NumberLike } from '@/lib/substrate/math';
+import type { CodecString } from '@/lib/substrate/sdk';
 import type {
   AccountStakingLedger,
   ActiveEra,
@@ -20,7 +20,7 @@ import type {
   StashNominatorsInfo,
   ValidatorInfo,
   ValidatorInfoFull,
-} from '@sora-substrate/sdk/build/staking/types';
+} from '@/lib/substrate/sdk/staking/types';
 import type { Subscription } from 'rxjs';
 
 const buildInitialState = (): StakingState => ({
@@ -290,8 +290,8 @@ export const useStakingStore = defineStore('staking-legacy', {
 
       await this.getStakingInfo();
     },
-    async getNominateNetworkFee(): Promise<CodecString> {
-      if (!(await waitForStakingApiReady())) return ZeroStringValue as CodecString;
+    async getNominateNetworkFee(): Promise<Nullable<CodecString>> {
+      if (!(await waitForStakingApiReady())) return null;
 
       return await api.staking.getNominateNetworkFee({
         validators: this.selectedValidators.map((validator) => validator.address),
@@ -328,8 +328,8 @@ export const useStakingStore = defineStore('staking-legacy', {
         },
       } as MyStakingInfo);
     },
-    async getBondAndNominateNetworkFee(): Promise<CodecString> {
-      if (!(await waitForStakingApiReady())) return ZeroStringValue as CodecString;
+    async getBondAndNominateNetworkFee(): Promise<Nullable<CodecString>> {
+      if (!(await waitForStakingApiReady())) return null;
 
       const controller = this.controller || this.stash;
 
@@ -364,8 +364,8 @@ export const useStakingStore = defineStore('staking-legacy', {
       }
       await api.staking.payout(args);
     },
-    async getPayoutNetworkFee(args: { payouts: Payouts; payee?: string }): Promise<CodecString> {
-      if (!(await waitForStakingApiReady())) return ZeroStringValue as CodecString;
+    async getPayoutNetworkFee(args: { payouts: Payouts; payee?: string }): Promise<Nullable<CodecString>> {
+      if (!(await waitForStakingApiReady())) return null;
 
       return await api.staking.getPayoutNetworkFee(args);
     },

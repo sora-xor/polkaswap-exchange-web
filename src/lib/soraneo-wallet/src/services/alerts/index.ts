@@ -1,14 +1,14 @@
-import { FPNumber } from '@sora-substrate/sdk';
 import { Subject } from 'rxjs';
 
 import { resolveGlobalPinia } from '@/plugins/pinia';
 import { useWalletStore } from '@/stores/wallet';
+import { getAlertPrice, getAlertThreshold } from '@/stores/wallet/alerts';
 
 import { getBase64Icon } from '../../util/image';
 
 import type { Alert } from '../../types/common';
 import type { FiatPriceObject } from '../indexer/types';
-import type { WhitelistArrayItem } from '@sora-substrate/sdk/build/assets/types';
+import type { WhitelistArrayItem } from '@/lib/substrate/sdk/assets/types';
 
 const resolveWalletStore = () => {
   try {
@@ -23,120 +23,84 @@ const resolveWalletStore = () => {
  * dispatching browser notifications when conditions are met.
  */
 export class AlertsApiService {
-  private fiatPriceObject: FiatPriceObject = {};
+  private readonly pending = new WeakMap<Alert, boolean>();
   public alerts = [] as Array<Alert>;
   public baseRoute = 'https://polkaswap.io/#/';
-
-  private isAlertSetByUser(): boolean {
-    return !!this.store?.alerts.length;
-  }
 
   private get store() {
     return resolveWalletStore();
   }
 
   /**
-   * Triggers a browser notification for the provided asset. Errors are
-   * swallowed because notification support varies across browsers.
+   * Reports whether the browser accepted a notification, including after permission changes.
    */
-  public async pushNotification(asset: WhitelistArrayItem, message: string): Promise<void> {
+  public async pushNotification(asset: WhitelistArrayItem, message: string): Promise<boolean> {
     try {
-      if (Notification.permission === 'granted') {
-        const notification = new Notification(asset.symbol, {
-          body: message,
-          icon: await getBase64Icon(asset.icon),
-        });
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+      const notification = new Notification(asset.symbol, {
+        body: message,
+        icon: await getBase64Icon(asset.icon),
+      });
 
-        notification.onclick = (event) => {
-          event.preventDefault(); // prevent the browser from focusing the Notification's tab
-          const win = window.open(`${this.baseRoute}wallet`, '_blank', 'noopener,noreferrer');
-          if (win) {
-            win.opener = null;
-          }
-        };
-      }
+      notification.onclick = (event) => {
+        event.preventDefault();
+        const win = window.open(`${this.baseRoute}wallet`, '_blank', 'noopener,noreferrer');
+        if (win) win.opener = null;
+      };
+      return true;
     } catch {
-      console.warn("Your browser doesn't support Notification API");
+      return false;
     }
   }
 
-  /**
-   * Checks every configured alert against the latest fiat price snapshot and
-   * sends notifications for matches.
-   */
-  private checkAlerts() {
-    this.alerts.forEach((alert, position) => {
-      if (alert.wasNotified) return;
-
-      const tokenAddress = this.store?.whitelistIdsBySymbol?.[alert.token];
-
-      if (!tokenAddress) {
-        return;
-      }
-
-      const currentPrice = FPNumber.fromCodecValue(this.fiatPriceObject[tokenAddress]);
-      const desiredPrice = FPNumber.fromNatural(alert.price);
-
-      if (alert.type === 'drop') {
-        if (FPNumber.lte(currentPrice, desiredPrice)) {
-          const asset = this.store?.whitelist?.[tokenAddress];
-
-          if (asset) {
-            this.pushNotification(asset as WhitelistArrayItem, `Token price dropped to $${desiredPrice}`);
-            alert.once ? this.removeAlert(position) : this.setAlertAsNotified(position, true);
-          }
-        }
-
-        return;
-      }
-
-      if (alert.type === 'raise') {
-        if (FPNumber.gte(currentPrice, desiredPrice)) {
-          const asset = this.store?.whitelist?.[tokenAddress];
-
-          if (asset) {
-            this.pushNotification(asset as WhitelistArrayItem, `Token price raised to $${desiredPrice}`);
-            alert.once ? this.removeAlert(position) : this.setAlertAsNotified(position, true);
-          }
-        }
-      }
-    });
+  /** Resolve the current row after icon loading. Edits and deletions replace the original object. */
+  private async notifyAlert(alert: Alert, asset: WhitelistArrayItem, message: string): Promise<void> {
+    this.pending.set(alert, true);
+    try {
+      if (!(await this.pushNotification(asset, message))) return;
+      const position = this.store?.alerts.indexOf(alert) ?? -1;
+      if (position < 0) return;
+      if (alert.once) this.removeAlert(position);
+      else if (this.pending.get(alert)) this.setAlertAsNotified(position, true);
+    } finally {
+      this.pending.delete(alert);
+    }
   }
 
-  /**
-   * Resets one-shot alerts once the asset price moves away from the threshold
-   * so they can fire again later.
-   */
-  private resetPriceAlerts(): void {
-    this.alerts.forEach((alert, position) => {
-      if (!alert.wasNotified) return alert;
+  /** Keep the latest known crossing while the browser is preparing the notification. */
+  private checkAlerts(prices: FiatPriceObject): void {
+    const wallet = this.store;
+    if (!wallet?.alerts.length) return;
 
-      const tokenAddress = this.store?.whitelistIdsBySymbol?.[alert.token];
+    this.alerts = wallet.alerts;
+    for (let position = this.alerts.length - 1; position >= 0; position--) {
+      const alert = this.alerts[position];
+      if (typeof alert?.token !== 'string' || (alert.type !== 'drop' && alert.type !== 'raise')) continue;
+      const address = wallet.whitelistIdsBySymbol?.[alert.token.toUpperCase()];
+      const current = getAlertPrice(prices, address);
+      if (!current || !address) continue;
 
-      if (!tokenAddress) {
-        return;
+      const target = getAlertThreshold(alert.price);
+      if (!target) continue;
+      const matches = alert.type === 'drop' ? current.lte(target) : current.gte(target);
+      if (this.pending.has(alert)) {
+        this.pending.set(alert, matches);
+        continue;
       }
 
-      const currentPrice = FPNumber.fromCodecValue(this.fiatPriceObject[tokenAddress]);
-      const desiredPrice = FPNumber.fromNatural(alert.price);
-
-      if (alert.type === 'drop') {
-        if (FPNumber.gt(currentPrice, desiredPrice)) {
-          this.setAlertAsNotified(position, false);
-        }
-
-        return;
+      if (alert.wasNotified) {
+        if (!matches) this.setAlertAsNotified(position, false);
+        continue;
       }
 
-      if (alert.type === 'raise') {
-        if (FPNumber.lt(currentPrice, desiredPrice)) {
-          this.setAlertAsNotified(position, false);
-        }
-      }
-    });
+      const asset = wallet.whitelist?.[address];
+      if (!matches || !asset) continue;
+      const message = alert.type === 'drop' ? `Token price dropped to $${target}` : `Token price raised to $${target}`;
+      void this.notifyAlert(alert, asset as WhitelistArrayItem, message);
+    }
   }
 
-  /** Removes the alert at the given index from Vuex. */
+  /** Removes a one-time alert from the wallet. */
   public removeAlert(position: number): void {
     this.store?.removePriceAlert(position);
   }
@@ -154,16 +118,7 @@ export class AlertsApiService {
     const alertSubject = new Subject<FiatPriceObject>();
 
     alertSubject.subscribe({
-      next: (fiatPriceObject: FiatPriceObject) => {
-        if (!this.isAlertSetByUser()) return;
-
-        this.alerts = this.store?.alerts ?? [];
-
-        this.fiatPriceObject = fiatPriceObject;
-
-        this.checkAlerts();
-        this.resetPriceAlerts();
-      },
+      next: (prices) => this.checkAlerts(prices),
     });
 
     return alertSubject;

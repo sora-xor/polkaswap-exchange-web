@@ -1,5 +1,5 @@
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { BridgeNetworkType, BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { FPNumber, Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { BridgeNetworkType, BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { ethers, EtherscanProvider } from 'ethers';
 
@@ -12,11 +12,13 @@ import { getEvmTransactionReceiptByHash, isOutgoingTransaction } from '@/utils/b
 import { ethBridgeApi } from '@/utils/bridge/eth/api';
 import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 import { getOutgoingClaimStatus, type OutgoingClaimStatus } from '@/utils/bridge/eth/claimStatus';
+import { hasUnknownHashiSubmission } from '@/utils/bridge/eth/recovery';
 import ethersUtil from '@/utils/ethers-util';
+import { delay } from '@/utils/timing';
 
-import type { NetworkFeesObject } from '@sora-substrate/sdk';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
+import type { NetworkFeesObject } from '@/lib/substrate/sdk';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 import type { BlockTag } from 'ethers';
 
 type BridgeActionContext<TRootState = any, TRootGetters = any> = {
@@ -43,10 +45,27 @@ const BRIDGE_INTERFACE = new ethers.Interface([
   ...SmartContracts[SmartContractType.EthBridge][KnownEthBridgeAsset.Other], // Other
 ]);
 
+/** Bound read-only lookups. A late response must not resume a discarded history update. */
+async function readHistory<T>(read: Promise<T>, timeoutMs = 15_000): Promise<T> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      read,
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(() => reject(new Error('[Bridge]: History read timed out')), timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/** Match the extrinsic or request only within the same direction. */
 const isLocalHistoryItem = (item: EthHistory, txId: string, isOutgoing: boolean, requestHash: string) => {
+  if (isOutgoingTransaction(item) !== isOutgoing) return false;
   if (item.txId === txId) return true;
 
-  return isOutgoing ? item.hash === requestHash : item.externalHash === requestHash;
+  return isOutgoing ? item.hash === requestHash : item.externalHash?.toLowerCase() === requestHash.toLowerCase();
 };
 
 const getType = (module: string) => {
@@ -71,19 +90,6 @@ const getSoraHash = async (isOutgoing: boolean, requestHash: string) => {
 
 const getSoraNetworkFee = (isOutgoing: boolean, networkFees: NetworkFeesObject) => {
   return isOutgoing ? networkFees[Operation.EthBridgeOutgoing] : ZeroStringValue;
-};
-
-// [WARNING]: api.query.ethBridge storage usage
-const isSoraPartCompleted = async (isOutgoing: boolean, soraHash: string) => {
-  if (!isOutgoing) return true;
-
-  if (soraHash) {
-    const requestStatus = await ethBridgeApi.getRequestStatus(soraHash);
-
-    return requestStatus === BridgeTxStatus.Ready;
-  }
-
-  return false;
 };
 
 const getTransactionState = (
@@ -117,7 +123,7 @@ const hasFinishedState = (item: Nullable<EthHistory>) => {
 
   return isOutgoing
     ? item.transactionState === ETH_BRIDGE_STATES.EVM_COMMITED
-    : item.transactionState === ETH_BRIDGE_STATES.SORA_COMMITED;
+    : !!item.externalHash && item.transactionState === ETH_BRIDGE_STATES.SORA_COMMITED;
 };
 
 const getReceiptData = async (externalHash: string) => {
@@ -175,7 +181,8 @@ export type EthBridgeEvmSubmissionFingerprint = {
   startTimestamp: number;
 };
 
-const ETH_BRIDGE_HISTORY_FULL_SYNC_TIMESTAMP_KEY = 'ethBridgeHistoryFullSyncTimestamp';
+// Older clients marked partial scans complete. Reconcile them once without deleting local evidence.
+const ETH_BRIDGE_HISTORY_FULL_SYNC_TIMESTAMP_KEY = 'ethBridgeHistoryFullSyncTimestampV2';
 const EVM_SUBMISSION_CLOCK_SKEW_MS = 5 * 60 * 1_000;
 
 /** Normalizes an EVM address without allowing malformed provider data to throw. */
@@ -346,7 +353,10 @@ const getHistoryElementData = (
   const data = (historyElement.data ?? {}) as HistoryElementData;
   const assetAddress = data.assetId;
 
+  if (!isOutgoing && historyElement.execution?.success === false) return null;
   if (data.amount && assetAddress) {
+    // Only outgoing requests can use the SORA extrinsic ID as their request hash.
+    if (!isOutgoing && !ethers.isHexString(data.requestHash, 32)) return null;
     return {
       requestHash: data.requestHash || historyElement.id,
       amount: data.amount,
@@ -424,17 +434,6 @@ export class EthBridgeHistory {
       }));
     }
     return this.ethStartBlock[timestamp];
-  }
-
-  private async getEvmTimestamp(ethereumTx: ethers.TransactionResponse | null) {
-    if (ethereumTx?.blockNumber) {
-      const block = await this.etherscanInstance.getBlock(+ethereumTx.blockNumber);
-
-      if (block) {
-        return block.timestamp * 1000;
-      }
-    }
-    return Date.now();
   }
 
   /** Fetches and filters account history without consulting the local provider cache. */
@@ -561,6 +560,22 @@ export class EthBridgeHistory {
     return timestamp ? timestamp * 1000 : Date.now();
   }
 
+  /** Require the configured Ethereum chain and a fresh, conclusive read before retrying a reverted claim. */
+  public async getOutgoingClaimStatus(
+    recipient: string,
+    requestHash: string,
+    network: number
+  ): Promise<OutgoingClaimStatus> {
+    if (network !== this.externalNetwork) return 'inconclusive';
+    return getOutgoingClaimStatus(
+      ethersUtil.getEthersInstance(),
+      network,
+      Object.values(this.contracts),
+      recipient,
+      requestHash
+    );
+  }
+
   public async findEthTxBySoraHash(
     accountAddress: string,
     hash: string,
@@ -573,13 +588,7 @@ export class EthBridgeHistory {
     // remains unsigned even when the explorer is unavailable. No wallet
     // connection or signature is requested by these provider reads.
     try {
-      claimStatus = await getOutgoingClaimStatus(
-        ethersUtil.getEthersInstance(),
-        this.externalNetwork,
-        contracts,
-        accountAddress,
-        hash
-      );
+      claimStatus = await this.getOutgoingClaimStatus(accountAddress, hash, this.externalNetwork);
       if (claimStatus === 'unclaimed') {
         return null;
       }
@@ -629,66 +638,50 @@ export class EthBridgeHistory {
     return tx;
   }
 
-  /**
-   * Reads all pages for one prepared Polkaswap history filter.
-   */
-  private async fetchHistoryElementsByFilter(filter: unknown): Promise<HistoryElement[]> {
+  /** Incoming legacy calls encode the recipient inside the call, so only outgoing reads can filter by signer. */
+  private historyFilters(address: string, timestamp: number, ids?: string[]) {
     const indexer = getCurrentIndexer();
-    const history: HistoryElement[] = [];
-    let hasNext = true;
+    return [
+      indexer.historyElementsFilter({ address, operations: [Operation.EthBridgeOutgoing], timestamp, ids }),
+      indexer.historyElementsFilter({ operations: [Operation.EthBridgeIncoming], timestamp, ids }),
+    ];
+  }
+
+  /** Yield the newest page immediately. A failed read or cursor cycle cannot certify a full sync. */
+  private async *historyPages(filter: unknown, isCurrent: () => boolean) {
+    const account = getCurrentIndexer().services.explorer.account;
+    const cursors = new Set<string>();
     let after = '';
-
-    do {
-      const variables = { after, filter, first: 100 };
-      const response = await indexer.services.explorer.account.getHistoryPaged(variables);
-
-      if (!response) return history;
-
-      const edges = Array.isArray(response.edges) ? response.edges : [];
-      const nextAfter = response.pageInfo?.endCursor ?? '';
-
-      hasNext = !!response.pageInfo?.hasNextPage && !!nextAfter && nextAfter !== after;
-      after = nextAfter;
-      history.push(...edges.map((edge) => edge?.node).filter((node): node is HistoryElement => Boolean(node)));
-    } while (hasNext);
-
-    return history;
+    while (isCurrent()) {
+      // Multisig pages can take over 20 seconds under load. Keep the shorter deadline for individual lookups.
+      const response = await readHistory(account.getHistoryPaged({ after, filter, first: 100 }), 30_000);
+      if (!isCurrent()) return;
+      if (!Array.isArray(response?.edges) || typeof response.pageInfo?.hasNextPage !== 'boolean') {
+        throw new Error('[Bridge]: Missing history page');
+      }
+      const rows = response.edges.map((edge) => edge?.node);
+      if (rows.some((row) => !row?.id)) throw new Error('[Bridge]: Invalid history row');
+      yield sortHistoryElements(rows);
+      if (!response.pageInfo.hasNextPage) return;
+      after = response.pageInfo.endCursor;
+      if (!after || cursors.has(after)) throw new Error('[Bridge]: Invalid history cursor');
+      cursors.add(after);
+    }
   }
 
+  /** Transaction recovery still requires a complete, ordered result for its exact IDs. */
   public async fetchHistoryElements(address: string, timestamp = 0, ids?: string[]): Promise<HistoryElement[]> {
-    const indexer = getCurrentIndexer();
-    const outgoingFilter = indexer.historyElementsFilter({
-      address,
-      operations: [Operation.EthBridgeOutgoing],
-      timestamp,
-      ids,
-    });
-    // Raw bridge-multisig incoming rows store the SORA recipient inside data.call, not in the indexer address.
-    const incomingFilter = indexer.historyElementsFilter({
-      operations: [Operation.EthBridgeIncoming],
-      timestamp,
-      ids,
-    });
-    const historyElementGroups = await Promise.all([
-      this.fetchHistoryElementsByFilter(outgoingFilter),
-      this.fetchHistoryElementsByFilter(incomingFilter),
-    ]);
-
-    return mergeHistoryElements(historyElementGroups);
+    const groups = await Promise.all(
+      this.historyFilters(address, timestamp, ids).map(async (filter) => {
+        const history: HistoryElement[] = [];
+        for await (const page of this.historyPages(filter, () => true)) history.push(...page);
+        return history;
+      })
+    );
+    return mergeHistoryElements(groups);
   }
 
-  public async clearHistory(
-    inProgressIds: Record<string, boolean>,
-    updateCallback?: FnWithoutArgs | AsyncFnWithoutArgs
-  ): Promise<void> {
-    // don't remove history, what in progress
-    const ids = Object.keys(ethBridgeApi.history).filter((id) => !(id in inProgressIds));
-    ethBridgeApi.removeHistory(...ids);
-    this.historySyncTimestamp = 0;
-    this.fullHistorySyncTimestamp = 0;
-    await updateCallback?.();
-  }
-
+  /** Reconcile one page with local evidence. Older pages must not block a newer transfer. */
   private async restoreHistoryElements(
     historyElements: HistoryElement[],
     address: string,
@@ -696,15 +689,16 @@ export class EthBridgeHistory {
     inProgressIds: Record<string, boolean>,
     assetDataByAddress: (address?: Nullable<string>) => Nullable<RegisteredAccountAsset>,
     currentHistory: EthHistory[],
-    initialSyncTimestamp: number,
+    isCurrent: () => boolean,
     updateCallback?: FnWithoutArgs | AsyncFnWithoutArgs
-  ): Promise<{ matchedHistory: boolean; syncTimestamp: number }> {
+  ): Promise<{ syncTimestamp: number; incomplete: boolean }> {
     const { externalNetwork } = this;
     const fromTimestamp = this.getFromTimestamp(historyElements);
-    let matchedHistory = false;
-    let historySyncTimestampUpdated = initialSyncTimestamp;
+    let incomplete = false;
+    let historySyncTimestampUpdated = 0;
 
     for (const historyElement of historyElements) {
+      if (!isCurrent()) break;
       const type = getType(historyElement.module);
       const isOutgoing = isOutgoingTransaction({ type });
       const { id: txId, blockHash: blockId, blockHeight } = historyElement;
@@ -712,13 +706,14 @@ export class EthBridgeHistory {
       const syncTimestamp = normalizeSyncTimestamp(historyElement.timestamp);
 
       if (!historyElementData || !syncTimestamp) continue;
-      if (!isOutgoing && historyElementData.recipient !== address) continue;
-
-      matchedHistory = true;
+      if (isOutgoing ? historyElement.address !== address : historyElementData.recipient !== address) continue;
 
       const { requestHash, amount, assetAddress, sidechainAddress } = historyElementData;
-      const localHistoryItem = currentHistory.find((item: EthHistory) =>
-        isLocalHistoryItem(item, txId, isOutgoing, requestHash)
+      const localHistoryItem = currentHistory.find(
+        (item: EthHistory) =>
+          (!item.from || item.from === address) &&
+          (item.externalNetwork == null || item.externalNetwork === externalNetwork) &&
+          isLocalHistoryItem(item, txId, isOutgoing, requestHash)
       );
 
       // don't restore transaction what is in process in app
@@ -728,30 +723,71 @@ export class EthBridgeHistory {
         continue;
       }
 
-      const soraHash = await getSoraHash(isOutgoing, requestHash);
+      const recoveredSubmission = hasUnknownHashiSubmission(localHistoryItem);
+      if (
+        recoveredSubmission &&
+        (localHistoryItem?.txId !== txId ||
+          historyElement.address !== localHistoryItem.from ||
+          historyElement.module !== 'ethBridge' ||
+          !blockId ||
+          typeof historyElement.execution?.success !== 'boolean')
+      )
+        continue;
+
+      const soraHash = await readHistory(getSoraHash(isOutgoing, requestHash)).catch(() => null);
+      if (!soraHash || /^0x0+$/i.test(soraHash)) {
+        incomplete = true;
+        continue;
+      }
       const asset = assetDataByAddress(assetAddress);
       const symbol = asset?.symbol;
       const soraNetworkFee = getSoraNetworkFee(isOutgoing, networkFees);
       const soraTimestamp = syncTimestamp * 1000;
-      const soraPartCompleted = await isSoraPartCompleted(isOutgoing, soraHash);
-      let ethereumTx: ethers.TransactionResponse | null;
+      const sourceFailed = isOutgoing && historyElement.execution?.success === false;
+      let requestStatus: BridgeTxStatus | null = null;
+      if (isOutgoing && !sourceFailed) {
+        try {
+          requestStatus = await readHistory(ethBridgeApi.getRequestStatus(soraHash));
+        } catch {
+          incomplete = true;
+          continue;
+        }
+      }
+      const soraPartCompleted = requestStatus === BridgeTxStatus.Ready;
+      const requestFailed = requestStatus === BridgeTxStatus.Failed || requestStatus === BridgeTxStatus.Broken;
+      let ethereumTx: ethers.TransactionResponse | null = null;
 
-      try {
-        ethereumTx = isOutgoing
-          ? await this.findEthTxBySoraHash(sidechainAddress, soraHash, fromTimestamp)
-          : await this.findEthTxByEthereumHash(requestHash);
-      } catch (error) {
-        if (!isOutgoing) throw error;
-        // Preserve existing broadcast evidence. New SORA rows can still be
-        // restored and opened; the reducer checks for an Ethereum submission
-        // again before offering a signature.
-        if (localHistoryItem) continue;
-        ethereumTx = null;
+      if (!isOutgoing) {
+        ethereumTx = await readHistory(this.findEthTxByEthereumHash(requestHash), 5_000).catch(() => null);
+        if (ethereumTx && ethereumTx.hash?.toLowerCase() !== requestHash.toLowerCase()) ethereumTx = null;
+        if (!ethereumTx) {
+          // Pi's settlement projection includes the actual Ethereum hash and sender.
+          // A raw multisig proposal alone cannot prove that a transfer settled.
+          const data = historyElement.data as HistoryElementData;
+          if (
+            historyElement.execution?.success !== true ||
+            !blockId ||
+            !ethers.isHexString(data.requestHash, 32) ||
+            !normalizeEvmAddress(sidechainAddress) ||
+            (await readHistory(ethBridgeApi.getRequestStatus(soraHash)).catch(() => null)) !== BridgeTxStatus.Done
+          ) {
+            incomplete = true;
+            continue;
+          }
+        }
+      } else if (!sourceFailed && !requestFailed) {
+        try {
+          ethereumTx = await readHistory(this.findEthTxBySoraHash(sidechainAddress, soraHash, fromTimestamp));
+        } catch {
+          // Never replace existing broadcast evidence when the explorer is unavailable.
+          // The reducer checks again before offering an Ethereum signature.
+          if (localHistoryItem && !recoveredSubmission) continue;
+        }
       }
 
       // A missing explorer row or unused claim cannot erase a known broadcast
       // hash: another RPC may not have seen that pending transaction yet.
-      if (!ethereumTx && localHistoryItem?.externalHash) continue;
+      if (isOutgoing && !ethereumTx && localHistoryItem?.externalHash) continue;
       if (
         localHistoryItem?.externalHash &&
         ethereumTx?.hash !== localHistoryItem.externalHash &&
@@ -760,16 +796,32 @@ export class EthBridgeHistory {
         continue;
       }
 
-      const externalHash = getEvmTxHash(ethereumTx);
-      const recieptData = await getReceiptData(externalHash);
-      const to = isOutgoing ? sidechainAddress : recieptData?.from;
-      const externalNetworkFee = recieptData?.fee;
-      const externalBlockId = getEvmBlockId(ethereumTx);
-      const externalBlockHeight = getEvmBlockNumber(ethereumTx);
-      const evmTimestamp = await this.getEvmTimestamp(ethereumTx);
+      const externalHash = isOutgoing ? getEvmTxHash(ethereumTx) : requestHash;
+      const [receiptData, ethereumTime] = await Promise.all([
+        readHistory(getReceiptData(externalHash), 5_000).catch(() => null),
+        ethereumTx ? readHistory(this.getEthTransactionTimestampMs(ethereumTx), 5_000).catch(() => null) : null,
+      ]);
+      if (!isCurrent()) break;
+      const to = isOutgoing ? sidechainAddress : sidechainAddress || receiptData?.from || localHistoryItem?.to;
+      const sameHash = !!externalHash && localHistoryItem?.externalHash?.toLowerCase() === externalHash.toLowerCase();
+      const externalNetworkFee = receiptData?.fee ?? (sameHash ? localHistoryItem?.externalNetworkFee : undefined);
+      const externalBlockId =
+        getEvmBlockId(ethereumTx) ??
+        receiptData?.blockHash ??
+        (sameHash ? localHistoryItem?.externalBlockId : undefined);
+      const externalBlockHeight =
+        getEvmBlockNumber(ethereumTx) ??
+        receiptData?.blockNumber ??
+        (sameHash ? localHistoryItem?.externalBlockHeight : undefined);
+      const evmTimestamp = ethereumTime ?? (!isOutgoing ? localHistoryItem?.startTime : undefined) ?? soraTimestamp;
 
       const [startTime, endTime] = getTimes(isOutgoing, soraTimestamp, evmTimestamp);
-      const transactionState = getTransactionState(isOutgoing, soraPartCompleted, soraHash, ethereumTx);
+      const failedReceipt = isOutgoing && receiptData?.status === 0;
+      const transactionState = failedReceipt
+        ? ETH_BRIDGE_STATES.EVM_REJECTED
+        : !externalHash && (sourceFailed || requestFailed)
+          ? ETH_BRIDGE_STATES.SORA_REJECTED
+          : getTransactionState(isOutgoing, soraPartCompleted, soraHash, ethereumTx);
 
       const historyItemData = {
         txId,
@@ -792,11 +844,40 @@ export class EthBridgeHistory {
         externalNetworkType: BridgeNetworkType.Eth,
         externalNetworkFee,
         to,
+        ...(sourceFailed ? { status: TransactionStatus.Error } : {}),
+        ...(recoveredSubmission && historyElement.execution?.success === true
+          ? { status: TransactionStatus.Finalized, errorMessage: undefined }
+          : {}),
+        ...(requestFailed || recoveredSubmission
+          ? {
+              payload: {
+                ...localHistoryItem?.payload,
+                ...(requestFailed ? { hashiRequestFailure: requestStatus } : {}),
+                ...(recoveredSubmission ? { hashiReadOnlyRecovery: true } : {}),
+              },
+            }
+          : {}),
       };
 
       // update or create local history item
       let savedHistoryItem: EthHistory | null;
       if (localHistoryItem) {
+        // An active reconciliation or another tab may have recorded a new
+        // submission during the chain and explorer reads above.
+        if (isOutgoing && localHistoryItem.id) {
+          const latest = ethBridgeApi.history[localHistoryItem.id] as EthHistory | undefined;
+          if (
+            !latest ||
+            localHistoryItem.id in inProgressIds ||
+            latest.txId !== localHistoryItem.txId ||
+            latest.hash !== localHistoryItem.hash ||
+            latest.externalHash !== localHistoryItem.externalHash ||
+            latest.transactionState !== localHistoryItem.transactionState ||
+            latest.payload?.evmSubmission ||
+            (latest.payload?.hashiRevertedClaims && (!externalHash || receiptData?.status !== 1))
+          )
+            continue;
+        }
         savedHistoryItem = { ...localHistoryItem, ...historyItemData } as EthHistory;
         ethBridgeApi.saveHistory(savedHistoryItem);
       } else {
@@ -818,94 +899,67 @@ export class EthBridgeHistory {
       await updateCallback?.();
     }
 
-    return { matchedHistory, syncTimestamp: historySyncTimestampUpdated };
+    return { incomplete, syncTimestamp: historySyncTimestampUpdated };
   }
 
+  /**
+   * Publish both directions independently and checkpoint only complete reads for the active account.
+   * A manual restore reconciles from the beginning without deleting drafts or pending submissions.
+   */
   public async updateAccountHistory(
     address: string,
     networkFees: NetworkFeesObject,
     inProgressIds: Record<string, boolean>,
     assetDataByAddress: (address?: Nullable<string>) => Nullable<RegisteredAccountAsset>,
-    updateCallback?: FnWithoutArgs | AsyncFnWithoutArgs
+    updateCallback?: FnWithoutArgs | AsyncFnWithoutArgs,
+    isCurrent: () => boolean = () => true,
+    forceFullSync = false
   ): Promise<void> {
-    const initialSyncTimestamp = this.historySyncTimestamp;
+    if (!address || !isCurrent()) return;
+    const initial = forceFullSync ? 0 : this.historySyncTimestamp;
     const currentHistory = ethBridgeApi.historyList as EthHistory[];
-    let historyElements = await this.fetchHistoryElements(address, initialSyncTimestamp);
-    let fetchedFromBeginning = initialSyncTimestamp === 0;
+    const needsFullSync = initial > 0 && (!currentHistory.length || this.fullHistorySyncTimestamp < initial);
 
-    if (
-      !historyElements.length &&
-      initialSyncTimestamp &&
-      (!currentHistory.length || this.fullHistorySyncTimestamp < initialSyncTimestamp)
-    ) {
-      historyElements = await this.fetchHistoryElements(address, 0);
-      fetchedFromBeginning = true;
+    /** Keep each cursor sequential while allowing the other direction to make progress. */
+    const restore = async (timestamp: number) => {
+      const results = await Promise.allSettled(
+        this.historyFilters(address, timestamp).map(async (filter) => {
+          let latest = 0;
+          let incomplete = false;
+          for await (const page of this.historyPages(filter, isCurrent)) {
+            const result = await this.restoreHistoryElements(
+              page,
+              address,
+              networkFees,
+              inProgressIds,
+              assetDataByAddress,
+              currentHistory,
+              isCurrent,
+              updateCallback
+            );
+            latest = Math.max(latest, result.syncTimestamp);
+            incomplete ||= result.incomplete;
+          }
+          if (incomplete) throw new Error('[Bridge]: Incomplete Ethereum history');
+          return latest;
+        })
+      );
+      return Math.max(
+        ...results.map((result) => {
+          if (result.status === 'rejected') throw result.reason;
+          return result.value;
+        })
+      );
+    };
+
+    let latest = await restore(initial);
+    if (needsFullSync && isCurrent()) {
+      latest = Math.max(latest, await restore(0));
     }
-
-    if (!historyElements.length) return;
-
-    let result = await this.restoreHistoryElements(
-      historyElements,
-      address,
-      networkFees,
-      inProgressIds,
-      assetDataByAddress,
-      currentHistory,
-      initialSyncTimestamp,
-      updateCallback
-    );
-
-    if (!result.matchedHistory && initialSyncTimestamp && !fetchedFromBeginning) {
-      const fallbackHistoryElements = await this.fetchHistoryElements(address, 0);
-
-      if (fallbackHistoryElements.length) {
-        const fallbackResult = await this.restoreHistoryElements(
-          fallbackHistoryElements,
-          address,
-          networkFees,
-          inProgressIds,
-          assetDataByAddress,
-          currentHistory,
-          0,
-          updateCallback
-        );
-
-        if (fallbackResult.matchedHistory) {
-          result = fallbackResult;
-          fetchedFromBeginning = true;
-        }
-      }
-    } else if (
-      !fetchedFromBeginning &&
-      initialSyncTimestamp &&
-      result.syncTimestamp &&
-      this.fullHistorySyncTimestamp < result.syncTimestamp
-    ) {
-      const fallbackHistoryElements = await this.fetchHistoryElements(address, 0);
-
-      if (fallbackHistoryElements.length) {
-        const fallbackResult = await this.restoreHistoryElements(
-          fallbackHistoryElements,
-          address,
-          networkFees,
-          inProgressIds,
-          assetDataByAddress,
-          currentHistory,
-          0,
-          updateCallback
-        );
-
-        if (fallbackResult.matchedHistory) {
-          result = fallbackResult;
-          fetchedFromBeginning = true;
-        }
-      }
-    }
-
-    this.historySyncTimestamp = result.syncTimestamp;
-    if (fetchedFromBeginning && result.syncTimestamp) {
-      this.fullHistorySyncTimestamp = result.syncTimestamp;
-    }
+    if (!isCurrent()) return;
+    const checkpoint = needsFullSync ? latest || initial : Math.max(latest, initial);
+    this.historySyncTimestamp = checkpoint;
+    if (latest) this.fullHistorySyncTimestamp = checkpoint;
   }
 }
 
@@ -934,33 +988,35 @@ export const getEthBridgeHistoryInstance = async (context: BridgeActionContext):
  */
 export const updateEthBridgeHistory =
   (context: BridgeActionContext) =>
-  async (clearHistory = false, updateCallback?: VoidFunction): Promise<void> => {
-    try {
-      const { rootState, rootGetters } = context;
+  async (
+    forceFullSync = false,
+    updateCallback?: VoidFunction,
+    isCurrent: () => boolean = () => true
+  ): Promise<void> => {
+    const { rootState, rootGetters } = context;
+    const { wallet, bridge } = rootState;
+    const address = wallet.account.address;
+    if (!address || !isCurrent()) return;
 
-      const {
-        wallet: {
-          account: { address },
-          settings: { networkFees },
-        },
-        bridge: { inProgressIds },
-      } = rootState;
-
-      const assetDataByAddress = rootGetters.assets.assetDataByAddress;
-      const ethBridgeHistory = await getEthBridgeHistoryInstance(context);
-
-      if (clearHistory) {
-        await ethBridgeHistory.clearHistory(inProgressIds, updateCallback);
-      }
-
-      await ethBridgeHistory.updateAccountHistory(
-        address,
-        networkFees,
-        inProgressIds,
-        assetDataByAddress,
-        updateCallback
-      );
-    } catch (error) {
-      console.error(error);
+    // A WebSocket may already be connected while the SDK is still installing
+    // the chain's storage queries. Wait for the selected node's handshake,
+    // including replacement attempts, before reading either direction.
+    const deadline = Date.now() + 30_000;
+    while (api.connection?.loading || !api.connection?.api?.isConnected) {
+      if (!isCurrent()) return;
+      if (Date.now() >= deadline) throw new Error('[Bridge]: Chain API not ready for history');
+      await delay(100);
     }
+    if (!isCurrent()) return;
+
+    const ethBridgeHistory = await getEthBridgeHistoryInstance(context);
+    await ethBridgeHistory.updateAccountHistory(
+      address,
+      wallet.settings.networkFees,
+      bridge.inProgressIds,
+      rootGetters.assets.assetDataByAddress,
+      updateCallback,
+      isCurrent,
+      forceFullSync
+    );
   };

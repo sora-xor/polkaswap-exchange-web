@@ -27,17 +27,18 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 
 import { useLoading } from '@/composables/useLoading';
+import { useTablePagination } from '@/composables/useTablePagination';
 import { useTranslation } from '@/composables/useTranslation';
-import { HiddenValue, ObjectInit, PaginationButton } from '@/consts';
+import { HiddenValue, ObjectInit } from '@/consts';
 import { fetchVaultEvents } from '@/indexer/queries/vault/events';
 import { VaultEventTypes } from '@/modules/vault/consts';
 import type { VaultEvent, VaultEventType } from '@/modules/vault/types';
 import { useWalletStore } from '@/stores/wallet';
 
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
 
 const HistoryPagination = WalletComponentHistoryPagination;
@@ -55,14 +56,12 @@ const props = withDefaults(
   }
 );
 
-const pageAmount = 5;
-const fetchAmount = 5;
 const updateInterval = 24_000;
 const DateFormat = 'll LT';
 
-const currentPage = ref(1);
-const totalCount = ref(0);
-const rawItems = ref<readonly VaultEvent[]>([]);
+const total = ref(0);
+const { currentPage, pageAmount, lastPage, startIndex, handlePaginationClick } = useTablePagination(total, 5);
+const rawItems = shallowRef<readonly VaultEvent[]>([]);
 const intervalId = ref<Nullable<ReturnType<typeof setInterval>>>(null);
 let requestGeneration = 0;
 let activePollGeneration: Nullable<number> = null;
@@ -77,27 +76,8 @@ const shouldBalanceBeHidden = computed(() => walletStore.shouldBalanceBeHidden);
 const lockedAssetSymbol = computed(() => props.lockedAsset?.symbol ?? '');
 const debtAssetSymbol = computed(() => props.debtAsset?.symbol ?? '');
 
-const fetchPage = computed(() => Math.ceil((pageAmount * currentPage.value) / fetchAmount));
-const total = computed(() => totalCount.value);
-const lastPage = computed(() => (total.value ? Math.ceil(total.value / pageAmount) : 1));
 const hasItems = computed(() => total.value > 0);
-
-const offset = computed(() => pageAmount * (currentPage.value - 1));
-const dataVariables = computed(() => ({
-  id: props.id,
-  first: pageAmount,
-  offset: offset.value,
-}));
-
-const visibleItems = computed(() => {
-  const currentFetchPage = fetchPage.value;
-  const offsetWithinFetch = fetchAmount * (currentFetchPage - 1);
-  const start = Math.max(pageAmount * (currentPage.value - 1) - offsetWithinFetch, 0);
-  const end = start + pageAmount;
-  return rawItems.value.slice(start, end);
-});
-
-const items = visibleItems;
+const items = computed(() => rawItems.value.slice(0, pageAmount.value));
 
 function resetDataSubscription(): void {
   if (intervalId.value) {
@@ -110,12 +90,24 @@ function resetData(): void {
   requestGeneration += 1;
   activePollGeneration = null;
   rawItems.value = [];
-  totalCount.value = 0;
+  total.value = 0;
   resetDataSubscription();
 }
 
 /** Returns whether an async response still belongs to the mounted component's active data request. */
 const isCurrentRequest = (generation: number): boolean => !isUnmounted && generation === requestGeneration;
+
+/**
+ * Both manual page changes and first-page polls replace the displayed snapshot.
+ * Discard responses that belong to a previous vault, page or component instance.
+ */
+async function loadPage(generation: number, offset: number): Promise<void> {
+  const { items, totalCount } = await fetchVaultEvents({ id: props.id, first: pageAmount.value, offset });
+  if (!isCurrentRequest(generation)) return;
+
+  rawItems.value = Object.freeze(items);
+  total.value = totalCount;
+}
 
 /**
  * Refreshes the first page from an authoritative snapshot while preventing overlapping polls.
@@ -127,16 +119,7 @@ async function applyPollingData(generation: number): Promise<void> {
   activePollGeneration = generation;
 
   try {
-    const { items: fetchedItems, totalCount: count } = await fetchVaultEvents({
-      id: props.id,
-      first: fetchAmount,
-      offset: 0,
-    });
-
-    if (!isCurrentRequest(generation)) return;
-
-    rawItems.value = Object.freeze(fetchedItems) as VaultEvent[];
-    totalCount.value = count;
+    await loadPage(generation, 0);
   } catch (error) {
     console.error(error);
   } finally {
@@ -153,22 +136,15 @@ async function applyPageData(): Promise<void> {
 
   if (!props.id) {
     rawItems.value = [];
-    totalCount.value = 0;
+    total.value = 0;
     return;
   }
 
-  await withLoading(async () => {
-    const { items: fetchedItems, totalCount: count } = await fetchVaultEvents(dataVariables.value);
-
-    if (!isCurrentRequest(generation)) return;
-
-    rawItems.value = Object.freeze(fetchedItems) as VaultEvent[];
-    totalCount.value = count;
-  });
+  await withLoading(() => loadPage(generation, startIndex.value));
 
   if (!isCurrentRequest(generation)) return;
 
-  if (fetchPage.value === 1 && hasItems.value) {
+  if (currentPage.value === 1 && hasItems.value) {
     intervalId.value = setInterval(() => {
       void applyPollingData(generation);
     }, updateInterval);
@@ -191,34 +167,12 @@ watch(currentPage, (current, previous) => {
   applyPageData().catch((error) => console.error(error));
 });
 
-watch(lastPage, (value) => {
-  if (currentPage.value > value) {
-    currentPage.value = value;
-  }
-});
-
 onBeforeUnmount(() => {
   isUnmounted = true;
   requestGeneration += 1;
   activePollGeneration = null;
   resetDataSubscription();
 });
-
-const handlePaginationClick = (button: PaginationButton) => {
-  switch (button) {
-    case PaginationButton.Prev:
-      currentPage.value = Math.max(currentPage.value - 1, 1);
-      break;
-    case PaginationButton.Next:
-      currentPage.value = Math.min(currentPage.value + 1, lastPage.value);
-      break;
-    case PaginationButton.Last:
-      currentPage.value = lastPage.value;
-      break;
-    default:
-      currentPage.value = 1;
-  }
-};
 
 const getTitle = (type: VaultEventType): string => {
   switch (type) {
