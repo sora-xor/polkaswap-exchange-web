@@ -1,7 +1,7 @@
 import { FPNumber } from '@/lib/substrate/sdk';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { computed, defineComponent, h, ref } from 'vue';
+import { computed, defineComponent, h, reactive, ref } from 'vue';
 
 import CreateVaultDialog from '@/modules/vault/components/CreateVaultDialog.vue';
 
@@ -457,6 +457,28 @@ describe('CreateVaultDialog.vue', () => {
       storeState.slippageTolerance
     );
     expect(wrapper.emitted('update:visible')?.pop()?.[0]).toBe(false);
+  });
+
+  it('rechecks the exact available debt when another borrower uses the remaining capacity', async () => {
+    const key = collateralKey('COLL', 'DEBT');
+    const collateral = reactive(storeState.collaterals[key]);
+    storeState.collaterals[key] = collateral;
+    const wrapper = mount(CreateVaultDialog, { props: { visible: true }, shallow: true });
+    await flushPromises();
+    const dialog = wrapper.vm;
+    dialog.collateralValue = '20';
+    dialog.borrowValue = '4.750000000000000001';
+    expect(dialog.disabled).toBe(false);
+
+    collateral.debtSupply = FPNumber.fromNatural(9995);
+    await dialog.handleCreate();
+    expect(createVaultMock).not.toHaveBeenCalled();
+    expect(dialog.errorMessage).toBe('kensetsu.error.borrowMoreThanAvailable');
+
+    dialog.borrowValue = '4.75';
+    expect(dialog.disabled).toBe(false);
+    await dialog.handleCreate();
+    expect(createVaultMock).toHaveBeenCalledOnce();
   });
 
   it('keeps the real create-vault dialog open when submission is rejected', async () => {

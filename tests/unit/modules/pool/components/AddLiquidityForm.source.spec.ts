@@ -41,12 +41,13 @@ describe('AddLiquidity Form source', () => {
 
   it('guards confirmation dismissal with the transaction submission result', () => {
     expect(addLiquidityFormSource).toContain('const result = await withNotifications(async () => {');
-    expect(addLiquidityFormSource).toContain('if (result.submitted) {\n    confirmDialogVisible.value = false;');
+    expect(addLiquidityFormSource).toMatch(/if \(result\.submitted\) \{\s+confirmDialogVisible\.value = false;/);
   });
 
   it('shows the fee for the current add-liquidity or create-pair operation', () => {
     expect(addLiquidityFormSource).toContain(':fee="nextOperationFormattedFee"');
-    expect(addLiquidityFormSource).toContain('formatCodecNumber(networkFee.value)');
+    expect(addLiquidityFormSource).toContain('nextOperationFormattedFee = poolTokenPair.formattedFee');
+    expect(addLiquidityFormSource).toContain(':formatted-fee="nextOperationFormattedFee"');
     expect(addLiquidityFormSource).not.toContain('removeLiquidityFormattedFee');
   });
 });

@@ -112,6 +112,20 @@ describe('point system indexer queries', () => {
     expect(result?.points[0]?.bridge.incomingUSD.toString()).toBe('17');
   });
 
+  it('retains metadata ownership and uses the caller-captured explorer for a recovery join', async () => {
+    const accountId = `0x${'11'.repeat(32)}`;
+    const recoveryPolicyHash = `0x${'22'.repeat(32)}`;
+    const captured = createIndexer('polkaswap');
+    indexerMocks.request.mockResolvedValue({ data: { ...createAccountMetaEntity(), accountId, recoveryPolicyHash } });
+    indexerMocks.currentIndexer = undefined;
+    const result = await fetchAccountMeta(accountId, captured as any);
+    expect(result?.accountId).toBe(accountId);
+    expect(result?.recoveryPolicyHash).toBe(recoveryPolicyHash);
+    const query = JSON.stringify(indexerMocks.request.mock.calls[0][0]);
+    expect(query).toContain('recoveryPolicyHash');
+    expect(query).toContain('accountId');
+  });
+
   it('returns null for account metadata when the request throws', async () => {
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     indexerMocks.request.mockRejectedValue(new Error('query failed'));

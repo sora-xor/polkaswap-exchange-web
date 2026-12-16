@@ -1,5 +1,21 @@
+import { FPNumber } from '@/lib/substrate/math';
+import { getFiatPriceByAddress, type FiatPriceObjectLike } from '@/utils/fiatPrice';
+
 import type { EditableAlertObject } from '@/consts';
 import type { Alert } from '@/lib/soraneo-wallet/src/types/common';
+
+/** Only a reported unsigned codec value can drive a price alert. A real zero is valid. */
+export function getAlertPrice(prices?: FiatPriceObjectLike, address?: string): FPNumber | null {
+  const codec = getFiatPriceByAddress(prices, address);
+  return typeof codec === 'string' && /^\d+$/.test(codec) ? FPNumber.fromCodecValue(codec) : null;
+}
+
+/** Parse a natural USD threshold without silently truncating sub-atomic digits. */
+export function getAlertThreshold(value: string): FPNumber | null {
+  if (typeof value !== 'string' || !/^\d+(?:\.\d*)?$/.test(value)) return null;
+  if ((value.split('.')[1]?.length ?? 0) > FPNumber.DEFAULT_PRECISION) return null;
+  return FPNumber.fromNatural(value);
+}
 
 /**
  * Adds a new price alert to the front of the list and enforces the alert cap.

@@ -1,6 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { defineComponent, h, inject, provide } from 'vue';
+import { defineComponent, h } from 'vue';
+
+import transactionsSource from '@/features/swap/components/widgets/Transactions.vue?raw';
 
 const mockGetHistory = vi.fn();
 const mockParseHistoryItem = vi.fn();
@@ -28,7 +30,7 @@ const TokenLogoStub = defineComponent({
 
 const FormattedAmountWithFiatValueStub = defineComponent({
   name: 'FormattedAmountWithFiatValueStub',
-  props: ['value', 'fiatValue'],
+  props: ['value', 'fiatValue', 'assetSymbol'],
   template: '<div class="formatted-amount">{{ value }}|{{ fiatValue }}</div>',
 });
 
@@ -149,52 +151,6 @@ const SelectTokenStub = defineComponent({
   template: '<div class="select-token" v-if="visible"><slot /></div>',
 });
 
-const TABLE_INJECTION_KEY = Symbol('s-table');
-
-const STableStub = defineComponent({
-  name: 'STableStub',
-  props: {
-    adaptBreakpoint: {
-      type: Number,
-      default: undefined,
-    },
-    fit: {
-      type: Boolean,
-      default: true,
-    },
-    data: {
-      type: Array,
-      default: () => [],
-    },
-  },
-  setup(props, { slots }) {
-    provide(TABLE_INJECTION_KEY, () => props.data as any[]);
-    return () =>
-      h('div', { class: 's-table-stub' }, [slots.default?.(), props.data.length === 0 ? slots.empty?.() : null]);
-  },
-});
-
-const STableColumnStub = defineComponent({
-  name: 'STableColumnStub',
-  props: {
-    width: [String, Number],
-    headerAlign: String,
-    align: String,
-  },
-  setup(_, { slots }) {
-    const getRows = inject<() => any[]>(TABLE_INJECTION_KEY, () => []);
-    return () => {
-      const rows = getRows();
-      return rows.map((row, index) =>
-        h('div', { class: 's-table-column-stub', 'data-row-index': index }, [
-          slots.header ? h('div', { class: 's-table-column-stub__header' }, slots.header()) : null,
-          slots.default ? slots.default({ row }) : null,
-        ])
-      );
-    };
-  },
-});
-
 const SIconStub = defineComponent({
   name: 'SIconStub',
   template: '<span class="s-icon" />',
@@ -214,8 +170,6 @@ const mountWidget = async () => {
         LinksDropdown: LinksDropdownStub,
         TokenSelectButton: TokenSelectButtonStub,
         SelectToken: SelectTokenStub,
-        's-table': STableStub,
-        's-table-column': STableColumnStub,
         's-icon': SIconStub,
       },
       directives: {
@@ -274,28 +228,75 @@ describe('SwapTransactionsWidget', () => {
     expect(historyCall.first).toBe(100);
     expect(historyCall.filter.assetAddress).toBe('xor');
 
-    const tokens = wrapper.findAll('.explore-table-item-token').map((node) => node.text());
-    expect(tokens).toContain('XOR');
-    expect(tokens).toContain('VAL');
+    expect(wrapper.get('[role="table"]').attributes('aria-label')).toBe('transactionText');
+    expect(wrapper.findAll('[role="columnheader"]').map((cell) => cell.text())).toEqual([
+      'transaction.startTime',
+      'removeLiquidity.input',
+      'removeLiquidity.output',
+      'accountText',
+      '',
+    ]);
+    const cells = wrapper.findAll('[role="cell"]');
+    expect(cells).toHaveLength(5);
+    expect(cells[1].getComponent(FormattedAmountWithFiatValueStub).props()).toMatchObject({
+      assetSymbol: 'XOR',
+      fiatValue: '10',
+    });
+    expect(cells[2].getComponent(FormattedAmountWithFiatValueStub).props()).toMatchObject({
+      assetSymbol: 'VAL',
+      fiatValue: '20',
+    });
+    expect(cells[3].getComponent(FormattedAddressStub).props('value')).toBe('addr-1');
+    expect(cells[4].get('.links-dropdown').attributes('aria-label')).toBe('transaction.title');
     expect(wrapper.getComponent(HistoryPaginationStub).props('total')).toBe(1);
     expect(wrapper.find('.swap-transactions-widget__empty').exists()).toBe(false);
 
     wrapper.unmount();
   });
 
-  it('keeps swap transaction history in table layout instead of generated card rows', async () => {
-    mockGetHistory.mockResolvedValue({
-      nodes: [],
-      totalCount: 0,
-    });
+  it('keeps full symbols, values and the correct account together when changing pages', async () => {
+    const nodes = Array.from({ length: 6 }, (_, index) => ({
+      id: `swap-${index}`,
+      blockId: `block-${index}`,
+      from: `account-${index}`,
+      symbol: 'XSTUSD',
+      symbol2: 'PSWAP',
+      amount: '100',
+      amount2: '26697.53',
+      payload: { amountUSD: '100', amount2USD: '3.86' },
+      startTime: Date.now(),
+    }));
+    mockGetHistory.mockResolvedValue({ nodes, totalCount: nodes.length });
+    mockParseHistoryItem.mockImplementation(async (node) => node);
 
     const wrapper = await mountWidget();
     await advanceFetchQueue();
 
-    expect(wrapper.getComponent(STableStub).props('adaptBreakpoint')).toBe(-1);
-    expect(wrapper.getComponent(STableStub).props('fit')).toBe(false);
+    expect(wrapper.findAll('[data-testid="table-row"]')).toHaveLength(5);
+    wrapper.getComponent(HistoryPaginationStub).vm.$emit('pagination-click', 'next');
+    await flushPromises();
 
+    expect(wrapper.findAll('[data-testid="table-row"]')).toHaveLength(1);
+    const row = wrapper.get('[data-testid="table-row"]');
+    expect(row.get('.formatted-address').text()).toBe('account-5');
+    expect(row.findAllComponents(FormattedAmountWithFiatValueStub).map((amount) => amount.props())).toEqual([
+      { assetSymbol: 'XSTUSD', value: '100', fiatValue: '100' },
+      { assetSymbol: 'PSWAP', value: '26,697.53', fiatValue: '3.86' },
+    ]);
+    expect(row.find('.tx-links .links-dropdown').exists()).toBe(true);
     wrapper.unmount();
+  });
+
+  it('reflows metadata within the card and leaves room for the explorer focus ring', () => {
+    expect(transactionsSource).toContain('container: swap-transactions / inline-size');
+    expect(transactionsSource).toMatch(/@container swap-transactions [^{]+\{\s*\.tx-row\s*\{[^}]*repeat\(2,/);
+    expect(transactionsSource).not.toMatch(/overflow(?:-x)?: (auto|scroll)/);
+    expect(transactionsSource).not.toMatch(/\.tx-(row|history|links)\s*\{[^}]*overflow: hidden/);
+    expect(transactionsSource).not.toContain('useScrollableTable');
+  });
+
+  it('keeps the account prefix visible in right-to-left layouts', () => {
+    expect(transactionsSource).toMatch(/\.tx-account :deep\(\.formatted-address\)\s*\{[^}]*direction: ltr;/);
   });
 
   it('shows the localized empty state without pagination after an empty history response', async () => {
@@ -400,9 +401,8 @@ describe('SwapTransactionsWidget', () => {
     const wrapper = await mountWidget();
     await advanceFetchQueue();
 
-    const tokens = wrapper.findAll('.explore-table-item-token').map((node) => node.text());
-    expect(tokens).toContain('XOR');
-    expect(tokens).toContain('VAL');
+    const tokens = wrapper.findAllComponents(FormattedAmountWithFiatValueStub);
+    expect(tokens.map((amount) => amount.props('assetSymbol'))).toEqual(['XOR', 'VAL']);
 
     const tokenLogos = wrapper.findAllComponents({ name: 'TokenLogoStub' });
     expect(tokenLogos).toHaveLength(2);

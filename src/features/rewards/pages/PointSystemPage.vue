@@ -15,10 +15,10 @@
             {{ t('connectWalletText') }}
           </s-button>
         </div>
-        <p v-else-if="!pointsReady" v-loading="loading" data-testid="points-unavailable" role="status">
-          {{ t('points.personalUnavailable') }}
+        <p v-else-if="!pointsReady" :data-testid="loading ? 'points-loading' : 'points-unavailable'" role="status">
+          {{ t(loading ? 'mst.loading' : 'points.personalUnavailable') }}
         </p>
-        <div v-else v-loading="loading">
+        <div v-else>
           <div class="points__card points__card-bridge" :style="bridgeCardStyles">
             <div class="points__card-header s-flex-column">
               <span class="points__card-title">{{ t('points.bridgeVolume') }}</span>
@@ -368,15 +368,6 @@ onBeforeUnmount(() => {
   dataGeneration += 1;
 });
 </script>
-
-<style lang="scss">
-.container .points .el-loading-mask {
-  border-radius: var(--s-border-radius-mini);
-  margin-left: -$inner-spacing-mini;
-  width: calc(100% + $inner-spacing-medium);
-  height: calc(100% - $inner-spacing-mini);
-}
-</style>
 
 <style lang="scss" scoped>
 .points {

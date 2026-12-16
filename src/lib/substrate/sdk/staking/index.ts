@@ -834,7 +834,7 @@ export class StakingModule<T> {
     ];
     const call = this.root.api.tx.utility.batchAll(transactions);
 
-    return await this.root.getTransactionFee(call);
+    return await this.root.getTransactionFee(call, { strict: true });
   }
 
   /**
@@ -948,7 +948,7 @@ export class StakingModule<T> {
   }
 
   public async getNominateNetworkFee(args: { validators: string[] }): Promise<CodecString> {
-    return await this.root.getTransactionFee(this.root.api.tx.staking.nominate(args.validators));
+    return await this.root.getTransactionFee(this.root.api.tx.staking.nominate(args.validators), { strict: true });
   }
 
   /**
@@ -1035,6 +1035,6 @@ export class StakingModule<T> {
       transactions.unshift(setPayeeTransaction);
     }
     const call = transactions.length > 1 ? this.root.api.tx.utility.batchAll(transactions) : transactions[0];
-    return await this.root.getTransactionFee(call);
+    return await this.root.getTransactionFee(call, { strict: true });
   }
 }

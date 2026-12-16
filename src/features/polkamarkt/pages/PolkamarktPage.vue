@@ -328,7 +328,7 @@ watch(
 );
 
 watch(
-  [isConnected, accountAddress, runtimeEndpoint, polkaswapIndexerEndpoint],
+  [isConnected, accountAddress, runtimeApi, runtimeEndpoint, polkaswapIndexerEndpoint],
   () => {
     // Clear ownership synchronously: the ticket must never receive another account's positions.
     positions.value = [];
@@ -338,16 +338,25 @@ watch(
   { immediate: true, flush: 'sync' }
 );
 
-watch(selectedMarket, (market) => void refreshMarketHistory(market), { immediate: true });
+watch(
+  selectedMarket,
+  (market, previous) => {
+    if ((market?.chainId ?? market?.id) !== (previous?.chainId ?? previous?.id)) marketHistory.value = [];
+    void refreshMarketHistory(market);
+  },
+  { immediate: true }
+);
 
-watch(polkaswapIndexerEndpoint, (endpoint, previousEndpoint) => {
-  if (!endpoint || endpoint === previousEndpoint) return;
-
+// A different source may reuse the same market ID for a different contract.
+watch([runtimeApi, runtimeEndpoint, polkaswapIndexerEndpoint], () => {
+  markets.value = [];
+  refreshedRuntimeMarkets = false;
   void refreshMarkets();
 });
 
 watch(currentBlock, (block) => {
-  if (block <= 0 || refreshedRuntimeMarkets || !(runtimeApi.value || runtimeEndpoint.value)) return;
+  if (block <= 0 || marketsLoading.value || refreshedRuntimeMarkets || !(runtimeApi.value || runtimeEndpoint.value))
+    return;
 
   void refreshMarkets();
 });

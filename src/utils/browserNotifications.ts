@@ -11,7 +11,9 @@ export function isBrowserNotificationApiAvailable(): boolean {
  * Reads the live browser notification permission with a safe default for
  * runtimes that do not expose the Notification API.
  */
-export function getBrowserNotificationPermission(available = isBrowserNotificationApiAvailable()): NotificationPermission {
+export function getBrowserNotificationPermission(
+  available = isBrowserNotificationApiAvailable()
+): NotificationPermission {
   if (!available || !isBrowserNotificationApiAvailable()) return 'default';
 
   const permission = Notification.permission;
@@ -21,8 +23,8 @@ export function getBrowserNotificationPermission(available = isBrowserNotificati
 
 /**
  * Requests browser notification permission only when the browser can still
- * show a native prompt. Already granted or denied states return immediately,
- * which prevents stale "press Allow" overlays after the user has allowed.
+ * show a native prompt. If the request fails, use the live browser permission
+ * so a failure alone never counts as a grant or denial.
  */
 export async function requestBrowserNotificationPermission(
   setPromptVisibility?: BrowserNotificationPromptVisibility
@@ -41,6 +43,8 @@ export async function requestBrowserNotificationPermission(
 
   try {
     return (await Notification.requestPermission()) ?? getBrowserNotificationPermission(true);
+  } catch {
+    return getBrowserNotificationPermission(true);
   } finally {
     setPromptVisibility?.(false);
   }

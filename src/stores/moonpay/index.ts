@@ -1,24 +1,16 @@
 import { defineStore } from 'pinia';
 import { watch } from 'vue';
 
-import { FPNumber } from '@/lib/substrate/sdk';
 import { ethers } from 'ethers';
 
 import { EthAddress } from '@/consts';
 import { SmartContracts, SmartContractType } from '@/consts/evm';
 import type { BridgeTxData, MoonpayState } from '@/stores/moonpay/types';
 import { useWalletStore } from '@/stores/wallet';
-import {
-  MoonpayApi,
-  type MoonpayCurrency,
-  type MoonpayEVMTransferAssetData,
-  type MoonpayTransaction,
-} from '@/utils/moonpay';
+import { MoonpayApi, type MoonpayEVMTransferAssetData } from '@/utils/moonpay';
 import ethersUtil from '@/utils/ethers-util';
 import type { MoonpayNotifications } from '@/features/deposit/components/moonpay/consts';
 import type { Nullable, FnWithoutArgs } from '@/types/common';
-
-import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 
 const POLLING_INTERVAL = 15_000;
 // Request ownership stays in memory and is never part of persisted provider state.
@@ -76,11 +68,11 @@ export const useMoonpayStore = defineStore('moonpay', {
     async getTransactions(clearTransactions = false): Promise<void> {
       const walletStore = useWalletStore();
 
-      if (!walletStore.isLoggedIn || this.transactionsFetching || !this.api.publicKey) return;
-
       if (clearTransactions) {
         this.transactions = [];
       }
+      if (!walletStore.isLoggedIn || !walletStore.address || this.transactionsFetching || !this.api.publicKey) return;
+
       this.transactionsFetching = true;
       const api = this.api;
       const address = walletStore.address;
@@ -150,25 +142,20 @@ export const useMoonpayStore = defineStore('moonpay', {
         }
       };
     },
+    /** Return exact EVM base units for a successful transfer, before registered asset decimals are known. */
     async getTransactionTranserData(hash: string): Promise<Nullable<MoonpayEVMTransferAssetData>> {
       try {
-        console.info(`Moonpay: found latest moonpay transaction.\nChecking ethereum transaction by hash:\n${hash}`);
-
-        await ethersUtil.waitForEvmTransaction(hash);
+        const receipt = await ethersUtil.waitForEvmTransaction(hash);
+        if (receipt?.status !== 1 || receipt.hash.toLowerCase() !== hash.toLowerCase()) return null;
 
         const tx = await ethersUtil.getEvmTransaction(hash);
-
-        if (!tx) throw new Error(`Transaction "${hash}" not found`);
-
-        console.info('Moonpay: ethereum transaction data received:', tx);
+        if (!tx?.to || tx.hash.toLowerCase() !== hash.toLowerCase()) return null;
 
         if (tx.data === '0x') {
-          const { to: receiver, value } = tx;
-
           return {
-            amount: new FPNumber(value as any).toString(),
+            amount: tx.value.toString(),
             address: EthAddress,
-            to: receiver ?? '',
+            to: tx.to,
           };
         }
 
@@ -176,11 +163,11 @@ export const useMoonpayStore = defineStore('moonpay', {
         const inter = new ethers.Interface(abi);
         const decodedInput = inter.parseTransaction({ data: tx.data });
 
-        if (!decodedInput) throw new Error(`Unable to parse transaction data: "${tx.data}"`);
+        if (decodedInput?.name !== 'transfer') return null;
 
         return {
-          amount: new FPNumber(decodedInput.args.getValue('value')).toString(),
-          address: tx.to ?? '',
+          amount: decodedInput.args.getValue('value').toString(),
+          address: tx.to,
           to: decodedInput.args.getValue('to'),
         };
       } catch (error) {

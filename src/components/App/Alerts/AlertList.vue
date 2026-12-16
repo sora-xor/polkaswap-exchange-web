@@ -10,7 +10,10 @@
             <span class="condition">{{ getDescription(alert) }}</span>
           </template>
           <template #description>
-            <span class="current-price">{{ getInfo(alert) }}</span>
+            <span class="current-price">
+              <template v-if="prices[index]">{{ prices[index] }}</template>
+              <market-unavailable v-else />
+            </span>
           </template>
           <div class="alerts-list__type">{{ getType(alert) }}</div>
           <s-popover-panel
@@ -59,12 +62,14 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { useNotification } from '@/composables/useNotification';
 import { useTranslation } from '@/composables/useTranslation';
-import { MAX_ALERTS_NUMBER, ZeroStringValue } from '@/consts';
+import { MAX_ALERTS_NUMBER } from '@/consts';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
+import { getAlertPrice, getAlertThreshold } from '@/stores/wallet/alerts';
 import type { Nullable } from '@/types/common';
-import { calcPriceChange, showMostFittingValue, toPrecision } from '@/utils';
+import { calcPriceChange, toPrecision } from '@/utils';
 
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { Alert, WhitelistIdsBySymbol } from '@/lib/soraneo-wallet/src/types/common';
@@ -134,13 +139,19 @@ function getDescription(alert: Alert) {
     : t('alerts.onRaiseDesc', { token: alert.token, price: `$${alert.price}` });
 }
 
+const prices = computed(() => alerts.value.map(getInfo));
+
+/** A missing quote has no price or percentage. A reported zero has no percentage base. */
 function getInfo(alert: Alert): string | undefined {
-  const desiredPrice = new FPNumber(alert.price);
-  const asset = getAsset(whitelistIdsBySymbol.value[alert.token]);
-  const currentPrice = FPNumber.fromCodecValue(getAssetFiatPrice(asset) ?? ZeroStringValue);
+  const desiredPrice = getAlertThreshold(alert.price);
+  const address = whitelistIdsBySymbol.value[alert.token.toUpperCase()];
+  const asset = getAsset(address);
+  const currentPrice = getAlertPrice(walletStore.fiatPriceObject, asset?.address ?? address);
+  if (!currentPrice || !desiredPrice) return;
+  if (currentPrice.isZero()) return `${t('alerts.currentPrice')}: $0`;
   const priceChange = calcPriceChange(desiredPrice, currentPrice);
   const priceChangeFormatted = toPrecision(priceChange, 2).toString();
-  const currentPriceFormatted = showMostFittingValue(currentPrice);
+  const currentPriceFormatted = currentPrice.toLocaleString(FPNumber.DEFAULT_PRECISION);
 
   return `${priceChangeFormatted}% · ${t('alerts.currentPrice')}: $${currentPriceFormatted}`;
 }
@@ -180,11 +191,6 @@ function handleTopUpNotifs(value: boolean): void {
   }
 
   settingsStore.setDepositNotifications(value);
-}
-
-function getAssetFiatPrice(asset: AccountAsset | undefined): Nullable<string> {
-  if (!asset) return null;
-  return (walletStore.fiatPriceObject as Record<string, string> | undefined)?.[asset.address] ?? null;
 }
 
 onMounted(() => {

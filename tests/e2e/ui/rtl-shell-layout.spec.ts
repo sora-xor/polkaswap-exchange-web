@@ -3,6 +3,30 @@ import { expect, test } from '@playwright/test';
 import { ensureAppLoaded, ipfsEntryUrl, preparePage } from './support/ipfs';
 
 for (const locale of ['en', 'ar']) {
+  test(`${locale}: Staking loader stays centered on desktop and mobile`, async ({ page }) => {
+    // Keep the configured node pending with the mock socket so the real loading mask stays visible.
+    await preparePage(page);
+    await page.addInitScript((language) => localStorage.setItem('dexSettings.language', language), locale);
+    await page.goto(`${ipfsEntryUrl}#/staking/sora`);
+    const spinner = page.locator('.sora-staking-container > .el-loading-mask > .el-loading-spinner');
+    await expect(spinner).toHaveCSS('direction', locale === 'ar' ? 'rtl' : 'ltr');
+
+    for (const width of [1366, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(spinner).toBeVisible();
+      const offset = await spinner.evaluate((element) => {
+        const card = element.closest('.sora-staking-container')!.getBoundingClientRect();
+        const box = element.getBoundingClientRect();
+        return {
+          x: box.x + box.width / 2 - (card.x + card.width / 2),
+          y: box.y + box.height / 2 - (card.y + card.height / 2),
+        };
+      });
+      expect(Math.abs(offset.x)).toBeLessThan(1);
+      expect(Math.abs(offset.y)).toBeLessThan(1);
+    }
+  });
+
   test(`${locale}: sidebar controls stay inside the viewport across responsive and zoom widths`, async ({ page }) => {
     await preparePage(page, { stubRuntimeEnv: true });
     await page.addInitScript((language) => {
@@ -36,5 +60,29 @@ for (const locale of ['en', 'ar']) {
       expect(collapse!.x).toBeGreaterThanOrEqual(0);
       expect(collapse!.x + collapse!.width).toBeLessThanOrEqual(width);
     }
+  });
+}
+
+for (const [locale, direction] of Object.entries({ en: 'ltr', dv: 'rtl' })) {
+  test(`${locale}: the selected Polkamarkt icon keeps its gap on the label side`, async ({ page }) => {
+    await preparePage(page, { stubRuntimeEnv: true });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript((language) => localStorage.setItem('dexSettings.language', language), locale);
+    await page.goto(`${ipfsEntryUrl}#/polkamarkt`);
+
+    const item = page.locator('.app-sidebar .is-active a[href="#/polkamarkt"]');
+    const label = item.locator('.sidebar-item-content__label');
+    await label.waitFor({ state: 'visible' });
+    await expect(item).toHaveCSS('direction', direction);
+    const gap = await item.evaluate((row, dir) => {
+      const icon = row.querySelector('.icon-container')!.getBoundingClientRect();
+      const text = row.querySelector('.sidebar-item-content__label')!.getBoundingClientRect();
+      return dir === 'rtl' ? icon.left - text.right : text.left - icon.right;
+    }, direction);
+    expect(gap).toBeCloseTo(12);
+
+    await page.setViewportSize({ width: 720, height: 800 });
+    await expect(item.locator('.icon-container')).toBeVisible();
+    await expect(label).toBeHidden();
   });
 }

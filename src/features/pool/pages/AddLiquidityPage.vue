@@ -14,7 +14,6 @@
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useLoading } from '@/composables/useLoading';
 import { useTranslation } from '@/composables/useTranslation';
 import { useSelectedTokensRoute } from '@/shared/navigation/useSelectedTokensRoute';
 import { usePoolStore } from '@/stores/pool';
@@ -40,7 +39,6 @@ const props = withDefaults(defineProps<{ parentLoading?: boolean }>(), { parentL
 
 const router = useRouter();
 const { t } = useTranslation();
-const { loading, withParentLoading } = useLoading({ parentLoading: () => props.parentLoading });
 const poolStore = usePoolStore();
 const walletStore = useWalletStore();
 
@@ -58,7 +56,7 @@ const { firstRouteAddress, secondRouteAddress, isValidRoute, parseCurrentRoute, 
     await setDataFromLiquidity({ firstAddress, secondAddress });
   });
 
-const containerLoading = computed(() => props.parentLoading || loading.value);
+const containerLoading = computed(() => props.parentLoading);
 
 const handleBack = () => {
   router.push({ name: PoolPageNames.Pool });
@@ -74,15 +72,17 @@ watch([firstToken, secondToken], ([first, second]) => {
   updateRouteAfterSelectTokens(first, second);
 });
 
-onMounted(async () => {
-  await withParentLoading(async () => {
-    parseCurrentRoute();
+/** Resolve the initial route once the wallet has finished loading. */
+const initializePair = async () => {
+  parseCurrentRoute();
+  const firstAddress = isValidRoute.value && firstRouteAddress.value ? firstRouteAddress.value : '';
+  const secondAddress = isValidRoute.value && secondRouteAddress.value ? secondRouteAddress.value : '';
+  await setDataFromLiquidity({ firstAddress, secondAddress });
+};
 
-    const firstAddress = isValidRoute.value && firstRouteAddress.value ? firstRouteAddress.value : '';
-    const secondAddress = isValidRoute.value && secondRouteAddress.value ? secondRouteAddress.value : '';
-
-    await setDataFromLiquidity({ firstAddress, secondAddress });
-  });
+onMounted(() => {
+  if (props.parentLoading) watch(() => props.parentLoading, initializePair, { once: true });
+  else void initializePair();
 });
 
 onBeforeUnmount(() => {

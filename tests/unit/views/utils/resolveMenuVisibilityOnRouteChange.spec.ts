@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveMenuVisibilityOnRouteChange } from '@/views/utils/resolveMenuVisibilityOnRouteChange';
+import { resolveMenuVisibilityOnRouteChange } from '@/app/shell/policies/resolveMenuVisibilityOnRouteChange';
 
 describe('resolveMenuVisibilityOnRouteChange', () => {
   it('keeps menu closed when it is already hidden', () => {

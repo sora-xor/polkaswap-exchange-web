@@ -9,6 +9,8 @@ import { of } from 'rxjs';
 import { encodeAddress } from '@polkadot/util-crypto';
 import { FPNumber } from '@/lib/substrate/math';
 import { createPolkaswapAgentApi, type AgentTradingDependencies } from '@/features/agent-trading/service';
+import { createBotTradingController } from '@/features/bot-trading/controller';
+import { fetchBotMarketSnapshot } from '@/features/bot-trading/market';
 import { assertPrepared } from '@/features/bot-trading/policy';
 import { assertTradeFunds, remainingFeeReserveCodec, spendableHoldingCodec } from '@/features/bot-trading/allocation';
 import {
@@ -17,10 +19,19 @@ import {
   type BotLiveExecutor,
   type BotLiveDependencies,
 } from '@/features/bot-trading/live';
-import { recordGoalProgress, reserveOrder, settleOrder, type BotStorage } from '@/features/bot-trading/storage';
+import {
+  assertSmartAllocation,
+  cancelLocallyUnbroadcastSubmittedOrder,
+  recordGoalProgress,
+  reserveOrder,
+  saveBotRecord,
+  settleOrder,
+  type BotStorage,
+} from '@/features/bot-trading/storage';
 import { executionBot, executionOrder } from './execution-fixtures';
+import { smartCandles, smartExecutionBot } from './smart-execution-fixtures';
 import { KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
-import type { BotOrder } from '@/features/bot-trading/types';
+import type { BotDefinition, BotOrder } from '@/features/bot-trading/types';
 import { toCodec } from '@/features/bot-trading/amounts';
 import {
   advanceDiscoveryCampaign,
@@ -50,8 +61,8 @@ const receipts = () => [
 ];
 
 /** Exercise the actual prepare service against a mocked SDK; envelopes are never hand-built here. */
-function agentHarness(network = '0xgenesis') {
-  const bot = executionBot();
+function agentHarness(network = '0xgenesis', smart?: BotDefinition) {
+  const bot = smart ?? executionBot();
   bot.network = network;
   const assets = [bot.assetIn, bot.assetOut, XOR].map((a) => ({
     ...a,
@@ -60,7 +71,13 @@ function agentHarness(network = '0xgenesis') {
     isMintable: true,
     balance: { transferable: '1000000000000000000000' },
   }));
-  const settings = { nodeIsConnected: true, blockNumber: 42, isWalletLoaded: true, slippageTolerance: '5' };
+  const settings = {
+    nodeIsConnected: true,
+    blockNumber: 42,
+    isWalletLoaded: true,
+    slippageTolerance: '5',
+    appConnection: { node: { address: 'wss://example.test' } },
+  };
   const wallet = {
     address: bot.account,
     source: 'polkadot-js',
@@ -70,20 +87,40 @@ function agentHarness(network = '0xgenesis') {
     accountAssetsAddressTable: Object.fromEntries(assets.map((a) => [a.address, a])),
     networkFees: { Swap: '100000000000000000' },
   };
+  const smartQuote = { buyOutput: '1.6', sellOutput: '3.976', impact: '-1.00' };
   const quote = {
     isAvailable: true,
     liquiditySources: ['XYKPool'],
-    quote: () => ({
-      dexId: 0,
-      result: {
-        amount: '2000000000000000000',
-        amountWithoutImpact: '2000000000000000000',
-        fee: '0',
-        rewards: [],
-        route: ['0xin', '0xout'],
-        distribution: [],
-      },
-    }),
+    quote: (input: string, output: string, amount: string) => {
+      if (smart) {
+        const buy = input === XOR.address;
+        const ceiling = buy && amount === '3';
+        const outcome = ceiling ? '1.98' : buy ? smartQuote.buyOutput : smartQuote.sellOutput;
+        const fee = ceiling ? '0.018' : buy ? '0.0141' : '0.024';
+        return {
+          dexId: 0,
+          result: {
+            amount: toCodec(outcome, 18),
+            amountWithoutImpact: toCodec(ceiling ? '2' : outcome, 18),
+            fee: toCodec(fee, 18),
+            rewards: [],
+            route: [input, output],
+            distribution: [[{ market: 'XYKPool', income: amount, outcome, fee, input, output }]],
+          },
+        };
+      }
+      return {
+        dexId: 0,
+        result: {
+          amount: '2000000000000000000',
+          amountWithoutImpact: '2000000000000000000',
+          fee: '0',
+          rewards: [],
+          route: ['0xin', '0xout'],
+          distribution: [],
+        },
+      };
+    },
   };
   const preparePaymentInfo = vi.fn(async (_address: string) => ({
     partialFee: { toString: () => '100000000000000000' },
@@ -106,7 +143,7 @@ function agentHarness(network = '0xgenesis') {
       getSwapQuoteObservable: () => of(quote),
       getMinMaxValue: (_a: unknown, _b: unknown, _in: string, out: string, _side: boolean, slip: string) =>
         new FPNumber(out).mul(new FPNumber('1').sub(new FPNumber(slip).div(new FPNumber('100')))).toCodecString(),
-      getPriceImpact: () => '-1.00',
+      getPriceImpact: () => smartQuote.impact,
     },
   };
   const deps = {
@@ -118,21 +155,28 @@ function agentHarness(network = '0xgenesis') {
     now: () => Date.now(),
     delay: async () => undefined,
   } as unknown as AgentTradingDependencies;
-  return { agent: createPolkaswapAgentApi(deps), bot, wallet, settings, preparePaymentInfo };
+  return { agent: createPolkaswapAgentApi(deps), bot, wallet, settings, preparePaymentInfo, smartQuote };
 }
-function liveHarness(network?: string) {
-  const { agent, bot, wallet, settings, preparePaymentInfo } = agentHarness(network);
+function liveHarness(network?: string, smart?: BotDefinition) {
+  const { agent, bot, wallet, settings, preparePaymentInfo, smartQuote } = agentHarness(network, smart);
   const ledger = { bots: [clone(bot)], orders: [] as BotOrder[] };
   const operations: string[] = [];
   const storage: BotStorage = {
     listBots: vi.fn(async () => clone(ledger.bots)),
     saveGoalProgress: vi.fn(async (id, goal, state) => recordGoalProgress(ledger, id, goal, state)),
     saveBot: vi.fn(async (bot) => {
-      ledger.bots = [clone(bot)];
+      if (smart) saveBotRecord(ledger, bot);
+      else ledger.bots = [clone(bot)];
     }),
     deleteBot: vi.fn(),
     listOrders: vi.fn(async () => clone(ledger.orders)),
-    allocate: vi.fn(async (b) => {
+    allocate: vi.fn(async (b, _balances, reviewed) => {
+      if (smart)
+        assertSmartAllocation(
+          ledger.bots.find((item) => item.id === b.id),
+          b,
+          reviewed
+        );
       ledger.bots = [clone(b)];
     }),
     reserve: vi.fn(async (o, balances) => {
@@ -140,9 +184,16 @@ function liveHarness(network?: string) {
       operations.push('reserve');
     }),
     markSigned: vi.fn(async (id, txHash, signedAtBlock, signedEnvelopeDigest, signedCallHex) => {
-      Object.assign(ledger.orders.find((o) => o.id === id)!, {
-        status: 'signed', txHash, signedAtBlock, signedEnvelopeDigest, signedCallHex,
-      });
+      Object.assign(
+        ledger.orders.find((o) => o.id === id)!,
+        {
+          status: 'signed',
+          txHash,
+          signedAtBlock,
+          signedEnvelopeDigest,
+          signedCallHex,
+        }
+      );
       operations.push('persist-hash');
     }),
     markSubmitted: vi.fn(async (id) => {
@@ -168,7 +219,11 @@ function liveHarness(network?: string) {
     hash: { toHex: () => `0x${'1'.repeat(64)}` },
     send: vi.fn(async (callback) => {
       operations.push('broadcast');
-      callback({ status: { isFinalized: true, asFinalized: { toHex: () => `0x${'2'.repeat(64)}` } }, txIndex: 0, events: receipts() });
+      callback({
+        status: { isFinalized: true, asFinalized: { toHex: () => `0x${'2'.repeat(64)}` } },
+        txIndex: 0,
+        events: receipts(),
+      });
       return vi.fn();
     }),
   };
@@ -179,20 +234,44 @@ function liveHarness(network?: string) {
   const release = vi.fn();
   const overrides = {
     agent,
-    market: vi.fn(async () => ({ timestamp: Date.now(), close: '0.5', feeClose: '1' })),
+    market: smart
+      ? vi.fn(fetchBotMarketSnapshot)
+      : vi.fn(async () => ({ timestamp: Date.now(), close: '0.5', feeClose: '1', guardedImpactPercent: '1' })),
+    history: vi.fn(async () => ({
+      candles: smartCandles(Date.now()),
+      missing: 0,
+      denominationVerified: true,
+      identity: { genesisHash: bot.network, denominator: bot.smartDenominator },
+    })),
+    identity: vi.fn(async () => ({
+      key: 'test',
+      genesisHash: bot.network,
+      currentDenominator: bot.smartDenominator,
+      finalizedAt: Date.now(),
+      assertCurrent: () => undefined,
+    })),
     signer: vi.fn(async () => ({ sign, lock })),
     build: () => tx,
     balances: async () => clone(ledger.bots[0].portfolio.holdings),
     block: vi.fn(async () => 42),
-    receipt: vi.fn(async (order, candidate) => candidate ? {
-      success: true,
-      outputCodec: '2000000000000000000',
-      actualFeeCodec: '100000000000000000',
-      finalized: {
-        blockHash: candidate, blockNumber: 43, extrinsicIndex: 0,
-        txHash: order.txHash!, signedEnvelopeDigest: order.signedEnvelopeDigest!,
-      },
-    } : null),
+    receipt: vi.fn(async (order, candidate) =>
+      candidate
+        ? {
+            success: true,
+            outputCodec: smart
+              ? toCodec(order.inputAsset === XOR.address ? '1.6' : '3.976', 18)
+              : '2000000000000000000',
+            actualFeeCodec: '100000000000000000',
+            finalized: {
+              blockHash: candidate,
+              blockNumber: 43,
+              extrinsicIndex: 0,
+              txHash: order.txHash!,
+              signedEnvelopeDigest: order.signedEnvelopeDigest!,
+            },
+          }
+        : null
+    ),
     acquire: vi.fn(async () => release),
   } as unknown as BotLiveDependencies;
   const executor = createBotLiveExecutor(storage, agent, overrides);
@@ -210,6 +289,7 @@ function liveHarness(network?: string) {
     agent,
     bot,
     wallet,
+    smartQuote,
     settings,
     preparePaymentInfo,
   };
@@ -284,6 +364,242 @@ beforeEach(() => {
 });
 afterEach(() => {
   for (const bot of bots.splice(0)) bot.dispose();
+});
+
+describe('live Smart end-to-end decision and signing boundaries', () => {
+  const buy = { action: 'buy', amount: '2.35', reason: 'bots.rules.entryMatch' } as const;
+  const at = Date.UTC(2026, 11, 15, 14, 7);
+  const HOUR = 3_600_000;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(at);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  /** Persist the review, then let the controller consume the completed close before handing off. */
+  function setup() {
+    const bot = smartExecutionBot(at);
+    bot.status = 'idle';
+    bot.sessionExpiresAt = 0;
+    const h = liveHarness(bot.network, bot);
+    /** Write through the same durable merge used by a controller tick. */
+    const consume = () => {
+      const current = clone(h.ledger.bots[0]);
+      current.state.lastEvaluatedAt = Date.now();
+      current.state.lastRuleObservationAt = Math.floor(Date.now() / HOUR) * HOUR;
+      current.portfolio.guardPeakCodec ??= current.portfolio.initial[XOR.address];
+      saveBotRecord(h.ledger, current);
+    };
+    const start = async () => {
+      await h.executor.authorize(h.bot);
+      consume();
+    };
+    return { ...h, consume, start };
+  }
+
+  it('executes one dynamic order, resumes its exact lot and settles the sale through the controller and agent', async () => {
+    const h = setup();
+    const template = clone(h.bot);
+    const denomination = { genesisHash: template.network, denominator: template.smartDenominator! };
+    template.mode = 'paper';
+    template.network = 'paper';
+    template.account = 'paper';
+    delete template.smartDenominator;
+    delete template.extendedSession;
+    delete template.research;
+    const controller = createBotTradingController({
+      agent: h.agent,
+      storage: h.storage,
+      live: h.executor,
+      history: h.overrides.history,
+      identity: h.overrides.identity,
+      market: h.overrides.market,
+      ai: vi.fn(),
+      now: () => Date.now(),
+      isExternal: () => true,
+    });
+    try {
+      await controller.tick();
+      const expectedConnection = controller.readConnectionIdentity();
+      const draft = await controller.prepareLiveBot(template, h.bot.research!, denomination, {
+        sessionDurationMs: template.policy.sessionDurationMs,
+      });
+      const id = await controller.saveLiveBot(draft);
+      expect(h.overrides.signer).not.toHaveBeenCalled();
+      await controller.startBot(id, { expectedConnection });
+      expect(h.storage.allocate).toHaveBeenCalledWith(expect.objectContaining({ id }), expect.anything(), draft);
+      await controller.tick();
+      expect(controller.error.value).toBe('');
+      expect(h.tx.send).toHaveBeenCalledTimes(1);
+      expect(h.operations).toEqual(['reserve', 'sign', 'persist-hash', 'submitted', 'broadcast', 'settle']);
+      expect(h.ledger.orders[0]).toMatchObject({ botId: id, status: 'confirmed', inputCodec: toCodec('2.35', 18) });
+      expect(h.ledger.bots[0].portfolio).toMatchObject({
+        openLotPrincipalCodec: toCodec('2.35', 18),
+        openLotFeeCodec: toCodec('0.1', 18),
+        holdings: { [XOR.address]: toCodec('7.55', 18), [h.bot.assetOut.address]: toCodec('1.6', 18) },
+      });
+      expect(h.ledger.bots[0].equity.at(-1)?.liquidation?.status).toBe('quoted');
+      vi.setSystemTime(at + 60_000);
+      await controller.tick();
+      expect(h.tx.send).toHaveBeenCalledTimes(1);
+      const end = h.ledger.bots[0].sessionExpiresAt;
+      await controller.pauseBot(id);
+      vi.setSystemTime(at + HOUR);
+      await controller.tick();
+      h.tx.hash.toHex = () => '0x' + '3'.repeat(64);
+      await controller.startBot(id, { continueRun: true });
+      await controller.tick();
+      expect(controller.error.value).toBe('');
+      expect(h.tx.send).toHaveBeenCalledTimes(2);
+      const closed = h.ledger.bots[0];
+      expect(closed.sessionExpiresAt).toBe(end);
+      expect(closed.portfolio.holdings).toEqual({
+        [XOR.address]: toCodec('11.426', 18),
+        [h.bot.assetOut.address]: '0',
+      });
+      expect(closed.portfolio.feesPaidCodec).toBe(toCodec('0.2', 18));
+      expect(closed.portfolio.openLotPrincipalCodec).toBeUndefined();
+      expect(closed.portfolio.openLotFeeCodec).toBeUndefined();
+      expect(closed.portfolio.guardPeakCodec).toBe(toCodec('11.426', 18));
+    } finally {
+      controller.dispose();
+    }
+  });
+
+  it('never authorizes a second order on a consumed close after resuming', async () => {
+    const h = setup();
+    await h.start();
+    const saved = h.ledger.bots[0];
+    h.executor.stop(h.bot.id);
+    saved.status = 'paused';
+    await h.executor.authorize(saved, undefined, { endsAt: saved.sessionExpiresAt });
+    await expect(h.executor.execute(saved, buy)).rejects.toThrow('bots.errors.stale');
+    expect(h.sign).not.toHaveBeenCalled();
+    expect(h.tx.send).not.toHaveBeenCalled();
+  });
+
+  it.each(['wrong size', 'low output', 'high impact'] as const)(
+    'consumes the signal without reserving, signing or retrying a %s buy',
+    async (scenario) => {
+      const h = setup();
+      await h.start();
+      if (scenario === 'low output') h.smartQuote.buyOutput = '0.01';
+      if (scenario === 'high impact') h.smartQuote.impact = '-2.500000000000000001';
+      await h.executor.execute(h.bot, scenario === 'wrong size' ? { ...buy, amount: '2' } : buy);
+      expect(h.ledger.bots[0].status).toBe('running');
+      expect(h.storage.reserve).not.toHaveBeenCalled();
+      expect(h.sign).not.toHaveBeenCalled();
+      expect(h.tx.send).not.toHaveBeenCalled();
+      await expect(h.executor.execute(h.bot, buy)).rejects.toThrow('bots.errors.stale');
+    }
+  );
+
+  it('refuses a drifted grant and expired fee review before unlocking', async () => {
+    const h = setup();
+    await expect(h.executor.authorize({ ...h.bot, smartDenominator: '1' })).rejects.toThrow('bots.errors.session');
+    vi.setSystemTime(at + 300_000);
+    await expect(h.executor.authorize(h.bot)).rejects.toThrow('bots.errors.stale');
+    expect(h.overrides.signer).not.toHaveBeenCalled();
+  });
+
+  it('drops the grant if the wallet prompt outlasts the reviewed fee', async () => {
+    const h = setup();
+    const signer = vi.mocked(h.overrides.signer).getMockImplementation()!;
+    vi.mocked(h.overrides.signer).mockImplementationOnce(async (...args) => {
+      vi.setSystemTime(at + 300_000);
+      return signer(...args);
+    });
+    await expect(h.executor.authorize(h.bot)).rejects.toThrow('bots.errors.stale');
+    expect(h.storage.allocate).not.toHaveBeenCalled();
+    expect(h.lock).toHaveBeenCalled();
+    expect(h.sign).not.toHaveBeenCalled();
+  });
+
+  it('keeps the final twelve hours for exits even on a matching buy signal', async () => {
+    const h = setup();
+    await h.start();
+    vi.setSystemTime(h.ledger.bots[0].sessionExpiresAt - 12 * HOUR);
+    h.consume();
+    await h.executor.execute(h.bot, buy);
+    expect(h.ledger.bots[0].status).toBe('running');
+    expect(h.storage.reserve).not.toHaveBeenCalled();
+    expect(h.sign).not.toHaveBeenCalled();
+  });
+
+  it('rechecks the finalized denomination even if the wallet remains connected', async () => {
+    const h = setup();
+    await h.start();
+    vi.mocked(h.overrides.identity).mockResolvedValue({
+      key: 'changed',
+      genesisHash: h.bot.network,
+      currentDenominator: '7',
+      finalizedAt: at,
+      assertCurrent: () => undefined,
+    });
+    await expect(h.executor.execute(h.bot, buy)).rejects.toThrow('bots.errors.denomination');
+    expect(h.sign).not.toHaveBeenCalled();
+    expect(h.tx.send).not.toHaveBeenCalled();
+    expect(h.ledger.orders[0].unbroadcast).toBe(true);
+  });
+
+  it('withholds a signed order when the durable peak changes while the wallet is prompting', async () => {
+    const h = setup();
+    await h.start();
+    h.sign.mockImplementationOnce(async () => {
+      h.ledger.bots[0].portfolio.guardPeakCodec = toCodec('12', 18);
+      return h.tx;
+    });
+    await expect(h.executor.execute(h.bot, buy)).rejects.toThrow('bots.errors.stale');
+    expect(h.ledger.orders[0].unbroadcast).toBe(true);
+    expect(h.tx.send).not.toHaveBeenCalled();
+  });
+
+  it('rechecks price impact on a refreshed quote before broadcasting a signed buy', async () => {
+    const h = setup();
+    await h.start();
+    h.sign.mockImplementationOnce(async () => {
+      h.smartQuote.impact = '-2.51';
+      return h.tx;
+    });
+    await expect(h.executor.execute(h.bot, buy)).rejects.toThrow('bots.errors.policy');
+    expect(h.ledger.orders[0].unbroadcast).toBe(true);
+    expect(h.tx.send).not.toHaveBeenCalled();
+  });
+
+  it('cancels an unsent signature if the finalized provider changes during the submission write', async () => {
+    const h = setup();
+    await h.start();
+    let changed = false;
+    const identity = vi.mocked(h.overrides.identity).getMockImplementation()!;
+    vi.mocked(h.overrides.identity).mockImplementation(async () => ({
+      ...(await identity()),
+      assertCurrent: () => {
+        if (changed) throw new Error('bots.errors.stale');
+      },
+    }));
+    h.storage.cancelUnbroadcastSubmitted = vi.fn(async (id) => cancelLocallyUnbroadcastSubmittedOrder(h.ledger, id));
+    vi.mocked(h.storage.markSubmitted).mockImplementationOnce(async (id) => {
+      h.ledger.orders.find((item) => item.id === id)!.status = 'submitted';
+      changed = true;
+    });
+    await expect(h.executor.execute(h.bot, buy)).rejects.toThrow('bots.errors.stale');
+    expect(h.ledger.orders[0].unbroadcast).toBe(true);
+    expect(h.tx.send).not.toHaveBeenCalled();
+  });
+
+  it('will not sign a caller proposal without fresh pool evidence matching the stored close', async () => {
+    const h = setup();
+    await h.start();
+    vi.mocked(h.overrides.history).mockResolvedValueOnce({
+      candles: smartCandles(at).slice(1),
+      missing: 1,
+      denominationVerified: true,
+      identity: { genesisHash: h.bot.network, denominator: h.bot.smartDenominator! },
+    });
+    await expect(h.executor.execute(h.bot, buy)).rejects.toThrow('bots.errors.history');
+    expect(h.sign).not.toHaveBeenCalled();
+    expect(h.storage.reserve).not.toHaveBeenCalled();
+  });
 });
 
 describe('scoped live execution', () => {

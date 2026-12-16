@@ -14,6 +14,18 @@ replacement served HTTP 200 with `Access-Control-Allow-Origin: *` and covered
 all 49 selectable currencies other than chain-local XOR, including VEF, XAG,
 and XAU. There is no credential, proxy, new server runtime, or dependency.
 
+## Display currency
+
+Settings, the wallet and the amount formatter use the lowercase codes in
+`src/lib/soraneo-wallet/src/types/currency.ts`. Each picker row has a unique
+code that also identifies its rate. The wallet accepts older uppercase choices
+on load and defaults to `dai` for unknown codes. DAI and USD both use `$`.
+XOR uses the inverse of its token price.
+
+Changing the display currency recalculates the fiat balance and the fiat value
+of a draft from its token amount. This also applies when the fiat field has
+focus. Only editing the field converts a new fiat amount back into tokens.
+
 ## Refresh and failure behavior
 
 - Existing adapters refresh after 15 minutes and share one in-flight request.
@@ -32,6 +44,12 @@ and XAU. There is no credential, proxy, new server runtime, or dependency.
   A cache outside this bound follows the existing DAI-only display fallback.
 
 ## Verification
+
+`tests/unit/components/App/Settings/SelectCurrencyDialog.spec.ts` clicks the
+real picker rows and checks the saved choice, symbol and converted amount
+against fixed rates. Only the selected row has a filled dot and
+`aria-checked="true"`. Filtering out that row hides the dot until the row
+returns. `TokenInput.spec.ts` checks draft preservation.
 
 `tests/unit/services/currency/rates.spec.ts` covers payload validation, real
 DAI-relative values, concurrency, HTTP failure/backoff, timeout, and recovery.

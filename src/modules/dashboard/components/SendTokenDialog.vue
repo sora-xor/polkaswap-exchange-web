@@ -30,6 +30,7 @@
         v-model="comment"
         :rows="4"
         :maxlength="128"
+        :aria-invalid="!validComment"
         :disabled="loading"
         @keypress="handleCommentInput"
       ></s-input>
@@ -61,31 +62,38 @@
         :label-tooltip="t('networkFeeTooltipText')"
         :value="networkFeeFormatted"
         :asset-symbol="xorSymbol"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
+        :fiat-value="networkFee === null ? undefined : getFiatAmountByCodecString(networkFee)"
         is-formatted
-      ></InfoLine>
+      >
+        <template v-if="networkFee === null">{{ t('noDataText') }}</template>
+      </InfoLine>
     </div>
   </DialogBase>
 </template>
 
 <script lang="ts" setup>
+import { FPNumber } from '@/lib/substrate/math';
 import { Operation } from '@/lib/substrate/sdk';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { isTransferRecipient, transferUnits } from '@/lib/substrate/sdk/assets/transfer';
 import { api } from '@/lib/soraneo-wallet/src/api';
+import { useAssetSubmission } from '@/lib/soraneo-wallet/src/composables/useAssetSubmission';
+import { isBalanceCodec } from '@/lib/soraneo-wallet/src/util/assetAmount';
 import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue';
 
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
-import { HundredNumber, ObjectInit, ZeroStringValue } from '@/consts';
+import { HundredNumber, ZeroStringValue } from '@/consts';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import type { OwnedAsset } from '@/modules/dashboard/types';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
-import { getMaxValue, hasInsufficientBalance, isMaxButtonAvailable } from '@/utils';
+import { useWalletStore } from '@/stores/wallet';
+import { getMaxBalance, isMaxButtonAvailable } from '@/utils';
 
 import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
-import type { CodecString, NetworkFeesObject } from '@/lib/substrate/sdk';
+import type { CodecString } from '@/lib/substrate/sdk';
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
@@ -97,22 +105,23 @@ const AddressBookInput = WalletComponentAddressBookInput;
 
 const props = withDefaults(
   defineProps<{
-    balance?: CodecString;
+    balance?: Nullable<CodecString>;
     editableFiat?: boolean;
-    asset?: OwnedAsset;
+    asset?: Nullable<OwnedAsset>;
   }>(),
   {
     balance: ZeroStringValue,
     editableFiat: false,
-    asset: () => ObjectInit as OwnedAsset,
+    asset: null,
   }
 );
 
 const { t } = useTranslation();
-const { loading, withNotifications } = useTransaction();
-const { getFPNumber, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
+const { loading: transactionLoading, withNotifications } = useTransaction();
+const { formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
 const settingsStore = useSettingsStore();
 const assetsStore = useAssetsStore();
+const wallet = useWalletStore();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const value = ref('');
@@ -122,74 +131,87 @@ const tokenInput = ref<InstanceType<typeof TokenInputComponent> | null>(null);
 
 const xorSymbol = XOR.symbol;
 const asset = computed(() => props.asset);
-const balance = computed(() => props.balance ?? ZeroStringValue);
+const balance = computed(() => (isBalanceCodec(props.balance) ? props.balance : null));
 const editableFiat = computed(() => props.editableFiat);
-const tokenDecimals = computed(() => asset.value?.decimals);
 
-const networkFees = computed(() => settingsStore.networkFees as NetworkFeesObject | undefined);
 const accountXor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
-
-const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.XorlessTransfer] ?? ZeroStringValue);
-const fpNetworkFee = computed(() => getFPNumberFromCodec(networkFee.value));
-const xorBalance = computed(() => getFPNumberFromCodec(accountXor.value?.balance?.transferable ?? ZeroStringValue));
+const { networkFee, isInsufficientXorForFee, unavailable, submitting, submitAsset } = useAssetSubmission(
+  Operation.XorlessTransfer,
+  () => [
+    isVisible.value,
+    settingsStore.nodeIsConnected,
+    wallet.isLoggedIn,
+    wallet.source,
+    asset.value?.address,
+    asset.value?.decimals,
+    asset.value?.symbol,
+    value.value,
+    address.value,
+    comment.value,
+  ]
+);
+const loading = computed(() => transactionLoading.value || submitting.value);
 
 const tokenSymbol = computed(() => asset.value?.symbol ?? '');
 const title = computed(() => `Send ${tokenSymbol.value}`);
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
+const networkFeeFormatted = computed(() =>
+  networkFee.value === null ? undefined : formatCodecNumber(networkFee.value)
+);
 
 const assetWithBalance = computed<Nullable<AccountAsset>>(() => {
-  if (!asset.value) return null;
-  return { ...asset.value, balance: { transferable: balance.value } } as unknown as AccountAsset;
+  if (!asset.value?.address || balance.value === null) return null;
+  const { decimals } = asset.value;
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > FPNumber.DEFAULT_PRECISION) return null;
+  let transferable = balance.value;
+  if (asset.value.address === XOR.address) {
+    const current = wallet.accountAssetsAddressTable?.[XOR.address]?.balance?.transferable;
+    if (!isBalanceCodec(current)) return null;
+    if (BigInt(current) < BigInt(transferable)) transferable = current;
+  }
+  return { ...asset.value, balance: { transferable } } as unknown as AccountAsset;
 });
-/** Fee-adjusted maximum users can enter; XOR sends reserve the XOR network fee. */
-const maxSendValue = computed(() => {
-  if (!assetWithBalance.value) return ZeroStringValue;
-  return getMaxValue(assetWithBalance.value, networkFee.value);
+/** Keep the native fee and margin available for manual input, MAX and the slider. */
+const maxUnits = computed(() => {
+  if (!assetWithBalance.value || networkFee.value === null) return 0n;
+  return BigInt(getMaxBalance(assetWithBalance.value, networkFee.value).toCodecString());
 });
-const fpMaxSendValue = computed(() => getFPNumber(maxSendValue.value, tokenDecimals.value));
+const units = computed(() => (asset.value?.address ? transferUnits(value.value, asset.value.decimals) : 0n));
 
 const trimmedAddress = computed(() => address.value.trim());
 const emptyAddress = computed(() => trimmedAddress.value.length === 0);
-const validAddress = computed(() => !emptyAddress.value && api.validateAddress(trimmedAddress.value));
-const invalidValue = computed(() => {
-  if (!value.value) return true;
-
-  try {
-    const amount = getFPNumber(value.value, tokenDecimals.value);
-    return !amount.isFinity() || amount.isZero() || amount.isLtZero();
-  } catch {
-    return true;
-  }
-});
-const isInsufficientBalance = computed(() => {
-  if (!value.value || !assetWithBalance.value) return false;
-  return hasInsufficientBalance(assetWithBalance.value, value.value, networkFee.value);
-});
-const isInsufficientXorForFee = computed(() => xorBalance.value.sub(fpNetworkFee.value).isLtZero());
+const validAddress = computed(
+  () =>
+    !emptyAddress.value &&
+    api.validateAddress(trimmedAddress.value) &&
+    isTransferRecipient(trimmedAddress.value, wallet.address)
+);
+const invalidCommentCharacter = /[^A-Za-z0-9 _',.#]/;
+const validComment = computed(() => comment.value.length <= 128 && !invalidCommentCharacter.test(comment.value));
+const invalidValue = computed(() => !units.value);
+const isInsufficientBalance = computed(() => units.value > maxUnits.value);
 
 const isMaxAvailable = computed(() => {
-  if (!assetWithBalance.value || !accountXor.value) return false;
+  if (!assetWithBalance.value || !accountXor.value || networkFee.value === null || !maxUnits.value) return false;
   return isMaxButtonAvailable(assetWithBalance.value, value.value ?? '', networkFee.value, accountXor.value);
 });
 
 const valuePercent = computed(() => {
-  if (!value.value) return 0;
-  if (fpMaxSendValue.value.isZero()) return 0;
-  const percent = getFPNumber(value.value, tokenDecimals.value)
-    .div(fpMaxSendValue.value)
-    .mul(HundredNumber)
-    .toNumber(0);
-  return percent > HundredNumber ? HundredNumber : percent;
+  if (!units.value || !maxUnits.value) return 0;
+  if (units.value >= maxUnits.value) return HundredNumber;
+  return Number((units.value * 100n) / maxUnits.value);
 });
 
-const disabled = computed(
+const validDraft = computed(
   () =>
-    loading.value ||
-    isInsufficientXorForFee.value ||
-    invalidValue.value ||
-    !validAddress.value ||
-    isInsufficientBalance.value
+    isVisible.value &&
+    settingsStore.nodeIsConnected &&
+    wallet.isLoggedIn &&
+    validAddress.value &&
+    validComment.value &&
+    !invalidValue.value &&
+    !isInsufficientBalance.value
 );
+const disabled = computed(() => loading.value || unavailable.value || !validDraft.value);
 
 const instance = getCurrentInstance();
 const showAlert = (message: string) => {
@@ -213,47 +235,59 @@ const handleAfterOpen = () => {
   void focusTokenInput();
 };
 
-const handlePercentChange = (percent: number) => {
-  const amount = fpMaxSendValue.value.mul(percent / HundredNumber);
-  value.value = amount.toString();
+/** Native slider events carry strings. Floor the result only after scaling the exact base units. */
+const handlePercentChange = (percent: string | number) => {
+  if (loading.value || !assetWithBalance.value || !/^(?:100|[1-9]?\d)$/.test(String(percent))) return;
+  const selected = (maxUnits.value * BigInt(percent)) / 100n;
+  value.value = FPNumber.fromCodecValue(selected.toString(), assetWithBalance.value.decimals).toString();
 };
 
 const handleMaxValue = () => {
-  value.value = maxSendValue.value;
+  handlePercentChange(HundredNumber);
 };
 
 const handleCommentInput = (event: KeyboardEvent) => {
-  if (!/^[A-Za-z0-9 _',.#]+$/.test(event.key)) {
+  if (event.key === 'Enter' || invalidCommentCharacter.test(event.key)) {
     event.preventDefault();
   }
 };
 
+/** Submit only the reviewed draft and leave a replacement form open if the receipt arrives late. */
 const handleSend = async () => {
-  const trimmedComment = comment.value.trim() || undefined;
-  const trimmedAddressValue = trimmedAddress.value;
-
-  if (isInsufficientBalance.value) {
-    showAlert(t('insufficientBalanceText', { tokenSymbol: tokenSymbol.value }));
+  const selectedAsset = asset.value;
+  if (!selectedAsset || disabled.value || api.address !== wallet.address) {
+    if (!unavailable.value && isInsufficientBalance.value) {
+      showAlert(t('insufficientBalanceText', { tokenSymbol: tokenSymbol.value }));
+    }
     return;
   }
 
-  if (!asset.value || disabled.value) return;
-
-  const result = await withNotifications(async () => {
-    await api.assets.transfer(asset.value, trimmedAddressValue, value.value, {
-      feeType: 'xor',
-      comment: trimmedComment,
-    });
-  });
-
-  if (result.submitted) {
-    isVisible.value = false;
-  }
+  const to = trimmedAddress.value;
+  const amount = value.value;
+  const memo = comment.value.trim() || undefined;
+  const submitted = await submitAsset(
+    withNotifications,
+    () => validDraft.value,
+    async () => {
+      await api.assets.transfer(selectedAsset, to, amount, {
+        feeType: 'xor',
+        comment: memo,
+      });
+    }
+  );
+  if (submitted) isVisible.value = false;
 };
 
 watch(
-  isVisible,
-  async (visible) => {
+  [
+    isVisible,
+    () => wallet.address,
+    () => wallet.source,
+    () => wallet.soraNetwork,
+    () => asset.value?.address,
+    () => asset.value?.decimals,
+  ],
+  async ([visible]) => {
     if (visible) {
       resetForm();
       await focusTokenInput();
@@ -283,6 +317,10 @@ defineExpose({
 <style lang="scss">
 .dashboard-send__comment .el-textarea__inner {
   max-height: 84px; // rows: 4 (21px*4)
+
+  &[aria-invalid='true'] {
+    border-color: var(--s-color-status-error-text);
+  }
 }
 
 .s-input__input .el-textarea.is-disabled .el-textarea__inner {

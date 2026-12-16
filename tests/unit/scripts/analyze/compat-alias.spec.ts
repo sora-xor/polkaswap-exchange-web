@@ -1,6 +1,6 @@
 import os from 'node:os';
 import path from 'node:path';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 
 import { describe, expect, test } from 'vitest';
 
@@ -20,8 +20,9 @@ const createUsage = (overrides: Partial<CompatUsage> = {}): CompatUsage => ({
 });
 
 describe('compat alias analyzer', () => {
-  test('findCompatUsage returns compat imports with normalized paths', async () => {
+  test('findCompatUsage returns compat imports with normalized paths', async ({ onTestFinished }) => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'compat-usage-'));
+    onTestFinished(() => rm(root, { recursive: true, force: true }));
     const compatFile = path.join(root, 'src', 'feature', 'uses-compat.ts');
     await mkdir(path.dirname(compatFile), { recursive: true });
     await writeFile(compatFile, "import { Status } from '@/compat/example';\nconsole.log(Status);\n", 'utf8');
@@ -63,18 +64,39 @@ describe('compat alias analyzer', () => {
     expect(matcher(createUsage({ file: 'scripts/tool.ts' }))).toBe(false);
   });
 
-  test('findCompatUsage ignores json files to avoid noisy reports', async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'compat-json-ignore-'));
-    const jsonFile = path.join(root, 'lint-report.json');
-    const sourceFile = path.join(root, 'src', 'feature.ts');
-    await mkdir(path.dirname(sourceFile), { recursive: true });
-    await writeFile(jsonFile, '{"source":"import foo from \\"@/compat/example\\";"}', 'utf8');
-    await writeFile(sourceFile, "import foo from '@/compat/example';\n", 'utf8');
+  test('skips generated outputs and analyzer fixtures but keeps nested source folders', async ({ onTestFinished }) => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'compat-ignore-'));
+    onTestFinished(() => rm(root, { recursive: true, force: true }));
+    for (const file of [
+      'lint-report.json',
+      'src/example.cts',
+      'src/example.mts',
+      'scripts/analyze/compat-alias.ts',
+      'tests/unit/scripts/analyze/compat-alias.spec.ts',
+      'packages/feature/node_modules/example/index.js',
+      '.ipfs-workspace/entry.js',
+      '.playwright-cli/report.js',
+      'tmp-discover-dist/assets/entry.js',
+      'dist-electron/entry.js',
+      'test-results/log.js',
+      'artifacts/recording.js',
+      'output/report.js',
+      'out/index.js',
+      'src/output/feature.vue',
+    ]) {
+      const target = path.join(root, file);
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, "\nimport foo from '@/compat/example';\n");
+    }
 
-    const usages = await findCompatUsage(root);
-
-    expect(usages).toHaveLength(1);
-    expect(usages[0]).toMatchObject({ file: 'src/feature.ts', module: '@/compat/example' });
+    expect(await findCompatUsage(root)).toEqual([
+      {
+        file: 'src/output/feature.vue',
+        module: '@/compat/example',
+        line: 2,
+        lineText: "import foo from '@/compat/example';",
+      },
+    ]);
   });
 
   test('default allow-list blocks runtime helper bootstrap imports', () => {

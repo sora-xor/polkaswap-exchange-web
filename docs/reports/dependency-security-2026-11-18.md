@@ -2,7 +2,7 @@
 
 **Follow-up on 18 November.** The subsequent patch replaced both installed Picomatch versions, hardened the embedded tool copies and passed the full and production-only dependency audits. The results below record the earlier review before that fix. See [Picomatch remediation](../security-dependencies.md#picomatch-remediation).
 
-During remediation the full unit runs passed 11,282 application and 3,497 script tests. After the last parser change, the immutable install, both audits, 98 focused security and build tests, 13 translation tests, the web and Electron builds, and 21 local Chromium checks passed. The changes are in the local checkout.
+During remediation the full unit runs passed 11,282 application and 3,497 script tests. After the last parser change, the immutable install, both audits, 98 focused security and build tests, 13 translation tests, the web and Electron builds, and 21 local Chromium checks passed. The subsequent production release used a separately reconstructed and verified source tree. [Production release and IPFS roots](dependency-release-2026-11-18.md)
 
 The local checkout has 25 direct dependency updates, three copied vendor updates and Yarn 4.18.1. Three known advisory families were fixed without suppressing findings. **One high-severity Picomatch advisory remains without an upstream fix, so this is not a clean security audit or a guarantee that the application is safe.** Changes preserve the existing dirty checkout and were not published to production.
 

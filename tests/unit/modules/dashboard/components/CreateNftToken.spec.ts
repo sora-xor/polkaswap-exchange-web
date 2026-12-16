@@ -88,9 +88,7 @@ const mountComponent = () =>
   });
 
 const stubImageFetch = () => {
-  const fetchMock = vi.fn(async () => ({
-    blob: async () => new Blob(['png'], { type: 'image/png' }),
-  }));
+  const fetchMock = vi.fn(async () => ({ ok: true, blob: async () => new Blob(['png'], { type: 'image/png' }) }));
 
   vi.stubGlobal('fetch', fetchMock);
 
@@ -238,6 +236,83 @@ describe('CreateNftToken.vue', () => {
     expect(exposed.badSource.value).toBe(true);
     expect(exposed.contentSrcLink.value).toBe('');
     expect(exposed.tokenContentIpfsParsed.value).toBe('');
+    expect(walletApiMocks.registerAsset).not.toHaveBeenCalled();
+  });
+
+  it('keeps the latest validated image and registration path when the older check finishes last', async () => {
+    const wrapper = mountComponent();
+    const vm = wrapper.vm as unknown as {
+      handleInputLinkChange(url: string): Promise<void>;
+      contentSrcLink: string;
+      tokenContentIpfsParsed: string;
+      imageLoading: boolean;
+      registerAsset(): Promise<void>;
+    };
+    const response = () => ({ ok: true, blob: async () => new Blob(['png'], { type: 'image/png' }) });
+    const old = Promise.withResolvers<ReturnType<typeof response>>();
+    vi.stubGlobal('fetch', vi.fn().mockReturnValueOnce(old.promise).mockResolvedValueOnce(response()));
+    const previous = vm.handleInputLinkChange('https://example.test/ipfs/old/image.png');
+    await vm.handleInputLinkChange('https://example.test/ipfs/current/image.png');
+    old.resolve(response());
+    await previous;
+    expect(vm.imageLoading).toBe(false);
+    expect(vm.contentSrcLink).toBe('https://example.test/ipfs/current/image.png');
+    expect(vm.tokenContentIpfsParsed).toBe('current/image.png');
+    fillRequiredNftFields(wrapper.vm.$.exposed);
+    await vm.registerAsset();
+    expect(walletApiMocks.registerAsset).toHaveBeenCalledWith('NFT', 'Collectible', 'correct-1', false, true, {
+      content: 'current/image.png',
+      description: 'Test NFT',
+    });
+  });
+
+  it('withdraws cleared or failed previews even if an image body arrives', async () => {
+    const vm = mountComponent().vm as unknown as {
+      handleInputLinkChange(url: string): void;
+      clear(): void;
+      contentSrcLink: string;
+      tokenContentIpfsParsed: string;
+      badSource: boolean;
+    };
+    const request = Promise.withResolvers<Response>();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockReturnValueOnce(request.promise)
+        .mockResolvedValueOnce(new Response(new Blob(['png'], { type: 'image/png' }), { status: 404 }))
+    );
+    vm.handleInputLinkChange('https://example.test/ipfs/old/image.png');
+    vm.clear();
+    request.resolve(new Response(new Blob(['png'], { type: 'image/png' })));
+    await flushPromises();
+    expect(vm.contentSrcLink).toBe('');
+    expect(vm.tokenContentIpfsParsed).toBe('');
+    vm.handleInputLinkChange('https://example.test/ipfs/failure/image.png');
+    await flushPromises();
+    expect(vm.badSource).toBe(true);
+    expect(vm.tokenContentIpfsParsed).toBe('');
+  });
+
+  it('cannot submit a fractional supply for an indivisible NFT', async () => {
+    const vm = mountComponent().vm as unknown as {
+      tokenContentLink: string;
+      tokenContentIpfsParsed: string;
+      tokenSymbol: string;
+      tokenName: string;
+      tokenDescription: string;
+      tokenSupply: string;
+      registerAsset(): Promise<void>;
+    };
+    Object.assign(vm, {
+      tokenContentLink: 'https://example.test/ipfs/current/image.png',
+      tokenContentIpfsParsed: 'current/image.png',
+      tokenSymbol: 'NFT',
+      tokenName: 'Name',
+      tokenDescription: 'Image',
+      tokenSupply: '1.25',
+    });
+    await vm.registerAsset();
     expect(walletApiMocks.registerAsset).not.toHaveBeenCalled();
   });
 });

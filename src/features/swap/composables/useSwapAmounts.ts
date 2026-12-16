@@ -1,4 +1,4 @@
-import { computed, getCurrentScope, onScopeDispose, ref } from 'vue';
+import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 
 import { asZeroValue } from '@/utils';
@@ -9,31 +9,15 @@ import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { Nullable } from '@/types/common';
 
 /**
- * Swap-owned amount helpers shared by the migrated feature runtime.
+ * Reads the selected pair directly so each widget tracks only the values it
+ * uses, without a deep subscription to every quote and amount update.
  */
 export function useSwapAmounts() {
   const swapStore = useSwapStore();
   const { fromValue, toValue } = storeToRefs(swapStore);
 
-  const tokenFrom = ref<Nullable<AccountAsset>>(swapStore.tokenFrom ?? null);
-  const tokenTo = ref<Nullable<AccountAsset>>(swapStore.tokenTo ?? null);
-
-  const unsubscribe = swapStore.$subscribe(
-    (_mutation, state) => {
-      tokenFrom.value = (state.tokenFromCache as Nullable<AccountAsset>) ?? null;
-      tokenTo.value = (state.tokenToCache as Nullable<AccountAsset>) ?? null;
-    },
-    { detached: true }
-  );
-
-  if (getCurrentScope()) {
-    onScopeDispose(() => {
-      unsubscribe();
-    });
-  }
-
-  const tokenFromComputed = computed<Nullable<AccountAsset>>(() => tokenFrom.value);
-  const tokenToComputed = computed<Nullable<AccountAsset>>(() => tokenTo.value);
+  const tokenFrom = computed<Nullable<AccountAsset>>(() => swapStore.tokenFrom ?? null);
+  const tokenTo = computed<Nullable<AccountAsset>>(() => swapStore.tokenTo ?? null);
 
   const areTokensSelected = computed(() => !!(tokenFrom.value && tokenTo.value));
   const isZeroFromAmount = computed(() => asZeroValue(fromValue.value));
@@ -42,8 +26,8 @@ export function useSwapAmounts() {
   const areZeroAmounts = computed(() => isZeroFromAmount.value && isZeroToAmount.value);
 
   return {
-    tokenFrom: tokenFromComputed,
-    tokenTo: tokenToComputed,
+    tokenFrom,
+    tokenTo,
     fromValue,
     toValue,
     areTokensSelected,

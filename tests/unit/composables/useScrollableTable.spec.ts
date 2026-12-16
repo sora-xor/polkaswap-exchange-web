@@ -17,106 +17,80 @@ const createHarness = () => {
 
   const wrapper = mount(Harness);
 
-  return { api, items, wrapper };
+  const attachTable = () => {
+    const bodyWrapper = document.createElement('div');
+    const headerWrapper = document.createElement('div');
+    const table = { $refs: { bodyWrapper, headerWrapper }, scrollPosition: '' };
+    api.tableRef.value = { $refs: { table } };
+    return { table, bodyWrapper, headerWrapper };
+  };
+
+  return { api, items, wrapper, attachTable };
 };
 
 describe('useScrollableTable', () => {
-  it('synchronizes table header scroll position from the body wrapper', async () => {
-    const { api, wrapper } = createHarness();
-    const bodyWrapper = document.createElement('div');
-    const headerWrapper = document.createElement('div');
-    const elTable = {
-      $refs: {
-        bodyWrapper,
-        headerWrapper,
-      },
-      scrollPosition: '',
-    };
+  it('synchronizes table header scroll position from the body wrapper', () => {
+    const { api, wrapper, attachTable } = createHarness();
+    const { table, bodyWrapper, headerWrapper } = attachTable();
     const addEventListenerSpy = vi.spyOn(bodyWrapper, 'addEventListener');
-
-    api.tableRef.value = {
-      $refs: {
-        table: elTable,
-      },
-    };
 
     bodyWrapper.scrollLeft = 25;
     api.initScrollbarSync();
 
     expect(addEventListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true });
     expect(headerWrapper.scrollLeft).toBe(25);
-    expect(elTable.scrollPosition).toBe('right');
+    expect(table.scrollPosition).toBe('right');
 
     bodyWrapper.scrollLeft = 0;
     bodyWrapper.dispatchEvent(new Event('scroll'));
 
     expect(headerWrapper.scrollLeft).toBe(0);
-    expect(elTable.scrollPosition).toBe('left');
+    expect(table.scrollPosition).toBe('left');
 
     wrapper.unmount();
   });
 
   it('tears down the previous body listener before reinitializing', () => {
-    const { api, wrapper } = createHarness();
-    const firstBodyWrapper = document.createElement('div');
-    const secondBodyWrapper = document.createElement('div');
-    const removeEventListenerSpy = vi.spyOn(firstBodyWrapper, 'removeEventListener');
-
-    api.tableRef.value = {
-      $refs: {
-        table: {
-          $refs: {
-            bodyWrapper: firstBodyWrapper,
-            headerWrapper: document.createElement('div'),
-          },
-          scrollPosition: '',
-        },
-      },
-    };
+    const { api, wrapper, attachTable } = createHarness();
+    const original = attachTable();
     api.initScrollbarSync();
 
-    api.tableRef.value = {
-      $refs: {
-        table: {
-          $refs: {
-            bodyWrapper: secondBodyWrapper,
-            headerWrapper: document.createElement('div'),
-          },
-          scrollPosition: '',
-        },
-      },
-    };
+    const replacement = attachTable();
     api.initScrollbarSync();
+    original.bodyWrapper.scrollLeft = 20;
+    original.bodyWrapper.dispatchEvent(new Event('scroll'));
+    expect(original.headerWrapper.scrollLeft).toBe(0);
 
-    expect(removeEventListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
-
+    replacement.bodyWrapper.scrollLeft = 35;
+    replacement.bodyWrapper.dispatchEvent(new Event('scroll'));
+    expect(replacement.headerWrapper.scrollLeft).toBe(35);
     wrapper.unmount();
   });
 
-  it('waits for the next tick when table items change before reinitializing scroll sync', async () => {
-    const { api, items, wrapper } = createHarness();
-    const bodyWrapper = document.createElement('div');
-    const addEventListenerSpy = vi.spyOn(bodyWrapper, 'addEventListener');
-
-    api.tableRef.value = {
-      $refs: {
-        table: {
-          $refs: {
-            bodyWrapper,
-            headerWrapper: document.createElement('div'),
-          },
-          scrollPosition: '',
-        },
-      },
-    };
+  it('binds the newly rendered wrappers after table items change', async () => {
+    const { items, wrapper, attachTable } = createHarness();
+    attachTable();
+    await nextTick();
 
     items.value = [{ id: 'next' }];
+    const { bodyWrapper, headerWrapper } = attachTable();
+    bodyWrapper.scrollLeft = 10;
+    expect(headerWrapper.scrollLeft).toBe(0);
     await nextTick();
     await nextTick();
-
-    expect(addEventListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true });
-
+    expect(headerWrapper.scrollLeft).toBe(10);
     wrapper.unmount();
+  });
+
+  it('cannot reattach a queued listener after the table unmounts', async () => {
+    const { api, wrapper, attachTable } = createHarness();
+    const { bodyWrapper, headerWrapper } = attachTable();
+    api.initScrollbarSync();
+    wrapper.unmount();
+    await nextTick();
+    bodyWrapper.scrollLeft = 15;
+    bodyWrapper.dispatchEvent(new Event('scroll'));
+    expect(headerWrapper.scrollLeft).toBe(0);
   });
 
   it('does nothing when table wrapper refs are unavailable', () => {

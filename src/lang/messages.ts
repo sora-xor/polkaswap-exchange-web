@@ -449,6 +449,7 @@ export default {
   noDataText: 'No data',
   noir: 'Noir',
   burnPage: {
+    sent: 'Burn sent. Your totals update when the block is final.',
     nexusGenerator: {
       title: 'Create Minamoto mainnet SORA Nexus address',
       intro:
@@ -521,6 +522,19 @@ export default {
       'I saved and checked this Nexus address and understand I need compatible software to access it.',
     confirmNexusRecovery: 'Confirm Nexus access',
     tonswap: {
+      burnMore: 'Burn more',
+      more: 'How it works',
+      how: {
+        enter: 'Enter the XOR you want to burn and check the TS estimate.',
+        burn: 'Burn it. The XOR is gone for good.',
+        claim: 'Claim your TS on tonswap.org at launch with the same wallet.',
+      },
+      steps: {
+        sent: 'Sent',
+        included: 'In a block',
+        final: 'Final',
+        reserved: 'TS reserved',
+      },
       onboarding: {
         title: 'New to XOR? Start here',
         description:
@@ -878,6 +892,7 @@ export default {
       'Your transaction will revert if there is a large, unfavorable price movement before it is confirmed.',
     priceImpact: 'Price Impact',
     priceImpactTooltip: 'The difference between the market price and estimated price due to trade size.',
+    fiatValueChange: 'Fiat value change',
     liquidityProviderFee: 'Liquidity Provider Fee',
     liquidityProviderFeeTooltip:
       'A portion of each trade ({liquidityProviderFee}%) goes to liquidity providers as a protocol incentive.',
@@ -1039,6 +1054,9 @@ export default {
   },
   tokens: {
     assetId: 'Asset ID',
+    assetOrder: 'Native tokens by asset ID, then other tokens by symbol',
+    rowOrderHint:
+      'Row numbers follow the current sort. Select # to list native tokens by asset ID first, then other tokens by symbol.',
   },
   explore: {
     showOnly: 'Show only {entities}',

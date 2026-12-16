@@ -38,7 +38,15 @@ const tokenAbi = new Interface(['function approve(address spender,uint256 amount
 const gatewayAbi = new Interface(['function fee() view returns (uint256)']);
 type ReadProvider = Pick<BrowserProvider, 'send' | 'getNetwork' | 'getFeeData' | 'getBalance' | 'getCode' | 'call'>;
 export type GetTsCardReadinessReason =
-  'wallet' | 'budget' | 'provider' | 'gas' | 'simulation' | 'bridge' | 'conversion' | 'liquidity' | 'expired';
+  | 'wallet'
+  | 'budget'
+  | 'provider'
+  | 'gas'
+  | 'simulation'
+  | 'bridge'
+  | 'conversion'
+  | 'liquidity'
+  | 'expired';
 /** Ephemeral estimates only: no address, calldata, quote or completion flag belongs in saved plans. */
 export interface GetTsCardReadiness {
   allowed: boolean;

@@ -1,4 +1,4 @@
-import { TransactionStatus, Operation, type HistoryItem } from '@/lib/substrate/sdk';
+import { Operation, type HistoryItem } from '@/lib/substrate/sdk';
 import { computed } from 'vue';
 
 import { useWalletStore } from '@/stores/wallet';
@@ -10,6 +10,7 @@ import {
   beginTransactionHistoryLookup,
   claimTransactionHistoryEntry,
   finishTransactionHistoryLookup,
+  transactionOutcome,
   type TransactionHistoryLookup,
 } from './transactionHistory';
 import { useLoading } from './useLoading';
@@ -68,27 +69,14 @@ export function useTransaction() {
   };
 
   const handleChangeTransaction = (value: Nullable<HistoryItem>, oldValue: Nullable<HistoryItem>): void => {
-    if (
-      !value ||
-      !value.status ||
-      ![TransactionStatus.InBlock, TransactionStatus.Finalized, TransactionStatus.Error].includes(
-        value.status as TransactionStatus
-      )
-    ) {
-      return;
+    if (!value?.id) return;
+    const outcome = transactionOutcome(value.status);
+    if (outcome === 'pending') return;
+
+    if (oldValue?.id !== value.id || transactionOutcome(oldValue.status) !== outcome) {
+      notification.showAppNotification(getOperationMessage(value, shouldBalanceBeHidden.value), outcome);
     }
-
-    const message = getOperationMessage(value, shouldBalanceBeHidden.value);
-    const isNewTx = !oldValue || oldValue.id !== value.id;
-
-    if (value.status === TransactionStatus.Error) {
-      notification.showAppNotification(message, 'error');
-    } else if (value.status === TransactionStatus.InBlock || isNewTx) {
-      if (isNewTx) {
-        notification.showAppNotification(message, 'success');
-      }
-      if (value.status === TransactionStatus.InBlock) return;
-    } else if (value.type === Operation.RegisterAsset && value.assetAddress) {
+    if (outcome === 'success' && value.type === Operation.RegisterAsset && value.assetAddress) {
       const alreadyExists = accountAssetsAddressTable.value[value.assetAddress];
       if (!alreadyExists) {
         addAsset(value.assetAddress)
@@ -101,7 +89,7 @@ export function useTransaction() {
       }
     }
 
-    removeActiveTxs([value.id as string]);
+    removeActiveTxs([value.id]);
   };
 
   const withNotifications = async (func: AsyncFnWithoutArgs): Promise<TransactionNotificationResult> => {

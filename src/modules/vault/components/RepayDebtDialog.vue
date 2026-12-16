@@ -70,10 +70,10 @@ import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { LtvTranslations } from '@/modules/vault/consts';
 import PrevNextInfoLine from '@/modules/vault/components/PrevNextInfoLine.vue';
-import { getLtvStatus } from '@/modules/vault/util';
+import { getLtvStatus, parseVaultAmount } from '@/modules/vault/util';
 import { useAssetsStore } from '@/stores/assets';
 import { useWalletStore } from '@/stores/wallet';
-import { asZeroValue, getAssetBalance, hasInsufficientBalance } from '@/utils';
+import { getAssetBalance, hasInsufficientBalance } from '@/utils';
 
 import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
 import type { CodecString, NetworkFeesObject } from '@/lib/substrate/sdk';
@@ -110,8 +110,7 @@ const emit = defineEmits<{
 const { t } = useTranslation();
 const { withNotifications, loading } = useTransaction();
 const { showAppAlert } = useNotification();
-const { Zero, Hundred, getFPNumber, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString } =
-  useFormattedAmount();
+const { Zero, Hundred, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
 const walletStore = useWalletStore();
 const assetsStore = useAssetsStore();
 
@@ -140,12 +139,8 @@ const isInsufficientXorForFee = computed(() => xorBalance.value.sub(fpNetworkFee
 
 const title = computed(() => t('kensetsu.repayDebt'));
 
-const isRepayDebtZero = computed(() => asZeroValue(repayDebtValue.value));
-
-const repayDebtFp = computed(() => {
-  if (isRepayDebtZero.value) return Zero;
-  return getFPNumber(repayDebtValue.value, debtAsset.value?.decimals);
-});
+const repayDebtFp = computed(() => parseVaultAmount(repayDebtValue.value, debtAsset.value?.decimals));
+const isRepayDebtZero = computed(() => repayDebtFp.value.isZero());
 
 const debt = computed(() => vault.value?.debt ?? Zero);
 

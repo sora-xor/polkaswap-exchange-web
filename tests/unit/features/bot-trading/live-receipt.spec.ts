@@ -7,9 +7,6 @@ import type { BotStorage } from '@/features/bot-trading/storage';
 import type { PolkaswapAgentApi } from '@/features/agent-trading/types';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 
-// Keep the independent digest oracle in Node without adding crypto to the browser module graph.
-const { createHash } = process.getBuiltinModule('crypto');
-
 const wallet = vi.hoisted(() => ({ api: null as unknown }));
 // Override the concrete wallet module as allowed by tests/README.md; no wallet is constructed.
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({ api: wallet, connection: {} }));

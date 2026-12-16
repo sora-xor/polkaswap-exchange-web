@@ -83,7 +83,7 @@
         </s-float-input>
         <template v-if="!isXorAccountAsset">
           <div class="wallet-send__switch-btn">
-            <s-switch v-model="withVesting" @change="fetchNetworkFee"></s-switch>
+            <s-switch v-model="withVesting"></s-switch>
             <span>{{ t('walletSend.enableVesting') }}</span>
           </div>
           <template v-if="withVesting">
@@ -102,7 +102,6 @@
               :delimiters="delimiters"
               :min="0.01"
               :max="100"
-              @update:model-value="fetchNetworkFeeDebounced"
             >
               <template #right>
                 <span>%</span>
@@ -141,7 +140,7 @@
       <template v-else>
         <div class="confirm">
           <div class="confirm-asset s-flex">
-            <span class="confirm-asset-title">{{ formatStringValue(amount, asset.decimals) }}</span>
+            <span class="confirm-asset-title">{{ formattedAmount }}</span>
             <div class="confirm-asset-value s-flex">
               <div class="confirm-asset-icon">
                 <token-logo :token="asset"></token-logo>
@@ -183,17 +182,22 @@
         </s-button>
       </template>
 
-      <wallet-fee v-if="showAdditionalInfo" :value="fee"></wallet-fee>
+      <wallet-fee v-if="showAdditionalInfo && feeAvailable" :value="fee"></wallet-fee>
+      <info-line v-else-if="showAdditionalInfo && vestingFeeFailed" :label="t('networkFeeText')">
+        <s-button size="mini" @click="fetchNetworkFee()">{{ t('retryText') }}</s-button>
+      </info-line>
     </div>
   </wallet-base>
 </template>
 
 <script lang="ts">
 import { FPNumber, Operation } from '@/lib/substrate/sdk';
-import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { isTransferRecipient, transferUnits } from '@/lib/substrate/sdk/assets/transfer';
+import { XOR, ZeroBalance } from '@/lib/substrate/sdk/assets/consts';
 import dayjs from 'dayjs';
-import debounce from 'lodash/fp/debounce';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import '../plugins/days-js-duration';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 
 import {
   getWalletCurrentParams,
@@ -209,7 +213,9 @@ import { useWalletStore } from '@/stores/wallet';
 
 import { api } from '../api';
 import { RouteNames } from '../consts';
-import { validateAddress, formatAccountAddress, delay } from '../util';
+import { AppError, validateAddress, formatAccountAddress, delay } from '../util';
+import { isBalanceCodec } from '../util/assetAmount';
+import { vestingStartBlock } from '../util/walletSendVesting';
 import { getWalletSendMaxAmount, isWalletSendMaxAvailable } from '../util/walletSendMax';
 
 import AccountConfirmationOption from './Account/Settings/ConfirmationOption.vue';
@@ -223,10 +229,13 @@ import TokenLogo from './TokenLogo.vue';
 import WalletBase from './WalletBase.vue';
 import WalletFee from './WalletFee.vue';
 
-import type { VestedTransferFeeParams, VestedTransferParams } from '@/stores/wallet/account/types';
+import type { VestedTransferParams } from '@/stores/wallet/account/types';
 import type { CodecString } from '@/lib/substrate/sdk';
 import type { AccountAsset, AccountBalance, UnlockPeriodDays } from '@/lib/substrate/sdk/assets/types';
 import type { Subscription } from 'rxjs';
+
+// Duration.humanize requires relativeTime even when this route loads first.
+dayjs.extend(relativeTime);
 
 const MS_IN_DAY = 24 * 60 * 60_000;
 
@@ -248,13 +257,11 @@ export default {
     const {
       t,
       account,
-      loading,
+      loading: transactionLoading,
       dayjsLocale,
       formatDate,
       getFPNumber,
       getFPNumberFromCodec,
-      formatCodecNumber,
-      formatStringValue,
       MaxInputNumber,
       shouldBalanceBeHidden,
       withNotifications,
@@ -269,7 +276,14 @@ export default {
       const currentDate = new Date().setHours(0, 0, 0, 0);
       return date.getTime() < currentDate;
     };
-    const emptyAsset = { address: '', symbol: '', name: '', decimals: 0, balance: null } as AccountAsset;
+    const emptyAsset: AccountAsset = {
+      address: '',
+      symbol: '',
+      name: '',
+      decimals: 0,
+      isMintable: false,
+      balance: ZeroBalance,
+    };
 
     const step = ref(1);
     const address = ref('');
@@ -281,9 +295,20 @@ export default {
     const selectedVestingPeriod = ref<UnlockPeriodDays>(1);
     const vestingPercentage = ref('10');
     const vestingStart = ref(Date.now());
-    const fee = ref(new FPNumber(0));
+    const vestedQuote = shallowRef<{ fee: FPNumber; params: VestedTransferParams } | null>(null);
+    const transferFee = computed(() => networkFees.value?.Transfer);
+    const sending = ref(false);
+    const estimatingFee = ref(false);
+    const loading = computed(() => transactionLoading.value || estimatingFee.value || sending.value);
+    const fee = computed(() =>
+      withVesting.value
+        ? (vestedQuote.value?.fee ?? FPNumber.ZERO)
+        : getFPNumberFromCodec(isBalanceCodec(transferFee.value) ? transferFee.value : '0', XOR.decimals)
+    );
+    const feeAvailable = computed(() => (withVesting.value ? !!vestedQuote.value : isBalanceCodec(transferFee.value)));
     const assetBalance = ref<Nullable<AccountBalance>>(null);
-    const assetBalanceSubscription = ref<Nullable<Subscription>>(null);
+    const assetBalanceSubscription = shallowRef<Nullable<Subscription>>(null);
+    let disposed = false;
 
     const previousRoute = computed<RouteNames>(() => (getWalletPreviousRoute() as RouteNames) ?? RouteNames.Wallet);
     const previousRouteParams = computed<Record<string, unknown>>(() =>
@@ -304,41 +329,68 @@ export default {
       return accountAssets.value.find((entry) => entry.address === assetParams.value?.address) ?? null;
     });
     const asset = computed<AccountAsset>(() => {
+      const selected = accountAsset.value ?? assetParams.value;
+      if (
+        !selected?.address ||
+        !Number.isInteger(selected.decimals) ||
+        selected.decimals < 0 ||
+        selected.decimals > FPNumber.DEFAULT_PRECISION
+      )
+        return emptyAsset;
       if (accountAsset.value) return accountAsset.value;
       if (assetParams.value) {
         return {
           ...assetParams.value,
-          balance: assetBalance.value as AccountBalance,
+          balance: assetBalance.value ?? ZeroBalance,
         };
       }
 
       return emptyAsset;
     });
-    const formattedFee = computed(() => fee.value.toLocaleString());
+    // The warning names the cost of the next ordinary transfer, even after a vested send.
+    const formattedFee = computed(() =>
+      isBalanceCodec(transferFee.value)
+        ? getFPNumberFromCodec(transferFee.value, XOR.decimals).toLocaleString(XOR.decimals)
+        : ''
+    );
     const tooltipContent = computed(() => (step.value === 1 ? t('walletSend.tooltip') : ''));
     const copyValueAssetId = computed(() => copyTooltip(t('assets.assetId')));
     const transferableBalance = computed<CodecString>(() =>
-      asset.value.balance ? asset.value.balance.transferable : '0'
+      isBalanceCodec(asset.value.balance?.transferable) ? asset.value.balance.transferable : '0'
     );
-    const formattedBalance = computed(() => formatCodecNumber(transferableBalance.value, asset.value.decimals));
+    const formattedBalance = computed(() =>
+      getFPNumberFromCodec(transferableBalance.value, asset.value.decimals).toLocaleString(asset.value.decimals)
+    );
+    const formattedAmount = computed(() =>
+      getFPNumber(amount.value, asset.value.decimals).toLocaleString(asset.value.decimals)
+    );
     const fiatAmount = computed(() => getFiatAmountByString(amount.value, asset.value));
     const emptyAddress = computed(() => !address.value.trim());
-    const isAccountAddress = computed(() =>
-      [address.value, formattedSoraAddress.value].includes(account.value?.address)
-    );
     const formattedSoraAddress = computed(() => formatAccountAddress(address.value));
-    const validAddress = computed(() => validateAddress(address.value));
-    const isNotSoraAddress = computed(() => !!formattedSoraAddress.value && !address.value.startsWith('cn'));
-    const emptyAmount = computed(() => +amount.value === 0);
-    const validAmount = computed(() => {
-      const fpAmount = getFPNumber(amount.value, asset.value.decimals);
-      const balance = getFPNumberFromCodec(transferableBalance.value, asset.value.decimals);
-
-      return fpAmount.isFinity() && FPNumber.gt(fpAmount, FPNumber.ZERO) && FPNumber.lte(fpAmount, balance);
+    /** The same account can appear with a different SS58 prefix in an extension or pasted address. */
+    const isAccountAddress = computed(() => {
+      const sender = account.value?.address;
+      if (!sender || !address.value) return false;
+      return (
+        sender === address.value ||
+        (!!formattedSoraAddress.value && formatAccountAddress(sender) === formattedSoraAddress.value)
+      );
     });
+    const validAddress = computed(
+      () =>
+        isTransferRecipient(address.value, account.value?.address) &&
+        validateAddress(address.value) &&
+        !isAccountAddress.value
+    );
+    const isNotSoraAddress = computed(() => !!formattedSoraAddress.value && !address.value.startsWith('cn'));
+    const units = computed(() => transferUnits(amount.value, asset.value.decimals));
+    const emptyAmount = computed(() => units.value === 0n);
+    const validAmount = computed(
+      () => !!asset.value.address && units.value > 0n && units.value <= BigInt(transferableBalance.value)
+    );
     const parsedVestingPercentage = computed<number | null>(() => {
       const normalized = vestingPercentage.value.trim();
-      if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
+      if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
 
       const percent = Number(normalized);
       return Number.isFinite(percent) && percent > 0 && percent <= 100 ? percent : null;
@@ -352,12 +404,14 @@ export default {
         fee: fee.value,
       })
     );
-    watch(
-      [() => networkFees.value.Transfer, withVesting],
-      ([transferFee, vesting]) => {
-        if (!vesting) fee.value = getFPNumberFromCodec(transferFee ?? '0', XOR.decimals);
-      },
-      { immediate: true, flush: 'sync' }
+    const vestingFeeFailed = computed(
+      () =>
+        withVesting.value &&
+        validAddress.value &&
+        !feeAvailable.value &&
+        !estimatingFee.value &&
+        validAmount.value &&
+        parsedVestingPercentage.value !== null
     );
     watch(
       [maxAmount, step],
@@ -373,10 +427,25 @@ export default {
         shouldBalanceBeHidden: shouldBalanceBeHidden.value,
       })
     );
-    const hasEnoughXor = computed(() => api.hasEnoughXor(asset.value, amount.value, fee.value));
+    const hasEnoughXor = computed(() => {
+      if (!validAmount.value || !feeAvailable.value) return false;
+      if (isXorAccountAsset.value && fee.value.isGtZero() && units.value > BigInt(maxAmount.value.toCodecString()))
+        return false;
+      if (!isXorAccountAsset.value) {
+        const xor = walletStore.accountAssetsAddressTable?.[XOR.address];
+        if (xor)
+          return (
+            isBalanceCodec(xor.balance?.transferable) &&
+            BigInt(xor.balance.transferable) >= BigInt(fee.value.toCodecString())
+          );
+      }
+      return api.hasEnoughXor(asset.value, amount.value, fee.value);
+    });
     const sendButtonDisabled = computed(
       () =>
         loading.value ||
+        !account.value?.address ||
+        !feeAvailable.value ||
         !validAddress.value ||
         !validAmount.value ||
         !hasEnoughXor.value ||
@@ -393,21 +462,17 @@ export default {
           : t('insufficientBalanceText', { tokenSymbol: asset.value.symbol });
       }
 
-      if (!hasEnoughXor.value) {
-        return t('insufficientBalanceText', { tokenSymbol: XOR.symbol });
-      }
-
       if (withVesting.value && parsedVestingPercentage.value === null) {
         return t('walletSend.enterVestingPercentage');
+      }
+
+      if (feeAvailable.value && !hasEnoughXor.value) {
+        return t('insufficientBalanceText', { tokenSymbol: XOR.symbol });
       }
 
       return '';
     });
     const formattedVestingStart = computed(() => formatDate(vestingStart.value, 'll'));
-
-    const transfer = (payload: { to: string; amount: string }) => walletStore.transfer(payload);
-    const vestedTransfer = (payload: VestedTransferParams) => walletStore.vestedTransfer(payload);
-    const getVestedTransferFee = (payload: VestedTransferFeeParams) => walletStore.getVestedTransferFee(payload);
 
     const navigate = (options: WalletNavigationTarget): void => {
       walletStore.navigate(options);
@@ -430,13 +495,18 @@ export default {
       }))
     );
 
+    let balanceRequest = 0;
+
+    /** Revoke old callbacks before disposing the connection or switching accounts. */
     const resetAssetBalanceSubscription = (): void => {
+      balanceRequest++;
+      assetBalance.value = null;
       assetBalanceSubscription.value?.unsubscribe();
       assetBalanceSubscription.value = null;
     };
 
-    const waitForWalletApiReady = async (): Promise<boolean> => {
-      for (let attempt = 0; attempt < 80; attempt += 1) {
+    const waitForWalletApiReady = async (request: number): Promise<boolean> => {
+      for (let attempt = 0; attempt < 80 && !disposed && request === balanceRequest; attempt += 1) {
         try {
           await api.api.isReady;
           return true;
@@ -448,50 +518,115 @@ export default {
       return false;
     };
 
+    /** Route metadata may carry a balance from another account. Only accept a current subscription. */
     const subscribeToRouteAssetBalance = async (): Promise<void> => {
-      if (!(await waitForWalletApiReady()) || !assetParams.value || accountAsset.value) {
-        return;
-      }
-
       resetAssetBalanceSubscription();
-      assetBalanceSubscription.value = api.assets.getAssetBalanceObservable(assetParams.value).subscribe((balance) => {
-        assetBalance.value = balance;
-      });
+      const token = assetParams.value;
+      const request = balanceRequest;
+      if (!token || !account.value?.address || accountAsset.value || !asset.value.address) return;
+      if (!(await waitForWalletApiReady(request)) || disposed || request !== balanceRequest) return;
+      try {
+        assetBalanceSubscription.value = api.assets.getAssetBalanceObservable(token).subscribe({
+          next: (balance) => {
+            if (request === balanceRequest) assetBalance.value = balance;
+          },
+          error: () => {
+            if (request === balanceRequest) resetAssetBalanceSubscription();
+          },
+        });
+      } catch {
+        if (request === balanceRequest) resetAssetBalanceSubscription();
+      }
     };
+    watch(
+      [
+        () => account.value?.address,
+        () => walletStore.accountSource,
+        () => walletStore.soraNetwork,
+        () => assetParams.value?.address,
+        () => assetParams.value?.decimals,
+        () => accountAsset.value?.address,
+      ],
+      subscribeToRouteAssetBalance,
+      { immediate: true, flush: 'sync' }
+    );
 
-    const fetchNetworkFee = async (): Promise<void> => {
+    let feeRequest = 0;
+
+    /** Invalidate the previous schedule immediately, even during the input delay or an outstanding read. */
+    const fetchNetworkFee = async (defer = false): Promise<boolean> => {
+      const request = ++feeRequest;
+      vestedQuote.value = null;
+      estimatingFee.value = false;
+      if (!withVesting.value) return true;
       const percent = parsedVestingPercentage.value;
+      if (
+        percent === null ||
+        !validAmount.value ||
+        !validAddress.value ||
+        isXorAccountAsset.value ||
+        !vestingPeriodsInDays.includes(selectedVestingPeriod.value)
+      )
+        return false;
 
-      if (withVesting.value && percent !== null && !emptyAmount.value) {
-        loading.value = true;
-        await delay(250);
-        const nextFee = await getVestedTransferFee({
+      estimatingFee.value = true;
+      try {
+        if (defer) await delay(250);
+        if (request !== feeRequest) return false;
+        const startBlock = vestingStartBlock(vestingStart.value, walletStore.blockNumber);
+        if (startBlock === null) return false;
+        const params: VestedTransferParams = {
           amount: amount.value,
           asset: asset.value,
           unlockPeriodInDays: selectedVestingPeriod.value,
           vestingPercent: percent,
-        } as VestedTransferFeeParams);
-
-        if (nextFee) {
-          fee.value = nextFee;
-        }
-
-        loading.value = false;
-        return;
+          to: address.value,
+          startBlock,
+        };
+        const nextFee = await walletStore.getVestedTransferFee(params);
+        if (
+          request !== feeRequest ||
+          !nextFee?.isFinity() ||
+          nextFee.isLtZero() ||
+          !isBalanceCodec(nextFee.toCodecString())
+        )
+          return false;
+        vestedQuote.value = { fee: nextFee, params };
+        return true;
+      } catch {
+        return false;
+      } finally {
+        if (request === feeRequest) estimatingFee.value = false;
       }
-
-      fee.value = getFPNumberFromCodec(networkFees.value.Transfer ?? '0', XOR.decimals);
     };
 
-    const fetchNetworkFeeDebounced = debounce(100)(() => void fetchNetworkFee()) as () => void;
+    watch(
+      [
+        withVesting,
+        vestingStart,
+        address,
+        () => account.value?.address,
+        () => walletStore.accountSource,
+        () => walletStore.blockNumber > 0,
+        amount,
+        validAmount,
+        selectedVestingPeriod,
+        parsedVestingPercentage,
+        () => asset.value.address,
+        () => asset.value.decimals,
+        () => walletStore.soraNetwork,
+      ],
+      () => void fetchNetworkFee(true),
+      { flush: 'sync' }
+    );
 
-    /** Manual edits stop following MAX while retaining the existing fee refresh. */
+    /** Manual edits stop following MAX. */
     const handleAmountInput = (): void => {
       isMaxSelected.value = false;
-      fetchNetworkFeeDebounced();
     };
 
     const handleBack = (): void => {
+      reviewed = null;
       if (step.value !== 1) {
         showAdditionalInfo.value = true;
         step.value = 1;
@@ -510,13 +645,20 @@ export default {
     };
 
     const handleSend = async (): Promise<void> => {
+      if (disposed || step.value !== 1 || sendButtonDisabled.value) return;
+      reviewed = transferReviewKey.value;
+
       if (
         allowFeePopup.value &&
-        !isXorSufficientForNextTx({
-          type: Operation.Transfer,
-          isXor: isXorAccountAsset.value,
-          amount: getFPNumber(amount.value),
-        })
+        isBalanceCodec(transferFee.value) &&
+        !isXorSufficientForNextTx(
+          {
+            type: Operation.Transfer,
+            isXor: isXorAccountAsset.value,
+            amount: getFPNumber(amount.value, asset.value.decimals),
+          },
+          fee.value
+        )
       ) {
         showAdditionalInfo.value = false;
         step.value = 2;
@@ -526,47 +668,92 @@ export default {
       if (isConfirmTxDisabled.value) {
         await handleConfirm();
       } else {
-        await fetchNetworkFee();
         step.value = 3;
       }
     };
 
+    /** Bind a click to the transfer shown before the asynchronous wallet prompt. */
+    const transferReviewKey = computed(() =>
+      JSON.stringify([
+        walletStore.soraNetwork,
+        walletStore.accountSource,
+        account.value?.address,
+        address.value,
+        asset.value.address,
+        asset.value.decimals,
+        amount.value,
+        feeAvailable.value,
+        fee.value.toCodecString(),
+        vestedQuote.value?.params.startBlock,
+        withVesting.value ? [selectedVestingPeriod.value, parsedVestingPercentage.value, vestingStart.value] : null,
+      ])
+    );
+
+    let reviewed: string | null = null;
+    /** A change and reversal while the wallet is preparing still requires a new approval. */
+    const invalidateReview = () => {
+      if (reviewed === null) return;
+      reviewed = null;
+      showAdditionalInfo.value = true;
+      step.value = 1;
+    };
+    watch(transferReviewKey, invalidateReview, { flush: 'sync' });
+
+    /** Recheck the click after wallet preparation, including the exact schedule used for the fee. */
     const handleConfirm = async (): Promise<void> => {
-      const shouldVest = withVesting.value;
-      const percent = parsedVestingPercentage.value;
-      if (shouldVest && percent === null) return;
-
-      await withNotifications(async () => {
-        if (!hasEnoughXor.value) {
-          throw new Error('walletSend.insufficientBalanceText');
-        }
-
-        if (shouldVest) {
-          const currentDate = new Date();
-          const hours = currentDate.getHours();
-          const minutes = currentDate.getMinutes();
-          const seconds = currentDate.getSeconds();
-          const milliseconds = currentDate.getMilliseconds();
-          const start = new Date(vestingStart.value).setHours(hours, minutes, seconds, milliseconds);
-
-          await vestedTransfer({
-            amount: amount.value,
-            asset: asset.value,
-            to: address.value,
-            unlockPeriodInDays: selectedVestingPeriod.value,
-            vestingPercent: percent as number,
-            start,
-            current: currentDate.getTime(),
-          } as VestedTransferParams);
-        } else {
-          await transfer({ to: address.value, amount: amount.value });
-        }
-
-        navigate({ name: RouteNames.Wallet });
-      });
+      if (
+        disposed ||
+        !reviewed ||
+        sendButtonDisabled.value ||
+        (step.value !== 3 && !(step.value === 1 && isConfirmTxDisabled.value))
+      )
+        return;
+      const approved = reviewed;
+      const schedule = vestedQuote.value?.params;
+      const transfer = { asset: asset.value, to: address.value, amount: amount.value };
+      sending.value = true;
+      try {
+        await withNotifications(async () => {
+          if (
+            disposed ||
+            reviewed !== approved ||
+            transferReviewKey.value !== approved ||
+            !feeAvailable.value ||
+            !validAddress.value
+          ) {
+            throw new AppError({ key: 'ux.swap.status.reviewChanged' });
+          }
+          if (!validAmount.value || !hasEnoughXor.value) {
+            throw new AppError({
+              key: 'insufficientBalanceText',
+              payload: { tokenSymbol: validAmount.value ? XOR.symbol : asset.value.symbol },
+            });
+          }
+          if (schedule) {
+            if (disabledDate(new Date(vestingStart.value))) {
+              invalidateReview();
+              vestedQuote.value = null;
+              throw new AppError({ key: 'ux.swap.status.reviewChanged' });
+            }
+            await walletStore.vestedTransfer(schedule);
+          } else {
+            await walletStore.transfer(transfer);
+          }
+          if (!disposed && reviewed === approved) {
+            reviewed = null;
+            navigate({ name: RouteNames.Wallet });
+          }
+        });
+      } finally {
+        sending.value = false;
+      }
     };
 
     const confirmNextTxFailure = (): void => {
+      if (disposed || !reviewed || step.value !== 2 || sendButtonDisabled.value) {
+        invalidateReview();
+        return;
+      }
       showAdditionalInfo.value = true;
       step.value = 3;
     };
@@ -584,16 +771,11 @@ export default {
       if (currentRouteParams.value.amount) {
         amount.value = currentRouteParams.value.amount as string;
       }
-
-      if (!accountAsset.value) {
-        resetAssetBalanceSubscription();
-        assetBalance.value = (assetParams.value as AccountAsset).balance ?? null;
-
-        void subscribeToRouteAssetBalance();
-      }
     });
 
     onBeforeUnmount(() => {
+      disposed = true;
+      feeRequest += 1;
       resetAssetBalanceSubscription();
     });
 
@@ -613,6 +795,8 @@ export default {
       vestingPercentage,
       vestingStart,
       fee,
+      feeAvailable,
+      vestingFeeFailed,
       asset,
       recipient,
       formattedFee,
@@ -631,7 +815,6 @@ export default {
       hasEnoughXor,
       formattedVestingStart,
       fetchNetworkFee,
-      fetchNetworkFeeDebounced,
       handleAmountInput,
       handleBack,
       handleCopyAddress,
@@ -641,7 +824,7 @@ export default {
       confirmNextTxFailure,
       updateName,
       formatDuration,
-      formatStringValue,
+      formattedAmount,
       getFiatBalance,
       MaxInputNumber,
     };
@@ -842,8 +1025,10 @@ $telegram-web-app-width: 500px;
   .confirm-to {
     word-break: break-all;
   }
-  &-address {
+  > .address-input {
     margin-bottom: var(--s-basic-spacing);
+  }
+  &-address {
     &-description {
       margin-bottom: #{$basic-spacing-medium};
     }

@@ -166,7 +166,7 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber, Operation, type CodecString, type NetworkFeesObject } from '@/lib/substrate/sdk';
+import { Operation, type CodecString, type NetworkFeesObject } from '@/lib/substrate/sdk';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -179,9 +179,11 @@ import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { Breakpoint } from '@/consts/layout';
 import { useSwapAmounts } from '@/features/swap/composables/useSwapAmounts';
+import SwapTransactionDetails from '@/features/swap/components/TransactionDetails.vue';
 import { useSwapStore } from '@/features/swap/stores/useSwapStore';
 import { DexId } from '@/lib/substrate/sdk/dex/consts';
 import { createAsyncComponent } from '@/shared/ui/async';
+import SwapStatusActionBadge from '@/shared/ui/StatusActionBadge.vue';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
@@ -200,8 +202,11 @@ import type { GetTsPurpose } from '@/features/misc/lib/getTsFlow';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';
 import { isDefiniteGetTsSwapRejection } from '@/features/misc/lib/getTsSwapDraft';
 import DirectionSwitch from '@/components/shared/Input/DirectionSwitch.vue';
+import TokenInput from '@/components/shared/Input/TokenInput.vue';
 import SelectToken from '@/components/shared/SelectAsset/SelectToken.vue';
 import { isSelectableAsset } from '@/components/shared/SelectAsset/utils';
+import SlippageTolerance from '@/components/shared/Settings/SlippageTolerance.vue';
+import BaseWidget from '@/components/shared/Widget/Base.vue';
 import { asZeroValue, debouncedInputHandler, getMaxValue, hasInsufficientBalance, isMaxButtonAvailable } from '@/utils';
 import { DifferenceStatus, getDifferenceStatus, getVisibleSwapTokenBalance } from '@/utils/swap';
 
@@ -214,14 +219,9 @@ import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
 const ReceiveXorDialog = createAsyncComponent(() => import('../ReceiveXorDialog.vue'));
-const BaseWidget = createAsyncComponent(() => import('@/components/shared/Widget/Base.vue'));
 const SwapSettings = createAsyncComponent(() => import('@/features/swap/components/settings/Settings.vue'));
 const SwapConfirm = createAsyncComponent(() => import('@/features/swap/components/Confirm.vue'));
-const SwapStatusActionBadge = createAsyncComponent(() => import('@/shared/ui/StatusActionBadge.vue'));
-const SwapTransactionDetails = createAsyncComponent(() => import('@/features/swap/components/TransactionDetails.vue'));
 const SwapLossWarningDialog = createAsyncComponent(() => import('@/features/swap/components/LossWarningDialog.vue'));
-const SlippageTolerance = createAsyncComponent(() => import('@/components/shared/Settings/SlippageTolerance.vue'));
-const TokenInput = createAsyncComponent(() => import('@/components/shared/Input/TokenInput.vue'));
 const ValueStatusWrapper = createAsyncComponent(() => import('@/components/shared/ValueStatusWrapper.vue'));
 const FormattedAmount = WalletComponentFormattedAmount;
 const InfoLine = WalletComponentInfoLine;
@@ -871,6 +871,8 @@ async function exchangeTokens(): Promise<void> {
     submissionError.value = t('ux.swap.accountUnavailable');
     return;
   }
+  // Keep the reviewed minimum or exact output even if a new quote arrives during signing.
+  const expectedXor = executionAmounts.value.outputAmount;
   submitting.value = true;
   submissionError.value = '';
   const purchase = props.purchasePurpose ? useGetTsPlan(props.purchasePurpose) : null;
@@ -922,9 +924,6 @@ async function exchangeTokens(): Promise<void> {
     if (result.submitted) {
       const history = purchase ? exactHistory : result.transaction;
       const hash = purchase ? history?.txId : history?.txId || history?.id;
-      const expectedXor = new FPNumber(captured.toValue)
-        .mul(FPNumber.ONE.sub(new FPNumber(captured.slippage).div(new FPNumber('100'))))
-        .toString();
       emit('submitted', {
         expectedXor,
         ...(typeof hash === 'string' && /^0x[0-9a-f]{64}$/i.test(hash) ? { transactionHash: hash } : {}),
@@ -955,13 +954,12 @@ function handleFocusField(exchangeB = false) {
   if (previous !== exchangeB) recountSwapValues();
 }
 
+/** The pair watcher owns quote discovery, including after a reversal. */
 async function handleSwitchTokens() {
   if (props.fixedPair) return;
   if (!areTokensSelected.value || submitting.value) return;
 
   await swapStore.switchTokens();
-  await subscribeOnQuote();
-  recountSwapValues();
 }
 
 function handleMaxValue() {
@@ -1067,7 +1065,6 @@ onBeforeUnmount(() => {
     height: 44px;
     min-height: 44px;
     padding: 0;
-    border: 0;
     background: transparent;
     box-shadow: none;
 
@@ -1097,6 +1094,18 @@ onBeforeUnmount(() => {
   display: flex;
   flex-flow: column nowrap;
   align-items: center;
+
+  .swap-protection {
+    width: 100%;
+    margin-top: $inner-spacing-small;
+  }
+
+  // Center each row between dividers without the wallet's extra space above adjacent rows.
+  :deep(.swap-protection > .info-line),
+  :deep(.swap-info-container > .info-line) {
+    margin-top: 0;
+    padding-block: $inner-spacing-mini;
+  }
 
   .swap-details-title {
     align-self: center;
@@ -1292,12 +1301,6 @@ i.action-button-icon[class*=' s-icon-'] {
 </style>
 
 <style lang="scss" scoped>
-.swap-protection {
-  width: 100%;
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-}
 .swap-form-status {
   font-size: 14px;
   line-height: 1.5;

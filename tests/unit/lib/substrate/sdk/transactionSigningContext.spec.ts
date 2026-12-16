@@ -119,6 +119,21 @@ const switches: Array<[string, (fixture: Fixture) => void]> = [
 ];
 
 describe('transaction signing context across SDK preparation', () => {
+  it('stops before the trading pair query if the signer changes during pool preparation', async () => {
+    const fixture = createFixture();
+    const dispose = fixture.approve();
+    try {
+      const pending = fixture.create();
+      fixture.owner.setSigner({ signRaw: vi.fn() });
+      await expect(pending).rejects.toThrow('Signing context changed');
+      expect(fixture.chain.rpc.tradingPair.isPairEnabled).not.toHaveBeenCalled();
+      expect(fixture.extrinsic.signAsync).not.toHaveBeenCalled();
+      expect(fixture.extrinsic.send).not.toHaveBeenCalled();
+    } finally {
+      dispose();
+    }
+  });
+
   it.each(switches)('rejects a changed %s after approval while pool RPC is pending', async (_, change) => {
     const fixture = createFixture();
     const entered = deferred<void>();

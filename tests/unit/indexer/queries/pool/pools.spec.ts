@@ -61,14 +61,9 @@ describe('pool list query', () => {
     indexerMocks.currentIndexer.services.explorer.supportsExactPrices.mockResolvedValue(true);
     indexerMocks.fetchAllEntities.mockImplementation(async (query, _variables, parse) => {
       expect(JSON.stringify(query.definitions)).toContain('liquidityUSDExact');
-      return [null, '0', '0.000000000340941693'].map((exact) =>
-        parse({
-          ...createPolkaswapPool(),
-          priceUSDExact: exact,
-          liquidityUSDExact: exact?.replace('340941693', '000000000340941693') ?? null,
-          liquidityUSD: '42',
-        })
-      );
+      return [null, '0', '0.000000000340941693'].map(exact => parse({
+        ...createPolkaswapPool(), priceUSDExact: exact, liquidityUSDExact: exact?.replace('340941693', '000000000340941693') ?? null, liquidityUSD: '42',
+      }));
     });
     const [unknown, zero, small] = await fetchPoolsData();
     expect(unknown.tvlUSD).toBeNull();
@@ -100,7 +95,10 @@ describe('pool list query', () => {
       { requestPolicy: 'network-only', retryPendingCore: true }
     );
   });
-});
+
+
+
+  });
 
 const createIndexer = (type: unknown) => ({
   type,

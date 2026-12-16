@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { FPNumber } from '@/lib/substrate/sdk';
 import { computed, reactive, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import loading from '@/directives/loading';
 
 const loginState = ref(false);
 const connectSpy = vi.fn();
@@ -149,9 +150,7 @@ const buildWrapper = () =>
           template: '<div class="token-logo-stub" />',
         },
       },
-      directives: {
-        loading: () => undefined,
-      },
+      directives: { loading },
     },
   });
 
@@ -206,6 +205,25 @@ describe('PointSystem.vue', () => {
 
     expect(connectSpy).toHaveBeenCalledTimes(1);
     expect((wrapper.vm as any).bridgeData).toHaveLength(0);
+  });
+
+  it('shows an unobscured loading status until the ownership check finishes', async () => {
+    loginState.value = true;
+    const ownership = Promise.withResolvers<null>();
+    fetchPointOwnershipMock.mockReturnValueOnce(ownership.promise);
+    const wrapper = buildWrapper();
+    await flushPromises();
+
+    expect(wrapper.find('.el-loading-mask').exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe('mst.loading');
+    expect(wrapper.find('[data-testid="points-unavailable"]').exists()).toBe(false);
+
+    ownership.resolve(null);
+    await flushPromises();
+
+    expect(wrapper.get('[role="status"]').text()).toBe('points.personalUnavailable');
+    expect(wrapper.find('.el-loading-mask').exists()).toBe(false);
+    wrapper.unmount();
   });
 
   it('keeps legacy card backgrounds inside an IPFS path gateway', async () => {

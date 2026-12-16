@@ -29,7 +29,7 @@ export function useGetTsSwapProgress(purpose: MaybeRefOrGetter<GetTsPurpose> = '
   const refreshing = ref(false);
   const sdkEvidence = ref<{ purpose: GetTsPurpose; reference: string; row: HistoryItem } | null>(null);
   let generation = 0;
-  let terminal: { key: string; progress: GetTsSwapProgress } | undefined;
+  let terminal: { key: string; chain: typeof api.connection.api; progress: GetTsSwapProgress } | undefined;
   const reference = computed(() => plan.value.references.swap ?? '');
   const histories = computed(() => [
     ...Object.values(wallet.history ?? {}),
@@ -78,10 +78,15 @@ export function useGetTsSwapProgress(purpose: MaybeRefOrGetter<GetTsPurpose> = '
       ? { state: 'unavailable', reference: reference.value }
       : { state: 'unavailable', historyId: draft?.id };
     if (!settings.nodeIsConnected || settings.soraNetwork !== SoraNetwork.Prod || !currentChain?.isConnected) {
+      terminal = undefined;
       progress.value = unavailableProgress;
       return;
     }
-    progress.value = unavailableProgress;
+    // Revoking a finalized receipt during each poll would send the next review back to the swap.
+    if (terminal?.key !== captured || terminal.chain !== currentChain) {
+      terminal = undefined;
+      progress.value = unavailableProgress;
+    }
     refreshing.value = true;
     try {
       // A connected transport can precede initialized ApiPromise metadata/getters.
@@ -201,7 +206,8 @@ export function useGetTsSwapProgress(purpose: MaybeRefOrGetter<GetTsPurpose> = '
     );
     if (request === generation && key.value === captured) {
       progress.value = current() ? result : { state: 'unavailable', reference: reference.value };
-      if (current() && ['received', 'failed'].includes(result.state)) terminal = { key: captured, progress: result };
+      if (current() && ['received', 'failed'].includes(result.state))
+        terminal = { key: captured, chain, progress: result };
     }
     if (request === generation) refreshing.value = false;
   }

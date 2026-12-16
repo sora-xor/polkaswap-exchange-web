@@ -5,10 +5,10 @@
     data-testid="market-card-sparkline"
   >
     <div class="market-probability-sparkline__legend">
-      <span class="market-probability-sparkline__chip market-probability-sparkline__chip--yes">
+      <span class="market-probability-sparkline__chip" data-polkamarkt-outcome="YES">
         {{ t('polkamarkt.outcomes.yes') }} {{ formatPercent(currentYes) }}
       </span>
-      <span class="market-probability-sparkline__chip market-probability-sparkline__chip--no">
+      <span class="market-probability-sparkline__chip" data-polkamarkt-outcome="NO">
         {{ t('polkamarkt.outcomes.no') }} {{ formatPercent(currentNo) }}
       </span>
     </div>
@@ -32,27 +32,31 @@
         <path
           v-if="yesPath"
           data-testid="market-card-sparkline-line-yes"
-          class="market-probability-sparkline__line market-probability-sparkline__line--yes"
+          class="market-probability-sparkline__line"
+          data-polkamarkt-outcome="YES"
           :d="yesPath"
           fill="none"
         />
         <path
           v-if="noPath"
           data-testid="market-card-sparkline-line-no"
-          class="market-probability-sparkline__line market-probability-sparkline__line--no"
+          class="market-probability-sparkline__line"
+          data-polkamarkt-outcome="NO"
           :d="noPath"
           fill="none"
         />
         <circle
           v-if="lastYesPoint"
-          class="market-probability-sparkline__dot market-probability-sparkline__dot--yes"
+          class="market-probability-sparkline__dot"
+          data-polkamarkt-outcome="YES"
           :cx="lastYesPoint.x"
           :cy="lastYesPoint.y"
           r="3"
         />
         <circle
           v-if="lastNoPoint"
-          class="market-probability-sparkline__dot market-probability-sparkline__dot--no"
+          class="market-probability-sparkline__dot"
+          data-polkamarkt-outcome="NO"
           :cx="lastNoPoint.x"
           :cy="lastNoPoint.y"
           r="3"
@@ -69,6 +73,7 @@
 import { computed } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
+import '../outcomes.css';
 
 import type { MarketHistoryPoint, PolkamarktMarket } from '../types';
 
@@ -184,18 +189,9 @@ function formatPercent(value?: number): string {
   }
 
   &__chip {
-    color: var(--s-color-base-content-secondary);
     font-size: var(--s-font-size-extra-mini);
     font-weight: 700;
     line-height: var(--s-line-height-mini);
-
-    &--yes {
-      color: var(--s-color-theme-accent);
-    }
-
-    &--no {
-      color: var(--s-color-base-content-primary);
-    }
   }
 
   &__frame {
@@ -224,28 +220,13 @@ function formatPercent(value?: number): string {
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 3;
-
-    &--yes {
-      stroke: var(--s-color-theme-accent);
-    }
-
-    &--no {
-      stroke: var(--s-color-base-content-primary);
-      opacity: 0.82;
-    }
+    stroke: currentColor;
   }
 
   &__dot {
     stroke: var(--s-color-utility-surface);
     stroke-width: 2;
-
-    &--yes {
-      fill: var(--s-color-theme-accent);
-    }
-
-    &--no {
-      fill: var(--s-color-base-content-primary);
-    }
+    fill: currentColor;
   }
 
   &__loading {

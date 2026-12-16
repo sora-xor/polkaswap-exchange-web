@@ -355,11 +355,11 @@ onBeforeUnmount(() => {
 }
 .glass-art-drop--2 {
   left: 81%;
-  top: 20.5%;
+  top: 26.3%;
   width: 23%;
 }
 .glass-art-drop--3 {
-  left: 9.5%;
+  left: 13.7%;
   top: 71.5%;
   width: 16%;
 }

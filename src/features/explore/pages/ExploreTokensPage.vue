@@ -1,6 +1,9 @@
 <template>
   <div>
-    <assets-filter class="token-filter-options"></assets-filter>
+    <div class="token-filter-options">
+      <assets-filter />
+      <span v-if="isDefaultSort" class="token-asset-order">{{ t('tokens.assetOrder') }}</span>
+    </div>
     <s-table
       ref="tableRef"
       v-loading="loadingState"
@@ -11,16 +14,22 @@
       class="explore-table"
     >
       <!-- Index -->
-      <s-table-column min-width="290" label="#">
+      <s-table-column min-width="320" label="#" class-name="explore-table__identity">
         <template #header>
           <div class="explore-table-item-index">
-            <span
-              v-button
-              :class="['explore-table-item-index--head', { active: isDefaultSort }]"
-              @click="handleResetSort"
-            >
-              #
-            </span>
+            <s-tooltip :content="t('tokens.rowOrderHint')" placement="top" show-on-focus :disabled="isDefaultSort">
+              <button
+                type="button"
+                class="explore-table-item-index--head"
+                :class="{ active: isDefaultSort }"
+                :aria-label="t('tokens.rowOrderHint')"
+                :aria-pressed="isDefaultSort"
+                @click="handleResetSort"
+              >
+                #
+                <s-icon :name="isDefaultSort ? 'basic-check-mark-24' : 'info-16'" size="14px" aria-hidden="true" />
+              </button>
+            </s-tooltip>
           </div>
           <div class="explore-table-item-logo">
             <s-icon name="various-bone-24" size="14px" class="explore-table-item-logo--head"></s-icon>
@@ -47,6 +56,7 @@
             <div class="explore-table-item-address">
               <token-address
                 class="explore-table-item-address__value"
+                dir="ltr"
                 :show-name="false"
                 :name="row.name"
                 :symbol="row.symbol"
@@ -56,8 +66,8 @@
           </div>
         </template>
       </s-table-column>
-      <!-- Price -->
-      <s-table-column key="price" min-width="130" header-align="left" align="left">
+      <!-- A fixed column keeps 18-place quotes readable when the table fits the other columns proportionally. -->
+      <s-table-column key="price" width="240" header-align="left" align="left">
         <template #header>
           <sort-button name="price" :sort="{ order, property }" @change-sort="changeSort">
             <span class="explore-table__primary">Price</span>
@@ -77,7 +87,7 @@
       </s-table-column>
 
       <!-- 1D Price Change -->
-      <s-table-column min-width="104" header-align="right" align="right">
+      <s-table-column min-width="96" header-align="right" align="right" class-name="explore-table__change">
         <template #header>
           <sort-button name="priceChangeDay" :sort="{ order, property }" @change-sort="changeSort">
             <span class="explore-table__primary">1D %</span>
@@ -89,7 +99,7 @@
         </template>
       </s-table-column>
       <!-- 7D Price Change -->
-      <s-table-column min-width="104" header-align="left" align="left">
+      <s-table-column min-width="96" header-align="left" align="left" class-name="explore-table__change">
         <template #header>
           <sort-button name="priceChangeWeek" :sort="{ order, property }" @change-sort="changeSort">
             <span class="explore-table__primary">7D %</span>
@@ -101,7 +111,7 @@
         </template>
       </s-table-column>
       <!-- 1D Volume -->
-      <s-table-column min-width="104" header-align="right" align="right">
+      <s-table-column min-width="128" header-align="right" align="right">
         <template #header>
           <sort-button name="volumeDay" :sort="{ order, property }" @change-sort="changeSort">
             <span class="explore-table__primary">1D Vol.</span>
@@ -120,7 +130,7 @@
         </template>
       </s-table-column>
       <!-- TVL -->
-      <s-table-column min-width="104" header-align="right" align="right">
+      <s-table-column min-width="120" header-align="right" align="right">
         <template #header>
           <sort-button name="tvl" :sort="{ order, property }" @change-sort="changeSort">
             <span class="explore-table__primary">{{ TranslationConsts.TVL }}</span>
@@ -144,7 +154,7 @@
         </template>
       </s-table-column>
       <!-- Velocity -->
-      <s-table-column min-width="88" header-align="right" align="right">
+      <s-table-column min-width="128" header-align="right" align="right">
         <template #header>
           <sort-button name="velocity" :sort="{ order, property }" @change-sort="changeSort">
             <span class="explore-table__primary">VC.</span>
@@ -188,8 +198,9 @@ import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
 import { FPNumber } from '@/lib/substrate/sdk';
 import { KnownAssets } from '@/lib/substrate/sdk/assets/consts';
 import { SortDirection } from '@soramitsu-ui/ui/types';
-import { computed, ref, toRef, watch } from 'vue';
+import { computed, toRef, watch } from 'vue';
 
+import { useExploreMarketData } from '@/composables/useExploreMarketData';
 import { useExploreTable } from '@/composables/useExploreTable';
 import { useLoading } from '@/composables/useLoading';
 import { createCoalescedAsyncTask } from '@/utils/asyncTask';
@@ -263,7 +274,6 @@ const assetsStore = useAssetsStore();
 const settingsStore = useSettingsStore();
 
 const loadingState = computed(() => parentLoading.value || loading.value);
-const tokensData = ref<Record<string, TokenData>>({});
 const indexerEndpoint = computed(() => {
   const type = settingsStore.indexerType;
 
@@ -282,6 +292,12 @@ const allowedAssets = computed<Array<Asset>>(() =>
   whitelistAssets.value.length ? whitelistAssets.value : [...KnownAssets]
 );
 const whitelistSignature = computed(() => whitelistAssets.value.map((asset) => asset.address).join(';'));
+const { data: tokensData, load } = useExploreMarketData<Record<string, TokenData>>(
+  indexerEndpoint,
+  whitelistSignature,
+  {},
+  () => fetchTokensData(allowedAssets.value)
+);
 const currentAssetsFilter = computed(() => settingsStore.assetsFilter as FilterOptions);
 
 const items = computed<TableItem[]>(() => {
@@ -309,6 +325,7 @@ const items = computed<TableItem[]>(() => {
   }, []);
 });
 
+/** Selecting # clears the metric sort and reveals this native-first asset order. */
 const prefilteredItems = computed<TableItem[]>(() => {
   return getAssetsSubset(
     [...items.value].sort((a, b) => sortAssets(a, b)),
@@ -349,11 +366,7 @@ watch(currentAssetsFilter, () => {
 });
 
 const updateExploreData = createCoalescedAsyncTask(async () => {
-  await withLoading(async () => {
-    await withParentLoading(async () => {
-      tokensData.value = Object.freeze(await fetchTokensData(allowedAssets.value));
-    });
-  });
+  await withLoading(() => withParentLoading(load));
 });
 
 watch(
@@ -376,14 +389,71 @@ watch(indexerEndpoint, (endpoint, previousEndpoint) => {
 </style>
 
 <style lang="scss" scoped>
-.explore-table__token-name {
-  max-width: 155px;
-  overflow-x: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+// Keep the header and rows anchored to the same edge, even when the table is RTL.
+:deep(.explore-table__identity .s-table__header-cell),
+:deep(.explore-table__identity .s-table-cell-default__content) {
+  display: flex;
+  align-items: center;
+  text-align: start;
+}
+
+.explore-table-item-index,
+.explore-table-item-logo {
+  flex-shrink: 0;
+}
+
+.explore-table-item-logo {
+  display: grid;
+  place-items: center;
+}
+
+.explore-table-item-info--body {
+  flex: 1;
+  min-width: 0;
+}
+
+.explore-table :deep(.explore-table__change .s-table__header-cell),
+.explore-table :deep(.explore-table__change .s-table-cell-default) {
+  padding-inline: $inner-spacing-tiny;
+}
+
+.explore-table :deep(.price-change) {
+  font-size: var(--s-font-size-small);
+}
+
+.explore-table__token-name,
+.explore-table-item-price {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .token-filter-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $inner-spacing-mini $inner-spacing-small;
   margin-bottom: $inner-spacing-mini;
+}
+
+.token-asset-order {
+  color: var(--s-color-base-content-secondary);
+  font-size: var(--s-font-size-mini);
+}
+
+.explore-table-item-index--head {
+  display: inline-flex;
+  align-items: center;
+  gap: $inner-spacing-tiny;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+
+  &:not(.active) {
+    color: inherit;
+  }
 }
 </style>

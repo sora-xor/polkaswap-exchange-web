@@ -9,6 +9,21 @@ import { Connection } from '@/lib/substrate/connection';
 
 type ProviderArgs = ConstructorParameters<typeof RealWsProvider>;
 
+/** A local provider and API with controllable readiness for first-open tests. */
+function mockRuntime(ready: Promise<void> = Promise.resolve()) {
+  const disconnect = vi.fn(async () => undefined);
+  const ApiPromise = vi.fn(function ApiMock() {
+    return { connect: vi.fn(), disconnect, isReady: ready, isReadyOrError: ready };
+  });
+  const WsProvider = vi.fn(function ProviderMock() {});
+  const runtime = {
+    ApiPromise: ApiPromise as unknown as typeof import('@polkadot/api').ApiPromise,
+    WsProvider: WsProvider as unknown as typeof RealWsProvider,
+    apiOptions: { types: { Balance: 'u128' } },
+  };
+  return { ApiPromise, WsProvider, disconnect, runtime };
+}
+
 /** Opens a cancelled one-shot connection and returns the arguments it gave to WsProvider. */
 const captureProviderArgs = async (): Promise<ProviderArgs> => {
   const readiness = new Promise<never>(() => undefined);
@@ -72,6 +87,117 @@ const decodeIdleKeyAfter31s = (provider: RealWsProvider): string => {
 describe('Connection', () => {
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('loads the runtime on first open and reuses it across node switches', async () => {
+    const { ApiPromise, WsProvider, runtime } = mockRuntime();
+    const load = vi.fn(async () => runtime);
+    const connection = new Connection(load);
+    expect(load).not.toHaveBeenCalled();
+
+    await connection.open('wss://first.example', { once: true });
+    expect(ApiPromise).toHaveBeenCalledWith({ ...runtime.apiOptions, provider: expect.anything(), noInitWarn: true });
+    expect(WsProvider).toHaveBeenCalledWith('wss://first.example', false, {}, undefined, undefined, null);
+    await connection.close();
+    await connection.open('wss://second.example', { autoConnectMs: 100 });
+    expect(WsProvider).toHaveBeenLastCalledWith('wss://second.example', 100, {}, undefined, undefined, null);
+    expect(load).toHaveBeenCalledTimes(1);
+    await connection.close();
+  });
+
+  it('ignores an import completing during close and keeps the replacement attempt active', async () => {
+    const { WsProvider, runtime } = mockRuntime();
+    let finish!: (value: typeof runtime) => void;
+    const pending = new Promise<typeof runtime>((resolve) => {
+      finish = resolve;
+    });
+    const connection = new Connection(() => pending);
+    const stale = connection.open('wss://old.example').catch((error: Error) => error);
+    expect(connection.loading).toBe(true);
+    expect(connection.api).toBeNull();
+    await connection.close();
+    const next = connection.open('wss://new.example');
+    expect(await stale).toEqual(new Error('Connection cancelled'));
+    expect(connection.loading).toBe(true);
+
+    finish(runtime);
+    await next;
+    expect(WsProvider).toHaveBeenCalledTimes(1);
+    expect(connection.endpoint).toBe('wss://new.example');
+    expect(connection.loading).toBe(false);
+    await connection.close();
+  });
+
+  it('disconnects a replaced handshake without letting the old attempt close the new provider', async () => {
+    const { runtime, ApiPromise, disconnect } = mockRuntime();
+    const pending = new Promise<never>(() => undefined);
+    ApiPromise.mockImplementationOnce(function PendingApi() {
+      return { connect: vi.fn(), disconnect, isReady: pending, isReadyOrError: pending };
+    });
+    const connection = new Connection(runtime.ApiPromise, runtime.WsProvider, runtime.apiOptions);
+    const old = connection.open('wss://previous.example').catch((error: Error) => error);
+    await connection.open('wss://replacement.example');
+    expect(await old).toEqual(new Error('Connection cancelled'));
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(connection.endpoint).toBe('wss://replacement.example');
+    expect(connection.opened).toBe(true);
+    await connection.close();
+  });
+
+  it('fails closed if the provider exposes no readiness promise', async () => {
+    const { runtime, ApiPromise, disconnect } = mockRuntime();
+    ApiPromise.mockImplementationOnce(function MissingReady() {
+      return { connect: vi.fn(), disconnect, isReady: undefined as never, isReadyOrError: undefined as never };
+    });
+    const connection = new Connection(async () => runtime);
+    await expect(connection.open('wss://node.example')).rejects.toThrow('Connection readiness unavailable');
+    expect(disconnect).toHaveBeenCalledOnce();
+    expect(connection.opened).toBe(false);
+  });
+
+  it('does not open a provider when close races with a fulfilled import', async () => {
+    const { WsProvider, runtime } = mockRuntime();
+    const connection = new Connection(async () => runtime);
+    const opening = connection.open('wss://old.example');
+    await connection.close();
+    await expect(opening).rejects.toThrow('Connection cancelled');
+    expect(WsProvider).not.toHaveBeenCalled();
+  });
+
+  it('allows another attempt after an import failure or timeout', async () => {
+    vi.useFakeTimers();
+    const { runtime, WsProvider } = mockRuntime();
+    const load = vi
+      .fn(async () => runtime)
+      .mockRejectedValueOnce(new Error('unavailable'))
+      .mockReturnValueOnce(new Promise(() => undefined));
+    const connection = new Connection(load);
+    const open = () => connection.open('wss://node.example', { timeout: 500 });
+    await expect(open()).rejects.toThrow('unavailable');
+    const timeout = expect(open()).rejects.toThrow('Connection Timeout');
+    await vi.advanceTimersByTimeAsync(500);
+    await timeout;
+    expect(connection.loading).toBe(false);
+    expect(WsProvider).not.toHaveBeenCalled();
+    await open();
+    expect(WsProvider).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+    await connection.close();
+  });
+
+  it('counts the download against the handshake timeout and disconnects the pending API', async () => {
+    vi.useFakeTimers();
+    const { runtime, disconnect } = mockRuntime(new Promise(() => undefined));
+    const connection = new Connection(() => new Promise((resolve) => setTimeout(() => resolve(runtime), 300)));
+    const opening = expect(connection.open('wss://node.example', { timeout: 500 })).rejects.toThrow(
+      'Connection Timeout'
+    );
+    await vi.advanceTimersByTimeAsync(300);
+    expect(connection.opened).toBe(true);
+    await vi.advanceTimersByTimeAsync(200);
+    await opening;
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(connection.opened).toBe(false);
   });
 
   it('disables the storage cache expiry so idle keys in batched subscriptions keep their values', async () => {

@@ -37,6 +37,13 @@ vi.mock('@/components/shared/Widget/PriceChart.vue', () => ({
 }));
 
 describe('BookChartsWidget.vue', () => {
+  it('passes a single book ID to the chart for the XOR exchange with ID zero', async () => {
+    const { default: BookChartsWidget } = await import('@/features/misc/components/order-book/BookChartsWidget.vue');
+    const wrapper = mount(BookChartsWidget);
+    expect(wrapper.get('.price-chart-stub').attributes('request-entity-id')).toBe('0-addr-1-addr-2');
+    wrapper.unmount();
+  });
+
   it('emits telemetry metadata for charts widget', async () => {
     usePiniaTelemetryMock.mockClear();
 

@@ -90,7 +90,7 @@ const showDropdown = computed(() => {
 });
 
 const isAccountItemsOnly = computed({
-  get: () => accountItems.value,
+  get: () => isLoggedIn.value && accountItems.value,
   set: (value: boolean) => {
     storage.set(storageKey, value);
     accountItems.value = value;
@@ -206,15 +206,6 @@ $container-max-width--collapsed: calc($container-max - $container-shadow-padding
   border: 0 none var(--s-color-base-content-primary);
 }
 
-:deep(.explore-search.s-input .s-input__prefix) {
-  position: absolute;
-  left: 16px;
-  top: 8px;
-  display: block;
-  height: 21px;
-  line-height: 21px;
-}
-
 :deep(.explore-search.s-input .s-input__input) {
   display: block;
   position: relative;
@@ -227,6 +218,10 @@ $container-max-width--collapsed: calc($container-max - $container-shadow-padding
   padding: 0 26px;
   line-height: 21px;
   width: 100%;
+}
+
+:deep(.explore-search.s-input .el-input__inner:placeholder-shown) {
+  padding-right: 0;
 }
 
 :deep(.container--explore .explore-table.s-table) {

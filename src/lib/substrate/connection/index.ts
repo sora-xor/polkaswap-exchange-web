@@ -5,9 +5,10 @@ import type { ProviderInterfaceEmitCb } from '@polkadot/rpc-provider/types';
 
 type ConnectionEventListener = [ApiInterfaceEvents, ProviderInterfaceEmitCb];
 
-type ActiveConnectionRun = {
-  api: ApiPromise;
-  cancel: VoidFunction;
+type ConnectionRuntime = {
+  ApiPromise: typeof ApiPromise;
+  WsProvider: typeof WsProvider;
+  apiOptions: ApiOptions;
 };
 
 export interface ConnectionRunOptions {
@@ -32,42 +33,76 @@ const disconnectApi = async (api: ApiPromise, eventListeners: ConnectionEventLis
   }
 };
 
-const createConnectionTimeout = (timeout: number): Promise<void> => {
-  return new Promise((_, reject) => {
-    setTimeout(() => reject(new Error('Connection Timeout')), timeout);
-  });
-};
-
 class Connection {
   public api: ApiPromise | null = null;
   public endpoint = '';
   public loading = false;
 
-  private readonly ApiPromise!: typeof ApiPromise;
-  private readonly WsProvider!: typeof WsProvider;
-  private readonly apiOptions!: ApiOptions;
+  private runtime: ConnectionRuntime | (() => Promise<ConnectionRuntime>);
+  private cancelRun?: VoidFunction;
+  private pendingOperations = 0;
 
   private eventListeners: Array<[ApiInterfaceEvents, ProviderInterfaceEmitCb]> = [];
-  private activeRun: ActiveConnectionRun | null = null;
 
-  constructor(apiPromise: typeof ApiPromise, wsProvider: typeof WsProvider, apiOptions: ApiOptions) {
-    this.ApiPromise = apiPromise;
-    this.WsProvider = wsProvider;
-    this.apiOptions = apiOptions;
+  /** Accept a lazy chain runtime or the constructors supplied by an existing adapter. */
+  constructor(...args: [load: () => Promise<ConnectionRuntime>] | [typeof ApiPromise, typeof WsProvider, ApiOptions]) {
+    this.runtime = args.length === 1 ? args[0] : { ApiPromise: args[0], WsProvider: args[1], apiOptions: args[2] };
   }
 
-  private async withLoading(func: Function): Promise<any> {
+  /** A cancelled attempt can finish after the next node has started opening. */
+  private async withLoading(func: () => Promise<void>): Promise<void> {
+    this.pendingOperations++;
     this.loading = true;
     try {
       return await func();
     } finally {
-      this.loading = false;
+      this.loading = --this.pendingOperations > 0;
     }
   }
 
-  private async run(endpoint: string, runOptions?: ConnectionRunOptions): Promise<void> {
-    const { once = false, timeout = 0, autoConnectMs = 5000, eventListeners = [] } = runOptions ?? {};
+  /** Share one cancellation and timeout budget across the import and the provider handshake. */
+  private async run(endpoint: string, options: ConnectionRunOptions = {}): Promise<void> {
+    const closing = this.api ? this.stop() : undefined;
+    this.cancelRun?.();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancel!: VoidFunction;
+    const cancelled = new Promise<never>((_, reject) => {
+      cancel = () => reject(new Error('Connection cancelled'));
+      if (options.timeout) timer = setTimeout(() => reject(new Error('Connection Timeout')), options.timeout);
+    });
+    this.cancelRun = cancel;
 
+    try {
+      if (closing) {
+        await Promise.race([closing, cancelled]);
+        if (this.cancelRun !== cancel) throw new Error('Connection cancelled');
+      }
+      if (typeof this.runtime === 'function') {
+        const runtime = await Promise.race([this.runtime(), cancelled]);
+        // Closing or switching nodes can coincide with the import resolving.
+        if (this.cancelRun !== cancel) throw new Error('Connection cancelled');
+        this.runtime = runtime;
+      }
+      await this.connect(endpoint, options, this.runtime, cancelled);
+    } catch (error) {
+      if (this.cancelRun === cancel) {
+        this.cancelRun = undefined;
+        await this.stop();
+      }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      if (this.cancelRun === cancel) this.cancelRun = undefined;
+    }
+  }
+
+  /** Create the provider synchronously once the runtime is available. */
+  private async connect(
+    endpoint: string,
+    { once = false, autoConnectMs = 5000, eventListeners = [] }: ConnectionRunOptions,
+    { ApiPromise, WsProvider, apiOptions }: ConnectionRuntime,
+    cancelled: Promise<never>
+  ): Promise<void> {
     const providerAutoConnectMs = once ? false : autoConnectMs;
     const apiConnectionPromise = once ? 'isReadyOrError' : 'isReady';
 
@@ -76,79 +111,40 @@ class Connection {
     // other keys from its storage cache, which inherits the provider TTL (30 s by default).
     // Once an idle key expires, the next change decodes it as empty (no LP tokens, zero
     // balance) and pools vanish until reload. `null` disables expiry; capacity still bounds it.
-    const provider = new this.WsProvider(endpoint, providerAutoConnectMs, {}, undefined, undefined, null);
+    const provider = new WsProvider(endpoint, providerAutoConnectMs, {}, undefined, undefined, null);
 
-    this.api = new this.ApiPromise({ ...this.apiOptions, provider, noInitWarn: true });
+    this.api = new ApiPromise({ ...apiOptions, provider, noInitWarn: true });
     this.endpoint = endpoint;
 
-    const connectionRequests: Array<Promise<any>> = [];
     const apiInstance = this.api;
-
-    if (!apiInstance) {
-      throw new Error('Connection API instance not initialized');
-    }
-
-    let apiReadyPromise: Promise<unknown> | undefined;
+    let apiReadyPromise: Promise<unknown>;
 
     try {
       apiReadyPromise = apiInstance[apiConnectionPromise];
     } catch (error) {
       console.warn(`[Connection] Failed to access ${apiConnectionPromise} on ApiPromise`, error);
-      apiReadyPromise = apiInstance.isReady.catch((readyError) => {
-        throw readyError;
-      });
+      apiReadyPromise = apiInstance.isReady;
     }
 
-    if (apiReadyPromise) {
-      connectionRequests.push(apiReadyPromise);
-    }
+    if (!apiReadyPromise) throw new Error('Connection readiness unavailable');
 
-    if (timeout) connectionRequests.push(createConnectionTimeout(timeout));
-
-    let cancelRun!: (error: Error) => void;
-    const cancellationRequest = new Promise<never>((_resolve, reject) => {
-      cancelRun = reject;
+    eventListeners.forEach(([eventName, eventHandler]) => {
+      this.addEventListener(eventName, eventHandler);
     });
-    const activeRun: ActiveConnectionRun = {
-      api: apiInstance,
-      cancel: () => cancelRun(new Error('Connection cancelled')),
-    };
 
-    this.activeRun = activeRun;
-    connectionRequests.push(cancellationRequest);
-
-    try {
-      eventListeners.forEach(([eventName, eventHandler]) => {
-        this.addEventListener(eventName, eventHandler);
-      });
-
-      // we should manually call connect fn without autoConnectMs
-      if (!providerAutoConnectMs) {
-        this.api.connect();
-      }
-
-      await Promise.race(connectionRequests);
-    } catch (error) {
-      await this.stop();
-      throw error;
-    } finally {
-      if (this.activeRun === activeRun) {
-        this.activeRun = null;
-      }
+    if (!providerAutoConnectMs) {
+      apiInstance.connect();
     }
+
+    await Promise.race([apiReadyPromise, cancelled]);
   }
 
   private async stop(): Promise<void> {
+    // Imports and ApiPromise readiness can both outlive a manual node switch.
+    this.cancelRun?.();
+    this.cancelRun = undefined;
     const api = this.api;
     const eventListeners = this.eventListeners;
-    const activeRun = this.activeRun;
-
-    if (activeRun?.api === api) {
-      // ApiPromise does not reject `isReadyOrError` when a pending provider is
-      // manually disconnected. Explicit cancellation lets callers switch
-      // nodes immediately instead of waiting for the connection timeout.
-      activeRun.cancel();
-    }
 
     if (api) {
       await disconnectApi(api, eventListeners);
@@ -178,14 +174,14 @@ class Connection {
    */
   public async open(endpoint?: string, options?: ConnectionRunOptions): Promise<void> {
     if (!(endpoint || this.endpoint)) throw new Error('You should set endpoint for connection');
-    await this.withLoading(async () => await this.run(endpoint ?? this.endpoint, options));
+    await this.withLoading(() => this.run(endpoint ?? this.endpoint, options));
   }
 
   /**
    * Close connection
    */
   public async close(): Promise<void> {
-    await this.withLoading(async () => await this.stop());
+    await this.withLoading(() => this.stop());
   }
 }
 

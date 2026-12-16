@@ -3,6 +3,7 @@ import { FPNumber } from '@/lib/substrate/sdk';
 import { BalanceType, VXOR } from '@/lib/substrate/sdk/assets/consts';
 import { computed, reactive, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import loading from '@/directives/loading';
 
 const loginState = ref(false);
 const connectSpy = vi.fn();
@@ -157,9 +158,7 @@ const buildWrapper = () =>
         's-divider': true,
         RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
       },
-      directives: {
-        loading: () => undefined,
-      },
+      directives: { loading },
     },
   });
 
@@ -300,6 +299,27 @@ describe('PointSystemV2.vue', () => {
     await wrapper.vm.$nextTick();
 
     expect(wrapper.vm.pointsForCards?.liquidityProvision.currentProgress).toBe(350);
+  });
+
+  it('keeps the status readable and activities available while verifying account history', async () => {
+    loginState.value = true;
+    const metadata = Promise.withResolvers<null>();
+    fetchAccountMetaMock.mockReturnValueOnce(metadata.promise);
+    const wrapper = buildWrapper();
+    await flushPromises();
+
+    expect(wrapper.find('.el-loading-mask').exists()).toBe(false);
+    expect(wrapper.get('[role="status"]').text()).toBe('mst.loading');
+    expect(wrapper.find('[data-testid="points-unavailable"]').exists()).toBe(false);
+    expect(wrapper.find('.points__activity-list a[href="/pool"]').exists()).toBe(true);
+    expect(wrapper.find('.points__header-heading h3').exists()).toBe(false);
+
+    metadata.resolve(null);
+    await flushPromises();
+
+    expect(wrapper.get('[role="status"]').text()).toBe('points.personalUnavailable');
+    expect(wrapper.find('.el-loading-mask').exists()).toBe(false);
+    wrapper.unmount();
   });
 
   it('does not render a placeholder first-transaction date without point metadata', async () => {
@@ -478,7 +498,8 @@ describe('PointSystemV2.vue', () => {
     await flushPromises();
     expect(wrapper.vm.pointsForCards).not.toBeNull();
     const priorChecks = capabilityFixture.calls.mock.calls.length;
-    capabilityFixture.allowed = false;
+    const recheck = Promise.withResolvers<never>();
+    capabilityFixture.calls.mockReturnValueOnce(recheck.promise);
     walletStoreMock.accountAssets = [
       {
         address: VXOR.address,
@@ -490,6 +511,12 @@ describe('PointSystemV2.vue', () => {
     await flushPromises();
     expect(capabilityFixture.calls.mock.calls.length).toBeGreaterThan(priorChecks);
     expect(wrapper.vm.pointsForCards).toBeNull();
+    expect(wrapper.get('[role="status"]').text()).toBe('mst.loading');
+    expect(wrapper.find('.points__header-heading h3').exists()).toBe(false);
+    expect(wrapper.find('.el-loading-mask').exists()).toBe(false);
+
+    recheck.reject(new Error('uncertified'));
+    await flushPromises();
     expect(wrapper.find('.point-card-stub').exists()).toBe(false);
     expect(wrapper.find('[data-testid="points-unavailable"]').exists()).toBe(true);
     wrapper.unmount();
@@ -513,10 +540,9 @@ const capabilityFixture = vi.hoisted(() => ({ allowed: true, calls: vi.fn() }));
 vi.mock('@/indexer/queries/capabilities', async () => {
   const { allowedLegacyCapabilities } = await import('@tests/fixtures/entitlementCapabilities');
   return {
-    requireEntitlements: async (indexer = {}) => {
-      capabilityFixture.calls();
+    requireEntitlements: capabilityFixture.calls.mockImplementation(async (indexer = {}) => {
       if (!capabilityFixture.allowed) throw Error('uncertified');
       return { indexer, capabilities: allowedLegacyCapabilities };
-    },
+    }),
   };
 });

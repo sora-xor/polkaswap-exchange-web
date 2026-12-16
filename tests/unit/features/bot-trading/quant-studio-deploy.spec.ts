@@ -1,14 +1,15 @@
 // @vitest-environment node
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { toCodec } from '@/features/bot-trading/amounts';
-import { parseQuantArchive, type QuantCosts } from '@/features/bot-trading/quant-loop';
+import { parseQuantArchive, type QuantCosts, type QuantMarket } from '@/features/bot-trading/quant-loop';
 import {
   defaultStudioState,
   normalizeStudioState,
   studioReplay,
+  studioCandidate,
   type StudioReplay,
 } from '@/features/bot-trading/quant-studio';
 import {
@@ -20,6 +21,9 @@ import {
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
 import type { BotAsset } from '@/features/bot-trading/types';
 import observedFees from '../../../fixtures/bot-trading/mainnetFees20260914.json';
+
+// The archived DAI market uses the real SDK asset ID.
+vi.unmock('@/lib/substrate/sdk/assets/consts');
 
 const COSTS: QuantCosts = { networkFeeXor: observedFees.networkFeeXor, swapFeePercent: '0.6', slippagePercent: '0.5' };
 const FEES = {
@@ -40,6 +44,7 @@ const FEES = {
 const NOW = Date.UTC(2026, 9, 3, 2);
 
 let replay: StudioReplay;
+let dai: QuantMarket;
 let token: BotAsset;
 let assets: BotAsset[];
 
@@ -50,13 +55,32 @@ beforeAll(async () => {
       'utf8'
     )
   );
-  const market = parseQuantArchive(raw).markets.find((item) => item.asset.symbol === 'PSWAP')!;
+  const markets = parseQuantArchive(raw).markets;
+  const market = markets.find((item) => item.asset.symbol === 'PSWAP')!;
+  dai = markets.find((item) => item.asset.address === DAI.address)!;
   token = market.asset;
   assets = [{ address: XOR.address, symbol: 'XOR', decimals: 18 }, token];
   replay = studioReplay(market, defaultStudioState('dip'), COSTS);
 });
 
 describe('studio paper bots', () => {
+  it('reviews both directions for a quote target even if the historical samples were idle', () => {
+    const empty = { ...replay.first, fills: [], trades: 0, maxImpactPercent: '0.00' };
+    const study = { ...replay, candidate: studioCandidate(defaultStudioState('two-way')), first: empty, second: empty };
+    expect(studioImpactCeiling(study)).toBe('2');
+    expect(
+      createStudioBot(token, study, assets, 'Paper', NOW, {
+        ...FEES,
+        priceImpactPercent: '2.52',
+        sellPriceImpactPercent: '2.01',
+      }).policy.maxPriceImpactPercent
+    ).toBe('4');
+    expect(studioImpactCeiling(study, { ...FEES, sellPriceImpactPercent: '20' })).toBe('20');
+    expect(() => studioImpactCeiling(study, { ...FEES, sellPriceImpactPercent: '20.000000000000000001' })).toThrow(
+      'bots.errors.policy'
+    );
+  });
+
   it('build an idle paper template with the exact rules, order size and a researched impact ceiling', () => {
     const bot = createStudioBot(token, replay, assets, 'Buy the dip · PSWAP', NOW, FEES);
     expect(bot.mode).toBe('paper');
@@ -117,5 +141,98 @@ describe('studio paper bots', () => {
     expect(payload.sessionDurationMs).toBe(86_400_000);
     expect(payload.cadence).toEqual(replay.cadence);
     expect(state.values.amount).toBe(3);
+  });
+
+  it.each(['smart', 'super-smart', 'super-smart-flex'] as const)(
+    'keeps the %s policy and order on the idle XOR to DAI paper template',
+    (id) => {
+      const amount = id === 'super-smart-flex' ? '3' : '2';
+      const study = studioReplay(dai, defaultStudioState(id), COSTS);
+      const payload = studioPaperPayload(
+        DAI,
+        study,
+        [...assets, DAI],
+        'Paper',
+        { ...FEES, amountIn: amount, assetInAddress: XOR.address, assetOutAddress: DAI.address },
+        { genesisHash: FEES.genesisHash, denominator: '100' },
+        NOW
+      );
+      if (id === 'super-smart-flex') expect(payload.settings.tradePercent).toBe(30);
+      expect(payload.sessionDurationMs).toBe(14 * 86_400_000);
+      expect(payload.bot).toMatchObject({
+        mode: 'paper',
+        status: 'idle',
+        assetIn: { address: XOR.address },
+        assetOut: { address: DAI.address },
+        strategy: {
+          amount,
+          positionMode: 'round-trip',
+          exitFloor: 'quote-target',
+          quotePolicy: id === 'super-smart-flex' ? 'super-smart-orbit' : id,
+        },
+      });
+    }
+  );
+
+  it('requires a replay of the current Dynamic policy before quoting or saving a new Studio bot', () => {
+    const study = { ...replay, candidate: studioCandidate(defaultStudioState('super-smart-flex')) };
+    for (const quotePolicy of [
+      'super-smart-curve',
+      'super-smart-guarded',
+      'super-smart-pulse',
+      'super-smart-edge',
+      'super-smart-flex',
+      undefined,
+    ] as const) {
+      const old = { ...study, candidate: { ...study.candidate, quotePolicy } };
+      expect(() => createStudioBot(DAI, old, [...assets, DAI], 'Paper', NOW)).toThrow('bots.errors.strategy');
+      expect(() =>
+        studioPaperPayload(
+          DAI,
+          old,
+          [...assets, DAI],
+          'Paper',
+          FEES,
+          { genesisHash: FEES.genesisHash, denominator: '100' },
+          NOW
+        )
+      ).toThrow('bots.errors.strategy');
+    }
+  });
+
+  it.each([
+    'recovery-range',
+    'recovery-swing',
+    'quiet-range',
+    'quiet-swing',
+    'rebound-range',
+    'rebound-swing',
+    'momentum-range',
+    'momentum-swing',
+    'reserve-range',
+    'reserve-swing',
+    'session-pulse',
+    'session-swing',
+    'swing-premium',
+    'swing-return',
+    'active-range',
+    'range-switch',
+    'two-way',
+    'rebound-target',
+    'daily',
+    'patient',
+  ] as const)('requests the longer paper window only for quote targets on %s', (recipe) => {
+    const study = { ...replay, candidate: studioCandidate(defaultStudioState(recipe)) };
+    const payload = studioPaperPayload(
+      token,
+      study,
+      assets,
+      'Paper',
+      FEES,
+      { genesisHash: FEES.genesisHash, denominator: '100' },
+      NOW
+    );
+    expect(payload.sessionDurationMs).toBe((recipe === 'daily' || recipe === 'patient' ? 1 : 14) * 86_400_000);
+    expect(payload.bot).toMatchObject({ mode: 'paper', status: 'idle', sessionExpiresAt: 0 });
   });
 });

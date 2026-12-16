@@ -269,6 +269,55 @@ describe('BaseWidget', () => {
     );
   });
 
+  it.each([
+    [32.09375, 471.90625],
+    [32.90625, 471.09375],
+    // WebKit can report a bottom edge just above 504px during the entry transition.
+    [32.171875, 471.82814025878906],
+  ])(
+    'keeps Swap history at its current height when a %spx pagination bar fits exactly',
+    (paginationHeight, paginationTop) => {
+      const onResize = vi.fn();
+      const wrapper = mountComponent(
+        { id: 'swapTransactions', full: true, extensive: true, onResize },
+        { default: '<div class="table"></div><div class="pagination"></div>' }
+      );
+      const pagination = wrapper.get('.pagination').element;
+      const height = 504;
+      const header = 56.25;
+      mockRect(wrapper.get('.s-card-stub').element, { width: 610, height });
+      mockRect(wrapper.get('.base-widget-content').element, { top: header, height: height - header });
+      mockRect(wrapper.get('.table').element, { top: header, height: height - header - 20 - paginationHeight });
+      mockRect(pagination, { top: paginationTop, height: paginationHeight });
+      Object.defineProperties(pagination, {
+        clientHeight: { value: Math.round(paginationHeight) },
+        scrollHeight: { value: Math.round(paginationHeight) },
+      });
+
+      resizeObserverInstances.at(-1)?.callback([], {} as ResizeObserver);
+      flushAnimationFrame();
+
+      expect(onResize).toHaveBeenCalledWith('swapTransactions', { width: 610, height });
+      wrapper.unmount();
+    }
+  );
+
+  it('includes real scroll overflow when measuring a constrained child', () => {
+    const onResize = vi.fn();
+    const wrapper = mountComponent({ id: 'swapForm', onResize }, { default: '<div class="content"></div>' });
+    const child = wrapper.get('.content').element;
+    mockRect(wrapper.get('.s-card-stub').element, { width: 320, height: 504 });
+    mockRect(wrapper.get('.base-widget-content').element, { top: 56, height: 448 });
+    mockRect(child, { top: 56, height: 448 });
+    Object.defineProperties(child, { clientHeight: { value: 448 }, scrollHeight: { value: 516 } });
+
+    resizeObserverInstances.at(-1)?.callback([], {} as ResizeObserver);
+    flushAnimationFrame();
+
+    expect(onResize).toHaveBeenCalledWith('swapForm', { width: 320, height: 572 });
+    wrapper.unmount();
+  });
+
   it('batches repeated resize observer updates into a single animation frame', async () => {
     const onResize = vi.fn();
     const wrapper = mountComponent({ id: 'swapForm', onResize }, { default: '<div class="content">Body</div>' });

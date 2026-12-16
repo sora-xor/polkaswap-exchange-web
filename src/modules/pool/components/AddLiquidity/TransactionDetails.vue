@@ -17,12 +17,12 @@
         :label-tooltip="t('networkFeeTooltipText')"
         :value="formattedFee"
         :asset-symbol="XOR_SYMBOL"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
+        :fiat-value="hasNetworkFee ? getFiatAmountByCodecString(networkFee) : null"
       ></info-line>
     </div>
 
     <div class="info-line-container">
-      <p class="info-line-container__title">{{ t(`createPair.yourPosition${!emptyAssets ? 'Estimated' : ''}`) }}</p>
+      <p class="info-line-container__title">{{ t('createPair.yourPosition') }}</p>
       <info-line
         is-formatted
         value-can-be-hidden
@@ -53,7 +53,6 @@ import { usePoolTokenPair } from '@/modules/pool/composables/usePoolTokenPair';
 import { usePoolApy } from '@/modules/pool/composables/usePoolApy';
 import { usePoolStore } from '@/stores/pool';
 
-import type { CodecString } from '@/lib/substrate/sdk';
 import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
@@ -75,24 +74,34 @@ const poolStore = usePoolStore();
 const liquidityInfo = computed(() => poolStore.addLiquidityLiquidityInfo as Nullable<AccountLiquidity>);
 const shareOfPool = computed(() => poolStore.addLiquidityShareOfPool);
 
+/** Decode each asset in its own units before adding the proposed deposit. */
 const getTokenPosition = (
   liquidityInfoBalance: string | undefined,
-  tokenValue: string | CodecString | number
+  tokenValue: string,
+  decimals: number | undefined
 ): FPNumber => {
-  const previousPosition = FPNumber.fromCodecValue(liquidityInfoBalance ?? 0);
+  const previousPosition = FPNumber.fromCodecValue(liquidityInfoBalance ?? 0, decimals);
   if (!poolTokenPair.emptyAssets.value) {
-    return previousPosition.add(new FPNumber(tokenValue));
+    return previousPosition.add(FPNumber.fromNatural(tokenValue, decimals));
   }
 
   return previousPosition;
 };
 
 const firstTokenPosition = computed(() =>
-  getTokenPosition(liquidityInfo.value?.firstBalance, poolTokenPair.firstTokenValue.value)
+  getTokenPosition(
+    liquidityInfo.value?.firstBalance,
+    poolTokenPair.firstTokenValue.value,
+    poolTokenPair.firstToken.value?.decimals
+  )
 );
 
 const secondTokenPosition = computed(() =>
-  getTokenPosition(liquidityInfo.value?.secondBalance, poolTokenPair.secondTokenValue.value)
+  getTokenPosition(
+    liquidityInfo.value?.secondBalance,
+    poolTokenPair.secondTokenValue.value,
+    poolTokenPair.secondToken.value?.decimals
+  )
 );
 
 const strategicBonusApy = computed(() => {
@@ -105,8 +114,12 @@ const strategicBonusApy = computed(() => {
   return `${getFPNumberFromCodec(apy).mul(Hundred).toLocaleString()}%`;
 });
 
-const formattedFirstTokenPosition = computed(() => firstTokenPosition.value.toLocaleString());
-const formattedSecondTokenPosition = computed(() => secondTokenPosition.value.toLocaleString());
+const formattedFirstTokenPosition = computed(() =>
+  firstTokenPosition.value.toLocaleString(firstTokenPosition.value.precision)
+);
+const formattedSecondTokenPosition = computed(() =>
+  secondTokenPosition.value.toLocaleString(secondTokenPosition.value.precision)
+);
 
 const fiatFirstTokenPosition = computed(() =>
   poolTokenPair.firstToken.value
@@ -135,6 +148,7 @@ const {
   formattedPriceReversed,
   formattedFee,
   networkFee,
+  hasNetworkFee,
   emptyAssets,
 } = poolTokenPair;
 </script>

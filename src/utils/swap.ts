@@ -11,12 +11,11 @@ export enum DifferenceStatus {
   Error = 'error',
 }
 
-export const calcFiatDifference = (from: FPNumber, to: FPNumber): FPNumber => {
-  if (from.isZero() || to.isZero()) return FPNumber.ZERO;
+/** Compare a route source's fiat values, including fees already reflected in its output. */
+export const calcFiatDifference = (from: Nullable<FPNumber>, to: Nullable<FPNumber>): FPNumber | null => {
+  if (!from?.isFinity() || !from.isGtZero() || !to?.isFinity() || to.isLtZero()) return null;
 
-  const difference = to.sub(from).div(from).mul(FPNumber.HUNDRED);
-
-  return difference;
+  return to.sub(from).div(from).mul(FPNumber.HUNDRED);
 };
 
 export const getDifferenceStatus = (value: number): string => {

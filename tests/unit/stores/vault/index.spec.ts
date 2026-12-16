@@ -282,6 +282,47 @@ describe('vault store', () => {
     expect(store.collateralsSubscription).toBeNull();
   });
 
+  it.each(['success', 'failure'])('ignores an old collateral %s after applying a newer block', async (result) => {
+    const oldBlock = Promise.withResolvers<Awaited<ReturnType<typeof shared.getCollaterals>>>();
+    shared.getCollaterals.mockReturnValueOnce(oldBlock.promise);
+    const store = useVaultStore();
+    const oldRequest = store.requestCollaterals();
+    await store.requestCollaterals();
+    expect(store.collaterals).toEqual({ 'collateral,debt': { liquidationRatio: 150 } });
+
+    if (result === 'failure') oldBlock.reject(new Error('Old block timed out'));
+    else oldBlock.resolve({ 'collateral,debt': { liquidationRatio: 100 } });
+    await oldRequest;
+    expect(store.collaterals).toEqual({ 'collateral,debt': { liquidationRatio: 150 } });
+  });
+
+  it('does not restore stale borrowing limits when the latest block read fails', async () => {
+    const oldBlock = Promise.withResolvers<Awaited<ReturnType<typeof shared.getCollaterals>>>();
+    shared.getCollaterals.mockReturnValueOnce(oldBlock.promise);
+    const store = useVaultStore();
+    const oldRequest = store.requestCollaterals();
+    shared.getCollaterals.mockRejectedValueOnce(new Error('Latest block unavailable'));
+    await store.requestCollaterals();
+    oldBlock.resolve({ 'collateral,debt': { liquidationRatio: 100 } });
+    await oldRequest;
+
+    expect(store.collaterals).toEqual({});
+    expect(shared.subscribeOnAveragePrice).not.toHaveBeenCalled();
+  });
+
+  it('keeps collateral updates flowing when every request spans multiple blocks', async () => {
+    const store = useVaultStore();
+    const first = store.requestCollaterals();
+    const nextBlock = Promise.withResolvers<Awaited<ReturnType<typeof shared.getCollaterals>>>();
+    shared.getCollaterals.mockReturnValueOnce(nextBlock.promise);
+    const next = store.requestCollaterals();
+    await first;
+    expect(store.collaterals).toEqual({ 'collateral,debt': { liquidationRatio: 150 } });
+    nextBlock.resolve({ 'collateral,debt': { liquidationRatio: 200 } });
+    await next;
+    expect(store.collaterals).toEqual({ 'collateral,debt': { liquidationRatio: 200 } });
+  });
+
   it('derives selected vault assets and borrow tax from local pinia state', async () => {
     const store = useVaultStore();
 

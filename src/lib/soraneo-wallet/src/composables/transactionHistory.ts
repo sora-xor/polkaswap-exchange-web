@@ -1,8 +1,30 @@
 /**
- * Coordinates transaction-history lookups across concurrent notification flows.
- * A shared coordinator is keyed by the API instance so app and wallet composables
- * cannot reserve the same newly inserted history item.
+ * Classifies history outcomes and coordinates concurrent transaction lookups.
+ * App and wallet notifications use the same status rules and API-scoped reservations.
  */
+import { TransactionStatus, type HistoryItem } from '@/lib/substrate/sdk/types';
+import type { useEthBridgeTransaction } from './useEthBridgeTransaction';
+
+/** The SDK checks dispatch failures on finalization. Inclusion alone is still pending. */
+export function transactionOutcome(status?: string): 'pending' | 'success' | 'error' {
+  switch (status) {
+    case TransactionStatus.Finalized:
+      return 'success';
+    case TransactionStatus.Error:
+    case TransactionStatus.Invalid:
+    case TransactionStatus.Usurped:
+      return 'error';
+    default:
+      return 'pending';
+  }
+}
+
+/** For bridge history, success requires settlement on the destination chain. */
+export function walletHistoryOutcome(item: HistoryItem, bridge: ReturnType<typeof useEthBridgeTransaction>) {
+  if (!bridge.isEthBridgeTx(item)) return transactionOutcome(item.status);
+  if (bridge.isEthBridgeTxFromFailed(item) || bridge.isEthBridgeTxToFailed(item)) return 'error';
+  return bridge.isEthBridgeTxToCompleted(item) ? 'success' : 'pending';
+}
 
 export interface TransactionHistoryEntry {
   id?: string;

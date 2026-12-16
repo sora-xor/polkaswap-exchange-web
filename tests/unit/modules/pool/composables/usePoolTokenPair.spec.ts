@@ -8,14 +8,11 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
   const { createWalletMock } = await import('@tests/stubs/createWalletMock');
   return createWalletMock();
 });
-vi.mock('@/lib/soraneo-wallet/src/core', () => createWalletMock());
 
-const formatCodecNumber = vi.hoisted(() => vi.fn((value: string) => `formatted:${value}`));
 const formatStringValue = vi.hoisted(() => vi.fn((value: string) => `string:${value}`));
 
 vi.mock('@/composables/useFormattedAmount', () => ({
   useFormattedAmount: () => ({
-    formatCodecNumber,
     formatStringValue,
   }),
 }));
@@ -28,8 +25,9 @@ const poolStoreMock = vi.hoisted(() => ({
   addLiquidityFirstTokenValue: '1',
   addLiquiditySecondTokenValue: '2',
   addLiquidityIsAvailable: true,
-  addLiquidityFirstToken: { symbol: 'A' },
-  addLiquiditySecondToken: { symbol: 'B' },
+  addLiquidityReady: true,
+  addLiquidityFirstToken: { symbol: 'A', decimals: 18 },
+  addLiquiditySecondToken: { symbol: 'B', decimals: 6 },
   addLiquidityPrice: '3',
   addLiquidityPriceReversed: '4',
 }));
@@ -56,12 +54,12 @@ vi.mock('@/stores/pool', () => ({
 describe('usePoolTokenPair', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    formatCodecNumber.mockClear();
     formatStringValue.mockClear();
 
     poolStoreMock.addLiquidityFirstTokenValue = '1';
     poolStoreMock.addLiquiditySecondTokenValue = '2';
     poolStoreMock.addLiquidityIsAvailable = true;
+    poolStoreMock.addLiquidityReady = true;
     poolStoreMock.addLiquidityPrice = '3';
     poolStoreMock.addLiquidityPriceReversed = '4';
     settingsStateMock.networkFees = { ...initialNetworkFees };
@@ -79,7 +77,26 @@ describe('usePoolTokenPair', () => {
     poolStoreMock.addLiquidityFirstTokenValue = '';
     poolStoreMock.addLiquiditySecondTokenValue = '';
 
-    const { emptyAssets } = usePoolTokenPair();
+    const { emptyAssets, networkFee } = usePoolTokenPair();
+    expect(networkFee.value).toBe('20');
     expect(emptyAssets.value).toBe(true);
+  });
+  it.each(['-1', '0.0000001', '1e2', '340282366920938463463374607431768211456'])(
+    'rejects %s on the six-decimal side',
+    (value) => {
+      poolStoreMock.addLiquiditySecondTokenValue = value;
+      expect(usePoolTokenPair().emptyAssets.value).toBe(true);
+    }
+  );
+
+  it('distinguishes a quoted zero from missing or malformed fees and pending pool data', () => {
+    for (const fee of [undefined, '-1', '1.2', 'NaN']) {
+      settingsStateMock.networkFees = { [Operation.AddLiquidity]: fee };
+      expect(usePoolTokenPair().hasNetworkFee.value).toBe(false);
+    }
+    settingsStateMock.networkFees = { [Operation.AddLiquidity]: '0' };
+    expect(usePoolTokenPair().hasNetworkFee.value).toBe(true);
+    poolStoreMock.addLiquidityReady = false;
+    expect(usePoolTokenPair().hasNetworkFee.value).toBe(false);
   });
 });

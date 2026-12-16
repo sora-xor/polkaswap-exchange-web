@@ -1,7 +1,8 @@
 // @vitest-environment node
+import { isSmartPolicy } from '@/features/bot-trading/quote-target';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   QUANT_FOLDS,
   chainQuantReplays,
@@ -39,6 +40,9 @@ import {
 } from '@/features/bot-trading/quant-studio';
 import { parseStrategyRules, requiredRuleCandles } from '@/features/bot-trading/strategy-rules';
 import observedFees from '../../../fixtures/bot-trading/mainnetFees20260914.json';
+
+// The archive uses the actual asset IDs checked by Smart's pair guard.
+vi.unmock('@/lib/substrate/sdk/assets/consts');
 
 const COSTS: QuantCosts = { networkFeeXor: observedFees.networkFeeXor, swapFeePercent: '0.6', slippagePercent: '0.5' };
 
@@ -134,6 +138,30 @@ describe('studio recipes', () => {
     expect(decodeStudioLink(`PSWAP~dip~${'1'.repeat(200)}~3`)).toBeNull();
     expect(decodeStudioLink(42)).toBeNull();
   });
+
+  it.each(['smart', 'super-smart', 'super-smart-flex'] as const)(
+    'opens %s with the same order, quote policy and range window as Practice',
+    (id) => {
+      const state = defaultStudioState(id);
+      expect(studioCandidate(state)).toMatchObject({
+        id: 'studio:' + id + ':168/50:2',
+        amount: id === 'super-smart-flex' ? '3' : '2',
+        positionMode: 'round-trip',
+        exitFloor: 'quote-target',
+        quotePolicy: id === 'super-smart-flex' ? 'super-smart-orbit' : id,
+      });
+      expect(decodeStudioLink(encodeStudioLink('DAI', state))).toEqual({ market: 'DAI', state });
+      expect(decodeStudioLink(encodeStudioLink('PSWAP', state))).toBeNull();
+      if (id === 'super-smart-flex') {
+        expect(encodeStudioLink('DAI', state)).toBe('DAI~super-smart-flex~168_50~2');
+        expect(decodeStudioLink('DAI~super-smart-pulse~168_50~2')).toBeNull();
+        expect(decodeStudioLink('DAI~super-smart-guarded~168_50~2')).toBeNull();
+        expect(decodeStudioLink('DAI~super-smart-curve~168_50~2')).toBeNull();
+        expect(decodeStudioLink('DAI~super-smart-orbit~168_50~2')).toBeNull();
+      }
+      expect(() => studioReplay(market('PSWAP'), state, COSTS)).toThrow('bots.errors.strategy');
+    }
+  );
 });
 
 describe('studio periods', () => {
@@ -183,11 +211,83 @@ describe('studioReplay', () => {
     expect(studioReplay(pswap, state, COSTS)).toEqual(replay);
   });
 
-  it('agrees with the Tier 1 landscape to well under a percentage point', () => {
-    const cache = createQuantScreenCache();
-    const costs = quantScreenCosts(COSTS);
-    for (const symbol of ['PSWAP', 'DAI']) {
-      for (const id of ['dip', 'oversold', 'rare-drop', 'rebound'] as const) {
+  it('keeps short-lived hourly drawdowns in both halves when chaining quote strategies', () => {
+    const dai = market('DAI');
+    const periods = studioPeriods(dai);
+    for (const id of [
+      'two-way',
+      'rebound-target',
+      'range-switch',
+      'active-range',
+      'smart',
+      'super-smart',
+      'super-smart-flex',
+      'recovery-range',
+      'recovery-swing',
+      'quiet-range',
+      'quiet-swing',
+      'rebound-range',
+      'rebound-swing',
+      'momentum-range',
+      'momentum-swing',
+      'reserve-range',
+      'reserve-swing',
+      'session-pulse',
+      'session-swing',
+      'swing-premium',
+      'swing-return',
+    ] as const) {
+      const state = defaultStudioState(id);
+      const result = studioReplay(dai, state, COSTS);
+      for (const half of ['first', 'second'] as const) {
+        for (const [start, end] of periods[half]) {
+          const fold = replayQuantCandidate(dai, result.candidate, start, end, COSTS);
+          expect(Number(result[half].drawdownPercent)).toBeGreaterThanOrEqual(Number(fold.drawdownPercent));
+        }
+      }
+    }
+  });
+
+  // A complete landscape spans dozens of exact replays. Give each market and recipe a
+  // separate assertion so one expensive combination cannot hide the other results.
+  const comparisons = [
+    'dip',
+    'oversold',
+    'rare-drop',
+    'rebound',
+    'exhaustion',
+    'turn',
+    'base',
+    'daily',
+    'patient',
+    'smart',
+    'super-smart',
+    'super-smart-flex',
+    'recovery-range',
+    'recovery-swing',
+    'quiet-range',
+    'quiet-swing',
+    'rebound-range',
+    'rebound-swing',
+    'momentum-range',
+    'momentum-swing',
+    'reserve-range',
+    'reserve-swing',
+    'session-pulse',
+    'session-swing',
+    'swing-premium',
+    'swing-return',
+    'range-switch',
+    'active-range',
+    'two-way',
+    'rebound-target',
+  ] as const;
+  for (const symbol of ['PSWAP', 'DAI']) {
+    it.each(comparisons.filter((id) => symbol === 'DAI' || !isSmartPolicy(id)))(
+      'agrees with the Tier 1 landscape for ' + symbol + ' %s to well under a percentage point',
+      (id) => {
+        const cache = createQuantScreenCache();
+        const costs = quantScreenCosts(COSTS);
         const state = defaultStudioState(id);
         const landscape = studioLandscape(market(symbol), state, costs, cache);
         const cell =
@@ -203,8 +303,8 @@ describe('studioReplay', () => {
           `${symbol} ${id}`
         ).toBeLessThan(0.5);
       }
-    }
-  });
+    );
+  }
 });
 
 describe('studio views', () => {

@@ -14,9 +14,9 @@
     </app-menu>
     <div class="app-body">
       <exchange-backdrop v-if="showExchange" />
+      <app-disclaimer v-if="effectiveDisclaimerVisibility"></app-disclaimer>
       <s-scrollbar ref="scrollbar" class="app-body-scrollbar" v-loading="pageLoading">
         <div ref="content" class="app-content">
-          <app-disclaimer v-if="effectiveDisclaimerVisibility"></app-disclaimer>
           <tonswap-journey-notice />
           <router-view :parent-loading="routeParentLoading"></router-view>
         </div>

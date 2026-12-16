@@ -121,6 +121,19 @@ describe('poolsTable helpers', () => {
     expect(row.isAccountItem).toBe(true);
   });
 
+  it('uses each token’s chain precision for account liquidity as well as pool reserves', () => {
+    const base = { ...createAsset('base', 'BAS'), decimals: 6 };
+    const target = { ...createAsset('target', 'TAR'), decimals: 0 };
+    const [row] = buildPoolTableItems({
+      pools: [{ ...mockPools[0], baseAssetReserves: '5000000', targetAssetReserves: '12' }],
+      accountLiquidity: [{ ...mockAccountLiquidity[0], firstBalance: '1250000', secondBalance: '3' }],
+      getAsset: (address) => (address === 'base' ? base : target),
+    });
+
+    expect(row.poolTokens.map(({ balance }) => balance)).toEqual(['5', '12']);
+    expect(row.accountTokens.map(({ balance }) => balance)).toEqual(['1.25', '3']);
+  });
+
   it('filters pool rows by name and token metadata', () => {
     const asset = createAsset('base', 'BAS');
     const otherAsset = createAsset('other', 'OTR');

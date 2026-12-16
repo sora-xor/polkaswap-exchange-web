@@ -1,3 +1,4 @@
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,6 +7,19 @@ import MintDialog from '@/modules/dashboard/components/MintDialog.vue';
 const walletMocks = vi.hoisted(() => ({
   mintMock: vi.fn(),
   validateAddressMock: vi.fn((value: string) => value === 'valid-address'),
+}));
+
+vi.mock('@/stores/wallet', () => ({
+  useWalletStore: () => ({
+    address: 'alice',
+    soraNetwork: 'test',
+    get networkFees() {
+      return storeStateMocks.networkFees;
+    },
+    get accountAssetsAddressTable() {
+      return { [XOR.address]: storeStateMocks.accountXor };
+    },
+  }),
 }));
 
 const storeStateMocks = vi.hoisted(() => ({
@@ -21,29 +35,14 @@ const transactionMocks = vi.hoisted(() => ({
   }),
 }));
 
-const formattedAmountMocks = vi.hoisted(() => {
-  const createFp = (input: string | number) => {
-    const value = Number(input);
-    return {
-      value,
-      sub(other: ReturnType<typeof createFp>) {
-        return createFp(value - other.value);
-      },
-      isLtZero() {
-        return value < 0;
-      },
-    };
-  };
-
-  return {
-    getFPNumberFromCodec: vi.fn((value: string) => createFp(value)),
-    formatCodecNumber: vi.fn((value: string) => `formatted-${value}`),
-    getFiatAmountByCodecString: vi.fn((value: string) => `fiat-${value}`),
-  };
-});
+const formattedAmountMocks = vi.hoisted(() => ({
+  formatCodecNumber: vi.fn((value: string) => 'formatted-' + value),
+  getFiatAmountByCodecString: vi.fn((value: string) => 'fiat-' + value),
+}));
 
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({
   api: {
+    address: 'alice',
     assets: {
       mint: walletMocks.mintMock,
     },
@@ -111,22 +110,6 @@ vi.mock('@/components/shared/Input/TokenInput.vue', () => ({
   },
 }));
 
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({
-    get networkFees() {
-      return storeStateMocks.networkFees;
-    },
-  }),
-}));
-
-vi.mock('@/stores/assets', () => ({
-  useAssetsStore: () => ({
-    get xor() {
-      return storeStateMocks.accountXor;
-    },
-  }),
-}));
-
 vi.mock('@/composables/useTransaction', () => ({
   useTransaction: () => ({
     loading: transactionMocks.loading,
@@ -164,6 +147,7 @@ const mountComponent = (props: Record<string, unknown> = {}) =>
       asset: {
         symbol: 'TKN',
         address: '0x01',
+        decimals: 18,
       },
       ...props,
     },
@@ -257,5 +241,57 @@ describe('MintDialog.vue', () => {
 
     expect(exposed.value.value).toBe('');
     expect(exposed.address.value).toBe('');
+  });
+  it('blocks a missing Mint quote and permits an explicit zero', () => {
+    delete storeState.networkFees.Mint;
+    const mountValid = () => {
+      const vm = mountComponent().vm as unknown as { value: string; address: string; disabled: boolean };
+      vm.address = 'valid-address';
+      vm.value = '1';
+      return vm;
+    };
+    expect(mountValid().disabled).toBe(true);
+    storeStateMocks.networkFees.Mint = '0';
+    expect(mountValid().disabled).toBe(false);
+  });
+
+  it.each(['-1', '0', '1e3', '1.0000000000000000001', '340282366920938463464'])(
+    'rejects inexact or invalid amounts %s',
+    async (value) => {
+      const vm = mountComponent().vm as unknown as {
+        value: string;
+        address: string;
+        disabled: boolean;
+        handleMint(): Promise<void>;
+      };
+      vm.address = 'valid-address';
+      vm.value = value;
+      expect(vm.disabled).toBe(true);
+      await vm.handleMint();
+      expect(transactionMocks.withNotifications).not.toHaveBeenCalled();
+    }
+  );
+  it('does not submit a changed amount after the wallet unlocks', async () => {
+    const vm = mountComponent().vm as unknown as { value: string; address: string; handleMint(): Promise<void> };
+    vm.address = 'valid-address';
+    vm.value = '1';
+    transactionMocks.withNotifications.mockImplementationOnce(async (handler) => {
+      vm.value = '2';
+      await expect(handler()).rejects.toBeInstanceOf(Error);
+      return { submitted: false };
+    });
+    await vm.handleMint();
+    expect(mintMock).not.toHaveBeenCalled();
+  });
+  it('preserves every digit and accepts only one pending mint', async () => {
+    const vm = mountComponent().vm as unknown as { value: string; address: string; handleMint(): Promise<void> };
+    vm.address = 'valid-address';
+    vm.value = '9007199254740993.000000000000000001';
+    await Promise.all([vm.handleMint(), vm.handleMint()]);
+    expect(mintMock).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ address: '0x01' }),
+      vm.value,
+      'valid-address'
+    );
   });
 });

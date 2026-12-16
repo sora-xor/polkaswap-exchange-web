@@ -4,6 +4,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import type { VueWrapper } from '@vue/test-utils';
 
+import swapPageSource from '@/features/swap/pages/SwapPage.vue?raw';
+
 const capturedGridValues: Array<Record<string, boolean> | undefined> = [];
 const capturedGridIds: Array<string | undefined> = [];
 const capturedDefaultLayouts: Array<Record<string, Array<Record<string, unknown>>> | undefined> = [];
@@ -289,10 +291,16 @@ describe('Swap view widget model binding', () => {
     const lgForm = lg.find((widget) => widget.i === 'swapForm');
     const lgChart = lg.find((widget) => widget.i === 'swapChart');
     const lgCustomise = lg.find((widget) => widget.i === 'customise');
-    expect(lgForm).toMatchObject({ x: 4, w: 8 });
-    expect(lgChart).toMatchObject({ x: 12, w: 8 });
+    expect(lgForm).toMatchObject({ x: 2, w: 10 });
+    expect(lgChart).toMatchObject({ x: 12, w: 10, h: 16 });
+    expect(lg.find((widget) => widget.i === 'swapTransactions')).toMatchObject({ x: 12, w: 10, y: 16, h: 18 });
     expect(lgForm?.y).toBe(0);
     expect(lgCustomise).toBeUndefined();
+
+    const md = layouts?.md ?? [];
+    expect(md.find((widget) => widget.i === 'swapForm')).toMatchObject({ x: 1, w: 7 });
+    expect(md.find((widget) => widget.i === 'swapChart')).toMatchObject({ x: 8, w: 7, h: 16 });
+    expect(md.find((widget) => widget.i === 'swapTransactions')).toMatchObject({ x: 8, w: 7, y: 16, h: 18 });
 
     const sm = layouts?.sm ?? [];
     const smForm = sm.find((widget) => widget.i === 'swapForm');
@@ -305,6 +313,13 @@ describe('Swap view widget model binding', () => {
     const xsCustomise = xs.find((widget) => widget.i === 'customise');
     expect(xsCustomise).toBeUndefined();
     expect(xsForm).toMatchObject({ y: 0, x: 0, w: 8 });
+  });
+
+  it('keeps the loading chart compact and avoids a second mobile gutter', () => {
+    expect(swapPageSource).toMatch(/\[data-widget-id='swapChart'\] \.charts-skeleton-line\)\s*\{[^}]*margin-top: 14px/);
+    const stack = swapPageSource.match(/:deep\(\.widgets-grid-content\)\s*\{([^}]+)\}/)?.[1];
+    expect(stack).toContain('padding-bottom: 16px');
+    expect(stack).not.toMatch(/padding(?:-inline|-left|-right)?:/);
   });
 
   it('places compact Customize inside the swap form header', async () => {

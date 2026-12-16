@@ -1,16 +1,17 @@
 import { FPNumber, type CodecString } from '@/lib/substrate/math';
 
 import type { Nullable } from '@/types/common';
-
-import type { Asset, AccountAsset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { AccountAsset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { AmountWithSuffix } from '@/types/formats';
 
 type AssetWithBalance = AccountAsset | RegisteredAccountAsset;
 
 const ZERO_STRING_VALUE = '0';
 
+/** Treat blank, non-finite and zero inputs as empty for display and form checks. */
 export const asZeroValue = (value: unknown): boolean => {
-  return !Number.isFinite(+value) || +value === 0;
+  const numericValue = Number(value);
+  return !Number.isFinite(numericValue) || numericValue === 0;
 };
 
 const isObjectRecord = (value: unknown): value is Record<string, unknown> =>
@@ -76,42 +77,34 @@ export const normalizeCodecBalanceValue = (value: unknown): Nullable<CodecString
   return /^\d+$/.test(compact) ? compact : null;
 };
 
-export const getAssetBalance = (
+type BalanceOptions = { internal?: boolean; isBondedBalance?: boolean };
+
+/** Preserve missing or invalid balances so display callers can distinguish them from a real zero. */
+const readAssetBalance = (
   asset: Nullable<AssetWithBalance>,
-  { internal = true, isBondedBalance = false } = {}
-): CodecString => {
-  if (!asset) return ZERO_STRING_VALUE;
-
-  if (!internal) {
-    return normalizeCodecBalanceValue((asset as RegisteredAccountAsset)?.externalBalance) ?? ZERO_STRING_VALUE;
-  }
-
-  if (isBondedBalance) {
-    return normalizeCodecBalanceValue((asset as AccountAsset)?.balance?.bonded) ?? ZERO_STRING_VALUE;
-  }
-
-  return normalizeCodecBalanceValue((asset as AccountAsset)?.balance?.transferable) ?? ZERO_STRING_VALUE;
+  { internal = true, isBondedBalance = false }: BalanceOptions
+): Nullable<CodecString> => {
+  if (!asset) return null;
+  if (!internal) return 'externalBalance' in asset ? normalizeCodecBalanceValue(asset.externalBalance) : null;
+  return normalizeCodecBalanceValue(isBondedBalance ? asset.balance?.bonded : asset.balance?.transferable);
 };
+
+/** Return the normalized codec balance with the existing zero fallback for arithmetic. */
+export const getAssetBalance = (asset: Nullable<AssetWithBalance>, options: BalanceOptions = {}): CodecString =>
+  readAssetBalance(asset, options) ?? ZERO_STRING_VALUE;
 
 export const getAssetDecimals = (asset: Nullable<AssetWithBalance>, { internal = true } = {}): number | undefined => {
   if (!asset) return undefined;
 
-  return internal ? asset.decimals : (asset as RegisteredAccountAsset)?.externalDecimals;
+  if (internal) return asset.decimals;
+  return 'externalDecimals' in asset ? asset.externalDecimals : undefined;
 };
 
 export const formatAssetBalance = (
   asset: Nullable<AssetWithBalance>,
   { internal = true, formattedZero = '', showZeroBalance = true, isBondedBalance = false } = {}
 ): string => {
-  if (!asset) return formattedZero;
-
-  const rawBalance = !internal
-    ? (asset as RegisteredAccountAsset)?.externalBalance
-    : isBondedBalance
-      ? (asset as AccountAsset)?.balance?.bonded
-      : (asset as AccountAsset)?.balance?.transferable;
-  const balance = normalizeCodecBalanceValue(rawBalance);
-
+  const balance = readAssetBalance(asset, { internal, isBondedBalance });
   if (!balance || (!showZeroBalance && asZeroValue(balance))) return formattedZero;
 
   const decimals = getAssetDecimals(asset, { internal });

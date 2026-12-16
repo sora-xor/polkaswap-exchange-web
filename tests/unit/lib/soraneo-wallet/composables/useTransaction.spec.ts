@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk/types';
+
+// The SDK emits lowercase status keys in persisted history.
+vi.mock('@/lib/substrate/sdk', async () => ({
+  ...(await import('@stubs/sora-sdk')),
+  TransactionStatus: (await import('@/lib/substrate/sdk/types')).TransactionStatus,
+}));
 
 const beforeTransactionSign = vi.hoisted(() => vi.fn(async () => undefined));
 const useWalletStoreMock = vi.hoisted(() => vi.fn());
@@ -100,6 +107,7 @@ describe('useTransaction', () => {
     walletStore = reactive({
       isWalletLoaded: true,
       shouldBalanceBeHidden: false,
+      addAsset: vi.fn(async () => undefined),
       accountAssetsAddressTable: {},
       beforeTransactionSign,
       addActiveTransaction: vi.fn(),
@@ -110,6 +118,41 @@ describe('useTransaction', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it.each([TransactionStatus.Finalized, TransactionStatus.Error, TransactionStatus.Invalid, TransactionStatus.Usurped])(
+    'waits for the %s outcome and then removes the active transaction',
+    (status) => {
+      const { handleChangeTransaction } = useTransaction();
+      const included = { id: 'tx', type: Operation.Swap, status: TransactionStatus.InBlock };
+      handleChangeTransaction(included, null);
+      expect(showAppNotificationMock).not.toHaveBeenCalled();
+      expect(walletStore.removeActiveTransactions).not.toHaveBeenCalled();
+
+      handleChangeTransaction({ ...included, status }, included);
+      expect(showAppNotificationMock).toHaveBeenCalledExactlyOnceWith(
+        'operation-message',
+        status === TransactionStatus.Finalized ? 'success' : 'error'
+      );
+      expect(walletStore.removeActiveTransactions).toHaveBeenCalledExactlyOnceWith(['tx']);
+    }
+  );
+
+  it('tracks a registered asset when the first observed status is finalized', async () => {
+    const { handleChangeTransaction } = useTransaction();
+    handleChangeTransaction(
+      {
+        id: 'registered',
+        status: TransactionStatus.Finalized,
+        type: Operation.RegisterAsset,
+        assetAddress: 'registered-asset',
+        symbol: 'REG',
+      },
+      null
+    );
+    await Promise.resolve();
+    expect(walletStore.addAsset).toHaveBeenCalledExactlyOnceWith('registered-asset');
+    expect(showAppNotificationMock).toHaveBeenCalledWith('addAsset.success', 'success');
   });
 
   it('resolves the wallet store and tracks same-millisecond history insertion', async () => {

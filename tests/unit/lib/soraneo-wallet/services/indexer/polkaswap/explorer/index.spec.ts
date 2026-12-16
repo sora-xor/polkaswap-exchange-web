@@ -66,10 +66,7 @@ describe('PolkaswapExplorer', () => {
     let endpoint = 'https://indexer.test/pi';
     const { explorer, queryToPromise } = setupQueryExplorer(() => endpoint);
     queryToPromise.mockResolvedValueOnce({ data: { data: { pricesExact: {} } } });
-    await expect(Promise.all([explorer.supportsExactPrices(), explorer.supportsExactPrices()])).resolves.toEqual([
-      true,
-      true,
-    ]);
+    await expect(Promise.all([explorer.supportsExactPrices(), explorer.supportsExactPrices()])).resolves.toEqual([true, true]);
     expect(queryToPromise).toHaveBeenCalledTimes(1);
     endpoint = 'https://indexer.test/old';
     queryToPromise.mockResolvedValueOnce({ error: { graphQLErrors: [{ message: 'Unknown field pricesExact' }] } });
@@ -176,17 +173,13 @@ describe('PolkaswapExplorer', () => {
   });
   it('discards a market batch if its pagination cursor stops advancing', async () => {
     const { explorer, query, queryToPromise } = setupQueryExplorer();
-    queryToPromise.mockResolvedValue({
-      data: {
-        data: {
-          edges: [{ node: { id: 'one' } }],
-          pageInfo: { endCursor: 'repeated', hasNextPage: true },
-        },
-      },
-    });
+    queryToPromise.mockResolvedValue({ data: { data: {
+      edges: [{ node: { id: 'one' } }], pageInfo: { endCursor: 'repeated', hasNextPage: true },
+    } } });
     const options = { requestPolicy: 'network-only', retryPendingCore: true } as const;
     await expect(explorer.fetchAllEntities({} as never, {}, undefined, options)).resolves.toBeNull();
     expect(query).toHaveBeenCalledTimes(2);
     expect(query).toHaveBeenLastCalledWith({}, { after: 'repeated' }, { requestPolicy: 'network-only' });
   });
+
 });

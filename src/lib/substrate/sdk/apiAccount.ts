@@ -1,7 +1,7 @@
 import last from 'lodash/fp/last';
 import first from 'lodash/fp/first';
 import omit from 'lodash/fp/omit';
-import { Keyring } from '@polkadot/ui-keyring';
+import type { Keyring } from '@polkadot/ui-keyring';
 import { assert, isHex, u8aToHex } from '@polkadot/util';
 import { Observable, Subscriber, Subject } from 'rxjs';
 import {
@@ -22,6 +22,7 @@ import type { KeyringPair, KeyringPair$Json, KeyringPair$Meta } from '@polkadot/
 import type { Signer, ISubmittableResult } from '@polkadot/types/types';
 import type { SubmittableExtrinsic } from '@polkadot/api-base/types';
 
+import { loadAsyncImportWithRetry } from '@/shared/asyncImport';
 import { parseStoredJson } from '@/utils/storageParsing';
 
 import { decrypt, deriveAddressNamespaces, encrypt } from './crypto';
@@ -57,6 +58,17 @@ const isAccountHistory = (value: unknown): value is AccountHistory<HistoryItem> 
   Object.values(value).every((item) => typeof item === 'object' && item !== null && !Array.isArray(item));
 
 let keyring!: Keyring;
+
+/** Keep the existing JavaScript fallback limited to WASM initialization failures. */
+async function waitForCrypto(): Promise<void> {
+  try {
+    await cryptoWaitReady();
+  } catch (error) {
+    // Some gateways enforce CSP policies that block WASM initialization.
+    // Continue with JS crypto fallback instead of crashing wallet bootstrap.
+    console.warn('[wallet] WASM crypto initialization failed. Falling back to JS crypto.', error);
+  }
+}
 
 export const isLiquidityPoolOperation = (operation: Operation) =>
   [Operation.AddLiquidity, Operation.RemoveLiquidity].includes(operation);
@@ -321,16 +333,13 @@ export class WithKeyring extends WithAccountPair {
     this.accountsSubject.next(this.getAccounts());
   }
 
+  /** Fetch the account store and initialize crypto in parallel, before reading any accounts. */
   public async initKeyring(silent = false): Promise<void> {
+    const [{ Keyring }] = await Promise.all([
+      loadAsyncImportWithRetry(() => import('@polkadot/ui-keyring')),
+      waitForCrypto(),
+    ]);
     keyring = new Keyring();
-
-    try {
-      await cryptoWaitReady();
-    } catch (error) {
-      // Some gateways enforce CSP policies that block WASM initialization.
-      // Continue with JS crypto fallback instead of crashing wallet bootstrap.
-      console.warn('[wallet] WASM crypto initialization failed. Falling back to JS crypto.', error);
-    }
 
     try {
       // Restore accounts from keyring storage (localStorage)
@@ -927,13 +936,23 @@ export class ApiAccount<T = void> extends WithAccountHistory implements ISubmitE
   /**
    * Calc network fee for the extrinsic based on paymentInfo
    * @param extrinsic Extrinsic entity
+   * @param options.strict Require an explicit unsigned fee in codec units and propagate payment query failures.
    */
-  public async getTransactionFee(extrinsic: SubmittableExtrinsic<'promise'>): Promise<CodecString> {
+  public async getTransactionFee(
+    extrinsic: SubmittableExtrinsic<'promise'>,
+    options: { strict?: boolean } = {}
+  ): Promise<CodecString> {
     try {
       const res = await extrinsic.paymentInfo(mockAccountAddress);
+      if (options.strict) {
+        const fee = res?.partialFee?.toString();
+        if (!fee || !/^\d+$/.test(fee)) throw new Error('Invalid transaction fee');
+        return fee;
+      }
 
       return new FPNumber(res.partialFee, this.chainDecimals).toCodecString();
-    } catch {
+    } catch (error) {
+      if (options.strict) throw error;
       // extrinsic is not supported in chain
       return '0';
     }

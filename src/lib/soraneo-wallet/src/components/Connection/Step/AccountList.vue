@@ -30,7 +30,15 @@
         </account-card>
         <account-card v-button class="connection__button" tabindex="0" @click="handleImportAccount">
           <template #avatar>
-            <s-icon name="el-icon-link" size="28" class="connection__button-icon"></s-icon>
+            <!-- SVG optimization drops the original viewBox before the button overrides its size. -->
+            <ImportIcon
+              class="connection__button-icon"
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              fill="currentColor"
+              aria-hidden="true"
+            />
           </template>
           <template #name>{{ t('desktop.button.importAccount') }}</template>
         </account-card>
@@ -72,6 +80,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
 
+import ImportIcon from '@/lib/soramitsu-ui/icons/icomoon/basic-download-24.svg';
 import { useLoading } from '../../../composables/useLoading';
 import { useNotification } from '../../../composables/useNotification';
 import { AccountActionTypes, AppWallet } from '../../../consts';

@@ -8,14 +8,12 @@ import SCheckboxAtom from './SCheckboxAtom';
 import { usePassiveModel } from '@soramitsu-ui/ui/composables/passive-model';
 
 interface Props {
-  modelValue?: boolean;
   type?: CheckboxType;
   size?: CheckboxSize;
   disabled?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: false,
   type: 'default',
   size: 'md',
 });

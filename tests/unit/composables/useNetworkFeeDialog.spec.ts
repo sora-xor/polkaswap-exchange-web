@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const delay = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
-vi.mock('@/utils/promise', () => ({
+vi.mock('@/utils/timing', () => ({
   delay,
 }));
 

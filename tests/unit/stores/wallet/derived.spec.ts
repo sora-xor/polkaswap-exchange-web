@@ -99,9 +99,24 @@ describe('wallet derived-state helpers', () => {
           pending,
           ready,
         },
-      } as TransactionsState)
+      })
     ).toBe(ready);
   });
+
+  it.each([TransactionStatus.Finalized, TransactionStatus.Error, TransactionStatus.Invalid, TransactionStatus.Usurped])(
+    'delivers the %s outcome while an earlier inclusion awaits finality',
+    (status) => {
+      const included = historyItem('included', TransactionStatus.InBlock);
+      const settled = historyItem('settled', status);
+      const state = {
+        activeTxsIds: ['included', 'settled'],
+        history: { included, settled },
+      };
+      expect(resolveFirstReadyTransaction(state)).toBe(settled);
+      state.activeTxsIds = ['included'];
+      expect(resolveFirstReadyTransaction(state)).toBe(included);
+    }
+  );
 
   it('resolves selected transactions across internal and external history buckets', () => {
     const internal = historyItem('internal', TransactionStatus.Finalized);

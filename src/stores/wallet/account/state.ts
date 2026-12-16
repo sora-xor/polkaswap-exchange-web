@@ -5,6 +5,7 @@ import type { Book } from '@/types/common';
 import { DefaultPassphraseTimeout } from '@/lib/soraneo-wallet/src/consts';
 import { storage, settingsStorage } from '@/lib/soraneo-wallet/src/util/storage';
 import { parseStoredBoolean, parseStoredFiniteNumber, parseStoredJson } from '@/utils/storageParsing';
+import { hasTelegramInitData } from '@/utils/telegramLaunch';
 
 import type { AccountState } from './types';
 import type { AppWallet } from '@/lib/soraneo-wallet/src/consts';
@@ -51,7 +52,8 @@ export function initialState(): AccountState {
     fiatPriceObject: {},
     fiatPriceSubscription: null,
     availableWallets: [],
-    isDesktop: isElectron(),
+    // The local SORA provider is registered once, before optional Telegram UI services finish.
+    isDesktop: isElectron() || hasTelegramInitData(),
     addressKeyMapping: {},
     addressPassphraseMapping: {},
     accountPasswordTimer: {},

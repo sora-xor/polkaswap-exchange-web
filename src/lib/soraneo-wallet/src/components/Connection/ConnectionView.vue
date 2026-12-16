@@ -170,7 +170,9 @@ export default {
   setup(props) {
     const walletStore = useWalletStore();
     const { t, withAppNotification, withAppAlert } = useNotification();
-    const { loading, withLoading, withChainApi } = useLoading();
+    const { loading, withLoading } = useLoading();
+    // Waiting for WalletConnect's chain ID must leave local account forms usable.
+    const { withChainApi } = useLoading();
 
     const step = ref<LoginStep>(LoginStep.AccountList);
     const accountLoginVisibility = ref(false);

@@ -1,8 +1,15 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { parse } from '@vue/compiler-sfc';
+import { parse as parseCss } from 'postcss';
+import { compileString } from 'sass';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, shallowRef } from 'vue';
-import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { DAI as canonicalDai, XOR } from '@/lib/substrate/sdk/assets/consts';
 import QuantCommandCenter from '@/features/bot-trading/components/quant/QuantCommandCenter.vue';
+import pageSource from '@/features/bot-trading/pages/BotsPage.vue?raw';
+import autopilotSource from '@/features/bot-trading/components/BotAutopilot.vue?raw';
+import centerSource from '@/features/bot-trading/components/quant/QuantCommandCenter.vue?raw';
+import gaugeSource from '@/features/bot-trading/components/quant/QuantGauge.vue?raw';
 import {
   generateQuantCandidates,
   type QuantLoopResult,
@@ -10,7 +17,7 @@ import {
 } from '@/features/bot-trading/quant-loop';
 import type { QuantDeployPayload } from '@/features/bot-trading/quant-deploy';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
-import type { BotAsset } from '@/features/bot-trading/types';
+import type { BotAsset, BotDefinition } from '@/features/bot-trading/types';
 import { FPNumber } from '@/lib/substrate/math';
 
 const mocks = vi.hoisted(() => ({
@@ -192,6 +199,7 @@ const FEES = {
 
 function setLoop(overrides: Record<string, unknown> = {}) {
   mocks.loop = {
+    practiceMarket: vi.fn(() => null),
     status: ref('done'),
     progress: shallowRef(null),
     result: shallowRef(RESULT),
@@ -204,6 +212,8 @@ function setLoop(overrides: Record<string, unknown> = {}) {
         source: 'live',
       },
     }),
+    live: shallowRef({}),
+    depths: shallowRef({}),
     error: ref(''),
     start: vi.fn(),
     refreshSignals: vi.fn(),
@@ -221,7 +231,7 @@ function render(props: Partial<InstanceType<typeof QuantCommandCenter>['$props']
       busy: false,
       ...props,
     },
-    global: { stubs: { QuantAtlasMap: true, QuantLattice: true, QuantGlassArt: true } },
+    global: { stubs: { RouterLink: true, QuantAtlasMap: true, QuantLattice: true, QuantGlassArt: true } },
   });
 }
 
@@ -239,6 +249,22 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('QuantCommandCenter', () => {
+  it('leaves space below Autopilot and keeps the backdrop inside the ready-made bots section', () => {
+    const wrapper = render();
+    const style = document.createElement('style');
+    style.textContent = compileString(parse(centerSource).descriptor.styles[0].content).css;
+    document.head.append(style);
+    document.body.append(wrapper.element);
+    try {
+      expect(getComputedStyle(wrapper.element).marginTop).toBe('24px');
+      expect(getComputedStyle(wrapper.get('.quant-light').element).inset).toBe('0');
+      expect(getComputedStyle(wrapper.get('.quant-hero').element).boxShadow).toContain('var(--bot-shadow-raised');
+    } finally {
+      wrapper.unmount();
+      style.remove();
+    }
+  });
+
   it('explains how to use the page in three steps that match the card actions', () => {
     const wrapper = render();
     const steps = wrapper.findAll('[data-testid="quant-steps"] li');
@@ -256,6 +282,16 @@ describe('QuantCommandCenter', () => {
     ]);
   });
 
+  it('defaults to the verified XOR/DAI pair without overriding the user or promoting an unqualified bot', async () => {
+    setLoop({ result: shallowRef({ ...RESULT, markets: [market(PSWAP, 'deploy'), market(canonicalDai, 'watch')] }) });
+    const wrapper = render({ assets: [XOR, PSWAP, canonicalDai] });
+    const active = (symbol: string) => wrapper.get(`[data-testid="quant-tab-${symbol}"]`).attributes('aria-selected');
+    expect(active('DAI')).toBe('true');
+    expect(wrapper.find('[data-testid="quant-live-DAI"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="quant-tab-PSWAP"]').trigger('click');
+    expect(active('PSWAP')).toBe('true');
+  });
+
   it('orders ready markets first and lists the others with a plain reason', () => {
     const wrapper = render();
     const cards = wrapper.findAll('.quant-market').map((card) => card.attributes('data-testid'));
@@ -265,11 +301,36 @@ describe('QuantCommandCenter', () => {
     expect(wrapper.get('.quant-other h4').text()).toBe('bots.quant.otherMarkets');
     expect(wrapper.find('[data-testid="quant-swap-XST"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="quant-market-XST"]').text()).toContain('bots.quant.thinNote');
-    expect(wrapper.get('[data-testid="quant-market-VAL"]').text()).toContain('bots.quant.watchNote');
+    expect(wrapper.get('[data-testid="quant-market-VAL"]').text()).toContain('bots.quant.atlas.rejected');
     expect(wrapper.get('[data-testid="quant-market-VAL"]').text()).not.toContain('bots.quant.priceChange');
     expect(wrapper.find('[data-testid="quant-live-VAL"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="quant-return-PSWAP"]').text()).toBe('+43.5%');
+    expect(wrapper.get('[data-testid="quant-close"]').attributes('datetime')).toBe(
+      new Date(RESULT.archive.endAt).toISOString()
+    );
     expect(wrapper.get('[data-testid="quant-disclaimer"]').text()).toContain('bots.quant.disclaimer');
+  });
+
+  it('shows the actual test and holding comparison when no market qualifies, including a gain on too few trades', async () => {
+    const val = market(VAL, 'watch', '3.91');
+    Object.assign(val.walkForward!, {
+      startAt: Date.UTC(2026, 10, 23, 13),
+      endAt: Date.UTC(2026, 11, 14, 12),
+      trades: 2,
+      priceChangePercent: '-2.77',
+    });
+    setLoop({ result: shallowRef({ ...RESULT, markets: [val, market(DAI, 'watch')] }) });
+    const wrapper = render();
+    expect(wrapper.get('.quant-empty').text()).toBe('bots.discovery.noQualified');
+    expect(wrapper.text()).not.toContain('bots.quant.watchNote');
+    const test = wrapper.get('[data-testid="quant-test-VAL"]');
+    expect(test.get('h4').text()).toBe('bots.quant.test.title {"start":"Nov 23","end":"Dec 14","days":21}');
+    expect(test.findAll('dd').map((item) => item.text())).toEqual(['+3.9%', '-2.8%', '2']);
+    expect(wrapper.find('[data-testid="quant-live-VAL"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="quant-paper-VAL"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
+    expect(wrapper.find('[data-testid="quant-test-VAL"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="quant-return-DAI"]').text()).toBe('0.0%');
   });
 
   it('states each rule, the budget and the fee reserve in plain terms', () => {
@@ -293,6 +354,20 @@ describe('QuantCommandCenter', () => {
     const gauge = wrapper.get('[data-testid="quant-market-PSWAP"] .gauge');
     expect(gauge.text()).toContain('-18.4%');
     expect(wrapper.find('[data-testid="quant-market-DAI"] .gauge').exists()).toBe(false);
+  });
+
+  it('never promotes archived prices to a current buy signal', () => {
+    setLoop({
+      signals: ref({
+        PSWAP: { state: 'entry', observedAt: RESULT.archive.endAt, source: 'archive', deviation: null },
+      }),
+    });
+    const wrapper = render();
+    expect(wrapper.find('[data-testid="quant-banner"]').exists()).toBe(false);
+    const card = wrapper.get('[data-testid="quant-market-PSWAP"]');
+    expect(card.text()).toContain('bots.quant.now.unavailable');
+    expect(card.text()).toContain('bots.quant.signalArchive');
+    expect(card.text()).not.toContain('bots.quant.signal.entry');
   });
 
   it('shows research progress until results are ready, then hides the status line', () => {
@@ -325,7 +400,7 @@ describe('QuantCommandCenter', () => {
   });
 
   it('observes fresh fees and emits a reviewed live template', async () => {
-    const loadFees = vi.fn(async () => FEES);
+    const loadFees = vi.fn(async (_bot: BotDefinition) => FEES);
     const wrapper = render({ loadFees });
     await wrapper.get('[data-testid="quant-live-PSWAP"]').trigger('click');
     await flushPromises();
@@ -347,6 +422,21 @@ describe('QuantCommandCenter', () => {
     expect(wrapper.emitted('paper')).toHaveLength(1);
     await wrapper.get('[data-testid="quant-swap-VAL"]').trigger('click');
     expect(wrapper.emitted('swap')).toEqual([[VAL.address]]);
+  });
+
+  it('withdraws the review when the study changes while fees are loading', async () => {
+    const result = shallowRef(RESULT);
+    setLoop({ result });
+    const wrapper = render({
+      loadFees: vi.fn(async () => {
+        result.value = { ...RESULT, testedAt: RESULT.testedAt + 3_600_000 };
+        return FEES;
+      }),
+    });
+    await wrapper.get('[data-testid="quant-live-PSWAP"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('live')).toBeUndefined();
+    expect(wrapper.get('[data-testid="quant-market-PSWAP"] [role="alert"]').text()).toBe('bots.errors.stale');
   });
 
   it('keeps the user in place with a readable error when fees cannot be observed', async () => {
@@ -373,6 +463,21 @@ describe('QuantCommandCenter', () => {
     setLoop({ status: ref('idle'), result: shallowRef(null), start: idleStart });
     render();
     expect(idleStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the research disclosure and does not restart an existing run', async () => {
+    const status = ref('idle');
+    const start = vi.fn(() => (status.value = 'loading'));
+    setLoop({ status, result: shallowRef(null), start });
+    const wrapper = render({ defer: true });
+    await flushPromises();
+    expect(start).not.toHaveBeenCalled();
+    await wrapper.setProps({ defer: false });
+    expect(start).toHaveBeenCalledOnce();
+    await wrapper.setProps({ defer: true });
+    await wrapper.setProps({ defer: false });
+    expect(start).toHaveBeenCalledOnce();
+    wrapper.unmount();
   });
 
   it('maps every tested strategy of the market shown in the results chart', async () => {
@@ -441,6 +546,83 @@ describe('QuantCommandCenter long sessions', () => {
     expect(render().find('[data-testid="quant-banner"]').exists()).toBe(false);
   });
 
+  it('keeps the backdrop, panels, decorative overlays and badges static while the charts animate', () => {
+    const wrapper = render();
+    const surfaces = [
+      wrapper.element,
+      ...wrapper.element.querySelectorAll('.quant-light, .quant-glass, .quant-panel, .quant-market, .quant-badge'),
+    ];
+    expect(wrapper.findAll('.quant-grid .quant-panel')).toHaveLength(2);
+
+    // Check the normal-motion rules too. jsdom does not run CSS animations or composite layers.
+    const style = parse(centerSource).descriptor.styles[0];
+    const effects: string[] = [];
+    parseCss(compileString(style.content).css).walkRules((rule) => {
+      if (rule.parent?.type === 'atrule' && rule.parent.name === 'keyframes') return;
+      // Match the owning element too. The hero sweep and border were animated on pseudo-elements.
+      const selector = rule.selector.replace(/::(?:before|after)\b/g, '');
+      if (!surfaces.some((element) => element.matches(selector))) return;
+      rule.walkDecls(/^(?:animation(?:-name)?|(?:-webkit-)?(?:backdrop-)?filter)$/, (decl) => {
+        if (decl.value !== 'none') effects.push(`${rule.selector} ${decl}`);
+      });
+    });
+    wrapper.unmount();
+    expect(effects).toEqual([]);
+  });
+
+  it('pulses the entry gauge glow without changing SVG geometry', () => {
+    const style = parse(gaugeSource).descriptor.styles[0];
+    const properties = new Set<string>();
+    parseCss(compileString(style.content).css).walkAtRules('keyframes', (frames) => {
+      if (frames.params !== 'gauge-pulse') return;
+      frames.walkDecls((decl) => {
+        properties.add(decl.prop);
+      });
+    });
+    expect([...properties]).toEqual(['opacity']);
+  });
+
+  it('keeps the page heading and setup visible during initial rendering and stage changes', () => {
+    for (const source of [pageSource, autopilotSource]) {
+      const style = parse(source).descriptor.styles[0];
+      const effects: string[] = [];
+      parseCss(compileString(style.content).css).walkRules((rule) => {
+        if (!rule.selectors.some((s) => ['.bots-top', '.autopilot', '.autopilot-stage'].includes(s))) return;
+        rule.walkDecls(/^(?:animation(?:-name)?|(?:-webkit-)?(?:backdrop-)?filter)$/, (decl) => {
+          if (decl.value !== 'none') effects.push(rule.selector);
+        });
+      });
+      expect(effects).toEqual([]);
+    }
+  });
+
+  it('updates the status in place and keeps the same board through progress and completion', async () => {
+    const status = ref('loading');
+    const result = shallowRef<QuantLoopResult | null>(null);
+    const start = vi.fn();
+    setLoop({ status, result, start, signals: ref({}) });
+    const wrapper = render();
+    const slot = wrapper.get('.quant-radar .quant-meta').element;
+    const board = wrapper.getComponent({ name: 'QuantLattice' });
+    const empty = board.props('fills');
+    expect(wrapper.find('.quant-radar [role="progressbar"]').exists()).toBe(true);
+    expect(wrapper.find('.quant-hero [role="status"]').exists()).toBe(false);
+    for (const stage of ['fees', 'running']) {
+      status.value = stage;
+      await wrapper.vm.$nextTick();
+      expect(slot.contains(wrapper.get('[data-testid="quant-status"]').element)).toBe(true);
+      expect(board.props('fills')).toBe(empty);
+    }
+    status.value = 'done';
+    result.value = RESULT;
+    await wrapper.vm.$nextTick();
+    expect(slot.contains(wrapper.get('[data-testid="quant-close"]').element)).toBe(true);
+    expect(wrapper.find('[role="progressbar"]').exists()).toBe(false);
+    expect(wrapper.getComponent({ name: 'QuantLattice' }).element).toBe(board.element);
+    expect(start).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it('settles ambient motion after a quiet minute and wakes on interaction', async () => {
     vi.useFakeTimers();
     try {
@@ -452,6 +634,7 @@ describe('QuantCommandCenter long sessions', () => {
       expect(root.classes()).toContain('quant--calm');
       expect(root.attributes('style')).toContain('--quant-motion: paused');
       expect(wrapper.getComponent({ name: 'QuantAtlasMap' }).props('paused')).toBe(true);
+      expect(wrapper.getComponent({ name: 'QuantLattice' }).props('paused')).toBe(true);
       expect(wrapper.getComponent({ name: 'QuantGlassArt' }).props('paused')).toBe(true);
       document.dispatchEvent(new Event('pointerdown'));
       await wrapper.vm.$nextTick();
@@ -544,5 +727,195 @@ describe('QuantCommandCenter result clarity', () => {
     expect(card.get('[data-testid="quant-return-PSWAP"]').text()).toBe('+43,5%');
     expect(card.get('[data-testid="quant-growth-PSWAP"]').text()).toContain('"end":"14,35"');
     expect(card.get('.gauge').text()).toContain('-18,4%');
+  });
+});
+
+describe('QuantCommandCenter live-only markets', () => {
+  const ETH: BotAsset = { address: '0xeth', symbol: 'ETH', decimals: 18 };
+  const HOUR = 3_600_000;
+  const START = Date.UTC(2026, 9, 11);
+  const identity = { genesisHash: `0x${'7e'.repeat(32)}`, denominator: '100' };
+  const closes = (last = '421.6') =>
+    Array.from({ length: 48 }, (_value, index) => ({
+      timestamp: START + index * HOUR,
+      close: index === 47 ? last : '421.6',
+    }));
+  const liveMarket = (last?: string, stale = false) => ({
+    asset: ETH,
+    depth: { xor: '103.861388', token: '0.24634' },
+    candles: closes(last),
+    identity,
+    observedAt: START + 48 * HOUR,
+    stale,
+  });
+  /** The archive saw ETH as a sub-1-XOR pool; the live pool holds about 104 XOR now. */
+  function setLive(last?: string, signals: Record<string, unknown> = {}, stale = false) {
+    const result = { ...RESULT, markets: [...RESULT.markets, market(ETH, 'thin')] };
+    setLoop({
+      result: shallowRef(result),
+      signals: ref(signals),
+      live: shallowRef({ ETH: liveMarket(last, stale) }),
+      depths: shallowRef({ XST: { xor: '14.15', token: '2327502370' } }),
+      refreshLiveMarket: vi.fn(async () => liveMarket(last)),
+    });
+  }
+  const renderLive = (props: Parameters<typeof render>[0] = {}) => render({ assets: [...ASSETS, ETH], ...props });
+
+  it('shows a deep pool without a past test as a live-only bot, not as a pool too small', () => {
+    setLive();
+    const wrapper = renderLive();
+    const cards = wrapper.findAll('.quant-market').map((card) => card.attributes('data-testid'));
+    expect(cards).toEqual(['quant-market-PSWAP', 'quant-market-DAI', 'quant-market-ETH']);
+    const card = wrapper.get('[data-testid="quant-market-ETH"]');
+    expect(card.classes()).toContain('quant-market--live');
+    expect(card.get('.quant-badge').text()).toBe('bots.quant.marketStatus.live');
+    expect(card.get('[data-testid="quant-untested-ETH"]').text()).toContain('bots.quant.live.title');
+    expect(card.get('[data-testid="quant-live-pool-ETH"]').text()).toBe(
+      'bots.quant.live.pool {"xor":"104","token":"0.2463","symbol":"ETH"}'
+    );
+    expect(card.text()).toContain('bots.quant.live.note {"symbol":"ETH"}');
+    expect(card.find('[data-testid="quant-return-ETH"]').exists()).toBe(false);
+    // Only still-shallow pools stay under "Other markets", described with their live depth.
+    const idle = wrapper.findAll('.quant-idle-item').map((item) => item.attributes('data-testid'));
+    expect(idle).toEqual(['quant-market-VAL', 'quant-market-XST']);
+    expect(wrapper.get('[data-testid="quant-market-XST"]').text()).toContain('bots.quant.thinNote {"depth":"14"}');
+  });
+
+  it('lets the user pick the dip and states the rule, order, costs and break-even floor', async () => {
+    setLive();
+    const card = renderLive().get('[data-testid="quant-market-ETH"]');
+    expect(card.get('[data-testid="quant-live-dip-ETH-medium"]').attributes('aria-checked')).toBe('true');
+    // The label says "drop", so the choices read 5%, 8% and 12% without a minus sign.
+    expect(card.findAll('[data-testid^="quant-live-dip-ETH-"]').map((button) => button.text())).toEqual([
+      '5%',
+      '8%',
+      '12%',
+    ]);
+    const rule = () =>
+      card
+        .get('.quant-rule')
+        .findAll('dd')
+        .map((item) => item.text());
+    expect(rule()).toEqual([
+      'bots.quant.rule.deviationBelow {"window":24,"value":"-8"}',
+      'bots.quant.rule.deviationAbove {"window":24,"value":"+7"}',
+    ]);
+    // The pilot has one budget, so stacked buys stay bounded; there is no budget picker.
+    expect(card.find('[data-testid^="quant-live-budget-ETH-"]').exists()).toBe(false);
+    expect(card.get('[data-testid="quant-live-budget-note-ETH"]').text()).toBe(
+      'bots.quant.budget {"total":"10","amount":"3","reserve":"2"}'
+    );
+    expect(card.get('[data-testid="quant-live-round-trip-ETH"]').text()).toBe(
+      'bots.quant.live.roundTrip {"cost":"13.5"}'
+    );
+    expect(card.get('[data-testid="quant-live-break-even-ETH"]').text()).toBe('bots.quant.live.breakEven');
+    expect(card.get('[data-testid="quant-live-costs-ETH"]').text()).toBe(
+      'bots.quant.live.costs {"fee":"0.10","swap":"0.6"}'
+    );
+    await card.get('[data-testid="quant-live-dip-ETH-large"]').trigger('click');
+    expect(card.get('[data-testid="quant-live-dip-ETH-large"]').attributes('aria-checked')).toBe('true');
+    // A bigger dip needs less of a rise to cover the same round-trip cost.
+    expect(rule()).toEqual([
+      'bots.quant.rule.deviationBelow {"window":24,"value":"-12"}',
+      'bots.quant.rule.deviationAbove {"window":24,"value":"+3"}',
+    ]);
+  });
+
+  it('evaluates the chosen rule on live closes and highlights a buy after a large sale', () => {
+    setLive('346');
+    const wrapper = renderLive();
+    expect(wrapper.get('[data-testid="quant-signal-ETH"]').text()).toContain('bots.quant.signal.entry');
+    // No ready-made bot is in its buy zone, so the banner points at the live-only market.
+    expect(wrapper.get('[data-testid="quant-banner"]').text()).toContain('bots.quant.banner.title {"symbol":"ETH"}');
+    setLive('421.6');
+    const calm = renderLive();
+    expect(calm.get('[data-testid="quant-signal-ETH"]').text()).toContain('bots.quant.signal.neutral');
+    expect(calm.find('[data-testid="quant-banner"]').exists()).toBe(false);
+  });
+
+  it('re-reads the pool, quotes the planned order and emits an untested template', async () => {
+    setLive();
+    const loadFees = vi.fn(async (_bot: BotDefinition) => FEES);
+    const wrapper = renderLive({ loadFees });
+    await wrapper.get('[data-testid="quant-session-ETH-3"]').trigger('click');
+    await wrapper.get('[data-testid="quant-paper-ETH"]').trigger('click');
+    await flushPromises();
+    expect(mocks.loop.refreshLiveMarket).toHaveBeenCalledWith('ETH');
+    const [paper] = wrapper.emitted('paper')![0] as [QuantDeployPayload];
+    // The order did not change with the fresh fees, so one quote suffices.
+    expect(loadFees).toHaveBeenCalledTimes(1);
+    expect(loadFees.mock.calls[0][0]).toMatchObject({ strategy: { amount: '3' } });
+    expect(paper.bot).toMatchObject({
+      name: 'bots.quant.botName {"symbol":"ETH"}',
+      assetOut: ETH,
+      strategy: { kind: 'rules', amount: '3', exitFloor: 'break-even' },
+      policy: { maxPriceImpactPercent: '5' },
+    });
+    expect(paper.research).toMatchObject({ source: 'live', validation: 'none', trades: 0, returnPercent: '0' });
+    expect(paper.research.endAt).toBe(START + 47 * HOUR);
+    expect(paper.denomination).toEqual(identity);
+    expect(paper.sessionDurationMs).toBe(3 * 86_400_000);
+    expect(paper.cadence).toEqual({ episodes: 0, daysPerEpisode: null, holdHours: null, lastEntryAt: null });
+    await wrapper.get('[data-testid="quant-live-ETH"]').trigger('click');
+    await flushPromises();
+    expect((wrapper.emitted('live')![0] as [QuantDeployPayload])[0].research.source).toBe('live');
+  });
+
+  it('quotes again when fresh fees change the order, so the saved fees match the bot', async () => {
+    setLive();
+    // A doubled network fee moves the cheapest order from 3 to 4 XOR.
+    const dearer = { ...FEES, networkFeeXor: '0.2', sellNetworkFeeXor: '0.2' };
+    const loadFees = vi.fn(async (_bot: BotDefinition) => dearer);
+    const wrapper = renderLive({ loadFees });
+    await wrapper.get('[data-testid="quant-paper-ETH"]').trigger('click');
+    await flushPromises();
+    expect(loadFees.mock.calls.map(([bot]) => bot.strategy.amount)).toEqual(['3', '4']);
+    const [paper] = wrapper.emitted('paper')![0] as [QuantDeployPayload];
+    expect(paper.bot.strategy.amount).toBe('4');
+    expect(paper.research.networkFeeXor).toBe('0.2');
+  });
+
+  it('stops a live-only review if a new study replaces its pool while quoting', async () => {
+    setLive();
+    const result = shallowRef({ ...RESULT, markets: [market(ETH, 'thin')] });
+    mocks.loop.result = result;
+    const wrapper = renderLive({
+      loadFees: vi.fn(async () => {
+        result.value = RESULT;
+        return FEES;
+      }),
+    });
+    await wrapper.get('[data-testid="quant-paper-ETH"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('paper')).toBeUndefined();
+  });
+
+  it('keeps a stale or unreadable pool on the card but disables trading until fresh closes arrive', async () => {
+    setLive(undefined, {}, true);
+    const card = renderLive().get('[data-testid="quant-market-ETH"]');
+    expect(card.get('[data-testid="quant-live-stale-ETH"]').text()).toBe('bots.quant.now.unavailable');
+    expect(card.get('[data-testid="quant-paper-ETH"]').attributes('disabled')).toBeDefined();
+    expect(card.get('[data-testid="quant-live-ETH"]').attributes('disabled')).toBeDefined();
+    const result = { ...RESULT, markets: [...RESULT.markets, market(ETH, 'thin')] };
+    setLoop({
+      result: shallowRef(result),
+      live: shallowRef({ ETH: { ...liveMarket(), candles: [] } }),
+      refreshLiveMarket: vi.fn(),
+    });
+    const empty = renderLive().get('[data-testid="quant-market-ETH"]');
+    expect(empty.get('[data-testid="quant-paper-ETH"]').attributes('disabled')).toBeDefined();
+    expect(empty.get('[data-testid="quant-signal-ETH"]').text()).toContain('bots.quant.signal.unavailable');
+  });
+
+  it('shows a readable error and emits nothing when the re-read finds stale closes', async () => {
+    setLive();
+    (mocks.loop.refreshLiveMarket as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('bots.errors.stale'));
+    const loadFees = vi.fn(async (_bot: BotDefinition) => FEES);
+    const wrapper = renderLive({ loadFees });
+    await wrapper.get('[data-testid="quant-live-ETH"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.get('[data-testid="quant-market-ETH"] .quant-error').text()).toBe('bots.errors.stale');
+    expect(loadFees).not.toHaveBeenCalled();
+    expect(wrapper.emitted('live')).toBeUndefined();
   });
 });

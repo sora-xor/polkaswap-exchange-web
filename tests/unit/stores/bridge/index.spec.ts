@@ -461,6 +461,7 @@ const createSeededBridgeState = () => {
         page: 1,
         id: 'tx-legacy',
         loading: {},
+        ethFailed: false,
         waitingForApprove: {},
         inProgressIds: {},
         notificationData: null,
@@ -1243,6 +1244,57 @@ describe('useBridgeStore', () => {
     });
   });
 
+  it('reports an incomplete Ethereum sync, preserves local rows and clears the failure as soon as retry starts', async () => {
+    const retry = Promise.withResolvers<void>();
+    updateEthBridgeHistoryMock
+      .mockReturnValueOnce(vi.fn().mockRejectedValue(new Error('History incomplete')))
+      .mockReturnValueOnce(() => retry.promise);
+
+    expect(store.ethHistoryFailed).toBe(false);
+    await expect(store.updateBridgeHistory()).resolves.toBeUndefined();
+    expect(store.ethHistoryFailed).toBe(true);
+    expect(store.history.loading[EvmNetworkId.EthereumSepolia]).toBeUndefined();
+    expect(store.historyRecord['tx-legacy']).toEqual(ethBridgeApiMock.history['tx-legacy']);
+
+    const refresh = store.updateExternalHistory(true);
+    expect(store.ethHistoryFailed).toBe(false);
+    expect(store.history.loading[EvmNetworkId.EthereumSepolia]).toBe(true);
+    retry.resolve();
+    await refresh;
+    expect(store.ethHistoryFailed).toBe(false);
+    expect(store.history.loading[EvmNetworkId.EthereumSepolia]).toBeUndefined();
+  });
+
+  it('ignores a late Ethereum failure when another account is already syncing on the same network', async () => {
+    const previous = Promise.withResolvers<void>();
+    const current = Promise.withResolvers<void>();
+    const firstRead = vi.fn((_clear: boolean, _update: VoidFunction, _isCurrent: () => boolean) => previous.promise);
+    updateEthBridgeHistoryMock.mockReturnValueOnce(firstRead).mockReturnValueOnce(() => current.promise);
+
+    const first = store.updateExternalHistory();
+    const isCurrent = firstRead.mock.calls[0][2];
+    expect(isCurrent()).toBe(true);
+    walletStoreMock.address = 'second-sora-address';
+    const second = store.updateExternalHistory();
+    expect(isCurrent()).toBe(false);
+    previous.reject(new Error('Previous account read failed'));
+    await first;
+    expect(store.ethHistoryFailed).toBe(false);
+    expect(store.history.loading[EvmNetworkId.EthereumSepolia]).toBe(true);
+    current.resolve();
+    await second;
+    expect(store.ethHistoryFailed).toBe(false);
+    expect(store.history.loading[EvmNetworkId.EthereumSepolia]).toBeUndefined();
+  });
+
+  it('clears an Ethereum history failure on account cancellation before the next account starts loading', async () => {
+    updateEthBridgeHistoryMock.mockReturnValueOnce(vi.fn().mockRejectedValue(new Error('Read failed')));
+    await store.updateExternalHistory();
+    expect(store.ethHistoryFailed).toBe(true);
+    await store.cancelAccountBoundTasks();
+    expect(store.ethHistoryFailed).toBe(false);
+  });
+
   it('restores EVM bridge history through the Polkaswap indexer helper', async () => {
     web3StoreMock.networkType = BridgeNetworkType.Evm;
     web3StoreMock.networkSelected = EvmNetworkId.EthereumSepolia;
@@ -1281,6 +1333,7 @@ describe('useBridgeStore', () => {
     await expect(store.updateExternalHistory(true)).rejects.toThrow(indexerError);
 
     expect(updateEvmBridgeHistoryMock).toHaveBeenCalledTimes(1);
+    expect(store.ethHistoryFailed).toBe(false);
     expect(store.history.loading[EvmNetworkId.EthereumSepolia]).toBeUndefined();
   });
 

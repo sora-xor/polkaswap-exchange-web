@@ -1,6 +1,56 @@
-import { describe, expect, it } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { defineComponent, nextTick } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
 
+import { FPNumber } from '@/lib/substrate/math';
+import ExploreCollaterals from '@/modules/vault/components/ExploreCollaterals.vue';
 import exploreCollateralsSource from '@/modules/vault/components/ExploreCollaterals.vue?raw';
+
+vi.mock('@/stores/assets', () => ({
+  useAssetsStore: () => ({
+    assetDataByAddress: (address: string) => ({ address, symbol: address.toUpperCase() }),
+  }),
+}));
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => ({ menuCollapsed: false }) }));
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => ({ isLoggedIn: false }) }));
+vi.mock('@/composables/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('@/composables/useFormattedAmount', () => ({
+  useFormattedAmount: () => ({ getFPNumberFiatAmountByFPNumber: () => null }),
+}));
+vi.mock('@/stores/vault', () => ({
+  useVaultStore: () => ({
+    collaterals: Array.from({ length: 11 }, (_, index) => ({
+      lockedAssetId: `asset-${index}`,
+      debtAssetId: 'debt',
+      riskParams: { stabilityFeeAnnual: FPNumber.ZERO, liquidationRatioReversed: 50, hardCap: FPNumber.HUNDRED },
+      totalLocked: FPNumber.ONE,
+      debtSupply: new FPNumber(String(index)),
+    })),
+  }),
+}));
+
+it('paginates sorted collateral rows and returns to the first page for a new search', async () => {
+  const table = defineComponent({ props: ['data'], template: '<div>{{ data.map(row => row.name).join(",") }}</div>' });
+  const pagination = defineComponent({ props: ['currentPage', 'total'], template: '<div />' });
+  const wrapper = mount(ExploreCollaterals, {
+    props: { exploreQuery: '' },
+    global: {
+      stubs: { 's-table': table, 's-table-column': true, SearchInput: true, HistoryPagination: pagination },
+    },
+  });
+
+  const controls = wrapper.getComponent(pagination);
+  expect(controls.props()).toMatchObject({ currentPage: 1, total: 11 });
+  expect(wrapper.getComponent(table).text().split(',')[0]).toBe('DEBT/ASSET-10');
+  controls.vm.$emit('pagination-click', 'next');
+  await nextTick();
+  expect(wrapper.getComponent(table).text()).toBe('DEBT/ASSET-0');
+
+  await wrapper.setProps({ exploreQuery: '  asset-5  ' });
+  expect(controls.props()).toMatchObject({ currentPage: 1, total: 1 });
+  expect(wrapper.getComponent(table).text()).toBe('DEBT/ASSET-5');
+  wrapper.unmount();
+});
 
 describe('ExploreCollaterals source', () => {
   it('uses direct shared imports instead of the vault lazy registry', () => {
@@ -9,9 +59,6 @@ describe('ExploreCollaterals source', () => {
     expect(exploreCollateralsSource).not.toContain("from '@/router'");
     expect(exploreCollateralsSource).toContain("import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';");
     expect(exploreCollateralsSource).toContain("import SortButton from '@/components/shared/Button/SortButton.vue';");
-    expect(exploreCollateralsSource).toContain(
-      "import DataRowSkeleton from '@/components/shared/Skeleton/DataRow.vue';"
-    );
   });
 
   it('keeps the Kensetsu noir search field aligned with production surface tokens', () => {

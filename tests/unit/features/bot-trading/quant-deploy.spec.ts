@@ -99,6 +99,32 @@ describe('quant deployment templates', () => {
     expect(strategy).toMatchObject({ kind: 'rules', amount: '3', intervalMs: 6_000, prompt: '' });
     expect(strategy.rules).toEqual(candidate.rules);
     expect(strategy.rules).not.toBe(candidate.rules);
+    expect(strategy).not.toHaveProperty('quotePolicy');
+  });
+
+  it('keeps the reviewed quote policy on paper templates and rejects detached policies', () => {
+    const reviewed = market();
+    reviewed.final!.candidate = {
+      ...candidate,
+      positionMode: 'round-trip',
+      exitFloor: 'quote-target',
+      quotePolicy: 'range-switch',
+      rules: {
+        version: 1,
+        entry: {
+          operator: 'all',
+          conditions: [{ kind: 'deviation', window: 168, direction: 'below', threshold: '50' }],
+        },
+        exit: null,
+      },
+    };
+    const bot = createQuantBot(reviewed, ASSETS, 'Range', fees.queriedAt, fees);
+    expect(bot.strategy).toMatchObject({
+      positionMode: 'round-trip',
+      exitFloor: 'quote-target',
+      quotePolicy: 'range-switch',
+    });
+    expect(() => quantStrategy({ ...reviewed.final!.candidate, exitFloor: undefined })).toThrow('bots.errors.strategy');
   });
 
   it('builds an idle paper template with the researched capacity limits', () => {

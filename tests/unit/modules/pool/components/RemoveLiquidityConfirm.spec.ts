@@ -1,3 +1,4 @@
+import { FPNumber } from '@/lib/substrate/math';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -49,8 +50,9 @@ vi.mock('@/stores/pool', () => ({
   __esModule: true,
   usePoolStore: () => ({
     removeLiquidityLiquidityAmount: '1.5',
-    removeLiquidityFirstTokenAmount: '1.00',
-    removeLiquiditySecondTokenAmount: '2.00',
+    removeLiquidityFirstTokenAmount: '1.01',
+    removeLiquiditySecondTokenAmount: '2.02',
+    removeLiquidityOutputs: [new FPNumber('1.000000000000000001'), new FPNumber('0.00000001', 8)],
     removeLiquidityFirstToken: tokens.first,
     removeLiquiditySecondToken: tokens.second,
   }),
@@ -113,19 +115,19 @@ describe('RemoveLiquidityConfirm.vue', () => {
       },
     });
 
-  it('renders formatted token amounts and symbols', async () => {
+  it('renders the projected outputs and symbols even when the edited amounts differ', async () => {
     const wrapper = mountComponent();
     await flushPromises();
 
     const values = wrapper.findAll('.token-value').map((node) => node.text());
-    expect(values).toEqual(['1.00', '2.00']);
+    expect(values).toEqual(['1.000000000000000001', '0.00000001']);
     expect(wrapper.text()).toContain(tokens.first.symbol);
     expect(wrapper.text()).toContain(tokens.second.symbol);
 
     wrapper.unmount();
   });
 
-  it('emits confirmation and closes dialog on confirm click', async () => {
+  it('leaves closing to the parent until submission succeeds', async () => {
     const wrapper = mountComponent();
     await flushPromises();
 
@@ -136,7 +138,10 @@ describe('RemoveLiquidityConfirm.vue', () => {
 
     expect(wrapper.emitted('confirm')).toBeTruthy();
     const visibilityEvents = wrapper.emitted('update:visible') ?? [];
-    expect(visibilityEvents.some(([value]) => value === false)).toBe(true);
+    expect(visibilityEvents.some(([value]) => value === false)).toBe(false);
+    await wrapper.setProps({ parentLoading: true });
+    confirmButton.vm.$emit('click');
+    expect(wrapper.emitted('confirm')).toHaveLength(1);
 
     wrapper.unmount();
   });

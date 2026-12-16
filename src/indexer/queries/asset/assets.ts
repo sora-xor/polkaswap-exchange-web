@@ -82,17 +82,13 @@ export async function fetchTokensData(assets: Asset[]): Promise<Record<string, T
   const decimals = new Map(assets.map((asset) => [asset.address, asset.decimals]));
   const ids = [...decimals.keys()];
   const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
-  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices())
-    ? ExactPolkaswapAssetsQuery
-    : PolkaswapAssetsQuery;
+  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices()) ? ExactPolkaswapAssetsQuery : PolkaswapAssetsQuery;
   const items = await retryOnEmptyResult(
     () =>
       fetchByAssetIds(ids, (batch) =>
         polkaswapIndexer.services.explorer.fetchAllEntities(
-          query,
-          { filter: polkaswapAssetsFilter(batch) },
-          (row) => parse(row, decimals.get(row.id) ?? FPNumber.DEFAULT_PRECISION),
-          marketRequestOptions
+          query, { filter: polkaswapAssetsFilter(batch) },
+          (row) => parse(row, decimals.get(row.id) ?? FPNumber.DEFAULT_PRECISION), marketRequestOptions
         )
       ),
     (value) => !value?.length

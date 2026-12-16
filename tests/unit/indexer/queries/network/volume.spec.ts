@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchData, fetchNetworkCounts, readNetworkPeriodCounts } from '@/indexer/queries/network/volume';
+import {
+  fetchData,
+  fetchNetworkCounts,
+  readNetworkPeriodCounts,
+  type FlowPoint,
+} from '@/indexer/queries/network/volume';
 import { stringifyDocument } from '@urql/core';
 import { SnapshotTypes } from '@/lib/soraneo-wallet/src/services/indexer/types';
 
@@ -56,6 +61,47 @@ describe('calendar fee and volume history', () => {
     expect(values(await fetchData(true, 2 * day - 8, 7, SnapshotTypes.MONTH))).toEqual(['0', '0.000000000000000001']);
     expect(calls()).toEqual(Array(2).fill({ type: 'DAY', start: 7, end: 2 * day - 8, after: null }));
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])(
+    'reuses the frozen chart snapshot when recovery changes nothing (complete: %s)',
+    async (complete) => {
+      const rows = [row(1, hour - 1, '4')];
+      if (complete) rows.push(row(hour, 2 * hour - 1, '0'));
+      fetchEntities.mockResolvedValue(page(rows));
+      const publish = vi.fn((points: FlowPoint[]) => Object.freeze(points));
+      const result = await fetchData(false, 2 * hour - 1, 0, SnapshotTypes.HOUR, publish);
+      expect(publish).toHaveBeenCalledTimes(1);
+      expect(result).toBe(publish.mock.calls[0][0]);
+      expect(values(result)).toEqual(['4', complete ? '0' : null]);
+      expect(request).toHaveBeenCalledTimes(complete ? 0 : 1);
+    }
+  );
+
+  it('replaces a frozen gap with a certified zero without changing the published snapshot', async () => {
+    fetchEntities.mockResolvedValue(page([]));
+    request.mockResolvedValue(anchors(42, 43, 5, 190));
+    const publish = vi.fn((points: FlowPoint[]) => Object.freeze(points));
+    const result = await fetchData(true, 190, 4, SnapshotTypes.HOUR, publish);
+    const initial = publish.mock.calls[0][0];
+    expect(result).not.toBe(initial);
+    expect(values(initial)).toEqual([null]);
+    expect(values(result)).toEqual(['0']);
+  });
+
+  it.each(['value', 'timestamp', 'length'])('discards callback edits to the published %s', async (field) => {
+    fetchEntities.mockResolvedValue(page([row(5, 190, '1')]));
+    const result = await fetchData(false, 190, 4, SnapshotTypes.HOUR, (points) => {
+      if (field === 'length') {
+        points.pop();
+        return;
+      }
+      Object.freeze(points);
+      if (field === 'timestamp') points[0].timestamp = 0;
+      else points[0].value = null;
+    });
+    expect(values(result)).toEqual(['1']);
+    expect(result[0].timestamp).toBe(5000);
   });
 
   it('clips boundary gaps, merges adjacent missing days and never reads a known day during recovery', async () => {

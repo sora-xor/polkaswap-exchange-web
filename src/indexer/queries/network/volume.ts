@@ -403,7 +403,11 @@ async function readCoveredFlow<T>(
   );
   const points = (): Observation<T>[] =>
     intervals.map(({ start }) => ({ timestamp: start * 1000, value: values.get(start) ?? null }));
-  onCalendar?.(points());
+  let published: Observation<T>[] | undefined;
+  if (onCalendar) {
+    published = points();
+    onCalendar(published);
+  }
 
   let recoveryRequests = 0;
   const permit = () => active() && ++recoveryRequests <= MAX_RECOVERY_REQUESTS;
@@ -450,7 +454,14 @@ async function readCoveredFlow<T>(
       // Preserve the certified observations in other, disjoint gaps after an incomplete read.
     }
   }
-  return points();
+  // Preserve the chart's shallow ref unless recovery or the callback changed a reading.
+  if (!published || published.length !== intervals.length) return points();
+  for (let i = 0; i < intervals.length; i++) {
+    const { start } = intervals[i];
+    const point = published[i];
+    if (point?.timestamp !== start * 1000 || point.value !== (values.get(start) ?? null)) return points();
+  }
+  return published;
 }
 
 /** Fetch the trading-volume or fee series with the existing calendar and BLOCK fallback. */

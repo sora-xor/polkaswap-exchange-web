@@ -150,21 +150,12 @@ vi.mock('lodash/debounce', () => ({
   },
 }));
 
-vi.mock('vue-router', () => {
+const routeState = vi.hoisted(() => {
   const { reactive } = require('vue') as typeof import('vue');
-
-  const routeState = reactive({
-    name: 'Swap',
-    fullPath: '/swap',
-  });
-
-  return {
-    useRoute: () => routeState,
-    __mocks: {
-      routeState,
-    },
-  };
+  return reactive({ name: 'Swap', fullPath: '/swap' });
 });
+
+vi.mock('vue-router', () => ({ useRoute: () => routeState }));
 
 vi.mock('@/router', () => {
   const { defineComponent, h } = require('vue') as typeof import('vue');
@@ -244,26 +235,12 @@ vi.mock('@/lib/soraneo-wallet/src/bootstrap', () => ({
   waitForCore: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('@/api', () => {
-  const get = vi.fn().mockResolvedValue({
-    data: {
-      NETWORK_TYPE: 'Prod',
-      POLKASWAP_INDEXER_ENDPOINT: 'https://indexer.example',
-    },
-  });
-
-  return {
-    __esModule: true,
-    default: {
-      get,
-    },
-    updateBaseUrl: vi.fn(),
-    getFullBaseUrl: vi.fn(() => 'http://localhost/#/'),
-    __mocks: {
-      get,
-    },
-  };
-});
+const apiGet = vi.hoisted(() => vi.fn());
+vi.mock('@/api', () => ({
+  default: { get: apiGet },
+  updateBaseUrl: vi.fn(),
+  getFullBaseUrl: vi.fn(() => 'http://localhost/#/'),
+}));
 
 vi.mock('@/stores/settings', () => ({
   useSettingsStore: () => {
@@ -521,23 +498,18 @@ vi.mock('@/utils/switchTheme', () => ({
   removeThemeListeners: vi.fn(),
 }));
 
-vi.mock('@/services/realtime', () => {
-  const dataPlaneClient = {
-    start: vi.fn().mockResolvedValue(true),
-    stop: vi.fn().mockResolvedValue(undefined),
-    setVisibility: vi.fn().mockResolvedValue(undefined),
-    onMetrics: vi.fn(() => () => undefined),
-    onStatus: vi.fn(() => () => undefined),
-  };
+const dataPlaneClient = vi.hoisted(() => ({
+  start: vi.fn(),
+  stop: vi.fn(),
+  setVisibility: vi.fn(),
+  onMetrics: vi.fn(),
+  onStatus: vi.fn(),
+}));
 
-  return {
-    getDataPlaneClient: () => dataPlaneClient,
-    normalizeRealtimeProfile: (profile: unknown) => profile ?? 'balanced',
-    __mocks: {
-      dataPlaneClient,
-    },
-  };
-});
+vi.mock('@/services/realtime', () => ({
+  getDataPlaneClient: () => dataPlaneClient,
+  normalizeRealtimeProfile: (profile: unknown) => profile ?? 'balanced',
+}));
 
 vi.mock('@/utils/telegram', () => ({
   tmaSdkService: {
@@ -581,8 +553,6 @@ type StoreMocks = {
       userDisclaimerApprove: boolean;
       browserNotifPopupVisibility: boolean;
       browserNotifPopupBlockedVisibility: boolean;
-      disclaimerVisibility: boolean;
-      userDisclaimerApprove: boolean;
     };
     web3: {
       soraAccountDialogVisibility: boolean;
@@ -597,7 +567,6 @@ type StoreMocks = {
       setDisclaimerDialogVisibility: ReturnType<typeof vi.fn> | undefined;
       setSelectNodeDialogVisibility: ReturnType<typeof vi.fn> | undefined;
       setSelectIndexerDialogVisibility: ReturnType<typeof vi.fn> | undefined;
-      setDisclaimerDialogVisibility: ReturnType<typeof vi.fn> | undefined;
     };
     web3: {
       setSoraAccountDialogVisibility: ReturnType<typeof vi.fn> | undefined;
@@ -610,60 +579,31 @@ type StoreMocks = {
   originalCommit: ReturnType<typeof vi.fn>;
 };
 
-type RouterMocks = {
-  routeState: {
-    fullPath: string;
-    name: string;
-  };
-};
-
-type ApiMocks = {
-  get: ReturnType<typeof vi.fn>;
-};
-
-type RealtimeMocks = {
-  dataPlaneClient: {
-    start: ReturnType<typeof vi.fn>;
-    stop: ReturnType<typeof vi.fn>;
-    setVisibility: ReturnType<typeof vi.fn>;
-    onMetrics: ReturnType<typeof vi.fn>;
-    onStatus: ReturnType<typeof vi.fn>;
-  };
-};
-
 let storeMocks: StoreMocks;
-let routerMocks: RouterMocks;
-let apiMocks: ApiMocks;
-let realtimeMocks: RealtimeMocks;
 
-beforeEach(async () => {
+beforeEach(() => {
   storeMocks = createStoreMocks() as StoreMocks;
   legacyStoreHolder.current = storeMocks;
-  routerMocks = (await import('vue-router')).__mocks;
-  apiMocks = (await import('@/api')).__mocks;
-  realtimeMocks = (await import('@/services/realtime')).__mocks;
 
-  routerMocks.routeState.fullPath = '/bridge';
-  routerMocks.routeState.name = 'Bridge';
+  routeState.fullPath = '/bridge';
+  routeState.name = 'Bridge';
 
-  apiMocks.get.mockReset().mockResolvedValue({
+  apiGet.mockReset().mockResolvedValue({
     data: {
       NETWORK_TYPE: 'Prod',
       POLKASWAP_INDEXER_ENDPOINT: 'https://indexer.example',
     },
   });
-  realtimeMocks.dataPlaneClient.start.mockReset().mockResolvedValue(true);
-  realtimeMocks.dataPlaneClient.stop.mockReset().mockResolvedValue(undefined);
-  realtimeMocks.dataPlaneClient.setVisibility.mockReset().mockResolvedValue(undefined);
-  realtimeMocks.dataPlaneClient.onMetrics.mockReset().mockImplementation(() => () => undefined);
-  realtimeMocks.dataPlaneClient.onStatus.mockReset().mockImplementation(() => () => undefined);
+  dataPlaneClient.start.mockReset().mockResolvedValue(true);
+  dataPlaneClient.stop.mockReset().mockResolvedValue(undefined);
+  dataPlaneClient.setVisibility.mockReset().mockResolvedValue(undefined);
+  dataPlaneClient.onMetrics.mockReset().mockImplementation(() => () => undefined);
+  dataPlaneClient.onStatus.mockReset().mockImplementation(() => () => undefined);
 
   storeMocks.state.settings.screenBreakpointClass = BreakpointClass.Mobile;
   storeMocks.state.settings.selectNodeDialogVisibility = false;
   storeMocks.state.settings.selectIndexerDialogVisibility = false;
   storeMocks.state.settings.isOrientationWarningVisible = false;
-  storeMocks.state.settings.disclaimerVisibility = false;
-  storeMocks.state.settings.userDisclaimerApprove = true;
   storeMocks.state.settings.browserNotifPopupVisibility = false;
   storeMocks.state.settings.browserNotifPopupBlockedVisibility = false;
   storeMocks.state.settings.disclaimerVisibility = true;
@@ -683,7 +623,6 @@ beforeEach(async () => {
   storeMocks.commit.settings.setDisclaimerDialogVisibility?.mockReset();
   (storeMocks.commit.settings.setSelectNodeDialogVisibility as ReturnType<typeof vi.fn>).mockReset();
   (storeMocks.commit.settings.setSelectIndexerDialogVisibility as ReturnType<typeof vi.fn>).mockReset();
-  (storeMocks.commit.settings.setDisclaimerDialogVisibility as ReturnType<typeof vi.fn>).mockReset();
 
   Object.defineProperty(document, 'visibilityState', {
     configurable: true,
@@ -692,6 +631,27 @@ beforeEach(async () => {
 });
 
 describe('App.vue dialog teardown wiring', () => {
+  it.each(['route', 'breakpoint'])('closes only visible dialogs on a %s change', async (transition) => {
+    const wrapper = await mountApp();
+    storeMocks.state.web3.selectProviderDialogVisibility = true;
+    storeMocks.state.settings.selectNodeDialogVisibility = true;
+
+    if (transition === 'route') {
+      routeState.fullPath = '/swap';
+      routeState.name = 'Swap';
+    } else {
+      storeMocks.state.settings.screenBreakpointClass = BreakpointClass.Desktop;
+    }
+    await nextTick();
+
+    expect(storeMocks.commit.web3.setSelectProviderDialogVisibility).toHaveBeenCalledExactlyOnceWith(false);
+    expect(storeMocks.commit.web3.setSelectNetworkDialogVisibility).not.toHaveBeenCalled();
+    expect(storeMocks.commit.settings.setSelectNodeDialogVisibility).toHaveBeenCalledExactlyOnceWith(false);
+    expect(storeMocks.commit.settings.setSelectIndexerDialogVisibility).not.toHaveBeenCalled();
+
+    wrapper.unmount();
+  });
+
   it('closes route-scoped dialogs on hash route changes', async () => {
     storeMocks.state.web3.soraAccountDialogVisibility = true;
     storeMocks.state.web3.selectProviderDialogVisibility = true;
@@ -711,8 +671,8 @@ describe('App.vue dialog teardown wiring', () => {
     (storeMocks.commit.settings.setSelectNodeDialogVisibility as ReturnType<typeof vi.fn>).mockClear();
     (storeMocks.commit.settings.setSelectIndexerDialogVisibility as ReturnType<typeof vi.fn>).mockClear();
 
-    routerMocks.routeState.fullPath = '/swap';
-    routerMocks.routeState.name = 'Swap';
+    routeState.fullPath = '/swap';
+    routeState.name = 'Swap';
     await nextTick();
 
     expect(storeMocks.commit.web3.setSoraAccountDialogVisibility).toHaveBeenCalledWith(false);
@@ -750,8 +710,8 @@ describe('App.vue dialog teardown wiring', () => {
 
       storeMocks.originalCommit.mockClear();
 
-      routerMocks.routeState.fullPath = '/swap';
-      routerMocks.routeState.name = 'Swap';
+      routeState.fullPath = '/swap';
+      routeState.name = 'Swap';
       await nextTick();
 
       expect(storeMocks.originalCommit).not.toHaveBeenCalled();
@@ -785,7 +745,7 @@ describe('App.vue dialog teardown wiring', () => {
     (storeMocks.commit.settings.setSelectNodeDialogVisibility as ReturnType<typeof vi.fn>).mockClear();
     (storeMocks.commit.settings.setSelectIndexerDialogVisibility as ReturnType<typeof vi.fn>).mockClear();
 
-    routerMocks.routeState.name = 'Wallet';
+    routeState.name = 'Wallet';
     await nextTick();
 
     expect(storeMocks.commit.web3.setSoraAccountDialogVisibility).not.toHaveBeenCalled();
@@ -849,8 +809,8 @@ describe('App.vue dialog teardown wiring', () => {
 
       storeMocks.originalCommit.mockClear();
 
-      routerMocks.routeState.fullPath = '/swap';
-      routerMocks.routeState.name = 'Swap';
+      routeState.fullPath = '/swap';
+      routeState.name = 'Swap';
       await nextTick();
 
       expect(storeMocks.originalCommit).not.toHaveBeenCalled();
@@ -865,7 +825,7 @@ describe('App.vue dialog teardown wiring', () => {
   it('does not sync visibility to worker when wsWorkerDataPlane flag is disabled', async () => {
     const wrapper = await mountApp();
 
-    realtimeMocks.dataPlaneClient.setVisibility.mockClear();
+    dataPlaneClient.setVisibility.mockClear();
 
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
@@ -874,13 +834,13 @@ describe('App.vue dialog teardown wiring', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await nextTick();
 
-    expect(realtimeMocks.dataPlaneClient.setVisibility).not.toHaveBeenCalled();
+    expect(dataPlaneClient.setVisibility).not.toHaveBeenCalled();
 
     wrapper.unmount();
   });
 
   it('syncs visibility when wsWorkerDataPlane flag is enabled', async () => {
-    apiMocks.get.mockResolvedValueOnce({
+    apiGet.mockResolvedValueOnce({
       data: {
         NETWORK_TYPE: 'Prod',
         POLKASWAP_INDEXER_ENDPOINT: 'https://indexer.example',
@@ -892,8 +852,8 @@ describe('App.vue dialog teardown wiring', () => {
 
     const wrapper = await mountApp();
 
-    await vi.waitFor(() => expect(realtimeMocks.dataPlaneClient.start).toHaveBeenCalledTimes(1));
-    realtimeMocks.dataPlaneClient.setVisibility.mockClear();
+    await vi.waitFor(() => expect(dataPlaneClient.start).toHaveBeenCalledTimes(1));
+    dataPlaneClient.setVisibility.mockClear();
 
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
@@ -902,7 +862,7 @@ describe('App.vue dialog teardown wiring', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await nextTick();
 
-    expect(realtimeMocks.dataPlaneClient.setVisibility).toHaveBeenCalledWith(false);
+    expect(dataPlaneClient.setVisibility).toHaveBeenCalledWith(false);
 
     wrapper.unmount();
   });

@@ -1,0 +1,11 @@
+scenario,policy,sessions,meanCashChangeXor,sumCashChangeXor,meanDDPct,maxDDPct,unsold,idle,cashLosses,trips,losingTrips,distinctLosingBuyHours,feesXor,poolFeesXor
+ordinary,super-smart-curve,51,0,0,0,0,0,51,0,0,0,0,0,0
+ordinary,super-smart-orbit,51,0.100535344713400547,5.127302580383427941,3.057058823529411764,3.37,0,0,0,51,0,0,10.202102484150147252,1.188036020532442373
+lag2,super-smart-curve,51,0,0,0,0,0,51,0,0,0,0,0,0
+lag2,super-smart-orbit,51,0.073714792996353254,3.759454442814016004,2.543529411764705882,3.09,0,8,0,43,0,0,8.601772682714830036,0.982997894657566604
+half,super-smart-curve,51,0,0,0,0,0,51,0,0,0,0,0,0
+half,super-smart-orbit,51,0,0,0,0,0,51,0,0,0,0,0,0
+exit25,super-smart-curve,51,0,0,0,0,0,51,0,0,0,0,0,0
+exit25,super-smart-orbit,51,-1.879432377295589678,-95.851051242075073626,18.804117647058823529,21.01,51,0,51,0,0,0,5.101051242075073626,0.5445
+higher,super-smart-curve,51,0,0,0,0,0,51,0,0,0,0,0,0
+higher,super-smart-orbit,51,0,0,0,0,0,51,0,0,0,0,0,0

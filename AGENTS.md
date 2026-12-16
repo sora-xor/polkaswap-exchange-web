@@ -8,12 +8,13 @@ This repository is a Node.js + Vue (Vite) project that compiles into a static si
 
 ## Project Basics
 
+- CI, including Jenkins, is permanently retired. Run required checks locally and record their results in the PR. Do not restore pipelines or obsolete required status checks. Historical migration plans may mention CI; those instructions are superseded.
+
 - Runtime: Node 26 (see `.nvmrc` and `package.json` engines).
 - Package manager: Yarn 4.x (Berry, pinned via `.yarnrc.yml` `yarnPath` and `.yarn/releases`).
 - `npm install` is not supported (the repo uses Yarn's `patch:` protocol for dependencies).
 - Build: `yarn build` produces static assets (dist/) suitable for IPFS hosting.
 - Dev: `yarn serve` for local development.
-- CI, including Jenkins, is permanently retired. Run required checks locally and record their results in the PR. Do not restore pipelines or obsolete required status checks. Historical migration plans may mention CI; those instructions are superseded.
 
 ## Testing Requirements
 
@@ -93,6 +94,195 @@ on the approved origin. Bunny was updated and purged; all five candidate and
 public WebKit routes passed. See `docs/reports/deployment-2026-10-22.md` for
 the exact deployed source snapshot and release evidence.
 
+The October 24 dependency/security release is production root
+`bafybeicqvi4opmxmxoqem73mtybdh4ka2ltx3wo7nlvr5k46tqypd3bxea`, with paired testnet root
+`bafybeihezo3i5u3ohglt47rrjddcdy3ecacvooys3kze6mext5cwlyxshi`. It preserves the
+October 22 shipped feature assembly and liquidity fix while applying the security
+updates. Both DAGs passed origin pin integrity, Bunny was updated and purged,
+and all five candidate and live WebKit routes passed. See
+`docs/reports/deployment-2026-10-24.md` for the isolated source provenance and evidence.
+
+The October 25 password-policy release is production root
+`bafybeictpwld4czgcwbzwxaegopxsgzeaax52mykee2scwa7wonhz7ja7u`, with paired testnet root
+`bafybeielqxowawakjsw24xku3bivyj25wgqfra435zngplbqosqkqlrxma`. It preserves the
+October 24 shipped assembly and enforces the minimum password length for new
+wallets while preserving existing-wallet recovery. Both DAGs passed full origin
+pin integrity. Bunny was updated and purged; 419 complete public body checks and
+all five candidate/live WebKit routes passed. See
+`docs/reports/deployment-2026-10-25.md` for provenance and wallet compatibility evidence.
+
+The October 27 Migration release is production root
+`bafybeiaxyb5r5qddy7vbgt3cnizz4ynmvpxip27xsdvmdmd3gda7t2tkwe`, with paired testnet root
+`bafybeif3gktu74srilnfn6b3l5mlb564wsuj27eyj4qbjpuzfjq6pj5sre`. It preserves the
+October 25 shipped assembly and adds fee-free dual-signature migration intake.
+Both DAGs passed full origin pin integrity. Bunny was updated and purged; 216
+complete public body checks and all six candidate/live WebKit routes passed.
+The separate private relay uses loopback port 5193 on the approved origin host.
+See `docs/reports/deployment-2026-10-27.md` for provenance, service details and evidence.
+
+The later October 27 Migration review-signals release is production root
+`bafybeibgcbjgo3fpglk33g5pt6u7d2t253l4ygc6qqtv6owe5tet7ijdum`, with paired testnet root
+`bafybeifjkiqq2dhh7gjxd67pn7oj46hp52xsm64megx5h3jwsi43gpxduy`. It preserves the
+complete deployed assembly and signed v1 protocol while adding private browser/network
+fingerprint references and approximate latency for Telegram human review.
+Both DAGs passed full pin integrity; 1,698 complete origin bodies and 373 public
+bodies matched. Bunny was updated and purged, and all six candidate/live WebKit
+routes passed with zero failed requests or console errors. See
+`docs/reports/deployment-2026-10-27-migration-review.md` for exact source and relay provenance.
+
+The latest October 27 Migration wording release is production root
+`bafybeibk6f4426cbgv3gvc7vpzd5rdjfxh75hd7udlir5kbvlvztidwbwe`, with paired testnet root
+`bafybeifmove7norx3bribwy4xicrsbt3fzlfj6ddqe3uebmiatqnn6yotm`. It preserves the
+review-signals assembly and simplifies the page, including Chrome/Fearless update
+guidance before unlocking. Both DAGs passed full pin integrity; 14 required origin
+bodies and 373 public bodies matched. Bunny was saved and purged, and all six
+candidate/live WebKit routes passed with zero failed requests or console errors.
+See `docs/reports/deployment-2026-10-27-migration-copy.md` for provenance and evidence.
+
+The latest October 27 old-account-signature release is production root
+`bafybeicmmk7m4i2e7nn4rxgs4dx6zwj6vlw6jqnp5pidc5azpu3ydnzpni`, with paired testnet root
+`bafybeic7sacvgutvn7dwog5xoe2joyp37ncxli4loulgwiqfg27o7hwijy`. It preserves the
+complete shipped assembly and requires only the old account's signature for new
+v2 migration requests. The relay retains strict v1 dual-proof compatibility;
+keep that compatible relay if reverting the frontend after v2 intake begins.
+Both DAGs passed full pin integrity; 14 required origin bodies and 373 public
+bodies matched. Bunny was saved and purged. All six candidate/live WebKit routes
+and candidate/live one-wallet flows passed with zero failed requests or console
+errors. See `docs/reports/deployment-2026-10-27-migration-old-only.md`.
+
+The latest October 27 Chrome update-guidance release is production root
+`bafybeiekp2dowy7vqr47hx66qvt3xfk5dhf6gvvz27szwxjgp2nngbmomm`, with paired testnet root
+`bafybeibqhdw6u4nlfptkchtsmvhuqcsmmvof6dcewajsomjyr653ebt5pe`. It preserves the
+old-account-only assembly and makes the About Chrome update-check instruction
+visible in the main Migration reminder. Both DAGs passed full pin integrity;
+14 origin bodies, 373 public bodies and all six candidate/live routes passed.
+Bunny was saved and purged. Source retention uses the verified old-only baseline
+archive plus a small overlay, with all 13,142 reconstructed file hashes checked.
+See `docs/reports/deployment-2026-10-27-migration-chrome-about.md`.
+
+The later October 27 Migration IP-country update changes only the private relay,
+not either frontend CID above. The relay resolves approximate country locally
+using DB-IP Country Lite, includes it in private Telegram review, and retains
+only the country code with seven-day observations. Bundle SHA-256 is
+`b34238203e8963f8c96e24c40f6185a8fcd410303e6d7b925db10af8d76ed129`.
+The local dataset path is configured by `MIGRATION_COUNTRY_DB`; missing data
+must remain an unknown hint, not an intake failure. See
+`docs/reports/deployment-2026-10-27-migration-country.md` for verification and
+the compatible rollback procedure.
+
+The October 29 Migration deadline release is production root
+`bafybeigxwtbobqufsx7gal2zsmjou2s5jdhfilae24a6jjfxo53eqc25aq`, with paired testnet root
+`bafybeic6qmakqglplllfa4fmqhl4ylca77wmpjjj5wgke3krrnsfum64om`. It adds an
+informational countdown to Friday, 30 October 2026 at 09:00 Tokyo (UTC+9).
+Signing and submission remain available after the deadline, and the private
+country-enabled relay is unchanged. Both DAGs passed full pin integrity;
+14 origin bodies, 373 public bodies, all six candidate/live WebKit routes and
+desktop/mobile countdown boundary checks passed. Bunny was saved and purged.
+See `docs/reports/deployment-2026-10-29-migration-deadline.md` for provenance,
+complete source reconstruction and verification evidence.
+
+The October 31 Migration retirement is production root
+`bafybeidl5t63m33xxxpaxeaovsidxvxykh74iuxh75bqyggenawqloso2q`, paired with testnet
+`bafybeifmdx2m3o33bjh4g24x62q6w63mtstd2zvdpg75t3clsl4izoibsi`. The public page,
+route, menu, translations and frontend source are removed; old links go to Swap.
+Both DAGs passed pin integrity, Bunny was saved/purged, 373 public bodies matched,
+and desktop/mobile retirement checks passed. The five active routes mount, but
+their standard zero-console-error gate still fails on the recovery RPC error
+also reproduced on the preceding release. Do not describe that gate as passed.
+The private relay and evidence are retained. See
+`docs/reports/deployment-2026-10-31-migration-removal.md`.
+
+The November 1 entitlement-availability release is production root
+`bafybeicx4dys6utqk5ll7ncsysaqyfdhn3tpxdil6fvchtpggqu5k44tju`, paired with testnet
+`bafybeic5wsqettwkebtlpw3wuw4tjazzufdw6rraglnprozwywlnl7iipu`. It preserves the
+complete Migration-retirement assembly and requires a fresh, endpoint-bound
+indexer capability before points, referral rewards, burn claims and TS estimates.
+Unavailable or uncertified data must remain unavailable; later releases must not
+restore cached, local-history, raw-query or RPC entitlement fallbacks. Mainnet
+recovery requires the approved policy and owner/receipt evidence, and ordinary
+worker readiness does not certify entitlement history. Both DAGs passed full pin
+integrity, Bunny was saved/purged, all 929 built files plus the public root matched,
+and the five required candidate/live WebKit routes plus Burn passed with zero
+failed requests and console errors. The live Burn unavailable state was verified.
+The exact release source is `/private/tmp/ps-entitlement-capabilities-release-20261101`;
+do not substitute the shared dirty checkout without preserving these guards and
+the other shipped features. See `docs/reports/deployment-2026-11-01-entitlements.md`
+for source retention, validation limits and the reviewed shared-tree integration.
+The guard is also integrated into the shared checkout with its vendored SDK
+imports and prior recovery safeguards preserved; this does not qualify other
+unshipped working-tree features for publication.
+
+On 10 November 2026 the user approved one display refinement for the TONSWAP
+campaign card (`TonswapBurnCampaign.vue`): a reading verified within the last
+60 seconds stays on screen while its replacement read is in flight, so the
+numbers do not blink on every poll. A failed read, a reading older than that,
+and a change of network or indexer endpoint still withdraw it at once. This is
+not a cached fallback; do not extend it to unavailable or uncertified data, and
+do not apply it to other entitlement views without the user's decision. The
+change is in the shared checkout and is not part of any release listed here.
+
+The November 7 MOF2 restoration release is production root
+`bafybeifv4tgzpxnzenmhpjrfg3lmqk6afhiyffvlhiqbyrftevxfxi3ci4`, paired with testnet
+`bafybeifwhrcv7vdpiv5nxo435zz42j7hsjadfeydwwyiyympjz4gkhzema`. At the user's
+explicit request, both `wss://ws.mof.sora.org` and `wss://mof2.sora.org` are
+production defaults again. It preserves the complete November 1 assembly and
+entitlement guards. Both DAGs passed full pin integrity on the current approved
+OVH origin; Bunny was saved, read back, and purged. All 929 public files matched,
+and all seven candidate/live routes (the required five plus Wallet and Burn)
+passed with zero failed requests and console errors. The user's existing Chrome
+wallet was also connected to MOF2. Exact build source is retained at
+`/private/tmp/ps-mof2-restore-release-20261107`, with reconstruction manifests and
+source overlays under `output/playwright/mof2-restore-20261107`. See
+`docs/reports/deployment-2026-11-07-mof2.md` for provenance, earlier candidate
+Wallet attempts, and the full regression record; do not infer a clean full-unit
+result from successful browser gates.
+
+The November 8 Stats hour-boundary release is production root
+`bafybeiegogyngaakemiivph6q3q4jeqokddsgy4x6gq7ufc7bvpmqdjmny`, paired with testnet
+`bafybeiew3o3ped65xtfdmpf3i33upqkiyjfn7omaachtr3rex6hyalkp2a`.
+It uses the full November 7 assembly with calendar coverage for Volume and Fees,
+canonical footer height, and reconciliation-aware wallet price reads.
+The production API is served by `pi-canonical-stats-live.service` on the approved
+OVH host. Keep unknown history and entitlement data unavailable. The source,
+checks and release evidence are recorded in `docs/reports/stats-restoration-2026-11-08.md`.
+
+The November 9 Burn and Points release uses production root
+`bafybeihr2t2wjkgfvuuihit4u45tzckqccvo66nickrorrtnkivqgcxz3u` and paired testnet root
+`bafybeicupfvkdssannmwczhyeg6qz7eqv7aprsfrl3ke5jk7fl5p7le4q4`.
+The live Kasumi writer counts direct finalized XOR burn events from block
+28,281,700 and reports its covered interval as it advances. This public count
+does not certify historical reward allocations, burn claims or personal Points.
+Keep the Points activity directory available without a wallet. For release and
+recovery evidence see [Burn and Points](docs/reports/burn-points-2026-11-09.md).
+
+The later November 9 Stats release uses production root
+`bafybeibkodbx4s6xw4gycg2lrbwuyprz2tabjocdlun3tyxfzwtjqlz5wa` and paired testnet root
+`bafybeiaftve34ibfujzia4coyyo42hzmxjxto4zfiyimkzr45crwjh3gym`.
+Network Statistics requires complete interval coverage for transaction and bridge
+totals. The active-account total also depends on transaction coverage while the
+API counts only retained records. The publisher verifies recursive local pins
+for the dedicated Pi origin before separate production and testnet CAR imports.
+See [Stats data verification](docs/reports/stats-data-integrity-2026-11-09.md).
+
+The subsequent November 9 Explore release is production root
+`bafybeiakyout2ldrsdixne5pquxa3jwvqf7mbhmcscwogqxsqa6txosasa`, paired with testnet
+`bafybeien34ub5ohaa2ks7h4mhnqdmxdrdnnv77wxukrdjyqvmsdk56lmpa`. Tokens, Pools and Order Books read all pages of each
+bounded asset filter. Both pins, complete public bytes, the nine official routes and all three
+Explore tables passed verification. See [Explore market data](docs/reports/explore-markets-2026-11-09.md).
+
+The subsequent November 9 market-quote release is production root
+`bafybeiej7w4uikadj65xuisjdpxi275woolgsw7oo4c5zc6svguiheo4na`, paired with testnet
+`bafybeigzbtrkugzytzvkzmikj63f2mxp6e4jzhclzwmzuv3k4tzarieuoa`. Explore and the wallet use the nullable
+qualified price projection. Preserve true zero, small positive quotes, per-token
+precision and unavailable marks for unsourced values. The verified public market
+and regression results are in [the release report](docs/reports/market-quotes-2026-11-09.md).
+
+The November 9 TONSWAP campaign history release is production root
+`bafybeiaq5wwx2qxywparlz5muqicb2jb62ondzbwi25macuan3qmvh7vaq`, paired with testnet
+`bafybeiauo37mvg6dhw6kdzcouh7cetnq455gjty3noe7fdqpzevsys2ap4`. Display the historical campaign interval
+separately from the continuing recent public Burn interval. Personal rewards
+still require independent entitlement evidence. See [TONSWAP campaign history](docs/reports/tonswap-prefix-2026-11-09.md).
+
 Use this exact order when the user asks to rebuild, redeploy to IPFS, and update Bunny:
 
 Before building, compare the candidate checkout with the currently deployed release. A feature-specific checkout must not replace the full site while omitting another shipped feature. Integrate the shipped Store configuration and payment package alongside Bots and the other app routes. Record the current and candidate CIDs and feature provenance in the release evidence.
@@ -153,15 +343,69 @@ Fast failure triage for IPFS hash updates:
 
 ### Production stats API deployment target
 
+On October 31, after the recovery fork, Pi's old checkpoint at 28,192,678 was ahead
+of finalized recovery height 28,191,816. The original writer was stopped gracefully.
+The former `org.sora.pi-indexer` served the retained database with native read-only
+RocksDB from `release-recovery-hold-20261031` and reported stopped indexing.
+Do not restore the old combined writer against the new fork
+or rewind its checkpoint. Full recovery needs a canonical rebuild, retained
+history/archive evidence and a finalized recovery admission policy. See
+`../polkaswap-indexer/docs/post-fork-recovery-20261031.md`.
+
 The shipped Polkaswap configuration currently sets `POLKASWAP_INDEXER_ENDPOINT`
-to `https://pi.soramitsu.io/graphql`, served by the approved MOF host
-`207.254.29.218`. Check the live `env.json` before each API release and verify
+to `https://pi.soramitsu.io/graphql`, served since 6 November 2026 by the approved
+OVH host `141.94.30.127`. Since 8 November 2026, nginx routes this endpoint to
+`pi-canonical-stats-live.service` on `127.0.0.1:4039` for canonical statistics
+and history. `pi-canonical-hold.service` on port `4010` is the read-only rollback.
+Points, referrals, burn claims and TS estimates still require separately certified
+entitlement history. See the [Pi deployment runbook](../polkaswap-indexer/AGENTS.md#production-stats-api-deployment-target).
+Check the live `env.json` before each API release and verify
 against the endpoint the browser actually uses. The separate MOF GraphQL
 service and `wss://ws.mof.sora.org` RPC node are distinct services; a successful
 MOF API rollout does not update Pi's GraphQL service.
 
+On 9 November 2026 the production Stats writer on port 4039 switched to
+Kasumi master `e450e47e`. The original Kasumi release and current database are under
+`/srv/services/pi-stats-recovery-20261107/kasumi-20261109/` at `release` and
+`data/live`. The root-owned `rollout/transfer.json` binds this database to the
+original Stats admission. The RocksDB writer directory `data/candidate` is
+retained for rollback. Inspect the effective unit including `95-kasumi.conf`
+and verify the active database handles before changing the service.
+See [the migration report](docs/reports/stats-kasumi-2026-11-09.md) for
+verification and rollback.
+
+Later November 9 overrides extend coverage on the same Kasumi database. Inspect
+all effective drop-ins in lexical order, including the `zz-` overrides. The
+public Burn coverage now starts at block 28,194,044. Active-account period
+totals require full coverage. The closed-vault wallet history is bound to the
+finalized issued counter and complete open-ID inventory. The receipt documents
+the live checkout, scope, canonical evidence and rollback steps.
+See [production data verification](docs/reports/data-integrity-2026-11-09.md).
+
+On November 10 the permanent Pi Stats writer selected
+`zz-106-verified-incoming.conf` to correct historical incoming bridge counts.
+The compatible campaign controller authenticates either the 104 or 106 runtime
+and checks the current independent historical Burn selection before each handoff.
+Hold the controller lock during an API cutover. Preserve the canonical Kasumi
+database and the read-only rollback. The deployed runtime, 132 public checks
+and rollback procedure are in [the incoming bridge report](docs/reports/incoming-bridge-counts-2026-11-10.md).
+
+The 104 API release adds `publicTonswapCampaignActivity` for a sealed historical
+interval beginning at block 27,720,478. Its separate `publicBurnActivity` field
+still reports the advancing recent interval beginning at 28,194,044. Preserve
+the independent ranges and the entitlement guards. Inspect
+`zz-104-historical-tonswap.conf` and the checked effective executable before
+changing the writer. See [sealed campaign release](docs/reports/tonswap-campaign-2026-11-09.md) for evidence
+and the extension procedure.
+
+The November 10 expanded bridge read uses `zz-107-extended-incoming.conf` and the existing Kasumi writer/database. It serves 141 canonical arrivals through block 27,982,621. Verify the complete drop-in chain and the effective incoming manifest when changing a data package. [Cutover, source and rollback](docs/reports/incoming-bridge-counts-2026-11-10.md)
+
+The November 10 New Accounts release uses `zz-108-earlier-accounts.conf` on the same Kasumi database. An unknown first touch keeps its interval unavailable. The compatible campaign controller preserves the active Burn selection. See [New Accounts release evidence](docs/reports/new-accounts-2026-11-10.md).
+
+The later November 10 signer correction selects `zz-108a-current-participation.conf` on the same permanent Kasumi writer. Its effective `STATS_EARLIER_ACCOUNT_SHA256` is `6460428d318d7cdf8c97ae2859f8091826426364ded72068414a57adcd80c139`. Verify the running process and its effective source, since #108 and #108a use the same executable. The controller supports both; preserve its lock, independent Burn selection and guarded entitlements. [Public day result and rollback](docs/reports/new-accounts-2026-11-10.md#rolling-day-restored-on-the-permanent-writer)
+
 For an API-only correction, inspect Pi's actual launcher, process owner, release
-path, and RocksDB lock before stopping or replacing that service. Preserve
+path, and active database lock before stopping or replacing that service. Preserve
 Pi's deployed functionality and persistent database. Confirm the public Pi
 schema, health, canonical BLOCK totals, and the browser's exact stats queries
 after restart. No frontend/IPFS publication is needed for an API-only change.
@@ -171,9 +415,16 @@ repair before starting a calendar-enabled worker.
 
 ### SORA MOF RPC Host Runbook
 
+Current topology note (7 November 2026): `ws.mof.sora.org` and
+`pi.soramitsu.io` resolve to the approved OVH host `141.94.30.127` after the
+November 6 migration. The macOS process paths below are retained historical
+instructions, not commands for the current host. Inspect the current service
+and use the pinned target helper documented in `docs/ipfs-origin-ovh.md`;
+consult `../polkaswap-indexer/AGENTS.md` for Pi’s live stats service and rollback hold.
+
 `wss://ws.mof.sora.org` is a production SORA RPC endpoint used by the shipped env config. The endpoint runs on the MOF host from `../indexer-creds.txt`; do not print credentials, and do not kill unrelated processes. In particular, never kill Codex, agent, terminal, shell, or other user processes while repairing this service. Verify the exact process command and owner before stopping anything.
 
-The public hostname is served by Homebrew nginx on the remote macOS host. The active nginx server block is `/opt/homebrew/etc/nginx/servers/mof.sora.org.conf`, and `ws.mof.sora.org` proxies to `http://127.0.0.1:9944`. The MOF service migrated to the approved OVH host on 6 November 2026; inspect its actual upstream before repairs rather than relying on these retained macOS paths. On 7 November the user explicitly restored `wss://mof2.sora.org` as a selectable production default alongside `wss://ws.mof.sora.org`, superseding the former single-node restriction. Verify the selected endpoint against its active mainnet WebSocket.
+The public hostname is served by Homebrew nginx on the remote macOS host. The active nginx server block is `/opt/homebrew/etc/nginx/servers/mof.sora.org.conf`, and `ws.mof.sora.org` proxies to `http://127.0.0.1:9944`. A `502 Bad Gateway` from `https://ws.mof.sora.org/` requires inspecting its actual current upstream before repairing it. On 7 November 2026 the user explicitly restored `wss://mof2.sora.org` as a selectable production default alongside `wss://ws.mof.sora.org`, superseding the former single-node restriction. Preserve both configured nodes, validate their mainnet identity, and verify the selected endpoint against its active browser WebSocket. Repair an unhealthy endpoint without hiding its failure or changing unrelated services.
 
 The durable SORA node service is launchd label `org.sora.mof-framenode`:
 
@@ -193,17 +444,6 @@ After any repair, verify the endpoint without fallbacks:
 - `IPFS_CHECK_SETTLE_MS=30000 node scripts/ipfs/check-browser.js --url 'https://polkaswap.io/#/swap' --no-spawn-gateway --browser=webkit`
 
 Passing evidence is: CORS preflight `200`, JSON-RPC `system_health` `200` with peers and `isSyncing:false`, WebSocket upgrade `101 Switching Protocols`, no `429`, no `502`, no redirects, and the WebKit production check reports `0` failed requests and `0` console errors.
-
-## PR Checklist (must pass before merging)
-
-- [ ] Unit tests added/updated for all new/changed functions and critical paths.
-- [ ] `yarn test:unit` and `yarn test:translation` pass locally.
-- [ ] Translations regenerated/fixed for any new strings.
-- [ ] Documentation updated (comments and any relevant docs).
-- [ ] Security reviewed (inputs validated, math safe, no secrets exposed).
-
-If anything here conflicts with explicit user or system instructions, follow those higher‑priority instructions and update this document accordingly.
-
 
 ## November 10 Burn release safeguards
 
@@ -230,6 +470,26 @@ DAGs must be imported and fully verified separately. The Burn release source,
 validation, publication and master integration evidence are in
 [the release report](docs/reports/burn-redesign-2026-11-10.md).
 
+## PR Checklist (must pass before merging)
+
+- [ ] Unit tests added/updated for all new/changed functions and critical paths.
+- [ ] `yarn test:unit` and `yarn test:translation` pass locally.
+- [ ] Translations regenerated/fixed for any new strings.
+- [ ] Documentation updated (comments and any relevant docs).
+- [ ] Security reviewed (inputs validated, math safe, no secrets exposed).
+
+If anything here conflicts with explicit user or system instructions, follow those higher‑priority instructions and update this document accordingly.
+
+The complete November 10 Burn and incoming bridge release joins the historical end at 28,191,816 to the recent start at 28,191,817. Personal rewards remain separately guarded. Inspect the current effective writer and campaign under the controller lock before changes. See [the public data release](docs/reports/complete-scope-release-2026-11-10.md).
+
+The permanent archive API selects `zz-110-archived-network-days.conf` on the original Kasumi database. The six verified historical UTC days do not certify historical active accounts or personal rewards; preserve the #109 protected data when rolling this layer back. [Archive source and rollback](docs/reports/archived-network-days-2026-11-10.md#permanent-archive-api)
+
+The verified archive-day website uses production root `bafybeifebnffgvn4jaqf2vl7aczx7y6dcwhop3hqnmwxsenrblk7y2it2y` and paired testnet root `bafybeigl4w7kuhfgcuqlu6udgo6jpe3b6wvwuyoon7bbhtz5kgfocgabce`. Complete UTC days appear separately when interval-wide counts remain unavailable. [Public release and rollback](docs/reports/archived-network-days-2026-11-10.md#public-website)
+
+The nine-day archival extension selects `zz-111-verified-network-day-extension.conf` with the same #110 code, original live database, and previous six days unchanged. [Verification and rollback](docs/reports/archived-network-days-2026-11-10.md#public-nine-day-extension)
+
+The final verified-data download release selects production `bafybeicphwvkvtgea6m7osamlafvac3527ikjvqxkoc7oj6bjtl23a6zua` and testnet `bafybeic74v6pe4kvgj33vqkqlvjq7i2otp2j7fufbqx42o2esyfra645pi`. Preserve the mainnet-only historical CSV and XOR fee-unit correction. [Release verification](docs/reports/archived-network-days-2026-11-10.md#public-csv-and-fee-axis-release)
+
 
 The Burn redesign published on November 11 (work begun November 10) uses production
 root `bafybeiawmv7o6xvcgolgemttjxyckyqwum2jevnwannjjejjjjo42bdz4y` and paired testnet
@@ -250,8 +510,7 @@ creation-based New Accounts counter to the complete Burn redesign assembly. Both
 DAGs passed full pin integrity, Bunny was saved and purged, all 933 public files
 matched, and all nine candidate/live WebKit routes passed. The `/private/tmp`
 release source no longer exists; its source chain and overlays are retained under
-`output/playwright/account-creations-release-20261111/` and on approved Pi. Its
-five changed files are byte-identical in this branch.
+`output/playwright/account-creations-release-20261111/` and on approved Pi.
 See [New Accounts frontend release](docs/reports/account-creations-frontend-2026-11-11.md).
 
 From 12 November 18:11 UTC the Pi stats writer failed closed. The SORA Nexus spec
@@ -265,3 +524,31 @@ With Pi answering, the live WebKit gate passed again on Swap, Burn and Stats.
 `sorametrics.org` still sends no CORS header. The wallet asks it for token prices
 only when the indexer returns nothing, so that fallback fails during a Pi outage.
 See [Pi outage after runtime 141](docs/reports/pi-runtime-141-outage-2026-11-15.md).
+
+The November 18 dependency security release uses production root
+`bafybeihnslpkcg6t47hrjigpwgshzarduwslwpb5bxdvsbkowzgqgnwsjy`, paired with testnet
+`bafybeif3d6jtccn2ohe22jptdfv74ubr2jbrk4fb4syz5i4lrx6w67y6le`. It preserves the
+November 11 application and network configurations and ships the audited
+dependency updates and Picomatch fixes. Both root pins and full pin integrity
+passed on approved Pi. Bunny saved the production origin and accepted the purge.
+All 933 public files, all nine candidate/live WebKit routes and the separate
+final Swap title check passed. One asset 504 recovered after warming. Stats
+also reproduced an intermittent capability timeout on the predecessor before
+passing on the new release. See [release verification and source retention](docs/reports/dependency-release-2026-11-18.md).
+
+The November 21 Pi indexer recovery uses `zz-114-runtime-142.conf` for the
+reviewed SORA Nexus runtime upgrade and `zz-115-bridge-history.conf` for the
+Ethereum Bridge History query and verified settlement data. The live writer
+serves port 4039 from the existing Kasumi database. Its finalized checkpoint
+and history readiness were verified on production after catch-up. See
+[Bridge History production repair](docs/reports/bridge-history-2026-11-20.md).
+
+The December 13 Hashi bridge release uses production root
+`bafybeidluodsaqqm342tjcp2koup3obpvi5eeqntfnn34verdatkptarlq`, paired with testnet
+`bafybeib7vitixpembaik4sgajdbycqnqmsxpa2imlvafqrbjqu7yvwtqze`. It preserves the
+November 18 assembly and fixes SORA v2 signing, retry handling and bridge amounts.
+All 65 origin pins and 933 public files passed verification. Bunny saved the new
+origin and accepted the purge. The five required routes plus Bridge, Wallet,
+Burn and Points passed on the candidate and public site. Stats still recorded
+the Pi indexer timeout reproduced on the previous release. The live 66,800 VAL
+signing test used a simulated transfer. See [Hashi release evidence and source retention](docs/reports/hashi-bridge-release-2026-12-13.md).

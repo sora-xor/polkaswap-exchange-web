@@ -26,6 +26,27 @@ stop that tracking. Warning and confirmation screens preserve the reviewed
 amount; returning to editing resumes Max tracking. Vested-transfer fees remain
 independent of ordinary transfer fee updates.
 
+Wallet Send compares both SS58 addresses using the chain prefix. Pasting the
+connected account under another prefix still triggers the self-transfer error.
+The wallet checks the network, sender, recipient, asset, amount, fee and vesting
+terms again after the signing prompt. Leaving Send or changing those details
+cancels the pending submission, including when a balance update changes Max.
+
+## Vested transfers
+
+Changing the amount, percentage or unlock period invalidates the previous
+estimate immediately. This includes selecting Max. Only the latest successful
+estimate can enable Send. If the estimate fails, use **Retry** beside Network Fee.
+Switching off vesting restores the ordinary fee and discards pending estimates.
+
+The SDK computes the fraction with `FPNumber` before applying token precision.
+For example, 2.9% of 1,000 indivisible tokens releases 29 tokens for 34 periods
+and 14 in the last period. Both estimation and submission reject schedules
+with a zero regular unlock or a final unlock beyond the runtime's block range.
+The schedule tests are in `tests/unit/lib/substrate/sdk/assets/vestedTransfer.spec.ts`.
+
+## Tests
+
 Regression coverage lives in
 `tests/unit/lib/soraneo-wallet/util/walletSendMax.spec.ts` and
 `tests/unit/lib/soraneo-wallet/components/WalletSend.spec.ts`, including exact

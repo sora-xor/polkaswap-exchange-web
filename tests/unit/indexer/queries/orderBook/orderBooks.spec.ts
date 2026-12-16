@@ -81,12 +81,11 @@ describe('order books query', () => {
     indexerMocks.currentIndexer.services.explorer.supportsExactPrices.mockResolvedValue(true);
     indexerMocks.fetchAllEntities.mockImplementation(async (query, _variables, parse) => {
       expect(JSON.stringify(query.definitions)).toContain('priceExact');
-      return [null, '0', '0.0000000000340941693'].map((priceExact) =>
-        parse({ ...createPolkaswapOrderBook(), price: '0', priceExact })
-      );
+      return [null, '0', '0.0000000000340941693'].map(priceExact =>
+        parse({ ...createPolkaswapOrderBook(), price: '0', priceExact }));
     });
     const books = await fetchOrderBooks();
-    expect(books?.map((book) => book.stats.price?.toString() ?? null)).toEqual([null, '0', '0.0000000000340941693']);
+    expect(books?.map(book => book.stats.price?.toString() ?? null)).toEqual([null, '0', '0.0000000000340941693']);
   });
 
   it('fetches Polkaswap order books without a filter when assets are omitted', async () => {
@@ -104,7 +103,10 @@ describe('order books query', () => {
       { requestPolicy: 'network-only', retryPendingCore: true }
     );
   });
-});
+
+
+
+  });
 
 const createIndexer = (type: unknown) => ({
   type,

@@ -1,6 +1,7 @@
 import { FPNumber } from '@/lib/substrate/sdk';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 
+import { isBalanceCodec } from './assetAmount';
 import { SORA_NATIVE_MAX_FEE_MARGIN_CODEC } from '@/consts/networkFee';
 
 import type { CodecString } from '@/lib/substrate/sdk';
@@ -23,7 +24,8 @@ interface WalletSendMaxAvailabilityParams {
  * encoded nonce. Fees and the allowance are already in current chain units.
  */
 export const getWalletSendMaxAmount = ({ assetAddress, balance, decimals, fee }: WalletSendMaxParams): FPNumber => {
-  if (!/^\d+$/.test(balance)) return FPNumber.ZERO;
+  if (!isBalanceCodec(balance) || !Number.isInteger(decimals) || decimals < 0 || decimals > FPNumber.DEFAULT_PRECISION)
+    return FPNumber.ZERO;
 
   const fpBalance = FPNumber.fromCodecValue(balance, decimals);
   if (!fpBalance.isFinity()) return FPNumber.ZERO;

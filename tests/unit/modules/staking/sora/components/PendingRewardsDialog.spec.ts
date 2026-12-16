@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { computed, defineComponent, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const pendingRewardsRef = ref([
@@ -29,6 +29,7 @@ const rewardAssetRef = ref({ symbol: 'VAL', decimals: 18, address: 'val-address'
 const stakingAssetRef = ref({ symbol: 'XOR', decimals: 18, address: 'xor-address' });
 const xorRef = ref({ symbol: 'XOR', decimals: 18, address: 'xor-address' });
 const payoutMock = vi.fn();
+const beforeSignMock = vi.fn();
 const getPayoutNetworkFeeMock = vi.fn();
 const getPendingRewardsMock = vi.fn();
 
@@ -62,6 +63,7 @@ vi.mock('@/composables/useTransaction', () => ({
   useTransaction: () => ({
     loading: ref(false),
     withNotifications: async (handler: () => Promise<void> | void) => {
+      await beforeSignMock();
       await handler();
     },
     withApi: async (handler: () => Promise<void> | void) => {
@@ -122,6 +124,7 @@ const mountComponent = () =>
         FormattedAmount: { template: '<div class="formatted-amount-stub"><slot /></div>' },
         ValidatorAvatar: { template: '<div class="validator-avatar-stub"><slot /></div>' },
         's-card': {
+          emits: ['click'],
           template: '<div class="s-card-stub" @click="$emit(\'click\')"><slot /></div>',
         },
         's-scrollbar': { template: '<div class="scrollbar-stub"><slot /></div>' },
@@ -161,36 +164,31 @@ describe('PendingRewardsDialog.vue', () => {
     getPayoutNetworkFeeMock.mockResolvedValue('123');
   });
 
-  it('fetches payout fee on mount and toggles selection via card click', async () => {
+  it('quotes and pays only the selected validator in a multi-validator era', async () => {
     const wrapper = mountComponent();
     await flushPromises();
 
     expect(getPayoutNetworkFeeMock).not.toHaveBeenCalled();
 
-    const reward = (wrapper.vm as any).rewards[0];
-    expect(reward).toBeDefined();
-
-    (wrapper.vm as any).toggleRewardSelection(reward);
+    await wrapper.get('.reward').trigger('click');
     await flushPromises();
 
-    expect((wrapper.vm as any).selectedRewards.length).toBe(1);
-    expect(getPayoutNetworkFeeMock).toHaveBeenLastCalledWith({
-      payouts: [{ era: '10', validators: ['validator-1', 'validator-2'] }],
-    });
+    const request = { payouts: [{ era: '10', validators: ['validator-1'] }] };
+    expect(getPayoutNetworkFeeMock).toHaveBeenLastCalledWith(request);
+    await wrapper.vm.handleConfirm();
+    expect(payoutMock).toHaveBeenCalledWith(request);
 
     wrapper.unmount();
   });
 
-  it('runs payout flow and closes dialog on confirm', async () => {
+  it('submits each selected validator once and closes the dialog on confirm', async () => {
     const wrapper = mountComponent();
     await flushPromises();
 
-    // select all rewards to enable confirm
-    const reward = (wrapper.vm as any).rewards[0];
-    (wrapper.vm as any).toggleRewardSelection(reward);
+    for (const reward of wrapper.findAll('.reward')) await reward.trigger('click');
     await flushPromises();
 
-    await (wrapper.vm as any).handleConfirm();
+    await wrapper.vm.handleConfirm();
 
     expect(payoutMock).toHaveBeenCalledWith({
       payouts: [{ era: '10', validators: ['validator-1', 'validator-2'] }],
@@ -199,6 +197,69 @@ describe('PendingRewardsDialog.vue', () => {
     expect(wrapper.emitted('update:visible')?.some(([value]) => value === false)).toBe(true);
     expect(wrapper.emitted('close')).toBeTruthy();
 
+    wrapper.unmount();
+  });
+
+  it('blocks confirmation until the updated selection has a fee, including a genuine zero fee', async () => {
+    const wrapper = mountComponent();
+    const [first, second] = wrapper.findAll('.reward');
+    await first.trigger('click');
+    await flushPromises();
+    const fee = Promise.withResolvers<string>();
+    getPayoutNetworkFeeMock.mockReturnValueOnce(fee.promise);
+    await second.trigger('click');
+    await wrapper.vm.handleConfirm();
+    expect(payoutMock).not.toHaveBeenCalled();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+    expect(wrapper.text()).toContain('noDataText');
+
+    fee.resolve('0');
+    await flushPromises();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeUndefined();
+    expect(wrapper.text()).not.toContain('noDataText');
+    wrapper.unmount();
+  });
+
+  it('drops an old reward selection when the pending rewards are replaced', async () => {
+    const fee = Promise.withResolvers<string>();
+    getPayoutNetworkFeeMock.mockReturnValueOnce(fee.promise);
+    const wrapper = mountComponent();
+    await wrapper.get('.reward').trigger('click');
+    await flushPromises();
+    pendingRewardsRef.value = [{ era: '11', validators: [{ address: 'validator-2', value: '1' }] }];
+    await flushPromises();
+    fee.resolve('0');
+    await flushPromises();
+    expect(wrapper.vm.payoutNetworkFee).toBeNull();
+    await wrapper.vm.handleConfirm();
+    expect(payoutMock).not.toHaveBeenCalled();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('keeps the confirmed payout unchanged if the selection changes during wallet authorization', async () => {
+    const wrapper = mountComponent();
+    const [first, second] = wrapper.findAll('.reward');
+    await first.trigger('click');
+    await flushPromises();
+    const authorization = Promise.withResolvers<void>();
+    beforeSignMock.mockReturnValueOnce(authorization.promise);
+    const submission = wrapper.vm.handleConfirm();
+    await second.trigger('click');
+    authorization.resolve();
+    await submission;
+    expect(payoutMock).toHaveBeenCalledWith({ payouts: [{ era: '10', validators: ['validator-1'] }] });
+    wrapper.unmount();
+  });
+
+  it('keeps a historical payout selectable without current validator metadata', async () => {
+    validatorsRef.value = validatorsRef.value.slice(1);
+    const wrapper = mountComponent();
+    expect(wrapper.get('.reward .name').attributes('title')).toBe('validator-1');
+    await wrapper.get('.reward').trigger('click');
+    await flushPromises();
+    await wrapper.vm.handleConfirm();
+    expect(payoutMock).toHaveBeenCalledWith({ payouts: [{ era: '10', validators: ['validator-1'] }] });
     wrapper.unmount();
   });
 });

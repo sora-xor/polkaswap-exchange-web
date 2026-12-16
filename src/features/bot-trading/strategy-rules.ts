@@ -146,6 +146,24 @@ export function parseStrategyRules(value: unknown): StrategyRules {
   return parsed;
 }
 
+/**
+ * Price multiples of the same moving average at the two configured thresholds.
+ * Compare proceeds × sell to total outlay × buy without dividing or rounding.
+ * The average can move before the exit, so this is only an entry cost screen.
+ */
+export function roundTripBand(rules: StrategyRules): { buy: bigint; sell: bigint } | null {
+  const entry = rules.entry.conditions.find((leaf) => leaf.kind === 'deviation' && leaf.direction === 'below');
+  if (entry?.kind !== 'deviation') return null;
+  const exit = rules.exit?.conditions.find(
+    (leaf) => leaf.kind === 'deviation' && leaf.direction === 'above' && leaf.window === entry.window
+  );
+  if (exit?.kind !== 'deviation') return null;
+  const buy = decimalUnits(entry.threshold);
+  const sell = decimalUnits(exit.threshold);
+  if (buy === null || sell === null || buy <= -HUNDRED * SCALE || sell <= buy) throw new Error('bots.errors.strategy');
+  return { buy: HUNDRED * SCALE + buy, sell: HUNDRED * SCALE + sell };
+}
+
 /** Count the closes needed by a leaf, including lagged return/channel observations. */
 function conditionCandles(condition: RuleCondition): number {
   if (['mad', 'return-quantile', 'restoring'].includes(condition.kind)) return condition.window + 2;

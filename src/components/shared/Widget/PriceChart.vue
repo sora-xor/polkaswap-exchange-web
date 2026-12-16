@@ -1,5 +1,5 @@
 <template>
-  <base-widget v-bind="$attrs">
+  <base-widget v-bind="$attrs" class="price-chart-widget">
     <template #title>
       <slot name="title">
         <tokens-row border :assets="tokens" size="medium"></tokens-row>
@@ -51,15 +51,56 @@
       :is-error="isFetchingError"
       @retry="updatePrices"
     >
-      <formatted-amount
-        class="charts-price"
-        :value="currentPriceFormatted"
-        :font-weight-rate="FontWeightRate.MEDIUM"
-        :font-size-rate="FontWeightRate.MEDIUM"
-        :asset-symbol="symbol"
-        symbol-as-decimal
-      ></formatted-amount>
-      <PriceChange :value="priceChange"></PriceChange>
+      <div class="price-chart-quote">
+        <span v-if="bookQuoteUnavailable" class="charts-price">— {{ symbol }}</span>
+        <formatted-amount
+          v-else
+          class="charts-price"
+          :value="currentPriceFormatted"
+          :font-weight-rate="FontWeightRate.MEDIUM"
+          :font-size-rate="FontWeightRate.MEDIUM"
+          :asset-symbol="symbol"
+          symbol-as-decimal
+        ></formatted-amount>
+        <PriceChange v-if="!bookQuoteUnavailable" :value="priceChange" />
+        <div v-if="history" class="price-chart-swaps">
+          <button type="button" :aria-pressed="showTrades" @click="showTrades = !showTrades">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path d="M1 10 Q10 -3 19 10 Q10 23 1 10Z" />
+              <circle cx="10" cy="10" r="2.6" />
+              <path v-if="!showTrades" d="M2 2L18 18" />
+            </svg>
+            {{ t('tradeChart.mySwaps') }}
+          </button>
+          <s-tooltip trigger="click" :content="t('tradeChart.scope')">
+            <button type="button" :aria-label="t('tradeChart.scope')">
+              <s-icon name="info-16" size="14px" />
+            </button>
+          </s-tooltip>
+        </div>
+      </div>
+      <div v-if="levels.length" class="price-chart-levels">
+        <button
+          v-for="level in levels"
+          :key="level.key"
+          type="button"
+          :aria-pressed="!hiddenLevels.has(level.key)"
+          :title="level.key === 'avgClose' ? t('tradeChart.closeHint') : t('tradeChart.scope')"
+          :style="{ '--level-color': level.color }"
+          @click="toggleLevel(level.key)"
+        >
+          <span>{{ level.label }}</span>
+          <bdi dir="ltr">{{ level.formatted }}</bdi>
+        </button>
+      </div>
       <v-chart
         ref="chart"
         class="chart"
@@ -76,6 +117,7 @@
 <script setup lang="ts">
 import { FPNumber } from '@/lib/substrate/sdk';
 import { graphic } from 'echarts';
+import escape from 'lodash/escape';
 import isEqual from 'lodash/fp/isEqual';
 import pick from 'lodash/fp/pick';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
@@ -91,10 +133,16 @@ import PriceChange from '@/components/shared/PriceChange.vue';
 import { useChartSpec } from '@/composables/useChartSpec';
 import { useLoading } from '@/composables/useLoading';
 import { createThemePalette, useThemePalette } from '@/composables/useThemePalette';
+import { useTradeChartHistory } from '@/composables/useTradeChartHistory';
 import { useTranslation } from '@/composables/useTranslation';
 import { FontWeightRate } from '@/consts';
 import { SECONDS_IN_TYPE } from '@/consts/snapshots';
-import { aggregateSnapshotsByInterval } from '@/components/shared/Widget/priceChart.utils';
+import {
+  aggregateSnapshotsByInterval,
+  getPrecision,
+  mergeSnapshots,
+} from '@/components/shared/Widget/priceChart.utils';
+import { averageClose, bucketTrades, visiblePrices, type ChartDataItem } from '@/components/shared/Widget/tradeChart';
 import { fetchAssetPriceData } from '@/indexer/queries/asset/price';
 import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import * as POLKASWAP_TYPES from '@/lib/soraneo-wallet/src/services/indexer/polkaswap/types';
@@ -108,18 +156,19 @@ import {
   getTextWidth,
 } from '@/utils';
 import { createCoalescedAsyncTask } from '@/utils/asyncTask';
+import { CHART_PRICE_PRECISION } from '@/utils/fp';
 
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { PageInfo } from '@/lib/soraneo-wallet/src/services/indexer/types';
 import type { Currency, CurrencyFields } from '@/lib/soraneo-wallet/src/types/currency';
-import type { OCLH, RequestMethod, RequestSubscription, SnapshotItem } from '@/types/chart';
+import type { RequestMethod, RequestSubscription, SnapshotItem } from '@/types/chart';
 import { Timeframes } from '@/types/filters';
 import type { SnapshotFilter } from '@/types/filters';
 import type { FnWithoutArgs, Nullable } from '@/types/common';
 
 const USD_SYMBOL = 'USD';
 
-type ChartDataItem = [number, ...OCLH, number];
+type LevelKey = 'avgClose' | 'entry' | 'avgBuy' | 'avgSell';
 type LastUpdates = Record<string, SnapshotItem>;
 type Snapshot = {
   nodes: SnapshotItem[];
@@ -197,30 +246,16 @@ const formatChange = (value: FPNumber): string => {
   return `${sign}${priceChange}`;
 };
 
-const formatAmount = (value: FPNumber, precision: number) => value.toLocaleString(precision);
+/** Keep extremely small or large ratios readable in the narrow axis gutter and the price legend. */
+const formatAmount = (value: FPNumber, precision: number) => {
+  const exponent = value.value.e ?? 0;
+  if (exponent < -10 || exponent >= 12) {
+    return value.value.toExponential(4).replace('.', FPNumber.DELIMITERS_CONFIG.decimal);
+  }
+  return value.toLocaleString(precision);
+};
 const formatPrice = (value: FPNumber, precision: number, symbol: string) =>
   `${formatAmount(value, precision)} ${symbol}`;
-const dividePrice = (priceA: number, priceB: number): number => (priceB !== 0 ? priceA / priceB : 0);
-const dividePrices = (priceA: OCLH, priceB: OCLH): OCLH =>
-  priceA.map((price, index) => dividePrice(price, priceB[index])) as OCLH;
-
-const mergeSnapshots = (a: Nullable<SnapshotItem>, b: Nullable<SnapshotItem>): SnapshotItem => {
-  const timestamp = (a?.timestamp ?? b?.timestamp) as number;
-  const price = b?.price && a?.price ? dividePrices(a.price, b.price) : (a?.price ?? [0, 0, 0, 0]);
-  const volume = b?.volume && a?.volume ? Math.min(b.volume, a.volume) : (a?.volume ?? 0);
-  return { timestamp, price, volume };
-};
-
-const getPrecision = (value: number): number => {
-  let precision = 2;
-  if (value === 0 || !Number.isFinite(value)) return precision;
-  let abs = Math.abs(value);
-  while (Math.floor(abs) <= 0) {
-    abs *= 10;
-    precision++;
-  }
-  return precision;
-};
 
 defineOptions({
   name: 'PriceChartWidget',
@@ -258,6 +293,7 @@ const indexerEndpoint = computed(() => {
 const chart = ref<any>(null);
 const isFetchingError = ref(false);
 const dataset = ref<readonly SnapshotItem[]>(Object.freeze([]));
+const lastMissingBookQuote = ref<number | null>(null);
 const zoomStart = ref(0);
 const zoomEnd = ref(100);
 const precision = ref(2);
@@ -286,6 +322,9 @@ const tokens = computed(() => [tokenA.value, tokenB.value].filter((token): token
 const tokensAddresses = computed(() => tokens.value.map((token) => token.address));
 const isTokensPair = computed(() => tokensAddresses.value.length === 2);
 const chartRequestAvailable = computed(() => !isTokensPair.value || (props.isAvailable ?? false));
+const history = useTradeChartHistory(tokenA, tokenB, chartRequestAvailable);
+const showTrades = ref(true);
+const hiddenLevels = reactive(new Set<LevelKey>());
 const reversible = computed(() => isTokensPair.value && !props.requestEntityId);
 const entities = computed(() => (props.requestEntityId ? [props.requestEntityId] : tokensAddresses.value));
 
@@ -304,7 +343,13 @@ const chartTypeButtons = computed(() =>
 
 const filters = LINE_CHART_FILTERS;
 const chartIsLoading = computed(() => parentLoading.value || loading.value);
-const currentPrice = computed(() => new FPNumber(dataset.value[0]?.price[1] ?? 0));
+const currentPrice = computed(() => new FPNumber(chartData.value.at(-1)?.[2] ?? 0, CHART_PRICE_PRECISION));
+const bookQuoteUnavailable = computed(
+  () =>
+    !!props.requestEntityId &&
+    lastMissingBookQuote.value !== null &&
+    lastMissingBookQuote.value >= (dataset.value[0]?.timestamp ?? 0)
+);
 const currentPriceFormatted = computed(() => toAmount(currentPrice.value, precision.value));
 
 const timeDifference = computed(() => SECONDS_IN_TYPE[selectedFilter.value.type] * 1000);
@@ -322,27 +367,58 @@ const chartKey = computed(() =>
   isTokensPair.value ? undefined : `price-chart-${symbol.value}-rate-${exchangeRate.value}`
 );
 
-const visibleChartItemsRange = computed<[number, number]>(() => {
-  const itemsCount = chartData.value.length;
-  if (!itemsCount) return [0, 0];
+const visibleItems = computed(() => visiblePrices(chartData.value, zoomStart.value, zoomEnd.value));
+const marketAverage = computed(() => averageClose(visibleItems.value));
+const bucketMs = computed(() => timeDifference.value * (selectedFilter.value.group ?? 1));
+const tradesByBucket = computed(() =>
+  bucketTrades(showTrades.value ? (history.value?.trades ?? []) : [], bucketMs.value)
+);
 
-  const startIndex = Math.floor((itemsCount * zoomStart.value) / 100);
-  const endIndex = Math.max(Math.ceil((itemsCount * zoomEnd.value) / 100) - 1, startIndex);
+/** Toggle just the guide while keeping the number readable outside the current price range. */
+function toggleLevel(key: LevelKey) {
+  if (hiddenLevels.has(key)) hiddenLevels.delete(key);
+  else hiddenLevels.add(key);
+}
 
-  return [startIndex, endIndex];
+/** Keep tiny positive prices intact through formatting and the final ECharts conversion. */
+function levelPrecision(price: FPNumber): number {
+  return Math.min(price.precision, Math.max(precision.value, getPrecision(price.value.toNumber()) + 2));
+}
+
+const levels = computed(() => {
+  const swaps = showTrades.value ? history.value : null;
+  const { base, status } = palette.value.color;
+  const values: [LevelKey, FPNumber | null | undefined, string][] = [
+    ['avgClose', marketAverage.value, base.content.secondary],
+    ['entry', swaps?.entry, status.info],
+    ['avgBuy', swaps?.avgBuy, status.success],
+    ['avgSell', swaps?.avgSell, status.error],
+  ];
+  return values.flatMap(([key, price, color]) =>
+    price
+      ? [
+          {
+            key,
+            color,
+            label: t(`tradeChart.${key}`),
+            formatted: toAmount(price, levelPrecision(price)),
+            yAxis: price.value.toNumber(),
+          },
+        ]
+      : []
+  );
 });
 
 const priceChange = computed(() => {
-  const [startIndex, endIndex] = visibleChartItemsRange.value;
-  const rangeStartPrice = new FPNumber(chartData.value[startIndex]?.[2] ?? 0);
-  const rangeClosePrice = new FPNumber(chartData.value[endIndex]?.[2] ?? 0);
+  const rangeStartPrice = new FPNumber(visibleItems.value[0]?.[2] ?? 0, CHART_PRICE_PRECISION);
+  const rangeClosePrice = new FPNumber(visibleItems.value.at(-1)?.[2] ?? 0, CHART_PRICE_PRECISION);
   return calcPriceChange(rangeClosePrice, rangeStartPrice);
 });
 
 const gridLeftOffset = computed(() => {
   const maxLabel = limits.max * 10;
   const axisLabelWidth = getTextWidth(
-    new FPNumber(maxLabel).toLocaleString(precision.value),
+    toAmount(maxLabel, precision.value),
     AXIS_LABEL_CSS.fontFamily,
     AXIS_LABEL_CSS.fontSize
   );
@@ -352,17 +428,17 @@ const gridLeftOffset = computed(() => {
 
 const chartSpec = computed(() => {
   const withVolume = entities.value.length === 1;
-  const priceGrid = gridSpec({ top: 20, left: gridLeftOffset.value });
-  const volumeGrid = gridSpec({ height: 72, left: gridLeftOffset.value });
+  const priceGrid = gridSpec({ top: 12, left: gridLeftOffset.value, right: 6, ...(withVolume && { bottom: 88 }) });
+  const volumeGrid = gridSpec({ height: 40, left: gridLeftOffset.value, right: 6 });
 
   const priceXAxis = xAxisSpec({
     boundaryGap: chartType.value === CHART_TYPES.LINE ? false : [0.005, 0.005],
-    axisLabel: { show: true },
+    axisLabel: { show: !withVolume },
     axisLine: {
       show: true,
       lineStyle: { color: palette.value.color.base.content.tertiary },
     },
-    axisPointer: { label: { show: true } },
+    axisPointer: { label: { show: !withVolume } },
   });
 
   const volumeXAxis = xAxisSpec({
@@ -384,8 +460,7 @@ const chartSpec = computed(() => {
         formatter: ({ value }: { value: number }) => toAmount(value, precision.value),
       },
     },
-    min: 'dataMin',
-    max: 'dataMax',
+    boundaryGap: tradesByBucket.value.size ? ['14%', '14%'] : ['3%', '3%'],
   });
 
   const volumeYAxis = yAxisSpec({
@@ -404,22 +479,24 @@ const chartSpec = computed(() => {
   const dataZoom = {
     id: ZOOM_ID,
     type: 'inside',
-    xAxisIndex: [0, 1],
-    start: 0,
-    end: 100,
+    xAxisIndex: withVolume ? [0, 1] : [0],
+    start: zoomStart.value,
+    end: zoomEnd.value,
     minValueSpan: timeDifference.value * 11,
   };
 
   const tooltip = tooltipSpec({
+    confine: true,
     axisPointer: { type: 'cross' },
     formatter: (params: any[]) => {
+      if (!params[0]?.data) return '';
       const { data, seriesType } = params[0];
-      const [, open, close, low, high, volume] = data;
+      const [timestamp, open, close, low, high, volume] = data;
       const rows: Array<{ title: string; data: string; color?: string }> = [];
-      const closeFp = new FPNumber(close);
+      const closeFp = new FPNumber(close, CHART_PRICE_PRECISION);
 
       if (seriesType === CHART_TYPES.CANDLE) {
-        const openFp = new FPNumber(open);
+        const openFp = new FPNumber(open, CHART_PRICE_PRECISION);
         const change = calcPriceChange(closeFp, openFp);
         const changeColor = signific(change)(
           palette.value.color.status.success,
@@ -442,14 +519,23 @@ const chartSpec = computed(() => {
         rows.push({ title: 'Volume', data: `${currencySymbol.value} ${toAmount(volume, 2)}` });
       }
 
+      for (const { side, count, amount, price } of tradesByBucket.value.get(Math.floor(timestamp / bucketMs.value)) ??
+        []) {
+        rows.push({
+          title: t(`tradeChart.${side}`) + (count > 1 ? ` ×${count}` : ''),
+          data: `${amount.toLocaleString()} ${tokenA.value?.symbol} @ ${toPrice(price, levelPrecision(price))}`,
+          color: side === 'buy' ? palette.value.color.status.success : palette.value.color.status.error,
+        });
+      }
+
       return `
-        <table>
+        <table class="price-chart-tooltip">
           ${rows
             .map(
               (row) => `
             <tr>
-              <td align="right" style="color:${palette.value.color.base.content.secondary}">${row.title}</td>
-              <td style="color:${row.color ?? palette.value.color.base.content.primary}">${row.data}</td>
+              <td align="right" style="color:${palette.value.color.base.content.secondary}">${escape(row.title)}</td>
+              <td style="color:${row.color ?? palette.value.color.base.content.primary}">${escape(row.data)}</td>
             </tr>
           `
             )
@@ -459,7 +545,7 @@ const chartSpec = computed(() => {
     },
   });
 
-  const priceSeries =
+  const priceStyle =
     chartType.value === CHART_TYPES.LINE
       ? lineSeriesSpec({
           encode: { y: 'close' },
@@ -472,6 +558,48 @@ const chartSpec = computed(() => {
           },
         })
       : candlestickSeriesSpec();
+
+  const priceSeries = {
+    ...priceStyle,
+    markLine: {
+      silent: true,
+      symbol: 'none',
+      precision: -1,
+      label: { show: false },
+      data: levels.value
+        .filter(({ key }) => !hiddenLevels.has(key))
+        .map(({ key, color, label, yAxis }) => ({
+          name: label,
+          yAxis,
+          lineStyle: { color, width: 1.25, type: key === 'avgClose' ? 'dotted' : 'dashed' },
+        })),
+    },
+    markPoint: {
+      silent: true,
+      symbol: 'triangle',
+      symbolSize: 11,
+      label: { show: false },
+      data: tradesByBucket.value.size
+        ? chartData.value.flatMap(([timestamp, , close, low, high]) => {
+            const markers = tradesByBucket.value.get(Math.floor(timestamp / bucketMs.value)) ?? [];
+            return markers.map(({ side }) => {
+              const buy = side === 'buy';
+              return {
+                name: t(`tradeChart.${side}`),
+                coord: [timestamp, chartType.value === CHART_TYPES.LINE ? close : buy ? low : high],
+                symbolOffset: [0, buy ? 10 : -10],
+                symbolRotate: buy ? 0 : 180,
+                itemStyle: {
+                  color: buy ? palette.value.color.status.success : palette.value.color.status.error,
+                  borderColor: palette.value.color.utility.body,
+                  borderWidth: 1,
+                },
+              };
+            });
+          })
+        : [],
+    },
+  };
 
   const volumeSeries = {
     ...barSeriesSpec({}),
@@ -490,7 +618,7 @@ const chartSpec = computed(() => {
     encode: { y: 'volume' },
   };
 
-  const spec: Record<string, unknown> = {
+  return {
     animation: false,
     axisPointer: { link: [{ xAxisIndex: 'all' }] },
     color: [palette.value.color.theme.accent, palette.value.color.status.success],
@@ -499,34 +627,22 @@ const chartSpec = computed(() => {
       dimensions: ['timestamp', 'open', 'close', 'low', 'high', 'volume'],
     },
     dataZoom: [dataZoom],
-    grid: [priceGrid],
-    xAxis: [priceXAxis],
-    yAxis: [priceYAxis],
+    grid: withVolume ? [priceGrid, volumeGrid] : [priceGrid],
+    xAxis: withVolume ? [priceXAxis, volumeXAxis] : [priceXAxis],
+    yAxis: withVolume ? [priceYAxis, volumeYAxis] : [priceYAxis],
     tooltip,
-    series: [priceSeries],
+    series: withVolume ? [priceSeries, volumeSeries] : [priceSeries],
   };
-
-  if (withVolume) {
-    priceGrid.bottom = 120;
-    priceXAxis.axisLabel.show = false;
-    priceXAxis.axisPointer.label.show = false;
-    (spec.grid as any[]).push(volumeGrid);
-    (spec.xAxis as any[]).push(volumeXAxis);
-    (spec.yAxis as any[]).push(volumeYAxis);
-    (spec.series as any[]).push(volumeSeries);
-  }
-
-  return spec;
 });
 
 const toAmount = (amount: FPNumber | number, digits: number): string => {
-  const fp = amount instanceof FPNumber ? amount : new FPNumber(amount);
+  const fp = amount instanceof FPNumber ? amount : new FPNumber(amount, CHART_PRICE_PRECISION);
   const value = isTokensPair.value ? fp : fp.mul(exchangeRate.value);
   return formatAmount(value, digits);
 };
 
 const toPrice = (price: FPNumber | number, digits: number): string => {
-  const fp = price instanceof FPNumber ? price : new FPNumber(price);
+  const fp = price instanceof FPNumber ? price : new FPNumber(price, CHART_PRICE_PRECISION);
   const value = isTokensPair.value ? fp : fp.mul(exchangeRate.value);
   return formatPrice(value, digits, symbol.value);
 };
@@ -576,6 +692,7 @@ const clearData = (saveReversedState = false, clearBuffer = false): void => {
   pageInfos = clearBuffer ? {} : (pick(entities.value, pageInfos) as typeof pageInfos);
 
   dataset.value = Object.freeze([]);
+  lastMissingBookQuote.value = null;
   zoomStart.value = 0;
   zoomEnd.value = 100;
   limits.min = Infinity;
@@ -701,8 +818,10 @@ const getHistoricalPrices = async (): Promise<void> => {
         const { timestamp, price, volume } = mergeSnapshots(a, b);
 
         if (!Number.isFinite(timestamp)) continue;
+        if (isMissingBookQuote(timestamp, price)) continue;
         if (price.some((part) => !Number.isFinite(part))) continue;
         if (price[0] === 0 && price[1] === 0) continue;
+        if (b && price.some((value) => value <= 0)) continue;
 
         datasetChunk.push({ timestamp, price, volume });
         min = Math.min(min, ...price);
@@ -723,6 +842,13 @@ const getHistoricalPrices = async (): Promise<void> => {
   });
 };
 
+/** A book can lose its last bid or ask mid-candle. Do not interpret missing quotes as a price drop. */
+function isMissingBookQuote(timestamp: number, price: readonly number[]): boolean {
+  if (!props.requestEntityId || price.every((value) => Number.isFinite(value) && value > 0)) return false;
+  lastMissingBookQuote.value = Math.max(lastMissingBookQuote.value ?? timestamp, timestamp);
+  return true;
+}
+
 const fetchAndHandleUpdate = async (entitiesSnapshot: string[]): Promise<void> => {
   if (!requestIsAllowed(entitiesSnapshot)) return;
 
@@ -737,11 +863,21 @@ const fetchAndHandleUpdate = async (entitiesSnapshot: string[]): Promise<void> =
   const item = mergeSnapshots(a, b);
 
   if (!Number.isFinite(item.timestamp)) return;
+  if (isMissingBookQuote(item.timestamp, item.price)) return;
   if (item.price.some((part) => !Number.isFinite(part))) return;
   if (item.price[0] === 0 && item.price[1] === 0) return;
+  if (b && item.price.some((value) => value <= 0)) return;
   if (lastItem?.timestamp > item.timestamp) return;
+  if (lastMissingBookQuote.value !== null) {
+    if (item.timestamp < lastMissingBookQuote.value) return;
+    lastMissingBookQuote.value = null;
+  }
 
-  if (lastItem?.timestamp === item.timestamp) {
+  // The indexer updates the timestamp to the latest block within the same candle.
+  if (
+    lastItem &&
+    Math.floor(lastItem.timestamp / timeDifference.value) === Math.floor(item.timestamp / timeDifference.value)
+  ) {
     datasetClone.shift();
   }
 
@@ -831,7 +967,7 @@ const handleZoom = (event: any): void => {
 };
 
 const changeZoomLevel = (event: any): void => {
-  const data = event?.batch?.[0];
+  const data = event?.batch?.[0] ?? event;
   zoomStart.value = data?.start ?? 0;
   zoomEnd.value = data?.end ?? 0;
 };
@@ -853,7 +989,7 @@ const setChartZoomLevel = async (start: number, end: number): Promise<void> => {
 
 const revertChart = (): void => {
   isReversedChart.value = !isReversedChart.value;
-  forceUpdatePrices(true, false);
+  void resetAndUpdatePrices(true, true);
 };
 
 watch(inputTokensAddresses, (current, prev) => {
@@ -862,7 +998,7 @@ watch(inputTokensAddresses, (current, prev) => {
     const currentChartPair = isReversedChart.value ? [...prev].reverse() : prev;
     isReversedChart.value = false;
     if (!isEqual(current)(currentChartPair)) {
-      forceUpdatePrices();
+      void resetAndUpdatePrices();
     }
   }
 });
@@ -895,6 +1031,153 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
+.price-chart-tooltip td + td {
+  padding-inline-start: 8px;
+  max-width: min(55vw, 250px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-chart-widget {
+  container: price-chart / inline-size;
+
+  // WebKit needs a definite height for the inner canvas when the card sizes itself to its content.
+  &:not(.full) .charts-container .chart {
+    height: 260px;
+    flex: none;
+  }
+
+  &.full .charts-container .chart {
+    min-height: 148px;
+  }
+
+  .price-chart-quote,
+  .price-chart-swaps,
+  .price-chart-levels {
+    display: flex;
+    align-items: center;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+  }
+
+  .price-chart-quote .charts-price {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .price-chart-levels button,
+  .price-chart-swaps button {
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--s-color-base-content-secondary);
+    font: inherit;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    text-align: start;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--s-color-base-content-primary);
+    }
+  }
+
+  .price-chart-swaps {
+    margin-inline-start: auto;
+    gap: 0;
+    button[aria-label] {
+      justify-content: center;
+      width: 26px;
+    }
+  }
+
+  .price-chart-levels {
+    margin-top: 8px;
+    column-gap: clamp(10px, 4cqi, 32px);
+    font-variant-numeric: tabular-nums;
+
+    button {
+      flex-flow: column;
+      align-items: flex-start;
+      gap: 2px;
+      line-height: 16px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      transition: opacity 0.15s;
+
+      &:only-child {
+        flex-flow: row wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      span::before {
+        content: '';
+        display: inline-block;
+        width: 12px;
+        border-top: 2px dashed var(--level-color);
+        vertical-align: middle;
+        margin-inline-end: 5px;
+      }
+
+      &:first-child span::before {
+        border-top-style: dotted;
+      }
+
+      bdi {
+        color: var(--s-color-base-content-primary);
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      &[aria-pressed='false'] {
+        opacity: 0.65;
+        span::before {
+          border-color: var(--s-color-base-content-tertiary);
+        }
+      }
+    }
+  }
+
+  @container price-chart (max-width: 440px) {
+    .base-widget-content,
+    .base-widget-header {
+      padding-inline: 14px;
+    }
+    .price-chart-levels {
+      column-gap: 10px;
+      button {
+        font-size: 11px;
+        bdi {
+          font-size: 12px;
+        }
+      }
+    }
+    .price-chart-quote {
+      column-gap: 8px;
+      .charts-price {
+        font-size: 18px;
+      }
+    }
+  }
+  @container price-chart (max-width: 395px) {
+    .base-widget-title .tokens-row {
+      display: none;
+    }
+    .base-widget-header {
+      gap: 4px;
+    }
+    .base-widget-title {
+      font-size: 14px;
+    }
+  }
+}
+
 .charts {
   &-price {
     display: flex;

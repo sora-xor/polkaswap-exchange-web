@@ -11,7 +11,6 @@
       ></search-input>
     </div>
     <s-table
-      ref="table"
       :data="tableItems"
       :highlight-current-row="false"
       size="small"
@@ -188,22 +187,21 @@
       :page-amount="pageAmount"
       :total="total"
       :last-page="lastPage"
-      :loading="loadingState"
       @pagination-click="handlePaginationClick"
     ></history-pagination>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { SortDirection } from '@soramitsu-ui/ui/types';
 import SortButton from '@/components/shared/Button/SortButton.vue';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
-import DataRowSkeleton from '@/components/shared/Skeleton/DataRow.vue';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { useTablePagination } from '@/composables/useTablePagination';
 import { useTranslation } from '@/composables/useTranslation';
-import { FontSizeRate, FontWeightRate, HundredNumber, PaginationButton } from '@/consts';
+import { FontSizeRate, HundredNumber } from '@/consts';
 import { useAssetsStore } from '@/stores/assets';
 import { useSettingsStore } from '@/stores/settings';
 import { useVaultStore } from '@/stores/vault';
@@ -212,7 +210,6 @@ import { isAmountValueIntegerOnly } from '@/utils';
 import { getKensetsuAmountSortValue, getKensetsuFiatAmount } from '@/modules/vault/utils/fiat';
 
 import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
-import type { Collateral } from '@/lib/substrate/sdk/kensetsu/types';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
@@ -252,9 +249,6 @@ const emit = defineEmits<{
   (event: 'update-search', value: string): void;
 }>();
 
-const tableRef = ref<any>(null);
-const teardownScrollSync = ref<Nullable<FnWithoutArgs>>(null);
-
 const { getFPNumberFiatAmountByFPNumber } = useFormattedAmount();
 const { t } = useTranslation();
 const settingsStore = useSettingsStore();
@@ -270,10 +264,6 @@ const getAsset = assetsStore.assetDataByAddress as (addr?: string) => Nullable<R
 
 const order = ref<SortDirection | ''>(SortDirection.DESC);
 const property = ref<string>('totalDebtValue');
-const currentPage = ref(1);
-const pageAmount = ref(10);
-
-const loadingState = ref(false);
 
 const formatPercent = (value: number): string => {
   const percent = value / HundredNumber;
@@ -379,8 +369,7 @@ const preparedItems = computed(() => {
 });
 
 const total = computed(() => preparedItems.value.length);
-const lastPage = computed(() => (total.value ? Math.ceil(total.value / pageAmount.value) : 1));
-const startIndex = computed(() => (currentPage.value - 1) * pageAmount.value);
+const { currentPage, pageAmount, lastPage, startIndex, handlePaginationClick } = useTablePagination(total, 10);
 const sliceStart = computed(() => {
   if (!total.value) return 0;
   const start = startIndex.value;
@@ -403,12 +392,6 @@ watch(
   }
 );
 
-watch(total, () => {
-  if (currentPage.value > lastPage.value) {
-    currentPage.value = lastPage.value;
-  }
-});
-
 const changeSort = ({ order: newOrder = SortDirection.DESC, property: newProperty = '' } = {}) => {
   order.value = newOrder;
   property.value = newProperty;
@@ -423,22 +406,6 @@ const sortState = computed(() => ({
   property: property.value,
 }));
 
-const handlePaginationClick = (button: PaginationButton) => {
-  switch (button) {
-    case PaginationButton.Prev:
-      currentPage.value = Math.max(currentPage.value - 1, 1);
-      break;
-    case PaginationButton.Next:
-      currentPage.value = Math.min(currentPage.value + 1, lastPage.value);
-      break;
-    case PaginationButton.Last:
-      currentPage.value = lastPage.value;
-      break;
-    default:
-      currentPage.value = 1;
-  }
-};
-
 const openSelectedPosition = (row: TableItem) => {
   if (!(isLoggedIn.value && row.isAvailable)) return;
   emit('open', row.lockedAsset, row.debtAsset);
@@ -451,44 +418,6 @@ const updateSearch = (value: string) => {
 const resetSearch = () => {
   emit('update-search', '');
 };
-
-const initScrollbarSync = () => {
-  teardownScrollSync.value?.();
-
-  const tableComponent = tableRef.value;
-  const elTable = tableComponent?.$refs?.table;
-  const bodyWrapper = elTable?.$refs?.bodyWrapper as HTMLElement | undefined;
-  const headerWrapper = elTable?.$refs?.headerWrapper as HTMLElement | undefined;
-
-  if (!bodyWrapper || !headerWrapper) return;
-
-  const syncScroll = () => {
-    const scrollLeft = bodyWrapper.scrollLeft;
-    headerWrapper.scrollLeft = scrollLeft;
-    elTable.scrollPosition = scrollLeft === 0 ? 'left' : 'right';
-  };
-
-  bodyWrapper.addEventListener('scroll', syncScroll, { passive: true });
-  syncScroll();
-
-  teardownScrollSync.value = () => {
-    bodyWrapper.removeEventListener('scroll', syncScroll);
-  };
-};
-
-onMounted(async () => {
-  await nextTick();
-  initScrollbarSync();
-});
-
-watch(tableItems, () => {
-  nextTick().then(() => initScrollbarSync());
-});
-
-onBeforeUnmount(() => {
-  teardownScrollSync.value?.();
-  teardownScrollSync.value = null;
-});
 </script>
 
 <style lang="scss">

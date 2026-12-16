@@ -238,23 +238,26 @@ async function writeOnce(
   } finally {
     await handle.close();
   }
+  let linkFailure: { reason: unknown } | undefined;
   try {
     await link(temporary, join(directory, name));
-  } finally {
-    let unlinkFailure: { reason: unknown } | undefined;
-    try {
-      await unlink(temporary);
-    } catch (reason) {
-      unlinkFailure = { reason };
-    }
-    // The final name and temporary-name removal become durable together before success.
-    try {
-      await syncDirectory(directory);
-    } catch (reason) {
-      if (!unlinkFailure) throw reason;
-    }
-    if (unlinkFailure) throw unlinkFailure.reason;
+  } catch (reason) {
+    linkFailure = { reason };
   }
+  // Always attempt both cleanup steps. The first cleanup failure takes precedence over a failed link.
+  let cleanupFailure: { reason: unknown } | undefined;
+  try {
+    await unlink(temporary);
+  } catch (reason) {
+    cleanupFailure = { reason };
+  }
+  try {
+    await syncDirectory(directory);
+  } catch (reason) {
+    cleanupFailure ??= { reason };
+  }
+  const failure = cleanupFailure ?? linkFailure;
+  if (failure) throw failure.reason;
 }
 /** No symlink following, unbounded reads or automatic repair of malformed durable records. */
 async function readRecord<T>(

@@ -255,6 +255,48 @@ describe('useTransaction', () => {
     expect(removeActiveTransactions).toHaveBeenCalledWith(['tx-error']);
   });
 
+  it.each([TransactionStatus.Finalized, TransactionStatus.Error])(
+    'waits for the %s outcome before announcing a transaction included in a block',
+    (status) => {
+      const { handleChangeTransaction } = useTransaction();
+      const included = { id: 'tx', type: Operation.Swap, status: TransactionStatus.InBlock };
+      handleChangeTransaction(included, null);
+      expect(showAppNotification).not.toHaveBeenCalled();
+      expect(removeActiveTransactions).not.toHaveBeenCalled();
+
+      handleChangeTransaction({ ...included, status }, included);
+      expect(showAppNotification).toHaveBeenCalledExactlyOnceWith(
+        'operation-message',
+        status === TransactionStatus.Finalized ? 'success' : 'error'
+      );
+      expect(removeActiveTransactions).toHaveBeenCalledExactlyOnceWith(['tx']);
+    }
+  );
+
+  it.each([TransactionStatus.Invalid, TransactionStatus.Usurped])('clears the %s transaction as failed', (status) => {
+    const { handleChangeTransaction } = useTransaction();
+    handleChangeTransaction({ id: 'tx', type: Operation.Transfer, status }, null);
+    expect(showAppNotification).toHaveBeenCalledExactlyOnceWith('operation-message', 'error');
+    expect(removeActiveTransactions).toHaveBeenCalledExactlyOnceWith(['tx']);
+  });
+
+  it('adds an asset when the first observed registration status is finalized', async () => {
+    const { handleChangeTransaction } = useTransaction();
+    handleChangeTransaction(
+      {
+        id: 'registered',
+        status: TransactionStatus.Finalized,
+        type: Operation.RegisterAsset,
+        assetAddress: 'registered-asset',
+        symbol: 'REG',
+      },
+      null
+    );
+    await Promise.resolve();
+    expect(addAsset).toHaveBeenCalledExactlyOnceWith('registered-asset');
+    expect(showAppNotification).toHaveBeenCalledWith('addAsset.success', 'success');
+  });
+
   it('shows success notification for new finalized transactions', () => {
     const { handleChangeTransaction } = useTransaction();
     const tx = { id: 'tx-final', status: TransactionStatus.Finalized } as any;

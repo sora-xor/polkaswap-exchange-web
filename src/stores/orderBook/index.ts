@@ -28,8 +28,25 @@ const ORDER_BOOK_API_READY_TIMEOUT_MS = 12_000;
 const ORDER_BOOK_API_READY_POLL_MS = 100;
 
 const balanceSubscriptions = new TokenBalanceSubscriptions();
+const depthSubscriptions = new WeakMap<object, symbol>();
+const statsSubscriptions = new WeakMap<object, symbol>();
 const userOrdersSubscriptionGeneration = new WeakMap<object, number>();
 const pagedLimitOrdersSubscriptionGeneration = new WeakMap<object, number>();
+
+/** Keep each feed bound to its selected market through asynchronous setup and teardown. */
+const beginMarketSubscription = (
+  store: Pick<OrderBookState, 'dexId' | 'baseAssetAddress' | 'quoteAssetAddress'>,
+  active: WeakMap<object, symbol>
+): (() => boolean) => {
+  const { dexId, baseAssetAddress, quoteAssetAddress } = store;
+  const request = Symbol();
+  active.set(store, request);
+  return () =>
+    active.get(store) === request &&
+    store.dexId === dexId &&
+    store.baseAssetAddress === baseAssetAddress &&
+    store.quoteAssetAddress === quoteAssetAddress;
+};
 
 const invalidatePagedLimitOrdersSubscription = (store: object): number => {
   const generation = (pagedLimitOrdersSubscriptionGeneration.get(store) ?? 0) + 1;
@@ -325,6 +342,7 @@ export const useOrderBookStore = defineStore('orderBook', {
       this.orderBookUpdates = [...subscriptions];
     },
     resetOrderBookUpdates(): void {
+      depthSubscriptions.delete(this);
       this.orderBookUpdates.forEach((subscription) => subscription?.unsubscribe?.());
       this.orderBookUpdates = [];
     },
@@ -332,6 +350,7 @@ export const useOrderBookStore = defineStore('orderBook', {
       this.orderBookStatsUpdates = subscription;
     },
     resetOrderBookStatsUpdates(): void {
+      statsSubscriptions.delete(this);
       this.orderBookStatsUpdates = clearCallback(this.orderBookStatsUpdates);
     },
     setUserLimitOrderUpdates(subscription: Subscription): void {
@@ -420,6 +439,7 @@ export const useOrderBookStore = defineStore('orderBook', {
 
       this.setStats(orderBooksStats);
     },
+    /** Install depth streams only if the requested pair still owns the snapshot. */
     async subscribeToBidsAndAsks(): Promise<void> {
       const { baseAssetAddress, quoteAssetAddress } = this;
       const selectedDexId = Number.isFinite(this.dexId) ? this.dexId : undefined;
@@ -427,6 +447,7 @@ export const useOrderBookStore = defineStore('orderBook', {
       this.unsubscribeFromBidsAndAsks();
 
       if (!(baseAssetAddress && quoteAssetAddress)) return;
+      const isCurrent = beginMarketSubscription(this, depthSubscriptions);
 
       const [asksSnapshot, bidsSnapshot] = await Promise.all([
         withTimeout(
@@ -439,6 +460,7 @@ export const useOrderBookStore = defineStore('orderBook', {
         ),
       ]);
 
+      if (!isCurrent()) return;
       const [initialAsks, initialBids] = await Promise.all([
         asksSnapshot.timedOut
           ? loadSnapshotFromConnection('asks', baseAssetAddress, quoteAssetAddress, selectedDexId)
@@ -448,28 +470,34 @@ export const useOrderBookStore = defineStore('orderBook', {
           : bidsSnapshot.value,
       ]);
 
+      if (!isCurrent()) return;
       this.setAsks(Array.from(initialAsks).toReversed());
       this.setBids(Array.from(initialBids).toReversed());
 
       const asksSubscription = api.orderBook
         .subscribeOnAggregatedAsks(baseAssetAddress, quoteAssetAddress, selectedDexId)
         .subscribe((asks) => {
-          this.setAsks(Array.from(asks).toReversed());
+          if (isCurrent()) this.setAsks(Array.from(asks).toReversed());
         });
 
       const bidsSubscription = api.orderBook
         .subscribeOnAggregatedBids(baseAssetAddress, quoteAssetAddress, selectedDexId)
         .subscribe((bids) => {
-          this.setBids(Array.from(bids).toReversed());
+          if (isCurrent()) this.setBids(Array.from(bids).toReversed());
         });
 
-      this.setOrderBookUpdates([asksSubscription, bidsSubscription]);
+      if (isCurrent()) this.setOrderBookUpdates([asksSubscription, bidsSubscription]);
+      else {
+        asksSubscription.unsubscribe();
+        bidsSubscription.unsubscribe();
+      }
     },
     unsubscribeFromBidsAndAsks(): void {
       this.setAsks();
       this.setBids();
       this.resetOrderBookUpdates();
     },
+    /** The indexer can deliver the initial trades before returning its cleanup callback. */
     async subscribeToOrderBookStats(): Promise<void> {
       const { dexId, baseAssetAddress, quoteAssetAddress } = this;
 
@@ -477,10 +505,12 @@ export const useOrderBookStore = defineStore('orderBook', {
 
       if (!(baseAssetAddress && quoteAssetAddress)) return;
 
+      const isCurrent = beginMarketSubscription(this, statsSubscriptions);
       const orderBookId = [dexId, baseAssetAddress, quoteAssetAddress].join('-');
       const subscription = await subscribeOnOrderBookUpdates(
         orderBookId,
         (data) => {
+          if (!isCurrent()) return;
           const {
             id: { base, quote },
             stats,
@@ -491,13 +521,14 @@ export const useOrderBookStore = defineStore('orderBook', {
           this.setStats({ [key]: stats });
         },
         () => {
-          console.error('[orderBook] Failed to receive order book stats update');
+          if (isCurrent()) console.error('[orderBook] Failed to receive order book stats update');
         }
       );
 
       if (!subscription) return;
 
-      this.setOrderBookStatsUpdates(subscription);
+      if (isCurrent()) this.setOrderBookStatsUpdates(subscription);
+      else subscription();
     },
     unsubscribeFromOrderBookStats(): void {
       this.setDeals();

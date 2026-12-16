@@ -40,6 +40,13 @@
       :asset-symbol="secondToken.symbol"
     ></info-line>
     <info-line :value="`1 ${secondToken.symbol} = ${formattedPrice}`" :asset-symbol="firstToken.symbol"></info-line>
+    <info-line
+      v-if="formattedFee"
+      is-formatted
+      :label="t('networkFeeText')"
+      :value="formattedFee"
+      :asset-symbol="XOR.symbol"
+    />
     <info-line v-if="strategicBonusApy" :label="t('pool.strategicBonusApy')" :value="strategicBonusApy"></info-line>
     <template #footer>
       <account-confirmation-option with-hint class="confirmation-option"></account-confirmation-option>
@@ -47,7 +54,7 @@
         type="primary"
         class="s-typography-button--large"
         :loading="parentLoading"
-        :disabled="!!insufficientBalanceTokenSymbol"
+        :disabled="parentLoading || !!insufficientBalanceTokenSymbol"
         @click="handleConfirm"
       >
         <template v-if="insufficientBalanceTokenSymbol">
@@ -63,6 +70,7 @@
 
 <script setup lang="ts">
 import { computed, toRef } from 'vue';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
@@ -77,6 +85,7 @@ import WalletComponentAccountConfirmationOption from '@/lib/soraneo-wallet/src/c
 
 type Props = {
   shareOfPool?: string;
+  formattedFee?: string;
   firstToken: Nullable<AccountAsset>;
   secondToken: Nullable<AccountAsset>;
   firstTokenValue?: string;
@@ -101,12 +110,11 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   (event: 'confirm'): void;
-  (event: 'close'): void;
 }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
-const { formatStringValue, getFiatAmount, getFPNumberFromCodec, Hundred } = useFormattedAmount();
+const { getFPNumber, formatStringValue, getFiatAmount, getFPNumberFromCodec, Hundred } = useFormattedAmount();
 const { getPoolApy } = usePoolApy();
 
 const shareOfPool = toRef(props, 'shareOfPool');
@@ -121,11 +129,15 @@ const insufficientBalanceTokenSymbol = toRef(props, 'insufficientBalanceTokenSym
 const parentLoading = toRef(props, 'parentLoading');
 
 const formattedFirstTokenValue = computed(() =>
-  firstToken.value ? formatStringValue(firstTokenValue.value, firstToken.value.decimals) : '0'
+  firstToken.value
+    ? getFPNumber(firstTokenValue.value, firstToken.value.decimals).toLocaleString(firstToken.value.decimals)
+    : '0'
 );
 
 const formattedSecondTokenValue = computed(() =>
-  secondToken.value ? formatStringValue(secondTokenValue.value, secondToken.value.decimals) : '0'
+  secondToken.value
+    ? getFPNumber(secondTokenValue.value, secondToken.value.decimals).toLocaleString(secondToken.value.decimals)
+    : '0'
 );
 
 const fiatFirstAmount = computed(() =>
@@ -146,14 +158,9 @@ const strategicBonusApy = computed(() => {
   return `${getFPNumberFromCodec(apy).mul(Hundred).toLocaleString()}%`;
 });
 
-const closeDialog = (): void => {
-  emit('close');
-  isVisible.value = false;
-};
-
+/** Only the parent knows whether the wallet accepted this deposit. */
 const handleConfirm = () => {
-  emit('confirm');
-  closeDialog();
+  if (isVisible.value && !parentLoading.value && !insufficientBalanceTokenSymbol.value) emit('confirm');
 };
 
 const DialogBase = WalletComponentDialogBase;

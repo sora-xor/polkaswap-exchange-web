@@ -66,4 +66,20 @@ describe('usePaginationSearch', () => {
     pagination.handlePrevClick(2);
     expect(pagination.currentPage.value).toBe(2);
   });
+
+  it.each([true, false])('keeps undated rows after all timestamps when newestFirst is %s', (newestFirst) => {
+    const rows = [
+      { id: 'first', startTime: '100' },
+      { id: 'missing' },
+      { id: 'last', startTime: 300 },
+      { id: 'invalid', startTime: 'unknown' },
+      { id: 'middle', startTime: 200 },
+    ];
+    const sorted = usePaginationSearch().sortTransactions(rows, newestFirst);
+    expect(sorted.map((row) => row.id)).toEqual([
+      ...(newestFirst ? ['last', 'middle', 'first'] : ['first', 'middle', 'last']),
+      'missing',
+      'invalid',
+    ]);
+  });
 });

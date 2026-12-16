@@ -143,10 +143,18 @@ watch(
 }
 
 .select-currency-list__item {
+  // Keep both focus indicators inside the scrollport and clear of the overlay scrollbar.
+  --tw-ring-inset: inset;
   align-items: center;
   border-radius: var(--s-border-radius-mini);
-  height: 66px;
-  padding: 12px 24px;
+  flex-shrink: 0;
+  min-height: 66px;
+  margin-right: 10px;
+  padding: 12px 14px 12px 24px;
+
+  &:focus-visible {
+    outline-offset: -4px !important;
+  }
 }
 
 .select-currency-list .select-currency-item {

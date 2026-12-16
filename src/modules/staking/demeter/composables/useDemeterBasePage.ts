@@ -11,7 +11,11 @@ import { useDemeterApr } from './useDemeterApr';
 
 import type { DemeterAsset, DemeterPoolDerived, DemeterPoolDerivedData } from '../types';
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
-import type { DemeterPool, DemeterAccountPool, DemeterRewardToken } from '@/lib/substrate/sdk/demeterFarming/types';
+import type {
+  DemeterPool,
+  DemeterAccountPool,
+  DemeterRewardToken,
+} from '@/lib/substrate/sdk/demeterFarming/types';
 import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
 import type { MaybeRef } from 'vue';
 

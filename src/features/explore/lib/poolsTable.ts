@@ -33,8 +33,9 @@ type BuildPoolTableItemsOptions = {
   getAsset: (address?: string) => Nullable<RegisteredAccountAsset>;
 };
 
-const formatAccountToken = (value?: string): string => {
-  return formatDecimalPlaces(FPNumber.fromCodecValue(value ?? 0));
+/** Account balances use each underlying asset's precision, just like the reserves. */
+const formatAccountToken = (value: string | undefined, decimals: number): string => {
+  return formatDecimalPlaces(FPNumber.fromCodecValue(value ?? 0, decimals));
 };
 
 const findAccountPool = (
@@ -84,11 +85,11 @@ export function buildPoolTableItems({
     const accountTokens: PoolTokenRow[] = [
       {
         asset: baseAsset,
-        balance: formatAccountToken(accountPool?.firstBalance),
+        balance: formatAccountToken(accountPool?.firstBalance, baseAsset.decimals),
       },
       {
         asset: targetAsset,
-        balance: formatAccountToken(accountPool?.secondBalance),
+        balance: formatAccountToken(accountPool?.secondBalance, targetAsset.decimals),
       },
     ];
 

@@ -133,6 +133,11 @@ describe('water fragment shader', () => {
     // along the ray backwards and passed for a hit.
     expect(WATER_FRAGMENT_SHADER).toMatch(/coverage > 0\.0 && -b > 0\.0 && -b < best/);
   });
+
+  it('antialiases the water surface without drawing a second rim on the bounding sphere', () => {
+    expect(WATER_FRAGMENT_SHADER).toContain('drop.w * reach + 0.5 * pixel * closest');
+    expect(WATER_FRAGMENT_SHADER).toMatch(/if \(h <= 0\.0\) \{\s*clearance = 1e9;/);
+  });
 });
 
 describe('water WebGL renderer', () => {

@@ -1,7 +1,7 @@
 import { FPNumber, Operation } from '@/lib/substrate/sdk';
 import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { storeToRefs } from 'pinia';
-import { computed, type Ref } from 'vue';
+import { computed, onScopeDispose, watch, type Ref } from 'vue';
 
 import { MoonpayNotifications } from '@/features/deposit/components/moonpay/consts';
 import { useBridgeHistory } from '@/composables/useBridgeHistory';
@@ -9,7 +9,6 @@ import { useInternalConnect } from '@/composables/useInternalConnect';
 import { useWeb3Connection } from '@/composables/useWeb3Connection';
 import { KnownEthBridgeAsset } from '@/consts/evm';
 import { useAssetsStore } from '@/stores/assets';
-import type { BridgeRegisteredAsset } from '@/stores/assets/types';
 import { useMoonpayStore } from '@/stores/moonpay';
 import type { BridgeTxData } from '@/stores/moonpay/types';
 import { useSettingsStore } from '@/stores/settings';
@@ -20,6 +19,7 @@ import { getEthNetworkFee } from '@/utils/bridge/eth/utils';
 import ethersUtil from '@/utils/ethers-util';
 import {
   clampMoonpayTransferAmount,
+  MoonpayTransactionStatus,
   type MoonpayEVMTransferAssetData,
   type MoonpayTransaction,
   type MoonpayApi,
@@ -66,6 +66,39 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
   const moonpayApiKey = computed(() => settingsStore.moonpayApiKey);
   const contractAddress = computed(() => web3Store.contractAddress as (asset: KnownEthBridgeAsset) => string);
   const getAsset = assetsStore.assetDataByAddress as (addr?: string) => RegisteredAccountAsset;
+  let preparation = 0;
+  let disposed = false;
+  let starting = false;
+
+  /** A prepared transfer belongs to both wallets and to the configured Ethereum bridge. */
+  const isBridgeNetwork = () =>
+    web3Store.networkType === BridgeNetworkType.Eth &&
+    web3Store.networkSelected === ethBridgeEvmNetwork.value &&
+    web3Store.isValidNetwork;
+
+  watch(
+    [
+      internalWallet.isLoggedIn,
+      internalWallet.soraAddress,
+      walletConnect.evmAddress,
+      () => web3Store.evmProvider,
+      () => web3Store.evmProviderNetwork,
+      ethBridgeEvmNetwork,
+      soraNetwork,
+      moonpayApi,
+      moonpayApiKey,
+    ],
+    () => {
+      preparation++;
+      if (!bridgeTransactionData.value) return;
+      moonpayStore.setConfirmationVisibility(false);
+      moonpayStore.setBridgeTxData();
+    },
+    { flush: 'sync' }
+  );
+  onScopeDispose(() => {
+    disposed = true;
+  });
 
   const setConfirmationVisibility = (flag: boolean) => {
     moonpayStore.setConfirmationVisibility(flag);
@@ -100,8 +133,10 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
   };
 
   const prepareEvmNetwork = async () => {
+    const id = ethBridgeEvmNetwork.value;
+    if (!id) return;
     await selectExternalNetwork({
-      id: ethBridgeEvmNetwork.value,
+      id,
       type: BridgeNetworkType.Eth,
     });
   };
@@ -134,25 +169,47 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
     return entries.find((item) => item.externalHash === externalHash) ?? null;
   };
 
-  const getBridgeMoonpayTransaction = async (): Promise<EthHistory> => {
-    if (!bridgeTransactionData.value) {
-      throw new Error('bridgeTransactionData is empty');
-    }
+  /** Never generate a history item for a different wallet or a newer confirmation after the history read. */
+  const getBridgeMoonpayTransaction = async (): Promise<EthHistory | null> => {
+    const reviewed = bridgeTransactionData.value;
+    if (
+      !reviewed ||
+      !isBridgeNetwork() ||
+      !internalWallet.isLoggedIn.value ||
+      reviewed.from !== internalWallet.soraAddress.value ||
+      reviewed.externalNetwork !== ethBridgeEvmNetwork.value ||
+      !ethersUtil.addressesAreEqual(reviewed.to ?? '', walletConnect.evmAddress.value ?? '')
+    )
+      return null;
 
     await bridgeHistory.updateInternalHistory();
+    if (disposed || reviewed !== bridgeTransactionData.value || !isBridgeNetwork()) return null;
 
-    const tx = getBridgeHistoryItemByMoonpayId(bridgeTransactionData.value.payload.moonpayId);
+    const tx = getBridgeHistoryItemByMoonpayId(reviewed.payload.moonpayId);
 
     if (tx) {
       return tx;
     }
 
-    return await bridgeHistory.generateHistoryItem(bridgeTransactionData.value);
+    return await bridgeHistory.generateHistoryItem(reviewed);
   };
 
+  /** Convert raw Ethereum values once with the registered external precision before fee estimation and capping. */
   const prepareBridgeHistoryItemData = async (transaction: MoonpayTransaction): Promise<EthHistory> => {
     return await bridgeHistory.withLoading(async () => {
+      const account = internalWallet.soraAddress.value;
+      if (
+        transaction.status !== MoonpayTransactionStatus.Completed ||
+        !transaction.cryptoTransactionId ||
+        !account ||
+        !internalWallet.isLoggedIn.value
+      ) {
+        throw createError('MoonPay transfer unavailable', MoonpayNotifications.TransactionError);
+      }
       await prepareEvmNetwork();
+      const network = ethBridgeEvmNetwork.value;
+      if (!network || !isBridgeNetwork())
+        throw createError('Ethereum network unavailable', MoonpayNotifications.TransactionError);
       const ethTransferData = await getTransactionTransferData(transaction.cryptoTransactionId);
 
       if (!ethTransferData) {
@@ -164,7 +221,7 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
 
       const isAccountConnected = await ethersUtil.checkAccountIsConnected(ethTransferData.to);
 
-      if (!isAccountConnected) {
+      if (!isAccountConnected || !ethersUtil.addressesAreEqual(walletConnect.evmAddress.value, ethTransferData.to)) {
         throw createError(
           `Account for transfer is not connected: ${ethTransferData.to}`,
           MoonpayNotifications.AccountAddressError
@@ -176,18 +233,32 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
           ethersUtil.addressesAreEqual(item.address, ethTransferData.address)
         ) ?? [];
 
-      if (!soraAddress || !registeredAsset) {
+      if (
+        !soraAddress ||
+        !registeredAsset ||
+        !Number.isInteger(registeredAsset.decimals) ||
+        registeredAsset.decimals < 0 ||
+        registeredAsset.decimals > 255
+      ) {
         throw createError(
           `Asset is not registered: ethereum address ${ethTransferData.address}`,
           MoonpayNotifications.SupportError
         );
       }
 
+      if (!/^[1-9]\d*$/.test(ethTransferData.amount)) {
+        throw createError('Invalid Ethereum transfer value', MoonpayNotifications.AmountError);
+      }
+      const purchased = FPNumber.fromCodecValue(ethTransferData.amount, registeredAsset.decimals).toString();
       const isExternalNative = ethersUtil.isNativeEvmTokenAddress(registeredAsset.address);
       const externalBalance = await ethersUtil.getAccountAssetBalance(ethTransferData.to, registeredAsset.address);
       const asset = getAsset(soraAddress);
 
-      if (!asset) {
+      if (
+        !asset ||
+        asset.externalDecimals !== registeredAsset.decimals ||
+        !ethersUtil.addressesAreEqual(asset.externalAddress, registeredAsset.address)
+      ) {
         throw createError(`Asset data is unavailable for ${soraAddress}`, MoonpayNotifications.SupportError);
       }
 
@@ -195,10 +266,11 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
         asset,
         registeredAsset.kind,
         contractAddress.value,
-        ethTransferData.amount,
+        purchased,
         false,
-        internalWallet.soraAddress.value ?? '',
-        ethTransferData.to
+        account,
+        ethTransferData.to,
+        network
       );
 
       const evmNativeBalance = await ethersUtil.getAccountBalance(ethTransferData.to);
@@ -218,7 +290,7 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
         isExternalBalance: true,
         isExternalNative,
       });
-      const amount = clampMoonpayTransferAmount(maxAmount, ethTransferData.amount);
+      const amount = clampMoonpayTransferAmount(maxAmount, purchased);
 
       if (!FPNumber.gt(new FPNumber(amount), FPNumber.ZERO)) {
         throw createError('Insufficient amount', MoonpayNotifications.AmountError);
@@ -232,8 +304,9 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
         assetAddress: accountAsset.address,
         soraNetworkFee: bridgeHistory.networkFees.value[Operation.EthBridgeIncoming],
         externalNetworkFee: evmNetworkFee,
-        externalNetwork: ethBridgeEvmNetwork.value,
+        externalNetwork: network,
         externalNetworkType: BridgeNetworkType.Eth,
+        from: account,
         to: ethTransferData.to,
         payload: {
           moonpayId: transaction.id,
@@ -246,20 +319,31 @@ export function useMoonpayBridge(options: UseMoonpayBridgeOptions = {}) {
     tx: MoonpayTransaction,
     startBridgeButtonVisibility = false
   ): Promise<void> => {
+    const request = ++preparation;
     try {
       const data = await prepareBridgeHistoryItemData(tx);
+      if (disposed || request !== preparation || !isBridgeNetwork()) return;
       setBridgeTxData({ data, startBridgeButtonVisibility });
       setNotificationVisibility(false);
       setConfirmationVisibility(true);
-    } catch (error: any) {
-      await handleBridgeInitError(error);
+    } catch (error) {
+      if (disposed || request !== preparation) return;
+      await handleBridgeInitError(error instanceof Error ? error : new Error(String(error)));
     }
   };
 
   const startBridgeForMoonpayTransaction = async (): Promise<void> => {
-    const tx = await getBridgeMoonpayTransaction();
-    await bridgeHistory.showHistory(tx.id as string);
-    setBridgeTxData();
+    const reviewed = bridgeTransactionData.value;
+    if (disposed || starting || !reviewed) return;
+    starting = true;
+    try {
+      const tx = await getBridgeMoonpayTransaction();
+      if (!tx || disposed || reviewed !== bridgeTransactionData.value || !isBridgeNetwork()) return;
+      await bridgeHistory.showHistory(tx.id as string);
+      if (reviewed === bridgeTransactionData.value) setBridgeTxData();
+    } finally {
+      starting = false;
+    }
   };
 
   return {

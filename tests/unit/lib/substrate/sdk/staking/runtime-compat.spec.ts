@@ -31,6 +31,7 @@ const createRoot = (options: { bondArgs?: number; stakingConsts?: Record<string,
           staking: {
             bond,
             nominate,
+            payoutStakers: (address: string, era: string) => ({ method: 'payoutStakers', address, era }),
           },
           utility: {
             batchAll,
@@ -131,6 +132,21 @@ describe('StakingModule runtime compatibility', () => {
     ).resolves.toBe('fee');
 
     expect(bond).toHaveBeenCalledWith('controller-address', expect.any(String), { Account: 'payee-address' });
-    expect(getTransactionFee).toHaveBeenCalledTimes(1);
+    expect(getTransactionFee).toHaveBeenCalledWith(expect.objectContaining({ method: 'batchAll' }), { strict: true });
+  });
+
+  it('requests strict quotes for nominations and validator payouts', async () => {
+    const { root, getTransactionFee } = createRoot();
+    const staking = new StakingModule(root as unknown as ConstructorParameters<typeof StakingModule>[0]);
+    const validators = ['validator-address'];
+
+    await staking.getNominateNetworkFee({ validators });
+    await staking.getPayoutNetworkFee({ payouts: [{ era: '10', validators }] });
+
+    expect(getTransactionFee).toHaveBeenCalledWith({ method: 'nominate', validators }, { strict: true });
+    expect(getTransactionFee).toHaveBeenCalledWith(
+      { method: 'payoutStakers', address: 'validator-address', era: '10' },
+      { strict: true }
+    );
   });
 });

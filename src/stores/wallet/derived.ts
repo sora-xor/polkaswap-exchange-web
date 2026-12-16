@@ -2,18 +2,17 @@ import { FPNumber } from '@/lib/substrate/math';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 
 import { TransactionStatus } from '@/lib/substrate/sdk/types';
+import { transactionOutcome } from '@/lib/soraneo-wallet/src/composables/transactionHistory';
+import { Currency, type CurrencyFields } from '@/lib/soraneo-wallet/src/types/currency';
 
 import type { HistoryItem, NetworkFeesObject } from '@/lib/substrate/sdk/types';
-import type { CurrencyFields } from '@/lib/soraneo-wallet/src/types/currency';
 import type { AccountState } from '@/stores/wallet/account/types';
 import type { SettingsState } from '@/stores/wallet/settings/types';
 import type { TransactionsState } from '@/stores/wallet/transactions/types';
 import type { Nullable } from '@/types/common';
 
 const DEFAULT_CURRENCY_SYMBOL = '$';
-const XOR_CURRENCY_KEY = 'xor';
-
-export const DAI_CURRENCY_KEY = 'dai';
+export const DAI_CURRENCY_KEY = Currency.DAI;
 
 /**
  * Indexes address-bearing wallet records by address.
@@ -43,7 +42,7 @@ export const resolveCurrencySymbol = (currency: Nullable<string>, currencies: Cu
     return configuredCurrency.symbol;
   }
 
-  if (currencyKey === XOR_CURRENCY_KEY) {
+  if (currencyKey === Currency.XOR) {
     return 'XOR';
   }
 
@@ -66,7 +65,7 @@ export const resolveCurrencySymbol = (currency: Nullable<string>, currencies: Cu
  * Resolves the active fiat exchange rate, including XOR inverse pricing.
  */
 export const resolveExchangeRate = (settings: SettingsState, account: AccountState): number => {
-  if (String(settings.currency).toLowerCase() === XOR_CURRENCY_KEY) {
+  if (String(settings.currency).toLowerCase() === Currency.XOR) {
     const xorPriceCodec = account.fiatPriceObject?.[XOR.address];
     const xorPrice = FPNumber.fromCodecValue(xorPriceCodec ?? 0);
 
@@ -109,18 +108,19 @@ export const areLocalNetworkFeesOkay = (
 };
 
 /**
- * Returns the first active transaction that is ready to notify the UI.
+ * Drain completed transactions in order before exposing an inclusion still awaiting finality.
  */
-export const resolveFirstReadyTransaction = (state: TransactionsState): Nullable<HistoryItem> => {
-  return state.activeTxsIds
-    .map((id) => state.history[id])
-    .find((transaction) =>
-      transaction
-        ? [TransactionStatus.InBlock, TransactionStatus.Finalized, TransactionStatus.Error].includes(
-            transaction.status as TransactionStatus
-          )
-        : false
-    ) as Nullable<HistoryItem>;
+export const resolveFirstReadyTransaction = (
+  state: Pick<TransactionsState, 'activeTxsIds' | 'history'>
+): Nullable<HistoryItem> => {
+  let included: HistoryItem | undefined;
+  for (const id of state.activeTxsIds) {
+    const transaction = state.history[id];
+    if (!transaction) continue;
+    if (transactionOutcome(transaction.status) !== 'pending') return transaction;
+    if (transaction.status === TransactionStatus.InBlock) included ??= transaction;
+  }
+  return included;
 };
 
 /**

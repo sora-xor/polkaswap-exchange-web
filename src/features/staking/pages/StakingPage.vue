@@ -12,11 +12,11 @@
         <div>
           <h5 class="staking-info-subtitle">sora staking</h5>
           <h3 class="staking-info-title">{{ soraStaking.asset.symbol }}</h3>
-          <div v-show="!page.isActiveCollapseItem('sora', activeCollapseItems)" class="s-flex staking-info-badges">
-            <sora-status-badge></sora-status-badge>
-          </div>
         </div>
         <s-icon class="staking-sora-arrow" name="arrows-chevron-right-rounded-24" size="24"></s-icon>
+        <div v-show="!page.isActiveCollapseItem('sora', activeCollapseItems)" class="s-flex staking-info-badges">
+          <sora-status-badge></sora-status-badge>
+        </div>
       </s-card>
     </router-link>
 
@@ -216,8 +216,10 @@ const tokensData = computed<DemeterStakingItem[]>(() => {
 }
 .staking-sora-card {
   .el-card__body {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 16px;
+    align-items: start;
     padding: 0 !important;
   }
 }
@@ -249,8 +251,11 @@ $title-height: 42px;
     line-height: var(--s-line-height-small);
     text-align: center;
     .token-logo {
-      margin-right: 16px;
       margin-top: 4px;
+    }
+    // Let the badge use the space below the chevron on narrow screens.
+    .staking-info-badges {
+      grid-column: 2 / -1;
     }
   }
   &-link {
@@ -267,11 +272,12 @@ $title-height: 42px;
     box-shadow: var(--s-shadow-element-pressed);
     color: var(--s-color-base-content-tertiary);
     font-size: 24px !important;
-    right: 0;
-    top: 0;
     border-radius: 100%;
-    margin-left: auto;
-    flex-shrink: 0;
+
+    html[dir='rtl'] &::before {
+      display: block;
+      transform: scaleX(-1);
+    }
   }
   &-arrow.staking-sora-arrow {
     line-height: 42px !important;
@@ -295,14 +301,14 @@ $title-height: 42px;
     text-transform: uppercase;
     margin: 0;
     margin-bottom: -6px;
-    text-align: left;
+    text-align: start;
   }
   &-title {
     margin: 0;
     font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.48px;
-    text-align: left;
+    text-align: start;
     height: $title-height;
     line-height: $title-height;
     color: var(--s-color-base-content-primary);

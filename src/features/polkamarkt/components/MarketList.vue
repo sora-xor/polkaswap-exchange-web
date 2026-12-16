@@ -12,11 +12,10 @@
         />
       </label>
       <details class="polkamarkt-filters">
-        <summary>
+        <DropdownChip kind="disclosure">
           {{ t('polkamarkt.filters.more') }}
           <span v-if="secondaryFilterCount" class="polkamarkt-filters__count">{{ secondaryFilterCount }}</span>
-          <s-icon name="arrows-chevron-bottom-24" size="16" aria-hidden="true" />
-        </summary>
+        </DropdownChip>
         <div class="polkamarkt-filters__panel">
           <div class="polkamarkt-status-toggle" role="group" :aria-label="t('polkamarkt.metrics.status')">
             <button
@@ -97,11 +96,11 @@
         <span v-if="status !== 'active'" class="market-card__status">{{ marketStatusLabel(market) }}</span>
         <strong class="market-card__question">{{ getMarketQuestion(market.title) }}</strong>
         <span class="market-card__outcomes">
-          <span class="market-card__outcome market-card__outcome--yes">
+          <span class="market-card__outcome" data-polkamarkt-outcome="YES">
             <span>{{ t('polkamarkt.outcomes.yes') }}</span>
             <strong>{{ formatProbability(market.probability) }}</strong>
           </span>
-          <span class="market-card__outcome">
+          <span class="market-card__outcome" data-polkamarkt-outcome="NO">
             <span>{{ t('polkamarkt.outcomes.no') }}</span>
             <strong>{{ formatProbability(market.probability, true) }}</strong>
           </span>
@@ -120,6 +119,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+import DropdownChip from '@/components/shared/Input/DropdownChip.vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { MARKET_CATEGORIES, type MarketCategory, type MarketStatusFilter } from '../consts';
 import { getMarketQuestion } from '../lib/marketQuestion';
@@ -129,6 +129,7 @@ import {
   getMarketDisplayStatus,
   rankHotPolkamarktMarkets,
 } from '../lib/markets';
+import '../outcomes.css';
 
 import type { PolkamarktMarket } from '../types';
 import type { SelectOption } from '@/lib/soramitsu-ui/components/Select/types';
@@ -307,7 +308,7 @@ const formatUsd = (value: number): string =>
   align-items: center;
   gap: 10px;
   min-width: 0;
-  min-height: 46px;
+  min-height: 48px;
   padding: 0 14px;
   background: var(--s-color-utility-surface);
   border: 1px solid var(--s-color-base-border-secondary);
@@ -335,24 +336,6 @@ const formatUsd = (value: number): string =>
 .polkamarkt-filters {
   position: relative;
   flex: 0 0 auto;
-
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 46px;
-    padding: 0 14px;
-    border: 1px solid var(--s-color-base-border-secondary);
-    border-radius: 12px;
-    cursor: pointer;
-    list-style: none;
-    font-size: 14px;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-  }
 
   &__count {
     color: var(--s-color-theme-accent);
@@ -524,24 +507,13 @@ const formatUsd = (value: number): string =>
     gap: 4px;
     padding: 12px;
     border-radius: 10px;
-    background: var(--s-color-utility-body);
-    color: var(--s-color-base-content-secondary);
+    background: color-mix(in srgb, currentColor 8%, var(--s-color-utility-surface));
     font-size: 12px;
 
     strong {
       font-size: 23px;
       font-weight: 600;
-      color: var(--s-color-base-content-primary);
       font-variant-numeric: tabular-nums;
-    }
-
-    &--yes {
-      background: color-mix(in srgb, var(--s-color-theme-accent) 10%, var(--s-color-utility-surface));
-      color: var(--s-color-theme-accent);
-
-      strong {
-        color: inherit;
-      }
     }
   }
 

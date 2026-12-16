@@ -254,16 +254,24 @@
   }
 }
 
-@mixin fadeHeight($max-height: 200px, $seconds: 0.3s) {
-  .fadeHeight-enter-active,
-  .fadeHeight-leave-active {
-    transition: all $seconds;
-    max-height: $max-height;
+// Keep the content and its spacing in one grid item so the whole panel can shrink to zero.
+@mixin fadeHeight($seconds: 0.3s) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+
+  &.fadeHeight-enter-active,
+  &.fadeHeight-leave-active {
+    overflow: hidden;
+    transition:
+      grid-template-rows $seconds ease-in-out,
+      opacity $seconds ease-in-out;
   }
-  .fadeHeight-enter,
-  .fadeHeight-leave-to {
+
+  &.fadeHeight-enter-from,
+  &.fadeHeight-leave-to {
+    grid-template-rows: minmax(0, 0fr);
     opacity: 0;
-    max-height: 0px;
   }
 }
 

@@ -566,6 +566,7 @@ defineExpose({
 
   &-content {
     display: flex;
+    align-items: center;
     gap: 6px;
     color: var(--s-color-base-content-primary);
 

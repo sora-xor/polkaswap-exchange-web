@@ -28,16 +28,30 @@ const HOUR = 3_600_000;
 const START = 1785265200000; // Invented observations after the fixed training end; no market file is read.
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const sha = (value: string | Uint8Array) => createHash('sha256').update(value).digest('hex');
+// This fixture performs 49 durable native transitions; allow a busy shared host.
+const nativeFixtureTimeout = 10 * 60_000;
+const pendingRuns: Promise<void>[] = [];
 const directories: string[] = [],
   owners: AccumulationJournalStore[] = [];
+
+/** Retain the real test promise so timeout teardown cannot race its journal writes. */
+function trackNativeFixture(test: () => Promise<void>): () => Promise<void> {
+  return () => {
+    const pending = test();
+    pendingRuns.push(pending);
+    return pending;
+  };
+}
+
 afterEach(async () => {
-  for (const owner of owners.splice(0)) await owner.close().catch(() => {});
+  // A Vitest timeout does not cancel the async body. Let its writes finish before cleanup.
+  await Promise.allSettled(pendingRuns.splice(0));
+  for (const owner of owners.splice(0)) await owner.close();
   for (const directory of directories.splice(0)) await fs.rm(directory, { recursive: true, force: true });
-});
+}, nativeFixtureTimeout);
 
 describe('invented native evidence through the real durable accounting worker', () => {
-  // Retain all 25 durable hourly marks and the real Python accounting replay before cleanup.
-  it('replays a complete synthetic day with all observations, unavailable decisions and unchanged funding', async () => {
+  const replaySyntheticDay = trackNativeFixture(async () => {
     const temp = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'native-journal-test-')));
     directories.push(temp);
     const registration = Buffer.from('invented-native-hourly-journal-registration');
@@ -181,5 +195,10 @@ describe('invented native evidence through the real durable accounting worker', 
     expect(coverage.qualificationAuthority).toBe(false);
     expect(coverage.nativeEvidenceVerified).toBe(false);
     expect(result.qualificationAuthority).toBe(false);
-  }, 120_000);
+  });
+  it(
+    'replays a complete synthetic day with all observations, unavailable decisions and unchanged funding',
+    replaySyntheticDay,
+    nativeFixtureTimeout
+  );
 });

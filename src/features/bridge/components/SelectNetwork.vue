@@ -252,16 +252,8 @@ $radio-checked-size: 18px;
 .network > .flex {
   display: flex;
   align-items: center;
+  column-gap: 12px;
   width: 100%;
-}
-
-.network > .flex.space-x-2 {
-  column-gap: 0;
-}
-
-.network > .flex.space-x-2 > :not([hidden]) ~ :not([hidden]) {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
 }
 
 .network .el-radio__label,
@@ -272,12 +264,10 @@ $radio-checked-size: 18px;
 }
 
 .network .el-radio__label {
-  padding-left: 12px;
+  padding-inline-start: 12px;
 }
 
 .network > .flex > label {
-  margin-left: 0;
-  padding-left: 12px;
   font-size: var(--s-font-size-small);
   font-weight: 500;
   line-height: var(--s-line-height-big);

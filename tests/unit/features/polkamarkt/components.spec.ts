@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, reactive } from 'vue';
 
+import type { TransactionNotificationResult } from '@/composables/useTransaction';
 import type { PolkamarktMarket } from '@/features/polkamarkt/types';
 import createMarketDialogSource from '@/features/polkamarkt/components/CreateMarketDialog.vue?raw';
 import marketDetailSource from '@/features/polkamarkt/components/MarketDetail.vue?raw';
@@ -13,6 +16,11 @@ import myPositionsPanelSource from '@/features/polkamarkt/components/MyPositions
 import polkamarktPageSource from '@/features/polkamarkt/pages/PolkamarktPage.vue?raw';
 import pricingCurvePositionChartSource from '@/features/polkamarkt/components/PricingCurvePositionChart.vue?raw';
 import { PageNames } from '@/consts';
+
+/** Component tests use only the identifier and status from the wallet history object. */
+type MockNotificationResult = Omit<TransactionNotificationResult, 'transaction'> & {
+  transaction?: { id: string; status: string };
+};
 
 const mocks = vi.hoisted(() => ({
   route: { params: {} as Record<string, unknown> },
@@ -45,11 +53,9 @@ const mocks = vi.hoisted(() => ({
     indexers: { polkaswap: { endpoint: 'https://indexer-a' } },
   },
   connectSoraWallet: vi.fn(),
-  withNotifications: vi.fn(async (handler: () => Promise<void>) => {
-    await handler();
-    return { submitted: true, transaction: { id: 'tx-polkamarkt', status: 'inblock' } };
-  }),
+  withNotifications: vi.fn<(handler: () => Promise<void>) => Promise<MockNotificationResult>>(),
   api: {
+    address: 'cnAccount',
     polkamarkt: {
       estimateMarketCreationFee: vi.fn().mockResolvedValue({ totalFee: '1', conditionFee: '1', marketFee: '0' }),
       quoteBuyTrade: vi.fn(),
@@ -279,6 +285,7 @@ describe('polkamarkt components', () => {
     mocks.settingsStore.indexers.polkaswap.endpoint = 'https://indexer-a';
     mocks.walletStore.isLoggedIn = true;
     mocks.walletStore.address = 'cnAccount';
+    mocks.api.address = 'cnAccount';
     mocks.walletStore.soraNetwork = 'main';
     mocks.walletStore.accountAssetsAddressTable[KUSD.address] = {
       balance: { transferable: '1000000000000000000000000000000' },
@@ -377,6 +384,8 @@ describe('polkamarkt components', () => {
     expect(wrapper.text()).toContain(aiMarket.title);
     expect(wrapper.text()).not.toContain(closedMarket.title);
     expect(wrapper.findAll('.market-card__outcomes')).toHaveLength(2);
+    expect(wrapper.get('.market-card__outcome[data-polkamarkt-outcome="YES"] strong').text()).toBe('63%');
+    expect(wrapper.get('.market-card__outcome[data-polkamarkt-outcome="NO"] strong').text()).toBe('37%');
     expect(wrapper.findAll('.market-card__outcome strong').map((odds) => odds.text())).toEqual([
       '63%',
       '37%',
@@ -440,6 +449,13 @@ describe('polkamarkt components', () => {
       global: { stubs: globalStubs },
     });
     expect(wrapper.get('.polkamarkt-filters').attributes('open')).toBeUndefined();
+    const summary = wrapper.get('.polkamarkt-filters > summary.dropdown-chip');
+    const icon = summary.get('.dropdown-chip__icon');
+    expect(icon.attributes('data-name')).toBe('chevron-down-rounded-16');
+    expect(icon.attributes('data-size')).toBe('18');
+    expect(icon.attributes('aria-hidden')).toBe('true');
+    await summary.trigger('click');
+    expect(wrapper.get('.polkamarkt-filters').attributes('open')).toBeDefined();
     expect(wrapper.get('input[type="search"]').attributes('aria-label')).toBe('polkamarkt.markets.search');
     await wrapper.get('input[type="search"]').setValue('inflation');
     expect(wrapper.emitted('update:search')?.[0]).toEqual(['inflation']);
@@ -587,9 +603,51 @@ describe('polkamarkt components', () => {
     expect(marketShareWidgetSource).toContain('chartGridLabelStyle(value)');
     expect(marketShareWidgetSource).not.toContain('<text');
     expect(pricingCurvePositionChartSource).toContain('data-testid="pricing-curve-position-chart"');
-    expect(pricingCurvePositionChartSource).toContain(':stroke="`url(#${yesGradientId})`"');
     expect(marketProbabilitySparklineSource).toContain('data-testid="market-card-sparkline"');
     expect(marketProbabilitySparklineSource).not.toContain(`marketHistory${'Fallback'}`);
+  });
+
+  it('keeps the pricing curves, history and ticket on the same YES and NO colors after selection', async () => {
+    const host = document.createElement('div');
+    // Vitest stubs stylesheet imports. Apply the feature's CSS to the mounted components.
+    const styles = document.createElement('style');
+    styles.textContent = readFileSync('src/features/polkamarkt/outcomes.css', 'utf8');
+    host.appendChild(styles);
+    document.body.appendChild(host);
+
+    try {
+      const detail = mount(MarketDetail, {
+        attachTo: host,
+        props: { market, history: [{ id: 'flat', probability: market.probability }] },
+      });
+      const ticket = mount(TradeTicket, { attachTo: host, props: { market }, global: { stubs: globalStubs } });
+      await ticket.get('[data-testid="trade-ticket-outcome-no"]').trigger('click');
+      expect(ticket.get('[data-polkamarkt-outcome="NO"]').attributes('aria-pressed')).toBe('true');
+
+      for (const side of ['yes', 'no']) {
+        const selector = `[data-polkamarkt-outcome="${side.toUpperCase()}"]`;
+        const series = detail.get(`[data-testid="market-history-series-${side}"]${selector}`);
+        expect(series.get('.market-outcome-chart__series-line').attributes('stroke')).toBe('currentColor');
+        expect(series.get('circle').attributes('fill')).toBe('currentColor');
+        expect(detail.get(`.market-outcome-chart__chip${selector}`).text()).toContain(`polkamarkt.outcomes.${side}`);
+        expect(detail.get(`.market-outcome-chart__series-label${selector}`).text()).toContain(side.toUpperCase());
+        for (const wrapper of [detail, ticket]) {
+          expect(wrapper.get(`.pricing-curve__line--${side}${selector}`).attributes('d')).toMatch(/^M /);
+          expect(wrapper.find(`.pricing-curve__state-dot${selector}`).exists()).toBe(true);
+          const labels = wrapper.findAll(`.pricing-curve__metric${selector} dt`);
+          expect(labels.map((label) => label.text())).toContain(`polkamarkt.curve.${side}Quote`);
+        }
+        for (const theme of ['light', 'dark']) {
+          host.dataset.theme = theme;
+          const red = theme === 'dark' ? 'rgb(255, 170, 164)' : 'rgb(180, 35, 45)';
+          const expected = side === 'yes' ? 'var(--s-color-status-success-text)' : red;
+          const colors = Array.from(host.querySelectorAll(selector), (el) => getComputedStyle(el).color);
+          expect(new Set(colors)).toEqual(new Set([expected]));
+        }
+      }
+    } finally {
+      host.remove();
+    }
   });
 
   it('renders compact probability sparklines from indexed history and market probability labels', () => {
@@ -606,8 +664,10 @@ describe('polkamarkt components', () => {
       props: { market },
     });
 
-    expect(historyWrapper.get('[data-testid="market-card-sparkline-line-yes"]').exists()).toBe(true);
-    expect(historyWrapper.get('[data-testid="market-card-sparkline-line-no"]').exists()).toBe(true);
+    for (const side of ['yes', 'no']) {
+      const line = historyWrapper.get(`[data-testid="market-card-sparkline-line-${side}"]`);
+      expect(line.attributes('data-polkamarkt-outcome')).toBe(side.toUpperCase());
+    }
     expect(historyWrapper.text()).toContain('polkamarkt.outcomes.yes 70%');
     expect(historyWrapper.text()).toContain('polkamarkt.outcomes.no 30%');
     expect(noHistoryWrapper.text()).toContain('polkamarkt.outcomes.yes 63%');
@@ -700,72 +760,80 @@ describe('polkamarkt components', () => {
     }
   });
 
-  it.each(['account', 'network', 'amount', 'market', 'balance', 'xorBalance', 'unmount', 'unchanged'] as const)(
-    'revalidates a pending trade after wallet preparation when %s changes',
-    async (change) => {
-      vi.useFakeTimers();
-      try {
-        mocks.api.polkamarkt.getClaimableInfo.mockResolvedValue({
-          marketId: 1,
-          account: 'cnAccount',
-          status: 'Open',
-          yesShares: '0',
-          noShares: '0',
-          traderPayout: '0',
-          claimablePayout: '0',
-          creatorFees: '0',
-          isCreator: false,
-        });
-        let finishPreparation!: () => void;
-        const preparation = new Promise<void>((resolve) => {
-          finishPreparation = resolve;
-        });
-        mocks.withNotifications.mockImplementationOnce(async (handler: () => Promise<void>) => {
-          await preparation;
-          try {
-            await handler();
-            return { submitted: true, transaction: { id: 'tx-deferred', status: 'broadcast' } };
-          } catch {
-            return { submitted: false, transaction: { id: 'tx-deferred', status: 'error' } };
-          }
-        });
-        const wrapper = mount(TradeTicket, { props: { market }, global: { stubs: globalStubs } });
-        await wrapper.get('.trade-field input').setValue('1');
-        await vi.advanceTimersByTimeAsync(301);
-        expect(wrapper.get<HTMLButtonElement>('.trade-ticket__submit').element.disabled).toBe(false);
-        await wrapper.get('.trade-ticket__submit').trigger('click');
-        expect(mocks.withNotifications).toHaveBeenCalledTimes(1);
-
-        if (change === 'account') mocks.walletStore.address = 'different-account';
-        if (change === 'network') mocks.walletStore.soraNetwork = 'testnet';
-        if (change === 'amount') await wrapper.get('.trade-field input').setValue('2');
-        if (change === 'market') await wrapper.setProps({ market: { ...market, id: 'm-2', chainId: 2 } });
-        if (change === 'balance')
-          mocks.walletStore.accountAssetsAddressTable[KUSD.address] = { balance: { transferable: '0' } };
-        if (change === 'xorBalance')
-          mocks.walletStore.accountAssetsAddressTable[XOR.address] = { balance: { transferable: '0' } };
-        if (change === 'unmount') wrapper.unmount();
-        finishPreparation();
-        await flushPromises();
-
-        if (change === 'unchanged') {
-          expect(mocks.api.polkamarkt.submitBuyTrade).toHaveBeenCalledWith({
-            marketId: 1,
-            outcome: 'Yes',
-            collateralIn: '1000000000000000000',
-            minSharesOut: '1990000000000000000',
-          });
-        } else {
-          expect(mocks.api.polkamarkt.submitBuyTrade).not.toHaveBeenCalled();
+  it.each([
+    'account',
+    'signer',
+    'network',
+    'amount',
+    'market',
+    'balance',
+    'xorBalance',
+    'unmount',
+    'unchanged',
+  ] as const)('revalidates a pending trade after wallet preparation when %s changes', async (change) => {
+    vi.useFakeTimers();
+    try {
+      mocks.api.polkamarkt.getClaimableInfo.mockResolvedValue({
+        marketId: 1,
+        account: 'cnAccount',
+        status: 'Open',
+        yesShares: '0',
+        noShares: '0',
+        traderPayout: '0',
+        claimablePayout: '0',
+        creatorFees: '0',
+        isCreator: false,
+      });
+      let finishPreparation!: () => void;
+      const preparation = new Promise<void>((resolve) => {
+        finishPreparation = resolve;
+      });
+      mocks.withNotifications.mockImplementationOnce(async (handler: () => Promise<void>) => {
+        await preparation;
+        try {
+          await handler();
+          return { submitted: true, transaction: { id: 'tx-deferred', status: 'broadcast' } };
+        } catch {
+          return { submitted: false, transaction: { id: 'tx-deferred', status: 'error' } };
         }
-        if (change !== 'unmount') wrapper.unmount();
-      } finally {
-        vi.useRealTimers();
-      }
-    }
-  );
+      });
+      const wrapper = mount(TradeTicket, { props: { market }, global: { stubs: globalStubs } });
+      await wrapper.get('.trade-field input').setValue('1');
+      await vi.advanceTimersByTimeAsync(301);
+      expect(wrapper.get<HTMLButtonElement>('.trade-ticket__submit').element.disabled).toBe(false);
+      await wrapper.get('.trade-ticket__submit').trigger('click');
+      expect(mocks.withNotifications).toHaveBeenCalledTimes(1);
 
-  it.each(['account', 'network', 'market', 'xorBalance', 'unmount', 'unchanged'] as const)(
+      if (change === 'signer') mocks.api.address = 'cnOther';
+      if (change === 'account') mocks.walletStore.address = 'different-account';
+      if (change === 'network') mocks.walletStore.soraNetwork = 'testnet';
+      if (change === 'amount') await wrapper.get('.trade-field input').setValue('2');
+      if (change === 'market') await wrapper.setProps({ market: { ...market, id: 'm-2', chainId: 2 } });
+      if (change === 'balance')
+        mocks.walletStore.accountAssetsAddressTable[KUSD.address] = { balance: { transferable: '0' } };
+      if (change === 'xorBalance')
+        mocks.walletStore.accountAssetsAddressTable[XOR.address] = { balance: { transferable: '0' } };
+      if (change === 'unmount') wrapper.unmount();
+      finishPreparation();
+      await flushPromises();
+
+      if (change === 'unchanged') {
+        expect(mocks.api.polkamarkt.submitBuyTrade).toHaveBeenCalledWith({
+          marketId: 1,
+          outcome: 'Yes',
+          collateralIn: '1000000000000000000',
+          minSharesOut: '1990000000000000000',
+        });
+      } else {
+        expect(mocks.api.polkamarkt.submitBuyTrade).not.toHaveBeenCalled();
+      }
+      if (change !== 'unmount') wrapper.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['account', 'signer', 'network', 'market', 'xorBalance', 'unmount', 'unchanged'] as const)(
     'revalidates a pending claim after wallet preparation when %s changes',
     async (change) => {
       vi.useFakeTimers();
@@ -792,6 +860,7 @@ describe('polkamarkt components', () => {
         expect(button.element.disabled).toBe(false);
         await button.trigger('click');
 
+        if (change === 'signer') mocks.api.address = 'cnOther';
         if (change === 'account') mocks.walletStore.address = 'different-account';
         if (change === 'network') mocks.walletStore.soraNetwork = 'testnet';
         if (change === 'xorBalance')
@@ -1012,6 +1081,43 @@ describe('polkamarkt components', () => {
     }
   });
 
+  it.each([
+    { mode: 'buy', field: 'outcome', value: 'No' },
+    { mode: 'buy', field: 'marketId', value: 2 },
+    { mode: 'buy', field: 'collateralIn', value: '999' },
+    { mode: 'buy', field: 'sharesOut', value: '0' },
+    { mode: 'sell', field: 'outcome', value: 'No' },
+    { mode: 'sell', field: 'marketId', value: 2 },
+    { mode: 'sell', field: 'sharesIn', value: '999' },
+    { mode: 'sell', field: 'collateralOut', value: '0' },
+  ])('rejects a $mode quote with an unusable $field', async ({ mode, field, value }) => {
+    vi.useFakeTimers();
+    const wrapper = mount(TradeTicket, { props: { market }, global: { stubs: globalStubs } });
+    try {
+      const amount = '1000000000000000000';
+      mocks.api.polkamarkt.getClaimableInfo.mockResolvedValue({ status: 'Open', yesShares: amount, noShares: '0' });
+      const buy = mode === 'buy';
+      const quote = buy ? mocks.api.polkamarkt.quoteBuyTrade : mocks.api.polkamarkt.quoteSellTrade;
+      quote.mockResolvedValue({
+        marketId: 1,
+        outcome: 'Yes',
+        ...(buy ? { collateralIn: amount, sharesOut: amount } : { sharesIn: amount, collateralOut: amount }),
+        [field]: value,
+      });
+      if (!buy) await wrapper.findAll('.trade-ticket__tabs button')[1].trigger('click');
+      await wrapper.get('.trade-field input').setValue('1');
+      await vi.advanceTimersByTimeAsync(301);
+      expect(quote).toHaveBeenCalledTimes(1);
+      expect(wrapper.get<HTMLButtonElement>('.trade-ticket__submit').element.disabled).toBe(true);
+      expect(wrapper.text()).toContain('polkamarkt.ticket.quoteUnavailable');
+      expect(mocks.api.polkamarkt.estimateBuyTradeNetworkFee).not.toHaveBeenCalled();
+      expect(mocks.api.polkamarkt.estimateSellTradeNetworkFee).not.toHaveBeenCalled();
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps a submitted Polkamarkt receipt visible until wallet history confirms the transaction', async () => {
     vi.useFakeTimers();
     try {
@@ -1054,6 +1160,14 @@ describe('polkamarkt components', () => {
 
       mocks.walletStore.history['tx-pending'] = { id: 'tx-pending', status: 'inblock' };
 
+      await wrapper.vm.$nextTick();
+      expect(wrapper.get('[data-testid="polkamarkt-ticket-receipt"]').text()).toContain(
+        'polkamarkt.ticket.txStatus.submitted'
+      );
+      expect(amountInput.element.value).toBe('1');
+      expect(wrapper.emitted('submitted')).toBeUndefined();
+      mocks.walletStore.history['tx-pending'] = { id: 'tx-pending', status: 'finalized' };
+
       await vi.waitFor(() =>
         expect(wrapper.get('[data-testid="polkamarkt-ticket-receipt"]').text()).toContain(
           'polkamarkt.ticket.txStatus.confirmed'
@@ -1062,6 +1176,89 @@ describe('polkamarkt components', () => {
       expect(wrapper.get<HTMLInputElement>('.trade-field input').element.value).toBe('');
       expect(wrapper.emitted('submitted')).toHaveLength(1);
     } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps a new draft intact when a previous trade finalizes and refreshes the share balance', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(TradeTicket, { props: { market }, global: { stubs: globalStubs } });
+    try {
+      mocks.api.polkamarkt.getClaimableInfo.mockResolvedValue({ status: 'Open', yesShares: '0', noShares: '0' });
+      mocks.withNotifications.mockImplementationOnce(async (handler) => {
+        await handler();
+        return { submitted: true, transaction: { id: 'pending-buy', status: 'broadcast' } };
+      });
+      const input = wrapper.get<HTMLInputElement>('.trade-field input');
+      await input.setValue('1');
+      await vi.advanceTimersByTimeAsync(301);
+      await wrapper.get('.trade-ticket__submit').trigger('click');
+      await flushPromises();
+      await input.setValue('2');
+      mocks.api.polkamarkt.getClaimableInfo.mockResolvedValue({
+        status: 'Open',
+        yesShares: '2000000000000000000',
+        noShares: '0',
+      });
+      mocks.walletStore.history['pending-buy'] = { id: 'pending-buy', status: 'finalized' };
+      await flushPromises();
+      expect(wrapper.emitted('submitted')).toHaveLength(1);
+      expect(input.element.value).toBe('2');
+      expect(wrapper.get('.trade-ticket__balances strong').text()).toBe('2');
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not report a failed claim as confirmed when it was included before failing', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(TradeTicket, {
+      props: { market: { ...market, status: 'Resolved' } },
+      global: { stubs: globalStubs },
+    });
+    try {
+      await vi.advanceTimersByTimeAsync(301);
+      await wrapper.get('.trade-ticket__claim-grid button').trigger('click');
+      await flushPromises();
+      expect(mocks.api.polkamarkt.claimMarket).toHaveBeenCalledWith(1);
+      mocks.walletStore.history['tx-polkamarkt'] = { id: 'tx-polkamarkt', status: 'error' };
+      await flushPromises();
+      expect(wrapper.get('[data-testid="polkamarkt-ticket-receipt"]').text()).toContain(
+        'polkamarkt.ticket.txStatus.failed'
+      );
+      expect(wrapper.emitted('submitted')).toBeUndefined();
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not restore a claim receipt after leaving and reconnecting the same account', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(TradeTicket, {
+      props: { market: { ...market, status: 'Resolved' } },
+      global: { stubs: globalStubs },
+    });
+    try {
+      const pending = Promise.withResolvers<void>();
+      mocks.withNotifications.mockImplementationOnce(async (handler) => {
+        await handler();
+        await pending.promise;
+        return { submitted: true, transaction: { id: 'prior-claim', status: 'finalized' } };
+      });
+      await vi.advanceTimersByTimeAsync(301);
+      await wrapper.get('.trade-ticket__claim-grid button').trigger('click');
+      expect(mocks.api.polkamarkt.claimMarket).toHaveBeenCalledWith(1);
+      mocks.walletStore.address = 'other';
+      await wrapper.vm.$nextTick();
+      mocks.walletStore.address = 'cnAccount';
+      pending.resolve();
+      await flushPromises();
+      expect(wrapper.find('[data-testid="polkamarkt-ticket-receipt"]').exists()).toBe(false);
+      expect(wrapper.emitted('submitted')).toBeUndefined();
+    } finally {
+      wrapper.unmount();
       vi.useRealTimers();
     }
   });
@@ -1124,7 +1321,7 @@ describe('polkamarkt components', () => {
       mocks.walletStore.history['tx-after-timeout'] = {
         id: 'tx-after-timeout',
         startTime: '1002',
-        status: 'inblock',
+        status: 'finalized',
         type: Operation.PolkamarktBuy,
         payload: { marketId: 1, outcome: 'Yes' },
       };
@@ -1491,8 +1688,8 @@ describe('polkamarkt components', () => {
     expect(wrapper.text()).toContain(market.title);
     expect(wrapper.text()).toContain('0.63 KUSD');
     expect(wrapper.find('.market-share__logo').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="market-share-chart-line"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="market-share-chart-no-line"]').exists()).toBe(true);
+    expect(wrapper.get('[data-testid="market-share-chart-line"]').attributes('data-polkamarkt-outcome')).toBe('YES');
+    expect(wrapper.get('[data-testid="market-share-chart-no-line"]').attributes('data-polkamarkt-outcome')).toBe('NO');
     expect(wrapper.get('[data-testid="market-share-grid-label-50"]').element.tagName).toBe('SPAN');
     expect(wrapper.find('svg [data-testid="market-share-grid-label-50"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="market-share-trade-link"]').attributes('href')).toBe(
@@ -1553,7 +1750,45 @@ describe('polkamarkt components', () => {
     }
   });
 
-  it('prepares the PNG before opening Telegram when native file sharing is unavailable', async () => {
+  it.each([
+    ['telegram', 'https://t.me/share/url'],
+    ['x', 'https://twitter.com/intent/tweet'],
+  ])('lets %s open the market link directly even when native file sharing is available', async (target, endpoint) => {
+    const share = vi.fn();
+    const { canvas, restore } = mockShareCanvas();
+    vi.stubGlobal('navigator', { canShare: () => true, share });
+    const wrapper = mount(MarketShareWidget, {
+      props: { compact: true, market, baseUrl: 'https://polkaswap.io/ipfs/root/#/polkamarkt' },
+      global: { stubs: globalStubs },
+    });
+
+    try {
+      const link = wrapper.get<HTMLAnchorElement>(`[data-testid="market-share-${target}"]`);
+      const url = new URL(link.element.href);
+      expect(url.origin + url.pathname).toBe(endpoint);
+      expect(url.searchParams.get('url')).toBe('https://polkaswap.io/ipfs/root/#/polkamarkt/1');
+      expect(url.searchParams.get('text')).toContain(market.title);
+      expect(link.attributes('target')).toBe('_blank');
+
+      // Observe whether the widget intercepted the click, then prevent navigation in the test.
+      let intercepted: boolean | undefined;
+      link.element.addEventListener('click', (event) => {
+        intercepted = event.defaultPrevented;
+        event.preventDefault();
+      });
+      await link.trigger('click');
+      expect(intercepted).toBe(false);
+      expect(canvas()).toBeUndefined();
+      expect(share).not.toHaveBeenCalled();
+      expect(link.text()).toBe(`polkamarkt.share.${target}`);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+      restore();
+    }
+  });
+
+  it('keeps the PNG download fallback separate from a subsequent Telegram link share', async () => {
     const share = vi.fn();
     const canShare = vi.fn().mockReturnValue(false);
     const shareDescriptor = Object.getOwnPropertyDescriptor(navigator, 'share');
@@ -1578,15 +1813,21 @@ describe('polkamarkt components', () => {
         global: { stubs: globalStubs },
       });
 
-      await wrapper.get('[data-testid="market-share-telegram"]').trigger('click');
+      await wrapper.get('[data-testid="market-share-native"]').trigger('click');
 
-      await vi.waitFor(() => expect(open).toHaveBeenCalled());
+      await vi.waitFor(() => expect(linkClick).toHaveBeenCalled());
       expect(share).not.toHaveBeenCalled();
       expect(createObjectUrl).toHaveBeenCalledWith(expect.any(Blob));
-      expect(linkClick).toHaveBeenCalled();
       expect(revokeObjectUrl).toHaveBeenCalledWith('blob:polkamarkt-share');
-      expect(open.mock.calls[0]?.[0]).toContain('https://t.me/share/url?');
       expect(wrapper.get('[data-testid="market-share-status"]').text()).toContain('polkamarkt.share.imageDownloaded');
+
+      const telegram = wrapper.get('[data-testid="market-share-telegram"]');
+      telegram.element.addEventListener('click', (event) => event.preventDefault());
+      await telegram.trigger('click');
+      await flushPromises();
+      expect(wrapper.find('[data-testid="market-share-status"]').exists()).toBe(false);
+      expect(linkClick).toHaveBeenCalledTimes(1);
+      expect(open).not.toHaveBeenCalled();
     } finally {
       if (shareDescriptor) Object.defineProperty(navigator, 'share', shareDescriptor);
       else Reflect.deleteProperty(navigator, 'share');
@@ -1604,15 +1845,19 @@ describe('polkamarkt components', () => {
     }
   });
 
-  it('creates an exact-size PNG share image', async () => {
+  it('creates an exact-size PNG with matching green YES and red NO lines, markers and cards', async () => {
     const originalCreateElement = document.createElement.bind(document);
+    const strokes: string[] = [];
+    const fills: string[] = [];
     const context = {
       arc: vi.fn(),
       beginPath: vi.fn(),
       clearRect: vi.fn(),
       closePath: vi.fn(),
       drawImage: vi.fn(),
-      fill: vi.fn(),
+      fill: vi.fn(function (this: CanvasRenderingContext2D) {
+        fills.push(String(this.fillStyle));
+      }),
       fillRect: vi.fn(),
       fillText: vi.fn(),
       lineTo: vi.fn(),
@@ -1620,7 +1865,9 @@ describe('polkamarkt components', () => {
       moveTo: vi.fn(),
       quadraticCurveTo: vi.fn(),
       setLineDash: vi.fn(),
-      stroke: vi.fn(),
+      stroke: vi.fn(function (this: CanvasRenderingContext2D) {
+        strokes.push(String(this.strokeStyle));
+      }),
     } as unknown as CanvasRenderingContext2D;
     let canvas: HTMLCanvasElement | undefined;
     let downloadLink: HTMLAnchorElement | undefined;
@@ -1665,7 +1912,10 @@ describe('polkamarkt components', () => {
       expect(canvas?.width).toBe(1337);
       expect(canvas?.height).toBe(753);
       expect(context.drawImage).toHaveBeenCalled();
-      expect(context.stroke).toHaveBeenCalled();
+      const green = '#54df96';
+      const red = '#ff7272';
+      expect(strokes.slice(-2)).toEqual([red, green]);
+      expect(fills.filter((color) => color === red || color === green)).toEqual([red, green, green, red]);
       const drawnText = (context.fillText as ReturnType<typeof vi.fn>).mock.calls.map(([text]) => text);
       expect(drawnText).not.toContain('polkamarkt.share.tradeLink');
       expect(downloadLink?.download).toBe('polkamarkt-market-1.png');
@@ -1802,6 +2052,171 @@ describe('polkamarkt components', () => {
     expect(mocks.api.polkamarkt.createCondition).not.toHaveBeenCalled();
   });
 
+  it('keeps creation fees bound to the latest draft even if an older estimate settles last', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(CreateMarketDialog, { props: { visible: true }, global: { stubs: globalStubs } });
+    try {
+      const previous = Promise.withResolvers<{ totalFee: string }>();
+      mocks.api.polkamarkt.estimateMarketCreationFee
+        .mockReturnValueOnce(previous.promise)
+        .mockResolvedValueOnce({ totalFee: '2000000000000000000' });
+      await wrapper.get('textarea').setValue('Will the first market launch?');
+      await vi.advanceTimersByTimeAsync(301);
+      await wrapper.get('textarea').setValue('Will the second market launch?');
+      await vi.advanceTimersByTimeAsync(301);
+      expect(wrapper.text()).toContain('2 XOR');
+      previous.resolve({ totalFee: '1000000000000000000' });
+      await flushPromises();
+      expect(wrapper.text()).toContain('2 XOR');
+      await wrapper.get('textarea').setValue('Will a third market launch?');
+      expect(wrapper.text()).not.toContain('2 XOR');
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it('blocks market creation while fees are pending or unavailable and until both balances cover the draft', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(CreateMarketDialog, { props: { visible: true }, global: { stubs: globalStubs } });
+    try {
+      const submit = wrapper.get('.create-market__button');
+      mocks.api.polkamarkt.estimateMarketCreationFee
+        .mockRejectedValueOnce(new Error('Fee unavailable'))
+        .mockResolvedValueOnce({ totalFee: '1000000000000000001' });
+      await wrapper.get('textarea').setValue('Will market creation succeed without a fee?');
+      await wrapper.get('form').trigger('submit');
+      expect(mocks.withNotifications).not.toHaveBeenCalled();
+      expect(submit.attributes('disabled')).toBeDefined();
+      await vi.advanceTimersByTimeAsync(301);
+      expect(submit.text()).toContain('provider.messages.notAvailable');
+      await wrapper.get('form').trigger('submit');
+      expect(mocks.withNotifications).not.toHaveBeenCalled();
+
+      const balances = mocks.walletStore.accountAssetsAddressTable;
+      balances[XOR.address] = { balance: { transferable: '1000000000000000000' } };
+      balances[KUSD.address] = { balance: { transferable: '5000000000000000000' } };
+      await wrapper.get('textarea').setValue('Will the full creation fee be available?');
+      await vi.advanceTimersByTimeAsync(301);
+      expect(submit.text()).toContain('polkamarkt.ticket.insufficientXor');
+      await wrapper.get('form').trigger('submit');
+      expect(mocks.withNotifications).not.toHaveBeenCalled();
+      balances[XOR.address] = { balance: { transferable: '1000000000000000001' } };
+      await wrapper.get('form').trigger('submit');
+      expect(mocks.api.polkamarkt.createMarket).toHaveBeenCalledTimes(1);
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it('distinguishes an explicit zero fee from a failed read and rejects malformed balances', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(CreateMarketDialog, { props: { visible: true }, global: { stubs: globalStubs } });
+    try {
+      const balances = mocks.walletStore.accountAssetsAddressTable;
+      balances[XOR.address] = { balance: { transferable: '0' } };
+      balances[KUSD.address] = { balance: { transferable: 'unavailable' } };
+      mocks.api.polkamarkt.estimateMarketCreationFee.mockResolvedValueOnce({
+        conditionFee: '0',
+        marketFee: '0',
+        totalFee: '0',
+      });
+      await wrapper.get('textarea').setValue('Will both network fees be waived for this market?');
+      await vi.advanceTimersByTimeAsync(301);
+      expect(wrapper.text()).toContain('0 XOR');
+      await wrapper.get('form').trigger('submit');
+      expect(mocks.withNotifications).not.toHaveBeenCalled();
+      balances[KUSD.address] = { balance: { transferable: '5000000000000000000' } };
+      await wrapper.get('form').trigger('submit');
+      expect(mocks.api.polkamarkt.createMarket).toHaveBeenCalledTimes(1);
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it('requires a complete, encodable close block and time for both creation transactions', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(CreateMarketDialog, { props: { visible: true }, global: { stubs: globalStubs } });
+    try {
+      await wrapper.get('textarea').setValue('Will the market close at the chosen block?');
+      await wrapper.get('input[type="datetime-local"]').setValue('3000-01-01T00:00');
+      await vi.advanceTimersByTimeAsync(301);
+      await wrapper.get('form').trigger('submit');
+      expect(mocks.withNotifications).not.toHaveBeenCalled();
+      await wrapper.get('[data-testid="polkamarkt-deadline-mode-block"]').trigger('click');
+      const input = wrapper.get('input[inputmode="numeric"]');
+      for (const invalid of ['4294967296', '9007199254740992', '14500.5', '14500e1', '7301', '']) {
+        await input.setValue(invalid);
+        await input.trigger('blur');
+        await vi.advanceTimersByTimeAsync(301);
+        expect((input.element as HTMLInputElement).value).toBe(invalid);
+        expect(wrapper.get('.create-market__preview').text()).toContain('"name":"polkamarkt.create.deadline"');
+        expect(wrapper.get('.create-market__button').attributes('disabled')).toBeDefined();
+        await wrapper.get('form').trigger('submit');
+      }
+      expect(mocks.api.polkamarkt.estimateMarketCreationFee).not.toHaveBeenCalled();
+      expect(mocks.withNotifications).not.toHaveBeenCalled();
+      await input.setValue('4294967295');
+      await vi.advanceTimersByTimeAsync(301);
+      await wrapper.get('form').trigger('submit');
+      expect(mocks.api.polkamarkt.createMarket).toHaveBeenCalledWith(
+        expect.objectContaining({ closeBlock: 4294967295 })
+      );
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['account', 'signer', 'network', 'endpoint', 'question', 'close', 'balance', 'xor', 'unchanged'] as const)(
+    'rechecks the market creation request after wallet preparation when %s changes',
+    async (change) => {
+      vi.useFakeTimers();
+      const wrapper = mount(CreateMarketDialog, { props: { visible: true }, global: { stubs: globalStubs } });
+      try {
+        const pending = Promise.withResolvers<void>();
+        mocks.withNotifications.mockImplementationOnce(async (handler) => {
+          await pending.promise;
+          try {
+            await handler();
+            return { submitted: true, transaction: { id: 'tx', status: 'finalized' } };
+          } catch {
+            return { submitted: false, transaction: { id: 'tx', status: 'error' } };
+          }
+        });
+        const question = 'Will the first market open next week?';
+        await wrapper.get('textarea').setValue(question);
+        await vi.advanceTimersByTimeAsync(301);
+        await wrapper.get('form').trigger('submit');
+        expect(mocks.withNotifications).toHaveBeenCalledTimes(1);
+        if (change === 'signer') mocks.api.address = 'cnOther';
+        if (change === 'account') mocks.walletStore.address = 'cnOther';
+        if (change === 'network') mocks.walletStore.soraNetwork = 'testnet';
+        if (change === 'endpoint') mocks.settingsStore.appConnection.connection.endpoint = 'wss://runtime-b';
+        if (change === 'question') await wrapper.get('textarea').setValue('Will an entirely different event occur?');
+        if (change === 'close') await wrapper.setProps({ visible: false });
+        if (change === 'balance')
+          mocks.walletStore.accountAssetsAddressTable[KUSD.address] = { balance: { transferable: '0' } };
+        if (change === 'xor')
+          mocks.walletStore.accountAssetsAddressTable[XOR.address] = { balance: { transferable: '0' } };
+        pending.resolve();
+        await flushPromises();
+        if (change === 'unchanged') {
+          expect(mocks.api.polkamarkt.createMarket).toHaveBeenCalledWith(expect.objectContaining({ question }));
+          expect(wrapper.emitted('created')).toEqual([[10]]);
+        } else {
+          expect(mocks.api.polkamarkt.createMarket).not.toHaveBeenCalled();
+          expect(wrapper.emitted('created')).toBeUndefined();
+        }
+      } finally {
+        wrapper.unmount();
+        vi.useRealTimers();
+      }
+    }
+  );
+
   it('keeps create-market values open when submission is rejected', async () => {
     mocks.withNotifications.mockResolvedValueOnce({
       submitted: false,
@@ -1813,6 +2228,7 @@ describe('polkamarkt components', () => {
     });
     const question = 'Will this market remain open after rejection?';
     await wrapper.get('textarea').setValue(question);
+    await vi.waitFor(() => expect(wrapper.get('.create-market__button').attributes('disabled')).toBeUndefined());
 
     await wrapper.get('form').trigger('submit');
 
@@ -1879,6 +2295,76 @@ describe('polkamarkt components', () => {
 
     expect(wrapper.text()).toContain(market.title);
     expect(wrapper.text()).toContain('polkamarkt.my.createdMarkets');
+  });
+
+  it.each(['runtime', 'api', 'indexer'] as const)(
+    'withdraws the old ticket and loads the selected market again when only the %s changes',
+    async (source) => {
+      mocks.route.params = { marketId: '1' };
+      const next = Promise.withResolvers<PolkamarktMarket[]>();
+      mocks.fetchMarkets.mockResolvedValueOnce([market]).mockReturnValueOnce(next.promise);
+      const wrapper = mount(PolkamarktPage, {
+        global: {
+          stubs: {
+            ...globalStubs,
+            MarketDetail: true,
+            TradeTicket: true,
+            MyPositionsPanel: true,
+            CreateMarketDialog: true,
+          },
+        },
+      });
+      try {
+        await flushPromises();
+        expect(wrapper.find('.polkamarkt__workspace').exists()).toBe(true);
+        expect(wrapper.vm.marketHistory).toHaveLength(2);
+        if (source === 'runtime') mocks.settingsStore.appConnection.connection.endpoint = 'wss://runtime-b';
+        if (source === 'api') Object.assign(mocks.settingsStore.appConnection.connection, { api: {} });
+        if (source === 'indexer') mocks.settingsStore.indexers.polkaswap.endpoint = '';
+        await flushPromises();
+        expect(wrapper.find('.polkamarkt__workspace').exists()).toBe(false);
+        expect(wrapper.vm.marketHistory).toEqual([]);
+        expect(mocks.fetchMarkets).toHaveBeenCalledTimes(2);
+        const replacement = { ...market, title: 'New market at the same chain ID' };
+        next.resolve([replacement]);
+        await flushPromises();
+        expect(wrapper.vm.selectedMarket).toEqual(replacement);
+      } finally {
+        wrapper.unmount();
+      }
+    }
+  );
+
+  it('does not show a previous market’s chart while the selected market history loads', async () => {
+    mocks.route.params = { marketId: '1' };
+    const next = Promise.withResolvers<Array<{ id: string; marketId: number; probability: number }>>();
+    const second = { ...market, id: 'm-2', chainId: 2, title: 'Second market' };
+    mocks.fetchMarkets.mockResolvedValueOnce([market, second]);
+    const wrapper = mount(PolkamarktPage, {
+      global: {
+        stubs: {
+          ...globalStubs,
+          MarketDetail: true,
+          TradeTicket: true,
+          MyPositionsPanel: true,
+          CreateMarketDialog: true,
+        },
+      },
+    });
+    try {
+      await flushPromises();
+      expect(wrapper.vm.marketHistory).toHaveLength(2);
+      mocks.fetchHistory.mockReturnValueOnce(next.promise);
+      wrapper.getComponent(MyPositionsPanel).vm.$emit('select', second);
+      await wrapper.vm.$nextTick();
+      expect(wrapper.vm.selectedMarket).toEqual(second);
+      expect(wrapper.vm.marketHistory).toEqual([]);
+      next.resolve([{ id: 'second', marketId: 2, probability: 41 }]);
+      await flushPromises();
+      expect(wrapper.vm.marketHistory).toEqual([{ id: 'second', marketId: 2, probability: 41 }]);
+    } finally {
+      wrapper.unmount();
+    }
   });
 
   it('loads markets and account activity on the native page', async () => {

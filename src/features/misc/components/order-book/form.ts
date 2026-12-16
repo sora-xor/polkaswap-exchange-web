@@ -20,7 +20,7 @@ export const formatOrderBookInputValue = (value: string, precision: number): str
  * Converts a base-asset amount into its slider percentage.
  */
 export const calculateOrderBookSliderPercent = (value: string, maxPossibleAmount: FPNumber): number => {
-  if (!value) return 0;
+  if (!value || !maxPossibleAmount.isGtZero()) return 0;
 
   return new FPNumber(value).div(maxPossibleAmount).mul(FPNumber.HUNDRED).toNumber();
 };
@@ -43,9 +43,8 @@ export const isOrderBookPriceUnique = (
   priceVolumes: ReadonlyArray<OrderBookPriceVolume>,
   statedPrice: string
 ): boolean => {
-  const prices = priceVolumes.map((priceVolume) => priceVolume[0].toString());
-
-  return !prices.includes(statedPrice);
+  const price = new FPNumber(statedPrice);
+  return !priceVolumes.some(([level]) => FPNumber.eq(level, price));
 };
 
 /**

@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { reactive } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Operation } from '@/lib/substrate/sdk';
@@ -43,10 +44,18 @@ vi.mock('@/lib/soraneo-wallet/src/util/storage', () => ({
 const reserveXorMock = vi.fn((amount: string) => ({ method: 'reserve', amount }));
 const unreserveXorMock = vi.fn((amount: string) => ({ method: 'unreserve', amount }));
 const submitExtrinsicMock = vi.fn(async () => undefined);
+const beforeSignMock = vi.fn();
 const notificationErrors: unknown[] = [];
 const pushMock = vi.fn();
-const routeMock = { name: 'ReferralBonding' };
+const routeMock = reactive({ name: 'ReferralBonding' });
 const accountPair = { address: 'referral-test-account' };
+const walletStore = reactive({
+  address: accountPair.address,
+  accountSource: 'extension',
+  soraNetwork: 'mainnet',
+  isLoggedIn: true,
+  fiatPriceObject: {},
+});
 
 const infoLineStub = {
   name: 'InfoLine',
@@ -61,6 +70,7 @@ const genericPageHeaderStub = {
 };
 
 const tokenInputStub = {
+  name: 'ReferralTokenInputStub',
   props: ['modelValue', 'balance', 'token', 'title', 'isMaxAvailable'],
   emits: ['update:modelValue', 'max'],
   template:
@@ -79,6 +89,9 @@ vi.mock('@/lib/soraneo-wallet/src/api', async () => {
 
   return {
     api: {
+      get address() {
+        return accountPair.address;
+      },
       referralSystem: new ReferralSystemModule({
         account: { pair: accountPair },
         api: { tx: { referrals: { reserve: reserveXorMock, unreserve: unreserveXorMock } } },
@@ -94,21 +107,21 @@ vi.mock('vue-router', () => ({
 }));
 
 const storeMocks = (() => {
-  const referralsStore = {
+  const referralsStore = reactive({
     amount: '0',
     setAmount: vi.fn(),
     resetAmount: vi.fn(),
-  };
+  });
 
-  const settingsStore = {
+  const settingsStore = reactive({
     shouldBalanceBeHidden: false,
     networkFees: {
       [Operation.ReferralReserveXor]: '5000000000',
       [Operation.ReferralUnreserveXor]: '1000000000',
-    },
-  };
+    } as Partial<Record<Operation, string>>,
+  });
 
-  const assetsStore = {
+  const assetsStore = reactive({
     xor: {
       ...XOR,
       balance: {
@@ -116,10 +129,14 @@ const storeMocks = (() => {
         bonded: '5000000000000000000',
       },
     },
-  };
+  });
 
   return { referralsStore, settingsStore, assetsStore };
 })();
+
+vi.mock('@/stores/wallet', () => ({
+  useWalletStore: () => walletStore,
+}));
 
 vi.mock('@/stores/referrals', () => ({
   __esModule: true,
@@ -147,6 +164,7 @@ vi.mock('@/composables/useTransaction', () => ({
     loading: { value: false },
     withNotifications: async (handler: () => Promise<void>) => {
       try {
+        await beforeSignMock();
         await handler();
       } catch (error) {
         notificationErrors.push(error);
@@ -196,7 +214,18 @@ describe('ReferralBonding view', () => {
     submitExtrinsicMock.mockResolvedValue(undefined);
     notificationErrors.length = 0;
     routeMock.name = 'ReferralBonding';
-    storeMocks.referralsStore.setAmount.mockClear();
+    accountPair.address = 'referral-test-account';
+    walletStore.address = accountPair.address;
+    beforeSignMock.mockReset();
+    storeMocks.settingsStore.networkFees = {
+      [Operation.ReferralReserveXor]: '5000000000',
+      [Operation.ReferralUnreserveXor]: '1000000000',
+    };
+    storeMocks.assetsStore.xor.balance.transferable = '10000000000000000000';
+    storeMocks.assetsStore.xor.balance.bonded = '5000000000000000000';
+    storeMocks.referralsStore.setAmount.mockImplementation((value: string) => {
+      storeMocks.referralsStore.amount = value;
+    });
     storeMocks.referralsStore.resetAmount.mockClear();
     storeMocks.referralsStore.amount = '0';
   });
@@ -208,6 +237,80 @@ describe('ReferralBonding view', () => {
     expect(actionButton.attributes('disabled')).toBeDefined();
     expect(actionButton.text()).toContain('buttons.enterAmount');
   });
+
+  it.each(['ReferralBonding', 'ReferralUnbonding'])('rejects a negative XOR amount on %s', async (route) => {
+    routeMock.name = route;
+    const wrapper = await mountView();
+    await wrapper.get('.token-input input').setValue('-1');
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+    await wrapper.get('.action-button').trigger('click');
+    expect(wrapper.find('.confirm-dialog').exists()).toBe(false);
+  });
+
+  it('distinguishes a missing bond fee from a zero quote and applies the exact maximum', async () => {
+    storeMocks.referralsStore.amount = '1';
+    delete storeMocks.settingsStore.networkFees[Operation.ReferralReserveXor];
+    const wrapper = await mountView();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+    expect(wrapper.text()).toContain('noDataText');
+    storeMocks.settingsStore.networkFees[Operation.ReferralReserveXor] = '0';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeUndefined();
+    const tokenInput = wrapper.getComponent({ name: 'ReferralTokenInputStub' });
+    expect(tokenInput.props('isMaxAvailable')).toBe(true);
+    await wrapper.get('.max-btn').trigger('click');
+    expect(storeMocks.referralsStore.amount).toBe('10');
+    expect(tokenInput.props('isMaxAvailable')).toBe(false);
+  });
+
+  it('allows full unbonding when the transferable balance exactly covers the fee', async () => {
+    routeMock.name = 'ReferralUnbonding';
+    storeMocks.assetsStore.xor.balance.transferable = '1000000000';
+    const wrapper = await mountView();
+    const tokenInput = wrapper.getComponent({ name: 'ReferralTokenInputStub' });
+    expect(tokenInput.props('isMaxAvailable')).toBe(true);
+    await wrapper.get('.max-btn').trigger('click');
+    expect(storeMocks.referralsStore.amount).toBe('5');
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeUndefined();
+    expect(tokenInput.props('isMaxAvailable')).toBe(false);
+  });
+
+  it('closes a stale unbond confirmation when the bonded balance drops below the amount', async () => {
+    routeMock.name = 'ReferralUnbonding';
+    storeMocks.referralsStore.amount = '3';
+    const wrapper = await mountView();
+    await wrapper.get('.action-button').trigger('click');
+    expect(wrapper.find('.confirm-dialog').exists()).toBe(true);
+    storeMocks.assetsStore.xor.balance.bonded = '2000000000000000000';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.confirm-dialog').exists()).toBe(false);
+    expect(wrapper.get('.action-button').attributes('disabled')).toBeDefined();
+    expect(submitExtrinsicMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['account', 'signer', 'route', 'fee', 'amount', 'balance'])(
+    'cancels a reviewed bond if the %s changes during wallet authorization',
+    async (change) => {
+      const authorization = Promise.withResolvers<void>();
+      beforeSignMock.mockReturnValueOnce(authorization.promise);
+      storeMocks.referralsStore.amount = '2';
+      const wrapper = await mountView();
+      await wrapper.get('.action-button').trigger('click');
+      await wrapper.get('.confirm-btn').trigger('click');
+      expect(beforeSignMock).toHaveBeenCalledTimes(1);
+      if (change === 'signer') accountPair.address = 'different-signer';
+      if (change === 'account') walletStore.address = 'another-account';
+      if (change === 'route') routeMock.name = 'ReferralUnbonding';
+      if (change === 'fee') storeMocks.settingsStore.networkFees[Operation.ReferralReserveXor] = '6000000000';
+      if (change === 'amount') storeMocks.referralsStore.amount = '3';
+      if (change === 'balance') storeMocks.assetsStore.xor.balance.transferable = '0';
+      authorization.resolve();
+      await flushPromises();
+      expect(submitExtrinsicMock).not.toHaveBeenCalled();
+      expect(storeMocks.referralsStore.resetAmount).not.toHaveBeenCalled();
+      expect(pushMock).not.toHaveBeenCalled();
+    }
+  );
 
   it.each([
     { route: 'ReferralBonding', method: 'reserve', operation: Operation.ReferralReserveXor, action: 'bond' },

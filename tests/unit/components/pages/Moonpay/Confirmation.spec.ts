@@ -49,41 +49,12 @@ vi.mock('@/stores/settings', () => ({
   useSettingsStore: () => hoisted.settingsStore,
 }));
 
-vi.mock('@/components/shared/Dialog/ConfirmBridgeTransaction.vue', () => ({
-  default: {
-    name: 'ConfirmBridgeTransactionDialogStub',
-    props: {
-      visible: {
-        type: Boolean,
-        default: false,
-      },
-      confirmButtonText: {
-        type: String,
-        default: '',
-      },
-      isSoraToEvm: {
-        type: Boolean,
-        default: false,
-      },
-      amount: String,
-      amount2: String,
-      asset: Object,
-      nativeAsset: Object,
-      network: String,
-      networkType: String,
-      externalNetworkFee: String,
-      soraNetworkFee: String,
-    },
-    emits: ['update:visible', 'confirm'],
-    template: `
-      <div class="confirm-bridge-dialog-stub">
-        <button class="emit-confirm" @click="$emit('confirm')" />
-        <button class="emit-visible" @click="$emit('update:visible', false)" />
-        <slot name="title" />
-        <slot name="content-title" />
-      </div>
-    `,
-  },
+vi.mock('@/composables/useNetworkFormatter', () => ({
+  useNetworkFormatter: () => ({ getNetworkIcon: () => '', getNetworkName: () => 'Ethereum' }),
+}));
+
+vi.mock('@/composables/useLoading', () => ({
+  useLoading: () => ({ loading: false, withLoading: (handler: () => Promise<void>) => handler() }),
 }));
 
 vi.mock('@/composables/useMoonpayBridge', () => ({
@@ -121,7 +92,21 @@ const nativeAssetData = {
 
 const createWrapper = () =>
   mount(MoonpayConfirmation, {
-    attrs: {},
+    global: {
+      stubs: {
+        DialogBase: { template: '<div><slot /><slot name="footer" /></div>' },
+        AccountConfirmationOption: true,
+        BridgeTransactionDetails: {
+          name: 'BridgeTransactionDetails',
+          props: ['nativeToken', 'externalNetworkFee', 'soraNetworkFee'],
+          template:
+            '<span class="fee">{{ externalNetworkFee }} {{ nativeToken?.symbol }} / {{ soraNetworkFee }}</span>',
+        },
+        's-button': true,
+        's-icon': true,
+        's-divider': true,
+      },
+    },
   });
 
 beforeEach(() => {
@@ -130,12 +115,12 @@ beforeEach(() => {
   moonpayStoreMock.confirmationVisibility = true;
   bridgeTransactionRef.value = {
     type: 'EthBridgeIncoming',
-    amount: '10',
-    amount2: '10',
+    amount: '1.234567',
+    amount2: '1.234560',
     assetAddress: assetData.address,
     externalNetwork: 'Ethereum',
     externalNetworkType: 'eth',
-    externalNetworkFee: '5',
+    externalNetworkFee: '1200000000000000',
     soraNetworkFee: '3',
     payload: {
       moonpayId: 'tx-1',
@@ -153,20 +138,8 @@ beforeEach(() => {
 describe('MoonpayConfirmation.vue', () => {
   it('derives modal data from bridge transaction state', () => {
     const wrapper = createWrapper();
-    const vm = wrapper.vm as unknown as {
-      modalData: Record<string, unknown>;
-    };
-
-    expect(vm.modalData).toMatchObject({
-      isSoraToEvm: false,
-      amount: '10',
-      amount2: '10',
-      network: 'Ethereum',
-      externalNetworkFee: '5',
-      soraNetworkFee: '3',
-    });
-    expect(vm.modalData.asset).toBe(assetData);
-    expect(vm.modalData.nativeAsset).toBe(nativeAssetData);
+    expect(wrapper.findAll('.token-value').map((value) => value.text())).toEqual(['1.234567', '1.234560']);
+    expect(wrapper.get('.fee').text()).toBe('0.0012 ETH / 0.000000000000000003');
     expect(getAssetMock).toHaveBeenCalledWith(assetData.address);
     expect(getAssetMock).toHaveBeenCalledWith(ETH.address);
   });

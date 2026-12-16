@@ -76,9 +76,8 @@ $tab-margin: 22px;
   .rewards-tabs__tabs {
     background-color: rgba(255, 255, 255, 0.03);
     height: $rewards-tabs-height;
-    margin-left: -$tab-margin;
+    margin-inline: -$tab-margin;
     margin-top: -$tab-margin;
-    width: calc(100% + $tab-margin * 2);
     border-bottom-left-radius: 0 !important;
     border-bottom-right-radius: 0 !important;
     &,
@@ -129,6 +128,7 @@ $tab-margin: 22px;
           overflow-x: hidden;
           text-transform: none;
           white-space: nowrap;
+          // The nav wrapper clips both outer corners, regardless of tab order.
           &,
           &.is-active {
             border-radius: 0;
@@ -138,13 +138,6 @@ $tab-margin: 22px;
             background-color: rgba(255, 255, 255, 0.04);
             color: var(--s-color-base-content-primary);
             opacity: 1;
-          }
-          &:first-child,
-          &:first-child.is-active {
-            border-top-left-radius: var(--s-border-radius-big);
-          }
-          &:last-child {
-            border-top-right-radius: var(--s-border-radius-big);
           }
         }
       }

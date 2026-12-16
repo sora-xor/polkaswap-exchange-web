@@ -57,8 +57,7 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount
-            v-if="row.priceUSDFormatted != null"
+          <formatted-amount v-if="row.priceUSDFormatted != null"
             is-fiat-value
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
@@ -135,8 +134,7 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount
-            v-if="row.tvlFormatted != null"
+          <formatted-amount v-if="row.tvlFormatted != null"
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
             fiat-default-rounding
@@ -164,9 +162,10 @@
 
 <script lang="ts" setup>
 import { KnownAssets } from '@/lib/substrate/sdk/assets/consts';
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 
 import { SortDirection } from '@soramitsu-ui/ui/types';
+import { useExploreMarketData } from '@/composables/useExploreMarketData';
 import { useExploreTable } from '@/composables/useExploreTable';
 import { useLoading } from '@/composables/useLoading';
 import { createCoalescedAsyncTask } from '@/utils/asyncTask';
@@ -226,7 +225,13 @@ const indexerEndpoint = computed(() => {
 
 const getAsset = (address?: string) => assetsStore.assetDataByAddress(address);
 const accountLiquidity = computed<readonly AccountLiquidity[]>(() => poolStore.accountLiquidity ?? []);
-const poolsData = ref<readonly PoolData[]>([]);
+const whitelistSignature = computed(() => whitelistAssets.value.map((asset) => asset.address).join(';'));
+const { data: poolsData, load } = useExploreMarketData<readonly PoolData[]>(
+  indexerEndpoint,
+  whitelistSignature,
+  [],
+  () => fetchPoolsData(allowedAssets.value)
+);
 
 const items = computed<PoolExploreTableItem[]>(() =>
   buildPoolTableItems({
@@ -267,15 +272,9 @@ const {
 } = table;
 
 const isLoggedIn = computed(() => walletStore.isLoggedIn);
-const whitelistSignature = computed(() => whitelistAssets.value.map((asset) => asset.address).join(';'));
 
 const updateExploreData = createCoalescedAsyncTask(async () => {
-  await withLoading(async () => {
-    await withParentLoading(async () => {
-      const data = await fetchPoolsData(allowedAssets.value);
-      poolsData.value = Object.freeze(data ?? []);
-    });
-  });
+  await withLoading(() => withParentLoading(load));
 });
 
 watch(

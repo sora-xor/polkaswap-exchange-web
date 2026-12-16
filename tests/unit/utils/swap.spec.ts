@@ -4,9 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { DifferenceStatus, calcFiatDifference, getDifferenceStatus, getVisibleSwapTokenBalance } from '@/utils/swap';
 
 describe('swap utils', () => {
-  it('returns zero fiat difference when either side is zero', () => {
-    expect(calcFiatDifference(FPNumber.ZERO, new FPNumber('10')).toString()).toBe('0');
-    expect(calcFiatDifference(new FPNumber('10'), FPNumber.ZERO).toString()).toBe('0');
+  it('cannot compare missing or invalid fiat values or a zero input', () => {
+    for (const invalid of [null, undefined, new FPNumber('-1'), new FPNumber('NaN'), new FPNumber('Infinity')]) {
+      expect(calcFiatDifference(invalid, FPNumber.ONE)).toBeNull();
+      expect(calcFiatDifference(FPNumber.ONE, invalid)).toBeNull();
+    }
+    expect(calcFiatDifference(FPNumber.ZERO, FPNumber.ONE)).toBeNull();
+  });
+
+  it('distinguishes a zero output value from no change and a gain', () => {
+    expect(calcFiatDifference(FPNumber.ONE, FPNumber.ZERO)?.toString()).toBe('-100');
+    expect(calcFiatDifference(FPNumber.ONE, FPNumber.ONE)?.toString()).toBe('0');
+    expect(calcFiatDifference(FPNumber.TWO, new FPNumber('2.25'))?.toString()).toBe('12.5');
   });
 
   it('resolves difference status thresholds', () => {

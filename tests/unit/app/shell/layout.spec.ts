@@ -236,6 +236,30 @@ describe('AppShellLayout', () => {
     wrapper.unmount();
   });
 
+  it('keeps the disclaimer outside the wallet loading area without remounting the wallet', async () => {
+    route.name = 'Wallet';
+    route.path = '/wallet';
+    appClasses.value = ['app-main', 'app-main--wallet'];
+    const wrapper = mount(AppShellLayout, {
+      global: {
+        stubs: {
+          'router-view': { template: '<div class="wallet-page" />' },
+          's-scrollbar': { template: '<div><slot /></div>' },
+        },
+      },
+    });
+    await vi.dynamicImportSettled();
+    const wallet = wrapper.get('.app-body-scrollbar .wallet-page').element;
+    expect(wrapper.find('.app-body > .app-disclaimer-stub + .app-body-scrollbar').exists()).toBe(true);
+
+    pageLoading.value = false;
+    effectiveDisclaimerVisibility.value = false;
+    await nextTick();
+    expect(wrapper.find('.app-disclaimer-stub').exists()).toBe(false);
+    expect(wrapper.get('.wallet-page').element).toBe(wallet);
+    wrapper.unmount();
+  });
+
   it('shares the active node trace between exchange routes and resets it on source changes or checkout', async () => {
     const wrapper = mount(AppShellLayout, {
       global: { stubs: { 'router-view': true, 's-scrollbar': true } },

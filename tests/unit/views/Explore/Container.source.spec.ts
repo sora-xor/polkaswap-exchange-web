@@ -22,9 +22,15 @@ describe('Explore container source', () => {
     expect(source).toContain('box-shadow: var(--s-shadow-element);');
     expect(source).toContain('height: 21px;');
     expect(source).toContain('border: 0 none var(--s-color-base-content-primary);');
-    expect(source).toContain(':deep(.explore-search.s-input .s-input__prefix) {');
-    expect(source).toContain('position: absolute;');
     expect(source).not.toContain('border: 1px solid rgba(163, 164, 168, 0.6);');
     expect(source).not.toContain('1px 1px 5px rgb(255, 255, 255)');
+  });
+
+  it('leaves the icon at the start of the padded SearchInput content', async () => {
+    const source = await readFile(viewPath, 'utf8');
+
+    expect(source).not.toContain('.explore-search.s-input .s-input__prefix');
+    expect(source).toMatch(/\.explore-search\.s-input \.el-input__inner\)\s*\{[^}]*padding: 0 26px;/);
+    expect(source).toMatch(/\.el-input__inner:placeholder-shown\)\s*\{[^}]*padding-right: 0;/);
   });
 });

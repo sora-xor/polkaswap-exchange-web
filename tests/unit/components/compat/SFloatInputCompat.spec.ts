@@ -7,6 +7,125 @@ import { clampDecimalInput } from '@/lib/soramitsu-ui/components/Input/amountBou
 
 describe('SFloatInput', () => {
   it.each([
+    ['0', '0', '0', '0'],
+    ['100', '100', '100', '100'],
+    ['1.25', '1.25', '1,25', '1,25'],
+    ['10000000', '9999999', '9999999', '9.999.999'],
+  ])('keeps seven successive nines in sync with a maximum of %s', async (max, canonical, focused, blurred) => {
+    const wrapper = mount(SFloatInput, {
+      props: { max, decimals: 18, formatOnBlur: true, delimiters: { decimal: ',', thousand: '.' } },
+    });
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    for (const digit of '9999999') {
+      input.element.value += digit;
+      await input.trigger('input');
+      expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([input.element.value.replace(',', '.')]);
+    }
+    expect(input.element.value).toBe(focused);
+    await input.trigger('change');
+    await input.trigger('blur');
+    expect(wrapper.emitted('change')).toEqual([[canonical]]);
+    expect(input.element.value).toBe(blurred);
+    wrapper.unmount();
+  });
+
+  it.each(['1,25', '1.25'])('keeps %s exact while typing, on change and after blur in a comma locale', async (edit) => {
+    const wrapper = mount(SFloatInput, {
+      props: { hasLocaleString: true, decimals: 2, delimiters: { decimal: ',', thousand: '.' } },
+    });
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    for (const character of edit) {
+      input.element.value += character;
+      await input.trigger('input');
+    }
+    await input.trigger('change');
+    await input.trigger('blur');
+    expect(input.element.value).toBe('1,25');
+    expect(wrapper.emitted('update:modelValue')).toEqual([['1'], ['1.'], ['1.2'], ['1.25']]);
+    expect(wrapper.emitted('change')).toEqual([['1.25']]);
+    wrapper.unmount();
+  });
+
+  it.each([
+    ['1.25', '1.25', '1,25'],
+    ['0.000001', '0.000001', '0,000001'],
+    ['0.001', '0.001', '0,001'],
+    ['.5', '0.5', '0,5'],
+    ['-1234.567', '-1234.567', '-1.234,567'],
+    ['1.234', '1234', '1.234'],
+    ['1.234.567', '1234567', '1.234.567'],
+    ['1.234,50', '1234.50', '1.234,50'],
+    ['1,25', '1.25', '1,25'],
+  ])('distinguishes pasted decimals from German grouping in %s', async (paste, canonical, display) => {
+    const wrapper = mount(SFloatInput, {
+      props: {
+        hasLocaleString: true,
+        formatOnBlur: true,
+        decimals: 18,
+        delimiters: { decimal: ',', thousand: '.' },
+      },
+    });
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    await input.setValue(paste);
+    await input.trigger('blur');
+    expect(wrapper.emitted('update:modelValue')).toEqual([[canonical]]);
+    expect(wrapper.emitted('change')).toEqual([[canonical]]);
+    expect(input.element.value).toBe(display);
+    wrapper.unmount();
+  });
+
+  it.each([
+    [',', '.', '1.234,50', '1234,50'],
+    [',', '\u202f', '1\u202f234,50', '1234,50'],
+    ['.', ',', '1,234.50', '1234.50'],
+  ])('accepts grouped %s decimal input without enabling blur grouping', async (decimal, thousand, paste, display) => {
+    const wrapper = mount(SFloatInput, {
+      props: { hasLocaleString: true, decimals: 2, delimiters: { decimal, thousand } },
+    });
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    await input.setValue(paste);
+    await input.trigger('blur');
+    expect(input.element.value).toBe(display);
+    expect(wrapper.emitted('update:modelValue')).toEqual([['1234.50']]);
+    expect(wrapper.emitted('change')).toEqual([['1234.50']]);
+    wrapper.unmount();
+  });
+
+  it('keeps the browser number model in decimal-point notation even in a grouping locale', async () => {
+    const wrapper = mount(SFloatInput, {
+      props: { type: 'number', delimiters: { decimal: ',', thousand: '.' } },
+    });
+    const input = wrapper.get('input');
+    await input.setValue('1.25');
+    await input.trigger('blur');
+    expect(input.element.value).toBe('1.25');
+    expect(wrapper.emitted('update:modelValue')).toEqual([['1.25']]);
+    wrapper.unmount();
+  });
+
+  it('rechecks a changed bound on blur against the canonical model and leaves plain text untouched', async () => {
+    const delimiters = { decimal: ',', thousand: '.' };
+    const wrapper = mount(SFloatInput, { props: { hasLocaleString: true, delimiters, value: '1.25' } });
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    await wrapper.setProps({ max: '1.20' });
+    await input.trigger('blur');
+    expect(input.element.value).toBe('1,20');
+    expect(wrapper.emitted('update:modelValue')).toEqual([['1.20']]);
+    wrapper.unmount();
+
+    const plain = mount(SFloatInput, { props: { delimiters, value: 'version 1.25' } });
+    await plain.get('input').trigger('blur');
+    expect(plain.get('input').element.value).toBe('version 1.25');
+    expect(plain.emitted('update:modelValue')).toBeUndefined();
+    plain.unmount();
+  });
+
+  it.each([
     ['max', '123456789012345678.123456789012345679', '123456789012345678.123456789012345678'],
     ['max', '123456789012345678.123456789012345677', '123456789012345678.123456789012345677'],
     ['min', '123456789012345678.123456789012345677', '123456789012345678.123456789012345678'],

@@ -55,6 +55,8 @@ body {
   &.app-loading-overlay .el-loading-spinner {
     position: absolute;
     top: 50%;
+    // Anchor the centering margin to the left edge even in RTL layouts.
+    left: 0;
     margin-top: calc(var(--s-size-medium) / -2);
   }
 }

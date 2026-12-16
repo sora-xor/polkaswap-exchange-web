@@ -3,6 +3,7 @@ import { FPNumber } from '@/lib/substrate/sdk';
 import { mount } from '@vue/test-utils';
 import { computed } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import buySellSource from '@/features/misc/components/order-book/BuySell.vue?raw';
 import pairListPopoverSource from '@/features/misc/components/order-book/Popovers/PairListPopover.vue?raw';
 
 import type { OrderBook, OrderBookId } from '@/lib/substrate/liquidity-proxy';
@@ -133,6 +134,25 @@ describe('PairListPopover.vue', () => {
       },
     });
   };
+
+  it('frames the pair picker with one padded, rounded border on the popover panel', () => {
+    const panel = buySellSource.match(/\.order-book-whitelist\.el-popover\s*\{([^}]+)\}/)?.[1];
+
+    expect(buySellSource).toContain('popper-class="order-book-whitelist"');
+    expect(panel).toContain('padding: $inner-spacing-mini 0;');
+    expect(panel).toContain('border: 1px solid');
+    expect(panel).toContain('border-radius: var(--s-border-radius-small);');
+  });
+
+  it('keeps the title outside the scrolling table and pads the current STable rows', async () => {
+    const wrapper = await createWrapper();
+    const table = wrapper.get('.orderbook-whitelist-table');
+    expect(table.attributes('adapt-breakpoint')).toBe('0');
+    expect(wrapper.get('.order-book-popover__title').element.nextElementSibling).toBe(table.element);
+    expect(pairListPopoverSource).toMatch(/\.orderbook-whitelist-table\s*\{[^}]*max-height:[^}]*overflow: auto;/);
+    expect(pairListPopoverSource).toMatch(/\.s-table__header-wrapper\s*\{[^}]*position: sticky;/);
+    expect(pairListPopoverSource).toMatch(/\.s-table__td\s*\{[^}]*padding-block: \$inner-spacing-mini;/);
+  });
 
   it('builds formatted table items from order book state', async () => {
     const wrapper = await createWrapper();

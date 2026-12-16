@@ -28,7 +28,7 @@ const SRadioBody: FunctionalComponent<Props> = (props, { attrs, slots }) => {
       attrs
     ),
     [
-      h('div', { class: 'flex space-x-2 items-center' }, [
+      h('div', { class: 'flex gap-2 items-center' }, [
         ...(slots.atom?.() ?? []),
         h(
           'label',

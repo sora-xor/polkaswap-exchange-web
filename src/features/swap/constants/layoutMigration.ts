@@ -57,9 +57,33 @@ const LEGACY_SWAP_LAYOUTS: ResponsiveLayouts = {
 };
 
 /**
- * Moves legacy Swap layouts past the removed Customize row once. Presence of
- * that row is the migration marker; hidden widgets and desktop edits survive.
+ * Widen a saved desktop layout only when every visible card still uses its original column.
+ * Compact the chart and history together only if they still form the old default pair.
  */
+function widenDefaultColumns(
+  point: BreakpointKey,
+  widgets: Layout,
+  defaults: ReadonlyMap<string, LayoutWidget>
+): Layout {
+  if (point !== 'md' && point !== 'lg') return widgets;
+
+  const previous = point === 'md' ? { left: 2, right: 8, width: 6 } : { left: 4, right: 12, width: 8 };
+  const left = defaults.get(SwapWidgets.Form)?.x;
+  const chart = widgets.find(({ i }) => i === SwapWidgets.Chart);
+  const history = widgets.find(({ i }) => i === SwapWidgets.Transactions);
+  const defaultPair = chart?.y === 0 && chart.h === 20 && history?.y === 20 && history.h === 20;
+  const widened: Layout = [];
+  for (const widget of widgets) {
+    const target = defaults.get(widget.i);
+    if (!target || widget.w !== previous.width) return widgets;
+    if (widget.x !== (target.x === left ? previous.left : previous.right)) return widgets;
+    const useDefaultSize = defaultPair && (widget === chart || widget === history);
+    widened.push(useDefaultSize ? { ...widget, ...target } : { ...widget, x: target.x, w: target.w });
+  }
+  return widened;
+}
+
+/** Repairs runaway Transactions heights, widens unchanged columns and removes the legacy Customize row. */
 export function migrateSwapLayouts(stored: ResponsiveLayouts): ResponsiveLayouts {
   const migrated: ResponsiveLayouts = {};
 
@@ -67,14 +91,23 @@ export function migrateSwapLayouts(stored: ResponsiveLayouts): ResponsiveLayouts
     const source = stored[point];
     if (!Array.isArray(source)) continue;
 
-    const widgets = source.filter((widget): widget is LayoutWidget => Boolean(widget && typeof widget.i === 'string'));
+    const defaults = DEFAULT_SWAP_LAYOUTS[point] ?? [];
+    const defaultById = new Map(defaults.map((widget) => [widget.i, widget]));
+    const historyHeight = defaultById.get(SwapWidgets.Transactions)?.h;
+    const widgets = source
+      .filter((widget): widget is LayoutWidget => Boolean(widget && typeof widget.i === 'string'))
+      .map((widget) => {
+        // Keep the original resize-loop threshold even where the new card takes fewer rows.
+        if (widget.i === SwapWidgets.Transactions && historyHeight && widget.h > 40) {
+          return { ...widget, h: historyHeight };
+        }
+        return widget;
+      });
     if (!widgets.some((widget) => widget.i === SwapWidgets.Customise)) {
-      migrated[point] = widgets;
+      migrated[point] = widenDefaultColumns(point, widgets, defaultById);
       continue;
     }
 
-    const defaults = DEFAULT_SWAP_LAYOUTS[point] ?? [];
-    const defaultById = new Map(defaults.map((widget) => [widget.i, widget]));
     const retained = widgets.filter((widget) => widget.i !== SwapWidgets.Customise && defaultById.has(widget.i));
 
     if (point === 'xs' || point === 'xss') {

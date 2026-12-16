@@ -1,0 +1,130 @@
+{
+  "study": "sora-v2-xor-dai-forward-v1",
+  "frozenAt": 1797339283173,
+  "lastInspectedAt": 1797336000000,
+  "cutoff": 1797339600000,
+  "firstWarmupClose": 1796742000000,
+  "firstScoredClose": 1797343200000,
+  "lastScoredClose": 1799758800000,
+  "windowHours": [
+    168,
+    336
+  ],
+  "candidates": [
+    {
+      "id": "studio:super-smart-flex:168/50:2",
+      "family": "reversion",
+      "amount": "3",
+      "rules": {
+        "version": 1,
+        "entry": {
+          "operator": "all",
+          "conditions": [
+            {
+              "kind": "deviation",
+              "window": 168,
+              "direction": "below",
+              "threshold": "50"
+            }
+          ]
+        },
+        "exit": null
+      },
+      "positionMode": "round-trip",
+      "exitFloor": "quote-target",
+      "quotePolicy": "super-smart-pulse"
+    },
+    {
+      "id": "studio:super-smart-flex:168/50:2",
+      "family": "reversion",
+      "amount": "3",
+      "rules": {
+        "version": 1,
+        "entry": {
+          "operator": "all",
+          "conditions": [
+            {
+              "kind": "deviation",
+              "window": 168,
+              "direction": "below",
+              "threshold": "50"
+            }
+          ]
+        },
+        "exit": null
+      },
+      "positionMode": "round-trip",
+      "exitFloor": "quote-target",
+      "quotePolicy": "super-smart-guarded"
+    }
+  ],
+  "costs": {
+    "ordinary": {
+      "networkFeeXor": "0.100020612589707326",
+      "sellNetworkFeeXor": "0.100020612589707326",
+      "slippagePercent": "0.5",
+      "swapFeePercent": "0.6",
+      "sellSwapFeePercent": "0.6"
+    },
+    "higher": {
+      "networkFeeXor": "0.125025765737134158",
+      "sellNetworkFeeXor": "0.125025765737134158",
+      "slippagePercent": "1",
+      "swapFeePercent": "0.6",
+      "sellSwapFeePercent": "0.6"
+    }
+  },
+  "scenarios": [
+    {
+      "lagHours": 1,
+      "exitDepthPercent": 100
+    },
+    {
+      "lagHours": 2,
+      "exitDepthPercent": 100
+    },
+    {
+      "lagHours": 1,
+      "exitDepthPercent": 50
+    }
+  ],
+  "capital": "10",
+  "feeBudget": "2",
+  "impactCeilingPercent": 20,
+  "assets": [
+    {
+      "address": "0x0200000000000000000000000000000000000000000000000000000000000000",
+      "symbol": "XOR",
+      "decimals": 18
+    },
+    {
+      "address": "0x0200060000000000000000000000000000000000000000000000000000000000",
+      "symbol": "DAI",
+      "decimals": 18
+    }
+  ],
+  "genesisHash": "0x7e4e32d0feafd4f9c9414b0be86373f9a1efa904809b683453a9af6856d38ad5",
+  "denominator": "100000000000000000000000000000000000000",
+  "files": {
+    "scripts/bots/super-smart-forward.ts": "5c5b8fa6973735ec487fcb4b3bca0f56e1b9924f84f0e1084938c849e38dd73e",
+    "scripts/bots/super-smart-capture.ts": "53fc9fd917137821cfe22fb1c5ca4d134b7044690df95308027aea30b12c18a0",
+    "src/features/bot-trading/quant-loop.ts": "0f64add8442510f007b7fb250477351d3a2a65314e30b2f9092d233c0daa2940",
+    "src/features/bot-trading/quant-studio.ts": "1ce131a8334d78bd9f7acec42006b06dfe32319616bff223b7aa858baff657a4",
+    "src/features/bot-trading/strategy-rules.ts": "686ea8ce73df1b99dc7c0c4a1fa9877315f1063e602cf5b2f687edd25e8d373e",
+    "src/features/bot-trading/quote-target.ts": "5d420edb69977615e9a3de6247e630508992cb35fd3a53c39d7db046c859208f",
+    "src/features/bot-trading/guarded-order.ts": "6dc96e222c0764a9c0b9c1426f53c23608e7e506540c3da45038a207b01c681c",
+    "src/features/bot-trading/liquidation.ts": "7f8d3993b5e30d9a5f91f421a4896a32db1187a049c143ade47ade14a2cc0115",
+    "src/features/bot-trading/pool-history.ts": "c01fab3d39a010c3e34591f1571d2ab3e39c93e80d67a345c67fae8e952961eb",
+    "src/features/bot-trading/engine.ts": "b1b1555c0ae53bb63b711b0e679f5f3d59c692503c167422110a80fcc1625e2a",
+    "src/features/bot-trading/amounts.ts": "d00d87dc8a68340fedbb3fa1ba91ae73dbe5bd9b07697d762829cfe4fee8cf1a",
+    "src/features/bot-trading/allocation.ts": "5669711464e66f4fe253da20c102129fda75f3f2b8cab6532ec63440ccf57811",
+    "src/features/bot-trading/types.ts": "314ccb6201ec0bb31263f97aa1e3a2907c76be9d85654bd5daaeac378421adf0",
+    "src/lib/substrate/sdk/assets/consts.ts": "96ea9e40f8dfb4c81362f98f37e8bdb40d8e07b9643b5f33ff4769525acc6045",
+    "src/lib/substrate/sdk/assets/types.ts": "29dd9dbfca73e40f63bddc8dbd4fa90bd7fca204cfb9b2ad9eaf0641bbf46e3c",
+    "src/lib/substrate/math/index.ts": "2c50f8636d03b2bb912566eb51c4a4ce2d608406635f73162ae78b42c2e67497",
+    "tests/fixtures/bot-trading/xorDaiSuperPulse20261215.json": "d3bb0ac1644f4a23349bd0c7427ca3c30e21a3a4a5e9c67813773ba71dd2113a",
+    "tests/fixtures/bot-trading/mainnetFees20260914.json": "a9da42d63ca167ffa277be6a907f16ac0f4bc4010d2b07a46202d6e9cd9f4e6c",
+    "tsconfig.json": "b340dfd076760a362a2a4986d39df6c9df8c896c629ad9f22e70ea42ba39e8dc",
+    "yarn.lock": "b598170462cc2c9b21f0371ced8923cd2b2cc5ca5b521bd0ecaaec9b4b3c4952"
+  }
+}

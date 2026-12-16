@@ -179,19 +179,16 @@ function arc(from: number, to: number): string {
   .gauge--entry .gauge-knob-glow {
     animation: gauge-pulse 1.8s ease-in-out infinite;
     animation-play-state: var(--quant-motion, running);
-    transform-box: fill-box;
-    transform-origin: center;
   }
 }
+/* Scaling the filtered SVG circle triggers layout every frame. Only fade its glow. */
 @keyframes gauge-pulse {
   0%,
   100% {
     opacity: 0.55;
-    transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.35);
   }
 }
 </style>

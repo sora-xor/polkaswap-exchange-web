@@ -35,6 +35,7 @@
     "taira:proposal": "tsx ./scripts/sorafs/deploy.ts proposal --torii-url https://taira.sora.org --chain-id 809574f5-fee7-5e69-bfcf-52451e42d50f --network-prefix 369 --env-config env.taira.json",
     "taira:publish": "tsx ./scripts/sorafs/deploy.ts publish --torii-url https://taira.sora.org --chain-id 809574f5-fee7-5e69-bfcf-52451e42d50f --network-prefix 369 --env-config env.taira.json",
     "taira:probe": "tsx ./scripts/sorafs/deploy.ts probe --torii-url https://taira.sora.org --chain-id 809574f5-fee7-5e69-bfcf-52451e42d50f --network-prefix 369",
+    "stats:status": "node ./scripts/ops/stats-status.mjs",
     "ipfs:check": "node ./scripts/ipfs/check-browser.js",
     "ipfs:check:electron": "electron ./scripts/ipfs/check-electron.js",
     "ci:nightly": "yarn test:translation && yarn build:vue3",

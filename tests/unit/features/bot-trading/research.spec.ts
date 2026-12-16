@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { XOR, VAL } from '@/lib/substrate/sdk/assets/consts';
+import { DAI, XOR, VAL } from '@/lib/substrate/sdk/assets/consts';
 import { FPNumber } from '@/lib/substrate/math';
 import { toCodec } from '@/features/bot-trading/amounts';
 import { decimalRatio, runBacktest } from '@/features/bot-trading/engine';
@@ -42,6 +42,292 @@ const source = (prices: string[]): ResearchSource => ({
 const fp = (amount: string) => new FPNumber(amount, 36);
 
 describe('bot research replay', () => {
+  it('uses both directions of the replay scenario for XOR round trips and retains a declined entry', () => {
+    const input = settings({
+      capital: '10',
+      tradePercent: 20,
+      slippagePercent: '0.5',
+      sellNetworkFeeXor: '0.2',
+      sellSwapFeePercent: '0.5',
+      priceImpactPercent: '0.1',
+      sellPriceImpactPercent: '0.2',
+    });
+    const strategy = createResearchBot(input, assets, NOW).strategy;
+    strategy.kind = 'rules';
+    strategy.positionMode = 'round-trip';
+    strategy.rules = {
+      version: 1,
+      entry: { operator: 'all', conditions: [{ kind: 'deviation', window: 2, direction: 'below', threshold: '-10' }] },
+      exit: { operator: 'all', conditions: [{ kind: 'deviation', window: 2, direction: 'above', threshold: '8' }] },
+    };
+    const history = source(['3', '1', '1', '2', '2']);
+    const run = (patch: Partial<ResearchSettings>) =>
+      runResearch({ ...input, ...patch }, assets, history, NOW, { strategy });
+    expect(run({}).tradeMarkers.map((trade) => trade.action)).toEqual(['buy', 'sell']);
+    for (const patch of [{ sellPriceImpactPercent: '5' }, { sellSwapFeePercent: '5' }, { feeBudgetXor: '0.29' }]) {
+      const blocked = run(patch);
+      expect(blocked.result.trades).toBe(0);
+      expect(blocked.candidates[1]).toMatchObject({ selected: false, reason: 'bots.flow.budgetSkipped' });
+    }
+  });
+
+  it.each([
+    { first: '2', close: '0.52', reason: 'bots.events.breakEven', withinLimit: true },
+    { first: '4', close: '1', reason: 'bots.flow.budgetSkipped', withinLimit: false },
+  ])('traces the full open lot when a sale is rejected by $reason', ({ first, close, reason, withinLimit }) => {
+    const input = settings({ capital: '10', tradePercent: 20, slippagePercent: '0.5', sellNetworkFeeXor: '0.2' });
+    const strategy = createResearchBot(input, assets, NOW).strategy;
+    strategy.kind = 'rules';
+    strategy.positionMode = 'round-trip';
+    strategy.exitFloor = 'lot-cost';
+    strategy.rules = {
+      version: 1,
+      entry: { operator: 'all', conditions: [{ kind: 'trend', window: 2, direction: 'below' }] },
+      exit: { operator: 'all', conditions: [{ kind: 'trend', window: 2, direction: 'above' }] },
+    };
+    const run = runResearch(input, assets, source([first, '1', '0.5', close, '1']), NOW, { strategy });
+    const lot = toCodec('3.98', VAL.decimals);
+    const rejected = run.candidates.at(-1)!;
+    expect(rejected).toMatchObject({ action: 'sell', selected: false, amount: '3.98', reason, pnl: '-0.2199' });
+    expect(rejected.checks.find((check) => check.key === 'tradeLimit')).toMatchObject({
+      assetAddress: VAL.address,
+      actual: lot,
+      passed: withinLimit,
+    });
+    expect(run.tradeMarkers).toMatchObject([{ action: 'buy', outputCodec: lot }]);
+    expect(run.result.portfolio).toMatchObject({
+      holdings: { [XOR.address]: toCodec('7.9', XOR.decimals), [VAL.address]: lot },
+      feesPaidCodec: toCodec('0.1', XOR.decimals),
+      trades: 1,
+    });
+  });
+
+  it('records declined quote targets with their actual direction and excludes their fills and fees', () => {
+    const input = settings({ capital: '10', tradePercent: 20, slippagePercent: '0.5', sellNetworkFeeXor: '0.2' });
+    const strategy = createResearchBot(input, assets, NOW).strategy;
+    strategy.kind = 'rules';
+    strategy.positionMode = 'round-trip';
+    strategy.exitFloor = 'quote-target';
+    strategy.rules = {
+      version: 1,
+      entry: { operator: 'all', conditions: [{ kind: 'deviation', window: 2, direction: 'below', threshold: '-10' }] },
+      exit: null,
+    };
+    const observed = source(['3', '1', '1.6', '3', '1', '1', '1.21', '1.22']);
+    expect(() => runResearch({ ...input, sellNetworkFeeXor: undefined }, assets, observed, NOW, { strategy })).toThrow(
+      'bots.errors.quote'
+    );
+    const run = runResearch(input, assets, observed, NOW, { strategy });
+    expect(run.candidates.filter((c) => c.reason === 'bots.events.quoteSkipped')).toMatchObject([
+      { action: 'buy', amount: '2', price: '1.6', selected: false },
+      { action: 'sell', amount: '1.99', price: '1.21', selected: false },
+    ]);
+    expect(run.tradeMarkers).toMatchObject([
+      { action: 'buy', outputCodec: toCodec('1.99', VAL.decimals) },
+      { action: 'sell', outputCodec: toCodec('2.415661', XOR.decimals) },
+    ]);
+    expect(run.costs.networkFeeXor).toBe('0.3');
+    expect(run.result.portfolio.holdings).toEqual({
+      [XOR.address]: toCodec('10.115661', XOR.decimals),
+      [VAL.address]: '0',
+    });
+    expect(run.result).toEqual(
+      runBacktest(run.bot, run.source.history, {
+        slippagePercent: input.slippagePercent,
+        feeCodec: toCodec('0.1', XOR.decimals),
+        sellFeeCodec: toCodec('0.2', XOR.decimals),
+      })
+    );
+  });
+
+  it.each([
+    { policy: 'swing-return', trades: 2, fees: '0.3' },
+    { policy: 'swing-premium', trades: 1, fees: '0.1' },
+    { policy: 'range-switch', trades: 1, fees: '0.1' },
+    { policy: 'active-range', trades: 2, fees: '0.3' },
+  ] as const)(
+    'uses the $policy decision reference and exit target in both replay paths',
+    ({ policy, trades, fees }) => {
+      const input = settings({ capital: '10', tradePercent: 20, slippagePercent: '0.5', sellNetworkFeeXor: '0.2' });
+      const strategy = createResearchBot(input, assets, NOW).strategy;
+      strategy.kind = 'rules';
+      strategy.positionMode = 'round-trip';
+      strategy.exitFloor = 'quote-target';
+      strategy.quotePolicy = policy;
+      strategy.rules = {
+        version: 1,
+        entry: {
+          operator: 'all',
+          conditions: [{ kind: 'deviation', window: 168, direction: 'below', threshold: '50' }],
+        },
+        exit: null,
+      };
+      const initial = policy.startsWith('swing-') ? '1.4' : '1.22';
+      const observed = source([...Array<string>(168).fill(initial), '1', '1.22']);
+      const run = runResearch(input, assets, observed, NOW, { strategy });
+      expect(run.bot.strategy.quotePolicy).toBe(policy);
+      expect(run.tradeMarkers[0]).toMatchObject({ action: 'buy', outputCodec: toCodec('1.99', VAL.decimals) });
+      expect(run.tradeMarkers).toHaveLength(trades);
+      expect(run.costs.networkFeeXor).toBe(fees);
+      expect(run.candidates.at(-1)).toMatchObject({ action: 'sell', selected: trades === 2 });
+      expect(run.result).toEqual(
+        runBacktest(run.bot, run.source.history, {
+          slippagePercent: input.slippagePercent,
+          feeCodec: toCodec('0.1', XOR.decimals),
+          sellFeeCodec: toCodec('0.2', XOR.decimals),
+        })
+      );
+    }
+  );
+
+  it('allows a shorter Super Smart study but rejects hidden gaps within the hourly series', () => {
+    const pair = [XOR, DAI];
+    const input = settings({ assetOutAddress: DAI.address, capital: '10', tradePercent: 20, sellNetworkFeeXor: '0.1' });
+    const strategy = createResearchBot(input, pair, NOW).strategy;
+    strategy.kind = 'rules';
+    strategy.positionMode = 'round-trip';
+    strategy.exitFloor = 'quote-target';
+    strategy.quotePolicy = 'super-smart';
+    strategy.rules = {
+      version: 1,
+      entry: { operator: 'all', conditions: [{ kind: 'deviation', window: 168, direction: 'below', threshold: '50' }] },
+      exit: null,
+    };
+    const observed = source(['2.4', ...Array<string>(167).fill('2'), ...Array<string>(13).fill('1.6')]);
+    const run = () => runResearch(input, pair, observed, NOW, { strategy });
+    observed.history.missing = 1;
+    expect(run().tradeMarkers.map((trade) => trade.action)).toEqual(['buy', 'sell']);
+    observed.history.missing = 0;
+    observed.history.candles.splice(120, 1);
+    expect(run).toThrow('bots.errors.history');
+  });
+
+  it.each([
+    'super-smart-flex',
+    'super-smart-adaptive',
+    'super-smart-shield',
+    'super-smart-edge',
+    'super-smart-pulse',
+  ] as const)(
+    'uses actual %s size for fills and blocked bids in both historical engines without saved fee evidence',
+    (policy) => {
+      const pair = [XOR, DAI];
+      const input = settings({
+        assetOutAddress: DAI.address,
+        capital: '10',
+        tradePercent: 30,
+        slippagePercent: '0.5',
+        sellNetworkFeeXor: '0.1',
+      });
+      const strategy = createResearchBot(input, pair, NOW).strategy;
+      strategy.kind = 'rules';
+      strategy.positionMode = 'round-trip';
+      strategy.exitFloor = 'quote-target';
+      strategy.quotePolicy = policy;
+      strategy.rules = {
+        version: 1,
+        entry: {
+          operator: 'all',
+          conditions: [{ kind: 'deviation', window: 168, direction: 'below', threshold: '50' }],
+        },
+        exit: null,
+      };
+      const observed = source(['2.4', ...Array<string>(167).fill('2'), ...Array<string>(13).fill('1.6')]);
+      const run = runResearch(input, pair, observed, NOW, { strategy });
+      expect(run.bot.research).toBeUndefined();
+      expect(run.bot.strategy.amount).toBe('3');
+      expect(run.tradeMarkers).toMatchObject([
+        { action: 'buy', inputCodec: toCodec('2', XOR.decimals) },
+        { action: 'sell', inputCodec: toCodec('1.24375', DAI.decimals) },
+      ]);
+      expect(run.result).toEqual(
+        runBacktest(run.bot, run.source.history, {
+          slippagePercent: input.slippagePercent,
+          feeCodec: toCodec('0.1', XOR.decimals),
+          sellFeeCodec: toCodec('0.1', XOR.decimals),
+        })
+      );
+      const blocked = runResearch({ ...input, feeBudgetXor: '0.19' }, pair, observed, NOW, { strategy });
+      expect(blocked.candidates[167]).toMatchObject({
+        selected: false,
+        amount: '2',
+        reason: 'bots.flow.budgetSkipped',
+      });
+      expect(blocked.tradeMarkers).toHaveLength(0);
+      const holdout = runResearch({ ...input, validation: 'holdout' }, pair, observed, NOW, { strategy });
+      expect(holdout.validation.folds[0].testEvidence!.benchmark?.trades).toBe(1);
+      observed.history.candles.splice(120, 1);
+      expect(() => runResearch(input, pair, observed, NOW, { strategy })).toThrow('bots.errors.history');
+    }
+  );
+
+  it('uses the selected hourly horizon and actual fill times across research, validation and backtest', () => {
+    const input = settings({ capital: '10', tradePercent: 20, slippagePercent: '0.5', sellNetworkFeeXor: '0.2' });
+    const strategy = createResearchBot(input, assets, NOW).strategy;
+    strategy.kind = 'rules';
+    strategy.positionMode = 'round-trip';
+    strategy.exitFloor = 'quote-target';
+    strategy.quotePolicy = 'session-swing';
+    strategy.rules = {
+      version: 1,
+      entry: { operator: 'all', conditions: [{ kind: 'deviation', window: 168, direction: 'below', threshold: '50' }] },
+      exit: null,
+    };
+    const run = (history: ResearchSource) => {
+      const study = runResearch(input, assets, history, NOW, { strategy });
+      const trades: BacktestTrade[] = [];
+      const standard = runBacktest({ ...study.bot, sessionExpiresAt: 1 }, study.source.history, {
+        slippagePercent: input.slippagePercent,
+        feeCodec: toCodec('0.1', XOR.decimals),
+        sellFeeCodec: toCodec('0.2', XOR.decimals),
+        onTrade: (trade) => trades.push(trade),
+      });
+      expect(standard).toEqual(study.result);
+      expect(trades).toEqual(study.tradeMarkers);
+      return study;
+    };
+    const warmup = Array<string>(168).fill('1.5');
+    const late = run(source([...warmup, ...Array<string>(12).fill('1')]));
+    expect(late.tradeMarkers).toHaveLength(0);
+    expect(late.candidates.at(-12)).toMatchObject({
+      action: 'buy',
+      selected: false,
+      reason: 'bots.events.quoteSkipped',
+    });
+    expect(late.costs.networkFeeXor).toBe('0');
+    const timely = run(source([...warmup, ...Array<string>(13).fill('1')]));
+    expect(timely.tradeMarkers).toMatchObject([
+      { action: 'buy', timestamp: NOW - 13 * HOUR, outputCodec: toCodec('1.99', VAL.decimals) },
+      { action: 'sell', timestamp: NOW - 6 * HOUR, outputCodec: toCodec('1.98005', XOR.decimals) },
+    ]);
+    expect(timely.result.portfolio.holdings[XOR.address]).toBe(toCodec('9.68005', XOR.decimals));
+    expect(timely.candidates.at(-7)).toMatchObject({
+      action: 'sell',
+      selected: false,
+      reason: 'bots.events.quoteSkipped',
+    });
+    expect(timely.candidates.at(-5)).toMatchObject({
+      action: 'buy',
+      selected: false,
+      reason: 'bots.events.quoteSkipped',
+    });
+    const gapped = source([...warmup, '1', ...Array<string>(66).fill('1.22')]);
+    gapped.history.missing = gapped.history.candles.splice(169, 58).length;
+    expect(run(gapped).tradeMarkers).toMatchObject([
+      { action: 'buy', timestamp: NOW - 67 * HOUR },
+      { action: 'sell', timestamp: NOW - 7 * HOUR, outputCodec: toCodec('2.415661', XOR.decimals) },
+    ]);
+    // The first 181 closes form the training period. Its final six slots settle independently.
+    const study = runResearch(
+      { ...input, validation: 'holdout', trainPercent: 80 },
+      assets,
+      source([...warmup, ...Array<string>(59).fill('1')]),
+      NOW,
+      { strategy }
+    );
+    expect(study.validation.folds[0].train.portfolio).toEqual(timely.result.portfolio);
+  });
+
   it('replays exact composed levels with next-close fills and the shared standalone accounting', () => {
     const input = settings({ preset: 'dca' });
     const strategy = createResearchBot(input, assets, NOW).strategy;
@@ -91,7 +377,7 @@ describe('bot research replay', () => {
     expect(run.validation.folds).toHaveLength(3);
     for (const fold of run.validation.folds) {
       expect(fold.searchCount).toBe(1);
-      expect(fold.testEvidence.warmupCandles).toBe(2);
+      expect(fold.testEvidence?.warmupCandles).toBe(2);
       expect(fold.test.trades).toBeGreaterThan(0);
       expect(fold.test.equity[1].value).toBe(run.result.equity[0].value);
       expect(fold.test.equity[2].value).not.toBe(fold.test.equity[1].value);

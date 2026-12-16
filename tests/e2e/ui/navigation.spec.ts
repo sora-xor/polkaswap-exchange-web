@@ -927,6 +927,24 @@ test('toggles slippage tolerance section in swap form', async ({ page }) => {
   await slippageToggle.click();
   await expect(slippageWrap).toBeVisible();
 
+  const custom = slippageWrap.getByRole('textbox', { name: /slippage tolerance/i });
+  await expect(custom).toBeVisible();
+  await expect(custom).toHaveValue('');
+  await expect(custom).toHaveAttribute('placeholder', '0.01–10%');
+  await expect(custom).toHaveCSS('height', '32px');
+  await custom.click();
+  await custom.pressSequentially('1.25');
+  await custom.blur();
+  await expect(custom).toHaveValue('1.25%');
+  await expect(slippageWrap.getByRole('tab', { selected: true })).toHaveCount(0);
+  await slippageWrap.getByRole('tab', { name: '0.1%', exact: true }).click();
+  await expect(custom).toHaveValue('');
+  await expect(slippageToggle).toContainText('0.1%');
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  await expect(slippageWrap.getByRole('tab', { name: '1%', exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(custom).toBeInViewport({ ratio: 1 });
+
   await slippageToggle.click();
   await expect(slippageWrap).toBeHidden();
 
@@ -1068,6 +1086,28 @@ test('keeps language dialog within viewport on extra narrow mobile screens', asy
   await expect(languageDialogCard).toBeVisible();
   await expectLocatorBoxWithinViewport(languageDialogCard);
   await expectNoHorizontalOverflow(page);
+
+  const list = languageDialogCard.locator('.select-language-scrollbar .el-scrollbar__wrap');
+  const search = languageDialogCard.getByRole('textbox');
+  const rows = languageDialogCard.getByRole('radio');
+  await expect(page.locator('.dialog-wrapper__overlay')).toHaveCSS('backdrop-filter', 'none');
+  await expect(list).toHaveCSS('overscroll-behavior-y', 'none');
+  await list.hover();
+  const searchBounds = await search.boundingBox();
+  await page.mouse.wheel(0, 3000);
+  await expect(rows.last()).toBeInViewport({ ratio: 1 });
+  expect(await search.boundingBox()).toEqual(searchBounds);
+  await page.mouse.wheel(0, -3000);
+  await expect(rows.first()).toBeInViewport({ ratio: 1 });
+
+  const offsets = await rows.evaluateAll((items) =>
+    items.map((row) => {
+      const radio = row.querySelector('.s-radio-atom')!.getBoundingClientRect();
+      const label = row.querySelector('.select-language-item')!.getBoundingClientRect();
+      return Math.abs(radio.top + radio.height / 2 - (label.top + label.height / 2));
+    })
+  );
+  expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
 
   await page.keyboard.press('Escape');
   await expect(languageDialog).toHaveCount(0);

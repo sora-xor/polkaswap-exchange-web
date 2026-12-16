@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy';
-import { Subject } from 'rxjs';
+import { Subject, type Observer, type Unsubscribable } from 'rxjs';
 import { computed, defineComponent, h, nextTick, reactive, ref } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -59,11 +59,16 @@ const queuedRecounts: Array<() => Promise<void>> = [];
 const connectSoraWalletMock = vi.fn(() => {
   isSoraAccountDialogVisibleRef.value = true;
 });
+type QuoteStream = { subscribe(observer: Observer<SwapQuoteData>): Unsubscribable };
 const quoteSubscribeMock = vi.fn(() => ({ unsubscribe: vi.fn() }));
-const getDexesSwapQuoteObservableMock = vi.fn(() => ({ subscribe: quoteSubscribeMock }));
+const getDexesSwapQuoteObservableMock = vi.fn<(from: string, to: string) => QuoteStream | null>(() => ({
+  subscribe: quoteSubscribeMock,
+}));
 const checkSwapMock = vi.fn(async () => false);
 const swapUpdateMock = vi.fn(async () => undefined);
 const dexUpdateMock = vi.fn(async () => undefined);
+const swapMath = new SwapModule({} as never);
+const slippageTolerance = '0.1';
 
 const swapStoreMock = reactive({
   swapQuote: null as null,
@@ -74,7 +79,17 @@ const swapStoreMock = reactive({
   priceImpact: '0',
   amountWithoutImpact: '1000000000000000000',
   selectedDexId: 0,
-  minMaxReceived: '9',
+  get minMaxReceived(): string {
+    if (!tokenFromRef.value || !tokenToRef.value) return '0';
+    return swapMath.getMinMaxValue(
+      tokenFromRef.value,
+      tokenToRef.value,
+      fromValueRef.value,
+      toValueRef.value,
+      this.isExchangeB,
+      slippageTolerance
+    );
+  },
   liquidityProviderFee: '0',
   price: '10',
   priceReversed: '0.1',
@@ -131,6 +146,8 @@ const swapStoreMock = reactive({
     const to = tokenToRef.value;
     tokenFromRef.value = to;
     tokenToRef.value = from;
+    // The real store waits for pair watchers to run before the action resolves.
+    await nextTick();
   }),
   reset: vi.fn(),
 });
@@ -352,7 +369,7 @@ vi.mock('@/stores/settings', () => ({
         return feeRef.value;
       },
     },
-    slippageTolerance: '0.1',
+    slippageTolerance,
     get debugEnabled() {
       return debugEnabledRef.value;
     },
@@ -1218,10 +1235,30 @@ describe('SwapFormWidget quote subscription lifecycle', () => {
     expect(wrapper.get('[data-test-name="confirmSwap"]').attributes('disabled')).toBeUndefined();
   });
 
+  it('checks each DEX once and replaces the quote stream only once when reversing the pair', async () => {
+    const { wrapper, stream } = await mountReady();
+    const reversed = new Subject<SwapQuoteData>();
+    getDexesSwapQuoteObservableMock.mockClear().mockImplementation(() => reversed);
+    checkSwapMock.mockClear();
+
+    await wrapper.get('[data-test-name="switchToken"]').trigger('click');
+    await flushPromises();
+
+    expect(stream.observed).toBe(false);
+    expect(reversed.observed).toBe(true);
+    expect(getDexesSwapQuoteObservableMock).toHaveBeenCalledTimes(1);
+    expect(getDexesSwapQuoteObservableMock).toHaveBeenCalledWith('0xto', '0xfrom');
+    const dexes = [DexId.XOR, DexId.XSTUSD, DexId.KUSD, DexId.VXOR];
+    expect(checkSwapMock).toHaveBeenCalledTimes(dexes.length);
+    for (const dex of dexes) expect(checkSwapMock).toHaveBeenCalledWith('0xto', '0xfrom', dex);
+    wrapper.unmount();
+    expect(reversed.observed).toBe(false);
+  });
+
   it('ignores late stream callbacks from a superseded token pair', async () => {
     const callbacks: Array<{ next: (value: SwapQuoteData) => void }> = [];
     getDexesSwapQuoteObservableMock.mockImplementation(() => ({
-      subscribe: (observer: any) => {
+      subscribe: (observer) => {
         callbacks.push(observer);
         return { unsubscribe: vi.fn() };
       },
@@ -1260,6 +1297,27 @@ describe('SwapFormWidget quote subscription lifecycle', () => {
     expect(executeSwapMock).toHaveBeenCalledTimes(2);
     expect(wrapper.emitted('submitted')).toEqual([[{ expectedXor: '19.98', transactionHash }]]);
   });
+
+  it.each([
+    { exactOutput: true, expectedXor: '20.000000000000000001' },
+    { exactOutput: false, expectedXor: '19.980000000000000001' },
+  ])(
+    'keeps the reviewed purchase output across quote updates with exactOutput=$exactOutput',
+    async ({ exactOutput, expectedXor }) => {
+      const { wrapper, stream } = await mountReady({ purchasePurpose: 'xor' });
+      const output = '20.000000000000000001';
+      if (exactOutput) wrapper.findAllComponents(TokenInputStub)[1].vm.$emit('update:model-value', output);
+      else stream.next(createDexQuoteData(output));
+      await flushPromises();
+      await wrapper.get('[data-test-name="confirmSwap"]').trigger('click');
+      executeSwapMock.mockImplementationOnce(async () => stream.next(createDexQuoteData('30')));
+      wrapper.getComponent({ name: 'SwapConfirmStub' }).vm.$emit('confirm');
+      await flushPromises();
+      expect(executeSwapMock.mock.calls[0][5]).toBe(exactOutput);
+      expect(wrapper.emitted('submitted')).toEqual([[{ expectedXor }]]);
+      wrapper.unmount();
+    }
+  );
 
   it('omits an unsigned history ID from the submitted event', async () => {
     const { wrapper } = await mountReady();

@@ -11,7 +11,7 @@
         <div class="points__header">
           <div class="points__header-heading">
             <h2>{{ t('points.title') }}</h2>
-            <h3 v-if="!loading && isLoggedIn && pointsReady && pointsForCards">{{ formattedTotalPoints }}</h3>
+            <h3 v-if="showPoints">{{ formattedTotalPoints }}</h3>
           </div>
         </div>
       </template>
@@ -27,15 +27,14 @@
           </s-button>
         </div>
         <p
-          v-else-if="!pointsReady || !pointsForCards"
-          v-loading="loading"
-          data-testid="points-unavailable"
+          v-else-if="!showPoints"
+          :data-testid="checkingPoints ? 'points-loading' : 'points-unavailable'"
           role="status"
         >
-          {{ t('points.personalUnavailable') }}
+          {{ t(checkingPoints ? 'mst.loading' : 'points.personalUnavailable') }}
         </p>
         <a
-          v-if="!pointsReady || !pointsForCards || categoryPoints === pointSystemCategory.tasks"
+          v-if="!showPoints || categoryPoints === pointSystemCategory.tasks"
           class="points__soratopia s-flex"
           rel="nofollow noopener"
           target="_blank"
@@ -46,7 +45,7 @@
             <span class="points__soratopia-text">Soratopia</span>
           </span>
         </a>
-        <section v-if="!isLoggedIn || !pointsReady || !pointsForCards" aria-labelledby="points-activities">
+        <section v-if="!showPoints" aria-labelledby="points-activities">
           <h3 id="points-activities">{{ t('points.activityGuide') }}</h3>
           <ul class="points__activity-list">
             <li v-for="(activity, name) in categoriesPointSystem" :key="name">
@@ -58,7 +57,7 @@
             </li>
           </ul>
         </section>
-        <div v-else v-loading="loading" :class="['points__content', { 'points__content--loading': loading }]">
+        <div v-else class="points__content">
           <s-tabs v-model="categoryPoints" type="rounded" class="points__tabs">
             <s-tab :label="t('points.yourTasks').toUpperCase()" name="tasks">
               <s-scrollbar
@@ -179,6 +178,11 @@ const accountIdentity = computed(() =>
 let dataGeneration = 0;
 let liquidityGeneration = 0;
 const getAsset = (addr?: string) => assetsStore.assetDataByAddress(addr) as Nullable<AccountAsset>;
+
+/** Only show totals and cards together, after the current account passes verification. */
+const showPoints = computed(() => isLoggedIn.value && pointsReady.value && pointsForCards.value !== null);
+/** Rechecking an account after a balance change clears the cards but retains its metadata. */
+const checkingPoints = computed(() => loading.value || (pointsReady.value && pointsForCards.value === null));
 
 const totalPoints = computed(() => {
   if (!pointsForCards.value) return 0;
@@ -383,14 +387,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
-.container .points .el-loading-mask {
-  backdrop-filter: blur(2px);
-  background-color: rgba(255, 255, 255, 0.08);
-  border-radius: inherit;
-  margin-left: calc(0px - $inner-spacing-small);
-  width: calc(100% + $inner-spacing-big);
-}
-
 .points__tabs {
   .el-tabs__header {
     margin-bottom: $inner-spacing-small;
@@ -556,10 +552,6 @@ $points-card-min-width: 258px;
   &__content {
     min-width: 0;
     width: 100%;
-
-    &--loading {
-      min-height: $scrollbar-loader-height;
-    }
   }
   &__task-list {
     display: flex;

@@ -38,10 +38,7 @@ describe('PolkaswapPriceModule', () => {
       fetchAllEntities: vi.fn(),
     };
     const module = new PolkaswapPriceModule(root as never);
-    mocks.parsePriceStreamUpdateMock
-      .mockReturnValueOnce({})
-      .mockReturnValueOnce({ zero: '0' })
-      .mockReturnValueOnce(null);
+    mocks.parsePriceStreamUpdateMock.mockReturnValueOnce({}).mockReturnValueOnce({ zero: '0' }).mockReturnValueOnce(null);
     await expect(module.getFiatPriceObject()).resolves.toEqual({});
     const replace = vi.fn();
     await expect(module.getFiatPriceUpdates(false, replace)).resolves.toEqual({ zero: '0' });
@@ -61,11 +58,7 @@ describe('PolkaswapPriceModule', () => {
     mocks.parsePriceStreamUpdateMock.mockReturnValueOnce({ xor: 'codec:1.23' });
 
     await expect(module.getFiatPriceObject()).resolves.toEqual({ xor: 'codec:1.23' });
-    expect(root.request).toHaveBeenCalledWith(
-      expect.anything(),
-      {},
-      { requestPolicy: 'network-only', retryPendingCore: true }
-    );
+    expect(root.request).toHaveBeenCalledWith(expect.anything(), {}, { requestPolicy: 'network-only', retryPendingCore: true });
     expect(mocks.parsePriceStreamUpdateMock).toHaveBeenCalledWith({ raw: 'payload' });
   });
 
@@ -114,9 +107,6 @@ describe('PolkaswapPriceModule', () => {
     mocks.parsePriceStreamUpdateMock.mockReturnValueOnce({ live: '2' }).mockReturnValueOnce(null);
     notify(parse({ pricesExact: { live: '2' } }));
     notify(parse({ data: { stale: '0' } }));
-    expect(handler.mock.calls).toEqual([
-      [{ live: '2' }, true],
-      [null, false],
-    ]);
+    expect(handler.mock.calls).toEqual([[{ live: '2' }, true], [null, false]]);
   });
 });

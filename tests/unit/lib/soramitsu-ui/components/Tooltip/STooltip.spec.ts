@@ -17,6 +17,35 @@ describe('STooltip', () => {
     document.body.innerHTML = '';
   });
 
+  it('can also open on focus, close on blur and stay hidden while its menu is open', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(STooltip, {
+      attachTo: document.body,
+      props: { content: 'Scan QR' },
+      slots: { default: '<button>Scan QR</button>' },
+      global: { stubs: { 's-popover-panel': false } },
+    });
+
+    const button = wrapper.get('button');
+    await button.trigger('focusin');
+    expect(document.querySelector('.s-tooltip-popper')).toBeNull();
+    await button.trigger('focusout');
+
+    await wrapper.setProps({ showOnFocus: true });
+    await button.trigger('focusin');
+    expect(document.querySelector('.s-tooltip-popper')?.textContent).toContain('Scan QR');
+    await button.trigger('focusout');
+    await vi.runOnlyPendingTimersAsync();
+    expect(document.querySelector('.s-tooltip-popper')).toBeNull();
+
+    await showHoverTooltip(wrapper);
+    expect(document.querySelector('.s-tooltip-popper')).not.toBeNull();
+    await wrapper.setProps({ disabled: true });
+    await button.trigger('focusin');
+    await showHoverTooltip(wrapper);
+    expect(document.querySelector('.s-tooltip-popper')).toBeNull();
+  });
+
   it('teleports hover content to the overlay layer with custom popper classes', async () => {
     vi.useFakeTimers();
 

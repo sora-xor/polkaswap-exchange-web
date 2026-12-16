@@ -1,53 +1,191 @@
 {
-  "checkedAt": "2026-09-30T08:36:15.934449+00:00",
-  "goalStatus": "active",
+  "checkedAt": "2026-12-14T23:56:59Z",
+  "goalStatus": "blocked",
+  "completionStatus": "incomplete_awaiting_official_responses",
+  "resumedAtDate": "2026-10-28",
+  "resumedFromStatus": "blocked",
+  "previousGoalTurnClassification": "no_new_official_response",
+  "currentGoalTurnClassification": "no_new_official_response",
   "documentFreeCounts": {
-    "not_supported": 69,
-    "supported": 113,
-    "unresolved": 21
+    "not_supported": 73,
+    "supported": 123,
+    "unresolved": 7
+  },
+  "allRetainedDocumentFreeCounts": {
+    "not_supported": 73,
+    "supported": 123,
+    "unresolved": 7
   },
   "coverageValidated": 203,
+  "retainedCoverageValidated": 203,
+  "coverageMeaning": "Configured shipping routes, regardless of the global disabled store gate. No destination is completed merely because a carrier rate exists.",
+  "currentlyEnabledDestinationCount": 0,
+  "storeEnabled": false,
   "liveChangesMade": false,
-  "newlySupported": [
-    "AG",
-    "BB",
-    "BH",
-    "BQ",
-    "DM",
-    "ER",
+  "newlySupported": [],
+  "newlyExcluded": [],
+  "countryDecisionsChanged": false,
+  "restoredConfiguredDestinations": [
+    "AS",
+    "FM",
     "GU",
-    "GW",
-    "KM",
-    "KN",
-    "MV",
-    "MZ",
-    "PF",
-    "QA",
-    "SR",
-    "UG",
-    "VC"
-  ],
-  "newlyExcluded": [
-    "AE",
-    "AF",
-    "BS",
-    "CG",
-    "ET",
-    "IQ",
+    "MH",
     "MP",
-    "OM",
-    "TC",
-    "TO"
+    "PR",
+    "PW",
+    "US",
+    "VI"
   ],
-  "materialProgressThisPass": true,
-  "evidenceImprovedThisPass": true,
-  "previousGoalTurnClassification": "resumed_fresh_audit",
+  "removedConfiguredDestinations": [],
+  "materialProgressThisPass": false,
+  "evidenceImprovedThisPass": false,
+  "progressExplanation": "Original Gmail profile verified; all ten tracked threads and cumulative searches including Spam checked. The same nine sent messages and PNG automatic reply remain, and all 32 broad-search IDs match the last completed check. No new official reply or audit delivery failure was found. Historical Curaçao failure evidence is preserved. Independent continuity QA passed. All seven countries remain unresolved; no user action is required.",
   "blockedAuditConsecutiveTurns": 0,
   "blockedAuditReason": null,
-  "progressExplanation": "Current official-source recovery and independent legal-scope review supplied 27 defensible operating-decision changes from the resumed baseline: 17 supported and 10 excluded. The goal stays active with 21 unresolved destinations. Complete current Bahrain, Maldives, Ethiopia, Iraq, Jordan, Uganda, Guinea and Vatican sources replaced specific retrieval gaps; research attempts and unresolved legal scope do not count as completed countries. No live shipping changes.",
-  "reviewScope": "Japan-origin paid personal postal factory-sealed100g steamed/rolled/dried pure Camellia sinensis sencha. No special permits, certificates, registration or advance authority notice. Ordinary customs declaration, invoice and routine arrival inspection permitted.",
-  "decisionInferenceCaveat": "AG/BB/SR rely on explicitly stated combined domestic-law/international-processing interpretations. QA combines actual Customs commodity-agency allocation with the personal food-guide waiver. PF applies currently maintained postal cooked-plant-food guidance to actual steam manufacture. AF/CG/OM are independently excluded on express conservative personal-scope interpretations of food/general-import permission; agricultural classification is kept separate. BS requires aseptic AND hermetic/vacuum packaging for the published food-permit waiver; ordinary factory sealing does not establish that condition. KM/MZ/ER use operative national standards/risk provisions, while GU/BQ/KN/VC/GW apply the actual domestic processing/risk definition with manufacture/ISPM32 tea as technical facts. These are explicit general-category legal inferences. MP/TO are conservative exclusions under actual affirmative permit clauses, with contrary processing/admissibility provisions retained. MP allows oral or written authorization; mandatory advance/written permission is not asserted for every small parcel. BH/MV/DM apply domestic scope and manufacture as explicit legal-category inferences, not individualized tea rulings. ET/AE/IQ/TC exclusions are conservative interpretations of affirmative food-market or physical plant-part duties, with substantial contrary readings retained. UG combines the current agricultural risk definition with full domestic regulation7/8 ordinary-arrival conformity clearance; the exemption-letter contrary reading remains documented. The authority-issued arrival ICC is not exporter-procured certification. Maldives5kg is explicitly net weight, yielding50exact100gpackets; its current checkout cap is within that weight threshold.",
-  "currentnessCorrection": "KY September2026 publication starts on1November2026, not immediately; current supported entry records a future-law transition review. BB2023 law actually commenced29May2024 and replaced2007law.",
+  "priorBlockedAudit": {
+    "file": "docs/reports/tea-audit-work/official-oct13-online-renewal/third-impasse-blocked-audit.json",
+    "sha256": "5acd2e3496c198836de750761b885adff1b5f56013f520917e0c47abe863e65f",
+    "passed": true
+  },
+  "priorSourcePassFile": "docs/reports/tea-audit-work/official-oct23-root/before/last-source-pass.json",
+  "reviewScope": "New catalog and quantity reconciliation for 203 routes; targeted current official-source recheck for nine restored routes and seven unresolved destinations. Guatemala’s change is a schema correction using retained official evidence, not a new currentness claim.",
+  "currentnessCorrection": "Country/source timestamps remain individual. This pass does not claim all 203 legal findings were freshly researched.",
+  "catalogSnapshotFile": "docs/reports/tea-audit-work/official-oct23-root/catalog-current.json",
+  "latestCatalogRecheck": {
+    "url": "https://mof.sora.org/sora-pay/v1/catalog",
+    "capturedAt": "2026-10-23T12:46:22.013367+00:00",
+    "status": 200,
+    "sha256": "18f40be5a15fbf48095df30accd7c4b18cfd4f025f3deb90bd87b38b045346eb",
+    "snapshotFile": "docs/reports/tea-audit-work/official-oct23-root/catalog-current.json",
+    "identicalParsedCatalog": false,
+    "sameProduct": true,
+    "sameShipping": false,
+    "destinationCount": 203,
+    "rateBandCount": 664,
+    "enabled": false,
+    "version": "polkaswap-store-worldwide-2026-09-27",
+    "addedDestinationsSinceOct13": [
+      "AS",
+      "FM",
+      "GU",
+      "MH",
+      "MP",
+      "PR",
+      "PW",
+      "US",
+      "VI"
+    ],
+    "removedDestinationsSinceOct13": [],
+    "addedRateBandIdsSinceOct13": [
+      "jp-ems-4-1000-f584a933aa84",
+      "jp-ems-4-10000-c02371b58633",
+      "jp-ems-4-11000-9fd77fd10d88",
+      "jp-ems-4-12000-a52e779a3b4b",
+      "jp-ems-4-1250-65da7d7ac4d5",
+      "jp-ems-4-13000-3781c403b85a",
+      "jp-ems-4-14000-8c730e352e67",
+      "jp-ems-4-1500-9d6c8b7ca227",
+      "jp-ems-4-15000-2b6e5d8e56b9",
+      "jp-ems-4-16000-fbbcbc43cfa0",
+      "jp-ems-4-17000-0b20b8bc058d",
+      "jp-ems-4-1750-c9016604078d",
+      "jp-ems-4-18000-ef0fbad3193c",
+      "jp-ems-4-19000-398a806ab6ec",
+      "jp-ems-4-2000-d6b8221a227b",
+      "jp-ems-4-20000-479a501f0abd",
+      "jp-ems-4-21000-252c1d81b16b",
+      "jp-ems-4-22000-d41f91327dd4",
+      "jp-ems-4-23000-02c8fbbb3a19",
+      "jp-ems-4-24000-e9d5a8f818f9",
+      "jp-ems-4-2500-ec8761f50724",
+      "jp-ems-4-25000-973a605d30b8",
+      "jp-ems-4-26000-c77ef7d62098",
+      "jp-ems-4-27000-919985ebec8e",
+      "jp-ems-4-28000-dd2d1e450879",
+      "jp-ems-4-29000-108a70df3efd",
+      "jp-ems-4-3000-22a7d9d7dae6",
+      "jp-ems-4-30000-17128afc786b",
+      "jp-ems-4-3500-66521371b4de",
+      "jp-ems-4-4000-2f5ce0827163",
+      "jp-ems-4-4500-f9ab78b20bd9",
+      "jp-ems-4-500-63754670d534",
+      "jp-ems-4-5000-67dbfd1d5c48",
+      "jp-ems-4-5500-422bdc233989",
+      "jp-ems-4-600-09886d4da81a",
+      "jp-ems-4-6000-949285894b75",
+      "jp-ems-4-700-5d6d827ee8ff",
+      "jp-ems-4-7000-bea35fe00e0b",
+      "jp-ems-4-800-4e6f39e118b5",
+      "jp-ems-4-8000-e4ddff44a18d",
+      "jp-ems-4-900-49ba2dc3f702",
+      "jp-ems-4-9000-dd5b8434de19",
+      "jp-parcel-air-2-1000-b5a31defb085",
+      "jp-parcel-air-2-10000-bd51478afda0",
+      "jp-parcel-air-2-11000-668f0cc49316",
+      "jp-parcel-air-2-12000-f6821df11efa",
+      "jp-parcel-air-2-13000-1150b9e9d00b",
+      "jp-parcel-air-2-14000-6205033c6a6b",
+      "jp-parcel-air-2-15000-d6643ad9a879",
+      "jp-parcel-air-2-16000-3f90548f0ded",
+      "jp-parcel-air-2-17000-701e5666df7d",
+      "jp-parcel-air-2-18000-2a27d43a1a32",
+      "jp-parcel-air-2-19000-c5f3e7fe702f",
+      "jp-parcel-air-2-2000-a8c47deea76c",
+      "jp-parcel-air-2-20000-63db884c5945",
+      "jp-parcel-air-2-3000-1ca50d821405",
+      "jp-parcel-air-2-4000-b54780fca173",
+      "jp-parcel-air-2-5000-f908b37c2201",
+      "jp-parcel-air-2-6000-6ff4271660f1",
+      "jp-parcel-air-2-7000-2a1cca737351",
+      "jp-parcel-air-2-8000-d283532fdc22",
+      "jp-parcel-air-2-9000-fbee57914cb8",
+      "jp-parcel-air-4-1000-e42d9ef74797",
+      "jp-parcel-air-4-10000-5ae86689c086",
+      "jp-parcel-air-4-11000-733a0a42be96",
+      "jp-parcel-air-4-12000-21fe5efe9927",
+      "jp-parcel-air-4-13000-1d8cfd4c8d4a",
+      "jp-parcel-air-4-14000-a546981930b4",
+      "jp-parcel-air-4-15000-9dd418e381dc",
+      "jp-parcel-air-4-16000-644cd28acad8",
+      "jp-parcel-air-4-17000-ca696cfff59f",
+      "jp-parcel-air-4-18000-8f7f7230be14",
+      "jp-parcel-air-4-19000-e4f358bb7afb",
+      "jp-parcel-air-4-2000-c6ae805d54c6",
+      "jp-parcel-air-4-20000-722fc24ecaf6",
+      "jp-parcel-air-4-21000-e9e0843d4742",
+      "jp-parcel-air-4-22000-b233f0348639",
+      "jp-parcel-air-4-23000-26f840faa806",
+      "jp-parcel-air-4-24000-f0ad65febb2b",
+      "jp-parcel-air-4-25000-d8196802c54e",
+      "jp-parcel-air-4-26000-ce2ea27569e2",
+      "jp-parcel-air-4-27000-4538491ff360",
+      "jp-parcel-air-4-28000-f8f3bbc56b52",
+      "jp-parcel-air-4-29000-81799dce7d18",
+      "jp-parcel-air-4-3000-5a01393d6345",
+      "jp-parcel-air-4-30000-6c8595285777",
+      "jp-parcel-air-4-4000-0f2cb37de65a",
+      "jp-parcel-air-4-5000-b2dc2ed41263",
+      "jp-parcel-air-4-6000-5aec8393a80d",
+      "jp-parcel-air-4-7000-966dfb99c5cb",
+      "jp-parcel-air-4-8000-5916f4a053a2",
+      "jp-parcel-air-4-9000-6c6e990cd12c"
+    ],
+    "removedRateBandIdsSinceOct13": [],
+    "changedRateBandIdsSinceOct13": [],
+    "removedDestinations": [],
+    "addedDestinations": [],
+    "survivingRateBandsUnchanged": true,
+    "addedRateBandIds": [],
+    "removedRateBandCount": 0,
+    "sameShippingAsHistoricalSnapshot": true,
+    "comparedWith": "docs/reports/tea-audit-work/official-oct11-root/catalog-current-oct13.json",
+    "historicalComparison": "docs/reports/tea-audit-work/catalog.json"
+  },
+  "catalogRecheck": {
+    "file": "docs/reports/tea-audit-work/official-oct23-root/catalog-recheck.json",
+    "sha256": "af45e7c4cb30518ffd89a63739a39f458906613e679d59d58d3fde0e090db37d"
+  },
+  "reportSha256": "bcdc572dfba5dae72a4e899e4f9c43baf6858b542bc5b4ed067b52a1b9b084a5",
   "quantityMismatches": [
     "FM",
     "IQ",
@@ -55,132 +193,220 @@
     "PA",
     "SB"
   ],
-  "catalogRecheck": {
-    "checkedAt": "2026-09-30T08:34:41.767854+00:00",
-    "url": "https://mof.sora.org/sora-pay/v1/catalog",
-    "version": "polkaswap-store-worldwide-2026-09-27",
-    "destinationCount": 203,
-    "added": [],
-    "removed": [],
-    "sameProduct": true,
-    "sameShipping": true,
-    "responseSha256": "0643f8632fb627624dc85e0c9ff62e89ac5b46591f09ae03022cb8ae464cb696"
+  "operatingScopeMismatches": [
+    "BL",
+    "GF",
+    "GN",
+    "GP",
+    "MF",
+    "MQ",
+    "PM",
+    "SL",
+    "WF",
+    "YT"
+  ],
+  "quantitySchemaCorrection": {
+    "file": "docs/reports/tea-audit-work/official-oct23-root/gt-quantity-schema-correction.json",
+    "sha256": "4d34ec0d94fb960333d516a18b9668b638128f6debcbddf9c85e4a82ef4d5499"
   },
-  "sourceRecoveryDirectory": "docs/reports/tea-audit-work/official-online-recovery-2026-09-30",
-  "reportSha256": "e7247615f7f5e53aa21ed7ee2055d385adc4b5766ffcb435c29baad072255df2",
+  "renewedOfficialOnlineReview": {
+    "reviewArtifacts": [
+      {
+        "file": "docs/reports/tea-audit-work/official-oct23-root/restored-us-territories-review.json",
+        "sha256": "4bd9134a2af58dbe124d196b783bb93d86409ada5c51156208faae75d63d5aa0"
+      },
+      {
+        "file": "docs/reports/tea-audit-work/official-oct23-caribbean/review.json",
+        "sha256": "7f40b7f247d338e91d80ae9971c43acce4d8a0d09eca45ba06d8833504c7fe4f"
+      },
+      {
+        "file": "docs/reports/tea-audit-work/official-oct23-pacific/pacific-review-oct23.json",
+        "sha256": "5f4e3646191212423be5b9dff889174aea0029bb8c3a2288274eabc0e2edd2b2"
+      },
+      {
+        "file": "docs/reports/tea-audit-work/official-oct23-pg-va/review.json",
+        "sha256": "1b140faa50aac1a8c5091145e56951b615839c9dccab6759c03fee2ce626b2a0"
+      }
+    ],
+    "countryCodes": [
+      "AS",
+      "CK",
+      "CW",
+      "FM",
+      "GU",
+      "KI",
+      "MH",
+      "MP",
+      "PG",
+      "PR",
+      "PW",
+      "SX",
+      "US",
+      "VA",
+      "VG",
+      "VI"
+    ],
+    "countryDecisionsChanged": false,
+    "limitations": "Bounded current official-source review. No claim that every public archive has been exhausted; missing operative text is neither prohibition nor exemption."
+  },
+  "finalRootDataReview": {
+    "file": "docs/reports/tea-audit-work/official-oct23-root/final-root-qa.json",
+    "sha256": "f6ea8613f088241090700797ec5232ffdf92ceb15c174da50ac82af7aba6e2bd"
+  },
   "unresolved": [
     {
-      "code": "BL",
-      "name": "Saint Barthélemy",
-      "remainingQuestion": "L 272-11-1 supplies the statutory bridge. Organic Law 2007-223 Article 18 IX preserves non-contrary pre-existing measures with territorial-reference substitution; this can preserve both favorable national lists and an applicable Guadeloupe 1996 order. The 2026 environmental code living-specimen restrictions do not cover finished nonliving tea. Remaining issue is actual inherited local-order scope and the published old/new implementation conflict, not absence of a new tea-specific schedule. Current statute and ministry implementation conflict; a general published processing/implementation clarification suffices without a bespoke tea letter."
-    },
-    {
       "code": "CK",
-      "name": "Cook Islands",
-      "remainingQuestion": "An applicable current specification or a general published meaning/category allocation that distinguishes PP 29 dried herbs from PP 23 dried plant material for manufactured infusion tea; alternatively an exhaustive register showing this type has no specification. No bespoke individual ruling is intrinsically necessary."
+      "remainingQuestion": "The actual applicable import category/procedure in the 2015 Ministry manual or another current general rule distinguishing food-grade manufactured infusion tea from PP 23 dried plant material, or assigning it to PP 29 dried herbs. A general category rule is sufficient; an individual tea letter is unnecessary. An exhaustive register would be another route, not an intrinsic requirement."
     },
     {
       "code": "CW",
-      "name": "Curacao",
-      "remainingQuestion": "Current Curaçao operative plant/plant-product import definition or conditions for processed food; if the older free-sale certificate claim remains applicable, its enacted current private-post scope is also missing."
-    },
-    {
-      "code": "GF",
-      "name": "French Guiana",
-      "remainingQuestion": "Order R 03-2021-04-26-00003 Article 1, read through the prior legal-text reproduction cross-checked with its official index, applies personal introductions/imports in any quantity and origin using 1990 Article 1 definitions. Article 2 requires a studied derogation. This is a concrete broad local measure, not a missing tea line in a certificate schedule. Newer risk-qualified statutory scope is a material counterargument, but the 2026 implementation position expressly retains old rules and the manufactured/simple-preparation compatibility remains unresolved. Official PDF retrieval remains unavailable. Current statute and ministry implementation conflict; a general published processing/implementation clarification suffices without a bespoke tea letter."
-    },
-    {
-      "code": "GN",
-      "name": "Guinea",
-      "remainingQuestion": "The recovered 2021 Act establishes industrial-food quality control/AMC but does not identify whether a private postal parcel must undergo special advance application or provide foreign certificates, as distinct from routine arrival inspection/release. Separately, for BNIQ Order A/2024/920, whether Article 3 containers/trucks/other rolling international transport covers the air-post parcel, and whether Article 4 non-sale/noncommercial exemption operates automatically through Article 5 or needs BNIQ approval. Organization Order A/2024/1102 Article 3 supplies exemption-approval power, not by itself a universal application duty. Article 6 foreign documents apply if the parcel is covered. A general operative postal/AMC rule can decide this; no bespoke tea ruling is intrinsically necessary."
-    },
-    {
-      "code": "GP",
-      "name": "Guadeloupe",
-      "remainingQuestion": "Order 96-323 of 16 April 1996 has not been recovered. Official passenger-only and outside-commercial-channel summaries cannot establish whether the order covers a paid personal postal purchase or which processing definition it uses. The newer statutory argument is favorable, but current administrative reliance on old rules prevents treating the unrecovered local measure as definitely superseded. Current statute and ministry implementation conflict; a general published processing/implementation clarification suffices without a bespoke tea letter."
-    },
-    {
-      "code": "GQ",
-      "name": "Equatorial Guinea",
-      "remainingQuestion": "An operative national plant law/commodity rule defining manufactured plant products and the applicable private postal route; neither regional border measures nor a postal prohibited-items list supplies that missing scope."
-    },
-    {
-      "code": "JO",
-      "name": "Jordan",
-      "remainingQuestion": "The operative Article 3 commodity-designation decisions and Article 8(c) ministerial exception decisions, or another current general processing rule, sufficient to place finished sencha inside or outside the controlled class. The full 2021 instructions themselves no longer need recovery. No complete commodity/exemption list appears on any of the 13 pages."
+      "remainingQuestion": "Current Curaçao LVV permit/plant-product category for finished manufactured human beverage food, and the enacted private-import scope of any processed-food free-sale certificate requirement. The preserved Netherlands Antilles/European-law/IPPC route supplies no verified bridge; a general operative processing or personal-food rule would suffice."
     },
     {
       "code": "KI",
-      "name": "Kiribati",
-      "remainingQuestion": "Current section 26 specification/saved earlier instrument covering finished plant-origin foods, or the relevant complete register showing none exists and thus triggering section 27. ISPM 32 tea risk evidence is relevant to the Director’s section 26 assessment but does not remove the Act’s unconditional manufactured-product scope."
-    },
-    {
-      "code": "MF",
-      "name": "Saint Martin (French part)",
-      "remainingQuestion": "L 273-6-2 supplies the statutory bridge. The same 2007 continuity law preserves non-contrary pre-existing measures. The inherited national scheduled treatment is favorable, but actual scope of any surviving Guadeloupe 1996 local restriction remains unverified; the old NVWA list cannot resolve that issue. Preserve the new statutory argument and current implementation conflict. Current statute and ministry implementation conflict; a general published processing/implementation clarification suffices without a bespoke tea letter."
-    },
-    {
-      "code": "MQ",
-      "name": "Martinique",
-      "remainingQuestion": "Current DAAF guidance invokes Order 043448 of 22 November 2004 for personal introductions/imports and the 1990 definitions. The actual local order is unrecovered. The newer risk-qualified statutory scope is a material counterargument, not a confirmed repeal or postal processing exemption. Current statute and ministry implementation conflict; a general published processing/implementation clarification suffices without a bespoke tea letter."
+      "remainingQuestion": "Applicable current section 26 specification, or a compatible former section 6(2) notice/other general administrative decision still operating under 107(2)–(4), sufficient to decide the finished-food document duties. A current general published processed-food allocation with operative authority would also suffice. Do not infer the section 27 new-specification application premise from incomplete online records; a complete relevant register is only an alternative route."
     },
     {
       "code": "PG",
-      "name": "Papua New Guinea",
-      "remainingQuestion": "Enacted Biosecurity Act 2025 definitions, entry-duty and transition provisions plus any preserved/current commodity specification or exemption for finished manufactured tea; no need for a tea-specific administrative letter if the general operative scope settles it."
-    },
-    {
-      "code": "PM",
-      "name": "St. Pierre and Miquelon",
-      "remainingQuestion": "Resolve the publicly documented statutory/administrative implementation conflict and the applicable general manufacturing boundary for the local 2009 order. A current published general processing clarification or operative implementation text would suffice; a tea-specific permit letter is not inherently required."
-    },
-    {
-      "code": "SH",
-      "name": "St. Helena",
-      "remainingQuestion": "Operative Tristan by-laws/commencement and general scope of the live/dead-plants import warning for factory-manufactured tea; the whole SH destination code cannot be cleared from two islands alone."
-    },
-    {
-      "code": "SL",
-      "name": "Sierra Leone",
-      "remainingQuestion": "Recover the complete operative P.N.66/1974, especially definitions, Rule 2 exceptions and Rule 9 scope, or an authoritative general rule that determines how the 1976 cooked-food exclusion affects the parent import duty. Then apply the cooking clause to industrial steaming and its container qualification. No bespoke tea ruling is required if those generic rules decide the question."
+      "remainingQuestion": "A current generally applicable definition and entry rule, or saved commodity conditions, deciding whether factory-manufactured dry Camellia leaves in private post require an import permit and origin certificate after the 2025 replacement. A general processing exemption or broad current inclusion rule can suffice; no bespoke tea clearance letter is intrinsically required."
     },
     {
       "code": "SX",
-      "name": "Saint Maarten",
-      "remainingQuestion": "Current legal basis and operative scope for LVV plant-produce controls, including any law/conditions adopted after the official 2022 policy explicitly said plant-protection legislation was being developed. The current LVV administrative page is broader than that historical legal account but has no manufactured-food definition. Public-health private-use scope is resolved."
-    },
-    {
-      "code": "TG",
-      "name": "Togo",
-      "remainingQuestion": "The operative documentary prescription applicable to a one-off private postal tea parcel, and whether the prior-declaration/annual economic-operator procedure has a personal scope or exception."
+      "remainingQuestion": "An actual currently effective general LVV agricultural/plant-product category or importer procedure showing whether the all-importer notice governs factory-manufactured human food sent by paid private post. The 2017 public-health personal-use scope is already resolved. No tea-specific letter is required if a general current category decides it."
     },
     {
       "code": "VA",
-      "name": "Vatican",
-      "remainingQuestion": "The applicable Vatican plant-health rule, or an actual instrument receiving the relevant Italian agricultural rules, remains unestablished. The 2008 sources-of-law statute does not itself establish automatic application of the whole Italian/EU phytosanitary regime."
+      "remainingQuestion": "Recover the operative 11 February 2022 DSI regulation, applicable food/plant import implementing provisions, or an actual Vatican instrument receiving relevant Italian agricultural law. The unresolved issue is whether those rules require special pre-dispatch documents for a paid 100 g manufactured-tea postal purchase for own use; institutional health competence and medicinal-product import authorization do not answer it."
     },
     {
       "code": "VG",
-      "name": "British Virgin Islands",
-      "remainingQuestion": "Actual current Cap.93 definition and operative subsidiary schedules remain missing; the January 2026 official index identifies the legislation but is not its substantive rules. A general published definition/schedule would suffice; no individualized tea letter is inherently necessary."
-    },
-    {
-      "code": "WF",
-      "name": "Wallis and Futuna",
-      "remainingQuestion": "Current binding certificate scope and relation between the specific tea-in-bulk provision and unmanufactured-product definition; full current territorial plant-health consolidation or a published general manufactured-food postal rule. No contrary certificate exemption was established."
-    },
-    {
-      "code": "YT",
-      "name": "Mayotte",
-      "remainingQuestion": "Current 2026 amended annex and exact reconciliation of the 2019 postal text with the DAAF unprocessed-product description."
+      "remainingQuestion": "Actual operative Cap. 93 section 2 / plant definitions and import duties, plus the 1991 regulations and 1996/2002 prohibition/amendment schedules. A general living/propagating/processed commodity category can decide the exact personal tea; no individual agency ruling is intrinsically needed. The newly identified indexed official Conditions for Importation of Value Added Agricultural Related Products may decide this processed-food category, but its live PDF returns 404. Recover a current operative copy or confirm the category applies to this paid personal postal parcel. See docs/reports/tea-audit-work/official-nov19-monitor/british-virgin-islands-source-check.json."
     }
   ],
-  "ongoingWork": [
-    "French overseas local-order and statutory/implementation scope",
-    "Cook Islands/Kiribati actual applicable specifications; PNG current enacted law/transition",
-    "Jordan commodity designation; Curaçao/Sint Maarten/BVI operative plant controls",
-    "Guinea personal-post BNIQ/AMC implementation; Sierra Leone parent1974Rules; Togo documentary prescriptions",
-    "Equatorial Guinea operative rules; Tristan scope; Vatican plant-law reception"
+  "authorityRuleRequests": {
+    "file": "docs/reports/tea-audit-work/official-oct13-requests/requests.json",
+    "sha256": "689fcde55b231d76a167960db29bcd9a17693d5b002632499f135940d2a7d9ac",
+    "reviewFile": "docs/reports/tea-import-rule-requests-2026-10-13.txt",
+    "count": 7,
+    "status": "sent_awaiting_official_responses",
+    "authorizationQuestionAsked": true,
+    "sent": 7,
+    "externalDraftsCreated": 0,
+    "purpose": "Request existing legal texts; not permits, certificates, registrations or exemptions.",
+    "authorizationQuestionLastPresentedAt": "2026-10-23T15:55:39.698967+00:00",
+    "authorizationQuestionPending": false,
+    "reviewSha256": "3602da6e2b066ff40762a8f71e692bddc4d82938846d4a4ff0967bae10c80f1d",
+    "lastEditedAt": "2026-10-28T04:21:04.004661+00:00",
+    "latestEditEvidenceFile": "docs/reports/tea-audit-work/official-oct28-send/pg-hq-verification.json",
+    "authorizationReceived": true,
+    "authorization": "User explicitly instructed sending the seven information requests, adding no-orders and store-setup context, then translating non-English destinations.",
+    "totalSendAttempts": 9,
+    "sender": "takemiya@soramitsu.co.jp",
+    "languages": {
+      "CW": "nl",
+      "SX": "nl",
+      "VA": "it",
+      "CK": "en",
+      "KI": "en",
+      "PG": "en",
+      "VG": "en"
+    },
+    "deliveryNote": "Original CW mailbox bounced; resent to official info.ggd@gobiernu.cw. PNG original recipient returned an out-of-office message and named a headquarters alternate; same substantive request sent to DTenakanai@naqia.gov.pg. No substantive answers yet; Gmail acceptance alone does not confirm recipient delivery.",
+    "sendStatusFile": "docs/reports/tea-audit-work/official-oct28-send/send-status.json",
+    "automaticRepliesReceived": 1,
+    "substantiveOfficialAnswersReceived": 0,
+    "finalMailCheckFile": "docs/reports/tea-audit-work/official-dec15-monitor/mail-check.json",
+    "officialReferralSendCount": 1,
+    "lastMailCheckAt": "2026-12-14T23:56:59Z",
+    "lastMailAttemptAt": "2026-12-14T23:56:59Z",
+    "lastMailAttemptFile": "docs/reports/tea-audit-work/official-dec15-monitor/mail-check.json",
+    "lastMailAttemptComplete": true
+  },
+  "nextUsefulEvidence": "Official replies or operative legal/category rules for CK CW KI PG SX VA VG. Read tracked Gmail threads, including the replacement Curaçao thread, and relevant delivery-failure mail. Sending, acknowledgement or silence does not resolve a country.",
+  "completionAudit": "Not achieved: seven destinations still lack defensible final legal conclusions. Authorized information requests are sent; scheduled follow-up continues.",
+  "finalIndependentDataReview": {
+    "file": "docs/reports/tea-audit-work/official-oct23-caribbean/catalog-quantity-qa.json",
+    "sha256": "328996ecf9bd9c9186425afb9c83b50574de74b55f8e928f24f80f7c7cd1f9f4",
+    "reportSha256": "bcdc572dfba5dae72a4e899e4f9c43baf6858b542bc5b4ed067b52a1b9b084a5",
+    "checksPassed": 45,
+    "openFindings": 0
+  },
+  "latestContinuationAudit": {
+    "file": "docs/reports/tea-audit-work/official-dec15-monitor/mail-check.json",
+    "sha256": "61f36cc75f4dc74194fbcc3eb1992e87238f9ec6e3f02a05becc610ef5f171c3"
+  },
+  "priorContinuationMetadataFile": "docs/reports/tea-audit-work/official-dec15-monitor/last-source-pass-before-monitor.json",
+  "blockedAudit": {
+    "file": "docs/reports/tea-audit-work/official-oct28-root/third-post-progress-blocked-audit.json",
+    "sha256": "15e638dc7552e1a74850cdf4d4358d3fe2945bff9db7dee4510a67bf978c4185",
+    "passed": true
+  },
+  "priorBlockedAuditOct23": {
+    "file": "docs/reports/tea-audit-work/official-oct23-root/third-resumed-impasse-blocked-audit.json",
+    "sha256": "2f9282513c3560bad54c77f0a1c873226f7ecb04f36692c3460eba70f1a0b2a6",
+    "passed": true
+  },
+  "priorBlockedAuditBeforeLatestResume": {
+    "file": "docs/reports/tea-audit-work/official-oct24-root/third-resumed-blocked-audit.json",
+    "sha256": "86a32cbc4cd583fe0831c30d5107cea0290b2c0f47ff430c07a487879ead99f9",
+    "passed": true
+  },
+  "latestLiveCatalogObservation": {
+    "file": "docs/reports/tea-audit-work/official-oct28-root/catalog-recheck.json",
+    "sha256": "7c3f15224491881a6d6461f8d317bdfeda6a622e8a540b8193a0b15e3b87ca58"
+  },
+  "latestTargetedOfficialReview": [
+    {
+      "file": "docs/reports/tea-audit-work/official-oct28-root/va-review.json",
+      "sha256": "370bfa0593778719d1b5354bedb63cb0bdae3628dc975501dfffb01116d36efd"
+    },
+    {
+      "file": "docs/reports/tea-audit-work/official-oct28-pacific/review.json",
+      "sha256": "2b68d0a77910e4ad262890b75dd56a8e4ee7099ad6c88d6a7fd261cf41b352c8"
+    },
+    {
+      "file": "docs/reports/tea-audit-work/official-oct28-caribbean/review.json",
+      "sha256": "15eabfdf0f48d02ed670e5a8a9091eecde6f062991f1f91c0c46a4bfc21e4592"
+    },
+    {
+      "file": "docs/reports/tea-audit-work/official-oct28-root/vg-request-routing-update.json",
+      "sha256": "df7cf2eba9eaefde69b11a3aed2444193e0c0831d6a2fad5a415f27be6c33ab7"
+    },
+    {
+      "file": "docs/reports/tea-audit-work/official-nov19-monitor/british-virgin-islands-source-check.json",
+      "sha256": "798e77d6dc3ddb1d5c05370460d0a97c0192ee399eaca8f67077b0515bc6707a"
+    }
   ],
-  "completionStatus": "incomplete"
+  "goalStatusNote": "Observed goal-tool status remains blocked from the prior impasse. The human has now explicitly authorized sending and continuation; this API does not provide a resume operation. Work continued and an active daily heartbeat was created; do not treat the stale goal status as a current missing-authorization blocker.",
+  "replyMonitor": {
+    "automationId": "resolve-seven-tea-import-rules",
+    "status": "ACTIVE",
+    "schedule": "Daily at 09:00 in local Asia/Tokyo timezone",
+    "evidenceFile": "docs/reports/tea-audit-work/official-oct28-send/reply-monitor-automation.json",
+    "latestUpdateEvidenceFile": "docs/reports/tea-audit-work/official-oct30-monitor/automation-update.json",
+    "currentAccessStatus": "available_verified_original_mailbox",
+    "accessAlert": {
+      "condition": "gmail_connector_and_signed_in_browser_unavailable",
+      "episodeBeganAt": "2026-12-04T20:05:06Z",
+      "lastVerifiedAccessAt": "2026-12-14T23:56:59Z",
+      "notifyThisRun": false,
+      "suppressFurtherUnchangedAlerts": true,
+      "reason": "Access was verified restored on 3 December; today's new interruption prevents monitoring. No repeat plugin suggestion is issued.",
+      "notificationAt": "2026-12-04T20:05:06Z",
+      "requiredAction": "Restore Gmail access for takemiya@soramitsu.co.jp, or restore the supported browser connection to its existing signed-in session.",
+      "active": false,
+      "resolvedAt": "2026-12-05T20:03:47Z",
+      "userActionRequired": false,
+      "resolution": "Verified original Gmail profile and completed cumulative mailbox check."
+    }
+  },
+  "latestCompletedMailCheck": {
+    "file": "docs/reports/tea-audit-work/official-dec15-monitor/mail-check.json",
+    "sha256": "61f36cc75f4dc74194fbcc3eb1992e87238f9ec6e3f02a05becc610ef5f171c3",
+    "checkedAt": "2026-12-14T23:56:59Z"
+  },
+  "latestNonDecisiveOfficialSourceRecheck": {
+    "file": "docs/reports/tea-audit-work/official-dec08-monitor/british-virgin-islands-source-check.json",
+    "sha256": "5c7cace497fb7053fc922be86401121d9c4dd3b91ea2fba6967e88ebfe954e98"
+  }
 }

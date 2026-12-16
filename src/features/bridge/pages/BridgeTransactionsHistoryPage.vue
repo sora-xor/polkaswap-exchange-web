@@ -1,6 +1,12 @@
 <template>
   <div class="history-container">
-    <s-card v-loading="parentLoading" class="history-content" border-radius="medium" shadow="always" primary>
+    <s-card
+      v-loading="!isEthBridge && parentLoading"
+      class="history-content"
+      border-radius="medium"
+      shadow="always"
+      primary
+    >
       <generic-page-header :title="t('bridgeHistory.title')">
         <template #back>
           <s-button
@@ -13,10 +19,10 @@
 
         <div class="history-header-buttons">
           <s-button
-            :class="['history-restore-btn', { loading: networkHistoryLoading }]"
+            :class="['history-restore-btn', { loading: historyBusy }]"
             type="action"
             icon="arrows-swap-90-24"
-            :disabled="networkHistoryLoading"
+            :disabled="historyBusy"
             :tooltip="t('bridgeHistory.restoreHistory')"
             :aria-label="t('bridgeHistory.restoreHistory')"
             @click="refreshExternalHistory(true)"
@@ -76,6 +82,17 @@
               </div>
             </div>
           </template>
+          <p v-else-if="isEthBridge && !historyList.length && historyBusy" class="history-empty p4" role="status">
+            {{ t('mst.loading') }}
+          </p>
+          <div
+            v-else-if="isEthBridge && !historyList.length && bridgeStore.ethHistoryFailed"
+            class="history-empty p4"
+            role="status"
+          >
+            <p>{{ t('swap.errorFetching') }}</p>
+            <s-button type="text" @click="refreshExternalHistory()">{{ t('retryText') }}</s-button>
+          </div>
           <p v-else class="history-empty p4">{{ t('bridgeHistory.empty') }}</p>
           <history-pagination
             v-if="hasHistory"
@@ -102,8 +119,10 @@ import { useNetworkFormatter } from '@/composables/useNetworkFormatter';
 import { useNumberFormatter } from '@/composables/useNumberFormatter';
 import { useTranslation } from '@/composables/useTranslation';
 import { PaginationButton } from '@/consts';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { useAssetsStore } from '@/stores/assets';
 import { useBridgeStore } from '@/stores/bridge';
+import { useWeb3Store } from '@/stores/web3';
 
 import type { BridgeRegisteredAsset } from '@/stores/assets/types';
 import type { IBridgeTransaction } from '@/lib/substrate/sdk';
@@ -146,48 +165,42 @@ const bridgeStore = useBridgeStore();
 usePiniaTelemetry('bridge-history', [{ store: bridgeStore, storeId: 'bridge' }]);
 const bridgeCore = useBridgeCore();
 const assetsStore = useAssetsStore();
+const web3Store = useWeb3Store();
 
 const { history, historySourceKey, networkHistoryLoading, updateExternalHistory, showHistory, setHistoryPage } =
   bridgeHistory;
 
 const { navigateToBridge } = bridgeCore;
 
+/** Ethereum can display local transfers while the registry and remote history load. */
+const isEthBridge = computed(() => web3Store.networkType === BridgeNetworkType.Eth);
+const historyBusy = computed(
+  () => networkHistoryLoading.value || (isEthBridge.value && assetsStore.registeredAssetsFetching)
+);
 const registeredAssets = computed(() => assetsStore.registeredAssets as Record<string, BridgeRegisteredAsset>);
 const registeredAssetsSourceKey = computed(() =>
-  JSON.stringify([
-    assetsStore.registeredAssetsFetching,
-    Object.keys(registeredAssets.value).sort(),
-  ])
+  JSON.stringify([assetsStore.registeredAssetsFetching, Object.keys(registeredAssets.value).sort()])
 );
 const historyPage = computed(() => bridgeStore.historyPage);
 
 const query = ref('');
-const currentPage = ref(historyPage.value || 1);
-const isLtrDirection = ref(true);
+const currentPage = ref(1);
 const pageAmount = 8;
 
-const historyList = computed(() => Object.values(history.value));
-
 /**
- * Orders bridge history by transaction time while keeping pagination immutable.
+ * Keep one stable order across all pages, including transfers in the same block.
+ * Undated transfers follow the dated ones.
  */
-const sortTransactions = (
-  transactions: ReadonlyArray<IBridgeTransaction>,
-  newestFirst = true
-): IBridgeTransaction[] => {
-  return [...transactions].sort((a, b) => {
-    if (!a?.startTime || !b?.startTime) return 0;
-    return newestFirst ? b.startTime - a.startTime : a.startTime - b.startTime;
-  });
-};
+const historyList = computed(() =>
+  Object.values(history.value).sort((a, b) => (b.startTime ?? 0) - (a.startTime ?? 0))
+);
 
 const searchQuery = computed(() => query.value.trim().toLowerCase());
 
 const filteredHistory = computed(() => {
-  const sorted = sortTransactions(historyList.value, isLtrDirection.value);
-  if (!searchQuery.value) return sorted;
+  if (!searchQuery.value) return historyList.value;
 
-  return sorted.filter((item) => {
+  return historyList.value.filter((item) => {
     const registeredAsset = registeredAssets.value[item.assetAddress as string];
     const criteria: Array<unknown> = [registeredAsset?.address];
 
@@ -207,51 +220,24 @@ const filteredHistory = computed(() => {
 
 const total = computed(() => filteredHistory.value.length);
 const lastPage = computed(() => (total.value ? Math.ceil(total.value / pageAmount) : 1));
-const directionShift = computed(() => {
-  const remainder = total.value % pageAmount || pageAmount;
-  return isLtrDirection.value ? 0 : pageAmount - remainder;
-});
 
-const clampCurrentPage = () => {
-  if (currentPage.value > lastPage.value) {
-    currentPage.value = lastPage.value;
-  }
-  if (currentPage.value < 1) {
-    currentPage.value = 1;
-  }
+/** A restored page may exceed the count for a different account or filter. */
+const goToPage = (page: number) => {
+  currentPage.value = Math.min(Math.max(page, 1), lastPage.value);
 };
 
-watch(total, clampCurrentPage);
-watch(historyPage, (value) => {
-  if (value !== currentPage.value) {
-    currentPage.value = value || 1;
-  }
-});
-
-const getPageItems = (items: IBridgeTransaction[], start: number, end: number) => items.slice(start, end);
+watch(historyPage, goToPage, { immediate: true });
+watch(lastPage, () => goToPage(currentPage.value));
 
 const filteredHistoryItems = computed(() => {
-  if (!filteredHistory.value.length) return [];
-
-  let start: number;
-  let end: number;
-
-  if (isLtrDirection.value) {
-    end = Math.min(currentPage.value * pageAmount, filteredHistory.value.length);
-    start = Math.max(end - pageAmount, 0);
-  } else {
-    end = Math.max((lastPage.value - currentPage.value + 1) * pageAmount - directionShift.value, 0);
-    start = Math.max((lastPage.value - currentPage.value) * pageAmount - directionShift.value, 0);
-  }
-
-  return sortTransactions(getPageItems(filteredHistory.value, start, end), true);
+  const start = (currentPage.value - 1) * pageAmount;
+  return filteredHistory.value.slice(start, start + pageAmount);
 });
 
 const hasHistory = computed(() => filteredHistoryItems.value.length > 0);
 
 const resetPage = () => {
   currentPage.value = 1;
-  isLtrDirection.value = true;
   setHistoryPage(1);
 };
 
@@ -279,10 +265,7 @@ const fetchNetworkHistory = async () => {
     if (requestId !== historyRequestId || sourceKey !== historySourceKey.value) return;
 
     if (historyPage.value !== 1) {
-      currentPage.value = historyPage.value;
-      if (currentPage.value !== 1 && currentPage.value === lastPage.value) {
-        isLtrDirection.value = false;
-      }
+      goToPage(historyPage.value);
     } else {
       resetPage();
     }
@@ -358,21 +341,16 @@ const handlePaginationClick = (button: PaginationButton) => {
       break;
     case PaginationButton.Next:
       nextPage = currentPage.value + 1;
-      if (nextPage === lastPage.value) {
-        isLtrDirection.value = false;
-      }
       break;
     case PaginationButton.First:
       nextPage = 1;
-      isLtrDirection.value = true;
       break;
     case PaginationButton.Last:
       nextPage = lastPage.value;
-      isLtrDirection.value = false;
       break;
   }
 
-  currentPage.value = Math.min(Math.max(nextPage, 1), lastPage.value);
+  goToPage(nextPage);
   setHistoryPage(currentPage.value);
 };
 

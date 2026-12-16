@@ -5,10 +5,16 @@
  */
 import { FPNumber } from '@/lib/substrate/math';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
-import { toCodec } from './amounts';
-import { decimalRatio, parseBotPrice, requiredStrategyCandles } from './engine';
+import { percent, toCodec } from './amounts';
+import { copyStrategyConfig, decimalRatio, parseBotPrice, requiredStrategyCandles } from './engine';
 import { PLAYGROUND_DEFAULT_SETTINGS } from './playground';
-import { QUANT_CAPITAL_XOR, QUANT_FEE_BUDGET_XOR, QUANT_FOLDS, QUANT_TRAIN_PERCENT } from './quant-loop';
+import {
+  MAX_IMPACT_CEILING,
+  QUANT_CAPITAL_XOR,
+  QUANT_FEE_BUDGET_XOR,
+  QUANT_FOLDS,
+  QUANT_TRAIN_PERCENT,
+} from './quant-loop';
 import { createResearchBot, type ResearchSettings } from './research';
 import { evaluateStrategyRules } from './strategy-rules';
 import type { QuantCadence, QuantCandidate, QuantLoopResult, QuantMarketResult } from './quant-loop';
@@ -18,8 +24,6 @@ import type { BotAsset, BotCandle, BotDefinition, BotHistory, BotResearchSnapsho
 /** One SORA block; rules still decide once per completed hourly close. */
 const BLOCK_MS = 6_000;
 const HOUR = 3_600_000;
-/** Live impact ceilings never exceed this, even when the archive saw larger fills. */
-const MAX_IMPACT_CEILING = 20;
 
 /** Session lengths a user may grant a Quant Loop bot, in days. */
 export const QUANT_SESSION_DAYS = [1, 3, 7, 14] as const;
@@ -50,7 +54,7 @@ export interface QuantSignal {
 
 /** Rules strategy with the exact researched order size and one-block cadence. */
 export function quantStrategy(candidate: QuantCandidate): StrategyConfig {
-  return {
+  return copyStrategyConfig({
     kind: 'rules',
     amount: candidate.amount,
     intervalMs: BLOCK_MS,
@@ -59,8 +63,11 @@ export function quantStrategy(candidate: QuantCandidate): StrategyConfig {
     fastWindow: PLAYGROUND_DEFAULT_SETTINGS.fastWindow,
     slowWindow: PLAYGROUND_DEFAULT_SETTINGS.slowWindow,
     prompt: '',
-    rules: JSON.parse(JSON.stringify(candidate.rules)) as StrategyConfig['rules'],
-  };
+    rules: candidate.rules,
+    ...(candidate.positionMode ? { positionMode: candidate.positionMode } : {}),
+    ...(candidate.exitFloor ? { exitFloor: candidate.exitFloor } : {}),
+    ...(candidate.quotePolicy !== undefined ? { quotePolicy: candidate.quotePolicy } : {}),
+  });
 }
 
 /** Research settings matching the loop: XOR capital including its protected fee reserve. */
@@ -104,10 +111,21 @@ export function quantImpactCeiling(market: QuantMarketResult): string {
   ]);
 }
 
-/** The impact ceiling for a set of researched impacts: largest, rounded up, plus one point, within 2–20%. */
-export function quantImpactCeilingFrom(impacts: readonly string[]): string {
+/**
+ * Largest researched impact, rounded up with one point of headroom within 2–20%.
+ * A quiet paper test may have zero fills. Include both reviewed directions for a
+ * fixed quote target so the first order is not already outside its policy at creation.
+ */
+export function quantImpactCeilingFrom(impacts: readonly string[], paperQuote?: ResearchFeeSnapshot): string {
   const observed = impacts.reduce((largest, value) => Math.max(largest, Math.ceil(Number(value))), 0);
-  return String(Math.min(MAX_IMPACT_CEILING, Math.max(2, observed + 1)));
+  const ceiling = Math.min(MAX_IMPACT_CEILING, Math.max(2, observed + 1));
+  if (!paperQuote) return String(ceiling);
+  let reviewed = BigInt(ceiling);
+  for (const impact of [paperQuote.priceImpactPercent, paperQuote.sellPriceImpactPercent]) {
+    const roundedUp = BigInt(percent(impact, String(MAX_IMPACT_CEILING)).value.toFixed(0, 0));
+    if (roundedUp >= reviewed) reviewed = roundedUp + 1n;
+  }
+  return String(reviewed > BigInt(MAX_IMPACT_CEILING) ? MAX_IMPACT_CEILING : reviewed);
 }
 
 /** Build an idle, credential-free template that the existing paper or live flow can review. */

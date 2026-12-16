@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import appMenuSource from '@/components/App/Menu/AppMenu.vue?raw';
+import sidebarItemSource from '@/components/App/Menu/SidebarItemContent.vue?raw';
 
 describe('AppMenu source', () => {
+  it('keeps Info & Community and Faucet on the same icon and text columns as About', () => {
+    expect(appMenuSource).not.toContain('&.menu-item--small {');
+    expect(appMenuSource).not.toContain('& + .menu {');
+    expect(appMenuSource).toContain('font-size: var(--s-font-size-medium);');
+    expect(appMenuSource).toContain('padding-inline: $inner-spacing-medium;');
+    expect(sidebarItemSource).toMatch(/\.sidebar-item-content\s*\{[^}]*column-gap: \$inner-spacing-small;/);
+    expect(sidebarItemSource).toMatch(/& \+ span\s*\{[^}]*overflow-wrap: anywhere;/);
+  });
+
   it('keeps the collapse button aligned with the live sidebar lower edge', () => {
     expect(appMenuSource).toContain('border-style: none;');
     expect(appMenuSource).toContain(':aria-label="collapseTooltip"');

@@ -7,12 +7,13 @@ type WalletInstallContext = {
   pinia?: unknown;
 };
 
-type WalletPluginsModule = typeof import('@/lib/soraneo-wallet/src/plugins');
+type WalletPluginsModule = typeof import('@/lib/soraneo-wallet/src/plugins/runtime');
 
 let walletPluginsModulePromise: Promise<WalletPluginsModule> | null = null;
 
 const loadWalletPluginsModule = (): Promise<WalletPluginsModule> => {
-  walletPluginsModulePromise ??= import('@/lib/soraneo-wallet/src/plugins');
+  // The app already installs its own UI controls. The standalone installer imports all of them.
+  walletPluginsModulePromise ??= import('@/lib/soraneo-wallet/src/plugins/runtime');
   return walletPluginsModulePromise;
 };
 
@@ -90,7 +91,9 @@ const walletComponents = {
   ExtensionConnectionList: createAsyncComponent(
     () => import('@/lib/soraneo-wallet/src/components/Connection/List/Extension.vue')
   ),
-  ConnectionView: createAsyncComponent(() => import('@/lib/soraneo-wallet/src/components/Connection/ConnectionView.vue')),
+  ConnectionView: createAsyncComponent(
+    () => import('@/lib/soraneo-wallet/src/components/Connection/ConnectionView.vue')
+  ),
   PinIcon: createAsyncComponent(() => import('@/lib/soraneo-wallet/src/components/PinIcon.vue')),
 } satisfies Record<string, Component>;
 

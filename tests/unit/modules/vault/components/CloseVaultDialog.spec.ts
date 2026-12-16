@@ -1,4 +1,6 @@
 import { FPNumber } from '@/lib/substrate/sdk';
+import { KUSD } from '@/lib/substrate/sdk/assets/consts';
+import routeWhitelistBySymbol from '@/consts/routeWhitelistBySymbol.json';
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -149,7 +151,8 @@ const mountComponent = (overrides: Record<string, unknown> = {}) =>
             disabled: { type: Boolean, default: false },
           },
           emits: ['click'],
-          template: '<button class="s-button-stub" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+          template:
+            '<button class="s-button-stub" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
         },
         's-icon': { template: '<i class="s-icon-stub"></i>' },
       },
@@ -211,7 +214,7 @@ describe('CloseVaultDialog.vue', () => {
     const focus = vi.fn();
     const openedWindow = { focus, opener: window } as unknown as Window;
     const open = vi.spyOn(window, 'open').mockReturnValue(openedWindow);
-    const wrapper = mountComponent();
+    const wrapper = mountComponent({ debtAsset: KUSD });
     const exposed = (wrapper.vm as any).$?.exposed!;
 
     exposed.openSwap();
@@ -219,5 +222,22 @@ describe('CloseVaultDialog.vue', () => {
     expect(open).toHaveBeenCalledWith('#/swap/XOR/KUSD', '_blank', 'noopener,noreferrer');
     expect(openedWindow.opener).toBeNull();
     expect(focus).toHaveBeenCalledOnce();
+    open.mockRestore();
+  });
+
+  it('links a shortfall to the current vault debt asset, including an unlisted asset with a familiar symbol', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const gold = { ...baseAsset, symbol: 'KGOLD', address: routeWhitelistBySymbol.KGOLD };
+    const wrapper = mountComponent({ debtAsset: gold });
+    expect(wrapper.get('a').attributes('href')).toBe('#/swap/XOR/KGOLD');
+    await wrapper.get('.vault-close__error .vault-close__button').trigger('click');
+    expect(open).toHaveBeenCalledWith('#/swap/XOR/KGOLD', '_blank', 'noopener,noreferrer');
+
+    const address = `0x${'ab'.repeat(32)}`;
+    await wrapper.setProps({ debtAsset: { ...gold, address } });
+    expect(wrapper.get('a').attributes('href')).toBe(`#/swap/XOR/${address}`);
+    await wrapper.setProps({ debtAsset: null });
+    expect(wrapper.find('a').exists()).toBe(false);
+    open.mockRestore();
   });
 });

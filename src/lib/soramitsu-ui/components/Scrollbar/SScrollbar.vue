@@ -73,11 +73,14 @@ function updateThumbState(): void {
   hasHorizontalScroll.value = scrollWidth > clientWidth + 1;
 
   if (hasVerticalScroll.value && clientHeight > 0) {
-    const sizePercent = Math.max((clientHeight * 100) / scrollHeight, getMinThumbSizePercent(clientHeight));
-    const movePercent = (scrollTop * 100) / clientHeight;
+    // The track is inset 4px at each end. Translate relative to the rendered thumb, including its minimum size.
+    const trackHeight = Math.max(1, clientHeight - 8);
+    const thumbRatio = Math.min(1, Math.max(clientHeight / scrollHeight, MIN_THUMB_SIZE / trackHeight));
+    const progress = Math.min(1, Math.max(0, scrollTop / (scrollHeight - clientHeight)));
+    const movePercent = (progress * (1 - thumbRatio) * 100) / thumbRatio;
 
     verticalThumbStyle.value = {
-      height: `${sizePercent}%`,
+      height: `${thumbRatio * 100}%`,
       transform: `translateY(${movePercent}%)`,
     };
   } else {
@@ -204,7 +207,7 @@ defineExpose({
 
   > .el-scrollbar__bar.is-vertical .el-scrollbar__thumb {
     width: 100%;
-    min-height: 40px;
+    min-height: min(40px, 100%);
     will-change: transform;
   }
 

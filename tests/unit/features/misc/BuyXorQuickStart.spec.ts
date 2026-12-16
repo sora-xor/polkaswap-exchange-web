@@ -201,6 +201,20 @@ describe('Buy XOR start screen', () => {
     expect(wrapper.emitted('update:amount')).toBeUndefined();
   });
 
+  it('keeps the payment chip selectable for Ethereum and removes the chevron for a fixed unit', async () => {
+    const wrapper = mountStart({ source: 'ethereum', paymentAsset: 'ETH', amount: '' });
+    const select = wrapper.get<HTMLSelectElement>('.dropdown-chip--token > select');
+    expect(select.attributes('aria-label')).toBe('getTs.preview.asset');
+    expect(select.element.value).toBe('ETH');
+    expect(wrapper.get('.dropdown-chip__icon').attributes('aria-hidden')).toBe('true');
+    await select.setValue('USDT');
+    expect(wrapper.emitted('update:paymentAsset')).toEqual([['USDT']]);
+
+    await wrapper.setProps({ source: 'card', paymentAsset: 'USD' });
+    expect(wrapper.get('.buy-xor-start__unit').text()).toBe('USD');
+    expect(wrapper.find('.dropdown-chip').exists()).toBe(false);
+  });
+
   it('lists the approvals for the chosen route and skips conversion for DAI', async () => {
     const wrapper = mountStart({ source: 'ethereum', paymentAsset: 'DAI', amount: '' });
     expect(wrapper.findAll('.buy-xor-start__next li').map((item) => item.text())).toEqual([

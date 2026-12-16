@@ -4,13 +4,21 @@ Light and Noir retain their canvas colors, pink accent and rounded surfaces. Lig
 
 ## Readable controls
 
+The Language dialog uses a dim overlay without live blur to reduce flashing during fast scrolling. Only the list scrolls. At either end, scrolling stops without moving the search field or the page underneath. Radio buttons stay centered beside both lines of text, including when a language name wraps.
+
+In Pool → Add liquidity, **Show All** opens the category filter inside the token picker. Choosing a category closes the menu so you can see the matches. **Reset** restores all eligible tokens. The first token must be a supported pool base asset, so **Custom** is available only for the second token.
+
 Secondary/tertiary text uses `#6e6168` / `#716269` in Light and `#dcc2d4` / `#ccb0cc` in Noir. Separate semantic text, action-fill and status-text variables provide readable small controls without changing the brand palette or canvas. Token inputs and token selectors use the original neumorphic bevel shadows without painted outlines. Disabled controls use muted fills. Keyboard focus outlines are 2px with a 2px offset. Controls use 125ms transitions; reduced-motion preferences suppress animations and smooth scrolling.
 
 The form and dialogs retain soft depth; chart and route panels use a lighter shadow. The narrow-screen chart disclosure uses the original neumorphic bevel without a painted outline. The phone header exposes the page customization and trading settings actions without wrapping into multiple control rows. The selected market remains available in trading settings.
 
+In Explore and Vaults, click or tap the current tab to open the compact menu. Moving the pointer from the heading to the list keeps it open. Select a tab to switch views, or press Escape or click outside to dismiss the menu. In Explore → Tokens, row numbers and logos stay aligned with the header when long names wrap in either reading direction. Asset IDs always read left to right. The table reserves space for sub-cent prices. On narrow screens, scroll the table horizontally to see the remaining columns.
+
+Explore → Tokens opens with the highest TVL first. Row numbers follow the current sort across pages. Select **#** to list native tokens by ascending asset ID, followed by other tokens in symbol order. The header tooltip explains this action, and the order appears beside the asset filter until you select another column.
+
 Swap header actions use matching 44px icon buttons. Page customization keeps its localized tooltip and accessible name, and exposes whether its menu is open. The market label collapses based on the form widget's available width, including narrow desktop columns. Focusing either amount editor highlights the complete rounded token field; the inner text input does not draw a second rectangular outline. The amount and token selector retain a 12px gutter.
 
-Transactions use compact headers, aligned numeric columns and a smaller token filter. Column headings stay on one line; narrow widgets scroll the table horizontally instead of breaking words or shrinking amounts. The empty state uses the localized “No transactions found” message, and pagination appears only when transactions exist.
+Transactions pair each amount with its token under Input or Output. Narrow cards move the date, account and explorer menu below the amounts so every field remains available without horizontal scrolling. The empty state uses the localized “No transactions found” message, and pagination appears only when transactions exist.
 
 The widget grid receives the first content measurement on every mount, including a return to Swap with fonts already loaded. Toggling optional widgets preserves the form's measured height, so showing Transactions cannot restore an undersized default layout and clip the form. Automatic sizing alone still does not write a saved layout.
 
@@ -48,6 +56,8 @@ Reversals, focus and hover leave the measured trace intact. Token and network ic
 
 Token inputs preserve their canonical decimal string while formatting the unfocused display with digit grouping. Focus restores the editable canonical value. A selectable, wrapping exact-value line appears only when the main amount does not fit its field; fully visible amounts are not repeated. Phone token selectors have their own row. Changing the display currency cannot clear or reinterpret an unfocused token draft. Token, fiat and custom-slippage inputs carry separate localized native accessible names and decimal keyboard hints.
 
+The expanded slippage control shows the allowed range in the custom field while a preset is selected. The field keeps its full 32px height and wraps below the presets in narrow forms. Entering a custom percentage clears the preset highlight. The header always shows the current percentage.
+
 Fees and trade details stay expanded above 1024px, including network and liquidity-provider fees. At 1024px and below, the section retains its disclosure control.
 
 Fiat inputs keep their exact decimal value separately from the blurred display. `fiatDecimals` controls display precision (two decimal places by default); focusing restores the full value, and editing accepts at least the token's precision. Grouping, display rounding and focus/blur do not emit a replacement token amount. Fiat conversions continue to use `FPNumber`.
@@ -60,10 +70,19 @@ Wallet choices are grouped as Built-in wallets and Browser and mobile wallets. E
 
 The Wallet asset view shows a loading state while the first account balance fetch is pending. It does not label a funded account as `$0` before that fetch settles; an empty account displays `$0` only after hydration. A same-account refresh keeps the previous balance snapshot visible until replacement data is ready.
 
+In **Account → Assets**, click a row or focus it and press Enter or Space to open its details. Send, Swap, Pin, the drag handle, the balance tooltip and copying an asset ID keep their own actions.
+
+Select the crossed-out eye on a row or **Hide asset** in its details. To bring it back, expand **Hidden assets** below the list and select **Show**. The usual list filters still apply. Hiding only changes which rows appear on this browser for the current account and network. Balances keep updating and still count toward the total. XOR stays visible as the network fee asset.
+
+On the asset details page, select an icon or its caption to use Send, Swap, Add liquidity, Bridge, Scan QR or Receive. Each available action shows the same localized name on hover and keyboard focus. The actions wrap to three columns on narrow screens. Scan QR opens a menu where you can import an image or scan with the camera. Press Escape to return to the button.
+
 The disclaimer is at most 640px wide with 16px body text and 1.6 line height. It includes a short risk summary followed by the complete prior terms, links and fiat notice. A short mark beside the text shows when the terms have keyboard focus. Forced colors mode retains the full focus outline. The acknowledgement footer stays within the viewport. Users must check the box to accept. Stored approval and route visibility rules remain unchanged.
+
+After acceptance, **Show Disclaimer** reopens the terms in a separate scrollable panel outside Swap. The panel sits beside the wallet when the sidebar and both cards fit, and above the page otherwise. The wallet and its loading mask stay within their own scroll area. On short screens, the heading scrolls with the terms.
 
 ## Internal interfaces
 
+- `DropdownChip` wraps a native `select` in Buy XOR and Bots. Use `kind="token"` for Swap-style symbols and `kind="select"` for other labels. As the first child of `details`, `kind="disclosure"` renders the native `summary` used by Polkamarkt Filters. The chip reserves an 8px gap, an 18px chevron and a 10px inset at the trailing edge in either writing direction. Fixed payment units have no chevron.
 - `WidgetsGrid.migrateStoredLayouts` optionally transforms loaded geometry. Swap also opts into persistence only after user edits.
 - `CustomiseWidget.compact` places its existing widget toggles and Reset action in the form's `header-actions` slot.
 - `BridgeAccountPanel.networkName` is optional and preserves the generic fallback label.

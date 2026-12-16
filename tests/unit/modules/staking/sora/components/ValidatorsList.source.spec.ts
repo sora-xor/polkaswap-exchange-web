@@ -11,6 +11,10 @@ describe('staking sora ValidatorsList source', () => {
     expect(validatorsListSource).not.toContain('prefix="s-icon-basic-search-24"');
   });
 
+  it('vertically centers the settings icon beside the Filters label', () => {
+    expect(validatorsListSource).toMatch(/\.filters-button\s*\{.*?&-content\s*\{[^}]*align-items:\s*center;/s);
+  });
+
   it('pins the production validator list layout rules', () => {
     expect(validatorsListSource).toContain('<div class="validators-table" role="table">');
     expect(validatorsListSource).toContain('class="validator-cell validator-commission"');

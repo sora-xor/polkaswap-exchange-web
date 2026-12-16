@@ -1,13 +1,20 @@
 <template>
   <wallet-base :title="title" show-back @back="handleBack">
     <template #actions>
-      <s-button type="action" :tooltip="t('code.download')" :aria-label="t('code.download')" @click="downloadCode">
+      <s-button
+        type="action"
+        :tooltip="t('code.download')"
+        :aria-label="t('code.download')"
+        :disabled="!code"
+        @click="downloadCode"
+      >
         <s-icon name="basic-pulse-24" size="28"></s-icon>
       </s-button>
     </template>
 
     <div class="receive-token">
-      <qr-code ref="qrcode" :value="code"></qr-code>
+      <qr-code v-if="code" ref="qrcode" :value="code"></qr-code>
+      <p v-else class="receive-token__warning" role="alert">{{ t('getTs.preview.reason.invalid-amount') }}</p>
       <s-float-input
         v-model="amount"
         has-locale-string
@@ -34,6 +41,8 @@ import { useWalletStore } from '@/stores/wallet';
 
 import { useNotification } from '../composables/useNotification';
 import { api } from '../api';
+import { RouteNames } from '../consts';
+import { parseAssetAmount } from '../util/assetAmount';
 import { svgSaveAs, IMAGE_EXTENSIONS } from '../util/image';
 
 import WalletAccount from './Account/WalletAccount.vue';
@@ -41,7 +50,6 @@ import QrCode from './QrCode/QrCode.vue';
 import TokenLogo from './TokenLogo.vue';
 import WalletBase from './WalletBase.vue';
 
-import type { RouteNames } from '../consts';
 import type { PolkadotJsAccount } from '../types/common';
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
@@ -53,22 +61,27 @@ const delimiters = FPNumber.DELIMITERS_CONFIG;
 const amount = ref('');
 
 const currentRouteParams = computed(() => getWalletCurrentParams<Record<string, AccountAsset>>());
-const previousRoute = computed(() => ((getWalletPreviousRoute() as RouteNames) ?? RouteNames.Wallet) as RouteNames);
+const previousRoute = computed(() => getWalletPreviousRoute() ?? RouteNames.Wallet);
 const previousRouteParams = computed(() => getWalletPreviousParams<Record<string, unknown>>());
 const account = computed(() => walletStore.account as PolkadotJsAccount);
 const asset = computed(() => currentRouteParams.value.asset);
 const title = computed(() => t('asset.receive', { symbol: asset.value.symbol }));
 const code = computed(() => {
+  const requested = amount.value ? parseAssetAmount(amount.value, asset.value.decimals) : null;
+  if (amount.value && !requested) return '';
+
   const chain = 'substrate';
   const accountAddress = account.value.address;
   const publicKey = `0x${api.getPublicKeyByAddress(accountAddress)}`;
-  const accountName = account.value.name || '';
+  // The wallet scanner reads a fixed number of colon-separated fields.
+  const accountName = (account.value.name || '').replaceAll(':', ' ');
   const assetAddress = asset.value.address;
 
-  return [chain, accountAddress, publicKey, accountName, assetAddress, amount.value].join(':');
+  return [chain, accountAddress, publicKey, accountName, assetAddress, requested?.toString() ?? ''].join(':');
 });
 
 function downloadCode(): void {
+  if (!code.value) return;
   void withAppNotification(async () => {
     const codeSvg = qrcode.value?.element;
 
@@ -99,6 +112,14 @@ $amount-width: 260px;
 
   &__amount {
     max-width: $amount-width;
+  }
+
+  &__warning {
+    display: grid;
+    align-items: center;
+    height: $amount-width;
+    max-width: $amount-width;
+    text-align: center;
   }
 
   &__account {

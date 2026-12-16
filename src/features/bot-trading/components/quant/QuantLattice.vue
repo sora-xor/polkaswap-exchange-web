@@ -1,6 +1,6 @@
 <template>
   <figure ref="root" class="lattice" data-testid="quant-lattice">
-    <canvas ref="canvas" aria-hidden="true" />
+    <canvas ref="canvas" aria-hidden="true" :style="{ height: `${height}px` }" />
     <span ref="probePink" class="lattice-probe lattice-probe--pink" aria-hidden="true" />
     <span ref="probeViolet" class="lattice-probe lattice-probe--violet" aria-hidden="true" />
     <span ref="probeMuted" class="lattice-probe lattice-probe--muted" aria-hidden="true" />
@@ -28,6 +28,8 @@ const props = defineProps<{
   fills: QuantFill[];
   /** While research runs, a decorative light band scans the empty board. */
   scanning?: boolean;
+  /** A quiet workspace shows the finished distribution without scheduling more frames. */
+  paused?: boolean;
 }>();
 
 const BINS = [
@@ -64,7 +66,8 @@ const binsWidth = ref(368);
 let width = 0;
 const height = 250;
 let frame = 0;
-let started = 0;
+let started: number | null = null;
+let settled = false;
 let reduced = false;
 let visible = false;
 let colors = { pink: 'rgb(248, 8, 123)', violet: 'rgb(159, 91, 208)', muted: 'rgb(121, 105, 113)' };
@@ -73,7 +76,7 @@ let intersection: IntersectionObserver | null = null;
 let motionQuery: MediaQueryList | null = null;
 const onMotion = (event: MediaQueryListEvent) => {
   reduced = event.matches;
-  restart();
+  repaint();
 };
 
 function hash(text: string, salt: number): number {
@@ -105,13 +108,18 @@ function rgba(color: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** Keep one timeline per set of sells. Start it only after the board first becomes visible. */
 function draw(time: number): void {
+  frame = 0;
   const context = canvas.value?.getContext('2d');
   if (!context || !width) return;
+  if (visible && started === null) started = time;
+  const still = reduced || props.paused;
+  const elapsed = time - (started ?? time);
   const { top, bottom, spacing, center, rowGap } = geometry();
   context.clearRect(0, 0, width, height);
-  const scanning = !!props.scanning && !outcomes.value.length && !reduced;
-  const band = scanning ? top - 20 + (((time - started) / 1600) % 1) * (bottom - top + 60) : -1e9;
+  const scanning = !!props.scanning && !outcomes.value.length && !still;
+  const band = scanning ? top - 20 + ((elapsed / 1600) % 1) * (bottom - top + 60) : -1e9;
   // Pegs; while scanning, pegs near the moving band light up.
   for (let row = 0; row < ROWS; row++) {
     for (let peg = 0; peg <= row; peg++) {
@@ -138,12 +146,13 @@ function draw(time: number): void {
     context.strokeStyle = rgba(colors.muted, 0.25);
     context.stroke();
   }
-  const elapsed = reduced ? Infinity : time - started;
+  const dropTime = still || settled ? Infinity : elapsed;
+  let falling = false;
   const stacks = BINS.map(() => 0);
   const radius = Math.max(2.4, Math.min(5, spacing / 9));
   outcomes.value.forEach((item, index) => {
     const color = item.bin < 4 ? colors.violet : colors.pink;
-    const local = (elapsed - index * 140) / 1100;
+    const local = (dropTime - index * 140) / 1100;
     const binX = center + (item.bin - (BINS.length - 1) / 2) * spacing;
     if (local >= 1) {
       // Stack settled balls inside their bin, five per layer.
@@ -158,6 +167,7 @@ function draw(time: number): void {
       context.fill();
       return;
     }
+    falling = true;
     if (local <= 0) return;
     // Interpolate along the bounce path for balls still falling.
     const path = bounces(item.key, item.bin);
@@ -178,9 +188,8 @@ function draw(time: number): void {
     context.fill();
     context.shadowBlur = 0;
   });
-  const done = !scanning && (reduced || elapsed > outcomes.value.length * 140 + 1200);
-  if (!done && visible) frame = requestAnimationFrame(draw);
-  else frame = 0;
+  settled = !falling;
+  if (visible && (scanning || falling)) frame = requestAnimationFrame(draw);
 }
 
 function readColors(): void {
@@ -193,22 +202,34 @@ function readColors(): void {
   };
 }
 
+/** Assigning either bitmap dimension clears the canvas, even when its value is unchanged. */
 function size(): void {
   const element = canvas.value;
   if (!element || !root.value) return;
+  const nextWidth = root.value.clientWidth;
+  if (!nextWidth) return;
   const ratio = Math.min(2, window.devicePixelRatio || 1);
-  width = root.value.clientWidth;
-  element.width = Math.round(width * ratio);
-  element.height = Math.round(height * ratio);
-  element.style.height = `${height}px`;
+  const pixelsWide = Math.round(nextWidth * ratio);
+  const pixelsHigh = Math.round(height * ratio);
+  if (width === nextWidth && element.width === pixelsWide && element.height === pixelsHigh) return;
+  width = nextWidth;
+  if (element.width !== pixelsWide) element.width = pixelsWide;
+  if (element.height !== pixelsHigh) element.height = pixelsHigh;
   element.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
   binsWidth.value = Math.round(geometry().spacing * BINS.length);
+  repaint();
 }
 
-function restart(): void {
+/** Keep a single pending callback across observer and input changes. */
+function stop(): void {
   if (frame) cancelAnimationFrame(frame);
-  started = performance.now();
-  frame = requestAnimationFrame(draw);
+  frame = 0;
+}
+
+/** Repaint synchronously so a resized backing store is never presented blank. */
+function repaint(): void {
+  stop();
+  draw(performance.now());
 }
 
 onMounted(() => {
@@ -216,35 +237,35 @@ onMounted(() => {
   reduced = motionQuery?.matches ?? false;
   motionQuery?.addEventListener?.('change', onMotion);
   readColors();
+  visible = typeof IntersectionObserver === 'undefined';
   size();
   if (typeof ResizeObserver !== 'undefined' && root.value) {
-    resize = new ResizeObserver(() => {
-      size();
-      if (!frame) frame = requestAnimationFrame(draw);
-    });
+    resize = new ResizeObserver(size);
     resize.observe(root.value);
   }
   if (typeof IntersectionObserver !== 'undefined' && root.value) {
     intersection = new IntersectionObserver(([entry]) => {
-      const was = visible;
-      visible = entry?.isIntersecting ?? true;
-      // Start the drop the first time the board scrolls into view.
-      if (visible && !was) restart();
+      const next = entry?.isIntersecting ?? true;
+      if (visible === next) return;
+      visible = next;
+      if (!visible) stop();
+      else if (!settled || props.scanning) repaint();
     });
     intersection.observe(root.value);
-  } else {
-    visible = true;
-    restart();
   }
 });
 watch(
-  () => [outcomes.value.map((item) => item.key).join(), props.scanning],
-  () => {
-    if (visible || reduced) restart();
+  [() => outcomes.value.map((item) => `${item.key}:${item.bin}`).join(), () => props.scanning, () => props.paused],
+  ([result], [previous]) => {
+    if (result !== previous) {
+      started = null;
+      settled = false;
+    }
+    repaint();
   }
 );
 onBeforeUnmount(() => {
-  if (frame) cancelAnimationFrame(frame);
+  stop();
   resize?.disconnect();
   intersection?.disconnect();
   motionQuery?.removeEventListener?.('change', onMotion);

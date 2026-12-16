@@ -178,6 +178,22 @@ describe('ValidatorsDialog.vue', () => {
     expect(getNominateNetworkFeeMock).toHaveBeenCalledTimes(1);
   });
 
+  it('distinguishes an unavailable nomination fee from a reported zero', async () => {
+    getNominateNetworkFeeMock.mockResolvedValueOnce(null).mockResolvedValueOnce('0');
+    const wrapper = mountComponent();
+    await flushPromises();
+    await wrapper.get('.confirm').trigger('click');
+    wrapper.getComponent({ name: 'SelectValidatorsModeStub' }).vm.$emit('selected');
+    await nextTick();
+    expect(wrapper.text()).toContain('noDataText');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeDefined();
+
+    selectedValidatorsRef.value = [{ address: 'validator-1' }, { address: 'validator-2' }];
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('noDataText');
+    expect(wrapper.get('.confirm').attributes('disabled')).toBeUndefined();
+  });
+
   it('nominates and stores the updated validator set in recommended mode', async () => {
     const wrapper = mountComponent();
     await flushPromises();

@@ -13,6 +13,56 @@ import {
 
 describe('useOrderBook.utils', () => {
   describe('formatOrderRows', () => {
+    it('preserves low ticks, lot units and adjacent prices in decimal-comma locales', () => {
+      const decimal = FPNumber.DELIMITERS_CONFIG.decimal;
+      FPNumber.DELIMITERS_CONFIG.decimal = ',';
+      try {
+        const rows = formatOrderRows({
+          orders: [
+            [new FPNumber('0.00000001'), new FPNumber('1.000000001')],
+            [new FPNumber('0.00000002'), new FPNumber('2')],
+          ],
+          tickSize: new FPNumber('0.00000001'),
+          stepLotSize: new FPNumber('0.000000001'),
+          selectedStep: '0.00000001',
+        });
+        expect(rows[0]).toMatchObject({ price: '0.00000001', amount: '1.000000001', total: '0.00000001000000001' });
+        expect(rows[1].price).toBe('0.00000002');
+      } finally {
+        FPNumber.DELIMITERS_CONFIG.decimal = decimal;
+      }
+    });
+
+    it('shows a positive total below one tick for a fractional lot', () => {
+      const [row] = formatOrderRows({
+        orders: [[new FPNumber('0.01'), new FPNumber('0.1')]],
+        tickSize: new FPNumber('0.01'),
+        stepLotSize: new FPNumber('0.1'),
+        selectedStep: '0.01',
+      });
+      expect(row.total).toBe('0.001');
+    });
+
+    it('retains fractional aggregated totals below the tick', () => {
+      const [row] = formatOrderRows({
+        orders: [[new FPNumber('0.02'), new FPNumber('0.2'), new FPNumber('0.003')]],
+        tickSize: new FPNumber('0.01'),
+        stepLotSize: new FPNumber('0.1'),
+        selectedStep: '0.1',
+      });
+      expect(row.total).toBe('0.003');
+    });
+
+    it('retains order values beyond binary floating-point precision', () => {
+      const [row] = formatOrderRows({
+        orders: [[new FPNumber('9007199254740993.01'), FPNumber.ONE]],
+        tickSize: new FPNumber('0.01'),
+        stepLotSize: FPNumber.ONE,
+        selectedStep: '0.01',
+      });
+      expect(row).toMatchObject({ price: '9007199254740993.01', total: '9007199254740993.01' });
+    });
+
     it('normalises order book entries using tick/lot precision', () => {
       const rows = formatOrderRows({
         orders: [
@@ -71,6 +121,12 @@ describe('useOrderBook.utils', () => {
   });
 
   describe('createFillPriceHandler', () => {
+    it.each(['0.00000001', '9007199254740993.01'])('fills the exact limit price %s', (price) => {
+      const setQuoteValue = vi.fn();
+      createFillPriceHandler(LimitOrderType.limit, { setSide: vi.fn(), setQuoteValue })(price, PriceVariant.Buy);
+      expect(setQuoteValue).toHaveBeenCalledWith(price);
+    });
+
     it('updates store callbacks for limit orders', () => {
       const setSide = vi.fn();
       const setQuoteValue = vi.fn();

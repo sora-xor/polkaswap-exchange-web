@@ -76,15 +76,10 @@ const polkaswapPoolsFilter = (ids: string[]) => {
 export async function fetchPoolsData(assets?: Asset[]): Promise<PoolData[]> {
   const ids = assets?.map((item) => item.address) ?? [];
   const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
-  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices())
-    ? ExactPolkaswapPoolsQuery
-    : PolkaswapPoolsQuery;
+  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices()) ? ExactPolkaswapPoolsQuery : PolkaswapPoolsQuery;
   const result = await fetchByAssetIds(ids, (batch) =>
     polkaswapIndexer.services.explorer.fetchAllEntities(
-      query,
-      { filter: polkaswapPoolsFilter(batch) },
-      parse,
-      marketRequestOptions
+      query, { filter: polkaswapPoolsFilter(batch) }, parse, marketRequestOptions
     )
   );
 

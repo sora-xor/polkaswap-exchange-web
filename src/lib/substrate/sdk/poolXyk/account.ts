@@ -1,12 +1,12 @@
 import { xxhashAsU8a } from '@polkadot/util-crypto/xxhash';
 import type { ApiPromise } from '@polkadot/api';
 
-import { types } from '@/lib/substrate/type-definitions';
-import type { SoraDefinitions } from '@/lib/substrate/type-definitions';
+import runtime from '@/lib/substrate/type-definitions/runtime';
 import type { Api } from '../api';
 import type { AssetId, AccountId, TechAssetId, TechAccountId } from '@/lib/substrate/types';
 
-const predefinedAssets = (types as unknown as SoraDefinitions).PredefinedAssetId._enum;
+// Swap needs this enum before connecting, while the full registry can load with the node API.
+const predefinedAssets = runtime.types.PredefinedAssetId._enum;
 
 function bytesToUint(bytes: Uint8Array): number {
   let value = 0;

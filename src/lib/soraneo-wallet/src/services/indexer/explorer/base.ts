@@ -91,12 +91,8 @@ export default class BaseExplorer {
       const isNetworkError = !!payload.error?.networkError;
       const isLastAttempt = attempt === REQUEST_RETRY_LIMIT;
       const errors = payload.error?.graphQLErrors;
-      if (
-        retryPendingCore &&
-        !isNetworkError &&
-        errors?.length &&
-        errors.every((error) => error.extensions?.code === 'STATS_CORE_NOT_READY')
-      ) {
+      if (retryPendingCore && !isNetworkError && errors?.length &&
+          errors.every((error) => error.extensions?.code === 'STATS_CORE_NOT_READY')) {
         this.handlePayloadStatus(payload);
         if (isLastAttempt) throw new StatsCoreNotReadyError('Current indexer prices are being refreshed');
         await new Promise((resolve) => setTimeout(resolve, 1_000 * (attempt + 1)));

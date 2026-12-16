@@ -193,6 +193,11 @@ describe('NetworkStats', () => {
       [previousFrom, previousTo + 1],
     ]);
     expect(wrapper.findAll('.formatted-amount-stub').map((row) => row.text())).toEqual(['117', '2', '6', '3']);
+    // The independently loading activity count keeps its slot in the reveal sequence.
+    const delays = wrapper
+      .findAll<HTMLElement>('.stats-column')
+      .map((item) => item.element.style.getPropertyValue('--delay'));
+    expect(delays).toEqual(['0ms', '65ms', '130ms', '195ms', '260ms']);
     expect(wrapper.findAll('.app-loading-overlay')).toHaveLength(1);
     expect(wrapper.findAll('.stats-column')[1].find('.app-loading-overlay').exists()).toBe(true);
     expect(wrapper.get('.stats-filter-stub').attributes('data-disabled')).toBe('false');
@@ -464,6 +469,30 @@ describe('NetworkStats', () => {
     const card = wrapper.findAll('.stats-column')[1];
     expect(card.find('.formatted-amount-stub').attributes('data-value')).toBe(String(active));
     expect(card.find('[data-testid="network-metric-unavailable"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('omits undefined percentage changes for zero baselines, including zero to zero', async () => {
+    const baseline = {
+      transactions: new FPNumber(120),
+      accounts: FPNumber.ZERO,
+      bridgeIncomingTransactions: FPNumber.ZERO,
+      bridgeOutgoingTransactions: new FPNumber(5),
+    };
+    fetchDataMock
+      .mockResolvedValueOnce({
+        ...baseline,
+        bridgeIncomingTransactions: new FPNumber(5),
+        bridgeOutgoingTransactions: FPNumber.ZERO,
+      })
+      .mockResolvedValueOnce(baseline);
+    const wrapper = mount(NetworkStats, {
+      global: { stubs: { 's-card': { template: '<div><slot /></div>' }, 's-tooltip': true, 's-icon': true } },
+    });
+    await flushPromises();
+    const changes = wrapper.findAll('.stats-column').map((card) => card.find('.price-change-stub'));
+    expect(changes.map((change) => (change.exists() ? change.text() : null))).toEqual(['0', null, null, null, '-100']);
+    expect(changes[0].attributes('statistics')).toBeDefined();
     wrapper.unmount();
   });
 

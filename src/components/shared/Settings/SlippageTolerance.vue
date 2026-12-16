@@ -12,6 +12,7 @@
         <div :class="slippageToleranceClasses">
           <div class="slippage-tolerance-default">
             <settings-tabs
+              allow-empty
               :value="selectedSlippageTab"
               :tabs="slippageToleranceTabs"
               @update:model-value="selectTab"
@@ -20,8 +21,10 @@
           <div class="slippage-tolerance-custom">
             <s-float-input
               class="slippage-tolerance-custom_input"
+              dir="ltr"
               inputmode="decimal"
               :aria-label="t('dexSettings.slippageTolerance')"
+              :placeholder="customSlippagePlaceholder"
               size="small"
               :decimals="2"
               has-locale-string
@@ -42,18 +45,18 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber } from '@/lib/substrate/sdk';
 import { computed, ref } from 'vue';
 
 import SettingsTabs from '@/components/shared/Settings/Tabs.vue';
-import { UiSize } from '@/consts/theme';
 import { useNumberFormatter } from '@/composables/useNumberFormatter';
 import { useTranslation } from '@/composables/useTranslation';
+import WalletInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import { formatDecimalDisplay } from '@/lib/soramitsu-ui/components/Input/amountDisplay';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { useSettingsStore } from '@/stores/settings';
 import type { TabItem } from '@/types/tabs';
 
-import { DEFAULT_SLIPPAGE_TABS_LIST, getTabName } from './useSlippageToleranceModel';
-import WalletInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import { DEFAULT_SLIPPAGE_TABS_LIST, getTabName, slippageToleranceExtremeValues } from './useSlippageToleranceModel';
 
 defineOptions({
   name: 'SlippageTolerance',
@@ -64,18 +67,25 @@ defineOptions({
 });
 
 const { t } = useTranslation();
-const { formatStringValue, getFPNumber } = useNumberFormatter();
+const { getFPNumber } = useNumberFormatter();
 const settingsStore = useSettingsStore();
 
-const slippageToleranceFocused = ref(false);
+const editingCustomSlippage = ref(false);
 const slippageToleranceOpened = ref(true);
 
-const delimiters = FPNumber.DELIMITERS_CONFIG;
+/** Derive separators at first render and on language changes, even before wallet initialization. */
+const delimiters = computed(() => {
+  const parts = new Intl.NumberFormat(settingsStore.language).formatToParts(12345.6);
+  return {
+    decimal: parts.find((part) => part.type === 'decimal')?.value ?? '.',
+    thousand: parts.find((part) => part.type === 'group')?.value ?? '',
+  };
+});
 
-const slippageToleranceExtremeValues = {
-  min: 0.01,
-  max: 10,
-};
+/** Keep the editable and stored percentage in canonical decimal notation. */
+function formatSlippage(value: string | number): string {
+  return formatDecimalDisplay(String(value), delimiters.value.decimal, '');
+}
 
 const slippageTolerance = computed({
   get: () => settingsStore.slippageTolerance,
@@ -94,7 +104,7 @@ const transactionDeadline = computed({
 const slippageToleranceTabs = computed<TabItem[]>(() =>
   DEFAULT_SLIPPAGE_TABS_LIST.map((value) => ({
     name: getTabName(value),
-    label: `${formatStringValue(value)}%`,
+    label: `${formatSlippage(value)}%`,
   }))
 );
 
@@ -103,16 +113,23 @@ const selectedSlippageTab = computed(() => {
   return match ? getTabName(match) : '';
 });
 
-const localeFormattedSlippageTolerance = computed(() => `${formatStringValue(slippageTolerance.value)}%`);
+const localeFormattedSlippageTolerance = computed(() => `${formatSlippage(slippageTolerance.value || '0')}%`);
+
+/** Show the allowed range without putting a preset or hint in the editable value. */
+const customSlippagePlaceholder = computed(() => {
+  const { min, max } = slippageToleranceExtremeValues;
+  return `${formatSlippage(min)}–${formatSlippage(max)}%`;
+});
 
 const customSlippageTolerance = computed({
   get: () => {
-    const suffix = slippageToleranceFocused.value ? '' : '%';
-    return `${slippageTolerance.value}${suffix}`;
+    if (editingCustomSlippage.value) return slippageTolerance.value;
+    return selectedSlippageTab.value ? '' : localeFormattedSlippageTolerance.value;
   },
   set: (value: string) => {
-    const prepared = prepareInputValue(value);
-    slippageTolerance.value = prepared;
+    // Keep intermediate preset matches visible while typing, e.g. 1 in 1.25.
+    editingCustomSlippage.value = true;
+    slippageTolerance.value = prepareInputValue(value);
   },
 });
 
@@ -169,16 +186,14 @@ function prepareInputValue(value: string): string {
 }
 
 function handleSlippageToleranceOnBlur(): void {
-  let value = slippageTolerance.value;
-  if (FPNumber.lt(getFPNumber(value), getFPNumber(slippageToleranceExtremeValues.min))) {
-    value = `${slippageToleranceExtremeValues.min}`;
+  if (FPNumber.lt(getFPNumber(slippageTolerance.value), getFPNumber(slippageToleranceExtremeValues.min))) {
+    slippageTolerance.value = `${slippageToleranceExtremeValues.min}`;
   }
-  slippageTolerance.value = value;
-  slippageToleranceFocused.value = false;
+  editingCustomSlippage.value = false;
 }
 
 function handleSlippageToleranceOnFocus(): void {
-  slippageToleranceFocused.value = true;
+  editingCustomSlippage.value = !selectedSlippageTab.value;
 }
 
 function handleSetTransactionDeadline(value: number): void {
@@ -203,10 +218,14 @@ defineExpose({
   margin-top: 0px !important;
 }
 .slippage-tolerance {
-  &-custom_input.s-input {
+  &-default .settings-tabs.s-tabs.s-rounded .el-tabs__nav-wrap .el-tabs__item {
+    padding-inline: $inner-spacing-mini;
+  }
+
+  &-custom_input.s-float-input.s-input {
     min-height: var(--s-size-small);
     height: var(--s-size-small);
-    padding: $basic-spacing #{$inner-spacing-medium};
+    padding: 0;
     box-shadow: var(--s-shadow-element);
 
     @include focus-outline($focusWithin: true, $withOffset: true);
@@ -218,17 +237,23 @@ defineExpose({
     }
 
     .s-input__content {
-      min-height: calc(var(--s-size-small) - (#{$basic-spacing} * 2));
+      padding: 0;
     }
 
     .el-input,
     .el-input__inner {
-      height: calc(var(--s-size-small) - (#{$basic-spacing} * 2));
-      line-height: calc(var(--s-size-small) - (#{$basic-spacing} * 2));
+      height: var(--s-size-small);
+      line-height: var(--s-size-small);
     }
 
     .el-input > input {
       @include slippage-tolerance-tabs;
+      padding-inline: $inner-spacing-mini;
+
+      &::placeholder {
+        color: var(--s-color-base-content-tertiary);
+        opacity: 1;
+      }
     }
   }
 
@@ -237,10 +262,6 @@ defineExpose({
     &:focus {
       border-color: var(--s-color-status-error-text);
     }
-  }
-
-  .s-placeholder {
-    display: none;
   }
 
   .el-collapse.neumorphic .el-icon-arrow-right {
@@ -304,6 +325,10 @@ defineExpose({
     font-weight: 300;
     border: none !important;
 
+    &-content {
+      padding-inline-start: $inner-spacing-mini;
+    }
+
     &-value {
       white-space: nowrap;
       flex-shrink: 0;
@@ -325,12 +350,13 @@ defineExpose({
   gap: $inner-spacing-mini;
 
   &-default {
-    flex: 1;
+    flex: 1.6 1 156px;
+    min-width: 0;
   }
 
   &-custom {
-    flex: 1;
-    min-width: 100px;
+    flex: 1 1 100px;
+    min-width: 0;
   }
 
   &_validation {

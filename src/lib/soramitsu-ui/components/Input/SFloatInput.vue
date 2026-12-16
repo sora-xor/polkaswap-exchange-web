@@ -196,6 +196,8 @@ const usesNumericModel = computed(
 const effectivePlaceholder = computed(() => props.placeholder || (usesNumericModel.value ? '0.0' : ''));
 
 const resolveSeparators = () => {
+  // Native number inputs expose a decimal point through the DOM in every locale.
+  if (props.type === 'number') return { decimal: '.', thousand: '' };
   const delimiters = props.delimiters ?? {};
 
   return {
@@ -206,20 +208,28 @@ const resolveSeparators = () => {
 };
 
 const displayValue = computed(() => {
-  if (!props.formatOnBlur) return internalValue.value;
+  if (!props.formatOnBlur && !usesNumericModel.value) return internalValue.value;
   const { decimal, thousand } = resolveSeparators();
-  return formatDecimalDisplay(internalValue.value, decimal, focused.value ? '' : thousand);
+  return formatDecimalDisplay(internalValue.value, decimal, props.formatOnBlur && !focused.value ? thousand : '');
 });
 
-const sanitizeNumeric = (value: string): string => {
+/** Decode locale separators only for DOM edits. The model already uses a decimal point. */
+const sanitizeNumeric = (value: string, localized = true): string => {
   const { decimal, thousand } = resolveSeparators();
   let next = value;
 
-  if (thousand) {
-    next = next.split(thousand).join('');
+  if (localized && thousand) {
+    // A single dot can be a keyboard decimal. Keep valid grouped pastes such as 1.234.
+    const text = next.trim();
+    const decimalPoint =
+      thousand === '.' &&
+      !text.includes(decimal) &&
+      /^[+-]?\d*\.\d*$/.test(text) &&
+      !/^[+-]?[1-9]\d{0,2}\.\d{3}$/.test(text);
+    if (!decimalPoint) next = next.split(thousand).join('');
   }
 
-  if (decimal && decimal !== '.') {
+  if (localized && decimal && decimal !== '.') {
     next = next.split(decimal).join('.');
   }
 
@@ -260,9 +270,11 @@ const emitValue = (value: string): void => {
   emit('update:modelValue', value);
 };
 
+/** Repeated edits at a bound can change the native text without changing Vue's model. */
 const handleInput = (event: Event): void => {
   const target = event.target as HTMLInputElement;
   emitValue(normalizeValue(target.value));
+  if (target.value !== displayValue.value) target.value = displayValue.value;
 };
 
 const handleChange = (event: Event): void => {
@@ -277,10 +289,8 @@ const handleFocus = (event: FocusEvent): void => {
 
 const handleBlur = (event: FocusEvent): void => {
   focused.value = false;
-  // A formatted input already stores a canonical decimal; parsing it as locale
-  // text again could mistake its decimal point for a thousands separator.
-  if (!props.formatOnBlur) {
-    const normalized = normalizeValue(internalValue.value);
+  if (!props.formatOnBlur && usesNumericModel.value) {
+    const normalized = sanitizeNumeric(internalValue.value, false);
     if (normalized !== internalValue.value) {
       emitValue(normalized);
     }

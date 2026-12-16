@@ -64,6 +64,36 @@ describe('useQrCodeParser', () => {
     });
   });
 
+  it('preserves an exact amount in the supported receive QR format', async () => {
+    const asset = { address: 'asset', decimals: 6 };
+    walletMockState.assetsDataTable = { asset };
+    await useQrCodeParser().parseQrCodeValue('substrate:cnRecipient:0xpublic-key:Alice:asset:9007199254740993.012345');
+    expect(navigate).toHaveBeenCalledWith({
+      name: RouteNames.WalletSend,
+      params: { address: 'cnRecipient', asset, amount: '9007199254740993.012345' },
+    });
+  });
+
+  it.each(['', ':'])('accepts payment requests without a fixed amount (%s)', async (suffix) => {
+    const asset = { address: 'asset', decimals: 6 };
+    walletMockState.assetsDataTable = { asset };
+    await useQrCodeParser().parseQrCodeValue('substrate:cnRecipient:0xpublic-key:Alice:asset' + suffix);
+    expect(navigate).toHaveBeenCalledWith({
+      name: RouteNames.WalletSend,
+      params: { address: 'cnRecipient', asset, amount: suffix ? '' : undefined },
+    });
+  });
+
+  it.each(['asset:2:5', 'asset:1.0000001', 'asset:340282366920938463463374607431768211456', 'constructor:2'])(
+    'rejects malformed or unrepresentable payment fields %s before opening Send',
+    async (fields) => {
+      walletMockState.assetsDataTable = { asset: { address: 'asset', decimals: 6 } };
+      await useQrCodeParser().parseQrCodeValue('substrate:cnRecipient:0xpublic-key:Alice:' + fields);
+      expect(navigate).not.toHaveBeenCalled();
+      expect(showAppNotification).toHaveBeenCalledWith('code.invalid', 'error');
+    }
+  );
+
   it('accepts blank or positive decimal amounts and rejects unsafe numeric forms', () => {
     const state = useQrCodeParser();
 

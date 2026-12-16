@@ -72,7 +72,29 @@ const registerDirective = (app: App, name: string, directive: Directive): void =
   app.directive(name, directive);
 };
 
-/** Lazy wrappers each app registered, with their names, so they can be resolved before mount. */
+/** Global controls used in the shell and initial forms. Other widgets load on first use. */
+const firstPaintComponents = new Set([
+  'SButton',
+  'SCollapse',
+  'SCollapseItem',
+  'SDropdown',
+  'SDropdownItem',
+  'SFloatInput',
+  'SForm',
+  'SFormItem',
+  'SIcon',
+  'SInput',
+  'SMenu',
+  'SMenuItem',
+  'SMenuItemGroup',
+  'SModal',
+  'SPopoverPanel',
+  'SSwitch',
+  'STab',
+  'STooltip',
+]);
+
+/** Track only first-paint wrappers registered by this plugin, including their aliases. */
 const registeredLazyComponents = new WeakMap<App, Map<Component, Set<string>>>();
 
 const trackLazyComponent = (app: App, component: Component, names: string[]): void => {
@@ -97,7 +119,7 @@ const registerIfAbsent = (app: App, name: string, component: Component): boolean
 const registerAsyncComponent = (app: App, name: string, loader: ComponentLoader): void => {
   const component = createAsyncComponent(loader);
   const names = [name, toKebabCase(name)].filter((registeredName) => registerIfAbsent(app, registeredName, component));
-  if (names.length) {
+  if (names.length && firstPaintComponents.has(name)) {
     trackLazyComponent(app, component, names);
   }
 };
@@ -137,13 +159,8 @@ export function install(app: App): void {
 }
 
 /**
- * Resolves the lazily registered UI components before the app mounts.
- *
- * The app shell already imports the whole component library statically (through
- * the wallet notification provider), so this downloads nothing extra. It only
- * lets buttons, inputs and menus render in the first paint instead of popping
- * in one task later and shifting the layout. Registration itself stays lazy.
- * Wrappers that were later replaced by a compat registration are skipped.
+ * Resolve first-paint controls and the tabs compatibility wrappers before mount
+ * to avoid layout shifts. Skip wrappers replaced by another registration.
  */
 export function preloadLazySoramitsuComponents(app: App): Promise<void> {
   const tracked = registeredLazyComponents.get(app) ?? new Map<Component, Set<string>>();

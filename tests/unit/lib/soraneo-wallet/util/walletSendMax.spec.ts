@@ -5,6 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { getWalletSendMaxAmount, isWalletSendMaxAvailable } from '@/lib/soraneo-wallet/src/util/walletSendMax';
 
 describe('wallet send max helpers', () => {
+  it.each([
+    ['340282366920938463463374607431768211456', 18],
+    ['1', 19],
+    ['1', -1],
+    ['1', 1.5],
+  ] as const)('does not offer MAX for balance %s with precision %s', (balance, decimals) => {
+    expect(getWalletSendMaxAmount({ assetAddress: 'usd', balance, decimals, fee: FPNumber.ZERO }).isZero()).toBe(true);
+  });
+
   it.each([FPNumber.ZERO, FPNumber.fromCodecValue('100000000000000000')])(
     'uses the full transferable balance for non-XOR assets with fee %s',
     (fee) => {

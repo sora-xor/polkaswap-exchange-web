@@ -1,5 +1,10 @@
 <template>
-  <dialog-base v-model:visible="isVisible" :show-close-button="false" custom-class="dialog--confirm-invite-user">
+  <dialog-base
+    :visible="isVisible"
+    :show-close-button="inviteUnavailable"
+    custom-class="dialog--confirm-invite-user"
+    @update:visible="setDialogVisible"
+  >
     <div class="invite-user-icon" :class="{ 'invite-user-icon--error': hasReferrer }">
       <s-icon :name="iconName" :size="iconSize"></s-icon>
     </div>
@@ -13,12 +18,13 @@
       <s-button
         class="s-typography-button--large"
         :type="hasReferrer ? 'secondary' : 'primary'"
-        :disabled="loading"
+        :disabled="loading || inviteUnavailable"
         @click="handleConfirmInviteUser"
       >
         {{ t(`referralProgram.confirm.${hasReferrer ? 'ok' : 'signInvitation'}`) }}
       </s-button>
-      <div v-if="!hasReferrer" class="invite-user-free-charge">
+      <div v-if="inviteUnavailable" class="invite-user-free-charge">{{ t('noDataText') }}</div>
+      <div v-else-if="!hasReferrer" class="invite-user-free-charge">
         <s-icon class="invite-user-info" name="basic-check-mark-24" size="10px"></s-icon>
         <span>{{ t('referralProgram.confirm.freeOfCharge') }}</span>
       </div>
@@ -28,11 +34,12 @@
 
 <script setup lang="ts">
 import { api } from '@/lib/soraneo-wallet/src/api';
-import { computed, watchEffect } from 'vue';
+import { computed } from 'vue';
 
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { useReferralsStore } from '@/stores/referrals';
+import { useWalletStore } from '@/stores/wallet';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 
 defineOptions({
@@ -51,47 +58,72 @@ const isVisible = defineModel<boolean>('visible', { default: false });
 const { loading, withNotifications } = useTransaction();
 const { t } = useTranslation();
 const referralsStore = useReferralsStore();
+const walletStore = useWalletStore();
 
 const referrer = computed(() => referralsStore.referrer);
 const storageReferrer = computed(() => referralsStore.storageReferrer);
 
 const hasReferrer = computed(() => Boolean(referrer.value));
+const invitation = computed(() => ({
+  address: walletStore.address,
+  source: walletStore.accountSource,
+  network: walletStore.soraNetwork,
+  fee: walletStore.networkFees?.ReferralSetInvitedUser,
+  referrer: storageReferrer.value,
+}));
+const inviteUnavailable = computed(
+  () =>
+    !hasReferrer.value &&
+    (!walletStore.isLoggedIn ||
+      !invitation.value.address ||
+      !invitation.value.referrer ||
+      !/^\d+$/.test(invitation.value.fee ?? ''))
+);
 const iconName = computed(() => (hasReferrer.value ? 'notifications-alert-triangle-24' : 'finance-PSWAP-24'));
 const iconSize = computed(() => (hasReferrer.value ? 64 : 40));
 
+/** Clear a dismissed invitation before the shell unmounts the dialog so the same code can be retried. */
+const setDialogVisible = (visible: boolean) => {
+  if (!visible && storageReferrer.value) referralsStore.resetStorageReferrer();
+  isVisible.value = visible;
+};
+
+/** Recheck the invitation after wallet authorization before assigning a referrer. */
 const handleConfirmInviteUser = async () => {
+  if (!isVisible.value || loading.value || inviteUnavailable.value) return;
   if (!hasReferrer.value) {
+    const reviewed = invitation.value;
     referralsStore.approveReferrer(true);
     try {
       const result = await withNotifications(async () => {
-        await api.referralSystem.setInvitedUser(storageReferrer.value);
+        if (
+          !isVisible.value ||
+          hasReferrer.value ||
+          inviteUnavailable.value ||
+          invitation.value !== reviewed ||
+          api.address !== reviewed.address
+        ) {
+          throw new Error('transaction.statuses.failed');
+        }
+        await api.referralSystem.setInvitedUser(reviewed.referrer);
       });
 
-      if (!result.submitted) {
-        referralsStore.approveReferrer(false);
+      if (!result.submitted || invitation.value !== reviewed) {
+        if (reviewed.address === walletStore.address) referralsStore.approveReferrer(false);
         return;
       }
 
       emit('confirm', true);
-    } catch (error) {
-      referralsStore.approveReferrer(false);
+    } catch {
+      if (reviewed.address === walletStore.address) referralsStore.approveReferrer(false);
       return;
     }
   } else {
     emit('confirm');
   }
 
-  isVisible.value = false;
-  if (storageReferrer.value) {
-    referralsStore.resetStorageReferrer();
-  }
+  setDialogVisible(false);
 };
-
-watchEffect(() => {
-  if (!isVisible.value && storageReferrer.value) {
-    referralsStore.resetStorageReferrer();
-  }
-});
 
 defineExpose({
   handleConfirmInviteUser,

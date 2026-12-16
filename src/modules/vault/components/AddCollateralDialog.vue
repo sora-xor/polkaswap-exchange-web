@@ -76,10 +76,10 @@ import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { LtvTranslations } from '@/modules/vault/consts';
 import PrevNextInfoLine from '@/modules/vault/components/PrevNextInfoLine.vue';
-import { getLtvStatus } from '@/modules/vault/util';
+import { getLtvStatus, parseVaultAmount } from '@/modules/vault/util';
 import { useAssetsStore } from '@/stores/assets';
 import { useWalletStore } from '@/stores/wallet';
-import { asZeroValue, getAssetBalance, hasInsufficientBalance } from '@/utils';
+import { getAssetBalance, hasInsufficientBalance } from '@/utils';
 
 import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
 import type { CodecString } from '@/lib/substrate/sdk';
@@ -122,14 +122,8 @@ const emit = defineEmits<{
 
 const { t, formatDate } = useTranslation();
 const { loading, withNotifications, withLoading, withApi, withChainApi, withParentLoading } = useTransaction();
-const {
-  Zero,
-  getFPNumber,
-  getFPNumberFromCodec,
-  formatCodecNumber,
-  getFiatAmountByCodecString,
-  getFPNumberFiatAmountByFPNumber,
-} = useFormattedAmount();
+const { Zero, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString, getFPNumberFiatAmountByFPNumber } =
+  useFormattedAmount();
 const walletStore = useWalletStore();
 const assetsStore = useAssetsStore();
 
@@ -146,11 +140,8 @@ const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.Dep
 const fpNetworkFee = computed(() => getFPNumberFromCodec(networkFee.value));
 const xorBalance = computed(() => getFPNumberFromCodec(accountXor.value?.balance?.transferable ?? ZeroStringValue));
 
-const isCollateralZero = computed(() => asZeroValue(collateralValue.value));
-const collateralFp = computed(() => {
-  if (isCollateralZero.value) return Zero;
-  return getFPNumber(collateralValue.value, props.lockedAsset?.decimals);
-});
+const collateralFp = computed(() => parseVaultAmount(collateralValue.value, props.lockedAsset?.decimals));
+const isCollateralZero = computed(() => collateralFp.value.isZero());
 
 const collateralAssetBalance = computed<CodecString>(() =>
   props.lockedAsset ? getAssetBalance(props.lockedAsset) : ZeroStringValue

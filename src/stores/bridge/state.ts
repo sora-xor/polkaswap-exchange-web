@@ -59,6 +59,7 @@ export const buildInitialBridgeState = (): BridgeState => ({
     page: 1,
     id: '',
     loading: {},
+    ethFailed: false,
     waitingForApprove: {},
     inProgressIds: {},
     notificationData: null,

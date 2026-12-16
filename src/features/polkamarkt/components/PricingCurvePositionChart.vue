@@ -16,43 +16,29 @@
         :viewBox="`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`"
         class="pricing-curve__svg"
       >
-        <defs>
-          <linearGradient :id="yesGradientId" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0%" stop-color="var(--curve-yes-start)" stop-opacity="0.72" />
-            <stop offset="58%" stop-color="var(--curve-yes)" stop-opacity="1" />
-            <stop offset="100%" stop-color="var(--curve-yes-end)" stop-opacity="0.86" />
-          </linearGradient>
-        </defs>
-
         <rect class="pricing-curve__plot-bg" x="0" y="0" :width="CHART_WIDTH" :height="CHART_HEIGHT" rx="8" />
 
         <g v-for="quote in quoteGridValues" :key="`quote-${quote}`">
           <line
             class="pricing-curve__grid-line"
-            :x1="CHART_PADDING_X"
-            :x2="CHART_WIDTH - CHART_PADDING_X"
+            :x1="PLOT_LEFT"
+            :x2="PLOT_RIGHT"
             :y1="quoteY(quote)"
             :y2="quoteY(quote)"
           />
-          <text class="pricing-curve__axis-text" :x="CHART_PADDING_X - 12" :y="quoteY(quote) + 4" text-anchor="end">
+          <text class="pricing-curve__axis-text" :x="PLOT_LEFT - 12" :y="quoteY(quote) + 4" text-anchor="end">
             {{ quoteGridLabel(quote) }}
           </text>
         </g>
 
         <line
           class="pricing-curve__axis-line"
-          :x1="CHART_PADDING_X"
-          :x2="CHART_PADDING_X"
+          :x1="PLOT_LEFT"
+          :x2="PLOT_LEFT"
           :y1="CHART_PADDING_TOP"
           :y2="plotBottomY"
         />
-        <line
-          class="pricing-curve__axis-line"
-          :x1="CHART_PADDING_X"
-          :x2="CHART_WIDTH - CHART_PADDING_X"
-          :y1="plotBottomY"
-          :y2="plotBottomY"
-        />
+        <line class="pricing-curve__axis-line" :x1="PLOT_LEFT" :x2="PLOT_RIGHT" :y1="plotBottomY" :y2="plotBottomY" />
 
         <text
           class="pricing-curve__axis-title"
@@ -77,11 +63,16 @@
           </text>
         </g>
 
-        <path class="pricing-curve__line pricing-curve__line--no" :d="noCurvePath" fill="none" />
+        <path
+          class="pricing-curve__line pricing-curve__line--no"
+          data-polkamarkt-outcome="NO"
+          :d="noCurvePath"
+          fill="none"
+        />
         <path
           class="pricing-curve__line pricing-curve__line--yes"
+          data-polkamarkt-outcome="YES"
           :d="yesCurvePath"
-          :stroke="`url(#${yesGradientId})`"
           fill="none"
         />
 
@@ -92,31 +83,31 @@
           :y1="CHART_PADDING_TOP"
           :y2="plotBottomY"
         />
-        <circle class="pricing-curve__state-dot pricing-curve__state-dot--no" :cx="currentX" :cy="currentNoY" r="6" />
-        <circle class="pricing-curve__state-dot pricing-curve__state-dot--yes" :cx="currentX" :cy="currentYesY" r="7" />
+        <circle class="pricing-curve__state-dot" data-polkamarkt-outcome="NO" :cx="currentX" :cy="currentNoY" r="6" />
+        <circle class="pricing-curve__state-dot" data-polkamarkt-outcome="YES" :cx="currentX" :cy="currentYesY" r="7" />
         <text class="pricing-curve__state-label" :x="currentStateLabelX" :y="currentStateLabelY">
           {{ t('polkamarkt.curve.currentState') }}
         </text>
 
-        <text class="pricing-curve__axis-title" :x="CHART_WIDTH / 2" :y="X_AXIS_LABEL_Y" text-anchor="middle">
+        <text class="pricing-curve__axis-title" :x="demandX(50)" :y="X_AXIS_LABEL_Y" text-anchor="middle">
           {{ t('polkamarkt.curve.xAxis') }}
         </text>
-        <text class="pricing-curve__axis-text" :x="CHART_PADDING_X" :y="DEMAND_CUE_LABEL_Y">
+        <text class="pricing-curve__axis-text" :x="PLOT_LEFT" :y="DEMAND_CUE_LABEL_Y">
           {{ t('polkamarkt.curve.moreNoDemand') }}
         </text>
-        <text
-          class="pricing-curve__axis-text"
-          :x="CHART_WIDTH - CHART_PADDING_X"
-          :y="DEMAND_CUE_LABEL_Y"
-          text-anchor="end"
-        >
+        <text class="pricing-curve__axis-text" :x="PLOT_RIGHT" :y="DEMAND_CUE_LABEL_Y" text-anchor="end">
           {{ t('polkamarkt.curve.moreYesDemand') }}
         </text>
       </svg>
     </div>
 
     <dl class="pricing-curve__metrics">
-      <div v-for="metric in curveMetrics" :key="metric.label" class="pricing-curve__metric" :class="metric.className">
+      <div
+        v-for="metric in curveMetrics"
+        :key="metric.label"
+        class="pricing-curve__metric"
+        :data-polkamarkt-outcome="metric.outcome"
+      >
         <dt>{{ metric.label }}</dt>
         <dd>{{ metric.value }}</dd>
       </div>
@@ -133,6 +124,7 @@ import { computed } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { POLKAMARKT_COLLATERAL_ASSET } from '../consts';
 import { getPricingCurvePosition, pricingCurvePoints } from '../lib/pricingCurve';
+import '../outcomes.css';
 
 import type { PolkamarktMarket } from '../types';
 
@@ -151,25 +143,26 @@ const collateralSymbol = POLKAMARKT_COLLATERAL_ASSET.symbol;
 
 const CHART_WIDTH = 640;
 const CHART_HEIGHT = 304;
-const CHART_PADDING_X = 58;
+// Reserve more space for the KUSD ticks on the left than for the centered 100% tick on the right.
+const PLOT_LEFT = 78;
+const PLOT_RIGHT = CHART_WIDTH - 38;
 const CHART_PADDING_TOP = 28;
 const CHART_PADDING_BOTTOM = 70;
-const PLOT_WIDTH = CHART_WIDTH - CHART_PADDING_X * 2;
+const PLOT_WIDTH = PLOT_RIGHT - PLOT_LEFT;
 const PLOT_HEIGHT = CHART_HEIGHT - CHART_PADDING_TOP - CHART_PADDING_BOTTOM;
-const Y_AXIS_LABEL_X = 16;
+const Y_AXIS_LABEL_X = 30;
 const X_TICK_LABEL_Y = CHART_PADDING_TOP + PLOT_HEIGHT + 20;
 const X_AXIS_LABEL_Y = CHART_PADDING_TOP + PLOT_HEIGHT + 43;
 const DEMAND_CUE_LABEL_Y = CHART_HEIGHT - 8;
 const quoteGridValues = [0, 0.25, 0.5, 0.75, 1] as const;
 const demandGridValues = [0, 25, 50, 75, 100] as const;
-const yesGradientId = `polkamarkt-curve-yes-${Math.random().toString(36).slice(2)}`;
 const curvePoints = pricingCurvePoints();
 
 const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, value));
 const plotBottomY = CHART_PADDING_TOP + PLOT_HEIGHT;
 const yAxisLabelY = CHART_PADDING_TOP + PLOT_HEIGHT / 2;
 
-const demandX = (percent: number): number => CHART_PADDING_X + (clamp(percent, 0, 100) / 100) * PLOT_WIDTH;
+const demandX = (percent: number): number => PLOT_LEFT + (clamp(percent, 0, 100) / 100) * PLOT_WIDTH;
 const quoteY = (quote: number): number => CHART_PADDING_TOP + (1 - clamp(quote, 0, 1)) * PLOT_HEIGHT;
 const linePath = (points: Array<{ percent: number; quote: number }>): string =>
   points
@@ -188,12 +181,10 @@ const hasPosition = computed(
     position.value.yesQuote !== undefined &&
     position.value.noQuote !== undefined
 );
-const currentX = computed(() => (hasPosition.value ? demandX(position.value.yesDemand ?? 50) : CHART_WIDTH / 2));
+const currentX = computed(() => (hasPosition.value ? demandX(position.value.yesDemand ?? 50) : demandX(50)));
 const currentYesY = computed(() => (hasPosition.value ? quoteY(position.value.yesQuote ?? 0.5) : quoteY(0.5)));
 const currentNoY = computed(() => (hasPosition.value ? quoteY(position.value.noQuote ?? 0.5) : quoteY(0.5)));
-const currentStateLabelX = computed(() =>
-  clamp(currentX.value + 10, CHART_PADDING_X + 10, CHART_WIDTH - CHART_PADDING_X - 100)
-);
+const currentStateLabelX = computed(() => clamp(currentX.value + 10, PLOT_LEFT + 10, PLOT_RIGHT - 100));
 const currentStateLabelY = computed(() =>
   clamp(Math.min(currentYesY.value, currentNoY.value) - 12, 16, CHART_HEIGHT - 58)
 );
@@ -217,33 +208,27 @@ const curveMetrics = computed(() => [
   {
     label: t('polkamarkt.curve.yesDemand'),
     value: formatPercent(position.value.yesDemand),
-    className: '',
+    outcome: 'YES',
   },
   {
     label: t('polkamarkt.curve.yesQuote'),
     value: formatQuote(position.value.yesQuote),
-    className: 'pricing-curve__metric--yes',
+    outcome: 'YES',
   },
   {
     label: t('polkamarkt.curve.noQuote'),
     value: formatQuote(position.value.noQuote),
-    className: 'pricing-curve__metric--no',
+    outcome: 'NO',
   },
   {
     label: t('polkamarkt.curve.collateral'),
     value: formatQuote(position.value.collateral),
-    className: 'pricing-curve__metric--collateral',
   },
 ]);
 </script>
 
 <style lang="scss" scoped>
 .pricing-curve {
-  --curve-yes: var(--s-color-theme-accent);
-  --curve-yes-start: var(--s-color-theme-accent-hover);
-  --curve-yes-end: var(--s-color-theme-accent);
-  --curve-no: var(--s-color-theme-secondary);
-
   display: grid;
   gap: $inner-spacing-medium;
   min-width: 0;
@@ -335,11 +320,7 @@ const curveMetrics = computed(() => [
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 4;
-
-    &--no {
-      stroke: var(--curve-no);
-      opacity: 0.88;
-    }
+    stroke: currentColor;
   }
 
   &__state-line {
@@ -352,14 +333,7 @@ const curveMetrics = computed(() => [
   &__state-dot {
     stroke: var(--s-color-base-background);
     stroke-width: 3;
-
-    &--yes {
-      fill: var(--curve-yes);
-    }
-
-    &--no {
-      fill: var(--curve-no);
-    }
+    fill: currentColor;
   }
 
   &__state-label {
@@ -377,6 +351,7 @@ const curveMetrics = computed(() => [
     grid-template-columns: repeat(auto-fit, #{'minmax(min(100%, 112px), 1fr)'});
     gap: $inner-spacing-small $inner-spacing-medium;
     margin: 0;
+    color: var(--s-color-base-content-primary);
     padding-top: $inner-spacing-small;
     border-top: 1px solid var(--s-color-base-border-secondary);
   }
@@ -386,17 +361,8 @@ const curveMetrics = computed(() => [
 
     dd {
       margin: $inner-spacing-tiny 0 0;
-      color: var(--s-color-base-content-primary);
       font-weight: 700;
       overflow-wrap: anywhere;
-    }
-
-    &--yes dd {
-      color: var(--curve-yes);
-    }
-
-    &--no dd {
-      color: var(--curve-no);
     }
   }
 

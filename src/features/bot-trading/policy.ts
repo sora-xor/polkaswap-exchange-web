@@ -1,11 +1,21 @@
-import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { Consts, LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
 import { FPNumber } from '@/lib/substrate/math';
+import { DexId } from '@/lib/substrate/sdk/dex/consts';
 import { canonicalizeAgentIntent, createAgentDigest, createAgentIntentId } from '@/features/agent-trading/intent';
 import { codec, percent, toCodec } from './amounts';
 import { sameBotAccount } from './account-identity';
 import { assertTradeFunds } from './allocation';
+import { isLiveSmart, validateStrategy } from './engine';
 import { evaluateBotGoal } from './goals';
-import type { BotDefinition, BotOrder, BotSession, TradeProposal } from './types';
+import {
+  DYNAMIC_BID_LIMIT_PERCENT,
+  hasVariableOpening,
+  isDynamicPolicy,
+  isReboundPolicy,
+  requiresLowImpact,
+  withinReboundBidImpact,
+} from './quote-target';
+import type { BotAsset, BotDefinition, BotOrder, BotSession, TradeProposal } from './types';
 import type { AgentPreparedSwap, AgentStatus, AgentSwapQuote } from '@/features/agent-trading/types';
 
 /** Consent identity excludes mutable performance/state and includes every authority-bearing setting. */
@@ -16,6 +26,9 @@ export function consentIdentity(bot: BotDefinition): string {
     assetIn: bot.assetIn,
     assetOut: bot.assetOut,
     strategy: bot.strategy,
+    ...(isLiveSmart(bot)
+      ? { smartDenominator: bot.smartDenominator, research: bot.research, extendedSession: bot.extendedSession }
+      : {}),
     initialAllocation: bot.portfolio.initial,
     ...(bot.discoveryCampaignId ? { discoveryCampaignId: bot.discoveryCampaignId } : {}),
     policy: bot.policy,
@@ -48,6 +61,14 @@ export function proposalInput(bot: BotDefinition, proposal: TradeProposal) {
 
 /** Refuse expired, changed, disconnected, or non-live signing sessions. */
 export function assertSession(bot: BotDefinition, session: BotSession, status: AgentStatus, now = Date.now()): void {
+  if (
+    isLiveSmart(bot) &&
+    (!Number.isSafeInteger(now) ||
+      now < bot.createdAt ||
+      !Number.isSafeInteger(session.expiresAt) ||
+      session.expiresAt !== bot.sessionExpiresAt)
+  )
+    throw new Error('bots.errors.session');
   if (bot.goal && evaluateBotGoal(bot, now)?.outcome !== 'active') throw new Error('bots.errors.goalComplete');
   if (
     bot.mode !== 'live' ||
@@ -72,6 +93,11 @@ export const EXTENDED_SESSION_MAX_MS = 14 * 24 * 60 * 60_000;
 
 /** Validate percentages, nonzero ceilings, token pair, and bounded session lifetime at consent. */
 export function validatePolicy(bot: BotDefinition): void {
+  if (bot.mode === 'live') {
+    if (bot.smartDenominator !== undefined && !isLiveSmart(bot)) throw new Error('bots.errors.policy');
+    if (bot.strategy.quotePolicy !== undefined || ['quote-target', 'lot-cost'].includes(bot.strategy.exitFloor ?? ''))
+      validateStrategy(bot);
+  }
   // Extended sessions are reserved for reviewed rule strategies outside discovery campaigns.
   if (
     bot.extendedSession !== undefined &&
@@ -111,16 +137,110 @@ export function assertAllocations(bots: BotDefinition[], balances: Record<string
   }
 }
 
-/** Check fresh quote limits, including exact token identity and a positive minimum output. */
-export function assertQuote(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): void {
+/** Verify exact request/response identities and positive precision-preserving amounts before deriving a price. */
+export function assertMarketQuote(quote: AgentSwapQuote, input: BotAsset, output: BotAsset, amount: string): void {
+  const inputCodec = toCodec(amount, input.decimals);
+  const sameAsset = (actual: BotAsset | undefined, expected: BotAsset): boolean =>
+    actual?.address === expected.address && actual?.decimals === expected.decimals;
+  if (
+    !codec(inputCodec) ||
+    !sameAsset(quote.assetIn, input) ||
+    !sameAsset(quote.assetOut, output) ||
+    quote.request?.side !== 'input' ||
+    toCodec(quote.request.amount, input.decimals) !== inputCodec ||
+    toCodec(quote.amountIn, input.decimals) !== inputCodec ||
+    !Array.isArray(quote.route) ||
+    quote.route.length < 2 ||
+    quote.route[0] !== input.address ||
+    quote.route[quote.route.length - 1] !== output.address ||
+    !quote.route.every((asset) => typeof asset === 'string' && asset.length > 0)
+  ) {
+    throw new Error('bots.errors.quote');
+  }
+  const amounts = [
+    { value: quote.amountIn, meta: quote.amountInMeta, asset: input },
+    { value: quote.amountOut, meta: quote.amountOutMeta, asset: output },
+    { value: quote.amountWithoutImpact, meta: quote.amountWithoutImpactMeta, asset: output },
+  ];
+  for (const { value, meta, asset } of amounts) {
+    const expected = toCodec(value, asset.decimals);
+    if (
+      !codec(expected) ||
+      !sameAsset(meta?.asset, asset) ||
+      meta.decimals !== asset.decimals ||
+      meta.codec !== expected ||
+      toCodec(meta.value, asset.decimals) !== expected
+    )
+      throw new Error('bots.errors.quote');
+  }
+}
+
+/** Require the SDK's direct XOR/DAI XYK route, including the fee on the XOR side and conservative impact. */
+function assertSmartRoute(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): void {
+  const buy = proposal.action === 'buy';
+  const input = buy ? bot.assetIn : bot.assetOut;
+  const output = buy ? bot.assetOut : bot.assetIn;
+  assertMarketQuote(quote, input, output, proposal.amount);
+  const paths = quote.distribution;
+  const path = Array.isArray(paths) && paths.length === 1 ? paths[0] : null;
+  const leg = Array.isArray(path) && path.length === 1 ? path[0] : null;
+  const amount = codec(quote.amountOutMeta.codec);
+  const ideal = codec(quote.amountWithoutImpactMeta.codec);
+  if (
+    quote.execution !== undefined ||
+    quote.dexId !== DexId.XOR ||
+    (quote.request.dexId !== 'best' && quote.request.dexId !== DexId.XOR) ||
+    (quote.request.liquiditySource !== undefined && quote.request.liquiditySource !== LiquiditySourceTypes.Default) ||
+    quote.route.length !== 2 ||
+    quote.assetIn.symbol !== input.symbol ||
+    quote.assetOut.symbol !== output.symbol ||
+    !Array.isArray(quote.liquiditySources) ||
+    !quote.liquiditySources.includes(LiquiditySourceTypes.XYKPool) ||
+    leg?.market !== LiquiditySourceTypes.XYKPool ||
+    leg.input !== input.address ||
+    leg.output !== output.address ||
+    toCodec(leg.income, input.decimals) !== quote.amountInMeta.codec ||
+    toCodec(leg.outcome, output.decimals) !== quote.amountOutMeta.codec ||
+    quote.raw?.amount !== quote.amountOutMeta.codec ||
+    quote.raw.amountWithoutImpact !== quote.amountWithoutImpactMeta.codec ||
+    quote.raw.fee !== quote.liquidityProviderFee ||
+    typeof quote.raw.fee !== 'string' ||
+    toCodec(leg.fee, bot.assetIn.decimals) !== quote.raw.fee ||
+    amount > ideal ||
+    ideal >= 1n << 128n ||
+    typeof quote.priceImpact !== 'string' ||
+    !/^-?(0|[1-9]\d{0,2})(\.\d{1,18})?$/.test(quote.priceImpact) ||
+    (ideal - amount) * 100n * 10n ** 18n > ideal * codec(toCodec(quote.priceImpact.replace(/^-/, ''), 18))
+  )
+    throw new Error('bots.errors.quote');
+  const fee = codec(quote.raw.fee);
+  const gross = buy ? codec(quote.amountInMeta.codec) : amount + fee;
+  const net = FPNumber.fromCodecValue(gross.toString(), bot.assetIn.decimals).mul(FPNumber.ONE.sub(Consts.XYK_FEE));
+  if (gross >= 1n << 128n || gross - codec(net.toCodecString()) !== fee) throw new Error('bots.errors.quote');
+}
+
+/** Validate the entire quote before distinguishing an impact breach from invalid evidence. */
+function withinImpactLimit(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): boolean {
   const { input, output, inputCodec } = proposalInput(bot, proposal);
+  const smart = isLiveSmart(bot);
+  if (bot.mode === 'live' && bot.strategy.exitFloor === 'quote-target' && !smart) throw new Error('bots.errors.policy');
+  if (smart) {
+    validateStrategy(bot);
+    assertSmartRoute(bot, proposal, quote);
+    percent(quote.request.slippageTolerance);
+    if (proposal.action === 'sell' && bot.portfolio.holdings[input.address] !== inputCodec)
+      throw new Error('bots.errors.policy');
+  }
   const impact = new FPNumber(quote.priceImpact);
-  const expectedMinimum = new FPNumber(quote.amountOut, output.decimals)
-    .mul(new FPNumber('1').sub(percent(bot.policy.slippagePercent).div(new FPNumber('100'))))
-    .toCodecString();
+  percent(bot.policy.slippagePercent);
+  const amountOut = new FPNumber(quote.amountOut, output.decimals);
+  // SwapModule.getMinMaxValue truncates the deduction to token precision
+  // before subtracting it. Rounding the retained amount can differ by one unit.
+  const expectedMinimum = amountOut.sub(
+    amountOut.mul(new FPNumber(bot.policy.slippagePercent, 36).div(new FPNumber('100', 36)))
+  );
   if (
     !impact.isFinity() ||
-    impact.abs().gt(percent(bot.policy.maxPriceImpactPercent)) ||
     quote.assetIn.address !== input.address ||
     quote.assetOut.address !== output.address ||
     quote.assetIn.decimals !== input.decimals ||
@@ -130,10 +250,65 @@ export function assertQuote(bot: BotDefinition, proposal: TradeProposal, quote: 
     toCodec(quote.amountIn, input.decimals) !== inputCodec ||
     quote.amountInMeta.codec !== inputCodec ||
     !codec(quote.minMaxCodec) ||
-    codec(quote.minMaxCodec) !== codec(expectedMinimum)
+    codec(quote.minMaxCodec) !== codec(expectedMinimum.toCodecString())
   ) {
     throw new Error('bots.errors.policy');
   }
+  if (impact.abs().gt(percent(bot.policy.maxPriceImpactPercent))) return false;
+  if (smart && proposal.action === 'sell') return !impact.abs().gt(percent('14.99'));
+  if (smart && codec(quote.amountOutMeta.codec) > codec(bot.policy.maxTradeCodec[output.address])) return false;
+  return true;
+}
+
+/** Signing and ordinary trading require a valid quote within the approved impact ceiling. */
+export function assertQuote(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): void {
+  const allowed = isLiveSmart(bot)
+    ? passesPaperQuotePolicy(bot, proposal, quote)
+    : withinImpactLimit(bot, proposal, quote);
+  if (!allowed) throw new Error('bots.errors.policy');
+}
+
+/** Validate the reviewed ceiling and narrower bid limit for paper targets and live Smart. */
+export function passesPaperQuotePolicy(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): boolean {
+  if (
+    !isLiveSmart(bot) &&
+    (bot.mode !== 'paper' ||
+      bot.strategy.kind !== 'rules' ||
+      bot.strategy.positionMode !== 'round-trip' ||
+      bot.strategy.exitFloor !== 'quote-target')
+  ) {
+    if (!withinImpactLimit(bot, proposal, quote)) throw new Error('bots.errors.policy');
+    return true;
+  }
+  // FPNumber can coerce missing values to zero. Require a real signed decimal from the SDK.
+  const impact = quote.priceImpact;
+  if (typeof impact !== 'string' || !/^-?(0|[1-9]\d{0,2})(\.\d{1,18})?$/.test(impact))
+    throw new Error('bots.errors.policy');
+  const magnitude = impact.replace(/^-/, '');
+  percent(magnitude);
+  percent(quote.request.slippageTolerance);
+  const allowed = withinImpactLimit(bot, proposal, quote);
+  toCodec(quote.amountOut, quote.assetOut.decimals);
+  if (allowed && proposal.action === 'buy' && isReboundPolicy(bot.strategy.quotePolicy)) {
+    const policy = bot.strategy.quotePolicy;
+    if (
+      hasVariableOpening(policy) &&
+      requiresLowImpact(
+        policy,
+        codec(toCodec(bot.strategy.amount, bot.assetIn.decimals)),
+        codec(quote.amountInMeta.codec),
+        bot.portfolio.trades === 0
+      ) &&
+      percent(magnitude).gt(percent('2.5'))
+    )
+      return false;
+    return withinReboundBidImpact(
+      magnitude,
+      bot.policy.maxPriceImpactPercent,
+      isDynamicPolicy(bot.strategy.quotePolicy) ? DYNAMIC_BID_LIMIT_PERCENT : undefined
+    );
+  }
+  return allowed;
 }
 
 /** Recheck immutable envelope context synchronously after the final awaited work before signing or broadcasting. */

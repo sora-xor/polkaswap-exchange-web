@@ -32,7 +32,9 @@
           :asset-symbol="xor?.symbol"
           :fiat-value="networkFeeFiat"
           is-formatted
-        ></InfoLine>
+        >
+          <template v-if="payoutNetworkFee === null">{{ t('noDataText') }}</template>
+        </InfoLine>
       </div>
 
       <s-button
@@ -69,7 +71,6 @@ import { useTranslation } from '@/composables/useTranslation';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useTransaction } from '@/composables/useTransaction';
-import { ZeroStringValue } from '@/consts';
 import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
@@ -146,15 +147,18 @@ const payeeOverride = computed(() =>
   rewardsDestination.value && rewardsDestination.value !== payeeAddress.value ? rewardsDestination.value : undefined
 );
 
-const networkFee = computed<CodecString>(() => payoutNetworkFee.value ?? ZeroStringValue);
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-const networkFeeFiat = computed(() => (xor.value ? getFiatAmountByCodecString(networkFee.value, xor.value) : null));
+const networkFeeFormatted = computed(() =>
+  payoutNetworkFee.value === null ? null : formatCodecNumber(payoutNetworkFee.value)
+);
+const networkFeeFiat = computed(() =>
+  xor.value && payoutNetworkFee.value !== null ? getFiatAmountByCodecString(payoutNetworkFee.value, xor.value) : null
+);
 
 const valueFundsEmpty = computed(() => rewardedFunds.value.isZero());
 const isInsufficientBalance = computed(() => false);
-const isPayoutFeeUnavailable = computed(() => payoutNetworkFee.value === null && payouts.value.length > 0);
+const isPayoutFeeUnavailable = computed(() => payoutNetworkFee.value === null);
 const isInsufficientXorForFee = computed(() =>
-  xor.value ? hasInsufficientXorForFee(xor.value, networkFee.value) : false
+  xor.value && payoutNetworkFee.value !== null ? hasInsufficientXorForFee(xor.value, payoutNetworkFee.value) : false
 );
 const confirmDisabled = computed(
   () =>
@@ -175,15 +179,10 @@ watch([isVisible, payeeAddress], syncRewardsDestination, { immediate: true });
 
 let feeRequestId = 0;
 const updatePayoutFee = async () => {
-  if (!isVisible.value) return;
-
-  if (!payouts.value.length) {
-    payoutNetworkFee.value = ZeroStringValue;
-    return;
-  }
-
   const currentId = ++feeRequestId;
   payoutNetworkFee.value = null;
+  if (!isVisible.value || !payouts.value.length) return;
+
   try {
     const fee = await getPayoutNetworkFee({
       payouts: payouts.value,

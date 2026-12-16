@@ -1,4 +1,4 @@
-import { Operation, TransactionStatus, type HistoryItem } from '@/lib/substrate/sdk/types';
+import { Operation, type HistoryItem } from '@/lib/substrate/sdk/types';
 import { computed } from 'vue';
 
 import { api } from '@/lib/soraneo-wallet/src/api';
@@ -6,6 +6,7 @@ import {
   beginTransactionHistoryLookup,
   claimTransactionHistoryEntry,
   finishTransactionHistoryLookup,
+  transactionOutcome,
   type TransactionHistoryLookup,
 } from '@/lib/soraneo-wallet/src/composables/transactionHistory';
 import { delay } from '@/lib/soraneo-wallet/src/util';
@@ -72,29 +73,14 @@ export function useTransaction(options?: Parameters<typeof useLoading>[0]) {
   };
 
   const handleChangeTransaction = (value: Nullable<HistoryItem>, oldValue: Nullable<HistoryItem>): void => {
-    if (
-      !value ||
-      !value.status ||
-      ![TransactionStatus.InBlock, TransactionStatus.Finalized, TransactionStatus.Error].includes(
-        value.status as TransactionStatus
-      )
-    ) {
-      return;
+    if (!value?.id) return;
+    const outcome = transactionOutcome(value.status);
+    if (outcome === 'pending') return;
+
+    if (oldValue?.id !== value.id || transactionOutcome(oldValue.status) !== outcome) {
+      notification.showAppNotification(getOperationMessage(value, shouldBalanceBeHidden.value), outcome);
     }
-
-    const message = getOperationMessage(value, shouldBalanceBeHidden.value);
-    const isNewTx = !oldValue || oldValue.id !== value.id;
-
-    if (value.status === TransactionStatus.Error) {
-      notification.showAppNotification(message, 'error');
-    } else if (value.status === TransactionStatus.InBlock || isNewTx) {
-      if (isNewTx) {
-        notification.showAppNotification(message, 'success');
-      }
-      if (value.status === TransactionStatus.InBlock) {
-        return;
-      }
-    } else if (value.type === Operation.RegisterAsset && value.assetAddress) {
+    if (outcome === 'success' && value.type === Operation.RegisterAsset && value.assetAddress) {
       const alreadyExists = accountAssetsAddressTable.value?.[value.assetAddress];
 
       if (!alreadyExists) {
@@ -108,7 +94,7 @@ export function useTransaction(options?: Parameters<typeof useLoading>[0]) {
       }
     }
 
-    removeActiveTransactions([value.id as string]);
+    removeActiveTransactions([value.id]);
   };
 
   const withNotifications = async (handler: AsyncFnWithoutArgs): Promise<TransactionNotificationResult> => {

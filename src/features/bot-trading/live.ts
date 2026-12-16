@@ -7,11 +7,13 @@ import { api as walletApi } from '@/lib/soraneo-wallet/src/api';
 import { getWallet, isInternalSource } from '@/lib/soraneo-wallet/src/services/wallet';
 import { SoraPrefix } from '@/lib/substrate/sdk/apiAccount';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
-import { codec } from './amounts';
+import { codec, toCodec } from './amounts';
 import { botAccountKey, sameBotAccount } from './account-identity';
 import { assertTradeFunds } from './allocation';
 import { assessGoalTradeAdmission } from './goalAdmission';
 import { fetchBotMarketSnapshot } from './market';
+import { fetchBotHistory } from './history';
+import { readHistoryIdentity } from './playground-history';
 import { readFinalizedDiscoveryCampaignMark } from './campaign-mark';
 import { validateDiscoveryCampaign, type DiscoveryCampaign, type DiscoveryCampaignMark } from './campaign';
 import {
@@ -27,16 +29,17 @@ import {
   assertQuote,
   assertSession,
   consentIdentity,
+  passesPaperQuotePolicy,
   pendingOrder,
   proposalInput,
   validatePolicy,
 } from './policy';
 import type { BotAsset, BotCandle, BotDefinition, BotOrder, BotSession, TradeProposal } from './types';
-import type { PaperFill } from './engine';
+import { acceptsPaperQuote, evaluateStrategy, isLiveSmart, type PaperFill } from './engine';
 import type { BotSettlement, BotStorage, DiscoveryCampaignStorage, GoalEnabledBotStorage } from './storage';
 import type { GoalLiveDependencies, GoalLiveExecutor } from './goal-live';
 import type { GoalExecutionBot } from './goal-execution-types';
-import type { AgentPreparedSwap, PolkaswapAgentApi } from '@/features/agent-trading/types';
+import type { AgentPreparedSwap, AgentSwapQuote, PolkaswapAgentApi } from '@/features/agent-trading/types';
 import type { AppWallet } from '@/lib/soraneo-wallet/src/consts';
 import type { KeyringPair, KeyringPair$Json } from '@polkadot/keyring/types';
 import type { SubmittableExtrinsic } from '@polkadot/api-base/types';
@@ -54,11 +57,15 @@ interface PrivateSession extends BotSession {
   timer: ReturnType<typeof setTimeout>;
   campaignGrantId?: string;
   campaignId?: string;
+  /** A reviewed close permits at most one attempt, even when the minimum output is declined. */
+  lastSmartClose?: number;
 }
 export interface BotLiveDependencies {
   agent: PolkaswapAgentApi;
   now(): number;
   market: typeof fetchBotMarketSnapshot;
+  history: typeof fetchBotHistory;
+  identity: typeof readHistoryIdentity;
   campaignMark: typeof readFinalizedDiscoveryCampaignMark;
   balances(bot: BotDefinition): Promise<Record<string, string>>;
   signer(bot: BotDefinition, password?: string): Promise<SessionSigner>;
@@ -168,6 +175,8 @@ export function createBotLiveDependencies(storage: BotStorage, agent: PolkaswapA
     agent,
     now: () => Date.now(),
     market: fetchBotMarketSnapshot,
+    history: fetchBotHistory,
+    identity: readHistoryIdentity,
     campaignMark: readFinalizedDiscoveryCampaignMark,
     acquire: acquireBrowserLease,
     block: async () => (await walletApi.api.rpc.chain.getHeader()).number.toNumber(),
@@ -504,6 +513,53 @@ export function createBotLiveExecutor(
     }
     return bot;
   };
+  /** Bind each wallet and broadcast boundary to a fresh finalized chain and denomination. */
+  const assertSmartChain = async (bot: BotDefinition) => {
+    const identity = await deps.identity();
+    identity.assertCurrent();
+    if (identity.genesisHash !== bot.network || identity.currentDenominator !== bot.smartDenominator)
+      throw new Error('bots.errors.denomination');
+    const now = deps.now();
+    if (
+      !Number.isSafeInteger(identity.finalizedAt) ||
+      identity.finalizedAt! > now + 30_000 ||
+      now - identity.finalizedAt! > 300_000
+    )
+      throw new Error('bots.errors.stale');
+    return identity;
+  };
+  /**
+   * A controller proposal alone cannot authorize a Smart trade. Rebuild its reference from the
+   * completed pool history and a fresh maximum-size quote, using the authoritative ledger.
+   * The consumed close is already durable. Re-evaluate it once inside this grant without
+   * clearing the ledger's marker or treating the refreshed market price as a signal.
+   */
+  const smartDecision = async (bot: BotDefinition) => {
+    const session = sessions.get(bot.id);
+    const close = bot.state.lastRuleObservationAt;
+    const hour = 3_600_000;
+    if (
+      !session ||
+      close !== Math.floor(deps.now() / hour) * hour ||
+      close <= (session.lastSmartClose ?? 0) ||
+      bot.state.lastEvaluatedAt < close
+    )
+      throw new Error('bots.errors.stale');
+    session.lastSmartClose = close;
+    const history = await deps.history(bot, { days: 7, interval: 'hour', basis: 'xor-pool' });
+    if (
+      !history.denominationVerified ||
+      history.identity?.genesisHash !== bot.network ||
+      history.identity.denominator !== bot.smartDenominator
+    )
+      throw new Error('bots.errors.denomination');
+    if (history.missing || history.candles.length !== 168 || history.candles.at(-1)?.timestamp !== close)
+      throw new Error('bots.errors.history');
+    const market = await deps.market(deps.agent, bot, deps.now());
+    const state = { ...bot.state };
+    delete state.lastRuleObservationAt;
+    return evaluateStrategy({ ...bot, state }, history.candles, deps.now(), undefined, market.guardedImpactPercent);
+  };
   /** Persist only actual observations; projected costs never become realized loss or a new peak. */
   const checkTradeGoal = async (id: string, fill: PaperFill, candle?: BotCandle): Promise<BotCandle | undefined> => {
     const before = await guard(id);
@@ -607,11 +663,20 @@ export function createBotLiveExecutor(
   ): Promise<void> =>
     exclusive(keyFor(bot), async () => {
       // New-protocol records require their own qualification and exact-ledger executor before wallet access.
-      assertLegacyGoalRecords(
-        bot,
-        (await storage.listBots()).find((item) => item.id === bot.id)
-      );
+      const saved = (await storage.listBots()).find((item) => item.id === bot.id);
+      assertLegacyGoalRecords(bot, saved);
       validatePolicy(bot);
+      if (
+        isLiveSmart(bot) &&
+        (!saved ||
+          consentIdentity(saved) !== consentIdentity(bot) ||
+          JSON.stringify(saved.portfolio) !== JSON.stringify(bot.portfolio) ||
+          JSON.stringify(saved.state) !== JSON.stringify(bot.state) ||
+          (endsAt === undefined
+            ? saved.status !== 'idle' || saved.sessionExpiresAt !== 0
+            : !['paused', 'running', 'attention'].includes(saved.status) || saved.sessionExpiresAt !== endsAt))
+      )
+        throw new Error('bots.errors.session');
       if (Boolean(bot.discoveryCampaignId) !== Boolean(campaignGrant)) throw new Error('bots.errors.policy');
       if (disposed || bot.mode !== 'live' || bot.policy.feeAsset.address !== XOR.address)
         throw new Error('bots.errors.policy');
@@ -637,7 +702,14 @@ export function createBotLiveExecutor(
           expiresAt: next.sessionExpiresAt,
         };
         assertSession(next, sessionBase, deps.agent.status(), deps.now());
-        signer = campaignSigner ?? await deps.signer(next, password);
+        if (isLiveSmart(next)) {
+          await assertSmartChain(next);
+          if (disposed || generations.get(bot.id) !== generation) throw new Error('bots.errors.session');
+          if (endsAt === undefined && next.research!.feeObservation!.queriedAt + 300_000 <= deps.now())
+            throw new Error('bots.errors.stale');
+          assertSession(next, sessionBase, deps.agent.status(), deps.now());
+        }
+        signer = campaignSigner ?? (await deps.signer(next, password));
         if (source !== deps.agent.status().wallet.source) throw new Error('bots.errors.session');
         assertSession(next, sessionBase, deps.agent.status(), deps.now());
         if (disposed || generations.get(bot.id) !== generation) throw new Error('bots.errors.session');
@@ -646,14 +718,25 @@ export function createBotLiveExecutor(
           identity: consentIdentity(next),
           source,
           signer,
+          ...(isLiveSmart(next) ? { lastSmartClose: next.state.lastRuleObservationAt } : {}),
           ...(campaignGrant ? { campaignGrantId: campaignGrant.id } : {}),
           ...(bot.discoveryCampaignId ? { campaignId: bot.discoveryCampaignId } : {}),
           timer: setTimeout(() => stop(bot.id), Math.max(0, next.sessionExpiresAt - deps.now())),
         });
         const balances = await deps.balances(next);
+        if (isLiveSmart(next)) {
+          // A slow wallet prompt must not restore a stopped run or replace a newly settled lot.
+          const identity = await assertSmartChain(next);
+          const current = (await storage.listBots()).find((item) => item.id === next.id);
+          identity.assertCurrent();
+          if (JSON.stringify(current) !== JSON.stringify(saved)) throw new Error('bots.errors.session');
+          if (endsAt === undefined && next.research!.feeObservation!.queriedAt + 300_000 <= deps.now())
+            throw new Error('bots.errors.stale');
+        }
         if (disposed || generations.get(bot.id) !== generation) throw new Error('bots.errors.session');
         assertSession(next, sessionBase, deps.agent.status(), deps.now());
-        await storage.allocate(next, balances);
+        if (isLiveSmart(next)) await storage.allocate(next, balances, saved);
+        else await storage.allocate(next, balances);
         if (disposed || generations.get(bot.id) !== generation) throw new Error('bots.errors.session');
       } catch (error) {
         stop(bot.id);
@@ -781,6 +864,13 @@ export function createBotLiveExecutor(
       let reserved = false;
       try {
         const bot = await guard(supplied.id);
+        const decision = isLiveSmart(bot) ? await smartDecision(bot) : undefined;
+        if (decision) {
+          // Fresh depth can reduce or cancel a purchase. Never silently resize an order after signalling.
+          if (proposal.action !== decision.proposal.action || proposal.amount !== decision.proposal.amount) return;
+          proposal = decision.proposal;
+          await guard(bot.id);
+        }
         const { input, output, inputCodec } = proposalInput(bot, proposal);
         const request = {
           assetIn: { address: input.address },
@@ -790,6 +880,7 @@ export function createBotLiveExecutor(
           slippageTolerance: bot.policy.slippagePercent,
         };
         const prepared = await deps.agent.prepareSwap(request);
+        if (decision && !passesPaperQuotePolicy(bot, proposal, prepared.quote)) return;
         await assertPrepared(bot, proposal, prepared, deps.agent.status(), deps.now());
         const tx = deps.build(prepared);
         if (tx.method.section !== 'liquidityProxy' || tx.method.method !== 'swap')
@@ -799,6 +890,21 @@ export function createBotLiveExecutor(
         const estimatedFee = codec(payment.partialFee.toString());
         const ceiling = prepared.envelope.feeCeilings.find((f) => f.assetAddress === bot.policy.feeAsset.address);
         if (!ceiling || estimatedFee > codec(ceiling.amountCodec)) throw new Error('bots.errors.feeBudget');
+        if (decision) {
+          const fee = prepared.fees[0];
+          if (
+            !estimatedFee ||
+            prepared.envelope.feeCeilings.length !== 1 ||
+            prepared.fees.length !== 1 ||
+            fee.source !== 'payment-info' ||
+            fee.asset.address !== XOR.address ||
+            fee.asset.decimals !== XOR.decimals ||
+            fee.amountCodec !== ceiling.amountCodec ||
+            toCodec(fee.amount, XOR.decimals) !== ceiling.amountCodec ||
+            prepared.warnings.some((warning) => warning.severity === 'critical')
+          )
+            throw new Error('bots.errors.quote');
+        }
         const reserveFee = codec(ceiling.amountCodec);
         order = {
           id: crypto.randomUUID(),
@@ -823,6 +929,28 @@ export function createBotLiveExecutor(
           feeAsset: order.feeAsset,
           feeCodec: order.feeCodec,
         };
+        /**
+         * Keep the signed minimum for the strategy check, even when the later quote improves.
+         * Re-read mutable state independently of consent before every signing/broadcast boundary.
+         */
+        const acceptsSmart = (current: BotDefinition, quote: AgentSwapQuote, fee = projectedFill.feeCodec) => {
+          if (!decision) return true;
+          if (
+            current.sessionExpiresAt !== bot.sessionExpiresAt ||
+            JSON.stringify(current.portfolio) !== JSON.stringify(bot.portfolio) ||
+            JSON.stringify(current.state) !== JSON.stringify(bot.state)
+          )
+            throw new Error('bots.errors.stale');
+          if (!passesPaperQuotePolicy(current, proposal, quote)) return false;
+          return acceptsPaperQuote(
+            current,
+            { ...projectedFill, feeCodec: fee, priceImpactPercent: quote.priceImpact.replace(/^-/, '') },
+            decision.quoteReference,
+            undefined,
+            { at: deps.now(), expiresAt: current.sessionExpiresAt, saleTrend: decision.saleTrend }
+          );
+        };
+        if (decision && !acceptsSmart(await guard(bot.id), prepared.quote)) return;
         const beforeSigning = await checkTradeGoal(bot.id, projectedFill);
         await checkCampaignTradeAdmission(bot.id);
         assertPreparedContext(bot, prepared, deps.agent.status(), deps.now());
@@ -832,6 +960,11 @@ export function createBotLiveExecutor(
         await assertPrepared(bot, proposal, prepared, deps.agent.status(), deps.now());
         order.signedAtBlock = await deps.block();
         await checkTradeGoal(bot.id, projectedFill, beforeSigning);
+        if (decision) {
+          const identity = await assertSmartChain(bot);
+          if (!acceptsSmart(await guard(bot.id), prepared.quote)) throw new Error('bots.errors.stale');
+          identity.assertCurrent();
+        }
         assertPreparedContext(bot, prepared, deps.agent.status(), deps.now());
         const signer = sessions.get(bot.id)?.signer;
         if (!signer) throw new Error('bots.errors.session');
@@ -856,6 +989,8 @@ export function createBotLiveExecutor(
         const afterSigning = await guard(bot.id);
         assertPreparedContext(afterSigning, prepared, deps.agent.status(), deps.now());
         if (signedFee === 0n || signedFee > codec(order.feeCodec)) throw new Error('bots.errors.feeBudget');
+        if (decision && !acceptsSmart(afterSigning, prepared.quote, signedFee.toString()))
+          throw new Error('bots.errors.policy');
         assertTradeFunds(afterSigning, input.address, inputCodec, signedFee.toString());
         // External-wallet prompts may take time: fresh quote and chain context are mandatory after signing too.
         const quote = await deps.agent.quoteSwap(request);
@@ -872,6 +1007,12 @@ export function createBotLiveExecutor(
         await checkCampaignTradeAdmission(bot.id, order.id);
         assertTradeFunds(await guard(bot.id), input.address, inputCodec, order.feeCodec);
         await checkTradeGoal(bot.id, projectedFill, beforeBroadcast);
+        const chain = decision ? await assertSmartChain(bot) : undefined;
+        if (decision) {
+          const current = await guard(bot.id);
+          if (!acceptsSmart(current, quote) || !acceptsSmart(current, quote, signedFee.toString()))
+            throw new Error('bots.errors.policy');
+        }
         assertPreparedContext(bot, prepared, deps.agent.status(), deps.now());
         const activeSigner = sessions.get(bot.id)?.signer;
         if (activeSigner !== signer) throw new Error('bots.errors.session');
@@ -880,8 +1021,14 @@ export function createBotLiveExecutor(
         // The storage instance can undo this submitted state only until send is called.
         assertTradeFunds(await guard(bot.id), input.address, inputCodec, order.feeCodec);
         await checkTradeGoal(bot.id, projectedFill, beforeBroadcast);
+        if (decision) {
+          const current = await guard(bot.id);
+          if (!acceptsSmart(current, quote) || !acceptsSmart(current, quote, signedFee.toString()))
+            throw new Error('bots.errors.policy');
+        }
         if (sessions.get(bot.id)?.signer !== activeSigner || deps.now() >= bot.sessionExpiresAt)
           throw new Error('bots.errors.session');
+        chain?.assertCurrent();
         assertPreparedContext(bot, prepared, deps.agent.status(), deps.now());
         storage.markBroadcastAttempted?.(order.id);
         broadcastAttempted = true;

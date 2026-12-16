@@ -105,7 +105,7 @@ vi.mock('@/components/shared/Input/TokenInput.vue', () => ({
   default: {
     name: 'TokenInput',
     props: ['modelValue'],
-    emits: ['update:modelValue'],
+    emits: ['update:modelValue', 'max'],
     methods: { focusAndSelect: mocks.selectAmount },
     template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
   },

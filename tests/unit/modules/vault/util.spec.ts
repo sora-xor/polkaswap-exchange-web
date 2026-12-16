@@ -2,7 +2,7 @@ import { FPNumber } from '@/lib/substrate/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Status } from '@soramitsu-ui/ui/types';
-import { clampByAvailable, getLtvStatus, percentOf, subtractWithFloor } from '@/modules/vault/util';
+import { clampByAvailable, getLtvStatus, parseVaultAmount, percentOf, subtractWithFloor } from '@/modules/vault/util';
 
 vi.mock('@soramitsu-ui/ui', () => ({
   Status: {
@@ -20,6 +20,14 @@ vi.mock('@soramitsu-ui/ui/types', () => ({
 }));
 
 describe('vault utilities', () => {
+  it('treats invalid and sub-unit drafts as empty while preserving the smallest valid amount', () => {
+    for (const value of ['', '-', '-1', 'NaN', 'Infinity', '1.2.3', '0.0000001']) {
+      expect(parseVaultAmount(value, 6).isZero()).toBe(true);
+    }
+    expect(parseVaultAmount('0.000001', 6).toCodecString()).toBe('1');
+    expect(parseVaultAmount('1.', 6).toCodecString()).toBe('1000000');
+  });
+
   it('subtractWithFloor prevents negative balances', () => {
     const balance = new FPNumber(1);
     const fee = new FPNumber(0.5);

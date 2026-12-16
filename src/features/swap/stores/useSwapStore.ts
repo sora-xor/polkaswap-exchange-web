@@ -135,7 +135,9 @@ export const useSwapStore = defineStore('swap', () => {
 
     const settingsStore = useSettingsStore();
     const selectedAlgorithm = settingsStore.marketAlgorithm as MarketAlgorithms;
-    const nextAlgorithm = marketAlgorithms.value.includes(selectedAlgorithm) ? selectedAlgorithm : MarketAlgorithms.SMART;
+    const nextAlgorithm = marketAlgorithms.value.includes(selectedAlgorithm)
+      ? selectedAlgorithm
+      : MarketAlgorithms.SMART;
 
     return LiquiditySourceForMarketAlgorithm[nextAlgorithm];
   });
@@ -291,6 +293,7 @@ export const useSwapStore = defineStore('swap', () => {
     settingsStorage.set('allowSwapLossPopup' as any, flag);
   }
 
+  /** Reverse the pair while preserving the exact edited amount on its new side. */
   async function switchTokens() {
     const currentStore = resolveStore();
     const currentTokenFromAddress = tokenFromAddress.value;
@@ -302,22 +305,17 @@ export const useSwapStore = defineStore('swap', () => {
     if (!(currentTokenFromAddress && currentTokenToAddress)) return;
 
     const [nextFromValue, nextToValue] = exchangeByOutput ? [currentToValue, ''] : ['', currentFromValue];
-    const nextFromCache = resolveTokenWithBalance(currentTokenToAddress, tokenToBalance.value);
-    const nextToCache = resolveTokenWithBalance(currentTokenFromAddress, tokenFromBalance.value);
 
+    // Each address setter binds its own live balance. Never copy a previous
+    // stream's value over a synchronous emission from the new subscription.
+    tokenFromBalance.value = null;
+    tokenToBalance.value = null;
     currentStore.setTokenFromAddress(currentTokenToAddress);
     currentStore.setTokenToAddress(currentTokenFromAddress);
     currentStore.setFromValue(nextFromValue);
     currentStore.setToValue(nextToValue);
     currentStore.setExchangeB(!exchangeByOutput);
-    tokenFromCache.value = nextFromCache;
-    tokenToCache.value = nextToCache;
-
-    await currentStore.updateSubscriptions();
     await nextTick();
-
-    tokenFromCache.value = resolveTokenWithBalance(tokenFromAddress.value, tokenFromBalance.value);
-    tokenToCache.value = resolveTokenWithBalance(tokenToAddress.value, tokenToBalance.value);
   }
 
   async function updateSubscriptions() {

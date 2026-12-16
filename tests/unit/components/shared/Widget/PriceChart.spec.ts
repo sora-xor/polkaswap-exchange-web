@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { nextTick, reactive } from 'vue';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { FPNumber } from '@/lib/substrate/sdk';
 
 import type { VueWrapper } from '@vue/test-utils';
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
@@ -14,7 +15,11 @@ const chartHarness = vi.hoisted(() => ({
 }));
 const settingsHarness = vi.hoisted(() => ({
   store: {} as any,
+  fetchHistory: vi.fn(),
 }));
+
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => settingsHarness.store }));
+vi.mock('@/indexer/queries/asset/tradeHistory', () => ({ fetchChartHistory: settingsHarness.fetchHistory }));
 
 const mockTheme = {
   color: {
@@ -318,6 +323,7 @@ describe('PriceChartWidget', () => {
     chartHarness.skeletonEmptyStates = [];
     chartHarness.skeletonErrorStates = [];
     chartHarness.dispatchAction.mockClear();
+    settingsHarness.fetchHistory.mockReset().mockResolvedValue(null);
     wrappers = [];
   });
 
@@ -325,6 +331,213 @@ describe('PriceChartWidget', () => {
     wrappers.forEach((wrapper) => wrapper.unmount());
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it('shows wallet guides and bucketed swaps on line and candle prices, with separate visibility controls', async () => {
+    Object.assign(settingsHarness.store, { isLoggedIn: true, address: 'alice', soraNetwork: 'Prod' });
+    const time = Date.UTC(2023, 9, 10);
+    const entry = new FPNumber('0.00000001234');
+    const price = new FPNumber('0.00000001456');
+    settingsHarness.fetchHistory.mockResolvedValue({
+      entry,
+      avgBuy: entry,
+      avgSell: price,
+      trades: [
+        { timestamp: time + 1000, side: 'buy', amount: FPNumber.ONE, quote: entry, price: entry },
+        { timestamp: time + 300_000, side: 'sell', amount: FPNumber.ONE, quote: price, price },
+        { timestamp: time + 600_000, side: 'sell', amount: FPNumber.ONE, quote: price, price },
+      ],
+    });
+    const wrapper = mount(PriceChartWidget, {
+      props: {
+        baseAsset: asset('a', '<BASE>'),
+        quoteAsset: asset('b', '<QUOTE>'),
+        isAvailable: true,
+        requestEntityId: '0-a-b',
+        requestMethod: vi.fn(async () => ({
+          pageInfo: { hasNextPage: false },
+          edges: [300_000, 0].map((offset) => ({
+            node: snapshot(time + offset, [1e-8, 2e-8, 0.9e-8, 3e-8]),
+          })),
+        })),
+        requestSubscription: vi.fn(async () => () => undefined),
+      },
+    });
+    wrappers.push(wrapper);
+    await flushChartDebounce();
+    const spec = () => wrapper.getComponent({ name: 'VChart' }).props('option');
+    expect(wrapper.get('.price-chart-levels').text()).toContain('0.00000001234');
+    expect(spec().series[0].markLine.precision).toBe(-1);
+    expect(spec().series[0].markLine.data.map(({ yAxis }: { yAxis: number }) => yAxis)).toEqual([
+      2e-8, 1.234e-8, 1.234e-8, 1.456e-8,
+    ]);
+    expect(spec().series[1].markLine).toBeUndefined();
+    expect(spec().series[0].markPoint.data).toMatchObject([
+      { coord: [time, 2e-8], symbolRotate: 0 },
+      { coord: [time + 300_000, 2e-8], symbolRotate: 180 },
+    ]);
+
+    await wrapper.findAllComponents({ name: 'SvgIconButton' })[1].trigger('click');
+    expect(spec().series[0].type).toBe('candlestick');
+    expect(spec().series[0].markPoint.data).toMatchObject([
+      { coord: [time, 0.9e-8] },
+      { coord: [time + 300_000, 3e-8] },
+    ]);
+    const tooltip = () => spec().tooltip.formatter([{ data: spec().dataset.source[0], seriesType: 'candlestick' }]);
+    expect(tooltip()).toContain('tradeChart.buy');
+    expect(tooltip()).toContain('1 &lt;BASE&gt; @ 0.00000001234 &lt;QUOTE&gt;');
+    await wrapper.findAll('.price-chart-levels button')[1].trigger('click');
+    expect(spec().series[0].markLine.data).toHaveLength(3);
+    expect(wrapper.findAll('.price-chart-levels button')[1].attributes('aria-pressed')).toBe('false');
+    await wrapper.get('.price-chart-swaps button').trigger('click');
+    expect(spec().series[0].markLine.data).toHaveLength(1);
+    expect(spec().series[0].markPoint.data).toEqual([]);
+    expect(tooltip()).not.toContain('tradeChart.buy');
+    expect(wrapper.text()).not.toContain('tradeChart.entry');
+    await wrapper.get('.price-chart-swaps button').trigger('click');
+    expect(spec().series[0].markPoint.data).toHaveLength(2);
+    settingsHarness.store.isLoggedIn = false;
+    await nextTick();
+    expect(wrapper.find('.price-chart-swaps').exists()).toBe(false);
+    expect(spec().series[0].markPoint.data).toEqual([]);
+  });
+
+  it('updates the visible average after zoom without moving the viewport or converting pair prices to fiat', async () => {
+    settingsHarness.store.exchangeRate = 2;
+    const requestMethod = vi.fn(async (id: string) => ({
+      pageInfo: { hasNextPage: false },
+      edges: [9, 5, 1].map((close, index) => ({
+        node: snapshot(1_700_000_000_000 - index * 300_000, id === 'a' ? [close, close, close, close] : [1, 1, 1, 1]),
+      })),
+    }));
+    const wrapper = mount(PriceChartWidget, {
+      props: {
+        baseAsset: asset('a', 'A'),
+        quoteAsset: asset('b', 'B'),
+        isAvailable: true,
+        requestMethod,
+        requestSubscription: vi.fn(async () => () => undefined),
+      },
+    });
+    wrappers.push(wrapper);
+    await flushChartDebounce();
+    const vChart = wrapper.getComponent({ name: 'VChart' });
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('5');
+    expect(settingsHarness.fetchHistory).not.toHaveBeenCalled();
+    vChart.vm.$emit('datazoom', { batch: [{ start: 50, end: 100 }] });
+    await nextTick();
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('7');
+    expect(vChart.props('option').dataZoom[0]).toMatchObject({ start: 50, end: 100 });
+    expect(vChart.props('option').series[0].markLine.data[0].yAxis).toBe(7);
+    await wrapper.get('.price-chart-levels button').trigger('click');
+    expect(vChart.props('option').series[0].markLine.data).toEqual([]);
+    expect(vChart.props('option').dataZoom[0].start).toBe(50);
+  });
+
+  it('excludes a missing book close from the average and withdraws the quote until a valid update', async () => {
+    const time = Date.UTC(2023, 9, 10);
+    let refresh: VoidFunction | undefined;
+    let live = snapshot(time + 600_000, [4, 6, 4, 6]);
+    const wrapper = mount(PriceChartWidget, {
+      props: {
+        baseAsset: asset('a', 'A'),
+        quoteAsset: asset('b', 'B'),
+        isAvailable: true,
+        requestEntityId: '0-a-b',
+        requestMethod: vi.fn(async (_id: string, _type: string, first?: number) => ({
+          pageInfo: { hasNextPage: false },
+          edges: (first === 1 ? [live] : [snapshot(time + 300_000, [4, 0, 0, 4]), snapshot(time, [3, 4, 3, 4])]).map(
+            (node) => ({ node })
+          ),
+        })),
+        requestSubscription: vi.fn(async (callback: VoidFunction) => {
+          refresh = callback;
+          return () => undefined;
+        }),
+      },
+    });
+    wrappers.push(wrapper);
+    await flushChartDebounce();
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('4');
+    expect(wrapper.text()).toContain('— B');
+    refresh?.();
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('— B');
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('5');
+    live = snapshot(time + 900_000, [6, 0, 0, 6]);
+    refresh?.();
+    await flushPromises();
+    expect(wrapper.text()).toContain('— B');
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('5');
+    live = snapshot(time + 901_000, [6, 8, 6, 8]);
+    refresh?.();
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('— B');
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('6');
+  });
+
+  it('replaces the live candle without duplicating a buy when its block timestamp advances', async () => {
+    Object.assign(settingsHarness.store, { isLoggedIn: true, address: 'alice', soraNetwork: 'Prod' });
+    const time = Date.UTC(2023, 9, 10);
+    const price = FPNumber.TWO;
+    settingsHarness.fetchHistory.mockResolvedValue({
+      entry: price,
+      avgBuy: price,
+      avgSell: null,
+      trades: [{ timestamp: time + 1_000, side: 'buy', amount: FPNumber.ONE, quote: price, price }],
+    });
+    let refresh: VoidFunction | undefined;
+    const wrapper = mount(PriceChartWidget, {
+      props: {
+        baseAsset: asset('a', 'A'),
+        quoteAsset: asset('b', 'B'),
+        isAvailable: true,
+        requestEntityId: '0-a-b',
+        requestMethod: vi.fn(async (_id: string, _type: string, first?: number) => ({
+          pageInfo: { hasNextPage: false },
+          edges: [{ node: first === 1 ? snapshot(time + 6_000, [1, 3, 1, 3]) : snapshot(time, [1, 2, 1, 2]) }],
+        })),
+        requestSubscription: vi.fn(async (callback: VoidFunction) => {
+          refresh = callback;
+          return () => undefined;
+        }),
+      },
+    });
+    wrappers.push(wrapper);
+    await flushChartDebounce();
+    refresh?.();
+    await flushPromises();
+    const spec = wrapper.getComponent({ name: 'VChart' }).props('option');
+    expect(spec.dataset.source).toEqual([[time + 6_000, 1, 3, 1, 3, 10]]);
+    expect(spec.series[0].markPoint.data).toHaveLength(1);
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('3');
+  });
+
+  it('retains sub-unit market prices and fetches fresh prices when reversing the chart', async () => {
+    const requestMethod = vi.fn(async (id: string) => {
+      const value = id === 'a' ? 1e-18 : 10;
+      return {
+        pageInfo: { hasNextPage: false },
+        edges: [{ node: snapshot(1_700_000_000_000, [value, value, value, value]) }],
+      };
+    });
+    const wrapper = mount(PriceChartWidget, {
+      props: {
+        baseAsset: asset('a', 'A'),
+        quoteAsset: asset('b', 'B'),
+        isAvailable: true,
+        requestMethod,
+        requestSubscription: vi.fn(async () => () => undefined),
+      },
+      global: { stubs: { 's-button': { template: '<button class="reverse"></button>' } } },
+    });
+    wrappers.push(wrapper);
+    await flushChartDebounce();
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('1.0000e-19');
+    await wrapper.get('.reverse').trigger('click');
+    await flushChartDebounce();
+    expect(requestMethod).toHaveBeenCalledTimes(4);
+    expect(wrapper.get('.price-chart-levels bdi').text()).toBe('1.0000e+19');
   });
 
   it('loads pair chart data when swap availability resolves after mount', async () => {
@@ -337,9 +550,7 @@ describe('PriceChartWidget', () => {
         {
           cursor: `${entityId}-cursor`,
           node:
-            entityId === 'base'
-              ? snapshot(1_700_000_000_000, [2, 4, 1, 5])
-              : snapshot(1_700_000_000_000, [1, 2, 1, 2]),
+            entityId === 'base' ? snapshot(1_700_000_000_000, [2, 4, 1, 5]) : snapshot(1_700_000_000_000, [1, 2, 1, 2]),
         },
       ],
     }));
@@ -495,7 +706,7 @@ describe('PriceChartWidget', () => {
 
     expect(requestMethod).toHaveBeenCalledTimes(4);
     expect(chartHarness.skeletonEmptyStates.at(-1)).toBe(false);
-    expect(chartHarness.chartSources.at(-1)).toContainEqual([1_700_000_000_000, 3, 3, 2, 2, 10]);
+    expect(chartHarness.chartSources.at(-1)).toContainEqual([1_700_000_000_000, 3, 3, 2, 3, 10]);
   });
 
   it('renders sparse indexer history without synthetic gap candles', async () => {
@@ -1013,10 +1224,7 @@ describe('PriceChartWidget', () => {
       edges: [
         {
           cursor: first === 1 ? 'invalid-update' : 'initial',
-          node:
-            first === 1
-              ? snapshot(Number.NaN, [9, 10, 8, 11])
-              : snapshot(latestTimestamp, [1, 2, 1, 3]),
+          node: first === 1 ? snapshot(Number.NaN, [9, 10, 8, 11]) : snapshot(latestTimestamp, [1, 2, 1, 3]),
         },
       ],
     }));
@@ -1077,9 +1285,7 @@ describe('PriceChartWidget', () => {
           {
             cursor: `${entityId}-initial`,
             node:
-              entityId === 'base'
-                ? snapshot(latestTimestamp, [2, 4, 1, 5])
-                : snapshot(latestTimestamp, [1, 2, 1, 2]),
+              entityId === 'base' ? snapshot(latestTimestamp, [2, 4, 1, 5]) : snapshot(latestTimestamp, [1, 2, 1, 2]),
           },
         ],
       };
@@ -1144,9 +1350,7 @@ describe('PriceChartWidget', () => {
           {
             cursor: `${entityId}-initial`,
             node:
-              entityId === 'base'
-                ? snapshot(latestTimestamp, [2, 4, 1, 5])
-                : snapshot(latestTimestamp, [1, 2, 1, 2]),
+              entityId === 'base' ? snapshot(latestTimestamp, [2, 4, 1, 5]) : snapshot(latestTimestamp, [1, 2, 1, 2]),
           },
         ],
       };

@@ -25,6 +25,7 @@ vi.mock('@polkadot/ui-keyring', () => ({
 }));
 
 import { ApiAccount, KeyringType, SoraPrefix, WithKeyring } from '@/lib/substrate/sdk/apiAccount';
+import * as asyncImports from '@/shared/asyncImport';
 import { Operation, TransactionStatus } from '@/lib/substrate/sdk/types';
 
 describe('WithKeyring.initKeyring', () => {
@@ -40,6 +41,36 @@ describe('WithKeyring.initKeyring', () => {
 
     expect(cryptoWaitReadyMock).toHaveBeenCalledTimes(1);
     expect(loadAllMock).toHaveBeenCalledWith({ type: KeyringType });
+  });
+
+  it('retries a transient keyring download without repeating crypto setup or account restoration', async () => {
+    const retry = asyncImports.loadAsyncImportWithRetry;
+    const attempt = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch dynamically imported module'));
+    const loader = vi
+      .spyOn(asyncImports, 'loadAsyncImportWithRetry')
+      .mockImplementationOnce((load) => retry(attempt.mockImplementation(load)));
+    try {
+      await new WithKeyring().initKeyring(true);
+      expect(attempt).toHaveBeenCalledTimes(2);
+      expect(cryptoWaitReadyMock).toHaveBeenCalledTimes(1);
+      expect(loadAllMock).toHaveBeenCalledTimes(1);
+    } finally {
+      loader.mockRestore();
+    }
+  });
+
+  it('waits for crypto readiness before restoring accounts and still propagates storage errors', async () => {
+    const ready = Promise.withResolvers<boolean>();
+    cryptoWaitReadyMock.mockReturnValueOnce(ready.promise);
+    loadAllMock.mockImplementationOnce(() => {
+      throw new Error('storage unavailable');
+    });
+    const account = new WithKeyring();
+    const pending = account.initKeyring();
+    expect(cryptoWaitReadyMock).toHaveBeenCalledTimes(1);
+    expect(loadAllMock).not.toHaveBeenCalled();
+    ready.resolve(true);
+    await expect(pending).rejects.toThrow('storage unavailable');
   });
 
   it('falls back to JS crypto when wasm init fails', async () => {
@@ -128,6 +159,38 @@ describe('WithKeyring chain metadata', () => {
     expect(account.chainDecimals).toBe(12);
     expect(account.chainSS58).toBe(42);
     expect(account.formatAddress(address)).toBe(encodeAddress(decodeAddress(address, false), 42));
+  });
+});
+
+describe('ApiAccount transaction fees', () => {
+  it('propagates a failed payment query only when a strict quote is requested', async () => {
+    const account = new ApiAccount();
+    const extrinsic = {
+      paymentInfo: vi.fn().mockRejectedValue(new Error('RPC unavailable')),
+    } as unknown as SubmittableExtrinsic<'promise'>;
+
+    await expect(account.getTransactionFee(extrinsic)).resolves.toBe('0');
+    await expect(account.getTransactionFee(extrinsic, { strict: true })).rejects.toThrow('RPC unavailable');
+  });
+
+  it.each([undefined, '', '-1', 'NaN', '1.2'])('rejects an invalid strict fee (%s)', async (partialFee) => {
+    const account = new ApiAccount();
+    const extrinsic = {
+      paymentInfo: vi.fn().mockResolvedValue({ partialFee }),
+    } as unknown as SubmittableExtrinsic<'promise'>;
+
+    await expect(account.getTransactionFee(extrinsic, { strict: true })).rejects.toThrow();
+  });
+
+  it.each(['0', '1234567890123456789012345'])('preserves the reported fee in codec units (%s)', async (value) => {
+    const account = new ApiAccount();
+    const partialFee = { toString: () => value, toJSON: () => value };
+    const extrinsic = {
+      paymentInfo: vi.fn().mockResolvedValue({ partialFee }),
+    } as unknown as SubmittableExtrinsic<'promise'>;
+
+    await expect(account.getTransactionFee(extrinsic, { strict: true })).resolves.toBe(value);
+    await expect(account.getTransactionFee(extrinsic)).resolves.toBe(value);
   });
 });
 

@@ -1,10 +1,15 @@
-import { shallowMount } from '@vue/test-utils';
+import { flushPromises, shallowMount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, reactive, ref, type ComponentPublicInstance } from 'vue';
 
 import BridgePage from '@/features/bridge/pages/BridgePage.vue';
 import { FPNumber } from '@/lib/substrate/sdk';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 
+const isLoggedIn = ref(false);
+const web3 = reactive({ networkSelected: 1, networkType: BridgeNetworkType.Eth });
+const routeParams: { amount?: string } = {};
+const push = vi.fn();
 const wallet = reactive({ shouldBalanceBeHidden: false });
 const bridge = {
   isSoraToEvm: true,
@@ -34,20 +39,24 @@ const bridge = {
     return this.fees.externalNetworkFee !== '0';
   },
   updateExternalNetworkFee: vi.fn(),
+  updateBridgeHistory: vi.fn(),
   generateHistoryItem: vi.fn(),
   trackTransferSubmitted: vi.fn(),
   form: reactive({ amountSend: '6', amountReceived: '6' }),
   setSendedAmount: vi.fn(),
 };
 
-vi.mock('vue-router', () => ({ useRoute: () => ({ path: '/bridge', params: {}, query: {} }), useRouter: () => ({}) }));
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ path: '/bridge', params: routeParams, query: {} }),
+  useRouter: () => ({ push }),
+}));
 vi.mock('@/stores/bridge', () => ({ useBridgeStore: () => bridge }));
 vi.mock('@/stores/assets', () => ({ useAssetsStore: () => ({ assetDataByAddress: () => null }) }));
 vi.mock('@/stores/wallet', () => ({ useWalletStore: () => wallet }));
 vi.mock('@/stores/settings', () => ({ useSettingsStore: () => ({}) }));
-vi.mock('@/stores/web3', () => ({ useWeb3Store: () => ({ networkSelected: 1 }) }));
+vi.mock('@/stores/web3', () => ({ useWeb3Store: () => web3 }));
 vi.mock('@/composables/useWeb3Connection', () => ({ useWeb3Connection: () => ({ evmProviderLoading: ref(false) }) }));
-vi.mock('@/composables/useInternalConnect', () => ({ useInternalConnect: () => ({ isLoggedIn: ref(false) }) }));
+vi.mock('@/composables/useInternalConnect', () => ({ useInternalConnect: () => ({ isLoggedIn }) }));
 vi.mock('@/composables/useNetworkFormatter', () => ({
   useNetworkFormatter: () => ({ formatNetworkShortName: () => 'Ethereum' }),
 }));
@@ -68,12 +77,72 @@ function mountBridge() {
       stubs: {
         SForm: container,
         SCard: container,
+        GenericPageHeader: container,
         SButton: { template: '<button><slot /></button>' },
       },
-      directives: { loading: () => {} },
+      directives: { loading: (element, binding) => element.toggleAttribute('data-loading', Boolean(binding.value)) },
     },
   });
 }
+
+describe('BridgePage history loading', () => {
+  afterEach(() => {
+    delete routeParams.amount;
+    isLoggedIn.value = false;
+    web3.networkType = BridgeNetworkType.Eth;
+    bridge.updateBridgeHistory.mockReset();
+    push.mockClear();
+  });
+
+  it.each(['route', 'login'])('keeps Ethereum history accessible during a pending %s refresh', async (trigger) => {
+    const history = Promise.withResolvers<void>();
+    const form = Promise.withResolvers<void>();
+    bridge.updateBridgeHistory.mockReturnValueOnce(history.promise);
+    if (trigger === 'route') {
+      isLoggedIn.value = true;
+      routeParams.amount = '2';
+      bridge.setSendedAmount.mockReturnValueOnce(form.promise);
+    }
+    const wrapper = mountBridge();
+    try {
+      await flushPromises();
+      expect(bridge.updateBridgeHistory).not.toHaveBeenCalled();
+      if (trigger === 'route') {
+        expect(wrapper.get('.bridge-content').attributes('data-loading')).toBeDefined();
+        form.resolve();
+      } else {
+        isLoggedIn.value = true;
+      }
+      await flushPromises();
+      expect(bridge.updateBridgeHistory).toHaveBeenCalledOnce();
+      expect(wrapper.get('.bridge-content').attributes('data-loading')).toBeUndefined();
+      await wrapper.get('.history-button').trigger('click');
+      expect(push).toHaveBeenCalledWith({ name: 'BridgeTransactionsHistory' });
+    } finally {
+      form.resolve();
+      history.resolve();
+      wrapper.unmount();
+    }
+  });
+
+  it.each([BridgeNetworkType.Evm, BridgeNetworkType.Sub])('retains the %s history loader', async (networkType) => {
+    web3.networkType = networkType;
+    isLoggedIn.value = true;
+    const history = Promise.withResolvers<void>();
+    bridge.updateBridgeHistory.mockReturnValueOnce(history.promise);
+    const wrapper = mountBridge();
+    try {
+      await flushPromises();
+      expect(wrapper.get('.bridge-content').attributes('data-loading')).toBeDefined();
+      history.resolve();
+      await flushPromises();
+      expect(wrapper.get('.bridge-content').attributes('data-loading')).toBeUndefined();
+    } finally {
+      history.resolve();
+      wrapper.unmount();
+    }
+  });
+});
 
 describe('BridgePage amounts', () => {
   beforeEach(() => {
