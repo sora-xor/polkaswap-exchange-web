@@ -92,9 +92,9 @@ describe('useQuantStudio', () => {
       slippagePercent: '0.5',
     });
     expect(studio.smartMarket.value).toBe(true);
-    expect(studio.landscape.value?.recipe).toBe('smart');
-    expect(studio.series.value?.recipe).toBe('smart');
-    expect(studio.replay.value?.candidate.id).toBe('studio:smart:168/50:2');
+    expect(studio.landscape.value?.recipe).toBe('super-smart-flex');
+    expect(studio.series.value?.recipe).toBe('super-smart-flex');
+    expect(studio.replay.value?.candidate.id).toBe('studio:super-smart-flex:168/50:2');
     expect(deps.loadFees).toHaveBeenCalledTimes(1);
     // Starting again is a no-op once ready.
     await studio.start();
@@ -104,7 +104,7 @@ describe('useQuantStudio', () => {
   it('replays directional Smart quotes independently of the original cost estimate', async () => {
     const { studio } = setup();
     await studio.start();
-    studio.setRecipe('super-smart');
+    studio.setRecipe('super-smart-flex');
     await settle(studio);
     const original = studio.replay.value!;
     const rates = { sellNetworkFeeXor: '0.15', sellSwapFeePercent: '0.7' };
@@ -137,7 +137,7 @@ describe('useQuantStudio', () => {
       expect(studio.applyLink(encodeStudioLink('PSWAP', smart))).toBe(false);
       expect(studio.applyLink(encodeStudioLink('DAI', smart))).toBe(true);
       await studio.start();
-      expect(studio.state.value).toEqual(smart);
+      expect(studio.state.value).toEqual({ ...smart, recipe: 'super-smart-flex' });
       studio.setValues({ window: 144 });
       studio.setMarket('PSWAP');
       expect(studio.smartMarket.value).toBe(false);
@@ -147,7 +147,7 @@ describe('useQuantStudio', () => {
       studio.probe(smart);
       expect(studio.pending.probe).toBe(false);
       studio.setMarket('DAI');
-      expect(studio.state.value).toEqual({ recipe: id, values: { ...smart.values, window: 144 } });
+      expect(studio.state.value).toEqual({ recipe: 'super-smart-flex', values: { ...smart.values, window: 144 } });
       studio.setMarket('PSWAP');
       studio.setRecipe('dip');
       studio.setMarket('DAI');
@@ -167,8 +167,8 @@ describe('useQuantStudio', () => {
     expect(studio.applyLink(encodeStudioLink('DAI', defaultStudioState('smart')))).toBe(false);
     assets.value = ASSETS;
     await settle(studio);
-    expect(studio.state.value).toEqual(defaultStudioState('smart'));
-    expect(studio.replay.value?.candidate.quotePolicy).toBe('smart');
+    expect(studio.state.value).toEqual(defaultStudioState('super-smart-flex'));
+    expect(studio.replay.value?.candidate.quotePolicy).toBe('super-smart-orbit');
     assets.value = ASSETS.filter((item) => item.address !== XOR.address);
     expect(studio.state.value).toEqual(defaultStudioState('dip'));
   }, 30_000);
@@ -395,7 +395,7 @@ describe('useQuantStudio', () => {
     await studio.start();
     await settle(studio);
     expect(terminate).toHaveBeenCalled();
-    expect(studio.replay.value?.candidate.id).toBe('studio:smart:168/50:2');
+    expect(studio.replay.value?.candidate.id).toBe('studio:super-smart-flex:168/50:2');
     expect(deps.fetchArchive).toHaveBeenCalledTimes(1);
   }, 30_000);
 

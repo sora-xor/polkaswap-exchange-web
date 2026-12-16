@@ -24,6 +24,7 @@ import {
   normalizeStudioState,
   studioGridValues,
   studioRecipe,
+  STUDIO_SMART_RECIPE,
   type StudioArchiveInfo,
   type StudioEngine,
   type StudioGrid,
@@ -96,10 +97,13 @@ export function useQuantStudio(assets: Ref<BotAsset[]>, deps: QuantStudioDepende
   const choice = shallowRef<StudioState | null>(null);
   const state = computed(() => {
     const selected = choice.value;
-    if (!selected) return defaultStudioState(smartMarket.value ? 'smart' : 'dip');
-    if (isSmartPolicy(selected.recipe) && !smartMarket.value)
-      return normalizeStudioState({ recipe: 'dip', values: { amount: selected.values.amount } });
-    return selected;
+    if (!selected) return defaultStudioState(smartMarket.value ? STUDIO_SMART_RECIPE : 'dip');
+    if (!isSmartPolicy(selected.recipe)) return selected;
+    if (!smartMarket.value) return normalizeStudioState({ recipe: 'dip', values: { amount: selected.values.amount } });
+    // Restore old links as new Smart drafts, keeping their grid choices. Saved bot policies never pass through here.
+    return selected.recipe === STUDIO_SMART_RECIPE
+      ? selected
+      : normalizeStudioState({ recipe: STUDIO_SMART_RECIPE, values: selected.values });
   });
   const landscape = shallowRef<StudioLandscape | null>(null);
   const grid = shallowRef<StudioGrid | null>(null);

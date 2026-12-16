@@ -1423,6 +1423,9 @@
             "newIdea": "Nouvelle",
             "openLab": "Ouvrir dans le Laboratoire de stratégies",
             "openLot": "Toujours ouverte",
+            "orbitRecoveryTarget": "En cas de baisse, Intelligent peut acheter même s’il manque jusqu’à 15 % du montant de l’ordre pour couvrir les coûts au dernier cours de clôture. Pour un tel achat en début de session, l’objectif de gain net peut être de 2 % entre 1 h et un peu moins de 18 h après l’achat. Cesse d’acheter 12 h avant la fin. Dans les 6 dernières heures, la vente peut entraîner une perte allant jusqu’à 25 % du montant de l’ordre. Les jetons invendus peuvent perdre davantage. La vérification d’achat prévoit au moins 9 % du montant de l’ordre pour les frais. Seuls les frais réels sont facturés.",
+            "orbitRisk": "Le bot peut réduire les ordres à 75 % ou 50 % du montant de base ou les ignorer. Pour le premier ordre uniquement, il peut aussi utiliser 97,5 % ou 87,5 % du montant de base. Le budget de risque de 8 % se calcule sur la valeur maximale du portefeuille et ne concerne que les nouveaux achats. Les pertes peuvent être supérieures. Si la vente est bloquée ou indisponible, la position est valorisée à zéro. Seules les ventes réalisées augmentent le solde disponible en XOR.",
+            "orbitTarget": "Le premier ordre peut mobiliser 15 %, 17,5 % ou 20 % de capital supplémentaire avant tout gain. Le bot ne le permet que si l’impact sur le prix ne dépasse pas 2,5 %. Les hausses suivantes sont financées uniquement par les gains encaissés. La réserve pour frais reste à part. Les achats utilisent au plus 85 % de la limite d’impact sur le prix. Des pertes sont possibles.",
             "outcomes": {
                 "first": "Première moitié",
                 "holding": "Temps en position",
@@ -1598,8 +1601,8 @@
                     "name": "Super intelligent"
                 },
                 "super-smart-flex": {
-                    "idea": "Les jours calmes où le prix bénéficie d’un soutien solide, le premier ordre peut dépasser le montant de base de 15 %. Les gains encaissés peuvent porter les ordres suivants à 1,5 fois le montant de base. Des ordres plus importants peuvent accroître les pertes.",
-                    "name": "Super intelligent · Dynamique"
+                    "idea": "Intelligent combine quatre stratégies et adapte le montant des ordres au marché et aux frais.",
+                    "name": "Intelligent"
                 },
                 "swing-premium": {
                     "idea": "Utilise le quartile supérieur des cours récents. Dès que l’amplitude journalière atteint 12 %, seules les dernières 24 h comptent. À partir de 50 %, une décote plus importante est nécessaire.",
@@ -1650,7 +1653,7 @@
                 "pick": "Choisissez un marché et une idée",
                 "tune": "Ajustez-la sur la première moitié"
             },
-            "superSmartTarget": "Le bot fait des vérifications supplémentaires au premier achat si le total des frais réseau dépasse 12 % du montant de l’ordre, et aux achats suivants si les gains nets cumulés sont inférieurs à 25 % de ce montant. Pour évaluer la décote, « Super intelligent » ne compte qu’une fois chaque série de cours de clôture identiques consécutifs. Cela peut permettre d’acheter plus tôt ou bloquer les rachats en fin de session si le marché baisse. Le bot vérifie aussi les niveaux de prix maintenus sur deux clôtures horaires consécutives. Il durcit ses critères d’achat après une baisse d’au moins 30 % en 48 heures.",
+            "superSmartTarget": "Le bot fait des vérifications supplémentaires au premier achat si le total des frais réseau dépasse 12 % du montant de l’ordre, et aux achats suivants si les gains nets cumulés sont inférieurs à 25 % de ce montant. Pour évaluer la décote, « Intelligent » ne compte qu’une fois chaque série de cours de clôture identiques consécutifs. Cela peut permettre d’acheter plus tôt ou bloquer les rachats en fin de session si le marché baisse. Le bot vérifie aussi les niveaux de prix maintenus sur deux clôtures horaires consécutives. Il durcit ses critères d’achat après une baisse d’au moins 30 % en 48 heures.",
             "swingPremiumTarget": "Au cours de référence, l’offre d’achat doit couvrir le montant de l’ordre et les deux frais, avec une marge supplémentaire pouvant atteindre 20 %. Vend le lot entier si le produit de la vente, frais déduits, dépasse le montant de l’ordre d’au moins 8 %. En attendant ce cours, la position peut rester ouverte en perte.",
             "swingReturnTarget": "Achète uniquement si, au cours de référence, l’offre couvre le montant de l’ordre et les deux frais. Demande généralement 15 % de plus. Vend le lot entier si le produit de la vente, frais déduits, dépasse le montant de l’ordre d’au moins 2 %. La position peut rester ouverte et perdre de la valeur.",
             "title": "Créez votre propre bot",
@@ -2013,6 +2016,11 @@
         "slippage": "Glissement",
         "slowWindow": "Fenêtre lente",
         "spendToken": "Jeton initial",
+        "smartLaunch": {
+            "intro": "Intelligent combine quatre stratégies et adapte le montant des ordres au marché et aux frais.",
+            "risk": "À l’approche de l’échéance, Intelligent peut vendre à perte jusqu’à 25 % du montant de l’ordre. Il peut vous rester des DAI invendus et vos pertes peuvent être plus élevées.",
+            "start": "Lancer le trading automatique"
+        },
         "start": "Démarrer",
         "startFlow": {
             "advanced": "Avancé",

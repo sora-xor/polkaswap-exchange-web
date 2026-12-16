@@ -1423,6 +1423,9 @@
             "newIdea": "Nieuw",
             "openLab": "Openen in Strategielab",
             "openLot": "Nog open",
+            "orbitRecoveryTarget": "Bij een koersdaling kan Slim kopen als er bij de laatste slotkoers nog maximaal 15% van het orderbedrag ontbreekt om de kosten te dekken. Bij zo’n vroege aankoop kan het doel vanaf 1 uur tot vlak voor 18 uur na aankoop 2% nettowinst zijn. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen. De aankoopcontrole rekent met minstens 9% van het orderbedrag voor kosten. Alleen de werkelijke kosten worden in rekening gebracht.",
+            "orbitRisk": "De bot kan orders verlagen tot 75% of 50% van het basisbedrag of overslaan. Alleen voor de eerste order kan de bot ook 97,5% of 87,5% van het basisbedrag gebruiken. Het risicobudget van 8% is gebaseerd op de hoogste portefeuillewaarde en geldt alleen voor nieuwe aankopen. Verliezen kunnen groter zijn. Als verkoop geblokkeerd of onmogelijk is, telt de positie voor nul mee. Pas na de verkoop zijn de ontvangen XOR beschikbaar.",
+            "orbitTarget": "De eerste order kan al vóór de eerste winst 15%, 17,5% of 20% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
             "outcomes": {
                 "first": "Eerste helft",
                 "holding": "Tijd in positie",
@@ -1598,8 +1601,8 @@
                     "name": "Superslim"
                 },
                 "super-smart-flex": {
-                    "idea": "Op rustige dagen met sterke steun voor de koers kan de eerste order 15% hoger zijn dan het basisbedrag. Met ontvangen winst kunnen latere orders oplopen tot 1,5 keer het basisbedrag. Grotere transacties kunnen tot grotere verliezen leiden.",
-                    "name": "Superslim · Dynamisch"
+                    "idea": "Slim combineert vier strategieën en past de ordergrootte aan de marktomstandigheden en kosten aan.",
+                    "name": "Slim"
                 },
                 "swing-premium": {
                     "idea": "Gebruikt het bovenste kwartiel van recente koersen. Zodra de dagelijkse bandbreedte 12% bereikt, tellen alleen de laatste 24 uur mee. Vanaf 50% is een grotere korting nodig.",
@@ -1650,7 +1653,7 @@
                 "pick": "Kies een markt en een idee",
                 "tune": "Stem het af op de eerste helft"
             },
-            "superSmartTarget": "De bot controleert de eerste aankoop extra als de totale netwerkkosten meer dan 12% van het orderbedrag zijn. Voor vervolgaankopen geldt dit als de eerdere nettowinst lager is dan 25% van het orderbedrag. Bij het bepalen van de korting telt ‘Superslim’ elke reeks gelijke slotkoersen maar één keer. Zo kan de bot eerder kopen of bij dalende koersen vervolgaankopen aan het einde van de sessie blokkeren. De bot controleert ook welke prijsniveaus bij twee opeenvolgende uursluitingen standhielden. Na een daling van minstens 30% in 48 uur stelt hij strengere eisen aan aankopen.",
+            "superSmartTarget": "De bot controleert de eerste aankoop extra als de totale netwerkkosten meer dan 12% van het orderbedrag zijn. Voor vervolgaankopen geldt dit als de eerdere nettowinst lager is dan 25% van het orderbedrag. Bij het bepalen van de korting telt ‘Slim’ elke reeks gelijke slotkoersen maar één keer. Zo kan de bot eerder kopen of bij dalende koersen vervolgaankopen aan het einde van de sessie blokkeren. De bot controleert ook welke prijsniveaus bij twee opeenvolgende uursluitingen standhielden. Na een daling van minstens 30% in 48 uur stelt hij strengere eisen aan aankopen.",
             "swingPremiumTarget": "Tegen de referentiekoers moet de koopofferte het orderbedrag en beide kosten dekken, plus maximaal 20% extra. Verkoopt de hele partij als de opbrengst na aftrek van de kosten minstens 8% boven het orderbedrag ligt. Tijdens het wachten op deze koers kan de positie met verlies open blijven staan.",
             "swingReturnTarget": "Koopt alleen als de offerte tegen de referentiekoers het orderbedrag en beide kosten dekt. Meestal is 15% extra nodig. Verkoopt de hele partij als de opbrengst na aftrek van de kosten minstens 2% boven het orderbedrag ligt. De positie kan open blijven en in waarde dalen.",
             "title": "Bouw je eigen bot",
@@ -2013,6 +2016,11 @@
         "slippage": "Koersafwijking",
         "slowWindow": "Lang venster",
         "spendToken": "Begintoken",
+        "smartLaunch": {
+            "intro": "Slim combineert vier strategieën en past de ordergrootte aan de marktomstandigheden en kosten aan.",
+            "risk": "Vlak voor het einde kan Slim verkopen met een verlies van maximaal 25% van het orderbedrag. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "start": "Automatisch handelen starten"
+        },
         "start": "Starten",
         "startFlow": {
             "advanced": "Geavanceerd",

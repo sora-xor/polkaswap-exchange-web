@@ -25,14 +25,14 @@ const F = X / 10n;
 const HOUR = 3600000;
 const curve = 'super-smart-curve';
 const guarded = 'super-smart-guarded';
-const candidate = studioCandidate(defaultStudioState('super-smart-flex'));
+const candidate = { ...studioCandidate(defaultStudioState('super-smart-flex')), quotePolicy: curve } as const;
 const budget: GuardedBudget = { cash: 10n * X, peak: 10n * X, impactBps: 300n, limitBps: 500n, costBps: 220n };
 const costs = { networkFeeXor: fees.networkFeeXor, swapFeePercent: '0.6', slippagePercent: '0.5' };
 const { older, recent, latest } = comparisonPanels(true);
 
 describe('Curve principal, recovery and settlement', () => {
   it('preserves historical policies and binds openings to both fees and the maximum', () => {
-    expect(candidate.quotePolicy).toBe(curve);
+    expect(usesGuardedRules(candidate.quotePolicy)).toBe(true);
     expect(usesGuardedRules(guarded)).toBe(true);
     expect(usesGuardedRules(curve)).toBe(true);
     expect(usesGuardedRules('super-smart-pulse')).toBe(false);

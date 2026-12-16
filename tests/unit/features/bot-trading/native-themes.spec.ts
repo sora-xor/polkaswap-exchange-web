@@ -3,6 +3,7 @@ import { parse as parseCss, type Root } from 'postcss';
 import { compileString } from 'sass';
 import { describe, expect, it } from 'vitest';
 import botsSource from '@/features/bot-trading/pages/BotsPage.vue?raw';
+import launchSource from '@/features/bot-trading/components/SmartLaunch.vue?raw';
 import builderSource from '@/features/bot-trading/components/RuleBuilder.vue?raw';
 import playgroundSource from '@/features/bot-trading/components/BotPlayground.vue?raw';
 import discoverySource from '@/features/bot-trading/components/BotDiscovery.vue?raw';
@@ -35,6 +36,20 @@ describe('Bots native theme contract', () => {
   const bots = stylesheet(botsSource);
   const builder = stylesheet(builderSource);
   const playground = stylesheet(playgroundSource);
+
+  it('keeps the Smart control at touch height and groups limits in four or two columns', () => {
+    const launch = stylesheet(launchSource);
+    expect(values(launch, 'grid-template-columns')).toEqual([
+      '1fr 32%',
+      'repeat(4, 1fr)',
+      '1fr',
+      'repeat(2, 1fr)',
+      '1fr',
+      'repeat(2, 1fr)',
+    ]);
+    expect(values(launch, 'height')).toContain('46px');
+    expect(values(launch, 'appearance')).toContain('none');
+  });
 
   it('contains the animated discovery light and wraps long recipe labels on narrow screens', () => {
     const discovery = stylesheet(discoverySource);

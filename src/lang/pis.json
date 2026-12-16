@@ -1423,6 +1423,9 @@
             "newIdea": "Niu",
             "openLab": "Openem long Strategy Lab",
             "openLot": "Hem holem yet",
+            "orbitRecoveryTarget": "Taem praes go daon, Smat savve baem nomata valiu long last klos praes hem sot long kost kasem 15% blong valiu blong oda. Sapos hem baem olsem long stat, hem savve lukaotem 2% profit bihaen olketa fi from 1 aoa bihaen hem baem go kasem bifoa 18 aoa finis. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa.",
+            "orbitRisk": "Bot savve katem oda go daon long 75% o 50% blong amaont wea iu setim, o lusim datfala oda. Long first oda nomoa, bot savve yusim 97.5% o 87.5% blong datfala amaont tu. Bot kaontem 8% fo risk from hae mak blong evri selen blong iu, fo niu baem nomoa. Iu savve lusim moa. Sapos olketa blokem fo salem o bot no savve salem, hem kaontem datwan olsem siro. Iu savve yusim XOR wea iu kasem afta bot salem finis nomoa.",
+            "orbitTarget": "First oda savve yusim 15%, 17.5% o 20% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
             "outcomes": {
                 "first": "Fes hafu",
                 "holding": "Taem fo holem",
@@ -1598,8 +1601,8 @@
                     "name": "Supa Smat"
                 },
                 "super-smart-flex": {
-                    "idea": "Long olketa kwaet de taem praes garem strong sapot, first oda savve winim beis saes long 15%. Bot savve yusim profit wea hem kasem finis fo mekem olketa nekis oda kasem 1.5 taems beis saes. Bigfala trade savve mekem iu lusim moa.",
-                    "name": "Supa Smat · Saes i save senis"
+                    "idea": "Smat joinim foa wei fo tred and changem saes blong oda followim maket and olketa fi.",
+                    "name": "Smat"
                 },
                 "swing-premium": {
                     "idea": "Hem iusim mak long tri kuata blong olketa niu praes. Sapos difrens blong hae an lou praes long wan de kasem 12%, hem iusim last 24 aoa nomoa. Sapos difrens hem kasem 50%, praes mas go daon moa bifo hem baem.",
@@ -1650,7 +1653,7 @@
                 "pick": "Chusim maket an aedia",
                 "tune": "Stretem long fes hafu"
             },
-            "superSmartTarget": "Bot chekem moa first taem hem baem sapos olketa netwok fi tugeta winim 12% blong valiu blong oda. Taem hem baem moa, hem duim disfala chek sapos profit bihaen olketa kost bifoa hem anda 25% blong valiu blong oda. Taem Supa Smat chekem diskaont, sapos klosing praes hem semsem fo samfala taem stret, hem kaontem datfala grup wan taem nomoa. Diswan savve letem bot baem kwiktaem moa o stopem hem fo baem agen klosap long end blong seson taem praes go daon. Hem chekem tu olketa level blong praes wea stap taem tufala aoa finis wan bihaen narawan. Sapos praes go daon 30% o moa insaed long 48 aoa, hem mekem olketa rul fo baem samting strong moa.",
+            "superSmartTarget": "Bot chekem moa first taem hem baem sapos olketa netwok fi tugeta winim 12% blong valiu blong oda. Taem hem baem moa, hem duim disfala chek sapos profit bihaen olketa kost bifoa hem anda 25% blong valiu blong oda. Taem Smat chekem diskaont, sapos klosing praes hem semsem fo samfala taem stret, hem kaontem datfala grup wan taem nomoa. Diswan savve letem bot baem kwiktaem moa o stopem hem fo baem agen klosap long end blong seson taem praes go daon. Hem chekem tu olketa level blong praes wea stap taem tufala aoa finis wan bihaen narawan. Sapos praes go daon 30% o moa insaed long 48 aoa, hem mekem olketa rul fo baem samting strong moa.",
             "swingPremiumTarget": "Long praes wea hem iusim fo skelem, amaont wea olketa ofarem fo baem mas inaf fo kavarem oda, tufala fi an kasem 20% moa. Hem salem evriting wea hem baem sapos bihaen olketa tekem fi, selen wea hem kasem hem 8% o moa winim oda. Taem hem weitim praes ia, hem savve holem yet an lusim selen.",
             "swingReturnTarget": "Hem baem nomoa sapos amaont wea olketa ofarem long praes wea hem iusim fo skelem hem inaf fo kavarem oda an tufala fi. Planti taem hem nidim 15% moa. Hem salem evriting wea hem baem sapos bihaen olketa tekem fi, selen wea hem kasem hem 2% o moa winim oda. Hem savve holem yet an praes savve go daon.",
             "title": "Mekem bot blong iu seleva",
@@ -2013,6 +2016,11 @@
         "slippage": "slipis",
         "slowWindow": "gohed raonem",
         "spendToken": "raonem token",
+        "smartLaunch": {
+            "intro": "Smat joinim foa wei fo tred and changem saes blong oda followim maket and olketa fi.",
+            "risk": "Klostu taem hem finis, Smat savve salem and lusim kasem 25% blong valiu blong oda. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "start": "Statim otomatik treding"
+        },
         "start": "Stat",
         "startFlow": {
             "advanced": "raonem",

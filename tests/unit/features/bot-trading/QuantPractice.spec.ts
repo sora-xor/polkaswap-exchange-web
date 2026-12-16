@@ -167,20 +167,24 @@ describe('QuantPractice', () => {
     });
     expect(wrapper.findAll('tbody tr')).toHaveLength(0);
     expect(get('smart').attributes('aria-pressed')).toBe('true');
-    expect(get('super-smart').attributes('aria-pressed')).toBe('false');
+    expect(wrapper.find('[data-testid="practice-super-smart"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="practice-super-smart-flex"]').exists()).toBe(false);
+    expect(get('smart').text()).toBe('bots.studio.recipes.super-smart-flex.name');
     expect(get('smart-overview').text()).toContain('bots.studio.smartTarget');
-    expect(get('smart-overview').text()).toContain('bots.studio.recoveryTarget');
+    expect(get('smart-overview').text()).toContain('bots.studio.orbitRecoveryTarget');
     const smartNet = get('net').text();
     await get('compare').trigger('click');
     expect(get('net').text()).toBe(smartNet);
-    expect(wrapper.findAll('tbody tr')).toHaveLength(37);
-    expect(get('row-smart').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.findAll('tbody tr')).toHaveLength(35);
+    expect(wrapper.find('[data-testid="practice-row-smart"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="practice-row-super-smart"]').exists()).toBe(false);
+    expect(get('row-super-smart-flex').attributes('aria-pressed')).toBe('true');
     expect(get('detail').text()).toContain('bots.studio.smartTarget');
-    expect(get('detail').text()).toContain('bots.studio.recoveryTarget');
+    expect(get('detail').text()).toContain('bots.studio.orbitRecoveryTarget');
     const smartLink = wrapper.getComponent(RouterLinkStub).props('to');
     expect(decodeStudioLink(typeof smartLink === 'string' ? smartLink : smartLink.query.studio)).toEqual({
       market: 'DAI',
-      state: defaultStudioState('smart'),
+      state: defaultStudioState('super-smart-flex'),
     });
     await get('row-recovery-range').trigger('click');
     expect(get('row-recovery-range').attributes('aria-pressed')).toBe('true');
@@ -310,7 +314,7 @@ describe('QuantPractice', () => {
     await get('reverse').trigger('click');
     expect(get('smart').attributes('aria-pressed')).toBe('true');
     await get('compare').trigger('click');
-    expect(get('row-smart').attributes('aria-pressed')).toBe('true');
+    expect(get('row-super-smart-flex').attributes('aria-pressed')).toBe('true');
     await get('row-active-range').trigger('click');
     expect(get('row-active-range').attributes('aria-pressed')).toBe('true');
     expect(get('xor').attributes('title')).toBe('7.99 XOR');
@@ -363,52 +367,46 @@ describe('QuantPractice', () => {
     expect(wrapper.emitted('paper')).toBeUndefined();
   });
 
-  it('replays one automatic rule at a time and restores Super Smart after a reversal', async () => {
+  it('shows the same Smart replay in both views and restores it after a reversal', async () => {
     const dai = market(DAI, Array<number>(121).fill(2), 1008);
     const all = practiceComparison(dai, 14, 2, study.costs).rows;
-    for (const id of ['smart', 'super-smart', 'super-smart-flex'] as const) {
-      const single = practiceComparison(dai, 14, 2, study.costs, false, id).rows;
-      expect(single).toEqual([all.find((row) => row.state.recipe === id)]);
-    }
+    const single = practiceComparison(dai, 14, 2, study.costs, false, 'super-smart-flex').rows;
+    expect(single).toEqual([all[0]]);
     const { wrapper, get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
-    await get('super-smart').trigger('click');
     expect(wrapper.find('table').exists()).toBe(false);
-    expect(get('smart').attributes('aria-pressed')).toBe('false');
-    expect(get('super-smart').attributes('aria-pressed')).toBe('true');
+    expect(get('smart').attributes('aria-pressed')).toBe('true');
     expect(get('compare').attributes('aria-pressed')).toBe('false');
-    const overview = get('smart-overview').text();
-    expect(overview).toContain('bots.studio.recipes.super-smart.idea');
-    expect(overview).toContain('bots.studio.superSmartTarget');
     expect(
       get('smart-overview')
         .findAll('p')
         .map((p) => p.text())
     ).toEqual([
-      'bots.studio.recipes.super-smart.idea',
+      'bots.studio.recipes.super-smart-flex.idea',
+      'bots.studio.orbitTarget',
+      'bots.studio.orbitRisk',
       'bots.studio.superSmartTarget',
       'bots.studio.smartTarget',
-      'bots.studio.recoveryTarget',
+      'bots.studio.orbitRecoveryTarget',
     ]);
-    expect(overview).toContain('bots.studio.recoveryTarget');
     expect(get('bids-recovery-range').text()).toBe('1');
     expect(get('smart-bid').text()).toContain('bots.studio.recipes.recovery-range.name');
     const link = wrapper.getComponent(RouterLinkStub).props('to');
     expect(decodeStudioLink(typeof link === 'string' ? link : link.query.studio)).toEqual({
       market: 'DAI',
-      state: defaultStudioState('super-smart'),
+      state: defaultStudioState('super-smart-flex'),
     });
     const net = get('net').text();
     await get('reverse').trigger('click');
     expect(wrapper.find('[data-testid="practice-super-smart"]').exists()).toBe(false);
     expect(get('row-dip').attributes('aria-pressed')).toBe('true');
     await get('reverse').trigger('click');
-    expect(get('super-smart').attributes('aria-pressed')).toBe('true');
+    expect(get('smart').attributes('aria-pressed')).toBe('true');
     await get('compare').trigger('click');
-    expect(get('row-super-smart').attributes('aria-pressed')).toBe('true');
+    expect(get('row-super-smart-flex').attributes('aria-pressed')).toBe('true');
     expect(get('detail').text()).toContain('bots.studio.superSmartTarget');
     expect(get('net').text()).toBe(net);
     await get('row-quiet-range').trigger('click');
-    await get('super-smart').trigger('click');
+    await get('smart').trigger('click');
     expect(get('net').text()).toBe(net);
     expect(wrapper.find('table').exists()).toBe(false);
   });
@@ -429,22 +427,23 @@ describe('QuantPractice', () => {
       readMarket: () => dai,
       loadFees,
     });
-    await get('super-smart-flex').trigger('click');
+    await get('smart').trigger('click');
     expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
     expect(get('estimate').text()).toContain('2 XOR');
-    expect(get('smart-overview').text()).toContain('bots.studio.curveTarget');
-    expect(get('smart-overview').text()).toContain('bots.studio.guardedTarget');
+    expect(get('smart-overview').text()).toContain('bots.studio.orbitTarget');
+    expect(get('smart-overview').text()).toContain('bots.studio.orbitRisk');
     expect(get('size-range').text()).toContain('2.000000 XOR');
     await click();
     expect(reviewed()).toBe(true);
-    await get('super-smart').trigger('click');
+    await get('compare').trigger('click');
+    await get('row-quiet-range').trigger('click');
     expect(reviewed()).toBe(false);
-    await get('super-smart-flex').trigger('click');
+    await get('smart').trigger('click');
     await click();
     expect(wrapper.emitted('paper')).toBeUndefined();
     await click();
     const payload = wrapper.emitted<[QuantDeployPayload]>('paper')![0][0];
-    expect(payload.bot.strategy).toMatchObject({ quotePolicy: 'super-smart-curve', amount: '3' });
+    expect(payload.bot.strategy).toMatchObject({ quotePolicy: 'super-smart-orbit', amount: '3' });
     expect(payload.bot.policy.maxTradeCodec[XOR.address]).toBe(toCodec('3', 18));
     expect(payload.settings.tradePercent).toBe(30);
   });
@@ -462,7 +461,7 @@ describe('QuantPractice', () => {
     dai.xorReserves = dai.xorReserves.map((amount) => amount * depth);
     dai.tokenReserves = dai.tokenReserves.map((amount) => amount * depth);
     const { get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
-    await get('super-smart-flex').trigger('click');
+    await get('smart').trigger('click');
     expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
     expect(get('size-range').text()).toContain(expected);
     expect(get('size-range').text()).not.toContain('–');
@@ -482,7 +481,7 @@ describe('QuantPractice', () => {
         assets: [XOR, DAI],
         readMarket: () => dai,
       });
-      await get('super-smart-flex').trigger('click');
+      await get('smart').trigger('click');
       expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
       expect(get('size-range').text()).toContain(size);
     }
@@ -494,17 +493,18 @@ describe('QuantPractice', () => {
     dai.xorReserves.fill(2n * 10n ** 18n, -36);
     dai.tokenReserves.fill(10n ** 18n, -36);
     const { get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
-    await get('super-smart-flex').trigger('click');
+    await get('smart').trigger('click');
     expect(get('counts').text()).toBe('1 / 0');
     expect(get('open').text()).toMatch(/bots.studio.positionUnpriced .* DAI/);
     await get('balance-mode').trigger('click');
     expect(get('mark').text()).toContain(get('held').text());
   });
 
-  it('withdraws stale Smart fee responses and requires a new Super Smart review', async () => {
+  it('withdraws stale Smart fee responses after switching away and back before a quote returns', async () => {
     const dai = market(DAI, [2, 2, 3], 1008);
     const fees = {
       ...quote,
+      amountIn: '3',
       assetOutAddress: DAI.address,
       route: [XOR.address, DAI.address],
       sellRoute: [DAI.address, XOR.address],
@@ -519,15 +519,18 @@ describe('QuantPractice', () => {
       loadFees,
     });
     await click();
-    await get('super-smart').trigger('click');
+    await get('compare').trigger('click');
+    await get('row-quiet-range').trigger('click');
+    await get('smart').trigger('click');
     first.resolve(fees);
     await flushPromises();
     expect(reviewed()).toBe(false);
     await click();
     expect(reviewed()).toBe(true);
-    await get('smart').trigger('click');
+    await get('compare').trigger('click');
+    await get('row-quiet-range').trigger('click');
     expect(reviewed()).toBe(false);
-    await get('super-smart').trigger('click');
+    await get('smart').trigger('click');
     await click();
     expect(reviewed()).toBe(true);
     expect(wrapper.emitted('paper')).toBeUndefined();
@@ -535,7 +538,7 @@ describe('QuantPractice', () => {
     expect(loadFees).toHaveBeenCalledTimes(3);
     expect(wrapper.emitted<[QuantDeployPayload]>('paper')![0][0]).toMatchObject({
       sessionDurationMs: 14 * 86_400_000,
-      bot: { mode: 'paper', status: 'idle', strategy: { quotePolicy: 'super-smart', amount: '2' } },
+      bot: { mode: 'paper', status: 'idle', strategy: { quotePolicy: 'super-smart-orbit', amount: '3' } },
     });
   });
 
@@ -548,6 +551,7 @@ describe('QuantPractice', () => {
       readMarket: () => dai,
       loadFees: vi.fn(async () => ({
         ...quote,
+        amountIn: '3',
         assetOutAddress: DAI.address,
         route: [XOR.address, DAI.address],
         sellRoute: [DAI.address, XOR.address],
@@ -564,7 +568,12 @@ describe('QuantPractice', () => {
         status: 'idle',
         assetIn: { address: XOR.address },
         assetOut: { address: DAI.address },
-        strategy: { positionMode: 'round-trip', exitFloor: 'quote-target', quotePolicy: 'smart', amount: '2' },
+        strategy: {
+          positionMode: 'round-trip',
+          exitFloor: 'quote-target',
+          quotePolicy: 'super-smart-orbit',
+          amount: '3',
+        },
       },
     });
   });

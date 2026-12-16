@@ -168,7 +168,7 @@ describe('studio paper bots', () => {
           amount,
           positionMode: 'round-trip',
           exitFloor: 'quote-target',
-          quotePolicy: id === 'super-smart-flex' ? 'super-smart-curve' : id,
+          quotePolicy: id === 'super-smart-flex' ? 'super-smart-orbit' : id,
         },
       });
     }
@@ -177,6 +177,7 @@ describe('studio paper bots', () => {
   it('requires a replay of the current Dynamic policy before quoting or saving a new Studio bot', () => {
     const study = { ...replay, candidate: studioCandidate(defaultStudioState('super-smart-flex')) };
     for (const quotePolicy of [
+      'super-smart-curve',
       'super-smart-guarded',
       'super-smart-pulse',
       'super-smart-edge',

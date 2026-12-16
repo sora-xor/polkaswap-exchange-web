@@ -15,6 +15,7 @@ import {
   copyStrategyConfig,
   decimalRatio,
   evaluateStrategy,
+  isLiveSmart,
   parseBotPrice,
   recordEquityPoint,
   requiredStrategyCandles,
@@ -863,9 +864,10 @@ export function createBotTradingController(deps: ControllerDependencies) {
       busy.value = --activeOperations > 0;
     }
   };
-  /** Single-lot paper rules depend on a complete sequence of closed hourly pool marks. */
-  const isRoundTripPaper = (bot: BotDefinition) =>
-    bot.mode === 'paper' && bot.strategy.kind === 'rules' && bot.strategy.positionMode === 'round-trip';
+  /** Single-lot rules depend on a complete sequence of closed hourly pool marks. */
+  const needsHourlyLotHistory = (bot: BotDefinition) =>
+    isLiveSmart(bot) ||
+    (bot.mode === 'paper' && bot.strategy.kind === 'rules' && bot.strategy.positionMode === 'round-trip');
   const history = async (bot: BotDefinition, force = false): Promise<BotHistory> => {
     assertLegacyGoalRecords(bot);
     const context = syncContext();
@@ -886,9 +888,15 @@ export function createBotTradingController(deps: ControllerDependencies) {
         }),
       };
       assertContext(context);
-      if (goalEpisodes || isRoundTripPaper(bot)) {
+      if (
+        isLiveSmart(bot) &&
+        (cached.history.identity?.genesisHash !== bot.network ||
+          cached.history.identity.denominator !== bot.smartDenominator)
+      )
+        throw new Error('bots.errors.denomination');
+      if (goalEpisodes || needsHourlyLotHistory(bot)) {
         // A close may not yet be indexed. Keep the original evidence for goal
-        // rejection, but let a paper round trip retry without consuming a signal.
+        // rejection, but let a round trip retry without consuming a signal.
         try {
           if (!cached.history.denominationVerified) throw new Error('bots.errors.denomination');
           goalEpisodeSignalCandles(cached.history, bot.strategy, deps.now());
@@ -1102,7 +1110,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
           )
             continue;
           if (goalEpisodes) cadence.set(id, { ...lastBlock, checkedAt: now });
-          const roundTrip = !goalEpisodes && isRoundTripPaper(bot);
+          const roundTrip = !goalEpisodes && needsHourlyLotHistory(bot);
           if (roundTrip && lastBlock.checkedAt !== undefined && now - lastBlock.checkedAt < REVALUE_INTERVAL_MS)
             continue;
           const blockFill =
@@ -1129,6 +1137,11 @@ export function createBotTradingController(deps: ControllerDependencies) {
           // A cold history request may take longer than a quote's lifetime. Price the forming hour afterwards.
           const guarded = usesGuardedMarks(bot);
           const liveHistory = livePriceSignal || goalEpisodes || guarded ? await history(bot) : null;
+          if (isLiveSmart(bot)) {
+            await assertReviewDenomination({ genesisHash: bot.network, denominator: bot.smartDenominator! });
+            if (!currentSession() || (await find(id)).status !== 'running') continue;
+            assertContext(context);
+          }
           let observation = await market(bot);
           if (!currentSession() || (await find(id)).status !== 'running') continue;
           if (await checkGoal(bot, observation.candle)) continue;
@@ -1317,8 +1330,18 @@ export function createBotTradingController(deps: ControllerDependencies) {
             // Save signal state before handing off; reload the authoritative finalized ledger afterwards.
             event(bot, proposal.reason, 'hold');
             await deps.storage.saveBot(bot);
+            const paidBefore = bot.portfolio.feesPaidCodec;
             await deps.live.execute(bot, proposal);
             bot = await find(id);
+            if (isLiveSmart(bot)) {
+              if (bot.status !== 'running') {
+                revoke(id);
+                continue;
+              }
+              // A valid quote can miss the strategy target without placing any order.
+              if (bot.portfolio.trades === tradesBefore && bot.portfolio.feesPaidCodec === paidBefore)
+                event(bot, 'bots.events.quoteSkipped', 'hold');
+            }
           }
           if (!currentSession()) continue;
           if (block !== undefined && bot.portfolio.trades > tradesBefore)
@@ -1723,6 +1746,24 @@ export function createBotTradingController(deps: ControllerDependencies) {
       if (bot.network !== 'paper' && bot.network !== ready.node.genesisHash) throw new Error('bots.errors.network');
       bot.network = ready.node.genesisHash;
       if (bot.mode === 'live') {
+        if (isLiveSmart(bot)) {
+          if (options.continueRun) {
+            if (!['running', 'paused', 'attention'].includes(bot.status)) throw new Error('bots.errors.session');
+          } else {
+            // Only a newly reviewed, unchanged draft can grant a fresh 14-day window.
+            const review = liveReviews.get(id);
+            if (
+              !review ||
+              review.identity !== options.expectedConnection ||
+              review.expiresAt <= deps.now() ||
+              JSON.stringify(review.bot) !== JSON.stringify(bot)
+            )
+              throw new Error('bots.errors.session');
+          }
+          await assertReviewDenomination({ genesisHash: bot.network, denominator: bot.smartDenominator! });
+          assertStarting();
+          assertContext(context);
+        }
         // A paper record can become live without the simple-flow review.
         // Bind its retained study after resolving the real network, before any wallet authority.
         const goalEvidence = bot.research && validateGoalResearchSnapshot(bot.research);
@@ -1736,6 +1777,14 @@ export function createBotTradingController(deps: ControllerDependencies) {
           throw new Error('bots.errors.wallet');
         bot.account = ready.wallet.address;
         await deps.live.reconcile(bot);
+        if (isLiveSmart(bot)) {
+          // A recovered finalized buy changes both the open lot and its actual age.
+          const reconciled = await find(id);
+          bot.portfolio = reconciled.portfolio;
+          bot.state = reconciled.state;
+          bot.activity = reconciled.activity;
+          validateBotDefinition(bot);
+        }
         if (bot.goal) bot.portfolio = (await find(id)).portfolio;
         assertStarting();
         assertContext(context);
@@ -1754,6 +1803,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
         }
         if (options.continueRun) await deps.live.authorize(bot, options.password, { endsAt: bot.sessionExpiresAt });
         else await deps.live.authorize(bot, options.password);
+        if (isLiveSmart(bot)) liveReviews.delete(id);
       } else {
         if (bot.goal) {
           const observation = await market(bot);
@@ -2236,12 +2286,16 @@ export function createBotTradingController(deps: ControllerDependencies) {
       options: { sessionDurationMs?: number } = {}
     ) =>
       guard(async () => {
-        // Longer than a day is reserved for rule bots whose positions take days to unwind: walk-forward
-        // studies, and live-only dip bots for pools too new for a past test, which say so in review.
+        // A new live Smart run has a fixed duration, spend and pair enforced again at authorization.
+        const smart =
+          template.strategy.exitFloor === 'quote-target' && template.strategy.quotePolicy === 'super-smart-orbit';
+        if (template.strategy.exitFloor === 'quote-target' && !smart) throw new Error('bots.errors.strategy');
         const sessionDurationMs = options.sessionDurationMs ?? 24 * 60 * 60_000;
         const extended = sessionDurationMs > SESSION_MAX_MS;
         const extendable =
-          research?.validation === 'walk-forward' || (research?.source === 'live' && research.validation === 'none');
+          smart ||
+          research?.validation === 'walk-forward' ||
+          (research?.source === 'live' && research.validation === 'none');
         if (
           !Number.isSafeInteger(sessionDurationMs) ||
           sessionDurationMs < 60 * 60_000 ||
@@ -2251,9 +2305,9 @@ export function createBotTradingController(deps: ControllerDependencies) {
           throw new Error('bots.errors.policy');
         if (!research || research.source === 'demo' || template.strategy.kind === 'ai')
           throw new Error('bots.errors.config');
-        if (template.strategy.exitFloor === 'quote-target') throw new Error('bots.errors.strategy');
         const bot = createPaperBotFromTemplate(template, assets.value, deps.now());
         bot.research = copyResearchSnapshot(research, bot.createdAt);
+        if (smart) requireTargetFees(bot.strategy, bot.research);
         // Copy only original capital, never simulated holdings or profits. XOR reserve is already included once.
         bot.portfolio.initial = Object.fromEntries(
           [bot.assetIn, bot.assetOut, bot.policy.feeAsset].map((asset) => [
@@ -2284,7 +2338,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
         const candle = await deps.market(deps.agent, bot, deps.now());
         if (identity !== readConnectionIdentity()) throw new Error('bots.errors.session');
         // Episode evidence binds both directions to one training-frozen policy.
-        if (!goalEvidence) {
+        if (!goalEvidence && !smart) {
           const capital = new FPNumber(fromCodec(bot.portfolio.initial[bot.assetIn.address], bot.assetIn.decimals), 36);
           bot.policy.maxTradeCodec[bot.assetOut.address] = toCodec(
             decimalRatio(capital, parseBotPrice(candle.close)).value.toFixed(bot.assetOut.decimals, 0),
@@ -2296,14 +2350,17 @@ export function createBotTradingController(deps: ControllerDependencies) {
         bot.mode = 'live';
         bot.account = ready.wallet.address;
         bot.network = ready.node.genesisHash;
+        if (smart) bot.smartDenominator = denomination.denominator;
         validateBotDefinition(bot);
         await assertReviewDenomination(denomination);
         if (identity !== readConnectionIdentity()) throw new Error('bots.errors.session');
+        const expiresAt = (smart ? bot.research.feeObservation!.queriedAt : deps.now()) + 300_000;
+        if (expiresAt <= deps.now()) throw new Error('bots.errors.stale');
         liveReviews.set(bot.id, {
           bot: copy(bot),
           identity,
           denomination: copy(denomination),
-          expiresAt: deps.now() + 300_000,
+          expiresAt,
         });
         return copy(bot);
       }),

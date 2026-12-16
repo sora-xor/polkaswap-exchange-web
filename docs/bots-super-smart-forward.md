@@ -1,6 +1,6 @@
 # Super Smart forward study for SORA v2 XOR/DAI
 
-The original study compares Pulse and Guarded. A separate study compares Guarded and Curve. Each pair uses the same future hourly pool observations. A freeze or a partial capture provides **no evidence of future performance**. Freezing, checking and scoring run offline. The separate capture command reads the approved public Pi endpoint. Neither command uses a wallet or submits trades.
+The original study compares Pulse and Guarded. Separate studies compare Guarded with Curve and Curve with Orbit. Each pair uses the same future hourly pool observations. A freeze or a partial capture provides **no evidence of future performance**. Freezing, checking and scoring run offline. The separate capture command reads the approved public Pi endpoint. Neither command uses a wallet or submits trades.
 
 ## Freeze before observing the test interval
 
@@ -12,7 +12,7 @@ study=output/xor-study/forward
 run_forward_study() {
   node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/super-smart-forward.ts "$@"
 }
-run_forward_study freeze-curve "$study/manifest.json"
+run_forward_study freeze-orbit "$study/manifest.json"
 ```
 
 Set `manifest` to the 64-character `manifestSha256` recorded at freeze. Do not recompute it from a subsequently supplied file.
@@ -21,11 +21,11 @@ Set `manifest` to the 64-character `manifestSha256` recorded at freeze. Do not r
 run_forward_study check "$study/manifest.json" "$manifest"
 ```
 
-The manifest binds the replay sources and lockfile, pair, chain, costs, policies, time ranges and settings. For `freeze-curve`, the last inspected fixture closes at 13 UTC on 15 December 2026. The original `freeze` command uses the Pulse and Guarded comparison with the 12 UTC fixture. The clock must be at least that late. The cutoff rounds the freeze time up to the next UTC hour boundary. The close at the cutoff belongs only to warmup. The first scored observation is one hour later, so even the partially observed hour at freeze cannot count. Manifest times use epoch milliseconds.
+The manifest binds the replay sources and lockfile, pair, chain, costs, policies, time ranges and settings. For `freeze-orbit`, the last inspected fixture closes at 14 UTC on 15 December 2026. Use `freeze-curve` for Guarded and Curve with the 13 UTC fixture. The original `freeze` command uses the Pulse and Guarded comparison with the 12 UTC fixture. The clock must be at least that late. The cutoff rounds the freeze time up to the next UTC hour boundary. The close at the cutoff belongs only to warmup. The first scored observation is one hour later, so even the partially observed hour at freeze cannot count. Manifest times use epoch milliseconds.
 
 ## Retain continuous finalized pages
 
-The [Pulse and Guarded](reports/bots-xor-dai-super-smart-guarded.md) and [Guarded and Curve](reports/bots-xor-dai-super-smart-curve.md) trials each have their own frozen manifest and local source snapshot. To resume a trial, use the snapshot commands in its report. The Curve checker can verify the original pages with one earlier observation, counted in `precedingHours` and excluded from warmup and scoring. For a new trial, use the manifest and directory created above.
+The [Pulse and Guarded](reports/bots-xor-dai-super-smart-guarded.md), [Guarded and Curve](reports/bots-xor-dai-super-smart-curve.md) and [Curve and Orbit](reports/bots-xor-dai-super-smart-orbit.md) trials each have their own frozen manifest and local source snapshot. To resume a trial, use the snapshot commands in its report. The Curve and Orbit trials reuse pages with one and two earlier observations respectively. The checker counts these in `precedingHours` and excludes them from warmup and scoring. For a new trial, use the manifest and directory created above.
 
 The capture tool reads hourly XOR and DAI snapshots from `https://pi.soramitsu.io/graphql`. It requests up to 100 completed hours per page, retaining unmodified JSON bodies in chronological order under `pages/`. Each page must contain verified evidence for both assets at every expected close before it is added. A rerun validates the prefix and requests only additional hours. A failed or incomplete response leaves the last verified page in place. Wait for finalization and retry without skipping, interpolating or duplicating hours.
 
@@ -57,11 +57,11 @@ The exact practice replay uses integer XYK calculations, a 20% maximum impact ce
 The historical control uses the same plan size and directional costs as the forward study. It is a retrospective diagnostic for strategy development. Run either command from the repository root. Both write compact CSV to standard output.
 
 ```sh
-node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/super-smart-compare.ts --curve --quick > "$study/daily.csv"
-node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/super-smart-compare.ts --curve > "$study/hourly.csv"
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/super-smart-compare.ts --orbit --quick > "$study/daily.csv"
+node .yarn/releases/yarn-4.18.1.cjs tsx scripts/bots/super-smart-compare.ts --orbit > "$study/hourly.csv"
 ```
 
-The two historical panels span 29 and 6 weeks, separated by a gap. With `--curve`, the latest endpoint is a separate replay through 13 UTC on 15 December 2026 and Guarded is the control. Omit `--curve` for the earlier Pulse control through 12 UTC. Use `--days=7` or `--days=14` and `--cost=ordinary` or `--cost=higher` to run complete subsets. Fixed blocks count backwards from each historical panel's end. Other starts advance by 24 hours in the quick check and one hour in the full check. A reviewed start requires a full prior interval ending at the opening signal. That interval determines the historical impact component of the approval. A same-state 3 XOR quote and its pre-slippage reverse supply the two reviewed impacts. Both directions must fit the 20% ceiling.
+The two historical panels span 29 and 6 weeks, separated by a gap. With `--orbit`, Curve is the control. The command preserves the historical endpoint at 13 UTC on 15 December 2026. A [separate replay test](../tests/unit/features/bot-trading/orbit-order.spec.ts) checks the 14 UTC endpoint. Use `--curve` for Guarded as control through 13 UTC or omit both switches for Pulse through 12 UTC. Use `--days=7` or `--days=14` and `--cost=ordinary` or `--cost=higher` to run complete subsets. Fixed blocks count backwards from each historical panel's end. Other starts advance by 24 hours in the quick check and one hour in the full check. A reviewed start requires a full prior interval ending at the opening signal. That interval determines the historical impact component of the approval. A same-state 3 XOR quote and its pre-slippage reverse supply the two reviewed impacts. Both directions must fit the 20% ceiling.
 
 | Scenario                  | Approval and execution                                                              |
 | ------------------------- | ----------------------------------------------------------------------------------- |

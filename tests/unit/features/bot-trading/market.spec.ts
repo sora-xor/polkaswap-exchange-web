@@ -123,6 +123,23 @@ describe('unsigned bot market snapshots', () => {
     expect(quoteSwap).toHaveBeenCalledTimes(1);
   });
 
+  it('admits live Smart at its ceiling while withholding guarded depth from older live revisions', async () => {
+    const { bot, agent, quoteSwap, forbidden } = superSmartMarket('3', '0.018');
+    bot.mode = 'live';
+    bot.strategy.quotePolicy = 'super-smart-orbit';
+    bot.policy.maxTradeCodec[XOR.address] = toCodec('3', XOR.decimals);
+    expect(await fetchBotMarketSnapshot(agent, bot)).toMatchObject({
+      close: '0.7455',
+      guardedImpactPercent: '2.5',
+    });
+    bot.strategy.quotePolicy = 'super-smart-curve';
+    const old = await fetchBotMarketSnapshot(agent, bot);
+    expect(old.close).toBe('0.75');
+    expect(old.guardedImpactPercent).toBeUndefined();
+    expect(quoteSwap).toHaveBeenCalledTimes(2);
+    expect(forbidden).not.toHaveBeenCalled();
+  });
+
   it('rounds guarded impact up from one direct XYK quote at the reviewed ceiling only', async () => {
     const { bot, agent, quoteSwap, quote, leg, forbidden } = superSmartMarket('3', '0.018');
     bot.strategy.quotePolicy = 'super-smart-guarded';

@@ -1423,6 +1423,9 @@
             "newIdea": "Nový",
             "openLab": "Otevřít v Laboratoři strategií",
             "openLot": "Stále otevřená",
+            "orbitRecoveryTarget": "Při poklesu může Chytrý nakoupit, i když při poslední uzavírací ceně chybí k pokrytí nákladů až 15 % částky příkazu. U takového nákupu na začátku relace může od 1 hodiny po nákupu až do chvíle těsně před uplynutím 18 hodin cílit na čistý zisk 2 %. Přestane nakupovat 12 hodin před koncem. V posledních 6 hodinách může prodat se ztrátou až 25 % z hodnoty příkazu. Neprodané tokeny mohou ztratit více. Při kontrole nákupu se na poplatky počítá alespoň s 9 % hodnoty příkazu. Účtují se jen skutečné poplatky.",
+            "orbitRisk": "Bot může snížit objem příkazu na 75 % nebo 50 % základu nebo ho vynechat. Pouze u prvního příkazu může použít také 97,5 % nebo 87,5 % základu. Rizikový rozpočet 8 % se počítá z nejvyšší hodnoty portfolia a platí jen pro nové nákupy. Ztráty mohou být vyšší. Pokud je prodej blokovaný nebo nedostupný, pozice se oceňuje nulou. XOR lze použít až po dokončení prodeje.",
+            "orbitTarget": "První příkaz může využít o 15 %, 17,5 % nebo 20 % více kapitálu ještě před dosažením zisku. Bot to dovolí pouze při dopadu na cenu nejvýše 2,5 %. Další navýšení se hradí pouze z realizovaných zisků. Rezerva na poplatky zůstává oddělená. Nákupy využijí nejvýše 85 % limitu dopadu na cenu. Může dojít ke ztrátě.",
             "outcomes": {
                 "first": "První polovina",
                 "holding": "Čas v pozici",
@@ -1598,8 +1601,8 @@
                     "name": "Superchytrý"
                 },
                 "super-smart-flex": {
-                    "idea": "V klidných dnech se silnou cenovou podporou může první příkaz překročit základní částku o 15 %. Další příkazy lze z realizovaných zisků navýšit až na 1,5násobek základní částky. Větší obchody mohou zvýšit ztráty.",
-                    "name": "Superchytrý · Dynamická velikost"
+                    "idea": "Chytrý kombinuje čtyři strategie a upravuje velikost příkazů podle situace na trhu a poplatků.",
+                    "name": "Chytrý"
                 },
                 "swing-premium": {
                     "idea": "Používá horní kvartil posledních cen. Jakmile denní rozpětí dosáhne 12 %, bere v úvahu jen posledních 24 hodin. Od 50 % vyžaduje větší slevu.",
@@ -1650,7 +1653,7 @@
                 "pick": "Vyberte trh a nápad",
                 "tune": "Vylaďte ho na první polovině"
             },
-            "superSmartTarget": "Bot provádí dodatečné kontroly u prvního nákupu, pokud součet síťových poplatků přesáhne 12 % hodnoty příkazu, a u dalších nákupů, pokud je dosavadní čistý zisk nižší než 25 % této hodnoty. Při posuzování slevy počítá „Superchytrý“ každou řadu shodných zavíracích cen za sebou jen jednou. To může umožnit dřívější nákup nebo při poklesu cen zabránit dalším nákupům na konci relace. Kontroluje také cenové hladiny, které se udržely při dvou hodinových uzávěrkách po sobě. Po poklesu o 30 % nebo více za 48 hodin zpřísní podmínky nákupu.",
+            "superSmartTarget": "Bot provádí dodatečné kontroly u prvního nákupu, pokud součet síťových poplatků přesáhne 12 % hodnoty příkazu, a u dalších nákupů, pokud je dosavadní čistý zisk nižší než 25 % této hodnoty. Při posuzování slevy počítá „Chytrý“ každou řadu shodných zavíracích cen za sebou jen jednou. To může umožnit dřívější nákup nebo při poklesu cen zabránit dalším nákupům na konci relace. Kontroluje také cenové hladiny, které se udržely při dvou hodinových uzávěrkách po sobě. Po poklesu o 30 % nebo více za 48 hodin zpřísní podmínky nákupu.",
             "swingPremiumTarget": "Při referenční ceně musí nabídka pokrýt hodnotu příkazu a oba poplatky a navíc až 20 %. Prodá celou pozici, pokud po odečtení poplatků získá alespoň o 8 % více, než je hodnota příkazu. Při čekání na tuto cenu může pozice zůstat otevřená ve ztrátě.",
             "swingReturnTarget": "Nakoupí jen tehdy, když nabídka při referenční ceně pokryje hodnotu příkazu a oba poplatky. Obvykle vyžaduje dalších 15 %. Prodá celou pozici, pokud po odečtení poplatků získá alespoň o 2 % více, než je hodnota příkazu. Pozice může zůstat otevřená a ztrácet hodnotu.",
             "title": "Postavte si vlastního bota",
@@ -2013,6 +2016,11 @@
         "slippage": "Cenový skluz",
         "slowWindow": "Pomalé období",
         "spendToken": "Počáteční token",
+        "smartLaunch": {
+            "intro": "Chytrý kombinuje čtyři strategie a upravuje velikost příkazů podle situace na trhu a poplatků.",
+            "risk": "Před koncem může Chytrý prodat se ztrátou až 25 % částky příkazu. Mohou vám zůstat neprodané DAI a ztráta může být vyšší.",
+            "start": "Spustit automatické obchodování"
+        },
         "start": "Spustit",
         "startFlow": {
             "advanced": "Pokročilé",

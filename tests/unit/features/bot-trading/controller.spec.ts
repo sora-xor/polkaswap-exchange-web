@@ -31,6 +31,7 @@ import { botFixture } from './fixtures';
 import { goalHistoryFixture } from './goal-history.fixture';
 import { goalStorageBot, goalStorageOrder } from './goal-storage-fixtures';
 import { executionBot, executionOrder } from './execution-fixtures';
+import { smartCandles, smartExecutionBot } from './smart-execution-fixtures';
 import { DAI, XOR, VAL } from '@/lib/substrate/sdk/assets/consts';
 import * as assetConstants from '@/lib/substrate/sdk/assets/consts';
 import { createPlaygroundBot, PLAYGROUND_DEFAULT_SETTINGS } from '@/features/bot-trading/playground';
@@ -111,7 +112,8 @@ function harness(initial = botFixture()) {
     request: { side: 'input', slippageTolerance: '0.5' },
     amountIn: '1',
     amountInMeta: { codec: '100' },
-    amountOut: '0.41',
+    // The 0.5% slippage deduction on this two-decimal fixture truncates to zero base units in the SDK.
+    amountOut: '0.40',
     minMaxCodec: '40',
     priceImpact: '1',
   };
@@ -1123,6 +1125,131 @@ describe('goal bot orchestration', () => {
       goalState: { outcome: 'expired', lastValue: '99.7', returnPercent: '-0.3' },
     });
     expect(h.saved()[0].equity.at(-1)?.value).toBe('99.7');
+  });
+});
+
+describe('reviewed live Smart starts', () => {
+  const at = Date.UTC(2026, 11, 15, 14, 7);
+
+  /** A fresh unsigned Smart review and an empty simulated inventory. */
+  async function setup() {
+    const h = make();
+    const template = smartExecutionBot(at);
+    const denomination = { genesisHash: template.network, denominator: template.smartDenominator! };
+    const research = template.research!;
+    delete template.research;
+    delete template.smartDenominator;
+    delete template.extendedSession;
+    template.mode = 'paper';
+    template.status = 'idle';
+    template.sessionExpiresAt = 0;
+    template.account = 'paper';
+    template.network = 'paper';
+    h.advance(at - h.deps.now());
+    h.agent.status().node.genesisHash = denomination.genesisHash;
+    h.deps.identity.mockImplementation(async () => ({
+      key: 'unit-test',
+      genesisHash: denomination.genesisHash,
+      currentDenominator: denomination.denominator,
+      assertCurrent: () => undefined,
+    }));
+    h.deps.history.mockImplementation(async () => ({
+      candles: smartCandles(h.deps.now()),
+      missing: 0,
+      denominationVerified: true,
+      identity: { ...denomination },
+    }));
+    h.deps.market.mockImplementation(async () => ({ timestamp: h.deps.now(), close: '3', guardedImpactPercent: '1' }));
+    h.live.authorize.mockImplementation(async (bot: BotDefinition) => {
+      bot.status = 'running';
+      bot.sessionExpiresAt ||= h.deps.now() + bot.policy.sessionDurationMs;
+      await h.storage.saveBot(bot);
+    });
+    await h.controller.tick();
+    const expectedConnection = h.controller.readConnectionIdentity();
+    const draft = await h.controller.prepareLiveBot(template, research, denomination, {
+      sessionDurationMs: template.policy.sessionDurationMs,
+    });
+    return { ...h, template, research, draft, denomination, expectedConnection };
+  }
+
+  it('requires the approved identity, keeps the reviewed sale ceiling and consumes the hour before a quote', async () => {
+    const h = await setup();
+    expect(h.draft).toMatchObject({
+      mode: 'live',
+      status: 'idle',
+      smartDenominator: h.denomination.denominator,
+      extendedSession: true,
+      policy: h.template.policy,
+      portfolio: h.template.portfolio,
+    });
+    expect(h.live.authorize).not.toHaveBeenCalled();
+    const id = await h.controller.saveLiveBot(h.draft);
+    await expect(h.controller.startBot(id)).rejects.toThrow('bots.errors.session');
+    expect(h.live.authorize).not.toHaveBeenCalled();
+    await h.controller.startBot(id, { expectedConnection: h.expectedConnection });
+    h.live.execute.mockImplementationOnce(async () => {
+      const current = h.saved().find((item) => item.id === id)!;
+      expect(current.state.lastRuleObservationAt).toBe(smartCandles(at).at(-1)!.timestamp);
+      expect(current.portfolio.guardPeakCodec).toBe(toCodec('10', 18));
+    });
+    await h.controller.tick();
+    expect(h.live.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ id }),
+      expect.objectContaining({ action: 'buy', amount: '2.35' })
+    );
+    expect(h.saved().find((item) => item.id === id)!.activity[0].message).toBe('bots.events.quoteSkipped');
+    h.advance(60_000);
+    await h.controller.tick();
+    expect(h.live.execute).toHaveBeenCalledTimes(1);
+    expect(h.agent.planSwap).not.toHaveBeenCalled();
+    await h.controller.pauseBot(id);
+    await expect(h.controller.startBot(id, { expectedConnection: h.expectedConnection })).rejects.toThrow(
+      'bots.errors.session'
+    );
+    await h.controller.startBot(id, { continueRun: true });
+    expect(h.live.authorize).toHaveBeenLastCalledWith(expect.objectContaining({ id }), undefined, {
+      endsAt: at + h.template.policy.sessionDurationMs,
+    });
+  });
+
+  it('waits for the missing close and rejects mismatched hourly denomination evidence', async () => {
+    const h = await setup();
+    const id = await h.controller.saveLiveBot(h.draft);
+    await h.controller.startBot(id, { expectedConnection: h.expectedConnection });
+    h.deps.history.mockImplementationOnce(async () => ({
+      candles: smartCandles(at).slice(0, -1),
+      missing: 1,
+      denominationVerified: true,
+      identity: h.denomination,
+    }));
+    await h.controller.tick();
+    expect(h.live.execute).not.toHaveBeenCalled();
+    expect(h.saved().find((item) => item.id === id)!.state.lastRuleObservationAt).toBeUndefined();
+    h.advance(60_000);
+    h.deps.history.mockImplementationOnce(async () => ({
+      candles: smartCandles(at),
+      missing: 0,
+      denominationVerified: true,
+      identity: { ...h.denomination, denominator: '1' },
+    }));
+    await h.controller.tick();
+    expect(h.live.execute).not.toHaveBeenCalled();
+    expect(h.saved().find((item) => item.id === id)!.status).toBe('attention');
+    expect(h.controller.error.value).toBe('bots.errors.denomination');
+  });
+
+  it('expires with the directional fee quote and refuses a draft altered in storage', async () => {
+    const h = await setup();
+    const id = await h.controller.saveLiveBot(h.draft);
+    h.saved().find((item) => item.id === id)!.policy.maxPriceImpactPercent = '10';
+    await expect(h.controller.startBot(id, { expectedConnection: h.expectedConnection })).rejects.toThrow(
+      'bots.errors.session'
+    );
+    expect(h.live.authorize).not.toHaveBeenCalled();
+    h.advance(299_000);
+    await expect(h.controller.previewLiveFunding(id)).rejects.toThrow('bots.errors.session');
+    expect(h.live.execute).not.toHaveBeenCalled();
   });
 });
 
@@ -3154,7 +3281,7 @@ describe('explicit live-price SMA observations', () => {
           request: { side: 'input', slippageTolerance: '0.5' },
           amountIn: '1',
           amountInMeta: { codec: '100' },
-          amountOut: '0.15',
+          amountOut: '0.14',
           minMaxCodec: '14',
           priceImpact: '1',
         },
@@ -3172,7 +3299,7 @@ describe('explicit live-price SMA observations', () => {
           request: { side: 'input', slippageTolerance: '0.5' },
           amountIn: '0.14',
           amountInMeta: { codec: '14' },
-          amountOut: '0.15',
+          amountOut: '0.14',
           minMaxCodec: '14',
           priceImpact: '1',
         },

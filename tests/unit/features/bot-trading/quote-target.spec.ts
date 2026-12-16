@@ -76,6 +76,13 @@ describe('minimum outputs for XOR paper quotes', () => {
       expect(minimumExitOutput(100n, 4n, 5n, 'smart', 6 * hour)).toBe(84n);
     });
 
+    it('discloses the pullback terms only for current Smart with the shared exposure limits', () => {
+      expect(quoteTerms((key) => key, 'super-smart-orbit')).toBe(
+        'bots.studio.orbitTarget bots.studio.orbitRisk bots.studio.superSmartTarget bots.studio.smartTarget bots.studio.orbitRecoveryTarget'
+      );
+      expect(quoteTerms((key) => key, 'super-smart-curve')).toContain('bots.studio.dynamicRecoveryTarget');
+    });
+
     it('discloses the Super Smart screen together with all shared settlement risks', () => {
       expect(quoteTerms((key) => key, 'super-smart')).toBe(
         'bots.studio.superSmartTarget bots.studio.smartTarget bots.studio.recoveryTarget'

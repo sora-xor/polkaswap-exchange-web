@@ -588,7 +588,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, toRef, useId } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, toRef, useId, watch } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { FPNumber } from '@/lib/substrate/math';
 import { isPracticeDai } from '@/features/bot-trading/quant-practice';
@@ -649,6 +649,7 @@ const props = defineProps<{
   loadFees: (bot: BotDefinition, settings: { slippagePercent: string }) => Promise<ResearchFeeSnapshot>;
   loadHistory: (bot: BotDefinition, settings: PlaygroundSettings) => Promise<BotHistory>;
   busy: boolean;
+  defer?: boolean;
 }>();
 const emit = defineEmits<{
   live: [payload: QuantDeployPayload];
@@ -690,8 +691,14 @@ function wake(): void {
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => (calm.value = true), IDLE_MS);
 }
+watch(
+  () => props.defer,
+  (defer) => {
+    if (!defer && loop.status.value === 'idle') void loop.start();
+  }
+);
 onMounted(() => {
-  if (loop.status.value === 'idle') void loop.start();
+  if (!props.defer && loop.status.value === 'idle') void loop.start();
   wake();
   WAKE_EVENTS.forEach((type) => document.addEventListener(type, wake, { passive: true, capture: true }));
 });

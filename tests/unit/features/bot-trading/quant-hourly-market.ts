@@ -1,5 +1,6 @@
 import { expect } from 'vitest';
 import { parseQuantArchive, type QuantMarket } from '@/features/bot-trading/quant-loop';
+import orbitFreeze from '../../../../docs/reports/bots-xor-dai-super-smart-orbit-forward.json';
 import superHour from '../../../fixtures/bot-trading/xorDaiSuper20261215.json';
 import nextSuperHour from '../../../fixtures/bot-trading/xorDaiSuperNext20261215.json';
 import sizeHour from '../../../fixtures/bot-trading/xorDaiSuperSize20261215.json';
@@ -29,7 +30,8 @@ export function capturedMarket(
     | 'size'
     | 'risk'
     | 'edge'
-    | 'pulse' = false
+    | 'pulse'
+    | 'orbit' = false
 ): QuantMarket {
   const { xor, asset, runs, genesisHash, denominator, startAt } = captured;
   const assets = [xor, asset];
@@ -69,6 +71,13 @@ export function capturedMarket(
             pairs.push(hour.pair);
             if (name === extended) break;
             prior = hour;
+          }
+          if (extended === 'orbit') {
+            for (const hour of [...orbitFreeze.earlierInspectedHours, orbitFreeze.inspectedHour]) {
+              expect(hour.timestamp).toBe(startAt + pairs.length * HOUR);
+              expect(hour.denominator).toBe(denominator);
+              pairs.push(Object.values(hour.pools)[0]);
+            }
           }
         }
       }

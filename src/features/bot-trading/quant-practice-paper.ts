@@ -12,7 +12,7 @@ import {
 } from './quant-deploy';
 import { QUANT_CAPITAL_XOR, quantCadence } from './quant-loop';
 import { quantCloseAt } from './quant-refresh';
-import { STUDIO_AMOUNTS, STUDIO_DYNAMIC_POLICY } from './quant-studio';
+import { STUDIO_AMOUNTS, STUDIO_DYNAMIC_POLICY, STUDIO_SMART_RECIPE } from './quant-studio';
 import { isDynamicPolicy, superSmartMaximum } from './quote-target';
 import { createResearchBot, type ResearchSettings } from './research';
 import { assertExperimentEvidence } from './research-runner';
@@ -26,7 +26,7 @@ const HOUR = 3_600_000;
 function practiceSettings(asset: BotAsset, row: PracticeRow, fees?: ResearchFeeSnapshot): ResearchSettings {
   const size = row.state.values.amount;
   if (!STUDIO_AMOUNTS.some((value) => value === size)) throw new Error('bots.errors.config');
-  const dynamic = row.state.recipe === 'super-smart-flex';
+  const dynamic = row.state.recipe === STUDIO_SMART_RECIPE;
   if (dynamic ? row.candidate.quotePolicy !== STUDIO_DYNAMIC_POLICY : isDynamicPolicy(row.candidate.quotePolicy))
     throw new Error('bots.errors.strategy');
   const capital = codec(toCodec(row.capital, row.input.decimals));

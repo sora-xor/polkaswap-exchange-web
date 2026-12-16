@@ -19,9 +19,11 @@ import { practiceClose, createPracticeSwap, type PracticeRoute } from './quant-p
 import {
   normalizeStudioState,
   studioCandidate,
+  studioRecipe,
   STUDIO_AMOUNTS,
   STUDIO_RECIPES,
   type StudioState,
+  type StudioRecipeId,
 } from './quant-studio';
 import { isPracticeDai } from './quote-target';
 import { requiredRuleCandles } from './strategy-rules';
@@ -216,7 +218,8 @@ function inventory(replay: QuantReplay, decimals: number): bigint {
 /**
  * Compare the same size and exact completed hours for each rule. A bare market keeps the
  * original XOR-input Studio behavior. A reviewed route already includes both legs' fees.
- * Automatic views replay just the selected preset until the user asks to compare.
+ * Compare lists current choices only. On the exact XOR/DAI pair a recipe ID runs that preset alone,
+ * including archived controls for historical research. A mismatched pair must never substitute a different rule.
  */
 export function practiceComparison(
   market: QuantMarket | PracticeRoute,
@@ -224,7 +227,7 @@ export function practiceComparison(
   amount: (typeof STUDIO_AMOUNTS)[number],
   costs: QuantReplayCosts,
   combinedFee = false,
-  view: 'compare' | 'smart' | 'super-smart' | 'super-smart-flex' = 'compare'
+  view: 'compare' | StudioRecipeId = 'compare'
 ) {
   if (!QUANT_SESSION_DAYS.includes(days) || !STUDIO_AMOUNTS.includes(amount)) throw new Error('bots.errors.config');
   const route = 'inputPool' in market ? market : { inputPool: null, outputPool: market };
@@ -262,11 +265,8 @@ export function practiceComparison(
       );
   const prefix = inputPool ? undefined : prefixSums(prices);
   const xorDai = !inputPool && isPracticeDai(output);
-  const recipes = !xorDai
-    ? STANDARD_RECIPES
-    : view === 'compare'
-      ? DAI_RECIPES
-      : DAI_RECIPES.filter(({ id }) => id === view);
+  if (view !== 'compare' && !xorDai) throw new Error('bots.errors.strategy');
+  const recipes = view !== 'compare' ? [studioRecipe(view)] : xorDai ? DAI_RECIPES : STANDARD_RECIPES;
   const rows: PracticeRow[] = recipes.map(({ id }) => {
     const state = normalizeStudioState({ recipe: id, values: { amount } });
     const preset = studioCandidate(state);

@@ -5,7 +5,9 @@ import type { BotDefinition } from './types';
 
 /** Older saved strategies retain the valuation model they reviewed. */
 export function usesGuardedMarks(bot: BotDefinition): boolean {
-  return bot.mode === 'paper' && usesGuardedRules(bot.strategy.quotePolicy);
+  return bot.mode === 'paper'
+    ? usesGuardedRules(bot.strategy.quotePolicy)
+    : bot.mode === 'live' && bot.strategy.quotePolicy === 'super-smart-orbit';
 }
 
 /** The DAI limit and the remaining XOR fee allocation must suffice before any sale credit. */

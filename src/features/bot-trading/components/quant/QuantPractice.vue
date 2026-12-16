@@ -74,15 +74,8 @@
       </div>
       <div v-if="comparison.xorDai" class="view-options">
         <div class="value-mode strategy-mode" role="group" :aria-label="t('bots.strategy')">
-          <button
-            v-for="id in automaticRecipes"
-            :key="id"
-            type="button"
-            :data-testid="'practice-' + id"
-            :aria-pressed="smartView && recipe === id"
-            @click="showSmart(id)"
-          >
-            {{ idea(id) }}
+          <button type="button" data-testid="practice-smart" :aria-pressed="smartView" @click="showSmart">
+            {{ idea(STUDIO_SMART_RECIPE) }}
           </button>
           <button type="button" data-testid="practice-compare" :aria-pressed="!smartView" @click="comparing = true">
             {{ t('bots.lab.compare') }}
@@ -406,13 +399,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  isDynamicPolicy,
-  isSessionPolicy,
-  isSmartPolicy,
-  quoteTermKeys,
-  type SmartBid,
-} from '@/features/bot-trading/quote-target';
+import { isDynamicPolicy, isSessionPolicy, quoteTermKeys, type SmartBid } from '@/features/bot-trading/quote-target';
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { PageNames } from '@/consts/navigation';
@@ -420,7 +407,12 @@ import { FPNumber } from '@/lib/substrate/math';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { QUANT_FEE_BUDGET_XOR, type QuantLoopResult, type QuantMarket } from '@/features/bot-trading/quant-loop';
 import { QUANT_SESSION_DAYS, quantDenomination, type QuantDeployPayload } from '@/features/bot-trading/quant-deploy';
-import { encodeStudioLink, type STUDIO_AMOUNTS, type StudioRecipeId } from '@/features/bot-trading/quant-studio';
+import {
+  encodeStudioLink,
+  STUDIO_SMART_RECIPE,
+  type STUDIO_AMOUNTS,
+  type StudioRecipeId,
+} from '@/features/bot-trading/quant-studio';
 import type { PracticeRoute } from '@/features/bot-trading/quant-practice-route';
 import {
   isPracticeDai,
@@ -453,10 +445,9 @@ const amount = ref<(typeof STUDIO_AMOUNTS)[number]>(2);
 const chosenDays = ref<(typeof QUANT_SESSION_DAYS)[number] | null>(null);
 const chosenRecipe = ref<StudioRecipeId | null>(null);
 const comparing = ref(false);
-const automaticRecipes = ['smart', 'super-smart', 'super-smart-flex'] as const;
 const view = computed(() => {
-  const id = chosenRecipe.value ?? 'smart';
-  return !comparing.value && isSmartPolicy(id) ? id : 'compare';
+  const choice = chosenRecipe.value ?? STUDIO_SMART_RECIPE;
+  return !comparing.value && choice === STUDIO_SMART_RECIPE ? STUDIO_SMART_RECIPE : 'compare';
 });
 const pending = ref(false);
 const quote = shallowRef<ResearchFeeSnapshot | null>(null);
@@ -574,7 +565,7 @@ function compare(source: PracticeRoute, study: QuantLoopResult, reviewed: Resear
       slippagePercent: study.costs.slippagePercent,
     },
     !!reviewed,
-    view.value
+    !source.inputPool && source.outputPool && isPracticeDai(source.outputPool.asset) ? view.value : 'compare'
   );
 }
 const comparison = computed(() => {
@@ -591,9 +582,9 @@ const selected = computed(() => {
 });
 const smartView = computed(() => view.value !== 'compare' && selected.value?.state.recipe === view.value);
 
-/** Pick an automatic preset without changing the pair, period or amount. */
-function showSmart(id: (typeof automaticRecipes)[number]): void {
-  if (chosenRecipe.value !== null || id !== 'smart') chosenRecipe.value = id;
+/** Return to Smart without changing the pair, period or amount. */
+function showSmart(): void {
+  if (chosenRecipe.value !== null) chosenRecipe.value = STUDIO_SMART_RECIPE;
   comparing.value = false;
 }
 

@@ -1423,6 +1423,9 @@
             "newIdea": "Nowy",
             "openLab": "Otwórz w Laboratorium strategii",
             "openLot": "Nadal otwarta",
+            "orbitRecoveryTarget": "Podczas spadku Inteligentny może kupić, nawet gdy przy ostatniej cenie zamknięcia do pokrycia kosztów brakuje do 15% kwoty zlecenia. Przy takim zakupie na początku sesji od upływu 1 godziny do chwili tuż przed upływem 18 godzin może dążyć do zysku netto 2%. Przestaje kupować 12 godzin przed końcem. W ostatnich 6 godzinach może sprzedać ze stratą do 25% kwoty zlecenia. Niesprzedane tokeny mogą stracić więcej. Przy sprawdzaniu zakupu na opłaty przewiduje się co najmniej 9% kwoty zlecenia. Pobierane są tylko faktyczne opłaty.",
+            "orbitRisk": "Bot może zmniejszyć zlecenie do 75% lub 50% kwoty bazowej albo je pominąć. Tylko przy pierwszym zleceniu bot może też użyć 97,5% lub 87,5% kwoty bazowej. Budżet ryzyka wynosi 8% najwyższej wartości portfela i dotyczy tylko nowych zakupów. Straty mogą być większe. Jeśli sprzedaż jest zablokowana lub niedostępna, pozycję wycenia się na zero. Tylko zakończona sprzedaż zwiększa dostępne saldo XOR.",
+            "orbitTarget": "Pierwsze zlecenie może wykorzystać o 15%, 17,5% lub 20% więcej kapitału jeszcze przed osiągnięciem zysku. Bot pozwala na to tylko przy wpływie na cenę nieprzekraczającym 2,5%. Późniejsze zwiększenia kwoty pochodzą wyłącznie ze zrealizowanych zysków. Rezerwa na opłaty pozostaje oddzielna. Zakupy wykorzystują najwyżej 85% limitu wpływu na cenę. Możliwe są straty.",
             "outcomes": {
                 "first": "Pierwsza połowa",
                 "holding": "Czas w pozycji",
@@ -1598,8 +1601,8 @@
                     "name": "Superinteligentny"
                 },
                 "super-smart-flex": {
-                    "idea": "W spokojne dni przy silnym wsparciu ceny pierwsze zlecenie może przekroczyć kwotę bazową o 15%. Zrealizowane zyski mogą zwiększyć kolejne zlecenia do 1,5-krotności kwoty bazowej. Większe transakcje mogą zwiększyć straty.",
-                    "name": "Superinteligentny · Dynamiczny"
+                    "idea": "Inteligentny łączy cztery strategie i dostosowuje wielkość zleceń do warunków rynkowych i opłat.",
+                    "name": "Inteligentny"
                 },
                 "swing-premium": {
                     "idea": "Używa górnego kwartyla ostatnich cen. Gdy dzienny zakres wahań sięga 12%, uwzględnia tylko ostatnie 24 godziny. Od 50% wymaga większego dyskonta.",
@@ -1650,7 +1653,7 @@
                 "pick": "Wybierz rynek i pomysł",
                 "tune": "Dostrój na pierwszej połowie"
             },
-            "superSmartTarget": "Bot dodatkowo sprawdza pierwszy zakup, gdy suma opłat sieciowych przekracza 12% kwoty zlecenia, a kolejne zakupy, gdy dotychczasowy zysk netto jest niższy niż 25% tej kwoty. Przy ocenie dyskonta „Superinteligentny” liczy każdą serię identycznych cen zamknięcia z rzędu tylko raz. Może to umożliwić wcześniejszy zakup lub zablokować kolejne zakupy pod koniec sesji, gdy ceny spadają. Bot sprawdza też, jakie poziomy cen utrzymały się na zamknięciu dwóch kolejnych godzin. Po spadku o co najmniej 30% w ciągu 48 godzin zaostrza warunki zakupu.",
+            "superSmartTarget": "Bot dodatkowo sprawdza pierwszy zakup, gdy suma opłat sieciowych przekracza 12% kwoty zlecenia, a kolejne zakupy, gdy dotychczasowy zysk netto jest niższy niż 25% tej kwoty. Przy ocenie dyskonta „Inteligentny” liczy każdą serię identycznych cen zamknięcia z rzędu tylko raz. Może to umożliwić wcześniejszy zakup lub zablokować kolejne zakupy pod koniec sesji, gdy ceny spadają. Bot sprawdza też, jakie poziomy cen utrzymały się na zamknięciu dwóch kolejnych godzin. Po spadku o co najmniej 30% w ciągu 48 godzin zaostrza warunki zakupu.",
             "swingPremiumTarget": "Po cenie odniesienia oferta kupna musi pokryć kwotę zlecenia i obie opłaty oraz zapas do 20%. Sprzedaje całą partię, jeśli po odliczeniu opłat otrzyma co najmniej 8% więcej niż wynosi kwota zlecenia. Podczas oczekiwania na tę cenę pozycja może pozostać otwarta i przynosić stratę.",
             "swingReturnTarget": "Kupuje tylko wtedy, gdy oferta po cenie odniesienia pokrywa kwotę zlecenia i obie opłaty. Zwykle wymaga dodatkowych 15%. Sprzedaje całą partię, jeśli po odliczeniu opłat otrzyma co najmniej 2% więcej niż wynosi kwota zlecenia. Pozycja może pozostać otwarta i stracić na wartości.",
             "title": "Zbuduj własnego bota",
@@ -2013,6 +2016,11 @@
         "slippage": "Poślizg cenowy",
         "slowWindow": "Wolne okno",
         "spendToken": "Token początkowy",
+        "smartLaunch": {
+            "intro": "Inteligentny łączy cztery strategie i dostosowuje wielkość zleceń do warunków rynkowych i opłat.",
+            "risk": "Pod koniec sesji Inteligentny może sprzedać ze stratą do 25% kwoty zlecenia. Możesz zostać z niesprzedanymi DAI i stracić więcej.",
+            "start": "Rozpocznij handel automatyczny"
+        },
         "start": "Uruchom",
         "startFlow": {
             "advanced": "Zaawansowane",

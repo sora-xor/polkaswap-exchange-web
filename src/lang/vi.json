@@ -1423,6 +1423,9 @@
             "newIdea": "Mới",
             "openLab": "Mở trong Phòng thử nghiệm chiến lược",
             "openLot": "Vẫn mở",
+            "orbitRecoveryTarget": "Khi giá giảm, Thông minh có thể mua dù giá trị theo giá đóng cửa gần nhất còn thiếu tới 15% giá trị lệnh để bù chi phí. Với lần mua như vậy vào đầu phiên, mục tiêu lãi ròng có thể là 2% từ lúc đã mua được 1 giờ đến trước khi đủ 18 giờ. Ngừng mua khi còn 12 giờ. Trong 6 giờ cuối, bot có thể bán lỗ tới 25% giá trị lệnh. Token chưa bán có thể mất giá nhiều hơn. Khi kiểm tra lệnh mua, bot dự trù ít nhất 9% giá trị lệnh cho phí. Chỉ tính phí thực tế.",
+            "orbitRisk": "Bot có thể giảm lệnh xuống 75% hoặc 50% mức cơ sở hoặc bỏ qua lệnh. Riêng với lệnh đầu tiên, bot còn có thể dùng 97,5% hoặc 87,5% mức cơ sở. Ngân sách rủi ro 8% được tính theo giá trị cao nhất của danh mục và chỉ áp dụng cho lần mua mới. Khoản lỗ có thể lớn hơn. Nếu không thể bán hoặc lệnh bán bị chặn, vị thế được định giá bằng 0. Chỉ các giao dịch bán đã hoàn tất mới làm tăng số dư XOR có thể sử dụng.",
+            "orbitTarget": "Lệnh đầu tiên có thể dùng thêm 15%, 17,5% hoặc 20% vốn trước khi có lãi. Bot chỉ cho phép mức tăng này khi tác động giá không quá 2,5%. Các lần tăng sau chỉ dùng lợi nhuận đã nhận. Quỹ dự phòng phí vẫn được giữ riêng. Lệnh mua dùng tối đa 85% giới hạn tác động giá. Giao dịch có thể thua lỗ.",
             "outcomes": {
                 "first": "Nửa đầu",
                 "holding": "Thời gian nắm giữ",
@@ -1598,8 +1601,8 @@
                     "name": "Siêu thông minh"
                 },
                 "super-smart-flex": {
-                    "idea": "Khi thị trường yên ắng và giá có mức hỗ trợ vững chắc, lệnh đầu tiên có thể lớn hơn quy mô cơ sở 15%. Các lệnh sau có thể dùng lợi nhuận đã nhận để tăng lên tối đa 1,5 lần quy mô cơ sở. Giao dịch lớn hơn có thể làm tăng thua lỗ.",
-                    "name": "Siêu thông minh · Linh hoạt"
+                    "idea": "Thông minh kết hợp bốn chiến lược và điều chỉnh quy mô lệnh theo điều kiện thị trường và phí.",
+                    "name": "Thông minh"
                 },
                 "swing-premium": {
                     "idea": "Dùng tứ phân vị trên của giá gần đây. Khi biên độ ngày đạt 12%, chỉ dùng dữ liệu 24 giờ qua. Khi biên độ đạt 50%, cần mức chiết khấu lớn hơn.",
@@ -1650,7 +1653,7 @@
                 "pick": "Chọn thị trường và ý tưởng",
                 "tune": "Tinh chỉnh trên nửa đầu"
             },
-            "superSmartTarget": "Bot kiểm tra thêm lần mua đầu nếu tổng phí mạng vượt 12% giá trị lệnh và các lần mua sau nếu lãi ròng tích lũy dưới 25% giá trị lệnh. Khi đánh giá mức chiết khấu, bot “Siêu thông minh” chỉ tính một lần cho mỗi chuỗi giá đóng cửa liên tiếp giống nhau. Nhờ đó, bot có thể mua sớm hơn hoặc chặn việc mua lại cuối phiên khi thị trường giảm. Bot cũng kiểm tra các mức giá giữ được qua hai lần đóng cửa theo giờ liên tiếp. Nếu giá giảm từ 30% trở lên trong 48 giờ, bot sẽ siết chặt điều kiện mua.",
+            "superSmartTarget": "Bot kiểm tra thêm lần mua đầu nếu tổng phí mạng vượt 12% giá trị lệnh và các lần mua sau nếu lãi ròng tích lũy dưới 25% giá trị lệnh. Khi đánh giá mức chiết khấu, bot “Thông minh” chỉ tính một lần cho mỗi chuỗi giá đóng cửa liên tiếp giống nhau. Nhờ đó, bot có thể mua sớm hơn hoặc chặn việc mua lại cuối phiên khi thị trường giảm. Bot cũng kiểm tra các mức giá giữ được qua hai lần đóng cửa theo giờ liên tiếp. Nếu giá giảm từ 30% trở lên trong 48 giờ, bot sẽ siết chặt điều kiện mua.",
             "swingPremiumTarget": "Theo giá tham chiếu, lượng nhận được theo báo giá mua phải đủ bù giá trị lệnh và cả hai khoản phí, cộng thêm tối đa 20%. Bán toàn bộ lô nếu số tiền thu về sau khi trừ phí cao hơn giá trị lệnh ít nhất 8%. Trong khi chờ mức giá này, vị thế có thể vẫn mở và chịu lỗ.",
             "swingReturnTarget": "Chỉ mua khi lượng nhận được theo báo giá, tính theo giá tham chiếu, đủ bù giá trị lệnh và cả hai khoản phí. Thường cần thêm 15%. Bán toàn bộ lô nếu số tiền thu về sau khi trừ phí cao hơn giá trị lệnh ít nhất 2%. Vị thế có thể vẫn mở và mất giá.",
             "title": "Tự tạo bot của bạn",
@@ -2013,6 +2016,11 @@
         "slippage": "Trượt giá",
         "slowWindow": "Cửa sổ chậm",
         "spendToken": "Token ban đầu",
+        "smartLaunch": {
+            "intro": "Thông minh kết hợp bốn chiến lược và điều chỉnh quy mô lệnh theo điều kiện thị trường và phí.",
+            "risk": "Gần cuối phiên, Thông minh có thể bán lỗ tới 25% giá trị lệnh. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
+            "start": "Bắt đầu giao dịch tự động"
+        },
         "start": "Bắt đầu",
         "startFlow": {
             "advanced": "Nâng cao",

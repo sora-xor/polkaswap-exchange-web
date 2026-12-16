@@ -88,12 +88,16 @@ export interface BotPortfolio {
   holdings: Record<string, string>;
   /** Finalized XOR fees beyond this bot's allocation; never treated as spendable holdings. */
   xorDeficitCodec?: string;
-  /** Actual XOR fee for the current paper lot, cleared when the lot closes. */
+  /** Actual XOR fee for the current lot, cleared when the lot closes. */
   openLotFeeCodec?: string;
   /** Actual XOR principal for a variably sized Flex purchase, excluding its separately recorded fee. */
   openLotPrincipalCodec?: string;
-  /** Peak net liquidation equity in XOR base units for the guarded paper sizing budget. */
+  /** Peak net liquidation equity in XOR base units for the guarded sizing budget. */
   guardPeakCodec?: string;
+  /** Finalized fees for failed Smart swaps, already debited from the XOR balance. */
+  failedFeesCodec?: string;
+  /** Failed sales since the current buy, excluded only when reconstructing that buy's original size. */
+  openLotFailedFeesCodec?: string;
   feesPaidCodec: string;
   trades: number;
 }
@@ -183,6 +187,8 @@ export interface BotDefinition {
    * so the user may grant a signing session of up to 14 days. The tab must stay open throughout.
    */
   extendedSession?: true;
+  /** Network denomination approved for a live Smart run. A change invalidates the run. */
+  smartDenominator?: string;
   name: string;
   mode: BotMode;
   status: BotStatus;

@@ -200,6 +200,19 @@ describe('offline Super Smart product comparison', () => {
       rows.filter((r) => r.policy === 'super-smart-curve' && ['own', 'wide', 'fixed', 'latest'].includes(r.scenario));
     expect(controls(orbit)).toHaveLength(16);
     expect(controls(orbit)).toEqual(controls(curve));
+    expect(
+      orbit.find(
+        (r) => r.cost === 'ordinary' && r.days === 14 && r.policy === 'super-smart-orbit' && r.scenario === 'latest'
+      )
+    ).toMatchObject({
+      sumCashChangeXor: '1.985293152934580964',
+      meanDDPct: '3.46',
+      trips: 6,
+      unsold: 0,
+      losingTrips: 0,
+      feesXor: '1.200247351076487912',
+      poolFeesXor: '0.219660249242115867',
+    });
   }, 30000);
   it('reassembles Curve partitions exactly with Guarded as the control under all scenarios', () => {
     const sample = {

@@ -10,6 +10,7 @@ import type { GoalExecutionStorage } from './goal-execution-types';
 import { addCodec, codec, subtractCodec } from './amounts';
 import { sameBotAccount } from './account-identity';
 import { assertTradeFunds } from './allocation';
+import { isLiveSmart } from './engine';
 import { usesGuardedMarks } from './liquidation';
 import { assertAllocations, consentIdentity, pendingOrder } from './policy';
 import { validateBotGoalState } from './goals';
@@ -40,7 +41,7 @@ export interface BotStorage {
   saveGoalProgress(id: string, goal: BotGoal, state: BotGoalState): Promise<boolean>;
   deleteBot(id: string): Promise<void>;
   listOrders(botId?: string): Promise<BotOrder[]>;
-  allocate(bot: BotDefinition, balances: Record<string, string>): Promise<void>;
+  allocate(bot: BotDefinition, balances: Record<string, string>, reviewed?: BotDefinition): Promise<void>;
   reserve(order: BotOrder, balances: Record<string, string>): Promise<void>;
   markSigned(
     id: string,
@@ -160,6 +161,32 @@ export function recordGoalProgress(ledger: Ledger, id: string, goal: BotGoal, st
   return true;
 }
 
+/** Compare inside the write transaction so a pause or settlement during wallet approval wins. */
+export function assertSmartAllocation(
+  previous: BotDefinition | undefined,
+  next: BotDefinition,
+  reviewed?: BotDefinition
+): void {
+  if (!isLiveSmart(next) && !(previous && isLiveSmart(previous))) return;
+  if (
+    !previous ||
+    !reviewed ||
+    JSON.stringify(previous) !== JSON.stringify(reviewed) ||
+    !isLiveSmart(next) ||
+    next.status !== 'running' ||
+    consentIdentity(previous) !== consentIdentity(next) ||
+    JSON.stringify(previous.portfolio) !== JSON.stringify(next.portfolio) ||
+    JSON.stringify(previous.state) !== JSON.stringify(next.state) ||
+    !Number.isSafeInteger(next.sessionExpiresAt) ||
+    next.sessionExpiresAt <= Date.now() ||
+    (previous.status === 'idle'
+      ? previous.sessionExpiresAt !== 0 || next.sessionExpiresAt > Date.now() + next.policy.sessionDurationMs
+      : !['running', 'paused', 'attention'].includes(previous.status) ||
+        previous.sessionExpiresAt !== next.sessionExpiresAt)
+  )
+    throw new Error('bots.errors.session');
+}
+
 /** Atomic, pure ledger reducer shared by IndexedDB transactions and deterministic unit tests. */
 export function reserveOrder(ledger: Ledger, order: BotOrder, balances: Record<string, string>): void {
   assertLegacyGoalRecords(order);
@@ -210,6 +237,11 @@ export function reserveOrder(ledger: Ledger, order: BotOrder, balances: Record<s
     ledger.bots.filter((item) => sameBotAccount(item.account, order.account) && item.network === order.network),
     balances
   );
+  if (usesGuardedMarks(bot)) {
+    const held = codec(bot.portfolio.holdings[bot.assetOut.address] ?? '0');
+    const buy = order.inputAsset === bot.assetIn.address;
+    if (buy ? held !== 0n : codec(order.inputCodec) !== held) throw new Error('bots.errors.policy');
+  }
   assertTradeFunds(bot, order.inputAsset, order.inputCodec, order.feeCodec);
   ledger.orders.push(clone(order));
 }
@@ -268,12 +300,39 @@ export function settleOrder(ledger: Ledger, id: string, result: BotSettlement): 
   if (feeDeficit > 0n)
     bot.portfolio.xorDeficitCodec = addCodec(bot.portfolio.xorDeficitCodec ?? '0', feeDeficit.toString());
   bot.portfolio.feesPaidCodec = addCodec(bot.portfolio.feesPaidCodec, result.actualFeeCodec);
+  if (bot.mode === 'live' && usesGuardedMarks(bot)) {
+    const p = bot.portfolio;
+    const buy = order.inputAsset === bot.assetIn.address;
+    if (result.success) {
+      if (buy) {
+        p.openLotPrincipalCodec = order.inputCodec;
+        p.openLotFeeCodec = result.actualFeeCodec;
+      } else {
+        delete p.openLotPrincipalCodec;
+        delete p.openLotFeeCodec;
+      }
+      delete p.openLotFailedFeesCodec;
+    } else if (actualFee > 0n) {
+      p.failedFeesCodec = addCodec(p.failedFeesCodec ?? '0', result.actualFeeCodec);
+      if (!buy && p.openLotPrincipalCodec)
+        p.openLotFailedFeesCodec = addCodec(p.openLotFailedFeesCodec ?? '0', result.actualFeeCodec);
+    }
+    // A realized gain can set a new peak before the next tick. Never rebuild a missing traded peak.
+    if (!p.trades || p.guardPeakCodec !== undefined) {
+      const peak = codec(p.guardPeakCodec ?? p.initial[bot.assetIn.address]);
+      const cash = codec(holdings[bot.assetIn.address]);
+      p.guardPeakCodec = (cash > peak ? cash : peak).toString();
+    }
+  }
   if (result.success) {
     bot.portfolio.trades++;
     bot.state.lastTradeAt = Date.now();
   }
-  if (actualFee > codec(order.feeCodec) ||
-      codec(bot.portfolio.feesPaidCodec) > codec(bot.policy.feeBudgetCodec) || feeDeficit > 0n)
+  if (
+    actualFee > codec(order.feeCodec) ||
+    codec(bot.portfolio.feesPaidCodec) > codec(bot.policy.feeBudgetCodec) ||
+    feeDeficit > 0n
+  )
     bot.status = 'attention';
   bot.activity.unshift({
     id: order.id,
@@ -342,8 +401,12 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
   }
   const sameGoal = Boolean(existing?.goal && bot.goal && JSON.stringify(existing.goal) === JSON.stringify(bot.goal));
   const explicitReset = Boolean(
-    options.resetGoal === true && sameGoal && existing && ['idle', 'stopped'].includes(existing.status) &&
-      bot.status === 'idle' && !bot.goalState
+    options.resetGoal === true &&
+    sameGoal &&
+    existing &&
+    ['idle', 'stopped'].includes(existing.status) &&
+    bot.status === 'idle' &&
+    !bot.goalState
   );
   if (options.resetGoal && !explicitReset) throw new Error('bots.errors.goal');
   // Terminal outcomes belong to the durable goal epoch. A delayed UI save must
@@ -373,6 +436,22 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
     next.activity = mergeLiveActivity(existing.activity, bot.activity);
     // Only settlement may advance the durable fill clock; a UI snapshot may update signal fields.
     next.state = { ...clone(bot.state), lastTradeAt: existing.state.lastTradeAt };
+    // Only a monotone mark for this exact settled lot may affect the next order's risk budget.
+    if (usesGuardedMarks(existing) && usesGuardedMarks(bot) && bot.portfolio.guardPeakCodec !== undefined) {
+      const p = existing.portfolio;
+      const incoming = bot.portfolio;
+      if (
+        incoming.trades !== p.trades ||
+        incoming.feesPaidCodec !== p.feesPaidCodec ||
+        incoming.openLotPrincipalCodec !== p.openLotPrincipalCodec ||
+        incoming.openLotFeeCodec !== p.openLotFeeCodec ||
+        incoming.holdings[existing.assetIn.address] !== p.holdings[existing.assetIn.address] ||
+        incoming.holdings[existing.assetOut.address] !== p.holdings[existing.assetOut.address] ||
+        codec(incoming.guardPeakCodec!) < codec(p.initial[existing.assetIn.address])
+      )
+        throw new Error('bots.errors.stale');
+      next.portfolio.guardPeakCodec = incoming.guardPeakCodec;
+    }
     next.equity = clone(bot.equity);
     next.apiUsage = clone(bot.apiUsage);
     if (next.goal) {
@@ -392,10 +471,15 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
     ledger.bots[ledger.bots.indexOf(existing)] = next;
   } else {
     const next = clone(bot);
-    const hasSettledLiveOrder = existing?.mode === 'live' && ledger.orders.some(
-      (order) => order.botId === bot.id && !order.unbroadcast &&
-        (order.status === 'confirmed' || order.status === 'failed') && order.actualFeeCodec !== undefined
-    );
+    const hasSettledLiveOrder =
+      existing?.mode === 'live' &&
+      ledger.orders.some(
+        (order) =>
+          order.botId === bot.id &&
+          !order.unbroadcast &&
+          (order.status === 'confirmed' || order.status === 'failed') &&
+          order.actualFeeCodec !== undefined
+      );
     // Editing or stopping a live bot cannot replace any settled inventory or fee history
     // with a stale UI snapshot. A new Start allocates a new epoch through allocate().
     if (existing?.mode === 'live' && (hasSettledLiveOrder || codec(existing.portfolio.xorDeficitCodec ?? '0') > 0n)) {
@@ -405,8 +489,13 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
       next.activity = mergeLiveActivity(existing.activity, next.activity);
     }
     // Live Start uses allocate(), so an older UI save cannot restart a stopped live session.
-    if (existing?.mode === 'live' && next.mode === 'live' && existing.status === 'stopped' &&
-        !['stopped', 'idle'].includes(next.status)) next.status = 'stopped';
+    if (
+      existing?.mode === 'live' &&
+      next.mode === 'live' &&
+      existing.status === 'stopped' &&
+      !['stopped', 'idle'].includes(next.status)
+    )
+      next.status = 'stopped';
     assertDurableTargetFill(ledger, next);
     ledger.bots = [...ledger.bots.filter((item) => item.id !== bot.id), next];
   }
@@ -585,7 +674,7 @@ export function createBotStorage(
           throw new Error('bots.errors.pending');
         ledger.bots = ledger.bots.filter((item) => item.id !== id);
       }),
-    allocate: (bot, balances) =>
+    allocate: (bot, balances, reviewed) =>
       transact(true, (ledger) => {
         assertLegacyGoalRecords(
           bot,
@@ -612,8 +701,8 @@ export function createBotStorage(
           throw new Error('bots.errors.pending');
         }
         const previous = ledger.bots.find((item) => item.id === bot.id);
-        if (previous && codec(previous.portfolio.xorDeficitCodec ?? '0') > 0n)
-          throw new Error('bots.errors.balance');
+        assertSmartAllocation(previous, bot, reviewed);
+        if (previous && codec(previous.portfolio.xorDeficitCodec ?? '0') > 0n) throw new Error('bots.errors.balance');
         const next = clone(bot);
         if (previous?.mode === 'live' && !['idle', 'stopped'].includes(previous.status)) {
           next.portfolio = clone(previous.portfolio);

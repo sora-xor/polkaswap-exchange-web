@@ -1423,6 +1423,9 @@
             "newIdea": "Neu",
             "openLab": "Im Strategielabor öffnen",
             "openLot": "Noch offen",
+            "orbitRecoveryTarget": "Bei einem Rückgang kann „Intelligent“ auch kaufen, wenn zur Kostendeckung beim letzten Schlusskurs bis zu 15 % des Auftragswerts fehlen. Bei einem solchen frühen Kauf kann das Nettogewinnziel ab einer Stunde bis kurz vor Ablauf von 18 Stunden bei 2 % liegen. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren. Die Kaufprüfung kalkuliert mindestens 9 % des Auftragswerts für Gebühren ein. Berechnet werden nur die tatsächlichen Gebühren.",
+            "orbitRisk": "Der Bot kann Aufträge auf 75 % oder 50 % der Basisgröße reduzieren oder auslassen. Nur beim ersten Auftrag kann er auch 97,5 % oder 87,5 % der Basisgröße verwenden. Das Risikobudget von 8 % bezieht sich auf den höchsten Portfoliowert und gilt nur für neue Käufe. Verluste können höher ausfallen. Ist ein Verkauf gesperrt oder nicht möglich, zählt die Position mit null. Erst nach dem Verkauf sind die XOR verfügbar.",
+            "orbitTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 15 %, 17,5 % oder 20 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
             "outcomes": {
                 "first": "Erste Hälfte",
                 "holding": "Haltezeit",
@@ -1598,8 +1601,8 @@
                     "name": "Superintelligent"
                 },
                 "super-smart-flex": {
-                    "idea": "An ruhigen Tagen mit starker Kursunterstützung kann der erste Auftrag den Basisbetrag um 15 % übersteigen. Mit realisierten Gewinnen kann der Bot weitere Aufträge auf das 1,5-Fache des Basisbetrags erhöhen. Größere Geschäfte können zu höheren Verlusten führen.",
-                    "name": "Superintelligent · Dynamisch"
+                    "idea": "„Intelligent“ kombiniert vier Strategien und passt die Auftragsgröße an die Marktlage und die Gebühren an.",
+                    "name": "Intelligent"
                 },
                 "swing-premium": {
                     "idea": "Nutzt das obere Quartil der jüngsten Kurse. Ab einer Tagesspanne von 12 % zählen nur die letzten 24 Stunden. Ab 50 % ist ein größerer Abschlag nötig.",
@@ -1650,7 +1653,7 @@
                 "pick": "Markt und Idee wählen",
                 "tune": "Mit der ersten Hälfte abstimmen"
             },
-            "superSmartTarget": "Zusätzliche Prüfungen gelten beim ersten Kauf, wenn die Netzwerkgebühren zusammen 12 % des Auftragswerts übersteigen, und bei weiteren Käufen, wenn der bisherige Nettogewinn unter 25 % des Auftragswerts liegt. Beim Prüfen des Abschlags zählt „Superintelligent“ jede Folge gleicher Schlusskurse nur einmal. So kann der Bot früher kaufen oder bei fallenden Kursen späte Wiederholungskäufe ausschließen. Der Bot prüft auch, welche Kursniveaus bei zwei aufeinanderfolgenden Stundenschlüssen gehalten wurden. Fällt der Kurs in 48 Stunden um mindestens 30 %, verschärft er die Kaufbedingungen.",
+            "superSmartTarget": "Zusätzliche Prüfungen gelten beim ersten Kauf, wenn die Netzwerkgebühren zusammen 12 % des Auftragswerts übersteigen, und bei weiteren Käufen, wenn der bisherige Nettogewinn unter 25 % des Auftragswerts liegt. Beim Prüfen des Abschlags zählt „Intelligent“ jede Folge gleicher Schlusskurse nur einmal. So kann der Bot früher kaufen oder bei fallenden Kursen späte Wiederholungskäufe ausschließen. Der Bot prüft auch, welche Kursniveaus bei zwei aufeinanderfolgenden Stundenschlüssen gehalten wurden. Fällt der Kurs in 48 Stunden um mindestens 30 %, verschärft er die Kaufbedingungen.",
             "swingPremiumTarget": "Zum Referenzkurs muss das Kaufangebot den Auftragswert, beide Gebühren und bis zu 20 % zusätzlich decken. Verkauft die gesamte Position, wenn der Erlös nach Gebühren mindestens 8 % über dem Auftragswert liegt. Beim Warten auf diesen Kurs kann die Position offen und im Minus bleiben.",
             "swingReturnTarget": "Kauft nur, wenn das Angebot zum Referenzkurs den Auftragswert und beide Gebühren deckt. Meist sind 15 % zusätzlich nötig. Verkauft die gesamte Position, wenn der Erlös nach Gebühren mindestens 2 % über dem Auftragswert liegt. Die Position kann offen bleiben und an Wert verlieren.",
             "title": "Eigenen Bot bauen",
@@ -2013,6 +2016,11 @@
         "slippage": "Kursabweichung",
         "slowWindow": "Langes Zeitfenster",
         "spendToken": "Starttoken",
+        "smartLaunch": {
+            "intro": "„Intelligent“ kombiniert vier Strategien und passt die Auftragsgröße an die Marktlage und die Gebühren an.",
+            "risk": "Kurz vor Ablauf kann „Intelligent“ mit einem Verlust von bis zu 25 % des Auftragswerts verkaufen. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "start": "Automatischen Handel starten"
+        },
         "start": "Starten",
         "startFlow": {
             "advanced": "Erweitert",

@@ -14,7 +14,7 @@ import { decimalRatio, parseBotPrice } from './engine';
 import { QUANT_CAPITAL_XOR, QUANT_FOLDS, QUANT_TRAIN_PERCENT } from './quant-loop';
 import { quantImpactCeilingFrom, quantResearchSettings, quantStrategy, type QuantDeployPayload } from './quant-deploy';
 import { createResearchBot } from './research';
-import { STUDIO_DYNAMIC_POLICY, type StudioReplay } from './quant-studio';
+import { STUDIO_DYNAMIC_POLICY, STUDIO_SMART_RECIPE, type StudioReplay } from './quant-studio';
 import type { ResearchFeeSnapshot } from './research-fees';
 import type { BotAsset, BotDefinition, BotHistory, BotResearchSnapshot } from './types';
 
@@ -47,7 +47,11 @@ export function createStudioBot(
   if (!assets.some((item) => item.address === asset.address)) throw new Error('bots.errors.config');
   // A replay from an earlier release can share the same link and candidate ID.
   const { id, quotePolicy } = replay.candidate;
-  if (id.startsWith('studio:super-smart-flex:') ? quotePolicy !== STUDIO_DYNAMIC_POLICY : isDynamicPolicy(quotePolicy))
+  if (
+    id.startsWith(`studio:${STUDIO_SMART_RECIPE}:`)
+      ? quotePolicy !== STUDIO_DYNAMIC_POLICY
+      : isDynamicPolicy(quotePolicy)
+  )
     throw new Error('bots.errors.strategy');
   const bot = createResearchBot(quantResearchSettings({ asset }, fees), assets, now, quantStrategy(replay.candidate));
   bot.name = name.slice(0, 80);

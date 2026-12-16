@@ -1747,6 +1747,11 @@
         },
         "slippage": "Slippage",
         "slowWindow": "Slow window",
+        "smartLaunch": {
+            "intro": "Smart combines four strategies and adjusts order sizes for market conditions and fees.",
+            "risk": "Smart can sell at a loss of up to 25% of the order near expiry. You can be left holding DAI and lose more.",
+            "start": "Start auto trading"
+        },
         "spendToken": "Starting token",
         "start": "Start",
         "startFlow": {
@@ -1852,6 +1857,9 @@
             "newIdea": "New",
             "openLab": "Open in Strategy Lab",
             "openLot": "Still open",
+            "orbitRecoveryTarget": "On a dip, Smart can buy even if the value at the last close falls short of costs by up to 15% of the order. For an early purchase like this, Smart can target a 2% net gain from hour 1 until just before hour 18. Buying stops with 12 hours left. In the final 6 hours the bot can lose up to 25% of the order on a sale. Unsold tokens can lose more. Buy checks use a fee allowance of at least 9% of the order. Only actual fees are charged.",
+            "orbitRisk": "The bot can skip orders or reduce them to 75% or 50% of the base. Only the first order can also use 97.5% or 87.5% of the base. The 8% risk budget is measured from peak equity and applies only to new purchases. Losses can be larger. A blocked or unavailable exit adds zero to equity. Only completed sales add spendable XOR.",
+            "orbitTarget": "Before any gains, the first order can use up to 20% more capital. The increase can be 15%, 17.5%, or 20% and requires a price impact of at most 2.5%. Later increases use only settled gains. The fee reserve stays separate. Purchases use at most 85% of the impact limit. Losses are possible.",
             "outcomes": {
                 "first": "First half",
                 "holding": "Time holding",
@@ -2027,8 +2035,8 @@
                     "name": "Super Smart"
                 },
                 "super-smart-flex": {
-                    "idea": "On quiet days with strong price support, the first order can exceed the base by 15%. Later orders can use settled gains, up to 1.5 times the base. Larger trades can increase losses.",
-                    "name": "Super Smart · Dynamic"
+                    "idea": "Smart combines four strategies and adjusts order sizes for market conditions and fees.",
+                    "name": "Smart"
                 },
                 "swing-premium": {
                     "idea": "Uses the upper quartile of recent prices. At a 12% daily range it switches to the last 24 hours. At 50% it requires a deeper discount.",
@@ -2079,7 +2087,7 @@
                 "pick": "Pick a market and an idea",
                 "tune": "Tune it on the first half"
             },
-            "superSmartTarget": "Extra checks apply when opening fees exceed 12% of the order or prior net gains are below 25% on a repeat. Super Smart also counts consecutive identical closes once to check discounts. This can allow earlier buys or block late repeats in a falling market. It checks price levels held across two hourly closes and tightens buy rules after a drop of 30% or more in 48 hours.",
+            "superSmartTarget": "Extra checks apply when opening fees exceed 12% of the order or prior net gains are below 25% on a repeat. Smart also counts consecutive identical closes once to check discounts. This can allow earlier buys or block late repeats in a falling market. It checks price levels held across two hourly closes and tightens buy rules after a drop of 30% or more in 48 hours.",
             "swingPremiumTarget": "The buy quote must cover the order and both fees at the reference price, plus up to 20% extra. Sells the full lot for at least 8% above the order after fees. Waiting for this price can leave the position open at a loss.",
             "swingReturnTarget": "Buys only when the quote covers the order and both fees at the reference price. Usually requires 15% extra. Sells the full lot for at least 2% above the order after fees. The position can stay open and lose value.",
             "title": "Build your own bot",

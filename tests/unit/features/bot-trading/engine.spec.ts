@@ -679,6 +679,7 @@ describe('XOR-funded rule round trips', () => {
   it.each([
     ['super-smart-guarded', '2.3', 'super-smart-curve'],
     ['super-smart-curve', '2.35', 'super-smart-guarded'],
+    ['super-smart-orbit', '2.35', 'super-smart-guarded'],
   ] as const)('binds the %s opening to its own review on reload', (policy, amount, other) => {
     const bot = flexTarget();
     bot.strategy.quotePolicy = policy;
@@ -712,6 +713,135 @@ describe('XOR-funded rule round trips', () => {
       'bots.errors.strategy'
     );
     expect(() => validateStrategy({ ...bot, mode: 'live' })).toThrow('bots.errors.strategy');
+  });
+
+  it.each([
+    { amount: '1.75', cash: '8.15', prices: [...Array<string>(167).fill('2.15'), '2'] },
+    {
+      amount: '1.95',
+      cash: '7.95',
+      prices: [
+        ...Array<string>(112).fill('2.8'),
+        ...Array<string>(32).fill('2.3'),
+        ...Array<string[]>(3).fill(['2.3', '2.2', '2.1', '2', '2.1', '2.2', '2.1', '2']).flat(),
+      ],
+    },
+    {
+      amount: '2.4',
+      cash: '7.5',
+      prices: [
+        ...Array.from({ length: 144 }, (_, i) => (i % 2 ? '2.4' : '2.5')),
+        ...Array<string>(12).fill('2.1'),
+        ...Array<string>(12).fill('2'),
+      ],
+    },
+  ])('restores only the exact Orbit opening of $amount XOR from its debit and paid fee', ({ amount, cash, prices }) => {
+    const bot = flexTarget();
+    bot.strategy.quotePolicy = 'super-smart-orbit';
+    bot.research!.sellNetworkFeeXor = '0.1';
+    const hour = 3_600_000;
+    const clock = { at: 200 * hour, expiresAt: 360 * hour };
+    const signal = evaluateStrategy(bot, candles(prices), clock.at - hour, undefined, '1');
+    expect(signal.proposal).toMatchObject({ action: 'buy', amount });
+    const buy = {
+      inputAsset: XOR.address,
+      inputCodec: xor(amount),
+      outputAsset: DAI.address,
+      outputCodec: dai('1.9'),
+      feeAsset: XOR.address,
+      feeCodec: xor('0.1'),
+      priceImpactPercent: '1',
+    };
+    const accept = (change: Partial<typeof buy>) =>
+      acceptsPaperQuote(bot, { ...buy, ...change }, signal.quoteReference, undefined, clock);
+    expect(accept({})).toBe(true);
+    expect(accept({ feeCodec: xor('0.14') })).toBe(true);
+    expect(accept({ feeCodec: xor('0.140000000000000001') })).toBe(false);
+    const wrong = { inputCodec: String(BigInt(buy.inputCodec) + 1n) };
+    expect(accept(wrong)).toBe(false);
+    expect(() => applyPaperFill(bot, { ...buy, ...wrong })).toThrow('bots.errors.policy');
+    const portfolio = structuredClone(applyPaperFill(bot, buy));
+    expect(portfolio).toMatchObject({
+      trades: 1,
+      openLotPrincipalCodec: buy.inputCodec,
+      openLotFeeCodec: buy.feeCodec,
+      holdings: { [XOR.address]: xor(cash), [DAI.address]: buy.outputCodec },
+    });
+    const restored = { ...bot, portfolio };
+    expect(() => validateStrategy(restored)).not.toThrow();
+    expect(() => validateStrategy({ ...restored, research: undefined })).not.toThrow();
+    expect(() =>
+      validateStrategy({ ...restored, strategy: { ...bot.strategy, quotePolicy: 'super-smart-curve' } })
+    ).toThrow('bots.errors.strategy');
+    for (const change of [
+      { openLotFeeCodec: xor('0.099999999999999999') },
+      { openLotPrincipalCodec: wrong.inputCodec },
+      { trades: 3, feesPaidCodec: xor('0.3') },
+    ])
+      expect(() => validateStrategy({ ...bot, portfolio: { ...portfolio, ...change } })).toThrow(
+        'bots.errors.strategy'
+      );
+  });
+
+  it('recognizes the tapered Orbit repeat at 15% fees after reload, including without a fresh review', () => {
+    const bot = flexTarget();
+    bot.strategy.quotePolicy = 'super-smart-orbit';
+    bot.research!.networkFeeXor = '0.15';
+    bot.research!.sellNetworkFeeXor = '0.15';
+    bot.portfolio.trades = 2;
+    bot.portfolio.feesPaidCodec = xor('0.3');
+    bot.portfolio.guardPeakCodec = xor('11');
+    bot.portfolio.holdings[XOR.address] = xor('11');
+    const hour = 3_600_000;
+    const clock = { at: 200 * hour, expiresAt: 360 * hour };
+    const history = candles(Array<string>(168).fill('2.4').fill('2', 165));
+    const signal = evaluateStrategy(bot, history, clock.at - hour, undefined, '1');
+    // With 1 XOR banked, the extra principal is 3/20 of the 2 XOR base plus 3/8 of that gain.
+    expect(signal.proposal).toMatchObject({ action: 'buy', amount: '2.675' });
+    const buy = {
+      inputAsset: XOR.address,
+      inputCodec: xor('2.675'),
+      outputAsset: DAI.address,
+      outputCodec: dai('1.9'),
+      feeAsset: XOR.address,
+      feeCodec: xor('0.15'),
+      priceImpactPercent: '1',
+    };
+    expect(acceptsPaperQuote(bot, buy, signal.quoteReference, undefined, clock)).toBe(true);
+    const changedFee = { ...buy, feeCodec: xor('0.150000000000000001') };
+    expect(acceptsPaperQuote(bot, changedFee, signal.quoteReference, undefined, clock)).toBe(false);
+    const portfolio = structuredClone(applyPaperFill(bot, buy));
+    expect(portfolio).toMatchObject({
+      trades: 3,
+      feesPaidCodec: xor('0.45'),
+      openLotPrincipalCodec: buy.inputCodec,
+      openLotFeeCodec: buy.feeCodec,
+      holdings: { [XOR.address]: xor('8.175'), [DAI.address]: buy.outputCodec },
+    });
+    const restored = { ...bot, portfolio, state: { ...bot.state, lastTradeAt: clock.at } };
+    expect(() => validateStrategy(restored)).not.toThrow();
+    expect(() =>
+      validateStrategy({ ...restored, strategy: { ...bot.strategy, quotePolicy: 'super-smart-curve' } })
+    ).toThrow('bots.errors.strategy');
+    expect(() =>
+      validateStrategy({ ...restored, research: { ...bot.research!, networkFeeXor: '0.150000000000000001' } })
+    ).toThrow('bots.errors.strategy');
+    const offline = { ...restored, research: undefined };
+    expect(() => validateStrategy(offline)).not.toThrow();
+    const sale = {
+      inputAsset: DAI.address,
+      inputCodec: buy.outputCodec,
+      outputAsset: XOR.address,
+      outputCodec: xor('4'),
+      feeAsset: XOR.address,
+      feeCodec: xor('0.15'),
+      priceImpactPercent: '1',
+    };
+    const exit = { ...clock, at: clock.at + 12 * hour };
+    expect(acceptsPaperQuote(offline, sale, undefined, undefined, exit)).toBe(true);
+    const bad = { ...offline, portfolio: { ...portfolio, openLotPrincipalCodec: xor('2.675000000000000001') } };
+    expect(() => validateStrategy(bad)).toThrow('bots.errors.strategy');
+    expect(acceptsPaperQuote(bad, sale, undefined, undefined, exit)).toBe(false);
   });
 
   it('rejects a fresh fee above a quarter of the base even on a deeply discounted quote', () => {

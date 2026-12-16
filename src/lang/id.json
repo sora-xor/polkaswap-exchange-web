@@ -1423,6 +1423,9 @@
             "newIdea": "Baru",
             "openLab": "Buka di Laboratorium strategi",
             "openLot": "Masih terbuka",
+            "orbitRecoveryTarget": "Saat harga turun, Cerdas bisa membeli meski nilai pada harga penutupan terakhir kurang dari biaya hingga 15% dari nilai pesanan. Untuk pembelian semacam ini di awal sesi, target laba bersih bisa sebesar 2% mulai 1 jam hingga sesaat sebelum 18 jam setelah pembelian. Berhenti membeli saat tersisa 12 jam. Dalam 6 jam terakhir, bot bisa menjual dengan kerugian hingga 25% dari nilai pesanan. Token yang belum terjual bisa kehilangan lebih banyak nilai. Pemeriksaan pembelian memperhitungkan setidaknya 9% dari nilai pesanan untuk biaya. Hanya biaya aktual yang dikenakan.",
+            "orbitRisk": "Bot dapat mengurangi pesanan menjadi 75% atau 50% dari jumlah dasar atau melewatinya. Khusus untuk pesanan pertama, bot juga dapat menggunakan 97,5% atau 87,5% dari jumlah dasar. Anggaran risiko 8% dihitung dari nilai tertinggi portofolio dan hanya berlaku untuk pembelian baru. Kerugian bisa lebih besar. Jika penjualan diblokir atau tidak tersedia, nilai posisi dihitung nol. Hanya penjualan yang selesai yang menambah saldo XOR yang bisa digunakan.",
+            "orbitTarget": "Pesanan pertama bisa memakai 15%, 17,5%, atau 20% lebih banyak modal sebelum ada laba. Bot hanya mengizinkan kenaikan ini jika dampak harga tidak melebihi 2,5%. Kenaikan berikutnya hanya menggunakan laba yang sudah diterima. Cadangan biaya tetap terpisah. Pembelian menggunakan paling banyak 85% dari batas dampak harga. Kerugian bisa terjadi.",
             "outcomes": {
                 "first": "Paruh pertama",
                 "holding": "Waktu menahan posisi",
@@ -1598,8 +1601,8 @@
                     "name": "Supercerdas"
                 },
                 "super-smart-flex": {
-                    "idea": "Pada hari yang tenang dengan dukungan harga yang kuat, nilai pesanan pertama bisa 15% di atas nilai dasar. Laba yang sudah diterima dapat digunakan untuk meningkatkan pesanan berikutnya hingga 1,5 kali nilai dasar. Transaksi yang lebih besar dapat memperbesar kerugian.",
-                    "name": "Supercerdas · Dinamis"
+                    "idea": "Cerdas menggabungkan empat strategi dan menyesuaikan ukuran pesanan dengan kondisi pasar dan biaya.",
+                    "name": "Cerdas"
                 },
                 "swing-premium": {
                     "idea": "Memakai kuartil atas harga terkini. Saat rentang harian mencapai 12%, hanya data 24 jam terakhir yang dipakai. Saat rentang mencapai 50%, dibutuhkan diskon lebih besar.",
@@ -1650,7 +1653,7 @@
                 "pick": "Pilih pasar dan ide",
                 "tune": "Sesuaikan di paruh pertama"
             },
-            "superSmartTarget": "Bot melakukan pemeriksaan tambahan pada pembelian pertama jika total biaya jaringan melebihi 12% nilai pesanan, dan pada pembelian berikutnya jika akumulasi laba bersih kurang dari 25% nilai pesanan. Saat menilai diskon, “Supercerdas” menghitung setiap rangkaian harga penutupan yang sama berturut-turut hanya sekali. Ini bisa memungkinkan pembelian lebih awal atau mencegah pembelian ulang menjelang akhir sesi saat harga turun. Bot juga memeriksa level harga yang bertahan pada dua penutupan per jam berturut-turut. Jika harga turun 30% atau lebih dalam 48 jam, bot memperketat syarat pembelian.",
+            "superSmartTarget": "Bot melakukan pemeriksaan tambahan pada pembelian pertama jika total biaya jaringan melebihi 12% nilai pesanan, dan pada pembelian berikutnya jika akumulasi laba bersih kurang dari 25% nilai pesanan. Saat menilai diskon, “Cerdas” menghitung setiap rangkaian harga penutupan yang sama berturut-turut hanya sekali. Ini bisa memungkinkan pembelian lebih awal atau mencegah pembelian ulang menjelang akhir sesi saat harga turun. Bot juga memeriksa level harga yang bertahan pada dua penutupan per jam berturut-turut. Jika harga turun 30% atau lebih dalam 48 jam, bot memperketat syarat pembelian.",
             "swingPremiumTarget": "Pada harga acuan, nilai penawaran beli harus menutup nilai pesanan dan kedua biaya, ditambah hingga 20%. Menjual seluruh lot jika hasil penjualan setelah dipotong biaya melebihi nilai pesanan setidaknya 8%. Selama menunggu harga ini, posisi bisa tetap terbuka dalam keadaan rugi.",
             "swingReturnTarget": "Hanya membeli jika nilai penawaran pada harga acuan menutup nilai pesanan dan kedua biaya. Biasanya perlu tambahan 15%. Menjual seluruh lot jika hasil penjualan setelah dipotong biaya melebihi nilai pesanan setidaknya 2%. Posisi bisa tetap terbuka dan nilainya bisa turun.",
             "title": "Buat bot Anda sendiri",
@@ -2013,6 +2016,11 @@
         "slippage": "Selisih harga",
         "slowWindow": "Jendela lambat",
         "spendToken": "Token awal",
+        "smartLaunch": {
+            "intro": "Cerdas menggabungkan empat strategi dan menyesuaikan ukuran pesanan dengan kondisi pasar dan biaya.",
+            "risk": "Menjelang akhir sesi, Cerdas dapat menjual dengan kerugian hingga 25% dari nilai pesanan. Anda mungkin masih memegang DAI yang belum terjual dan bisa rugi lebih besar.",
+            "start": "Mulai perdagangan otomatis"
+        },
         "start": "Mulai",
         "startFlow": {
             "advanced": "Lanjutan",

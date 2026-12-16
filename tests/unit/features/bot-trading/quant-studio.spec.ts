@@ -148,7 +148,7 @@ describe('studio recipes', () => {
         amount: id === 'super-smart-flex' ? '3' : '2',
         positionMode: 'round-trip',
         exitFloor: 'quote-target',
-        quotePolicy: id === 'super-smart-flex' ? 'super-smart-curve' : id,
+        quotePolicy: id === 'super-smart-flex' ? 'super-smart-orbit' : id,
       });
       expect(decodeStudioLink(encodeStudioLink('DAI', state))).toEqual({ market: 'DAI', state });
       expect(decodeStudioLink(encodeStudioLink('PSWAP', state))).toBeNull();
@@ -157,6 +157,7 @@ describe('studio recipes', () => {
         expect(decodeStudioLink('DAI~super-smart-pulse~168_50~2')).toBeNull();
         expect(decodeStudioLink('DAI~super-smart-guarded~168_50~2')).toBeNull();
         expect(decodeStudioLink('DAI~super-smart-curve~168_50~2')).toBeNull();
+        expect(decodeStudioLink('DAI~super-smart-orbit~168_50~2')).toBeNull();
       }
       expect(() => studioReplay(market('PSWAP'), state, COSTS)).toThrow('bots.errors.strategy');
     }

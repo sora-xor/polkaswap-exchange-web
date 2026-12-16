@@ -222,6 +222,7 @@ describe('QuantStudio', () => {
     expect(wrapper.findAll('.studio-recipe')).toHaveLength(34);
     expect(wrapper.find('[data-testid="studio-recipe-smart"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="studio-recipe-super-smart"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="studio-recipe-super-smart-flex"]').exists()).toBe(false);
     for (const recipe of wrapper.findAll('.studio-recipe')) expect(recipe.get('path').attributes('d')).toMatch(/^M/);
     await wrapper.get('[data-testid="studio-recipe-oversold"]').trigger('click');
     expect(mocks.studio.setRecipe).toHaveBeenCalledWith('oversold');
@@ -230,34 +231,26 @@ describe('QuantStudio', () => {
     expect(wrapper.get('[data-testid="studio-recipe-dip"]').text()).not.toContain('bots.studio.newIdea');
   });
 
-  it.each([
-    ['smart', 'smartTarget'],
-    ['super-smart', 'superSmartTarget'],
-    ['super-smart-flex', 'curveTarget'],
-  ] as const)('puts Smart first and shows %s paper terms on the eligible DAI market', async (id, term) => {
-    mocks.studio = fakeStudio(defaultStudioState(id));
+  it('offers only current Smart first and shows its complete terms on eligible DAI', async () => {
+    mocks.studio = fakeStudio(defaultStudioState('super-smart-flex'));
     mocks.studio.info.value.markets.push({ ...DAI, tradable: true });
     mocks.studio.market.value = 'DAI';
     mocks.studio.smartMarket.value = true;
     const wrapper = render();
     await wrapper.setProps({ assets: [...ASSETS, DAI] });
     const ideas = wrapper.findAll('.studio-recipe');
-    expect(ideas).toHaveLength(37);
-    expect(ideas[2].attributes('data-testid')).toBe('studio-recipe-super-smart-flex');
-    if (id === 'super-smart-flex')
-      expect(wrapper.get('[data-testid="studio-dynamic-range"]').text()).toContain('bots.studio.dynamicRange');
-    expect(ideas[0].attributes('data-testid')).toBe('studio-recipe-smart');
-    expect(ideas[1].attributes('data-testid')).toBe('studio-recipe-super-smart');
-    const selected = wrapper.get('[data-testid="studio-recipe-' + id + '"]');
-    expect(selected.attributes('aria-checked')).toBe('true');
-    expect(selected.get('path').attributes('d')).toMatch(/^M/);
-    expect(wrapper.get('[data-testid="studio-idea"]').text()).toContain('bots.studio.' + term);
-    expect(wrapper.get('[data-testid="studio-idea"]').text().includes('bots.studio.guardedTarget')).toBe(
-      id === 'super-smart-flex'
-    );
-    expect(wrapper.get('[data-testid="studio-idea"]').text()).toContain(
-      id === 'super-smart-flex' ? 'bots.studio.dynamicRecoveryTarget' : 'bots.studio.recoveryTarget'
-    );
+    expect(ideas).toHaveLength(35);
+    expect(ideas[0].attributes('data-testid')).toBe('studio-recipe-super-smart-flex');
+    expect(ideas[0].text()).toContain('bots.studio.recipes.super-smart-flex.name');
+    expect(ideas[0].attributes('aria-checked')).toBe('true');
+    expect(ideas[0].get('path').attributes('d')).toMatch(/^M/);
+    expect(wrapper.find('[data-testid="studio-recipe-smart"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="studio-recipe-super-smart"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="studio-dynamic-range"]').text()).toContain('bots.studio.dynamicRange');
+    const terms = wrapper.get('[data-testid="studio-idea"]').text();
+    expect(terms).toContain('bots.studio.orbitTarget');
+    expect(terms).toContain('bots.studio.orbitRisk');
+    expect(terms).toContain('bots.studio.orbitRecoveryTarget');
     expect(wrapper.get('[data-testid="studio-paper-duration"]').text()).toContain(
       'bots.quant.consent.sessionDays {"count":14}'
     );
@@ -461,7 +454,7 @@ describe('QuantStudio', () => {
       await flushPromises();
       expect(loadFees).toHaveBeenCalledOnce();
       expect(wrapper.emitted('paper')?.[0][0]).toMatchObject({
-        bot: { mode: 'paper', strategy: { quotePolicy: id === 'super-smart-flex' ? 'super-smart-curve' : id } },
+        bot: { mode: 'paper', strategy: { quotePolicy: id === 'super-smart-flex' ? 'super-smart-orbit' : id } },
         research: { sellNetworkFeeXor: '0.15', trades: 4, returnPercent: '-2.19' },
       });
       wrapper.unmount();

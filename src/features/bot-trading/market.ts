@@ -6,7 +6,7 @@ import type { AgentNodeStatus, AgentSwapPlan, AgentSwapQuote, PolkaswapAgentApi 
 import { codec, fromCodec, percent, toCodec } from './amounts';
 import { decimalRatio, parseBotPrice } from './engine';
 import { canFundLiquidation, liquidationMark, type LiquidationMark } from './liquidation';
-import { passesPaperQuotePolicy } from './policy';
+import { assertMarketQuote, passesPaperQuotePolicy } from './policy';
 import { isPracticeDai, isSuperSmartPolicy, usesGuardedRules } from './quote-target';
 import type { BotAsset, BotCandle, BotDefinition } from './types';
 
@@ -95,54 +95,16 @@ function assertNode(node: AgentNodeStatus, bot: BotDefinition, previous?: AgentN
   }
 }
 
-/** Verify exact request/response identities and positive precision-preserving amounts before deriving a price. */
-function assertMarketQuote(quote: AgentSwapQuote, input: BotAsset, output: BotAsset, amount: string): void {
-  const inputCodec = toCodec(amount, input.decimals);
-  const sameAsset = (actual: BotAsset | undefined, expected: BotAsset): boolean =>
-    actual?.address === expected.address && actual?.decimals === expected.decimals;
-  if (
-    !codec(inputCodec) ||
-    !sameAsset(quote.assetIn, input) ||
-    !sameAsset(quote.assetOut, output) ||
-    quote.request?.side !== 'input' ||
-    toCodec(quote.request.amount, input.decimals) !== inputCodec ||
-    toCodec(quote.amountIn, input.decimals) !== inputCodec ||
-    !Array.isArray(quote.route) ||
-    quote.route.length < 2 ||
-    quote.route[0] !== input.address ||
-    quote.route[quote.route.length - 1] !== output.address ||
-    !quote.route.every((asset) => typeof asset === 'string' && asset.length > 0)
-  ) {
-    throw new Error('bots.errors.quote');
-  }
-  const amounts = [
-    { value: quote.amountIn, meta: quote.amountInMeta, asset: input },
-    { value: quote.amountOut, meta: quote.amountOutMeta, asset: output },
-    { value: quote.amountWithoutImpact, meta: quote.amountWithoutImpactMeta, asset: output },
-  ];
-  for (const { value, meta, asset } of amounts) {
-    const expected = toCodec(value, asset.decimals);
-    if (
-      !codec(expected) ||
-      !sameAsset(meta?.asset, asset) ||
-      meta.decimals !== asset.decimals ||
-      meta.codec !== expected ||
-      toCodec(meta.value, asset.decimals) !== expected
-    )
-      throw new Error('bots.errors.quote');
-  }
-}
-
 /**
  * XYK's no-impact DAI amount already excludes the input fee. Use the matching net
- * XOR numerator for running Super Smart paper marks only, leaving creation caps unchanged.
+ * XOR numerator for running Smart marks, leaving creation caps unchanged.
  */
 function marketInput(bot: BotDefinition, quote: AgentSwapQuote): { input: FPNumber; guardedImpactPercent?: string } {
   const gross = parseBotPrice(quote.amountIn);
   const isXor = (asset: BotAsset) =>
     asset.address === XOR.address && asset.decimals === XOR.decimals && asset.symbol === XOR.symbol;
   if (
-    bot.mode !== 'paper' ||
+    (bot.mode !== 'paper' && !(bot.mode === 'live' && bot.strategy.quotePolicy === 'super-smart-orbit')) ||
     bot.status !== 'running' ||
     bot.goal ||
     bot.goalState ||

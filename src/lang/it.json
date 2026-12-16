@@ -1423,6 +1423,9 @@
             "newIdea": "Nuova",
             "openLab": "Apri nel Laboratorio di strategie",
             "openLot": "Ancora aperta",
+            "orbitRecoveryTarget": "In caso di ribasso, Intelligente può comprare anche se all’ultimo prezzo di chiusura manca fino al 15% dell’importo dell’ordine per coprire i costi. Per un acquisto del genere a inizio sessione, può puntare a un guadagno netto del 2% da un’ora dopo l’acquisto fino a poco prima che siano trascorse 18 ore. Smette di comprare 12 ore prima della fine. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine. I token invenduti possono perdere di più. La verifica di acquisto prevede almeno il 9% dell’importo dell’ordine per le commissioni. Si addebitano solo le commissioni effettive.",
+            "orbitRisk": "Il bot può ridurre gli ordini al 75% o al 50% dell’importo base o saltarli. Solo per il primo ordine può anche usare il 97,5% o l’87,5% dell’importo base. Il budget di rischio dell’8% si calcola sul valore massimo del portafoglio e vale solo per i nuovi acquisti. Le perdite possono essere maggiori. Se la vendita è bloccata o non disponibile, la posizione viene valutata a zero. Solo le vendite concluse aumentano il saldo disponibile in XOR.",
+            "orbitTarget": "Il primo ordine può impiegare il 15%, il 17,5% o il 20% di capitale in più prima di ottenere un guadagno. Il bot lo consente solo se l’impatto sul prezzo non supera il 2,5%. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Sono possibili perdite.",
             "outcomes": {
                 "first": "Prima metà",
                 "holding": "Tempo in posizione",
@@ -1598,8 +1601,8 @@
                     "name": "Superintelligente"
                 },
                 "super-smart-flex": {
-                    "idea": "Nei giorni tranquilli con un solido supporto del prezzo, il primo ordine può superare l’importo base del 15%. I guadagni già incassati possono finanziare ordini successivi fino a 1,5 volte l’importo base. Operazioni più grandi possono aumentare le perdite.",
-                    "name": "Superintelligente · Dinamico"
+                    "idea": "Intelligente combina quattro strategie e adatta l’importo degli ordini alle condizioni di mercato e alle commissioni.",
+                    "name": "Intelligente"
                 },
                 "swing-premium": {
                     "idea": "Usa il quartile superiore dei prezzi recenti. Quando l’escursione giornaliera raggiunge il 12%, considera solo le ultime 24 ore. Dal 50% in poi, richiede uno sconto maggiore.",
@@ -1650,7 +1653,7 @@
                 "pick": "Scegli un mercato e un’idea",
                 "tune": "Mettila a punto sulla prima metà"
             },
-            "superSmartTarget": "Il bot effettua controlli aggiuntivi sul primo acquisto se le commissioni di rete totali superano il 12% dell’importo dell’ordine e sugli acquisti successivi se i guadagni netti accumulati sono inferiori al 25% di tale importo. Per valutare lo sconto, «Superintelligente» conta una sola volta ogni serie di prezzi di chiusura consecutivi identici. Ciò può anticipare gli acquisti o impedire nuovi acquisti a fine sessione se il mercato scende. Verifica anche i livelli di prezzo mantenuti per due chiusure orarie consecutive. Dopo un calo di almeno il 30% in 48 ore, rende più severi i criteri di acquisto.",
+            "superSmartTarget": "Il bot effettua controlli aggiuntivi sul primo acquisto se le commissioni di rete totali superano il 12% dell’importo dell’ordine e sugli acquisti successivi se i guadagni netti accumulati sono inferiori al 25% di tale importo. Per valutare lo sconto, «Intelligente» conta una sola volta ogni serie di prezzi di chiusura consecutivi identici. Ciò può anticipare gli acquisti o impedire nuovi acquisti a fine sessione se il mercato scende. Verifica anche i livelli di prezzo mantenuti per due chiusure orarie consecutive. Dopo un calo di almeno il 30% in 48 ore, rende più severi i criteri di acquisto.",
             "swingPremiumTarget": "Al prezzo di riferimento, l’offerta di acquisto deve coprire l’importo dell’ordine ed entrambe le commissioni, più un margine fino al 20%. Vende l’intero lotto se il ricavo netto delle commissioni supera l’importo dell’ordine di almeno l’8%. In attesa di questo prezzo, la posizione può restare aperta in perdita.",
             "swingReturnTarget": "Compra solo se al prezzo di riferimento l’offerta copre l’importo dell’ordine ed entrambe le commissioni. Di solito richiede un ulteriore 15%. Vende l’intero lotto se il ricavo netto delle commissioni supera l’importo dell’ordine di almeno il 2%. La posizione può restare aperta e perdere valore.",
             "title": "Crea il tuo bot",
@@ -2013,6 +2016,11 @@
         "slippage": "Slittamento",
         "slowWindow": "Finestra lenta",
         "spendToken": "Token iniziale",
+        "smartLaunch": {
+            "intro": "Intelligente combina quattro strategie e adatta l’importo degli ordini alle condizioni di mercato e alle commissioni.",
+            "risk": "Verso la scadenza, Intelligente può vendere in perdita fino al 25% dell’importo dell’ordine. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "start": "Avvia trading automatico"
+        },
         "start": "Avvia",
         "startFlow": {
             "advanced": "Avanzate",

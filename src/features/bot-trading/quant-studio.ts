@@ -130,8 +130,10 @@ export interface StudioState {
 
 /** Order sizes in XOR; the research capital stays 10 XOR with a 2 XOR fee reserve. */
 export const STUDIO_AMOUNTS = [1, 2, 3] as const;
-/** The public Dynamic recipe stays stable. Only a fresh review adopts this policy. */
-export const STUDIO_DYNAMIC_POLICY = 'super-smart-curve';
+/** Smart uses the existing variable-size link. Older recipes remain available for historical replays. */
+export const STUDIO_SMART_RECIPE = 'super-smart-flex';
+/** Only a fresh review adopts this policy. */
+export const STUDIO_DYNAMIC_POLICY = 'super-smart-orbit';
 /** Upper bound on simulated rows for the parallel view; coarser grids keep it responsive. */
 export const STUDIO_GRID_BUDGET = 4_000;
 
@@ -176,7 +178,7 @@ function rangeRecipe(id: StudioRecipeId & NonNullable<QuantCandidate['quotePolic
     positionMode: 'round-trip',
     exitFloor: 'quote-target',
     // Keep existing Studio links stable while saved sessions retain the policy they approved.
-    quotePolicy: id === 'super-smart-flex' ? STUDIO_DYNAMIC_POLICY : id,
+    quotePolicy: id === STUDIO_SMART_RECIPE ? STUDIO_DYNAMIC_POLICY : id,
     params: [
       { key: 'window', unit: 'hours', values: [96, 120, 144, 168, 192] },
       { key: 'ceiling', unit: 'percent', values: [0, 5, 10, 15, 25, 50] },
@@ -241,9 +243,7 @@ const ONE_WAY_SHARE: StudioParam = { key: 'choppy', unit: 'level', values: [10, 
  * Recipes in picker order. Ready-made families have finer grids in Studio.
  */
 export const STUDIO_RECIPES: readonly StudioRecipe[] = [
-  rangeRecipe('smart'),
-  rangeRecipe('super-smart'),
-  rangeRecipe('super-smart-flex'),
+  rangeRecipe(STUDIO_SMART_RECIPE),
   {
     id: 'dip',
     group: 'dip',
@@ -554,7 +554,10 @@ export const STUDIO_RECIPES: readonly StudioRecipe[] = [
   ]),
 ];
 
-const RECIPES = new Map(STUDIO_RECIPES.map((recipe) => [recipe.id, recipe]));
+// Recognize archived controls and bookmarks without offering obsolete versions in the picker.
+const RECIPES = new Map(
+  [...STUDIO_RECIPES, rangeRecipe('smart'), rangeRecipe('super-smart')].map((recipe) => [recipe.id, recipe])
+);
 
 /** Look up a recipe; unknown identifiers are rejected rather than guessed. */
 export function studioRecipe(id: string): StudioRecipe {

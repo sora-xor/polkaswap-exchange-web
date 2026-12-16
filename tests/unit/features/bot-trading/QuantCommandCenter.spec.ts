@@ -465,6 +465,21 @@ describe('QuantCommandCenter', () => {
     expect(idleStart).toHaveBeenCalledTimes(1);
   });
 
+  it('waits for the research disclosure and does not restart an existing run', async () => {
+    const status = ref('idle');
+    const start = vi.fn(() => (status.value = 'loading'));
+    setLoop({ status, result: shallowRef(null), start });
+    const wrapper = render({ defer: true });
+    await flushPromises();
+    expect(start).not.toHaveBeenCalled();
+    await wrapper.setProps({ defer: false });
+    expect(start).toHaveBeenCalledOnce();
+    await wrapper.setProps({ defer: true });
+    await wrapper.setProps({ defer: false });
+    expect(start).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
   it('maps every tested strategy of the market shown in the results chart', async () => {
     const wrapper = render();
     const map = wrapper.getComponent({ name: 'QuantAtlasMap' });

@@ -99,6 +99,23 @@ const FIXED = ['two-way', 'rebound-target'] as const;
 describe('XOR-funded DAI round trips', () => {
   const market = capturedMarket();
 
+  it('matches one requested Smart or manual preset to the same verified fortnight without fallback', () => {
+    const { rows } = practiceComparison(market, 14, 2, COSTS);
+    for (const id of ['super-smart-flex', 'dip', 'trend', 'recovery-range'] as const) {
+      const single = practiceComparison(market, 14, 2, COSTS, false, id);
+      expect(single.rows).toEqual(recipes(rows, id));
+      expect(single.rows[0].state.recipe).toBe(id);
+      expect(single.rows[0].candidate.amount).toBe(id === 'super-smart-flex' ? '3' : '2');
+    }
+    const fake = { ...market, asset: { ...market.asset, address: 'other' } };
+    const reverse = { inputPool: market, outputPool: null };
+    for (const pair of [fake, reverse]) {
+      expect(() => practiceComparison(pair, 14, 2, COSTS, false, 'super-smart-flex')).toThrow('bots.errors.strategy');
+      expect(() => practiceComparison(pair, 14, 2, COSTS, false, 'trend')).toThrow('bots.errors.strategy');
+    }
+    expect(() => practiceComparison(market, 14, 2, COSTS, false, 'unknown' as never)).toThrow('bots.errors.config');
+  });
+
   it('offers the new presets only for the exact asset pair and compares to untouched XOR', () => {
     expect(market.timestamps).toHaveLength(6 * WEEK);
     expect(market.timestamps.at(-1)).toBe(captured.endAt);
@@ -110,10 +127,10 @@ describe('XOR-funded DAI round trips', () => {
     expect(reverse.rows).toHaveLength(11);
     expect(reverse.roundTripCost).toBeNull();
     const { rows, holdStartingPercent, roundTripCost } = practiceComparison(market, 7, 2, COSTS);
-    expect(rows).toHaveLength(37);
-    expect(rows.slice(0, 17).map((row) => row.state.recipe)).toEqual([
-      'smart',
-      'super-smart',
+    expect(rows).toHaveLength(35);
+    expect(rows[0].candidate).toMatchObject({ quotePolicy: 'super-smart-orbit', amount: '3' });
+    expect(rows.filter((row) => row.state.recipe.includes('smart'))).toHaveLength(1);
+    expect(rows.slice(0, 15).map((row) => row.state.recipe)).toEqual([
       'super-smart-flex',
       ...RECOVERY,
       ...QUIET,
@@ -301,7 +318,7 @@ describe('XOR-funded DAI round trips', () => {
 
   it('routes Smart repeats by cost and uses one inventory and one network fee reserve', () => {
     const pool = capturedMarket('recovery');
-    const [smart] = practiceComparison(pool, 14, 2, COSTS).rows;
+    const [smart] = practiceComparison(pool, 14, 2, COSTS, false, 'smart').rows;
     expect(smart.state.recipe).toBe('smart');
     for (const [amount, costs, trips, balance, repeat] of [
       ['1', COSTS, 2, '10.561960712402130709', 'recovery-range'],
@@ -333,8 +350,8 @@ describe('XOR-funded DAI round trips', () => {
 
   it.each(['super', 'super-next', 'events'] as const)('funds one more complete Super Smart trade on %s', (capture) => {
     const pool = capturedMarket(capture);
-    const { rows } = practiceComparison(pool, 14, 2, COSTS);
-    const [smart, guarded] = recipes(rows, 'smart', 'super-smart');
+    const [smart] = practiceComparison(pool, 14, 2, COSTS, false, 'smart').rows;
+    const [guarded] = practiceComparison(pool, 14, 2, COSTS, false, 'super-smart').rows;
     expect(smart.replay.equity.at(-1)?.value).toBe('11.572508798626589128');
     expect(guarded.replay.fills).toHaveLength(10);
     expect(guarded.replay.fills.filter((_, i) => i !== 6 && i !== 7)).toEqual(smart.replay.fills);
@@ -611,7 +628,7 @@ describe('XOR-funded DAI round trips', () => {
   it('checks sales, settlement and higher costs at the 08 UTC cutoff for each fixed order', () => {
     const pool = capturedMarket('events');
     const end = pool.timestamps.length;
-    const [guarded] = recipes(practiceComparison(pool, 14, 2, COSTS).rows, 'super-smart');
+    const [guarded] = practiceComparison(pool, 14, 2, COSTS, false, 'super-smart').rows;
     const higher = { ...COSTS, networkFeeXor: '0.125025765737134158', slippagePercent: '1' };
     for (const [amount, costs, sales, losses, balance] of [
       ['1', COSTS, 2, 0, '10.561960712402130709'],
@@ -637,7 +654,7 @@ describe('XOR-funded DAI round trips', () => {
     'opens a %s XOR lot before knowing whether future closes will recover the fees',
     (amount, buy, count, balance) => {
       const pool = capturedMarket('events');
-      const [guarded] = recipes(practiceComparison(pool, 14, 2, COSTS).rows, 'super-smart');
+      const [guarded] = practiceComparison(pool, 14, 2, COSTS, false, 'super-smart').rows;
       const candidate = { ...guarded.candidate, amount };
       const cutoff = pool.timestamps.indexOf(buy);
       const end = pool.timestamps.length;
@@ -661,7 +678,7 @@ describe('XOR-funded DAI round trips', () => {
 
   it('withdraws the narrow repeat bid when slippage or network fees increase and reports remaining losses', () => {
     const pool = capturedMarket('super-next');
-    const [guarded] = recipes(practiceComparison(pool, 14, 2, COSTS).rows, 'super-smart');
+    const [guarded] = practiceComparison(pool, 14, 2, COSTS, false, 'super-smart').rows;
     const end = pool.timestamps.length;
     const stress = { ...COSTS, networkFeeXor: '0.125025765737134158', slippagePercent: '1' };
     for (const [amount, costs, trades, balance, losses] of [
@@ -682,7 +699,7 @@ describe('XOR-funded DAI round trips', () => {
   });
 
   it('avoids the March spike but still shows losses and unsold DAI at higher costs', async () => {
-    const [guarded] = recipes(practiceComparison(market, 14, 2, COSTS).rows, 'super-smart');
+    const [guarded] = practiceComparison(market, 14, 2, COSTS, false, 'super-smart').rows;
     const start = market.timestamps.indexOf(Date.UTC(2026, 10, 25, 13));
     expect(start).toBeGreaterThan(WEEK);
     const higher = {
@@ -719,7 +736,8 @@ describe('XOR-funded DAI round trips', () => {
   });
 
   it('marks a confirmed Smart buy only when the regular Recovery bid would sit out', () => {
-    const [smart, range] = recipes(practiceComparison(market, 7, 2, COSTS).rows, 'smart', 'recovery-range');
+    const [smart] = practiceComparison(market, 7, 2, COSTS, false, 'smart').rows;
+    const [range] = recipes(practiceComparison(market, 7, 2, COSTS).rows, 'recovery-range');
     const at = Date.UTC(2026, 10, 30, 5);
     const i = market.timestamps.indexOf(at);
     expect(i).toBeGreaterThan(WEEK);
@@ -740,7 +758,11 @@ describe('XOR-funded DAI round trips', () => {
       closes: pool.closes.map((v, i) => (i < change ? v : v * 2)),
     };
     const current = recipes(
-      practiceComparison(pool, 14, 2, COSTS).rows,
+      [
+        ...practiceComparison(pool, 14, 2, COSTS).rows,
+        ...practiceComparison(pool, 14, 2, COSTS, false, 'smart').rows,
+        ...practiceComparison(pool, 14, 2, COSTS, false, 'super-smart').rows,
+      ],
       ...QUIET,
       ...RECOVERY,
       'smart',
@@ -843,7 +865,11 @@ describe('XOR-funded DAI round trips', () => {
   async function sampledTotals(width: number, step: number) {
     const panels = await replayPanels();
     const rows = recipes(
-      practiceComparison(market, 14, 2, COSTS).rows,
+      [
+        ...practiceComparison(market, 14, 2, COSTS).rows,
+        ...practiceComparison(market, 14, 2, COSTS, false, 'smart').rows,
+        ...practiceComparison(market, 14, 2, COSTS, false, 'super-smart').rows,
+      ],
       ...REBOUND,
       ...QUIET,
       ...RECOVERY,

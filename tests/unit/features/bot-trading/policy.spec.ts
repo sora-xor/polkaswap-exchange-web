@@ -30,7 +30,7 @@ function contextFixture() {
   return { bot, status, prepared };
 }
 
-describe('paper round-trip minimum output', () => {
+describe('SDK minimum output', () => {
   /** A genuine SDK bound where rounding the retained amount would produce a different minimum. */
   function offer(action: 'buy' | 'sell') {
     const bot = executionBot();
@@ -71,6 +71,19 @@ describe('paper round-trip minimum output', () => {
       );
     }
     expect(() => assertQuote({ ...bot, mode: 'live' }, proposal, quote)).toThrow('bots.errors.policy');
+  });
+
+  it.each(['buy', 'sell'] as const)('accepts only the exact SDK minimum for a live manual %s', (action) => {
+    const { bot, proposal, quote, minimum } = offer(action);
+    bot.mode = 'live';
+    delete bot.strategy.positionMode;
+    delete bot.strategy.exitFloor;
+    expect(() => assertQuote(bot, proposal, quote)).not.toThrow();
+    for (const delta of [-1n, 1n]) {
+      expect(() => assertQuote(bot, proposal, { ...quote, minMaxCodec: String(BigInt(minimum) + delta) })).toThrow(
+        'bots.errors.policy'
+      );
+    }
   });
 
   it.each(['buy', 'sell'] as const)('permits an impact hold for %s only on paper quote targets', (action) => {

@@ -245,13 +245,13 @@ it('bounds Pulse on the 12 UTC fortnight and compares the same opening against E
   for (const extra of variable.slice(7)) expect(gain).toBeGreaterThan(extra);
 });
 
-it('bounds Curve against all admissible sizes and seven or more profitable sales at the 13 UTC close', () => {
-  const { latest } = comparisonPanels(true);
+it.each([13, 14])('bounds Curve and Orbit across order sizes and extra profitable sales at %i UTC', (hour) => {
+  const latest = hour === 13 ? comparisonPanels(true).latest : capturedMarket('orbit');
   const end = latest.timestamps.length;
-  expect(latest.timestamps.at(-1)).toBe(Date.UTC(2026, 11, 15, 13));
+  expect(latest.timestamps.at(-1)).toBe(Date.UTC(2026, 11, 15, hour));
   const [{ candidate }] = practiceComparison(latest, 14, 2, COSTS, false, 'super-smart-flex').rows;
-  expect(candidate.quotePolicy).toBe('super-smart-curve');
-  const run = (quotePolicy: 'super-smart-curve' | 'super-smart-guarded') =>
+  expect(candidate.quotePolicy).toBe('super-smart-orbit');
+  const run = (quotePolicy: 'super-smart-curve' | 'super-smart-guarded' | 'super-smart-orbit') =>
     replayQuantCandidate(latest, { ...candidate, quotePolicy }, end - HOURS, end, COSTS, undefined, {
       impactLimit: 4n,
     });
@@ -260,10 +260,18 @@ it('bounds Curve against all admissible sizes and seven or more profitable sales
   expect(sixSaleGain(old, '2.3')).toBe(1_954_623_619_424_588_511n);
   const gain = sixSaleGain(current, '2.35');
   expect(gain).toBe(1_983_988_672_530_950_688n);
+  const orbit = run('super-smart-orbit');
+  const orbitGain = sixSaleGain(orbit, '2.35');
+  expect(orbitGain).toBe(1_985_293_152_934_580_964n);
+  expect(drawdownAtPrecision(orbit)).toBe(drawdownAtPrecision(current));
   expect(drawdownAtPrecision(current)).toBeLessThan(drawdownAtPrecision(old));
   expect(current.drawdownPercent).toBe('3.46');
   expect(old.drawdownPercent).toBe('3.47');
+  const tighter = bestBySales(latest, 345n, 'variable');
+  expect(tighter[6]).toBe(1_982_365_208_131_108_755n);
+  expect(orbitGain).toBeGreaterThan(tighter[6]);
   const same = bestBySales(latest, 346n, 'variable');
+  expect(orbitGain).toBeLessThanOrEqual(same[6]);
   const prior = bestBySales(latest, 347n, 'variable');
   expect(same.slice(6, 8)).toEqual([1_991_698_061_378_200_073n, 1_757_589_067_342_339_743n]);
   expect(prior.slice(6, 8)).toEqual([2_000_836_951_920_352_051n, 1_765_962_078_982_482_940n]);
