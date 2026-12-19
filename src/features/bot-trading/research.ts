@@ -724,6 +724,9 @@ function* replay(
         at: execution.timestamp,
         expiresAt,
         saleTrend: decision.saleTrend,
+        recoveredDip: decision.recoveredDip,
+        reboundRoom: decision.reboundRoom,
+        openingDayWide: decision.openingDayWide,
       });
     const checks = checksFor(current, fill, !quoteSkipped && (proposal.action !== 'hold' || noAllocation), execution);
     if (current.goal) {

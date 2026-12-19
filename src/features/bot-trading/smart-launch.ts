@@ -3,7 +3,7 @@ import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { DexId } from '@/lib/substrate/sdk/dex/consts';
 import { codec, toCodec } from './amounts';
 import { quantResearchSettings, quantStrategy, type QuantDeployPayload } from './quant-deploy';
-import { parseQuantArchive } from './quant-loop';
+import { parseQuantArchive, quantCadence, replayQuantCandidate } from './quant-loop';
 import { practiceComparison } from './quant-practice';
 import { practicePaperPayload } from './quant-practice-paper';
 import { quantCloseAt } from './quant-refresh';
@@ -14,7 +14,7 @@ import {
   studioCandidate,
   type StudioRecipeId,
 } from './quant-studio';
-import { isPracticeDai } from './quote-target';
+import { isPracticeDai, usesResilientRules } from './quote-target';
 import { createResearchBot } from './research';
 import type { ResearchFeeSnapshot } from './research-fees';
 import type { BotAsset, BotDefinition } from './types';
@@ -81,20 +81,14 @@ export async function prepareLaunch(
     fees.sellNetworkFeeCodec !== toCodec(fees.sellNetworkFeeXor, XOR.decimals)
   )
     throw new Error('bots.errors.quote');
-  const [row] = practiceComparison(
-    market,
-    days,
-    LIVE_BASE,
-    {
-      networkFeeXor: fees.networkFeeXor,
-      sellNetworkFeeXor: fees.sellNetworkFeeXor,
-      swapFeePercent: fees.swapFeePercent,
-      sellSwapFeePercent: fees.sellSwapFeePercent,
-      slippagePercent: settings.slippagePercent,
-    },
-    false,
-    id
-  ).rows;
+  const costs = {
+    networkFeeXor: fees.networkFeeXor,
+    sellNetworkFeeXor: fees.sellNetworkFeeXor,
+    swapFeePercent: fees.swapFeePercent,
+    sellSwapFeePercent: fees.sellSwapFeePercent,
+    slippagePercent: settings.slippagePercent,
+  };
+  const [row] = practiceComparison(market, days, LIVE_BASE, costs, false, id).rows;
   if (
     !row ||
     row.state.recipe !== id ||
@@ -103,7 +97,7 @@ export async function prepareLaunch(
     row.candidate.amount !== fees.amountIn
   )
     throw new Error('bots.errors.strategy');
-  return practicePaperPayload(
+  const payload = practicePaperPayload(
     market.asset,
     row,
     assets,
@@ -113,4 +107,28 @@ export async function prepareLaunch(
     days,
     now()
   );
+  if (!usesResilientRules(candidate.quotePolicy)) return payload;
+
+  // Freeze the reviewed limit from the original study and quote. Repricing a smaller
+  // order may change historical fills, but must never alter the limit being approved.
+  const end = market.timestamps.length;
+  const grantHours = days * 24;
+  const replay = replayQuantCandidate(market, candidate, end - grantHours, end, costs, undefined, {
+    production: { grantHours, quoteMinute: 0 },
+    impactLimit: BigInt(payload.bot.policy.maxPriceImpactPercent),
+  });
+  const testedAt = now();
+  if (testedAt < fees.queriedAt || testedAt >= fees.expiresAt || quantCloseAt(testedAt) !== row.endAt)
+    throw new Error('bots.errors.stale');
+  return {
+    ...payload,
+    cadence: quantCadence(replay.fills, row.startAt, row.endAt),
+    research: {
+      ...payload.research,
+      testedAt,
+      returnPercent: replay.returnPercent,
+      drawdownPercent: replay.drawdownPercent,
+      trades: replay.trades,
+    },
+  };
 }

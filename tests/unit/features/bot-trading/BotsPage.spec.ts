@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed, ref } from 'vue';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { botTradingRoutes } from '@/features/bot-trading/routes';
+import messages from '@/lang/en.json';
 
 import type { BotAiClient } from '@/features/bot-trading/ai';
 import type { BotAiModel } from '@/features/bot-trading/ai-models';
@@ -15,6 +16,7 @@ import { quantResearchSettings, quantStrategy, type QuantDeployPayload } from '@
 import { normalizeStudioState, studioCandidate, STUDIO_SMART_RECIPE } from '@/features/bot-trading/quant-studio';
 import { createResearchBot } from '@/features/bot-trading/research';
 import { goalStorageBot, goalStorageOrder, GOAL_TEST_START } from './goal-storage-fixtures';
+import { smartExecutionBot } from './smart-execution-fixtures';
 import { DAI, KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
 import {
   copyAutopilotTrainingWatchDiagnostics,
@@ -294,6 +296,55 @@ describe('BotsPage', () => {
     sessionStorage.clear();
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it('measures a paid Smart bid failure only in the selected wallet activity', async () => {
+    const at = Date.now() - 60_000;
+    const bot = smartExecutionBot(at);
+    bot.strategy.quotePolicy = 'smart-v22';
+    bot.account = 'account';
+    const order: BotOrder = {
+      id: 'miss',
+      intentId: 'first',
+      botId: bot.id,
+      network: bot.network,
+      account: bot.account,
+      status: 'failed',
+      inputAsset: bot.assetIn.address,
+      inputCodec: '1000000000000000000',
+      outputAsset: bot.assetOut.address,
+      minOutputCodec: '2000000000000000001',
+      outputCodec: '0',
+      feeAsset: bot.policy.feeAsset.address,
+      feeCodec: '100000000000000000',
+      actualFeeCodec: '99999999999999999',
+      createdAt: at,
+      signedAtBlock: 14,
+      signedEnvelopeDigest: 'a'.repeat(64),
+      signedCallHex: '0x123456',
+      txHash: '0x' + 'b'.repeat(64),
+      finalized: { blockHash: '0x' + 'c'.repeat(64), blockNumber: 15, extrinsicIndex: 1 },
+    };
+    bot.activity = [
+      { id: order.id, txHash: order.txHash, kind: 'error', message: 'bots.errors.transaction', timestamp: at + 30_000 },
+    ];
+    const storage = await import('@/features/bot-trading/storage');
+    const reader = storage.createBotStorage();
+    reader.listOrders = vi.fn(async () => [order]);
+    vi.spyOn(storage, 'createBotStorage').mockReturnValue(reader);
+    const chain = await import('@/features/bot-trading/latency/chain');
+    const read = vi.spyOn(chain, 'readBidBlocks').mockResolvedValue({ headAt: at, includedAt: at + 6000 });
+    state = controller([bot]);
+    mocks.controller = state;
+    await router.push('/bots/my-bots');
+    const wrapper = render();
+    await vi.waitFor(() => expect(wrapper.get('[data-testid="bid-delay"]').text()).toContain('bots.bidInclusionDelay'));
+    expect(mocks.translate).toHaveBeenCalledWith('bots.bidInclusionDelay', { duration: expect.stringContaining('6') });
+    expect(read).toHaveBeenCalledExactlyOnceWith(order);
+    state.walletConnected.value = false;
+    await flushPromises();
+    expect(wrapper.find('[data-testid="bid-delay"]').exists()).toBe(false);
+    wrapper.unmount();
   });
 
   it('loads only selected exact order evidence and discards an older asynchronous reply', async () => {
@@ -1348,6 +1399,166 @@ describe('BotsPage', () => {
     wrapper.unmount();
   });
 
+  it.each(['super-smart-orbit', 'smart-v2'] as const)('shows Smart terms when resuming %s', async (policy) => {
+    const persisted = smartExecutionBot(Date.now());
+    persisted.account = 'account';
+    persisted.strategy.quotePolicy = policy;
+    state.assets.value = [persisted.assetIn, persisted.assetOut];
+    state.bots.value = [persisted];
+    state.selectedId.value = persisted.id;
+    const wrapper = render();
+    expect(wrapper.get('[data-testid="start"]').text()).toBe('bots.resume');
+    await wrapper.get('[data-testid="start"]').trigger('click');
+    const consent = wrapper.get('[data-testid="consent-form"]');
+    const terms = consent.get('[data-testid="smart-review"]').text();
+    expect(terms).toContain('bots.smartLaunch.risk');
+    expect(terms).toContain('bots.studio.orbitRecoveryTarget');
+    expect(terms).toContain('bots.studio.orbitRisk');
+    expect(terms).not.toContain('bots.studio.smartRisk');
+    expect(consent.text()).not.toContain('bots.smartLaunch.impact');
+    expect(consent.text()).toContain('bots.studio.dynamicMaximum');
+    expect(consent.text()).toContain('3 XOR');
+    expect(consent.text()).toContain('bots.startFlow.hourly');
+    expect(consent.text()).not.toContain('bots.startFlow.seconds');
+    expect(consent.find('[data-testid="consent-runs-until"]').exists()).toBe(true);
+    expect(state.prepareLiveBot).not.toHaveBeenCalled();
+    expect(state.startBot).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it.each([
+    ['smart-v3', '4', 'bots.studio.smartRiskTarget'],
+    ['smart-v3', '5', 'bots.studio.smartRiskTarget'],
+    ['smart-v4', '4', 'bots.studio.smartDepthTarget'],
+    ['smart-v4', '5', 'bots.studio.smartDepthTarget'],
+  ] as const)(
+    'shows the saved %s normal limit of %s%% and the 5%% sale limit on resume',
+    async (policy, normal, target) => {
+      const persisted = smartExecutionBot(Date.now());
+      persisted.account = 'account';
+      persisted.policy.maxPriceImpactPercent = normal;
+      persisted.strategy.quotePolicy = policy;
+      state.assets.value = [persisted.assetIn, persisted.assetOut];
+      state.bots.value = [persisted];
+      state.selectedId.value = persisted.id;
+      mocks.translate.mockImplementation((key: string, params?: Record<string, unknown>) =>
+        params ? `${key} ${JSON.stringify(params)}` : key
+      );
+      const wrapper = render();
+      const limits = `bots.smartLaunch.impact {"normal":"${normal}","sale":"5"}`;
+      expect(wrapper.get('[data-testid="smart-settings-impact"]').text()).toContain(limits);
+      expect(wrapper.get('.bot-inspector').text()).toContain(target);
+      await wrapper.get('[data-testid="start"]').trigger('click');
+      const consent = wrapper.get('[data-testid="consent-form"]');
+      expect(consent.get('[data-testid="review-limits"]').text()).toContain(limits);
+      const terms = consent.get('[data-testid="smart-review"]');
+      expect(terms.findAll('p').map((paragraph) => paragraph.text())).toEqual([
+        target,
+        'bots.studio.orbitTarget',
+        'bots.studio.orbitRecoveryTarget',
+        'bots.studio.smartRisk',
+      ]);
+      expect(consent.find('[data-testid="consent-runs-until"]').exists()).toBe(true);
+      expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    }
+  );
+
+  it.each([
+    ['smart-v7', 'smartSeven', 'smartEight'],
+    ['smart-v8', 'smartEight', 'smartNine'],
+    ['smart-v9', 'smartNine', 'smartEight'],
+    ['smart-v10', 'smartNine', 'smartEight'],
+    ['smart-v11', 'smartEleven', 'smartNine'],
+    ['smart-v12', 'smartTwelve', 'smartThirteen'],
+    ['smart-v13', 'smartThirteen', 'smartFourteen'],
+    ['smart-v14', 'smartFourteen', 'smartFifteen'],
+    ['smart-v15', 'smartFifteen', 'smartSixteen'],
+    ['smart-v16', 'smartSixteen', 'smartSeventeen'],
+    ['smart-v17', 'smartSeventeen', 'smartEighteen'],
+    ['smart-v18', 'smartEighteen', 'smartNineteen'],
+    ['smart-v19', 'smartNineteen', 'smartTwenty'],
+    ['smart-v20', 'smartTwenty', 'smartTwentyOne'],
+    ['smart-v21', 'smartTwentyOne', 'smartTwentyTwo'],
+    ['smart-v22', 'smartTwentyTwo', 'smartTwentyOne'],
+  ] as const)('keeps the approved opening and sale terms when resuming %s', async (policy, approved, other) => {
+    const persisted = smartExecutionBot(Date.now());
+    persisted.account = 'account';
+    persisted.strategy.quotePolicy = policy;
+    state.assets.value = [persisted.assetIn, persisted.assetOut];
+    state.bots.value = [persisted];
+    state.selectedId.value = persisted.id;
+    const wrapper = render();
+    expect(wrapper.get('[data-testid="start"]').text()).toBe('bots.resume');
+    await wrapper.get('[data-testid="start"]').trigger('click');
+    for (const selector of ['.bot-inspector', '[data-testid="smart-review"]']) {
+      const terms = wrapper.get(selector).text();
+      expect(terms).toContain(`bots.studio.${approved}Target`);
+      const gridRules = [
+        'smart-v12',
+        'smart-v13',
+        'smart-v14',
+        'smart-v15',
+        'smart-v16',
+        'smart-v17',
+        'smart-v18',
+        'smart-v19',
+        'smart-v20',
+        'smart-v21',
+        'smart-v22',
+      ].includes(policy);
+      const crowdRules = policy === 'smart-v11' || gridRules;
+      if (crowdRules) expect(terms).not.toContain('OpeningTarget');
+      else expect(terms).toContain(`bots.studio.${approved}OpeningTarget`);
+      expect(terms).not.toContain(`bots.studio.${other}Target`);
+      expect(terms).not.toContain(`bots.studio.${other}OpeningTarget`);
+      const liquidityRules = policy === 'smart-v10' || crowdRules;
+      expect(terms.includes('bots.studio.smartTenLiquidity')).toBe(liquidityRules);
+      expect(terms.includes('bots.studio.smartElevenRisk')).toBe(crowdRules);
+      expect(terms.includes('bots.studio.smartElevenTarget')).toBe(policy === 'smart-v11');
+      expect(terms.includes('bots.studio.smartTwelveTarget')).toBe(policy === 'smart-v12');
+      expect(terms.includes('bots.studio.smartTwelveRisk')).toBe(gridRules);
+      expect(terms.includes('bots.studio.smartThirteenTarget')).toBe(policy === 'smart-v13');
+      expect(terms.includes('bots.studio.smartThirteenSales')).toBe(policy === 'smart-v13');
+      expect(terms.includes('bots.studio.smartFourteenTarget')).toBe(policy === 'smart-v14');
+      expect(terms.includes('bots.studio.smartFourteenSales')).toBe(policy === 'smart-v14');
+      expect(terms.includes('bots.studio.smartFifteenTarget')).toBe(policy === 'smart-v15');
+      expect(terms.includes('bots.studio.smartFifteenSales')).toBe(policy === 'smart-v15');
+      expect(terms.includes('bots.studio.smartSixteenTarget')).toBe(policy === 'smart-v16');
+      expect(terms.includes('bots.studio.smartSeventeenTarget')).toBe(policy === 'smart-v17');
+      expect(terms.includes('bots.studio.smartEighteenTarget')).toBe(policy === 'smart-v18');
+      expect(terms.includes('bots.studio.smartEighteenSales')).toBe(policy === 'smart-v18');
+      expect(terms.includes('bots.studio.smartNineteenTarget')).toBe(policy === 'smart-v19');
+      expect(terms.includes('bots.studio.smartNineteenSales')).toBe(policy === 'smart-v19');
+      expect(terms.includes('bots.studio.smartTwentyTarget')).toBe(policy === 'smart-v20');
+      expect(terms.includes('bots.studio.smartTwentySales')).toBe(policy === 'smart-v20' || policy === 'smart-v21');
+      expect(terms.includes('bots.studio.smartTwentyTwoSales')).toBe(policy === 'smart-v22');
+      expect(terms.includes('bots.studio.smartTwentyOneTarget')).toBe(policy === 'smart-v21');
+      expect(terms.includes('bots.studio.smartTwentyTwoTarget')).toBe(policy === 'smart-v22');
+      expect(terms.includes('bots.studio.smartSixteenSales')).toBe(policy === 'smart-v16' || policy === 'smart-v17');
+      expect(terms.includes('bots.studio.orbitRecoveryTarget')).toBe(
+        ![
+          'smart-v14',
+          'smart-v15',
+          'smart-v16',
+          'smart-v17',
+          'smart-v18',
+          'smart-v19',
+          'smart-v20',
+          'smart-v21',
+          'smart-v22',
+        ].includes(policy)
+      );
+      expect(terms.includes('bots.studio.smartTwelveSales')).toBe(policy === 'smart-v12');
+      expect(terms.includes('bots.studio.smartTenRisk')).toBe(liquidityRules && !gridRules);
+      expect(terms.includes('bots.studio.smartRisk')).toBe(!liquidityRules);
+      expect(terms).not.toContain('bots.studio.smartOpeningTarget');
+      expect(terms.includes('bots.studio.smartReboundTarget')).toBe(!gridRules);
+    }
+    expect(state.startBot).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it('asks a disconnected user to connect from the consent dialog before continuing a live run', async () => {
     const persisted = bot('live');
     persisted.status = 'running';
@@ -1974,8 +2185,143 @@ describe('BotsPage', () => {
       };
     }
 
+    it('shows the current cash and fee limits on the launch card and consent form', async () => {
+      const terms = new Map(
+        Object.entries(messages.bots.studio).map(([name, value]) => [`bots.studio.${name}`, value])
+      );
+      mocks.translate.mockImplementation((key: string) => {
+        const term = terms.get(key);
+        return typeof term === 'string' ? term : key;
+      });
+      vi.spyOn(launch, 'prepareLaunch').mockResolvedValue(launchPayload());
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      await form.get('form').trigger('submit');
+      await flushPromises();
+      const review = wrapper.get('[data-testid="smart-review"]');
+      expect(form.findAll('[data-testid="smart-launch-term"]').map((term) => term.text())).toEqual(
+        messages.bots.studio.smartTwentyTwoTarget.split('\n\n')
+      );
+      for (const panel of [form, review]) {
+        expect(panel.text()).toContain('1/25600 of that amount');
+        expect(panel.text()).not.toContain('1/1600 of that amount');
+        expect(panel.text()).toContain('1/160 if the largest order would exceed the normal impact limit');
+        expect(panel.text()).toContain('two-hour downside is at least 16%');
+        expect(panel.text()).toContain('repeat buys use steps of 1/80.');
+        expect(panel.text()).toContain('87.2% of peak equity');
+        expect(panel.text()).toContain('twice the portion of estimated delay risk above 2.5%');
+        expect(panel.text()).toContain('capped at 5% of the order');
+        expect(panel.text()).toContain('At 3.5% delay risk, it keeps an extra 2% of the order in XOR.');
+        expect(panel.text()).toContain('With over 96 hours left, a trend within ±5% and quartiles within 1%');
+        expect(panel.text()).toContain('gains covering 2/3 of a repeat plus the full downside');
+        expect(panel.text()).toContain('up to 1/3 of those gains at the lower quartile and lower sustained high');
+        expect(panel.text()).toContain('Limits on impact, downside and delay are 4%, 10% and 1.5%.');
+        expect(panel.text()).toContain('With over 60 hours left at the two-day low in a decline');
+        expect(panel.text()).toContain('gains must cover delay risk and reach 1/4 of total fees');
+        expect(panel.text()).toContain(
+          'both quartiles and both sustained highs after half. Limits are 4.5%, 20% and 4%.'
+        );
+        expect(panel.text()).not.toContain('87.1% of peak equity');
+        expect(panel.text()).toContain('20% of the purchase');
+        expect(panel.text()).toContain('a two-hour shock must stay within 4.78% of peak equity');
+        expect(panel.text()).toContain('35% net gain in the first 6 hours after any purchase, including a repeat');
+        expect(panel.text()).toContain('up to 12 hours on repeats and up to 24 hours on the first buy');
+        expect(panel.text()).toContain('both network fees total under 18% of that buy');
+        expect(panel.text()).toContain('both network fees total at least 18% of the first buy');
+        expect(panel.text()).toContain('the first 9 hours after that buy even during a steady recovery');
+        expect(panel.text()).toContain(
+          'Under those conditions, the net gain target is 2.5% from hour 9 to just before hour 12, then 2% from hour 12 to just before hour 18.'
+        );
+        expect(panel.text()).toContain(
+          'Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain.'
+        );
+        expect(panel.text()).toContain('can target break-even from hour 12');
+        expect(panel.text()).toContain('5% net from 24 to under 48 hours');
+        expect(panel.text()).toContain('less than 10% of a repeat and more than 36 hours remain');
+        expect(panel.text()).toContain('instead target 4% net from 24 to under 48 hours');
+        expect(panel.text()).toContain('This target falls to 2.5% if both network fees together reach 16%');
+        expect(panel.text()).toContain('a daily range above 22% rules out a steady recovery');
+        expect(panel.text()).toContain('the first buy can target 10% from 18 to under 36 hours');
+        expect(panel.text()).toContain('a 35% repeat target drops to 30% if gains cover at least 25%');
+        expect(panel.text()).toContain('gains cover 1/3 to less than 1/2 and over 72 hours remain');
+        expect(panel.text()).toContain('up to 5% from hour 60 to just before hour 96');
+        expect(panel.text()).toContain('a full first sale from 6 to under 24 hours');
+        expect(panel.text()).toContain('at least 240 hours left, no steady recovery and fees from 16% through 18%');
+        expect(panel.text()).toContain('twice both fees combined as net profit');
+        expect(panel.text()).toContain('the 48-hour high is at least 1.5 times the low and over 1.05 times the close');
+        expect(panel.text()).toContain('a steady repeat from 12 to under 24 hours with over 72 hours left');
+        expect(panel.text()).toContain('fees of at least 1/6 of the buy, Smart can target 5% net');
+        expect(panel.text()).toContain('Near a two-day low or after a pullback');
+        expect(panel.text()).toContain('over 120 hours left, Smart can count up to 1/8 of prior gains');
+        expect(panel.text()).toContain('both sustained highs cover costs and the quartiles differ by at most 1%');
+        expect(panel.text()).toContain('maximum order impact no higher than 3.5%');
+        expect(panel.text()).toContain('two-hour downside no higher than 17.5% and delay risk no higher than 4%');
+        expect(panel.text()).toContain('at least 1/3 of the order and 10–15% downside');
+        expect(panel.text()).toContain('1/3 of prior gains against the lower quartile');
+        expect(panel.text()).toContain('At the two-day low in a decline with over 96 hours left');
+        expect(panel.text()).toContain('up to 1/4 at the lower quartile and 1/8 at the lower sustained high');
+        expect(panel.text()).toContain('The weekly high must cover costs after half the downside');
+        expect(panel.text()).toContain('4.5%, 15% and 3% respectively');
+        expect(panel.text()).toContain('over 72 hours left if gains cover at least 25% of the order');
+        expect(panel.text()).toContain('At the 48-hour low, gains must cover the downside and half the fees');
+        expect(panel.text()).toContain('maximum order impact, downside and delay risk capped at 4%, 5% and 1.5%');
+        expect(panel.text()).toContain(
+          'both quartiles and the higher sustained high must cover costs after the full downside'
+        );
+        expect(panel.text()).toContain('With limits of 3.5%, 17.5% and 4%, up to 1/8 of that credit');
+        expect(panel.text()).toContain('gains cover twice the delay risk but fall below 1/4 of the order');
+        expect(panel.text()).toContain('a full first sale from 6 to under 18 hours');
+        expect(panel.text()).toContain('3 times the combined fees if at least 72 hours remain');
+        expect(panel.text()).toContain('fees reach 18% of the buy and the 24-hour high is at least 1.5 times the low');
+        expect(panel.text()).toContain('This extra target does not apply above 19% combined fees.');
+        expect(panel.text()).toContain(
+          'a full first sale from 36 to under 96 hours targets 10% net with at least 96 hours left'
+        );
+        expect(panel.text()).toContain('weekly and 48-hour highs');
+        expect(panel.text()).toContain('Gains covering both fees and at least 20% of a repeat');
+        expect(panel.text()).toContain('both upper-quartile cost checks if over 7 days remain');
+        expect(panel.text()).toContain('maximum order impact is at most 2.5% and two-hour downside is at most 10%');
+        expect(panel.text()).toContain('the loss limit for a repeat is 20% if prior net gains cover at least 20%');
+        expect(panel.text()).not.toContain('at break-even from hour 6.');
+        expect(panel.text()).not.toContain('86% of peak equity');
+        expect(panel.text()).not.toContain('82.5%');
+      }
+      expect(review.text()).toContain('Smart aims to sell 55% first');
+      expect(review.text()).toContain('Above 6% full-sale impact, Smart first sells up to 60%');
+      expect(review.text()).toContain('up to 55% if a 5% reduction in estimated capacity would prevent selling 60%');
+      expect(review.text()).toContain(
+        'if selling all remaining DAI would move the price by more than 5% but at most 8%'
+      );
+      expect(review.text()).toContain('sell (1 − i)/(2 + i) of the remainder next');
+      expect(review.text()).toContain('Both parts must fit the limit');
+      expect(review.text()).toContain('Before hour 24, Smart may require up to 2.5% net on a first sale below half');
+      expect(review.text()).toContain('the buy fee exceeds 8.25% but is at most 8.5%');
+      expect(review.text()).toContain('one buy fee if the portion’s cost covers 5 buy fees');
+      expect(review.text()).toContain(
+        '5% at hour 24 to 14% at hour 32, stays there until hour 40, then falls to 5% by hour 48'
+      );
+      expect(review.text()).not.toContain('half the remainder reduced by that impact');
+      expect(review.text()).not.toContain('two thirds');
+      expect(review.text()).toContain('the buy fee was at most 8.25% and the first sale covers less than half the DAI');
+      expect(review.text()).toContain('one buy fee or 15% of the portion’s cost, whichever is less');
+      expect(review.text()).toContain('5% on the first sale, 10% on an intermediate sale and 15% on the last sale');
+      expect(review.text()).toContain('The 15% target for the last sale applies only from 72 hours after purchase');
+      expect(review.text()).toContain('at least 50% but less than 55% of the opening and the buy fee exceeded 8.25%');
+      expect(review.text()).toContain('a cumulative loss of up to 5% on the share sold, including fees');
+      expect(review.text()).toContain('60 hours after purchase for the first sale and 168 hours for the last');
+      expect(review.text()).toContain('repeat sales with 4–5% impact rounded up to basis points');
+      expect(review.text()).toContain(
+        'cap the required net gain at 20% times the cube of the unused share of that interval'
+      );
+      expect(review.text()).toContain('At 4.5% impact this means 2.5% net. Settlement rules still apply.');
+      expect(review.text()).toContain('In the final 6 hours, settlement can override these targets');
+      expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
     it('defaults to one Smart option, shows its limits and requires approval before saving and starting', async () => {
       const payload = launchPayload();
+      payload.bot.policy.maxPriceImpactPercent = '4';
       const prepare = vi.spyOn(launch, 'prepareLaunch').mockResolvedValue(payload);
       const wrapper = render();
       const form = wrapper.get('[data-testid="smart-launch"]');
@@ -1987,6 +2333,23 @@ describe('BotsPage', () => {
       expect(form.get('[data-testid="smart-start"]').text()).toBe('bots.smartLaunch.start');
       expect(form.text()).toContain('bots.smartLaunch.intro');
       expect(form.text()).toContain('bots.smartLaunch.risk');
+      expect(form.text()).toContain('bots.smartLaunch.depthRisk');
+      expect(form.text()).toContain('bots.studio.smartTwentyTwoTarget');
+      expect(form.text()).not.toContain('bots.studio.smartTwentyOneTarget');
+      expect(form.text()).not.toContain('bots.studio.smartTwentyTarget');
+      expect(form.text()).not.toContain('bots.studio.smartNineteenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartEighteenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartSeventeenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartSixteenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartFifteenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartTwelveTarget');
+      expect(form.text()).not.toContain('bots.studio.smartElevenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartNineTarget');
+      expect(form.text()).not.toContain('bots.studio.smartNineOpeningTarget');
+      expect(form.text()).toContain('bots.studio.smartTenLiquidity');
+      expect(form.text()).toContain('bots.studio.smartElevenRisk');
+      expect(form.text()).not.toContain('bots.studio.smartEightTarget');
+      expect(form.get('.launch-impact').text()).toBe('bots.quant.consent.impact {"value":"5"}');
       expect(form.findAll('dd').map((dd) => dd.text())).toEqual([
         '10 XOR',
         '2 XOR',
@@ -2007,6 +2370,24 @@ describe('BotsPage', () => {
         sessionDurationMs: 14 * 86_400_000,
       });
       expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.smartLaunch.risk');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTwentyTwoSales');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTimingTarget');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTwentyTwoTarget');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartFifteen');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTenLiquidity');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartElevenRisk');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartEightTarget');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartEightOpeningTarget');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTwelveRisk');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartNineTarget');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartNineOpeningTarget');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.orbitTarget');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartRiskTarget');
+      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.orbitRisk');
+      const limits = 'bots.smartLaunch.impact {"normal":"4","sale":"5"}';
+      expect(wrapper.get('[data-testid="quant-consent"]').text()).toContain(limits);
+      expect(wrapper.get('[data-testid="review-limits"]').text()).toContain(limits);
+      expect(wrapper.get('[data-testid="quant-consent"]').text()).not.toContain('bots.quant.consent.impact');
       expect(wrapper.get('[data-testid="review-funding"]').text()).toContain('bots.startFlow.fundingReady');
       expect(wrapper.get('[data-testid="authorize-start"]').attributes('disabled')).toBeDefined();
       await wrapper.get('[data-testid="wallet-password"]').setValue('test-password');
@@ -2041,6 +2422,20 @@ describe('BotsPage', () => {
       await form.get('[data-testid="live-strategy"]').setValue('dip');
       expect(form.text()).toContain('bots.studio.recipes.dip.idea');
       expect(form.text()).not.toContain('bots.smartLaunch.risk');
+      expect(form.text()).not.toContain('bots.smartLaunch.depthRisk');
+      expect(form.text()).not.toContain('bots.studio.smartNineTarget');
+      expect(form.text()).not.toContain('bots.studio.smartTwentyTwoTarget');
+      expect(form.text()).not.toContain('bots.studio.smartTwentyOneTarget');
+      expect(form.text()).not.toContain('bots.studio.smartTwentyTarget');
+      expect(form.text()).not.toContain('bots.studio.smartNineteenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartEighteenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartSeventeenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartSixteenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartFifteenTarget');
+      expect(form.text()).not.toContain('bots.studio.smartTwelveTarget');
+      expect(form.text()).not.toContain('bots.studio.smartTenLiquidity');
+      expect(form.text()).not.toContain('bots.studio.smartElevenRisk');
+      expect(form.find('.launch-impact').exists()).toBe(false);
       expect(
         form
           .findAll('dd')

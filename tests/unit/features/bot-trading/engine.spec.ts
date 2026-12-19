@@ -680,6 +680,7 @@ describe('XOR-funded rule round trips', () => {
     ['super-smart-guarded', '2.3', 'super-smart-curve'],
     ['super-smart-curve', '2.35', 'super-smart-guarded'],
     ['super-smart-orbit', '2.35', 'super-smart-guarded'],
+    ['smart-v2', '2.35', 'super-smart-guarded'],
   ] as const)('binds the %s opening to its own review on reload', (policy, amount, other) => {
     const bot = flexTarget();
     bot.strategy.quotePolicy = policy;
@@ -783,9 +784,9 @@ describe('XOR-funded rule round trips', () => {
       );
   });
 
-  it('recognizes the tapered Orbit repeat at 15% fees after reload, including without a fresh review', () => {
+  it.each(['super-smart-orbit', 'smart-v2'] as const)('restores %s repeats at exactly 15% fees', (policy) => {
     const bot = flexTarget();
-    bot.strategy.quotePolicy = 'super-smart-orbit';
+    bot.strategy.quotePolicy = policy;
     bot.research!.networkFeeXor = '0.15';
     bot.research!.sellNetworkFeeXor = '0.15';
     bot.portfolio.trades = 2;

@@ -24,7 +24,7 @@ const envelopeDigest = (bytes: string) => u8aToHex(sha256AsU8a(hexToU8a(bytes)))
 afterEach(() => vi.useRealTimers());
 
 /** Invented SDK-decoded block data: no keys, real signatures, network, market history or submission. */
-function harness() {
+function harness(buy = false) {
   const bytes = '0x010203040506';
   const txHash = blake2AsHex(hexToU8a(bytes), 256);
   const inclusion = blockHash(100);
@@ -37,9 +37,9 @@ function harness() {
     network,
     intentId: 'reviewed-swap',
     status: 'submitted',
-    inputAsset: kusd,
+    inputAsset: buy ? XOR.address : kusd,
     inputCodec: '2000000000000000000',
-    outputAsset: XOR.address,
+    outputAsset: buy ? kusd : XOR.address,
     minOutputCodec: '210000000000000000',
     feeAsset: XOR.address,
     feeCodec: '100000000000000000',
@@ -68,10 +68,18 @@ function harness() {
     event('liquidityProxy', 'Exchange', [otherAccount, '0', XOR.address, kusd, '999', '999'], 0),
     event('system', 'ExtrinsicSuccess', [], 0),
     event('xorFee', 'FeeWithdrawn', [account, XOR.address, '91000000000000000']),
-    event('liquidityProxy', 'Exchange', [account, '0', kusd, XOR.address, order.inputCodec, '230000000000000000']),
+    event('liquidityProxy', 'Exchange', [
+      account,
+      '0',
+      order.inputAsset,
+      order.outputAsset,
+      order.inputCodec,
+      '230000000000000000',
+    ]),
     event('system', 'ExtrinsicSuccess', []),
   ];
   const events = vi.fn(async () => records);
+  const timestamp = vi.fn(async () => '1797343620000');
   const client = {
     isConnected: true,
     genesisHash: hex(network),
@@ -93,7 +101,9 @@ function harness() {
         })),
       },
     },
-    at: vi.fn(async (_hash: ReturnType<typeof hex>) => ({ query: { system: { events } } })),
+    at: vi.fn(async (_hash: ReturnType<typeof hex>) => ({
+      query: { system: { events }, timestamp: { now: timestamp } },
+    })),
   };
   wallet.api = client;
   const receipt = createBotLiveDependencies({} as BotStorage, {} as PolkaswapAgentApi).receipt;
@@ -105,6 +115,7 @@ function harness() {
     records,
     event,
     events,
+    timestamp,
     client,
     inclusion,
     txHash,
@@ -113,10 +124,70 @@ function harness() {
     },
     read: (candidate: string | undefined = inclusion) => receipt(order, candidate),
     scan: () => receipt(order),
+    timed: (
+      policy: 'smart-v4' | 'smart-v5' | 'smart-v6' | 'smart-v7' | 'smart-v8' | 'smart-v9' | 'smart-v10',
+      candidate?: string
+    ) => receipt(order, candidate, policy),
   };
 }
 
 describe('simple GO canonical finalized receipt adapter', () => {
+  it.each([
+    ['smart-v5', true],
+    ['smart-v5', false],
+    ['smart-v6', true],
+    ['smart-v6', false],
+    ['smart-v7', true],
+    ['smart-v7', false],
+    ['smart-v8', true],
+    ['smart-v9', true],
+    ['smart-v10', true],
+    ['smart-v8', false],
+    ['smart-v9', false],
+    ['smart-v10', false],
+  ] as const)('reads the %s buy timestamp on the matched inclusion block (rescan %s)', async (policy, rescan) => {
+    const h = harness(true);
+    await expect(h.timed(policy, rescan ? undefined : h.inclusion)).resolves.toMatchObject({
+      success: true,
+      finalized: { blockHash: h.inclusion, blockTimestamp: 1797343620000 },
+    });
+    expect(h.client.at).toHaveBeenCalledTimes(1);
+    expect(h.client.at.mock.calls[0][0].toHex()).toBe(h.inclusion);
+    expect(h.events).toHaveBeenCalledOnce();
+    expect(h.timestamp).toHaveBeenCalledOnce();
+  });
+
+  it.each(['smart-v5', 'smart-v6', 'smart-v7', 'smart-v8', 'smart-v9', 'smart-v10'] as const)(
+    'skips the block timestamp on older approvals, %s sales and failed purchases',
+    async (policy) => {
+      const h = harness(true);
+      await expect(h.timed('smart-v4')).resolves.toMatchObject({ success: true });
+      h.records.splice(4, 2, h.event('system', 'ExtrinsicFailed', []));
+      await expect(h.timed(policy)).resolves.toMatchObject({ success: false });
+      expect(h.timestamp).not.toHaveBeenCalled();
+      const sale = harness();
+      await expect(sale.timed(policy)).resolves.toMatchObject({ success: true });
+      expect(sale.timestamp).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['', '0', '-1', '9007199254740992', '1.2', '1e12'])('rejects malformed block time %s', async (time) => {
+    for (const policy of ['smart-v5', 'smart-v6', 'smart-v7', 'smart-v8', 'smart-v9', 'smart-v10'] as const) {
+      const h = harness(true);
+      h.timestamp.mockResolvedValueOnce(time);
+      await expect(h.timed(policy)).rejects.toThrow('bots.errors.receipt');
+    }
+  });
+
+  it('rejects a node change during the same-state purchase timestamp read', async () => {
+    const h = harness(true);
+    h.timestamp.mockImplementationOnce(async () => {
+      wallet.api = null;
+      return '1797343620000';
+    });
+    await expect(h.timed('smart-v5')).rejects.toThrow('bots.errors.session');
+  });
+
   it('credits only the matched finalized extrinsic and its actual output and paid fee', async () => {
     const h = harness();
     const before = structuredClone(h.order);

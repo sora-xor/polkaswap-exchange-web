@@ -31,7 +31,8 @@ export function studioImpactCeiling(replay: StudioReplay, fees?: ResearchFeeSnap
       ...replay.first.fills.map((fill) => fill.impactPercent),
       ...replay.second.fills.map((fill) => fill.impactPercent),
     ],
-    replay.candidate.exitFloor === 'quote-target' ? fees : undefined
+    replay.candidate.exitFloor === 'quote-target' ? fees : undefined,
+    replay.candidate.quotePolicy
   );
 }
 

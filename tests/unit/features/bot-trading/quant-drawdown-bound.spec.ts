@@ -250,7 +250,7 @@ it.each([13, 14])('bounds Curve and Orbit across order sizes and extra profitabl
   const end = latest.timestamps.length;
   expect(latest.timestamps.at(-1)).toBe(Date.UTC(2026, 11, 15, hour));
   const [{ candidate }] = practiceComparison(latest, 14, 2, COSTS, false, 'super-smart-flex').rows;
-  expect(candidate.quotePolicy).toBe('super-smart-orbit');
+  expect(candidate.quotePolicy).toBe('smart-v22');
   const run = (quotePolicy: 'super-smart-curve' | 'super-smart-guarded' | 'super-smart-orbit') =>
     replayQuantCandidate(latest, { ...candidate, quotePolicy }, end - HOURS, end, COSTS, undefined, {
       impactLimit: 4n,

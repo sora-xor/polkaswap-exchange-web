@@ -4,71 +4,149 @@ import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { DexId } from '@/lib/substrate/sdk/dex/consts';
 import type { AgentNodeStatus, AgentSwapPlan, AgentSwapQuote, PolkaswapAgentApi } from '@/features/agent-trading/types';
 import { codec, fromCodec, percent, toCodec } from './amounts';
-import { decimalRatio, parseBotPrice } from './engine';
-import { canFundLiquidation, liquidationMark, type LiquidationMark } from './liquidation';
-import { assertMarketQuote, passesPaperQuotePolicy } from './policy';
-import { isPracticeDai, isSuperSmartPolicy, usesGuardedRules } from './quote-target';
+import { decimalRatio, hasStagedExitTime, parseBotPrice, smartSaleAllowed } from './engine';
+import { impactBps } from './guarded-order';
+import {
+  canFundLiquidation,
+  canSplitSale,
+  liquidationMark,
+  partialInput,
+  saleBand,
+  validStagedHolding,
+  type LiquidationMark,
+} from './liquidation';
+import { assertMarketQuote, assertSmartRoute, maySplitSale, passesPaperQuotePolicy } from './policy';
+import {
+  isPracticeDai,
+  isSuperSmartPolicy,
+  usesGuardedRules,
+  usesOrbitRules,
+  usesDepthExits,
+  usesStagedExits,
+} from './quote-target';
 import type { BotAsset, BotCandle, BotDefinition } from './types';
 
 const TIMEOUT_MS = 5000;
 
 /**
- * Price one existing DAI position from an account-independent plan. The voluntary sale target has
- * no bearing on its value. Malformed, stale or mismatched evidence cannot credit the portfolio.
+ * A paper sale leaves the real XYK pool untouched. Price all DAI sold from this lot ahead of
+ * the next portion on its freshly quoted curve. With input q and impact i, the DAI reserve
+ * is t = q(1-i)/i. Rounding impact up and t down reduces the credit. Live reserves already
+ * reflect actual fills. Keep the SDK quote and impact checks intact in both modes.
+ */
+export function paperSaleMinimum(bot: BotDefinition, quote: AgentSwapQuote): string {
+  const p = bot.portfolio;
+  if (bot.mode !== 'paper' || !usesDepthExits(bot.strategy.quotePolicy) || p.openLotDaiCodec === undefined)
+    return quote.minMaxCodec;
+  if (!validStagedHolding(bot)) throw new Error('bots.errors.quote');
+  assertSmartRoute(bot, { action: 'sell', amount: quote.amountIn, reason: 'bots.rules.exitMatch' }, quote);
+  const input = codec(quote.amountInMeta.codec);
+  const held = codec(p.holdings[bot.assetOut.address]);
+  const sold = codec(p.openLotDaiCodec) - held;
+  const ideal = codec(quote.amountWithoutImpactMeta.codec);
+  const output = codec(quote.amountOutMeta.codec);
+  const minimum = codec(quote.minMaxCodec);
+  const impact = impactBps(ideal - output, ideal);
+  if (!impact || input > held || !minimum || minimum > output) throw new Error('bots.errors.quote');
+  const reserve = (input * (10000n - impact)) / impact;
+  if (!reserve) throw new Error('bots.errors.quote');
+  // Earlier sales reduce XOR reserves by t/(t+sold) and increase the input reserve by sold.
+  return ((minimum * reserve * (reserve + input)) / ((reserve + sold) * (reserve + input + sold))).toString();
+}
+
+/** Validate the plan and fee independently of the sale size, impact ceiling and voluntary target. */
+function salePlan(bot: BotDefinition, plan: AgentSwapPlan, node: AgentNodeStatus, now: number, input: bigint) {
+  assertNode(node, bot);
+  const amount = fromCodec(input.toString(), bot.assetOut.decimals);
+  const { quote, network, fees } = plan;
+  const fee = fees[0];
+  if (
+    plan.mode !== 'unsigned' ||
+    plan.requiresWallet !== false ||
+    plan.canExecute !== false ||
+    !Number.isSafeInteger(now) ||
+    !Number.isSafeInteger(plan.plannedAt) ||
+    !Number.isSafeInteger(plan.expiresAt) ||
+    plan.plannedAt < 0 ||
+    plan.plannedAt > now ||
+    plan.expiresAt <= now ||
+    network.genesisHash !== bot.network ||
+    network.genesisHash !== node.genesisHash ||
+    network.runtimeSpecVersion !== node.runtimeSpecVersion ||
+    !Number.isSafeInteger(network.blockNumber) ||
+    network.blockNumber < 1 ||
+    network.blockNumber > node.blockNumber ||
+    fees.length !== 1 ||
+    !['static', 'payment-info', 'finalized-runtime'].includes(fee.source) ||
+    fee.asset.address !== XOR.address ||
+    fee.asset.decimals !== XOR.decimals ||
+    !codec(fee.amountCodec) ||
+    toCodec(fee.amount, XOR.decimals) !== fee.amountCodec ||
+    quote.raw.amount !== quote.amountOutMeta.codec ||
+    quote.raw.amountWithoutImpact !== quote.amountWithoutImpactMeta.codec
+  )
+    throw new Error('bots.errors.quote');
+  assertMarketQuote(quote, bot.assetOut, bot.assetIn, amount);
+  const magnitude = quote.priceImpact.replace(/^-/, '');
+  const impact = percent(magnitude);
+  const ideal = codec(quote.raw.amountWithoutImpact);
+  // SDK output impact is rounded away from zero. An understated impact cannot justify a sale.
+  if (
+    codec(quote.raw.amount) > ideal ||
+    (ideal - codec(quote.raw.amount)) * 100n * 10n ** 18n > ideal * codec(impact.toCodecString())
+  )
+    throw new Error('bots.errors.quote');
+  return { amount, magnitude, sellFee: codec(fee.amountCodec), minimum: codec(paperSaleMinimum(bot, quote)) };
+}
+
+/** An invalid full quote must never authorize a smaller order. Both plans must still be current at valuation. */
+export function maySplitPlan(bot: BotDefinition, plan: AgentSwapPlan, node: AgentNodeStatus, now: number): boolean {
+  try {
+    if (!canSplitSale(bot) || plan.warnings.some((warning) => warning.severity === 'critical')) return false;
+    const { magnitude } = salePlan(bot, plan, node, now, codec(bot.portfolio.holdings[bot.assetOut.address]));
+    if (!maySplitSale(bot, plan.quote)) return false;
+    const input = partialInput(bot, magnitude);
+    return input > 0n && hasStagedExitTime(bot, input, now);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Price one existing position without accessing a wallet. Credit a partial only from its own quote
+ * after a verified full-size impact breach. Nothing is assumed about the next quote or the remainder.
  */
 export function paperLiquidation(
   bot: BotDefinition,
   plan: AgentSwapPlan,
   node: AgentNodeStatus,
-  now: number
+  now: number,
+  fullPlan?: AgentSwapPlan
 ): LiquidationMark {
   const held = codec(bot.portfolio.holdings[bot.assetOut.address] ?? '0');
   if (!held) return liquidationMark(held);
-  const amount = fromCodec(held.toString(), bot.assetOut.decimals);
   try {
-    assertNode(node, bot);
-    const { quote, network, fees } = plan;
-    const fee = fees[0];
     if (
-      plan.mode !== 'unsigned' ||
-      plan.requiresWallet !== false ||
-      plan.canExecute !== false ||
-      !Number.isSafeInteger(plan.plannedAt) ||
-      !Number.isSafeInteger(plan.expiresAt) ||
-      plan.plannedAt > now ||
-      plan.expiresAt <= now ||
-      network.genesisHash !== bot.network ||
-      network.genesisHash !== node.genesisHash ||
-      network.runtimeSpecVersion !== node.runtimeSpecVersion ||
-      !Number.isSafeInteger(network.blockNumber) ||
-      network.blockNumber < 1 ||
-      network.blockNumber > node.blockNumber ||
-      fees.length !== 1 ||
-      !['static', 'payment-info', 'finalized-runtime'].includes(fee.source) ||
-      fee.asset.address !== XOR.address ||
-      fee.asset.decimals !== XOR.decimals ||
-      !codec(fee.amountCodec) ||
-      toCodec(fee.amount, XOR.decimals) !== fee.amountCodec ||
-      quote.raw.amount !== quote.amountOutMeta.codec ||
-      quote.raw.amountWithoutImpact !== quote.amountWithoutImpactMeta.codec
+      fullPlan &&
+      (!maySplitPlan(bot, fullPlan, node, now) ||
+        plan.plannedAt < fullPlan.plannedAt ||
+        plan.network.blockNumber < fullPlan.network.blockNumber)
     )
       return liquidationMark(held);
-    assertMarketQuote(quote, bot.assetOut, bot.assetIn, amount);
-    const sellFee = codec(fee.amountCodec);
-    const impact = percent(quote.priceImpact.replace(/^-/, ''));
-    const ideal = codec(quote.raw.amountWithoutImpact);
-    // SDK output impact is rounded away from zero. An understated impact cannot justify a sale.
-    if (
-      codec(quote.raw.amount) > ideal ||
-      (ideal - codec(quote.raw.amount)) * 100n * 10n ** 18n > ideal * codec(impact.toCodecString())
-    )
-      return liquidationMark(held);
+    const fullSaleImpactPercent = fullPlan?.quote.priceImpact.replace(/^-/, '');
+    const input = fullPlan ? partialInput(bot, fullSaleImpactPercent) : held;
+    const { amount, magnitude, sellFee, minimum } = salePlan(bot, plan, node, now, input);
     const allowed =
-      canFundLiquidation(bot, held, sellFee) &&
-      passesPaperQuotePolicy(bot, { action: 'sell', amount, reason: 'bots.rules.exitMatch' }, quote) &&
-      impact.lte(percent('14.99')) &&
+      passesPaperQuotePolicy(
+        bot,
+        { action: 'sell', amount, reason: 'bots.rules.exitMatch', fullSaleImpactPercent },
+        plan.quote
+      ) &&
+      (usesStagedExits(bot.strategy.quotePolicy)
+        ? smartSaleAllowed(bot, input, minimum, sellFee, magnitude, fullSaleImpactPercent, now)
+        : canFundLiquidation(bot, held, sellFee) && saleBand(bot, magnitude) === 'ordinary') &&
       !plan.warnings.some((warning) => warning.severity === 'critical');
-    return liquidationMark(held, codec(quote.minMaxCodec), sellFee, allowed);
+    return liquidationMark(held, minimum, sellFee, allowed, input);
   } catch {
     return liquidationMark(held);
   }
@@ -104,7 +182,7 @@ function marketInput(bot: BotDefinition, quote: AgentSwapQuote): { input: FPNumb
   const isXor = (asset: BotAsset) =>
     asset.address === XOR.address && asset.decimals === XOR.decimals && asset.symbol === XOR.symbol;
   if (
-    (bot.mode !== 'paper' && !(bot.mode === 'live' && bot.strategy.quotePolicy === 'super-smart-orbit')) ||
+    (bot.mode !== 'paper' && !(bot.mode === 'live' && usesOrbitRules(bot.strategy.quotePolicy))) ||
     bot.status !== 'running' ||
     bot.goal ||
     bot.goalState ||

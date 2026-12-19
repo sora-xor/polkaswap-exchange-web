@@ -75,7 +75,8 @@ export function practiceTemplate(
   bot.name = name.slice(0, 80);
   bot.policy.maxPriceImpactPercent = quantImpactCeilingFrom(
     [row.replay.maxImpactPercent, ...row.replay.fills.map((fill) => fill.impactPercent)],
-    row.candidate.exitFloor === 'quote-target' ? fees : undefined
+    row.candidate.exitFloor === 'quote-target' ? fees : undefined,
+    row.candidate.quotePolicy
   );
   bot.policy.maxTradeCodec[asset.address] = toCodec(
     decimalRatio(new FPNumber(row.capital, 36), parseBotPrice(row.latestClose)).value.toFixed(asset.decimals, 0),

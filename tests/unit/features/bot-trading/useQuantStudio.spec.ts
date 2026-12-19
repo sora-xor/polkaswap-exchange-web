@@ -168,7 +168,7 @@ describe('useQuantStudio', () => {
     assets.value = ASSETS;
     await settle(studio);
     expect(studio.state.value).toEqual(defaultStudioState('super-smart-flex'));
-    expect(studio.replay.value?.candidate.quotePolicy).toBe('super-smart-orbit');
+    expect(studio.replay.value?.candidate.quotePolicy).toBe('smart-v22');
     assets.value = ASSETS.filter((item) => item.address !== XOR.address);
     expect(studio.state.value).toEqual(defaultStudioState('dip'));
   }, 30_000);

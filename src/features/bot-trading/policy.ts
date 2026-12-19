@@ -2,10 +2,11 @@ import { Consts, LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/co
 import { FPNumber } from '@/lib/substrate/math';
 import { DexId } from '@/lib/substrate/sdk/dex/consts';
 import { canonicalizeAgentIntent, createAgentDigest, createAgentIntentId } from '@/features/agent-trading/intent';
-import { codec, percent, toCodec } from './amounts';
+import { codec, fromCodec, percent, toCodec } from './amounts';
 import { sameBotAccount } from './account-identity';
 import { assertTradeFunds } from './allocation';
 import { isLiveSmart, validateStrategy } from './engine';
+import { canSplitSale, partialInput, saleBand } from './liquidation';
 import { evaluateBotGoal } from './goals';
 import {
   DYNAMIC_BID_LIMIT_PERCENT,
@@ -13,6 +14,10 @@ import {
   isDynamicPolicy,
   isReboundPolicy,
   requiresLowImpact,
+  saleImpactLimit,
+  usesDepthExits,
+  usesStagedExits,
+  usesTimingRules,
   withinReboundBidImpact,
 } from './quote-target';
 import type { BotAsset, BotDefinition, BotOrder, BotSession, TradeProposal } from './types';
@@ -28,6 +33,14 @@ export function consentIdentity(bot: BotDefinition): string {
     strategy: bot.strategy,
     ...(isLiveSmart(bot)
       ? { smartDenominator: bot.smartDenominator, research: bot.research, extendedSession: bot.extendedSession }
+      : {}),
+    ...(usesStagedExits(bot.strategy.quotePolicy)
+      ? {
+          saleImpactLimitBps: saleImpactLimit(
+            bot.strategy.quotePolicy,
+            codec(toCodec(bot.policy.maxPriceImpactPercent, 18)) / 10n ** 16n
+          ).toString(),
+        }
       : {}),
     initialAllocation: bot.portfolio.initial,
     ...(bot.discoveryCampaignId ? { discoveryCampaignId: bot.discoveryCampaignId } : {}),
@@ -49,6 +62,7 @@ export function consentIdentity(bot: BotDefinition): string {
 /** Resolve a directional proposal into the exact token pair and positive input base units. */
 export function proposalInput(bot: BotDefinition, proposal: TradeProposal) {
   if (!['buy', 'sell'].includes(proposal.action)) throw new Error('bots.errors.proposal');
+  if (proposal.action === 'buy' && bot.portfolio.stressedExit) throw new Error('bots.errors.policy');
   const input = proposal.action === 'buy' ? bot.assetIn : bot.assetOut;
   const output = proposal.action === 'buy' ? bot.assetOut : bot.assetIn;
   const inputCodec = toCodec(proposal.amount, input.decimals);
@@ -176,7 +190,7 @@ export function assertMarketQuote(quote: AgentSwapQuote, input: BotAsset, output
 }
 
 /** Require the SDK's direct XOR/DAI XYK route, including the fee on the XOR side and conservative impact. */
-function assertSmartRoute(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): void {
+export function assertSmartRoute(bot: BotDefinition, proposal: TradeProposal, quote: AgentSwapQuote): void {
   const buy = proposal.action === 'buy';
   const input = buy ? bot.assetIn : bot.assetOut;
   const output = buy ? bot.assetOut : bot.assetIn;
@@ -228,7 +242,11 @@ function withinImpactLimit(bot: BotDefinition, proposal: TradeProposal, quote: A
     validateStrategy(bot);
     assertSmartRoute(bot, proposal, quote);
     percent(quote.request.slippageTolerance);
-    if (proposal.action === 'sell' && bot.portfolio.holdings[input.address] !== inputCodec)
+    if (
+      proposal.action === 'sell' &&
+      bot.portfolio.holdings[input.address] !== inputCodec &&
+      codec(inputCodec) !== partialInput(bot, proposal.fullSaleImpactPercent)
+    )
       throw new Error('bots.errors.policy');
   }
   const impact = new FPNumber(quote.priceImpact);
@@ -254,10 +272,44 @@ function withinImpactLimit(bot: BotDefinition, proposal: TradeProposal, quote: A
   ) {
     throw new Error('bots.errors.policy');
   }
+  if (usesStagedExits(bot.strategy.quotePolicy) && proposal.action === 'sell') {
+    if (
+      bot.portfolio.holdings[input.address] !== inputCodec &&
+      codec(inputCodec) !== partialInput(bot, proposal.fullSaleImpactPercent)
+    )
+      return false;
+    if (
+      usesDepthExits(bot.strategy.quotePolicy) &&
+      bot.portfolio.holdings[input.address] === inputCodec &&
+      proposal.fullSaleImpactPercent !== undefined
+    )
+      return false;
+    return saleBand(bot, quote.priceImpact.replace(/^-/, '')) !== 'blocked';
+  }
   if (impact.abs().gt(percent(bot.policy.maxPriceImpactPercent))) return false;
   if (smart && proposal.action === 'sell') return !impact.abs().gt(percent('14.99'));
   if (smart && codec(quote.amountOutMeta.codec) > codec(bot.policy.maxTradeCodec[output.address])) return false;
   return true;
+}
+
+/** Only a validated, over-limit full-lot quote can justify asking for a smaller sale. */
+export function maySplitSale(bot: BotDefinition, quote: AgentSwapQuote): boolean {
+  if (!canSplitSale(bot)) return false;
+  const amount = fromCodec(bot.portfolio.holdings[bot.assetOut.address], bot.assetOut.decimals);
+  const sale = { action: 'sell', amount, reason: 'bots.rules.exitMatch' } as const;
+  assertMarketQuote(quote, bot.assetOut, bot.assetIn, amount);
+  if (passesPaperQuotePolicy(bot, sale, quote)) return false;
+  // An exaggerated or rounded impact alone cannot authorize a partial order.
+  const ideal = codec(quote.amountWithoutImpactMeta.codec);
+  const output = codec(quote.amountOutMeta.codec);
+  const impact = quote.priceImpact.replace(/^-/, '');
+  // The full quote chooses a v4 fraction. An overstated SDK impact must not authorize a smaller sale.
+  if (usesDepthExits(bot.strategy.quotePolicy)) {
+    const bps = ((ideal - output) * 10000n + ideal - 1n) / ideal;
+    const unit = 10n ** 16n;
+    if (bps !== (codec(toCodec(impact, 18)) + unit - 1n) / unit || !partialInput(bot, impact)) return false;
+  }
+  return (ideal - output) * 100n > ideal * 5n && saleBand(bot, impact) === 'blocked';
 }
 
 /** Signing and ordinary trading require a valid quote within the approved impact ceiling. */
@@ -288,9 +340,11 @@ export function passesPaperQuotePolicy(bot: BotDefinition, proposal: TradePropos
   percent(magnitude);
   percent(quote.request.slippageTolerance);
   const allowed = withinImpactLimit(bot, proposal, quote);
-  toCodec(quote.amountOut, quote.assetOut.decimals);
+  const quoted = codec(toCodec(quote.amountOut, quote.assetOut.decimals));
   if (allowed && proposal.action === 'buy' && isReboundPolicy(bot.strategy.quotePolicy)) {
     const policy = bot.strategy.quotePolicy;
+    // A better fill can exceed the reviewed DAI sale cap even if the slippage minimum fits.
+    if (usesTimingRules(policy) && quoted > codec(bot.policy.maxTradeCodec[bot.assetOut.address] ?? '0')) return false;
     if (
       hasVariableOpening(policy) &&
       requiresLowImpact(

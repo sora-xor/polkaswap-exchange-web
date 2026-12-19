@@ -4,6 +4,7 @@ import { PageNames } from '@/consts/navigation';
 import { DAI, PSWAP, VAL, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { toCodec } from '@/features/bot-trading/amounts';
 import QuantPractice from '@/features/bot-trading/components/quant/QuantPractice.vue';
+import * as practice from '@/features/bot-trading/quant-practice';
 import { practiceComparison } from '@/features/bot-trading/quant-practice';
 import { decodeStudioLink, defaultStudioState, studioCandidate } from '@/features/bot-trading/quant-studio';
 import type { QuantDeployPayload } from '@/features/bot-trading/quant-deploy';
@@ -25,18 +26,24 @@ const NOW = END + 7 * 60_000;
 const choices = [PSWAP, VAL];
 
 /** Identical warm-up, then a brief dip in one pool and a longer dip in the other. */
-function market(asset: BotAsset, pattern: number[], hours = 336): QuantMarket {
+function market(asset: BotAsset, pattern: number[], hours = 336, reserve = 30n): QuantMarket {
   const prices = [...Array<number>(hours - pattern.length).fill(3), ...pattern];
   return {
     asset,
     timestamps: prices.map((_, index) => END - (prices.length - 1 - index) * HOUR),
-    xorReserves: prices.map((price) => BigInt(price) * 30n * 10n ** 18n),
-    tokenReserves: prices.map(() => 30n * 10n ** 18n),
+    xorReserves: prices.map((price) => BigInt(price) * reserve * 10n ** 18n),
+    tokenReserves: prices.map(() => reserve * 10n ** 18n),
     closeUnits: prices.map((price) => BigInt(price) * 10n ** 36n),
     closes: Float64Array.from(prices),
-    medianXorDepth: 90,
+    medianXorDepth: Number(3n * reserve),
   };
 }
+/** A sustained discount after a two-price range gives Smart enough history to enter. */
+function smartDip(reserve = 30n): QuantMarket {
+  const higher = Array.from({ length: 144 }, (_, i) => (i % 2 ? 4 : 5));
+  return market(DAI, [...higher, ...Array<number>(360).fill(3)], 1008, reserve);
+}
+
 const pools = [market(PSWAP, [2, 3, 3, 4, 3]), market(VAL, [2, 2, 3, 4, 4, 3])];
 const study: QuantLoopResult = {
   version: 1,
@@ -171,7 +178,8 @@ describe('QuantPractice', () => {
     expect(wrapper.find('[data-testid="practice-super-smart-flex"]').exists()).toBe(false);
     expect(get('smart').text()).toBe('bots.studio.recipes.super-smart-flex.name');
     expect(get('smart-overview').text()).toContain('bots.studio.smartTarget');
-    expect(get('smart-overview').text()).toContain('bots.studio.orbitRecoveryTarget');
+    expect(get('smart-overview').text()).toContain('bots.studio.smartTwentyTwoTarget');
+    expect(get('smart-overview').text()).not.toContain('bots.studio.orbitRecoveryTarget');
     const smartNet = get('net').text();
     await get('compare').trigger('click');
     expect(get('net').text()).toBe(smartNet);
@@ -180,7 +188,8 @@ describe('QuantPractice', () => {
     expect(wrapper.find('[data-testid="practice-row-super-smart"]').exists()).toBe(false);
     expect(get('row-super-smart-flex').attributes('aria-pressed')).toBe('true');
     expect(get('detail').text()).toContain('bots.studio.smartTarget');
-    expect(get('detail').text()).toContain('bots.studio.orbitRecoveryTarget');
+    expect(get('detail').text()).toContain('bots.studio.smartTwentyTwoTarget');
+    expect(get('detail').text()).not.toContain('bots.studio.orbitRecoveryTarget');
     const smartLink = wrapper.getComponent(RouterLinkStub).props('to');
     expect(decodeStudioLink(typeof smartLink === 'string' ? smartLink : smartLink.query.studio)).toEqual({
       market: 'DAI',
@@ -349,10 +358,10 @@ describe('QuantPractice', () => {
         sellRoute: [DAI.address, XOR.address],
       })),
     });
-    expect(get('bids-recovery-range').text()).toBe('1');
+    expect(get('bids-recovery-range').text()).toBe('0');
     expect(get('bids-recovery-swing').text()).toBe('0');
     expect(get('bids-confirmed').text()).toBe('0');
-    expect(get('smart-bid').text()).toContain('bots.studio.recipes.recovery-range.name');
+    expect(wrapper.find('[data-testid="practice-smart-bid"]').exists()).toBe(false);
     const original = get('net').text();
     await get('compare').trigger('click');
     await get('row-recovery-swing').trigger('click');
@@ -368,7 +377,7 @@ describe('QuantPractice', () => {
   });
 
   it('shows the same Smart replay in both views and restores it after a reversal', async () => {
-    const dai = market(DAI, Array<number>(121).fill(2), 1008);
+    const dai = smartDip();
     const all = practiceComparison(dai, 14, 2, study.costs).rows;
     const single = practiceComparison(dai, 14, 2, study.costs, false, 'super-smart-flex').rows;
     expect(single).toEqual([all[0]]);
@@ -382,11 +391,14 @@ describe('QuantPractice', () => {
         .map((p) => p.text())
     ).toEqual([
       'bots.studio.recipes.super-smart-flex.idea',
-      'bots.studio.orbitTarget',
-      'bots.studio.orbitRisk',
+      'bots.studio.smartTwentyTwoSales',
+      'bots.studio.smartTwentyTwoTarget',
+      'bots.studio.smartTenLiquidity',
+      'bots.studio.smartElevenRisk',
+      'bots.studio.smartTimingTarget',
+      'bots.studio.smartTwelveRisk',
       'bots.studio.superSmartTarget',
       'bots.studio.smartTarget',
-      'bots.studio.orbitRecoveryTarget',
     ]);
     expect(get('bids-recovery-range').text()).toBe('1');
     expect(get('smart-bid').text()).toContain('bots.studio.recipes.recovery-range.name');
@@ -411,8 +423,37 @@ describe('QuantPractice', () => {
     expect(wrapper.find('table').exists()).toBe(false);
   });
 
+  it.each(['quoted', 'blocked'] as const)(
+    'discloses how much of an open position is valued when a half sale is %s',
+    (status) => {
+      const dai = market(DAI, Array<number>(121).fill(2), 1008);
+      const result = practiceComparison(dai, 14, 2, study.costs, false, 'super-smart-flex');
+      const row = result.rows[0];
+      row.openAmount = '7.000000000000000001';
+      row.replay.equity.at(-1)!.liquidation = {
+        status,
+        heldDaiCodec: toCodec(row.openAmount, 18),
+        quotedDaiCodec: toCodec('3.5', 18),
+        netXorCodec: toCodec('1.1', 18),
+        creditedXorCodec: status === 'blocked' ? '0' : toCodec('1.1', 18),
+      };
+      const mock = vi.spyOn(practice, 'practiceComparison').mockReturnValue(result);
+      try {
+        const { wrapper, get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
+        expect(get('open').text()).toBe(
+          status === 'blocked'
+            ? 'bots.studio.positionUnpriced 7.000000 DAI'
+            : 'bots.studio.positionPartial 7.000000000000000001 DAI 3.5'
+        );
+        wrapper.unmount();
+      } finally {
+        mock.mockRestore();
+      }
+    }
+  );
+
   it('shows the base order, reviews the dynamic maximum and invalidates the quote on switching', async () => {
-    const dai = market(DAI, Array<number>(121).fill(2), 1008);
+    const dai = smartDip();
     const loadFees = vi.fn(async () => ({
       ...quote,
       amountIn: '3',
@@ -430,9 +471,12 @@ describe('QuantPractice', () => {
     await get('smart').trigger('click');
     expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
     expect(get('estimate').text()).toContain('2 XOR');
-    expect(get('smart-overview').text()).toContain('bots.studio.orbitTarget');
-    expect(get('smart-overview').text()).toContain('bots.studio.orbitRisk');
-    expect(get('size-range').text()).toContain('2.000000 XOR');
+    expect(get('smart-overview').text()).toContain('bots.studio.smartTwentyTwoTarget');
+    expect(get('smart-overview').text()).not.toContain('bots.studio.smartNineTarget');
+    expect(get('smart-overview').text()).not.toContain('bots.studio.smartNineOpeningTarget');
+    expect(get('smart-overview').text()).toContain('bots.studio.smartTwentyTwoSales');
+    expect(get('smart-overview').text()).not.toContain('bots.studio.orbitRisk');
+    expect(get('size-range').text()).toContain('1.125000 XOR');
     await click();
     expect(reviewed()).toBe(true);
     await get('compare').trigger('click');
@@ -443,23 +487,16 @@ describe('QuantPractice', () => {
     expect(wrapper.emitted('paper')).toBeUndefined();
     await click();
     const payload = wrapper.emitted<[QuantDeployPayload]>('paper')![0][0];
-    expect(payload.bot.strategy).toMatchObject({ quotePolicy: 'super-smart-orbit', amount: '3' });
+    expect(payload.bot.strategy).toMatchObject({ quotePolicy: 'smart-v22', amount: '3' });
     expect(payload.bot.policy.maxTradeCodec[XOR.address]).toBe(toCodec('3', 18));
     expect(payload.settings.tradePercent).toBe(30);
   });
 
   it.each([
-    [1n, '2.000000 XOR'],
-    [2n, '2.350000 XOR'],
-  ] as const)('displays only filled sizes at %sx pool depth', async (depth, expected) => {
-    const dai = market(
-      DAI,
-      [...Array.from({ length: 144 }, (_, i) => (i % 2 ? 4 : 5)), ...Array<number>(360).fill(3)],
-      1008
-    );
-    // At the original depth 2.35 XOR breaches the opening impact limit.
-    dai.xorReserves = dai.xorReserves.map((amount) => amount * depth);
-    dai.tokenReserves = dai.tokenReserves.map((amount) => amount * depth);
+    [18n, '1.000000 XOR'],
+    [30n, '1.125000 XOR'],
+  ] as const)('displays only filled sizes with %s DAI in the pool', async (depth, expected) => {
+    const dai = smartDip(depth);
     const { get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
     await get('smart').trigger('click');
     expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
@@ -468,11 +505,11 @@ describe('QuantPractice', () => {
   });
 
   it.each([
-    [5, '2.000000 XOR'],
-    [6, '1.500000 XOR'],
+    [5, '1.000000 XOR'],
+    [6, '1.000000 XOR'],
   ] as const)(
-    'shows the Guarded size after repeated drops from %i to 2 without lowering the reviewed maximum',
-    async (high, size) => {
+    'shows a smaller order after repeated drops from %i to 2 without lowering the reviewed maximum',
+    async (high, expected) => {
       const volatile = Array.from({ length: 12 }, () => [2, 2, high, high]).flat();
       const dai = market(DAI, [...Array<number>(160).fill(high), ...volatile, ...Array<number>(336).fill(2)], 1008);
       const { get } = render({
@@ -483,14 +520,14 @@ describe('QuantPractice', () => {
       });
       await get('smart').trigger('click');
       expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
-      expect(get('size-range').text()).toContain(size);
+      expect(get('size-range').text()).toContain(expected);
     }
   );
 
   it('shows unsold Guarded DAI at zero credit when a thin exit blocks the whole lot', async () => {
-    const dai = market(DAI, Array<number>(121).fill(2), 1008);
+    const dai = smartDip();
     // Remove liquidity before settlement without changing the price.
-    dai.xorReserves.fill(2n * 10n ** 18n, -36);
+    dai.xorReserves.fill(3n * 10n ** 18n, -36);
     dai.tokenReserves.fill(10n ** 18n, -36);
     const { get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
     await get('smart').trigger('click');
@@ -538,7 +575,7 @@ describe('QuantPractice', () => {
     expect(loadFees).toHaveBeenCalledTimes(3);
     expect(wrapper.emitted<[QuantDeployPayload]>('paper')![0][0]).toMatchObject({
       sessionDurationMs: 14 * 86_400_000,
-      bot: { mode: 'paper', status: 'idle', strategy: { quotePolicy: 'super-smart-orbit', amount: '3' } },
+      bot: { mode: 'paper', status: 'idle', strategy: { quotePolicy: 'smart-v22', amount: '3' } },
     });
   });
 
@@ -571,7 +608,7 @@ describe('QuantPractice', () => {
         strategy: {
           positionMode: 'round-trip',
           exitFloor: 'quote-target',
-          quotePolicy: 'super-smart-orbit',
+          quotePolicy: 'smart-v22',
           amount: '3',
         },
       },

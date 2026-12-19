@@ -7,11 +7,14 @@ import { api as walletApi } from '@/lib/soraneo-wallet/src/api';
 import { getWallet, isInternalSource } from '@/lib/soraneo-wallet/src/services/wallet';
 import { SoraPrefix } from '@/lib/substrate/sdk/apiAccount';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
-import { codec, toCodec } from './amounts';
+import { codec, fromCodec, toCodec } from './amounts';
 import { botAccountKey, sameBotAccount } from './account-identity';
 import { assertTradeFunds } from './allocation';
 import { assessGoalTradeAdmission } from './goalAdmission';
-import { fetchBotMarketSnapshot } from './market';
+import { fetchBotMarketSnapshot, maySplitPlan } from './market';
+import { canSplitSale, partialInput, saleBand } from './liquidation';
+import { usesStagedExits, usesTimingRules } from './quote-target';
+import { pausedByUser } from './run-continuity';
 import { fetchBotHistory } from './history';
 import { readHistoryIdentity } from './playground-history';
 import { readFinalizedDiscoveryCampaignMark } from './campaign-mark';
@@ -35,7 +38,7 @@ import {
   validatePolicy,
 } from './policy';
 import type { BotAsset, BotCandle, BotDefinition, BotOrder, BotSession, TradeProposal } from './types';
-import { acceptsPaperQuote, evaluateStrategy, isLiveSmart, type PaperFill } from './engine';
+import { acceptsPaperQuote, evaluateStrategy, isLiveSmart, requiredSmartCloses, type PaperFill } from './engine';
 import type { BotSettlement, BotStorage, DiscoveryCampaignStorage, GoalEnabledBotStorage } from './storage';
 import type { GoalLiveDependencies, GoalLiveExecutor } from './goal-live';
 import type { GoalExecutionBot } from './goal-execution-types';
@@ -71,7 +74,11 @@ export interface BotLiveDependencies {
   signer(bot: BotDefinition, password?: string): Promise<SessionSigner>;
   build(prepared: AgentPreparedSwap): Extrinsic;
   block(): Promise<number>;
-  receipt(order: BotOrder, candidateBlockHash?: string): Promise<BotSettlement | null>;
+  receipt(
+    order: BotOrder,
+    candidateBlockHash?: string,
+    policy?: BotDefinition['strategy']['quotePolicy']
+  ): Promise<BotSettlement | null>;
   acquire(key: string): Promise<() => void>;
   /** Explicit application dependency. A marker or public certificate alone never enables goal execution. */
   goal?: {
@@ -148,8 +155,7 @@ export function parseBotReceipt(order: BotOrder, records: readonly BotChainEvent
 
 /** Hash the exact serialized signed envelope for independent finalized inclusion checks. */
 export function botSignedEnvelopeDigest(signedHex: string): string {
-  if (!/^0x(?:[0-9a-f]{2})+$/i.test(signedHex) || signedHex.length > 8194)
-    throw new Error('bots.errors.receipt');
+  if (!/^0x(?:[0-9a-f]{2})+$/i.test(signedHex) || signedHex.length > 8194) throw new Error('bots.errors.receipt');
   return u8aToHex(sha256AsU8a(hexToU8a(signedHex))).slice(2);
 }
 
@@ -181,7 +187,9 @@ export function createBotLiveDependencies(storage: BotStorage, agent: PolkaswapA
     acquire: acquireBrowserLease,
     block: async () => (await walletApi.api.rpc.chain.getHeader()).number.toNumber(),
     balances: async (bot) => {
-      const bots = (await storage.listBots()).filter((b) => sameBotAccount(b.account, bot.account) && b.network === bot.network);
+      const bots = (await storage.listBots()).filter(
+        (b) => sameBotAccount(b.account, bot.account) && b.network === bot.network
+      );
       const addresses = [...new Set([bot, ...bots].flatMap((b) => Object.keys(b.portfolio.holdings)))];
       const entries = await Promise.all(
         addresses.map(async (address) => {
@@ -201,8 +209,7 @@ export function createBotLiveDependencies(storage: BotStorage, agent: PolkaswapA
       if (isInternalSource(source as AppWallet)) {
         const accounts = walletApi.keyring.accounts.subject.getValue();
         const json = Object.values(accounts).find((entry) => sameBotAccount(entry.json.address, bot.account))?.json as
-          | KeyringPair$Json
-          | undefined;
+          KeyringPair$Json | undefined;
         if (!json?.encoded || !password) throw new Error('bots.errors.wallet');
         // createFromJson never adds to the global wallet keyring or persists this private pair.
         pair = new Keyring({ ss58Format: SoraPrefix }).createFromJson(JSON.parse(JSON.stringify(json)));
@@ -278,7 +285,7 @@ export function createBotLiveDependencies(storage: BotStorage, agent: PolkaswapA
     build: (prepared) => {
       return buildSwapCall((...args) => walletApi.api.tx.liquidityProxy.swap(...args), prepared.quote);
     },
-    receipt: async (order, candidateBlockHash) => {
+    receipt: async (order, candidateBlockHash, policy) => {
       if (!order.txHash || order.signedAtBlock === undefined || !order.signedEnvelopeDigest || !order.signedCallHex)
         return null;
       const signedAtBlock = order.signedAtBlock;
@@ -328,6 +335,15 @@ export function createBotLiveDependencies(storage: BotStorage, agent: PolkaswapA
           const at = await readWhileActive(() => client.at(hash));
           const events = await readWhileActive(() => at.query.system.events());
           const effects = parseBotReceipt(order, Array.from(events), index);
+          // A recovered order can be hours old. Only the block that contains the verified
+          // purchase establishes its age. An unavailable timestamp leaves the buy pending.
+          let blockTimestamp: number | undefined;
+          if (usesTimingRules(policy) && order.inputAsset === XOR.address && effects.success) {
+            const raw = (await readWhileActive(() => at.query.timestamp.now())).toString();
+            blockTimestamp = Number(raw);
+            if (!/^[1-9]\d{0,15}$/.test(raw) || !Number.isSafeInteger(blockTimestamp))
+              throw new Error('bots.errors.receipt');
+          }
           if (client !== walletApi.api || !client.isConnected || client.genesisHash.toHex() !== network)
             throw new Error('bots.errors.session');
           return {
@@ -336,6 +352,7 @@ export function createBotLiveDependencies(storage: BotStorage, agent: PolkaswapA
               blockHash,
               blockNumber: height,
               extrinsicIndex: index,
+              ...(blockTimestamp === undefined ? {} : { blockTimestamp }),
               txHash: order.txHash,
               signedEnvelopeDigest: order.signedEnvelopeDigest,
             },
@@ -371,8 +388,10 @@ export function createBotLiveExecutor(
 ): BotLiveExecutor {
   const deps = { ...createBotLiveDependencies(storage, agentApi ?? createPolkaswapAgentApi()), ...overrides };
   const sessions = new Map<string, PrivateSession>();
-  const campaignControl = typeof globalThis.BroadcastChannel === 'function'
-    ? new BroadcastChannel('polkaswap-bot-campaign-control-v1') : undefined;
+  const campaignControl =
+    typeof globalThis.BroadcastChannel === 'function'
+      ? new BroadcastChannel('polkaswap-bot-campaign-control-v1')
+      : undefined;
   const generations = new Map<string, number>();
   const leases = new Map<string, () => void>();
   const queues = new Map<string, Promise<unknown>>();
@@ -380,8 +399,7 @@ export function createBotLiveExecutor(
   let disposed = false;
   let goalExecutor: GoalLiveExecutor | undefined;
   let goalLoading:
-    | Promise<[typeof import('./goal-live'), typeof import('@/features/agent-trading/goal-preparation')]>
-    | undefined;
+    Promise<[typeof import('./goal-live'), typeof import('@/features/agent-trading/goal-preparation')]> | undefined;
   const goalIds = new Set<string>();
   const goalGenerations = new Map<string, number>();
   const goalManaged = new Set<string>();
@@ -393,9 +411,14 @@ export function createBotLiveExecutor(
   };
   const campaignStorage = (): DiscoveryCampaignStorage => {
     if (
-      !storage.createCampaign || !storage.listCampaigns || !storage.grantCampaign ||
-      !storage.pauseCampaign || !storage.closeCampaign || !storage.recordCampaignMark
-    ) throw new Error('bots.errors.storage');
+      !storage.createCampaign ||
+      !storage.listCampaigns ||
+      !storage.grantCampaign ||
+      !storage.pauseCampaign ||
+      !storage.closeCampaign ||
+      !storage.recordCampaignMark
+    )
+      throw new Error('bots.errors.storage');
     return storage as DiscoveryCampaignStorage;
   };
   const loadGoal = async (assertCurrent: () => void): Promise<GoalLiveExecutor> => {
@@ -484,8 +507,16 @@ export function createBotLiveExecutor(
   };
   campaignControl?.addEventListener('message', (event: MessageEvent<unknown>) => {
     const data = event.data;
-    if (!data || typeof data !== 'object' || !('campaignId' in data) || !('type' in data) ||
-        data.type !== 'revoke' || typeof data.campaignId !== 'string' || data.campaignId.length > 80) return;
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('campaignId' in data) ||
+      !('type' in data) ||
+      data.type !== 'revoke' ||
+      typeof data.campaignId !== 'string' ||
+      data.campaignId.length > 80
+    )
+      return;
     for (const session of sessions.values()) if (session.campaignId === data.campaignId) stop(session.botId);
   });
   const guard = async (botId: string): Promise<BotDefinition> => {
@@ -501,7 +532,9 @@ export function createBotLiveExecutor(
     if (bot.discoveryCampaignId) {
       const campaign = (await campaignStorage().listCampaigns()).find((item) => item.id === bot.discoveryCampaignId);
       if (
-        !campaign || campaign.status !== 'running' || !campaign.grant ||
+        !campaign ||
+        campaign.status !== 'running' ||
+        !campaign.grant ||
         campaign.grant.id !== session.campaignGrantId ||
         campaign.grant.expiresAt !== session.expiresAt ||
         campaign.progress[bot.id]?.outcome !== 'active' ||
@@ -546,15 +579,24 @@ export function createBotLiveExecutor(
     )
       throw new Error('bots.errors.stale');
     session.lastSmartClose = close;
-    const history = await deps.history(bot, { days: 7, interval: 'hour', basis: 'xor-pool' });
+    // A v5 repeat compares two overlapping windows. Fetch exactly the extra hour ending at the
+    // consumed close, keeping the seven-day request for openings, exits and prior reviews.
+    const required = requiredSmartCloses(bot);
+    const range = required === 168 ? { days: 7 } : { startAt: close - required * hour, endAt: close };
+    const history = await deps.history(bot, { ...range, interval: 'hour', basis: 'xor-pool' });
     if (
       !history.denominationVerified ||
       history.identity?.genesisHash !== bot.network ||
       history.identity.denominator !== bot.smartDenominator
     )
       throw new Error('bots.errors.denomination');
-    if (history.missing || history.candles.length !== 168 || history.candles.at(-1)?.timestamp !== close)
+    if (
+      history.missing !== 0 ||
+      history.candles.length !== required ||
+      history.candles.some((candle, i) => candle.timestamp !== close - (required - 1 - i) * hour)
+    )
       throw new Error('bots.errors.history');
+    if (close !== Math.floor(deps.now() / hour) * hour) throw new Error('bots.errors.stale');
     const market = await deps.market(deps.agent, bot, deps.now());
     const state = { ...bot.state };
     delete state.lastRuleObservationAt;
@@ -597,9 +639,14 @@ export function createBotLiveExecutor(
         for (const order of orders) {
           if (order.status === 'reserved' || order.status === 'signed') {
             // The app cannot call send before markSubmitted commits; these reservations were never broadcast.
-            await storage.settle(order.id, { success: false, outputCodec: '0', actualFeeCodec: '0', unbroadcast: true });
+            await storage.settle(order.id, {
+              success: false,
+              outputCodec: '0',
+              actualFeeCodec: '0',
+              unbroadcast: true,
+            });
           } else {
-            const receipt = await deps.receipt(order);
+            const receipt = await deps.receipt(order, undefined, bot.strategy.quotePolicy);
             if (receipt) await storage.settle(order.id, receipt);
           }
         }
@@ -669,6 +716,9 @@ export function createBotLiveExecutor(
       if (
         isLiveSmart(bot) &&
         (!saved ||
+          saved.status !== bot.status ||
+          pausedByUser(saved) !== pausedByUser(bot) ||
+          (bot.portfolio.stressedExit && !codec(bot.portfolio.holdings[bot.assetOut.address])) ||
           consentIdentity(saved) !== consentIdentity(bot) ||
           JSON.stringify(saved.portfolio) !== JSON.stringify(bot.portfolio) ||
           JSON.stringify(saved.state) !== JSON.stringify(bot.state) ||
@@ -803,8 +853,11 @@ export function createBotLiveExecutor(
   };
   const stopCampaign = async (campaignId: string): Promise<void> => {
     for (const session of sessions.values()) if (session.campaignId === campaignId) stop(session.botId);
-    try { campaignControl?.postMessage({ type: 'revoke', campaignId }); }
-    catch { /* Durable pause still fences signing when browser channel delivery fails. */ }
+    try {
+      campaignControl?.postMessage({ type: 'revoke', campaignId });
+    } catch {
+      /* Durable pause still fences signing when browser channel delivery fails. */
+    }
     const managed = campaignStorage();
     const campaign = (await managed.listCampaigns()).find((item) => item.id === campaignId);
     if (!campaign) throw new Error('bots.errors.policy');
@@ -820,13 +873,11 @@ export function createBotLiveExecutor(
     try {
       const managed = campaignStorage();
       const campaign = (await managed.listCampaigns()).find((item) => item.id === campaignId);
-      if (!campaign || campaign.status !== 'running' || !campaign.grant)
-        throw new Error('bots.errors.session');
+      if (!campaign || campaign.status !== 'running' || !campaign.grant) throw new Error('bots.errors.session');
       const stored = await storage.listBots();
       const members = campaign.botIds.map((id) => stored.find((item) => item.id === id));
       if (members.some((item) => !item)) throw new Error('bots.errors.storage');
-      const portfolios = Object.fromEntries((members as BotDefinition[])
-        .map((item) => [item.id, item.portfolio]));
+      const portfolios = Object.fromEntries((members as BotDefinition[]).map((item) => [item.id, item.portfolio]));
       let timer: ReturnType<typeof setTimeout> | undefined;
       let mark: DiscoveryCampaignMark;
       try {
@@ -840,9 +891,13 @@ export function createBotLiveExecutor(
         if (timer) clearTimeout(timer);
       }
       const now = deps.now();
-      if (!Number.isSafeInteger(now) || !Number.isSafeInteger(mark.timestampMs) ||
-          mark.timestampMs < campaign.grant.startedAt || now - mark.timestampMs > 60_000 ||
-          mark.timestampMs > now + 30_000)
+      if (
+        !Number.isSafeInteger(now) ||
+        !Number.isSafeInteger(mark.timestampMs) ||
+        mark.timestampMs < campaign.grant.startedAt ||
+        now - mark.timestampMs > 60_000 ||
+        mark.timestampMs > now + 30_000
+      )
         throw new Error('bots.errors.stale');
       updated = await managed.recordCampaignMark(campaignId, mark, portfolios, admissionOrderId);
     } catch (error) {
@@ -869,6 +924,30 @@ export function createBotLiveExecutor(
           // Fresh depth can reduce or cancel a purchase. Never silently resize an order after signalling.
           if (proposal.action !== decision.proposal.action || proposal.amount !== decision.proposal.amount) return;
           proposal = decision.proposal;
+          await guard(bot.id);
+        }
+        // Callers can request only a whole sale. The executor sizes each fallback from a fresh whole quote.
+        const split = decision && proposal.action === 'sell' && canSplitSale(bot);
+        const fullRequest = {
+          assetIn: { address: bot.assetOut.address },
+          assetOut: { address: bot.assetIn.address },
+          amount: proposal.amount,
+          side: 'input' as const,
+          slippageTolerance: bot.policy.slippagePercent,
+          quoteTimeoutMs: 5000,
+        };
+        let fullSaleImpactPercent: string | undefined;
+        let fullPlan = split ? await deps.agent.planSwap(fullRequest) : undefined;
+        if (fullPlan) {
+          if (maySplitPlan(bot, fullPlan, deps.agent.status().node, deps.now())) {
+            fullSaleImpactPercent = fullPlan.quote.priceImpact.replace(/^-/, '');
+            const portion = partialInput(bot, fullSaleImpactPercent);
+            proposal = {
+              ...proposal,
+              amount: fromCodec(portion.toString(), bot.assetOut.decimals),
+              fullSaleImpactPercent,
+            };
+          }
           await guard(bot.id);
         }
         const { input, output, inputCodec } = proposalInput(bot, proposal);
@@ -906,6 +985,10 @@ export function createBotLiveExecutor(
             throw new Error('bots.errors.quote');
         }
         const reserveFee = codec(ceiling.amountCodec);
+        const saleImpact =
+          usesStagedExits(bot.strategy.quotePolicy) && proposal.action === 'sell'
+            ? prepared.quote.priceImpact.replace(/^-/, '')
+            : undefined;
         order = {
           id: crypto.randomUUID(),
           botId: bot.id,
@@ -917,6 +1000,8 @@ export function createBotLiveExecutor(
           inputCodec,
           outputAsset: output.address,
           minOutputCodec: prepared.quote.minMaxCodec,
+          ...(saleImpact === undefined ? {} : { smartSaleImpactPercent: saleImpact }),
+          ...(fullSaleImpactPercent === undefined ? {} : { fullSaleImpactPercent }),
           feeAsset: bot.policy.feeAsset.address,
           feeCodec: reserveFee.toString(),
           createdAt: deps.now(),
@@ -928,6 +1013,7 @@ export function createBotLiveExecutor(
           outputCodec: order.minOutputCodec,
           feeAsset: order.feeAsset,
           feeCodec: order.feeCodec,
+          ...(fullSaleImpactPercent === undefined ? {} : { fullSaleImpactPercent }),
         };
         /**
          * Keep the signed minimum for the strategy check, even when the later quote improves.
@@ -942,12 +1028,32 @@ export function createBotLiveExecutor(
           )
             throw new Error('bots.errors.stale');
           if (!passesPaperQuotePolicy(current, proposal, quote)) return false;
+          if (
+            fullSaleImpactPercent !== undefined &&
+            (!fullPlan ||
+              !maySplitPlan(current, fullPlan, deps.agent.status().node, deps.now()) ||
+              partialInput(current, fullPlan.quote.priceImpact.replace(/^-/, '')).toString() !== inputCodec)
+          )
+            return false;
+          if (
+            saleImpact !== undefined &&
+            saleBand(current, saleImpact) === 'ordinary' &&
+            saleBand(current, quote.priceImpact.replace(/^-/, '')) !== 'ordinary'
+          )
+            return false;
           return acceptsPaperQuote(
             current,
             { ...projectedFill, feeCodec: fee, priceImpactPercent: quote.priceImpact.replace(/^-/, '') },
             decision.quoteReference,
             undefined,
-            { at: deps.now(), expiresAt: current.sessionExpiresAt, saleTrend: decision.saleTrend }
+            {
+              at: deps.now(),
+              expiresAt: current.sessionExpiresAt,
+              saleTrend: decision.saleTrend,
+              recoveredDip: decision.recoveredDip,
+              reboundRoom: decision.reboundRoom,
+              openingDayWide: decision.openingDayWide,
+            }
           );
         };
         if (decision && !acceptsSmart(await guard(bot.id), prepared.quote)) return;
@@ -982,8 +1088,7 @@ export function createBotLiveExecutor(
         order.signedEnvelopeDigest = botSignedEnvelopeDigest(signed.toHex());
         order.signedCallHex = callHex;
         await storage.markSigned(order.id, order.txHash, order.signedAtBlock, order.signedEnvelopeDigest, callHex);
-        // External signers may change the encoded envelope size. Persist its hash first,
-        // then price the actual signed bytes before an order can reach broadcast.
+        // Recheck the SDK fee estimate after persisting the hash. The finalized receipt records actual cost.
         const signedPayment = await signed.paymentInfo(bot.account);
         const signedFee = codec(signedPayment.partialFee.toString());
         const afterSigning = await guard(bot.id);
@@ -993,6 +1098,14 @@ export function createBotLiveExecutor(
           throw new Error('bots.errors.policy');
         assertTradeFunds(afterSigning, input.address, inputCodec, signedFee.toString());
         // External-wallet prompts may take time: fresh quote and chain context are mandatory after signing too.
+        if (fullSaleImpactPercent !== undefined) {
+          fullPlan = await deps.agent.planSwap(fullRequest);
+          if (
+            !maySplitPlan(bot, fullPlan, deps.agent.status().node, deps.now()) ||
+            partialInput(bot, fullPlan.quote.priceImpact.replace(/^-/, '')).toString() !== inputCodec
+          )
+            throw new Error('bots.errors.stale');
+        }
         const quote = await deps.agent.quoteSwap(request);
         assertQuote(bot, proposal, quote);
         if (codec(quote.minMaxCodec) < codec(order.minOutputCodec)) throw new Error('bots.errors.policy');
@@ -1054,16 +1167,28 @@ export function createBotLiveExecutor(
                 return;
               }
               // The callback is a hint. Only a separate canonical finalized read can settle the ledger.
-              void deps.receipt(sentOrder, candidate).then(
-                (receipt) => receipt ? storage.settle(sentOrder.id, receipt).then(() => finish(), finish) : finish(new Error('bots.errors.pending')),
-                finish
-              );
+              void deps
+                .receipt(sentOrder, candidate, bot.strategy.quotePolicy)
+                .then((receipt) => {
+                  if (!receipt) throw new Error('bots.errors.pending');
+                  return storage.settle(sentOrder.id, receipt);
+                })
+                .then(() => finish(), finish);
             })
             .then((unsub) => {
               unsubscribe = unsub;
               if (finished) unsub();
             }, finish);
         });
+        // A successful final exit ends the grant even if the controller is no longer polling this tab.
+        if (
+          saleImpact !== undefined &&
+          fullSaleImpactPercent === undefined &&
+          (bot.portfolio.stressedExit || saleBand(bot, saleImpact) === 'stressed')
+        ) {
+          const settled = (await storage.listBots()).find((item) => item.id === bot.id);
+          if (settled?.portfolio.stressedExit && !codec(settled.portfolio.holdings[bot.assetOut.address])) stop(bot.id);
+        }
       } catch (error) {
         stop(supplied.id);
         if (order && reserved && !broadcastAttempted) {
@@ -1073,7 +1198,12 @@ export function createBotLiveExecutor(
             if (storage.cancelUnbroadcastSubmitted)
               await storage.cancelUnbroadcastSubmitted(order.id).catch(() => undefined);
           } else if (persisted)
-            await storage.settle(order.id, { success: false, outputCodec: '0', actualFeeCodec: '0', unbroadcast: true });
+            await storage.settle(order.id, {
+              success: false,
+              outputCodec: '0',
+              actualFeeCodec: '0',
+              unbroadcast: true,
+            });
         }
         const latest = (await storage.listBots()).find((b) => b.id === supplied.id);
         if (latest) {

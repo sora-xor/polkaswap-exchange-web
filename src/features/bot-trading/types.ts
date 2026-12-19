@@ -72,6 +72,8 @@ export interface TradeProposal {
   /** Natural input-token units; sells are denominated in the bot's quote asset. */
   amount: string;
   reason: string;
+  /** Executor-only evidence for sizing a smaller sale from the current whole-position quote. */
+  fullSaleImpactPercent?: string;
 }
 export interface BotPolicy {
   /** Per-input-asset trade ceilings, encoded with each asset's decimals. */
@@ -92,12 +94,29 @@ export interface BotPortfolio {
   openLotFeeCodec?: string;
   /** Actual XOR principal for a variably sized Flex purchase, excluding its separately recorded fee. */
   openLotPrincipalCodec?: string;
+  /** Verified inclusion time in milliseconds for a live v5 buy. Does not replace the local trade cooldown. */
+  openLotBlockTime?: number;
   /** Peak net liquidation equity in XOR base units for the guarded sizing budget. */
   guardPeakCodec?: string;
   /** Finalized fees for failed Smart swaps, already debited from the XOR balance. */
   failedFeesCodec?: string;
-  /** Failed sales since the current buy, excluded only when reconstructing that buy's original size. */
+  /** Failed exits since the buy or the most recent successful partial sale. */
   openLotFailedFeesCodec?: string;
+  /** A stressed sale or a first partial sale permanently disables further buys for this Smart run. */
+  stressedExit?: true;
+  /** Original DAI, buy timestamp and finalized proceeds survive until the remaining DAI is sold. */
+  openLotDaiCodec?: string;
+  openLotBoughtAt?: number;
+  /** Exact first sale input. The output and network fee counters include all successful partial sales. */
+  partialSaleInputCodec?: string;
+  partialSaleOutputCodec?: string;
+  partialSaleFeeCodec?: string;
+  /** Smart v4 retains the blocked whole-position impacts and paid failed exits through the last successful sale. */
+  partialSaleFullImpactPercent?: string;
+  secondSaleFullImpactPercent?: string;
+  partialSaleFailedFeesCodec?: string;
+  /** Failed attempts before the first buy are never charged to a partial exit. */
+  priorBuyFailedFeesCodec?: string;
   feesPaidCodec: string;
   trades: number;
 }
@@ -273,6 +292,9 @@ export interface BotOrder {
   inputCodec: string;
   outputAsset: string;
   minOutputCodec: string;
+  /** Exact absolute impacts retained to reconcile a staged Smart sale after the browser closes. */
+  smartSaleImpactPercent?: string;
+  fullSaleImpactPercent?: string;
   feeAsset: string;
   feeCodec: string;
   outputCodec?: string;
@@ -290,6 +312,8 @@ export interface BotOrder {
     blockHash: string;
     blockNumber: number;
     extrinsicIndex: number;
+    /** Milliseconds read from the inclusion block for a live v5 purchase. */
+    blockTimestamp?: number;
   };
   createdAt: number;
 }

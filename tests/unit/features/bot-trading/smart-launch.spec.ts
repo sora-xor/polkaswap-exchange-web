@@ -4,12 +4,16 @@ import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { toCodec } from '@/features/bot-trading/amounts';
 import { isLiveSmart, validateStrategy } from '@/features/bot-trading/engine';
 import { validatePolicy } from '@/features/bot-trading/policy';
-import { STUDIO_SMART_RECIPE } from '@/features/bot-trading/quant-studio';
+import { parseQuantArchive, quantCadence, replayQuantCandidate } from '@/features/bot-trading/quant-loop';
+import { practiceComparison } from '@/features/bot-trading/quant-practice';
+import { defaultStudioState, STUDIO_SMART_RECIPE, studioCandidate } from '@/features/bot-trading/quant-studio';
 import { LIVE_PRESETS, hasLaunchPair, launchDays, prepareLaunch } from '@/features/bot-trading/smart-launch';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
 import type { BotDefinition } from '@/features/bot-trading/types';
 import capture from '../../../fixtures/bot-trading/xorDaiHourly20261214.json';
-import { capturedMarket } from './quant-hourly-market';
+import forward from '../../../fixtures/bot-trading/xorDaiSmartForward20261216.json';
+import midnight from '../../../fixtures/bot-trading/xorDaiSmart20261216.json';
+import { capturedMarket, smartRiskMarket } from './quant-hourly-market';
 
 vi.unmock('@/lib/substrate/sdk/assets/consts');
 
@@ -21,8 +25,7 @@ const smart = STUDIO_SMART_RECIPE;
 const units = (value: string) => toCodec(value, 18);
 
 /** Rebuild the production archive layout from consecutive offline observations, including all 167 warmup hours. */
-function archive() {
-  const pool = capturedMarket('orbit');
+function archive(pool = capturedMarket('orbit')) {
   const assets = [xor, asset];
   const metadata = Object.fromEntries(assets.map(({ address, symbol, decimals }) => [address, { symbol, decimals }]));
   return {
@@ -105,7 +108,7 @@ describe('Smart and manual live launch reviews', () => {
       mode: 'paper',
       status: 'idle',
       name: 'Smart',
-      strategy: { kind: 'rules', amount: '3', quotePolicy: 'super-smart-orbit', positionMode: 'round-trip' },
+      strategy: { kind: 'rules', amount: '3', quotePolicy: 'smart-v22', positionMode: 'round-trip' },
       policy: { feeBudgetCodec: units('2'), maxTradeCodec: { [XOR.address]: units('3') } },
     });
     expect(bot.portfolio.holdings).toEqual({ [XOR.address]: units('10'), [DAI.address]: '0' });
@@ -135,6 +138,118 @@ describe('Smart and manual live launch reviews', () => {
     };
     expect(isLiveSmart(live)).toBe(true);
     expect(() => validatePolicy(live)).not.toThrow();
+  });
+
+  it('keeps the original impact limit and shows the actual Smart grant replay after sizing changes', async () => {
+    const costs = { networkFeeXor: '0.01', swapFeePercent: '0.6', slippagePercent: '0.5' };
+    const s = sources({
+      networkFeeXor: costs.networkFeeXor,
+      networkFeeCodec: units(costs.networkFeeXor),
+      sellNetworkFeeXor: costs.networkFeeXor,
+      sellNetworkFeeCodec: units(costs.networkFeeXor),
+      sellSwapFeePercent: costs.swapFeePercent,
+      priceImpactPercent: '1.6',
+      sellPriceImpactPercent: '1.6',
+    });
+    // The broad study enters a sustained dip. The reviewed 3% ceiling requires a smaller order.
+    for (const [index, row] of s.data.rows.entries()) {
+      const priceTenths = index < 143 ? (index % 2 ? 24n : 25n) : 20n;
+      row.pools[asset.address] = [((priceTenths * BigInt(units('36'))) / 10n).toString(), units('36')];
+    }
+    const market = parseQuantArchive(s.data).markets.find((item) => item.asset.address === DAI.address)!;
+    const [initial] = practiceComparison(market, 14, 2, costs, false, smart).rows;
+    const { bot, research, cadence } = await prepareLaunch(smart, 'Smart', s);
+    expect(bot.policy.maxPriceImpactPercent).toBe('3');
+    const end = market.timestamps.length;
+    const reviewed = replayQuantCandidate(market, initial.candidate, end - 336, end, costs, undefined, {
+      impactLimit: 3n,
+      production: { grantHours: 336, quoteMinute: 0 },
+    });
+    expect(initial.replay.fills[0].input).not.toBe(reviewed.fills[0].input);
+    expect(initial.replay.returnPercent).not.toBe(reviewed.returnPercent);
+    expect(research).toMatchObject({
+      returnPercent: reviewed.returnPercent,
+      drawdownPercent: reviewed.drawdownPercent,
+      trades: reviewed.trades,
+    });
+    expect(cadence).toEqual(quantCadence(reviewed.fills, initial.startAt, initial.endAt));
+    expect(s.history).toHaveBeenCalledOnce();
+    expect(s.fees).toHaveBeenCalledOnce();
+  });
+
+  it('withdraws the Smart review when its fee quote expires during the final replay', async () => {
+    const s = sources();
+    const clock = vi.fn().mockReturnValueOnce(now).mockReturnValueOnce(now).mockReturnValueOnce(now);
+    clock.mockReturnValue(now + 299_000);
+    await expect(prepareLaunch(smart, 'Smart', { ...s, now: clock })).rejects.toThrow('bots.errors.stale');
+  });
+
+  it('replays the first new finalized close through the unsigned one-button review', async () => {
+    const data = archive(smartRiskMarket());
+    const { close, fees } = forward;
+    expect(forward.previousBlock).toBe(midnight.rows.at(-1)?.blockHash);
+    expect(close.timestamp).toBe(data.rows.at(-1)!.timestamp + HOUR);
+    expect(close.blockTime).toBeLessThan(close.timestamp);
+    expect(close.nextBlockTime).toBeGreaterThanOrEqual(close.timestamp);
+    expect(forward.finalizedHeight).toBeGreaterThan(close.blockHeight);
+    expect(fees.blockNumber).toBeGreaterThan(close.blockHeight);
+    data.rows.push({ ...data.rows.at(-1)!, timestamp: close.timestamp, pools: { [asset.address]: close.pair } });
+    data.generatedAt = close.timestamp;
+    const { bot, research, cadence } = await prepareLaunch(smart, 'Smart', {
+      assets: [xor, asset],
+      now: () => fees.queriedAt,
+      history: async () => JSON.stringify(data),
+      fees: async () => fees,
+    });
+    expect(bot).toMatchObject({
+      mode: 'paper',
+      status: 'idle',
+      strategy: { quotePolicy: 'smart-v22' },
+      policy: { maxPriceImpactPercent: '4' },
+    });
+    expect(research).toMatchObject({
+      endAt: close.timestamp,
+      trades: 6,
+      returnPercent: '7.63',
+      drawdownPercent: '2.55',
+    });
+    expect(cadence.episodes).toBe(3);
+
+    // Replay each approval against the same reserves and the unrounded network fee.
+    const market = parseQuantArchive(data).markets.find((item) => item.asset.address === DAI.address)!;
+    const end = market.timestamps.length;
+    for (const [quotePolicy, trades, returnPercent, drawdownPercent, input] of [
+      ['smart-v12', 8, '13.11', '2.90'],
+      ['smart-v13', 8, '10.14', '2.69'],
+      ['smart-v14', 8, '9.27', '2.63'],
+      ['smart-v15', 8, '8.87', '2.62'],
+      ['smart-v16', 8, '8.59', '2.61', '1.25'],
+      ['smart-v17', 8, '8.41', '2.59', '1.2375'],
+      ['smart-v18', 8, '8.30', '2.58', '1.2325'],
+      ['smart-v19', 6, '7.53', '2.76', '1.2125'],
+      ['smart-v20', 6, '7.72', '2.55', '1.1875'],
+      ['smart-v21', 6, '7.62', '2.55', '1.17875'],
+      ['smart-v22', research.trades, research.returnPercent, research.drawdownPercent, '1.179921875'],
+    ] as const) {
+      const approved = replayQuantCandidate(
+        market,
+        { ...studioCandidate(defaultStudioState(smart)), quotePolicy },
+        end - 336,
+        end,
+        {
+          networkFeeXor: fees.networkFeeXor,
+          sellNetworkFeeXor: fees.sellNetworkFeeXor,
+          swapFeePercent: fees.swapFeePercent,
+          sellSwapFeePercent: fees.sellSwapFeePercent,
+          slippagePercent: '0.5',
+        },
+        undefined,
+        { impactLimit: 4n, production: { grantHours: 336, quoteMinute: 0 } }
+      );
+      expect(approved).toMatchObject({ trades, returnPercent, drawdownPercent });
+      // The measured network fee can exclude a larger order that would fit at exactly 0.1 XOR.
+      if (input !== undefined) expect(approved.fills[0]).toMatchObject({ side: 'buy', input, fee: fees.networkFeeXor });
+    }
   });
 
   it('honors every manual selection with its own 24-hour replay and no Smart authority', async () => {

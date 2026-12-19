@@ -61,6 +61,21 @@ describe('SDK minimum output', () => {
     return { bot, proposal, quote, minimum };
   }
 
+  it('applies the reviewed Smart sale cap to the full paper quote before deducting slippage', () => {
+    const { bot, proposal, quote, minimum } = offer('buy');
+    bot.strategy.quotePolicy = 'smart-v5';
+    bot.strategy.amount = '3';
+    const quoted = BigInt(toCodec(quote.amountOut, DAI.decimals));
+    expect(quoted - 1n).toBeGreaterThan(BigInt(minimum));
+    bot.policy.maxTradeCodec[DAI.address] = (quoted - 1n).toString();
+    expect(passesPaperQuotePolicy(bot, proposal, quote)).toBe(false);
+    bot.policy.maxTradeCodec[DAI.address] = quoted.toString();
+    expect(passesPaperQuotePolicy(bot, proposal, quote)).toBe(true);
+    bot.strategy.quotePolicy = 'smart-v4';
+    bot.policy.maxTradeCodec[DAI.address] = minimum;
+    expect(passesPaperQuotePolicy(bot, proposal, quote)).toBe(true);
+  });
+
   it.each(['buy', 'sell'] as const)('checks the exact SDK %s bound without a one-unit tolerance', (action) => {
     const { bot, proposal, quote, minimum } = offer(action);
     expect(minimum).toBe('12170768846346165435');

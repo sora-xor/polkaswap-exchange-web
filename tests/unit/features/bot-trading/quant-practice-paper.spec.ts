@@ -109,9 +109,22 @@ describe('practice paper handoff', () => {
     expect(practiceTemplate(DAI, current, [XOR, DAI], 'Paper', NOW)).toMatchObject({
       mode: 'paper',
       status: 'idle',
-      strategy: { amount: '3', quotePolicy: 'super-smart-orbit', exitFloor: 'quote-target' },
+      strategy: { amount: '3', quotePolicy: 'smart-v22', exitFloor: 'quote-target' },
     });
     for (const quotePolicy of [
+      'smart-v13',
+      'smart-v12',
+      'smart-v11',
+      'smart-v10',
+      'smart-v9',
+      'smart-v8',
+      'smart-v7',
+      'smart-v6',
+      'smart-v5',
+      'smart-v4',
+      'smart-v3',
+      'smart-v2',
+      'super-smart-orbit',
       'super-smart-curve',
       'super-smart-guarded',
       'super-smart-pulse',

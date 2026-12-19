@@ -35,7 +35,7 @@ const { older, recent } = comparisonPanels(true);
 
 describe('Orbit opening and repeat exposure', () => {
   it('admits only the reviewed principal steps to the last codec unit', () => {
-    expect(candidate.quotePolicy).toBe(orbit);
+    expect(candidate.quotePolicy).toBe('smart-v22');
     expect(usesCurveRules(curve)).toBe(true);
     expect(usesCurveRules(orbit)).toBe(true);
     expect(usesCurveRules('super-smart-guarded')).toBe(false);
@@ -146,11 +146,19 @@ describe('Orbit XOR/DAI paper replays', () => {
       expect(result.trades).toBe(2);
       expect(result.fills[1].roundTripNetXor).toBe(net);
       expect(result.xorBalance).toBeUndefined();
-      const blocked = replayQuantCandidate(market, candidate, from, from + 168, costs, undefined, {
-        impactLimit,
-        exitDepthPercent: 25n,
-        conservativeMarks: true,
-      });
+      const blocked = replayQuantCandidate(
+        market,
+        { ...candidate, quotePolicy: orbit },
+        from,
+        from + 168,
+        costs,
+        undefined,
+        {
+          impactLimit,
+          exitDepthPercent: 25n,
+          conservativeMarks: true,
+        }
+      );
       expect(blocked.trades).toBe(1);
       expect(blocked.xorBalance).toBeDefined();
       expect(blocked.equity.at(-1)?.value).toBe(blocked.xorBalance);

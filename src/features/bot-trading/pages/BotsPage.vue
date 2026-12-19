@@ -559,6 +559,9 @@
                 }}</span>
                 <div>
                   <p>{{ message(event.message) }}</p>
+                  <small v-if="bidTimings.has(event.id)" class="muted" data-testid="bid-delay">{{
+                    t('bots.bidInclusionDelay', { duration: bidDuration(bidTimings.get(event.id)!) })
+                  }}</small>
                   <code v-if="event.txHash" :title="event.txHash">{{ event.txHash }}</code>
                 </div>
               </li>
@@ -753,8 +756,12 @@
                   >{{ t('bots.slippage') }} %<input
                     v-model="editor.policy.slippagePercent"
                     inputmode="decimal"
-                    required /></label
-                ><label
+                    required
+                /></label>
+                <p v-if="editorImpact" data-testid="smart-settings-impact">
+                  {{ t('bots.priceImpact') }} · {{ editorImpact }}
+                </p>
+                <label v-else
                   >{{ t('bots.priceImpact') }} %<input
                     v-model="editor.policy.maxPriceImpactPercent"
                     inputmode="decimal"
@@ -946,7 +953,8 @@
                     })
                   }}
                 </li>
-                <li>{{ t('bots.quant.consent.impact', { value: reviewBot.policy.maxPriceImpactPercent }) }}</li>
+                <li v-if="reviewImpact">{{ t('bots.priceImpact') }} · {{ reviewImpact }}</li>
+                <li v-else>{{ t('bots.quant.consent.impact', { value: reviewBot.policy.maxPriceImpactPercent }) }}</li>
                 <li data-testid="quant-consent-session">
                   {{
                     reviewBot.policy.sessionDurationMs >= 86400000
@@ -1000,9 +1008,52 @@
             <p class="modal-intro">{{ t(startIntent ? 'bots.startFlow.reviewIntro' : 'bots.consentIntro') }}</p>
             <section v-if="smartReview" class="review-smart" data-testid="smart-review">
               <strong>{{ t('bots.smartLaunch.risk') }}</strong>
-              <p>{{ t('bots.studio.orbitTarget') }}</p>
-              <p>{{ t('bots.studio.orbitRecoveryTarget') }}</p>
-              <p>{{ t('bots.studio.orbitRisk') }}</p>
+              <template v-if="usesResilientRules(reviewBot.strategy.quotePolicy)">
+                <p v-for="key in quoteTermKeys(reviewBot.strategy.quotePolicy)" :key="key">{{ t(key) }}</p>
+              </template>
+              <template v-else>
+                <p v-if="usesStagedExits(reviewBot.strategy.quotePolicy)">
+                  {{ t(quoteTermsKey(reviewBot.strategy.quotePolicy)) }}
+                </p>
+                <p v-if="reviewBot.strategy.quotePolicy === 'smart-v11'">{{ t('bots.studio.smartElevenTarget') }}</p>
+                <p v-else-if="usesCreditRules(reviewBot.strategy.quotePolicy)">
+                  {{ t('bots.studio.smartNineTarget') }}
+                </p>
+                <p v-else-if="reviewBot.strategy.quotePolicy === 'smart-v8'">{{ t('bots.studio.smartEightTarget') }}</p>
+                <p v-else-if="reviewBot.strategy.quotePolicy === 'smart-v7'">{{ t('bots.studio.smartSevenTarget') }}</p>
+                <p v-if="usesLiquidityRules(reviewBot.strategy.quotePolicy)">
+                  {{ t('bots.studio.smartTenLiquidity') }}
+                </p>
+                <p v-if="reviewBot.strategy.quotePolicy === 'smart-v11'">{{ t('bots.studio.smartElevenRisk') }}</p>
+                <p v-if="usesReboundRules(reviewBot.strategy.quotePolicy)">{{ t('bots.studio.smartReboundTarget') }}</p>
+                <p v-if="usesTimingRules(reviewBot.strategy.quotePolicy)">{{ t('bots.studio.smartTimingTarget') }}</p>
+                <template v-if="reviewBot.strategy.quotePolicy !== 'smart-v11'">
+                  <p v-if="usesCreditRules(reviewBot.strategy.quotePolicy)">
+                    {{ t('bots.studio.smartNineOpeningTarget') }}
+                  </p>
+                  <p v-else-if="reviewBot.strategy.quotePolicy === 'smart-v8'">
+                    {{ t('bots.studio.smartEightOpeningTarget') }}
+                  </p>
+                  <p v-else-if="reviewBot.strategy.quotePolicy === 'smart-v7'">
+                    {{ t('bots.studio.smartSevenOpeningTarget') }}
+                  </p>
+                  <p v-else-if="usesReboundRules(reviewBot.strategy.quotePolicy)">
+                    {{ t('bots.studio.smartOpeningTarget') }}
+                  </p>
+                  <p v-else>{{ t('bots.studio.orbitTarget') }}</p>
+                </template>
+                <p>{{ t('bots.studio.orbitRecoveryTarget') }}</p>
+                <p v-if="usesLiquidityRules(reviewBot.strategy.quotePolicy)">{{ t('bots.studio.smartTenRisk') }}</p>
+                <p v-else>
+                  {{
+                    t(
+                      usesStagedExits(reviewBot.strategy.quotePolicy)
+                        ? 'bots.studio.smartRisk'
+                        : 'bots.studio.orbitRisk'
+                    )
+                  }}
+                </p>
+              </template>
             </section>
             <p v-if="startIntent" class="review-strategy" data-testid="review-strategy">
               <strong>{{ reviewBot.name }}</strong>
@@ -1103,7 +1154,7 @@
                 </div>
                 <div>
                   <dt>{{ t('bots.priceImpact') }}</dt>
-                  <dd>{{ reviewBot.policy.maxPriceImpactPercent }}%</dd>
+                  <dd>{{ reviewImpact || `${reviewBot.policy.maxPriceImpactPercent}%` }}</dd>
                 </div>
               </dl>
               <p class="modal-note">{{ t('bots.appLimitsNotice') }}</p>
@@ -1283,7 +1334,20 @@
 </template>
 
 <script setup lang="ts">
-import { isDynamicPolicy, quoteTerms } from '@/features/bot-trading/quote-target';
+import {
+  isDynamicPolicy,
+  quoteTermKeys,
+  quoteTerms,
+  quoteTermsKey,
+  saleImpactLimit,
+  usesCreditRules,
+  usesLiquidityRules,
+  usesOrbitRules,
+  usesStagedExits,
+  usesReboundRules,
+  usesResilientRules,
+  usesTimingRules,
+} from '@/features/bot-trading/quote-target';
 import { FPNumber } from '@/lib/substrate/math';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, useId, watch } from 'vue';
 import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router';
@@ -1294,6 +1358,7 @@ import { XOR, VAL } from '@/lib/substrate/sdk/assets/consts';
 import { fromCodec, toCodec } from '../amounts';
 import { hasGoalExecutionMarker } from '../goal-storage';
 import { useBotTrading } from '../controller';
+import { bidDuration, useBidTiming } from '../latency/activity';
 import type { GoalResearchSnapshot } from '../goal-research';
 import { createBotAiClient, type BotAiClient } from '../ai';
 import type { BotAiModel } from '../ai-models';
@@ -1311,7 +1376,7 @@ import type { QuantDeployPayload } from '../quant-deploy';
 import SmartLaunch from '../components/SmartLaunch.vue';
 import { hasLaunchPair, prepareLaunch } from '../smart-launch';
 import { fetchQuantArchiveText } from '../quant-history';
-import { STUDIO_DYNAMIC_POLICY, type StudioRecipeId } from '../quant-studio';
+import type { StudioRecipeId } from '../quant-studio';
 import { useSwapStore } from '@/features/swap/stores/useSwapStore';
 import { buildRouteTokens } from '@/shared/navigation/useSelectedTokensRoute';
 import { useWalletStore } from '@/stores/wallet';
@@ -1406,6 +1471,12 @@ const workspaceView = computed({
     void router.push(botWorkspaceLocation(view));
   },
 });
+const bidTimings = useBidTiming(
+  () => (workspaceView.value === 'bots' && walletConnected.value ? selectedBot.value : null),
+  () => soraAddress.value,
+  () => connectionIdentity.value,
+  readConnectionIdentity
+);
 const legacyOpened = ref(workspaceView.value === 'playground');
 watch(workspaceView, (view) => {
   if (view === 'playground') legacyOpened.value = true;
@@ -1661,8 +1732,17 @@ const startFunding = ref<BotFundingPreview | null>(null);
 let startIntentVersion = 0;
 const reviewBot = computed(() => startIntent.value?.draft ?? (startIntent.value ? null : selectedBot.value));
 const smartReview = computed(
-  () => reviewBot.value?.mode === 'live' && reviewBot.value.strategy.quotePolicy === STUDIO_DYNAMIC_POLICY
+  () => reviewBot.value?.mode === 'live' && usesOrbitRules(reviewBot.value.strategy.quotePolicy)
 );
+/** Show both authorized limits from the exact policy being reviewed or resumed. */
+function smartImpact(bot: BotDefinition | null): string {
+  if (!bot || !usesStagedExits(bot.strategy.quotePolicy)) return '';
+  const normal = bot.policy.maxPriceImpactPercent;
+  const sale = saleImpactLimit(bot.strategy.quotePolicy, BigInt(toCodec(normal, 2)));
+  return t('bots.smartLaunch.impact', { normal, sale: fromCodec(sale.toString(), 2) });
+}
+const reviewImpact = computed(() => smartImpact(reviewBot.value));
+const editorImpact = computed(() => smartImpact(editor.value));
 const researchOpened = ref(false);
 /** Defer the full market search until the user asks to compare markets. */
 function revealResearch(event: Event): void {
@@ -2423,6 +2503,7 @@ async function submitBacktest(): Promise<void> {
           sellSwapFeePercent: fees.sellSwapFeePercent,
           priceImpactPercent: fees.priceImpactPercent,
           sellPriceImpactPercent: fees.sellPriceImpactPercent,
+          sellAmountIn: fees.sellAmountIn,
           history,
         });
       })
@@ -2564,6 +2645,7 @@ onUnmounted(() => {
   line-height: 1.5;
   p {
     margin: 8px 0 0;
+    white-space: pre-line;
   }
 }
 .bots-runs {

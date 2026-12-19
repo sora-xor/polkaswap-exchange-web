@@ -17,9 +17,23 @@
  * the robustness gates and the chained out-of-sample folds made money after all costs.
  * Results are hypothetical research on historical pool states, never a profit promise.
  */
-import { fitsGuardedBudget, impactBps } from './guarded-order';
+import { usesWideRange, usesReboundRoom, usesFineGrid } from './drawdown-budget';
+import { frontierQuoteFits, usesFrontierRules } from './frontier-order';
+import { retainsCash } from './resilient-order';
+import { fitsCrowdedExit } from './crowd-risk';
+import { fitsGuardedBudget, guardedFeesFit, impactBps } from './guarded-order';
 import { liquidationMark, liquidationSnapshot } from './liquidation';
 import {
+  usesDepthExits,
+  usesStagedExits,
+  usesTimingRules,
+  stagedSaleFees,
+  stagedSaleInput,
+  stagedSaleMinimum,
+  smartPartialMinimum,
+  saleImpactLimit,
+  stressedExitFloor,
+  salePortion,
   usesGuardedRules,
   usesPulseRules,
   bidImpactLimit,
@@ -35,14 +49,25 @@ import {
   isSuperSmartPolicy,
   superSmartBase,
   superSmartOrder,
+  smartRepeatReference,
   minimumEntryOutput,
   minimumExitOutput,
+  repeatExitMinimum,
   quotePhase,
   quoteReference,
   quoteTargetWindow,
   requiresLowImpact,
   smartEntryQuote,
   superSmartExitTrend,
+  recoveredSmartDip,
+  hasReboundRoom,
+  hasWideDay,
+  usesRecoveryRules,
+  usesDipRules,
+  usesCrowdRules,
+  usesLiquidityRules,
+  adaptiveRepeats,
+  validOpeningIncrease,
   xorTargetReached,
   type SmartBid,
   type QuotePolicy,
@@ -138,19 +163,63 @@ export interface QuantReplayCosts extends QuantCosts {
   sellSwapFeePercent?: string;
 }
 
+/** Offline Smart scenario. Each override is keyed by the completed signal hour (UTC milliseconds). */
+export interface QuantDecisionStress {
+  /** No signal was processed, or the observation was already stale at signing. Neither spends a fee. */
+  skip?: boolean;
+  stale?: boolean;
+  /** Force a submitted swap to fail and debit its network fee. */
+  failed?: boolean;
+  /** Fresh per-direction quotes, in XOR base units. The original sizing review stays frozen. */
+  feeCodec?: bigint;
+  sellFeeCodec?: bigint;
+  /** Additional elapsed time from quote to chain inclusion. */
+  inclusionMinutes?: 0 | 15 | 30 | 45 | 60;
+  /** Equal-size, same-direction orders already visible on the refreshed quote. */
+  preQuoteCompetitors?: number;
+  /** Further equal-size orders included after signing and before our swap. */
+  competitors?: number;
+  /** Haircut against the inclusion pool. Breaching the signed minimum costs a network fee. */
+  fillSlippageBps?: bigint;
+}
+
+/** Replay a live-style grant without changing its expiry when scoring only its first few days. */
+export interface QuantProductionClock {
+  grantHours: number;
+  quoteMinute: 0 | 15 | 30 | 45;
+  /** Optional recorded quarter-hour reserves. Hour boundaries always come from the main market. */
+  pools?: ReadonlyMap<number, readonly [bigint, bigint]>;
+  inclusionMinutes?: QuantDecisionStress['inclusionMinutes'];
+  preQuoteCompetitors?: number;
+  competitors?: number;
+  byClose?: ReadonlyMap<number, QuantDecisionStress>;
+}
+
 /** Optional paper checks. A two-hour quote cannot reuse a proposal made before a fill. */
 export interface QuantExecutionScenario {
+  /** Mutually exclusive with the historical next-close and intrahour delay experiments. */
+  production?: QuantProductionClock;
   lagHours?: 1 | 2;
+  /** Offline Smart execution between hourly signals. Include all four pool observations per hour. */
+  intrahour?: {
+    delayMinutes: 15 | 30 | 45;
+    pools: ReadonlyMap<number, readonly [bigint, bigint]>;
+  };
   /** Integer percent, bounded by the global review limit. */
   impactLimit?: bigint;
   /** Stress liquidity only when selling. Prices and entry quotes are unchanged. */
   exitDepthPercent?: bigint;
+  /** Offline sensitivity only. Keep admission and marks at the reviewed haircut, vary settled output. */
+  fillSlippageBps?: bigint;
   /** For matched research, give older controls the same hard-limit marks without changing their orders. */
   conservativeMarks?: boolean;
 }
 
 export interface QuantFill {
   timestamp: number;
+  /** Production replay only. The main timestamp is the receipt, not the quote. */
+  decisionAt?: number;
+  quotedAt?: number;
   side: 'buy' | 'sell';
   /** The bid that admitted this Smart purchase, without retrospectively picking a winner. */
   smartBid?: SmartBid;
@@ -165,7 +234,9 @@ export interface QuantFill {
   price: string;
   /** Realized change of this fill against its cost basis, for sells; buys report 0. */
   pnlPercent: string;
-  /** Actual whole-lot proceeds less the purchase amount and both network fees, in XOR. */
+  /** Partial sales keep the cycle open until a later close fills the remainder. */
+  partial?: true;
+  /** All proceeds less the purchase and all network fees, reported once on a completed cycle. */
   roundTripNetXor?: string;
   impactPercent: string;
 }
@@ -182,6 +253,13 @@ export interface QuantEquityPoint {
 
 /** Exact replay metrics. Percentages are decimal strings with two places. */
 export interface QuantReplay {
+  /** Production replay keeps charged failures outside successful trade and round-trip counts. */
+  failedSwaps?: number;
+  failedFeesXor?: string;
+  failedFills?: QuantFailedFill[];
+  missedCloses?: number;
+  /** Stop at the first submitted order for which a receipt is still unobserved. */
+  pendingSwap?: boolean;
   /** Paper quote checks declined before filling, without charging a fee. */
   skippedQuotes?: number;
   /** Initial minimum gross XOR output, before any holding-time or session adjustments. */
@@ -194,6 +272,16 @@ export interface QuantReplay {
   fills: QuantFill[];
   equity: QuantEquityPoint[];
   maxImpactPercent: string;
+}
+
+/** A submitted swap whose fee was paid but whose input stayed in the wallet. */
+export interface QuantFailedFill {
+  timestamp: number;
+  decisionAt: number;
+  quotedAt: number;
+  side: 'buy' | 'sell';
+  fee: string;
+  reason: 'failed' | 'slippage';
 }
 
 export interface QuantFold {
@@ -1327,7 +1415,10 @@ function liquidation(tokens: bigint, x: bigint, t: bigint, exact: ExactCosts): b
 }
 
 /**
- * Replay one candidate over `[from, to)` with exact XYK fills at the next hour's state.
+ * Replay one candidate over `[from, to)` with exact XYK fills at the selected execution delay.
+ * Within a live Smart v11 grant, an unspecified scenario means a current-close quote
+ * and a fourteen-day expiry. A shorter scored prefix preserves that same expiry.
+ * Explicit scenarios and historical policies retain their original clocks.
  * Open inventory is valued at the pool's actual exit proceeds at the end, not at spot.
  */
 export function replayQuantCandidate(
@@ -1342,6 +1433,235 @@ export function replayQuantCandidate(
   return runQuantLedger(market, candidate, from, to, costs, prefix, undefined, scenario);
 }
 
+/** Retain net realized cash, allocated cost and original inventory until the last sale. */
+interface PartialExit {
+  /** Only an initial sale below half can leave two exits. */
+  canSplitAgain: boolean;
+  firstInput: bigint;
+  original: bigint;
+  proceeds: bigint;
+  basis: bigint;
+}
+
+const HOUR_MS = 3_600_000;
+const MINUTE_MS = 60_000;
+type HistoricalPool = { x: bigint; t: bigint };
+
+/** Refuse malformed stress settings rather than silently falling back to a cheaper replay. */
+function validateDecisionStress(stress: QuantDecisionStress): void {
+  if (!stress || typeof stress !== 'object' || Array.isArray(stress)) throw new Error('bots.errors.policy');
+  for (const flag of [stress.skip, stress.stale, stress.failed]) {
+    if (flag !== undefined && typeof flag !== 'boolean') throw new Error('bots.errors.policy');
+  }
+  for (const fee of [stress.feeCodec, stress.sellFeeCodec]) {
+    if (fee !== undefined && (typeof fee !== 'bigint' || fee <= 0n || fee > U128_MAX))
+      throw new Error('bots.errors.amount');
+  }
+  for (const count of [stress.competitors, stress.preQuoteCompetitors]) {
+    if (count !== undefined && (!Number.isSafeInteger(count) || count < 0 || count > 1000))
+      throw new Error('bots.errors.policy');
+  }
+  const { inclusionMinutes, fillSlippageBps } = stress;
+  if (inclusionMinutes !== undefined && ![0, 15, 30, 45, 60].includes(inclusionMinutes))
+    throw new Error('bots.errors.policy');
+  if (
+    fillSlippageBps !== undefined &&
+    (typeof fillSlippageBps !== 'bigint' || fillSlippageBps < 0n || fillSlippageBps > 10000n)
+  )
+    throw new Error('bots.errors.policy');
+}
+
+/** Bind the clock to the scored interval. The grant can extend past the last available close. */
+function productionExpiry(clock: QuantProductionClock, market: QuantMarket, from: number, to: number): number {
+  const { grantHours, quoteMinute, pools, byClose } = clock;
+  const expiresAt = market.timestamps[from] + grantHours * HOUR_MS;
+  if (
+    !Number.isSafeInteger(grantHours) ||
+    grantHours < to - from ||
+    grantHours > 336 ||
+    !Number.isSafeInteger(expiresAt) ||
+    ![0, 15, 30, 45].includes(quoteMinute) ||
+    (pools !== undefined && typeof pools?.get !== 'function') ||
+    (byClose !== undefined && typeof byClose?.get !== 'function')
+  )
+    throw new Error('bots.errors.policy');
+  validateDecisionStress(clock);
+  for (let i = from; i < to; i++) {
+    const at = market.timestamps[i];
+    const x = market.xorReserves[i],
+      t = market.tokenReserves[i];
+    if (
+      !Number.isSafeInteger(at) ||
+      at <= 0 ||
+      at % HOUR_MS ||
+      (i > from && at - market.timestamps[i - 1] !== HOUR_MS) ||
+      typeof x !== 'bigint' ||
+      typeof t !== 'bigint' ||
+      x <= 0n ||
+      t <= 0n ||
+      x > U128_MAX ||
+      t > U128_MAX ||
+      (x * SCALE) / t !== market.closeUnits[i]
+    )
+      throw new Error('bots.errors.history');
+    const anchor = pools?.get(at);
+    if (anchor !== undefined && (!Array.isArray(anchor) || anchor.length !== 2 || anchor[0] !== x || anchor[1] !== t))
+      throw new Error('bots.errors.history');
+    const stress = byClose?.get(at);
+    if (stress !== undefined) validateDecisionStress(stress);
+  }
+  return expiresAt;
+}
+
+/** Never substitute a later quote for a missing sample or observe a receipt beyond the cutoff. */
+function productionPool(
+  clock: QuantProductionClock,
+  market: QuantMarket,
+  i: number,
+  to: number,
+  at: number
+): HistoricalPool | undefined {
+  if (at > market.timestamps[to - 1]) return;
+  if (at % HOUR_MS === 0) {
+    const index = i + (at - market.timestamps[i]) / HOUR_MS;
+    return { x: market.xorReserves[index], t: market.tokenReserves[index] };
+  }
+  const pair = clock.pools?.get(at);
+  if (pair === undefined) return;
+  if (
+    !Array.isArray(pair) ||
+    pair.length !== 2 ||
+    [pair[0], pair[1]].some((value) => typeof value !== 'bigint' || value <= 0n || value > U128_MAX)
+  )
+    throw new Error('bots.errors.history');
+  return { x: pair[0], t: pair[1] };
+}
+
+/**
+ * Insert same-direction orders into one recorded XYK snapshot. Input is net of any
+ * buy-side pool fee. Round each competing swap independently in token base units.
+ */
+function competingPool(pool: HistoricalPool, side: QuantFill['side'], input: bigint, count: number): HistoricalPool {
+  let { x, t } = pool;
+  for (let n = 0; n < count; n++) {
+    if (side === 'buy') {
+      t -= (input * t) / (x + input);
+      x += input;
+    } else {
+      x -= (input * x) / (t + input);
+      t += input;
+    }
+    if (x > U128_MAX || t > U128_MAX) throw new Error('bots.errors.amount');
+  }
+  return { x, t };
+}
+
+/** Apply a sale-only exit-depth shock while preserving the observed price ratio. */
+function exitPool({ x, t }: HistoricalPool, depth: bigint): HistoricalPool {
+  const pool = { x: (x * depth) / 100n, t: (t * depth) / 100n };
+  if (pool.x <= 0n || pool.t <= 0n) throw new Error('bots.errors.history');
+  return pool;
+}
+
+/** Use identical depletion for the quoted sale and the later on-chain receipt. */
+function depletedPool(pool: HistoricalPool, sold: bigint): HistoricalPool {
+  return sold ? { x: (pool.x * pool.t) / (pool.t + sold), t: pool.t + sold } : pool;
+}
+
+/**
+ * Validate the entire replay interval, including hours with no order. Bind each hour to the
+ * signal archive and select only the requested later quote. Never substitute the next close.
+ */
+function intrahourQuotes(
+  market: QuantMarket,
+  from: number,
+  to: number,
+  series: NonNullable<QuantExecutionScenario['intrahour']>
+) {
+  const quarter = 900_000;
+  const hour = 4 * quarter;
+  if (!series || ![15, 30, 45].includes(series.delayMinutes)) throw new Error('bots.errors.policy');
+  if (typeof series.pools?.get !== 'function' || to - from < 2) throw new Error('bots.errors.history');
+  const quotes: { timestamp: number; x: bigint; t: bigint }[] = [];
+  for (let i = from; i < to; i++) {
+    const close = market.timestamps[i];
+    if (
+      !Number.isSafeInteger(close) ||
+      close <= 0 ||
+      close % hour !== 0 ||
+      (i > from && close - market.timestamps[i - 1] !== hour)
+    )
+      throw new Error('bots.errors.history');
+    for (let step = 0; step < (i === to - 1 ? 1 : 4); step++) {
+      const timestamp = close + step * quarter;
+      const pair = series.pools.get(timestamp);
+      if (!Array.isArray(pair) || pair.length !== 2) throw new Error('bots.errors.history');
+      const [x, t] = pair;
+      if (typeof x !== 'bigint' || typeof t !== 'bigint' || x <= 0n || x > U128_MAX || t <= 0n || t > U128_MAX)
+        throw new Error('bots.errors.history');
+      if (
+        step === 0 &&
+        (x !== market.xorReserves[i] || t !== market.tokenReserves[i] || (x * SCALE) / t !== market.closeUnits[i])
+      )
+        throw new Error('bots.errors.history');
+      if (step * 15 === series.delayMinutes) quotes.push({ timestamp, x, t });
+    }
+  }
+  return quotes;
+}
+
+/**
+ * Quote the executable amount at this close, independently of the voluntary profit target.
+ * Historical snapshots omit our own sales. Until the remainder clears, place the sold DAI
+ * ahead of it on each observed XYK curve. Never reuse the original depth for successive sales.
+ */
+function quantSale(
+  x: bigint,
+  t: bigint,
+  held: bigint,
+  requested: bigint,
+  split: PartialExit | undefined,
+  basis: bigint,
+  reserve: bigint,
+  exact: ExactCosts,
+  policy: QuotePolicy | undefined,
+  first: boolean,
+  saleOpportunities: number,
+  ordinaryBps: bigint,
+  saleBps: bigint,
+  buyFee = exact.feeCodec,
+  fee = exact.sellFeeCodec,
+  failed = 0n
+) {
+  if (split) {
+    const sold = split.original - held;
+    ({ x, t } = depletedPool({ x, t }, sold));
+  }
+  const smart = usesStagedExits(policy);
+  const blocked = held * 10000n > saleBps * (t + held);
+  const piece =
+    smart && blocked && (first || split?.canSplitAgain)
+      ? policy === 'smart-v3'
+        ? held / 2n
+        : stagedSaleInput(policy, held, impactBps(held, held + t), first ? 0 : 1)
+      : 0n;
+  const partial = piece > 0n;
+  const lot = partial ? piece : requested;
+  const gross = (lot * x) / (t + lot);
+  const net = keep(gross, exact.sellSwap);
+  const out = keep(net, exact.slippage);
+  const stressed = smart && (partial || !!split || lot * 10000n > ordinaryBps * (t + lot));
+  const original = split?.original ?? held;
+  const count = partial ? stagedSaleFees(policy, held, lot, split ? 1 : 0) : 1n;
+  const nextFee = fee > exact.sellFeeCodec ? fee : exact.sellFeeCodec;
+  const funded =
+    reserve >= fee + (count - 1n) * nextFee &&
+    (!usesDepthExits(policy) || !partial || BigInt(saleOpportunities) >= count);
+  const covered =
+    !stressed || out >= salePortion(stressedExitFloor(basis - buyFee, buyFee), lot, original) + fee + failed;
+  return { lot, gross, net, out, partial, stressed, original, denominator: t + lot, allowed: funded && covered };
+}
+
 /** Chart previews reuse exact admission and ledger arithmetic, skipping fill and curve serialization. */
 function runQuantLedger(
   market: QuantMarket,
@@ -1354,13 +1674,13 @@ function runQuantLedger(
   scenario?: QuantExecutionScenario
 ): QuantReplay {
   const lag = scenario?.lagHours ?? 1;
-  const limit = scenario?.impactLimit ?? BigInt(MAX_IMPACT_CEILING);
+  const requestedLimit = scenario?.impactLimit ?? BigInt(MAX_IMPACT_CEILING);
   const depth = scenario?.exitDepthPercent ?? 100n;
   if (
     (lag !== 1 && lag !== 2) ||
-    typeof limit !== 'bigint' ||
-    limit <= 0n ||
-    limit > BigInt(MAX_IMPACT_CEILING) ||
+    typeof requestedLimit !== 'bigint' ||
+    requestedLimit <= 0n ||
+    requestedLimit > BigInt(MAX_IMPACT_CEILING) ||
     typeof depth !== 'bigint' ||
     depth <= 0n ||
     depth > 100n
@@ -1375,10 +1695,49 @@ function runQuantLedger(
   )
     throw new Error('bots.errors.history');
   const exact = exactCosts(costs);
-  const signals = exactSignals(market, candidate, prefix);
+  // The exact replay and its chart preview share the same launch horizon by default.
+  const clock: QuantProductionClock | undefined =
+    scenario === undefined && usesCrowdRules(candidate.quotePolicy) && to - from <= 336
+      ? { grantHours: 336, quoteMinute: 0 }
+      : scenario?.production;
+  const fill = scenario?.fillSlippageBps;
+  if (
+    fill !== undefined &&
+    (typeof fill !== 'bigint' ||
+      fill < 0n ||
+      (clock ? fill > 10000n : fill * exact.slippage.denominator > exact.slippage.numerator * 10000n))
+  )
+    throw new Error('bots.errors.policy');
+  const settlement = fill === undefined ? exact.slippage : { numerator: fill, denominator: 10000n };
   const single = candidate.positionMode === 'round-trip';
   const policy = candidate.quotePolicy;
+  const risk = usesStagedExits(policy);
+  const limit = risk && requestedLimit > 5n ? 5n : requestedLimit;
+  const saleLimitBps = saleImpactLimit(policy, limit * 100n);
   if (isSmartPolicy(policy) && !isPracticeDai(market.asset)) throw new Error('bots.errors.strategy');
+  const series = scenario?.intrahour;
+  if (
+    clock !== undefined &&
+    (!clock ||
+      series !== undefined ||
+      scenario?.lagHours !== undefined ||
+      !usesTimingRules(policy) ||
+      !single ||
+      candidate.exitFloor !== 'quote-target' ||
+      !exact.feeCodec ||
+      !exact.sellFeeCodec)
+  )
+    throw new Error('bots.errors.policy');
+  if (
+    series !== undefined &&
+    ((scenario?.lagHours !== undefined && scenario.lagHours !== 1) ||
+      !usesDepthExits(policy) ||
+      !single ||
+      candidate.exitFloor !== 'quote-target')
+  )
+    throw new Error('bots.errors.policy');
+  const quotes = series === undefined ? undefined : intrahourQuotes(market, from, to, series);
+  const signals = exactSignals(market, candidate, prefix);
   const rebound = isReboundPolicy(policy);
   const window = candidate.exitFloor === 'quote-target' ? quoteTargetWindow(candidate.rules, policy) : 0;
   if ((window && !single) || (policy !== undefined && !window)) throw new Error('bots.errors.strategy');
@@ -1411,7 +1770,7 @@ function runQuantLedger(
   let saleMinimum = window ? minimumExitOutput(initialOrder, exact.feeCodec, exact.sellFeeCodec, policy) : 0n;
   // The tested period is fixed before replay. Each verified market row represents exactly one hour.
   const session = isSessionPolicy(policy);
-  const expiresAt = market.timestamps[to - 1] + 3_600_000;
+  const expiresAt = clock ? productionExpiry(clock, market, from, to) : market.timestamps[to - 1] + HOUR_MS;
   let openedAt = 0;
   // Mirror the paper sale cap set when creating a bot. A quote that buys more
   // tokens than the whole-lot policy can sell would strand the position.
@@ -1421,9 +1780,23 @@ function runQuantLedger(
     : 0n;
   let skippedQuotes = 0;
   let held = 0;
+  let heldAt = -1;
   let xor = capital;
   let tokens = 0n;
   let costBasis = 0n;
+  let buyFee = exact.feeCodec;
+  let saleFee = exact.sellFeeCodec;
+  let failedSinceSale = 0n;
+  let failedFees = 0n;
+  let missedCloses = 0;
+  let lastReceipt = 0;
+  let lastSuccess = 0;
+  let pendingSwap = false;
+  let receiptPool: HistoricalPool | undefined;
+  const failedFills: QuantFailedFill[] = [];
+  // A partial sale never creates an extra cycle, changes the first purchase's age or funds a new buy.
+  let split: PartialExit | undefined;
+  let stopBuying = false;
   let fees = 0n;
   let trades = 0;
   type PendingOrder = {
@@ -1432,6 +1805,9 @@ function runQuantLedger(
     price: bigint;
     reference?: QuoteReference;
     saleTrend: boolean;
+    recoveredDip: boolean;
+    reboundRoom: boolean;
+    openingDayWide?: boolean;
   };
   let next: PendingOrder | undefined;
   let delayed: PendingOrder | undefined;
@@ -1444,16 +1820,265 @@ function runQuantLedger(
   const equity: QuantEquityPoint[] = [];
   // Chained drawdown must see each intra-period trough, even if it lasted one hour.
   const stride = single ? 1 : Math.max(1, Math.ceil((to - from) / 240));
+
+  /** Value only executable inventory at the observed pool, including immediate resale risk on a fill. */
+  function markEquity(i: number, timestamp: number, sellX: bigint, sellT: bigint, opportunities: number) {
+    let mark: ReturnType<typeof liquidationMark> | undefined;
+    if (guardedMarks && tokens > 0n) {
+      const { lot, out, denominator, allowed } = quantSale(
+        sellX,
+        sellT,
+        tokens,
+        tokens,
+        split,
+        costBasis,
+        budget - fees,
+        exact,
+        policy,
+        trades === 1,
+        opportunities,
+        limit * 100n,
+        saleLimitBps,
+        buyFee,
+        saleFee,
+        failedSinceSale
+      );
+      const within =
+        tokens <= lotCap &&
+        allowed &&
+        lot * 10000n <= saleLimitBps * denominator &&
+        lot * 10000n <= 1499n * denominator;
+      mark = liquidationMark(tokens, out, saleFee, within, lot);
+    }
+    const proceeds = mark?.creditedXor ?? liquidation(tokens, sellX, sellT, exact);
+    const value = xor + proceeds;
+    final = value;
+    finalMark = !preview && mark ? liquidationSnapshot(mark) : undefined;
+    if (value > peak) peak = value;
+    else if ((peak - value) * worst.denominator > worst.numerator * peak)
+      worst = { numerator: peak - value, denominator: peak };
+    if (preview) {
+      // For immediate fills the post-trade mark replaces the pre-trade holding at this close.
+      if (heldAt === i) held--;
+      heldAt = tokens ? i : -1;
+      if (tokens) held++;
+      if (preview.trace) preview.trace.value[i - from] = Number(value) / 1e18;
+      if (preview.chained) track(preview.chained, preview.chained.multiplier * (Number(value) / Number(capital)));
+    } else if ((i - from) % stride === 0) {
+      // A close and its immediate fill can share one timestamp.
+      if (clock && equity.at(-1)?.timestamp === timestamp) equity.pop();
+      equity.push({
+        timestamp,
+        value: natural(value, xorDecimals),
+        ...(finalMark ? { liquidation: finalMark } : {}),
+      });
+    }
+    return proceeds;
+  }
+
+  /**
+   * Settle an admitted order once. The minimum is fixed at signing. A later pool
+   * can only change the receipt or cause a paid failure, never resize the order.
+   */
+  function settleProduction(
+    i: number,
+    timing: QuantProductionClock,
+    stress: QuantDecisionStress | undefined,
+    side: QuantFill['side'],
+    input: bigint,
+    fee: bigint,
+    minimum: bigint,
+    preInput: bigint
+  ) {
+    const decisionAt = market.timestamps[i];
+    const quotedAt = decisionAt + timing.quoteMinute * MINUTE_MS;
+    const timestamp = quotedAt + (stress?.inclusionMinutes ?? timing.inclusionMinutes ?? 0) * MINUTE_MS;
+    const pool = productionPool(timing, market, i, to, timestamp);
+    if (!pool) {
+      pendingSwap = true;
+      return;
+    }
+    // A pending receipt can straddle one hourly mark. Value that close using the
+    // pre-receipt holdings, exactly as a prefix ending at that close would do.
+    if (timestamp > decisionAt + HOUR_MS) {
+      const at = decisionAt + HOUR_MS;
+      const open = exitPool({ x: market.xorReserves[i + 1], t: market.tokenReserves[i + 1] }, depth);
+      saleFee = timing.byClose?.get(at)?.sellFeeCodec ?? exact.sellFeeCodec;
+      markEquity(i + 1, at, open.x, open.t, (expiresAt - at) / HOUR_MS);
+    }
+    const before = stress?.preQuoteCompetitors ?? timing.preQuoteCompetitors ?? 0;
+    const after = stress?.competitors ?? timing.competitors ?? 0;
+    const initial = side === 'buy' ? pool : exitPool(pool, depth);
+    const refreshed = competingPool(initial, side, preInput, before);
+    const submitted = competingPool(refreshed, side, input, after);
+    const { x, t } = side === 'buy' ? submitted : depletedPool(submitted, split ? split.original - tokens : 0n);
+    const denominator = (side === 'buy' ? x : t) + input;
+    const gross = (input * (side === 'buy' ? t : x)) / denominator;
+    const net = side === 'buy' ? gross : keep(gross, exact.sellSwap);
+    const slip = stress?.fillSlippageBps;
+    const received = keep(net, slip === undefined ? settlement : { numerator: slip, denominator: 10000n });
+    lastReceipt = timestamp;
+    receiptPool = side === 'buy' ? exitPool(submitted, depth) : submitted;
+    if (stress?.failed || received < minimum) {
+      xor -= fee;
+      fees += fee;
+      failedFees += fee;
+      if (side === 'sell') failedSinceSale += fee;
+      failedFills.push({
+        timestamp,
+        decisionAt,
+        quotedAt,
+        side,
+        fee: natural(fee, xorDecimals),
+        reason: stress?.failed ? 'failed' : 'slippage',
+      });
+      return;
+    }
+    lastSuccess = timestamp;
+    return { timestamp, decisionAt, quotedAt, received, denominator, gross, net };
+  }
+
+  /** Mark the actual post-receipt ledger at inclusion time, including paid failures. */
+  function markReceipt(i: number) {
+    if (!receiptPool) return;
+    const hoursLeft = (expiresAt - Math.floor(lastReceipt / HOUR_MS) * HOUR_MS) / HOUR_MS;
+    markEquity(i, lastReceipt, receiptPool.x, receiptPool.t, hoursLeft);
+    receiptPool = undefined;
+  }
+
+  /** Use only closed observations and the signal-time maximum-order quote. */
+  function propose(i: number, x: bigint, proceeds: bigint): PendingOrder | undefined {
+    if (signals[i] < 0) return;
+    const signal = window && !candidate.rules.exit && tokens > 0n ? 2 : signals[i];
+    if ((stopBuying && signal === 1) || !signal || (signal === 1 && single && (tokens || (canEnter && !canEnter(i)))))
+      return;
+    if (signal === 2 && candidate.exitFloor === 'lot-cost' && proceeds < costBasis) return;
+
+    // Freeze the reference before observing the next pool.
+    let reference: QuoteReference | undefined;
+    if (window && signal === 1) {
+      if (usesCrowdRules(policy) && failedFees > 0n && xor < capital) return;
+      if (xorTargetReached(policy, capital, xor)) return;
+      const cache = trades === 0 ? firstPrices : prices;
+      reference = cache
+        ? (cache[i] ??= quoteReference(
+            market.closeUnits.slice(i + 1 - window, i + 1),
+            candidate.rules,
+            policy,
+            trades === 0
+          ))
+        : { price36: (prefix[i + 1] - prefix[i + 1 - window]) / BigInt(window), bufferPercent: 10n };
+      if (reference.momentum?.blocked) return;
+    }
+    const saleTrend =
+      signal === 2 &&
+      isSuperSmartPolicy(policy) &&
+      (trades > 1 || usesPulseRules(policy)) &&
+      superSmartExitTrend(market.closeUnits.slice(i - 24, i + 1), trades === 1 || !!split, policy);
+    // At the signal, freeze a buy before the next pool arrives. For a whole-lot sale,
+    // recover the actual purchase principal from its cost rather than the approved cap.
+    let amount = maximum;
+    if (dynamic) {
+      if (signal === 2) amount = costBasis - buyFee;
+      else {
+        if (!reference) throw new Error('bots.errors.strategy');
+        if (guarded)
+          reference = {
+            ...reference,
+            budget: {
+              cash: xor,
+              peak,
+              costBps,
+              limitBps: limit * 100n,
+              impactBps: impactBps(maxNet, x + maxNet),
+            },
+          };
+        if (usesTimingRules(policy) && trades && prices && i >= window) {
+          reference = smartRepeatReference(
+            reference,
+            market.closeUnits[i - 1],
+            xor - capital,
+            maximum,
+            () =>
+              (prices[i - 1] ??= quoteReference(market.closeUnits.slice(i - window, i), candidate.rules, policy, false))
+          );
+        }
+        amount = superSmartOrder(
+          maximum,
+          reference,
+          trades ? xor - capital : undefined,
+          exact.feeCodec + exact.sellFeeCodec,
+          exact.feeCodec
+        );
+      }
+    }
+    if (guarded && amount <= 0n) return;
+    const recoveredDip =
+      usesDipRules(policy) && signal === 2 && trades === 1 && recoveredSmartDip(market.closeUnits.slice(i - 23, i + 1));
+    return {
+      side: signal === 2 ? 'sell' : 'buy',
+      amount,
+      price: market.closeUnits[i],
+      reference,
+      saleTrend,
+      recoveredDip,
+      openingDayWide:
+        usesWideRange(policy) && signal === 2 && trades === 1
+          ? hasWideDay(market.closeUnits.slice(i - 23, i + 1))
+          : undefined,
+      reboundRoom:
+        usesReboundRoom(policy) &&
+        signal === 2 &&
+        trades === 1 &&
+        hasReboundRoom(market.closeUnits.slice(i - 47, i + 1)),
+    };
+  }
+
   for (let i = from; i < to; i++) {
     const x = market.xorReserves[i];
     const t = market.tokenReserves[i];
     const sellX = depth === 100n ? x : (x * depth) / 100n;
     const sellT = depth === 100n ? t : (t * depth) / 100n;
-    const pending: PendingOrder | undefined = lag === 2 ? delayed : next;
+    const close = market.timestamps[i];
+    const opportunities = clock ? (expiresAt - close) / HOUR_MS : 1 + Math.floor((to - i - 1) / lag);
+    const stress = clock?.byClose?.get(close);
+    saleFee = stress?.sellFeeCodec ?? exact.sellFeeCodec;
+    const quoteTime = clock ? close + clock.quoteMinute * MINUTE_MS : close;
+    const fresh = clock ? productionPool(clock, market, i, to, quoteTime) : undefined;
+    if (clock) {
+      if (close > lastReceipt) markEquity(i, close, sellX, sellT, opportunities);
+      if (pendingSwap || quoteTime > market.timestamps[to - 1]) continue;
+      if (
+        !fresh ||
+        stress?.skip ||
+        stress?.stale ||
+        (lastReceipt && lastReceipt >= quoteTime) ||
+        (lastSuccess && quoteTime - lastSuccess < 6000) ||
+        (split && lastSuccess >= close)
+      ) {
+        missedCloses++;
+        continue;
+      }
+    }
+    const pending: PendingOrder | undefined = fresh ? propose(i, fresh.x, 0n) : lag === 2 ? delayed : next;
     delayed = next;
     next = undefined;
-    const fee = pending?.side === 'sell' ? exact.sellFeeCodec : exact.feeCodec;
+    const fee = pending?.side === 'sell' ? saleFee : (stress?.feeCodec ?? exact.feeCodec);
     if (pending && fees + fee <= budget) {
+      const quote = quotes?.[i - from - 1];
+      if (quotes && !quote) throw new Error('bots.errors.history');
+      const timestamp = quote?.timestamp ?? quoteTime;
+      const before = stress?.preQuoteCompetitors ?? clock?.preQuoteCompetitors ?? 0;
+      const observed = fresh ?? quote ?? { x, t };
+      const candidatePool =
+        before && pending.side === 'buy'
+          ? competingPool(observed, 'buy', keep(pending.amount, exact.swap), before)
+          : observed;
+      const poolX = candidatePool.x;
+      const poolT = candidatePool.t;
+      const executionSellX = quote || fresh ? (poolX * depth) / 100n : sellX;
+      const executionSellT = quote || fresh ? (poolT * depth) / 100n : sellT;
+      const priorTrades = trades;
       const amount = pending.amount;
       if (
         pending.side === 'buy' &&
@@ -1461,8 +2086,10 @@ function runQuantLedger(
         xor - (budget - fees) >= amount
       ) {
         const net = keep(amount, exact.swap);
-        const out = keep((net * t) / (x + net), exact.slippage);
-        const remainingMs = expiresAt - market.timestamps[i];
+        const quoted = (net * poolT) / (poolX + net);
+        const out = keep(quoted, exact.slippage);
+        const received = fill === undefined ? out : keep(quoted, settlement);
+        const remainingMs = expiresAt - timestamp;
         // The price comes from the signal. The clock and settled XOR come from the execution hour.
         const settledGain = trades ? xor - capital : undefined;
         const smart =
@@ -1486,7 +2113,7 @@ function runQuantLedger(
                 pending.reference.price36,
                 market.asset.decimals,
                 amount,
-                exact.feeCodec,
+                fee,
                 exact.sellFeeCodec,
                 pending.reference.bufferPercent,
                 trades && isReservePolicy(policy) ? { policy, remainingMs, settledGain: xor - capital } : undefined,
@@ -1497,9 +2124,46 @@ function runQuantLedger(
         const exceedsImpact =
           rebound &&
           net * 10_000n >
-            limit * BigInt(bidImpactLimit(policy, amount, fee + exact.sellFeeCodec, settledGain)) * (x + net);
+            limit * BigInt(bidImpactLimit(policy, amount, fee + exact.sellFeeCodec, settledGain)) * (poolX + net);
+        const totalFees = fee + exact.sellFeeCodec;
+        const reviewedFees = exact.feeCodec + exact.sellFeeCodec;
+        const largerOpening = requiresLowImpact(policy, maximum, amount, trades === 0);
+        const changedSize =
+          clock &&
+          fee !== exact.feeCodec &&
+          ((!usesFrontierRules(policy) && !guardedFeesFit(amount, initialOrder, totalFees)) ||
+            !pending.reference ||
+            superSmartOrder(maximum, pending.reference, settledGain, totalFees, fee) !== amount ||
+            (largerOpening && !validOpeningIncrease(amount, maximum, totalFees, policy)) ||
+            (!largerOpening &&
+              amount > initialOrder &&
+              adaptiveRepeats(policy, maximum, reviewedFees) !== adaptiveRepeats(policy, maximum, totalFees)));
         if (
           exceedsImpact ||
+          changedSize ||
+          (usesFrontierRules(policy) &&
+            !frontierQuoteFits(
+              amount,
+              fee,
+              exact.sellFeeCodec,
+              pending.reference?.budget,
+              pending.reference?.regime,
+              impactBps(net, poolX + net),
+              policy,
+              trades === 0
+            )) ||
+          (policy === 'smart-v12' && !retainsCash(amount, fee, pending.reference?.budget)) ||
+          (usesCrowdRules(policy) &&
+            !fitsCrowdedExit(
+              amount,
+              fee,
+              exact.sellFeeCodec,
+              pending.reference?.budget,
+              pending.reference?.regime,
+              impactBps(net, poolX + net),
+              trades === 0,
+              budget - fees
+            )) ||
           (guarded &&
             (!pending.reference?.budget ||
               !pending.reference.regime ||
@@ -1508,9 +2172,9 @@ function runQuantLedger(
                 fee + exact.sellFeeCodec,
                 pending.reference.budget,
                 pending.reference.regime,
-                impactBps(net, x + net)
+                impactBps(net, poolX + net)
               ))) ||
-          (requiresLowImpact(policy, maximum, amount, trades === 0) && net * 40n > x + net) ||
+          (largerOpening && net * 40n > poolX + net) ||
           out < minimum ||
           (isRecoveryPolicy(policy) &&
             (!pending.reference ||
@@ -1519,183 +2183,199 @@ function runQuantLedger(
                 remainingMs,
                 market.asset.decimals,
                 amount,
-                exact.feeCodec,
+                fee,
                 exact.sellFeeCodec,
                 out,
-                settledGain
+                settledGain,
+                maximum
               ))) ||
-          (window && out > lotCap) ||
+          (window && (received > lotCap || (usesTimingRules(policy) && quoted > lotCap))) ||
           quotePhase(policy, remainingMs, trades === 0) !== 'regular'
         )
           skippedQuotes++;
         else if (out > 0n) {
-          delayed = undefined;
-          preview?.trace?.buys.push(i);
-          if (!trades && dynamic && amount !== initialOrder)
-            saleMinimum = minimumExitOutput(amount, exact.feeCodec, exact.sellFeeCodec, policy);
-          xor -= amount + fee;
-          fees += fee;
-          tokens += out;
-          openedAt = market.timestamps[i];
-          costBasis += amount + fee;
-          trades++;
-          if (net * maxImpact.denominator > maxImpact.numerator * (x + net))
-            maxImpact = { numerator: net, denominator: x + net };
-          if (!preview)
-            fills.push({
-              timestamp: market.timestamps[i],
-              side: 'buy',
-              ...(smart ? { smartBid: out >= smart.recovery ? smart.primary : 'confirmed' } : {}),
-              input: natural(amount, xorDecimals),
-              output: natural(out, market.asset.decimals),
-              fee: natural(fee, xorDecimals),
-              swapFeeXor: natural(amount - net, xorDecimals),
-              price: natural(pending.price, 36),
-              pnlPercent: '0.00',
-              impactPercent: percentOf(net, x + net, true),
-            });
+          const result = clock ? settleProduction(i, clock, stress, 'buy', net, fee, out, net) : undefined;
+          if (!clock || result) {
+            const credited = result?.received ?? received;
+            const denominator = result?.denominator ?? poolX + net;
+            delayed = undefined;
+            preview?.trace?.buys.push(i);
+            if (!trades && dynamic && (amount !== initialOrder || fee !== exact.feeCodec))
+              saleMinimum = minimumExitOutput(amount, fee, exact.sellFeeCodec, policy);
+            xor -= amount + fee;
+            fees += fee;
+            tokens += credited;
+            openedAt = result?.timestamp ?? timestamp;
+            buyFee = fee;
+            costBasis += amount + fee;
+            trades++;
+            if (net * maxImpact.denominator > maxImpact.numerator * denominator)
+              maxImpact = { numerator: net, denominator };
+            if (!preview)
+              fills.push({
+                timestamp: openedAt,
+                ...(result && { decisionAt: result.decisionAt, quotedAt: result.quotedAt }),
+                side: 'buy',
+                ...(smart ? { smartBid: out >= smart.recovery ? smart.primary : 'confirmed' } : {}),
+                input: natural(amount, xorDecimals),
+                output: natural(credited, market.asset.decimals),
+                fee: natural(fee, xorDecimals),
+                swapFeeXor: natural(amount - net, xorDecimals),
+                price: natural(pending.price, 36),
+                pnlPercent: '0.00',
+                impactPercent: percentOf(net, denominator, true),
+              });
+          }
         }
       } else if (pending.side === 'sell' && tokens > 0n) {
         // The engine sizes a sell at the decision close, floored to token base units.
         const desired = (amount36 * SCALE) / pending.price / lotScale;
-        const lot = single || desired >= tokens ? tokens : desired;
-        const gross = (lot * sellX) / (sellT + lot);
-        const net = keep(gross, exact.sellSwap);
-        const out = keep(net, exact.slippage);
-        const minimum = session
+        const requested = single || desired >= tokens ? tokens : desired;
+        /** A visible earlier sale may require a smaller fresh quote before signing. */
+        const quoteSale = (book: HistoricalPool) =>
+          quantSale(
+            book.x,
+            book.t,
+            tokens,
+            requested,
+            split,
+            costBasis,
+            budget - fees,
+            exact,
+            policy,
+            trades === 1,
+            opportunities,
+            limit * 100n,
+            saleLimitBps,
+            buyFee,
+            fee,
+            failedSinceSale
+          );
+        const salePool = { x: executionSellX, t: executionSellT };
+        const initial = quoteSale(salePool);
+        const { lot, gross, net, out, partial, stressed, original, denominator, allowed } = before
+          ? quoteSale(competingPool(salePool, 'sell', initial.lot, before))
+          : initial;
+        const timed = session
           ? minimumExitOutput(
               amount,
-              exact.feeCodec,
-              exact.sellFeeCodec,
+              buyFee,
+              fee,
               policy,
-              expiresAt - market.timestamps[i],
-              market.timestamps[i] - openedAt,
-              trades === 1,
-              xor + amount + exact.feeCodec - capital,
+              expiresAt - timestamp,
+              timestamp - openedAt,
+              trades === 1 || !!split,
+              clock && (trades === 1 || split)
+                ? 0n
+                : xor - (split?.proceeds ?? 0n) + amount + buyFee + failedSinceSale - capital,
               pending.saleTrend,
-              maximum
+              maximum,
+              !partial && !split && pending.recoveredDip,
+              !partial && !split && pending.reboundRoom,
+              !partial && !split ? pending.openingDayWide : undefined
             )
           : saleMinimum;
+        const wholeMinimum =
+          usesFineGrid(policy) && trades > 1 && !split && lot === tokens && denominator > 0n
+            ? repeatExitMinimum(timed, amount, buyFee, fee, impactBps(lot, denominator), policy)
+            : timed;
         const exceedsImpact =
-          rebound && (lot * 100n > limit * (sellT + lot) || (guarded && lot * 10000n > 1499n * (sellT + lot)));
-        if (exceedsImpact || out < minimum) skippedQuotes++;
+          rebound && (lot * 10000n > saleLimitBps * denominator || (guarded && lot * 10000n > 1499n * denominator));
+        const minimum =
+          usesRecoveryRules(policy) && partial && trades === 1
+            ? smartPartialMinimum(
+                wholeMinimum,
+                amount,
+                maximum,
+                buyFee,
+                fee,
+                lot,
+                original,
+                timestamp - openedAt,
+                policy
+              )
+            : usesDepthExits(policy) && split
+              ? stagedSaleMinimum(
+                  wholeMinimum - fee,
+                  tokens,
+                  lot,
+                  original,
+                  split.proceeds,
+                  usesLiquidityRules(policy) ? costBasis : undefined,
+                  policy,
+                  usesFrontierRules(policy)
+                    ? { first: split.firstInput, buyFee, ageMs: timestamp - openedAt }
+                    : undefined
+                ) + fee
+              : stressed
+                ? salePortion(wholeMinimum - fee, lot, original) + fee
+                : wholeMinimum;
+        if (exceedsImpact || !allowed || out < minimum + failedSinceSale || (clock && tokens > lotCap)) skippedQuotes++;
         else if (lot > 0n) {
-          delayed = undefined;
-          preview?.trace?.sells.push(i);
-          const basis = (costBasis * lot) / tokens;
-          xor += out - fee;
-          fees += fee;
-          tokens -= lot;
-          costBasis -= basis;
-          trades++;
-          if (lot * maxImpact.denominator > maxImpact.numerator * (sellT + lot))
-            maxImpact = { numerator: lot, denominator: sellT + lot };
-          if (!preview)
-            fills.push({
-              timestamp: market.timestamps[i],
-              side: 'sell',
-              input: natural(lot, market.asset.decimals),
-              output: natural(out, xorDecimals),
-              ...(single ? { roundTripNetXor: natural(out - fee - basis, xorDecimals) } : {}),
-              fee: natural(fee, xorDecimals),
-              swapFeeXor: natural(gross - net, xorDecimals),
-              price: natural(pending.price, 36),
-              pnlPercent: basis > 0n ? percentOf(out - fee - basis, basis) : '0.00',
-              impactPercent: percentOf(lot, sellT + lot, true),
-            });
+          const result = clock ? settleProduction(i, clock, stress, 'sell', lot, fee, out, initial.lot) : undefined;
+          if (!clock || result) {
+            delayed = undefined;
+            preview?.trace?.sells.push(i);
+            const basis = split && !partial ? costBasis - split.basis : (costBasis * lot) / original;
+            const received = result?.received ?? (fill === undefined ? out : keep(net, settlement));
+            const paid = fee + failedSinceSale;
+            const receiptDenominator = result?.denominator ?? denominator;
+            const roundTrip = (split?.proceeds ?? 0n) + received - paid - costBasis;
+            failedSinceSale = 0n;
+            if (stressed) stopBuying = true;
+            if (partial)
+              split = {
+                original,
+                proceeds: (split?.proceeds ?? 0n) + received - paid,
+                basis: (split?.basis ?? 0n) + basis,
+                firstInput: split?.firstInput ?? lot,
+                canSplitAgain: usesDepthExits(policy) && !split && lot < tokens / 2n,
+              };
+            else split = undefined;
+            xor += received - fee;
+            fees += fee;
+            tokens -= lot;
+            if (!partial) costBasis = single ? 0n : costBasis - basis;
+            trades++;
+            if (lot * maxImpact.denominator > maxImpact.numerator * receiptDenominator)
+              maxImpact = { numerator: lot, denominator: receiptDenominator };
+            if (!preview)
+              fills.push({
+                timestamp: result?.timestamp ?? timestamp,
+                ...(result && { decisionAt: result.decisionAt, quotedAt: result.quotedAt }),
+                side: 'sell',
+                input: natural(lot, market.asset.decimals),
+                output: natural(received, xorDecimals),
+                ...(partial
+                  ? { partial: true as const }
+                  : single
+                    ? { roundTripNetXor: natural(roundTrip, xorDecimals) }
+                    : {}),
+                fee: natural(fee, xorDecimals),
+                swapFeeXor: natural(result ? result.gross - result.net : gross - net, xorDecimals),
+                price: natural(pending.price, 36),
+                pnlPercent: basis > 0n ? percentOf(received - paid - basis, basis) : '0.00',
+                impactPercent: percentOf(lot, receiptDenominator, true),
+              });
+          }
         }
       }
+      if (quote && trades !== priorTrades) markEquity(i, timestamp, executionSellX, executionSellT, opportunities);
     }
-    // Guarded equity credits only a sellable full lot. A voluntary target never blocks a mark.
-    const mark =
-      guardedMarks && tokens > 0n
-        ? liquidationMark(
-            tokens,
-            keep(keep((tokens * sellX) / (sellT + tokens), exact.sellSwap), exact.slippage),
-            exact.sellFeeCodec,
-            tokens <= lotCap &&
-              fees + exact.sellFeeCodec <= budget &&
-              tokens * 100n <= limit * (sellT + tokens) &&
-              tokens * 10000n <= 1499n * (sellT + tokens)
-          )
-        : undefined;
-    const proceeds = mark?.creditedXor ?? liquidation(tokens, sellX, sellT, exact);
-    const value = xor + proceeds;
-    final = value;
-    finalMark = !preview && mark ? liquidationSnapshot(mark) : undefined;
-    if (value > peak) peak = value;
-    else if ((peak - value) * worst.denominator > worst.numerator * peak)
-      worst = { numerator: peak - value, denominator: peak };
-    if (preview) {
-      if (tokens) held++;
-      if (preview.trace) preview.trace.value[i - from] = Number(value) / 1e18;
-      if (preview.chained) track(preview.chained, preview.chained.multiplier * (Number(value) / Number(capital)));
-    } else if ((i - from) % stride === 0)
-      equity.push({
-        timestamp: market.timestamps[i],
-        value: natural(value, xorDecimals),
-        ...(finalMark ? { liquidation: finalMark } : {}),
-      });
+    if (clock) {
+      markReceipt(i);
+      continue;
+    }
+    const proceeds = markEquity(i, market.timestamps[i], sellX, sellT, opportunities);
 
-    if (i === to - 1 || signals[i] < 0) continue;
-    const signal = window && !candidate.rules.exit && tokens > 0n ? 2 : signals[i];
-    if (!signal || (signal === 1 && single && (tokens || (canEnter && !canEnter(i))))) continue;
-    if (signal === 2 && candidate.exitFloor === 'lot-cost' && proceeds < costBasis) continue;
-
-    // Freeze the reference before observing the next pool.
-    let reference: QuoteReference | undefined;
-    if (window && signal === 1) {
-      if (xorTargetReached(policy, capital, xor)) continue;
-      const cache = trades === 0 ? firstPrices : prices;
-      reference = cache
-        ? (cache[i] ??= quoteReference(
-            market.closeUnits.slice(i + 1 - window, i + 1),
-            candidate.rules,
-            policy,
-            trades === 0
-          ))
-        : { price36: (prefix[i + 1] - prefix[i + 1 - window]) / BigInt(window), bufferPercent: 10n };
-      if (reference.momentum?.blocked) continue;
-    }
-    const saleTrend =
-      signal === 2 &&
-      isSuperSmartPolicy(policy) &&
-      (trades > 1 || usesPulseRules(policy)) &&
-      superSmartExitTrend(market.closeUnits.slice(i - 24, i + 1), trades === 1);
-    // At the signal, freeze a buy before the next pool arrives. For a whole-lot sale,
-    // recover the actual purchase principal from its cost rather than the approved cap.
-    let amount = maximum;
-    if (dynamic) {
-      if (signal === 2) amount = costBasis - exact.feeCodec;
-      else {
-        if (!reference) throw new Error('bots.errors.strategy');
-        if (guarded)
-          reference = {
-            ...reference,
-            budget: {
-              cash: xor,
-              peak,
-              costBps,
-              limitBps: limit * 100n,
-              impactBps: impactBps(maxNet, x + maxNet),
-            },
-          };
-        amount = superSmartOrder(
-          maximum,
-          reference,
-          trades ? xor - capital : undefined,
-          exact.feeCodec + exact.sellFeeCodec
-        );
-      }
-    }
-    if (guarded && amount <= 0n) continue;
-    next = { side: signal === 2 ? 'sell' : 'buy', amount, price: market.closeUnits[i], reference, saleTrend };
+    if (i < to - 1) next = propose(i, x, proceeds);
   }
-  equity.push({
-    timestamp: market.timestamps[to - 1],
-    value: natural(final, xorDecimals),
-    ...(finalMark ? { liquidation: finalMark } : {}),
-  });
+  if (!clock)
+    equity.push({
+      timestamp: market.timestamps[to - 1],
+      value: natural(final, xorDecimals),
+      ...(finalMark ? { liquidation: finalMark } : {}),
+    });
   if (preview) {
     preview.screen.ret = Number(final - capital) / Number(capital);
     preview.screen.trades = trades;
@@ -1704,6 +2384,15 @@ function runQuantLedger(
     if (preview.chained) preview.chained.multiplier *= Number(final) / Number(capital);
   }
   return {
+    ...(clock
+      ? {
+          missedCloses,
+          failedFills,
+          failedSwaps: failedFills.length,
+          failedFeesXor: natural(failedFees, xorDecimals),
+          pendingSwap,
+        }
+      : {}),
     ...(tokens ? { xorBalance: natural(xor, xorDecimals) } : {}),
     ...(window ? { skippedQuotes, saleMinimum: natural(saleMinimum, xorDecimals) } : {}),
     returnPercent: percentOf(final - capital, capital),

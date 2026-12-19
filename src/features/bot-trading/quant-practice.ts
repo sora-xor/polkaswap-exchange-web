@@ -11,6 +11,7 @@ import {
   quantPriceChange,
   replayQuantCandidate,
   type QuantCandidate,
+  type QuantExecutionScenario,
   type QuantMarket,
   type QuantReplay,
   type QuantReplayCosts,
@@ -25,7 +26,7 @@ import {
   type StudioState,
   type StudioRecipeId,
 } from './quant-studio';
-import { isPracticeDai } from './quote-target';
+import { isPracticeDai, usesCrowdRules } from './quote-target';
 import { requiredRuleCandles } from './strategy-rules';
 import type { BotAsset } from './types';
 
@@ -271,16 +272,21 @@ export function practiceComparison(
     const state = normalizeStudioState({ recipe: id, values: { amount } });
     const preset = studioCandidate(state);
     const candidate = inputPool ? { ...preset, amount: order } : preset;
+    // Practice authorizes exactly the selected duration. A shorter view of
+    // the live 14-day grant is a different study and must keep its own expiry.
+    const execution: QuantExecutionScenario | undefined = usesCrowdRules(candidate.quotePolicy)
+      ? { production: { grantHours: days * 24, quoteMinute: 0 } }
+      : undefined;
     const replay = inputPool
       ? replayTokenInput({ inputPool, outputPool }, prices, candidate, capital, start, costs, swap)
-      : replayQuantCandidate(reference, candidate, start, end, costs, prefix);
+      : replayQuantCandidate(reference, candidate, start, end, costs, prefix, execution);
     const earlier: PracticeRow['earlier'] = [];
     if (xorDai) {
       const hours = end - start;
       const warmup = requiredRuleCandles(candidate.rules) - 1;
       for (let to = start; to - hours >= warmup; to -= hours) {
         const from = to - hours;
-        const prior = replayQuantCandidate(reference, candidate, from, to, costs, prefix);
+        const prior = replayQuantCandidate(reference, candidate, from, to, costs, prefix, execution);
         const gain = codec(toCodec(prior.equity.at(-1)!.value, XOR.decimals)) - codec(toCodec(capital, XOR.decimals));
         const magnitude = fromCodec((gain < 0n ? -gain : gain).toString(), XOR.decimals);
         earlier.push({

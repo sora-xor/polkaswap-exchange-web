@@ -1,16 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentNodeStatus, AgentSwapPlan } from '@/features/agent-trading/types';
-import { toCodec } from '@/features/bot-trading/amounts';
+import { fromCodec, toCodec } from '@/features/bot-trading/amounts';
 import { createBotTradingController } from '@/features/bot-trading/controller';
 import {
+  acceptsPaperQuote,
   applyPaperFill,
   recordEquityPoint,
   runBacktest,
   valuePortfolio,
   type ReplayFees,
 } from '@/features/bot-trading/engine';
-import { canFundLiquidation, liquidationMark, liquidationSnapshot } from '@/features/bot-trading/liquidation';
-import { paperLiquidation } from '@/features/bot-trading/market';
+import {
+  canFundLiquidation,
+  canSplitSale,
+  coversStressedExit,
+  liquidationFeeReserve,
+  liquidationMark,
+  liquidationSnapshot,
+  partialInput,
+  saleBand,
+  validStagedHolding,
+} from '@/features/bot-trading/liquidation';
+import { maySplitPlan, paperLiquidation, paperSaleMinimum } from '@/features/bot-trading/market';
 import { createPlaygroundBot, PLAYGROUND_DEFAULT_SETTINGS } from '@/features/bot-trading/playground';
 import { quantStrategy } from '@/features/bot-trading/quant-deploy';
 import { normalizeStudioState, studioCandidate } from '@/features/bot-trading/quant-studio';
@@ -19,6 +30,8 @@ import { saveBotRecord } from '@/features/bot-trading/storage';
 import type { BotAsset, BotDefinition } from '@/features/bot-trading/types';
 import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { SwapModule } from '@/lib/substrate/sdk/swap';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { smartExecutionBot } from './smart-execution-fixtures';
 
 vi.unmock('@polkadot/util-crypto');
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({ api: { signer: null } }));
@@ -139,6 +152,362 @@ function sale(now = START, amountOut = '2.4', amountIn = '4', ideal = '2.5') {
     fees: [{ asset: XOR, amount: '0.1', amountCodec: xor('0.1'), source: 'static' }],
   } as unknown as AgentSwapPlan;
 }
+
+/** Give a Smart bot one open purchase without ever requesting a wallet or signing. */
+function smartHolding(live = false) {
+  const bot = live ? smartExecutionBot(START) : guardedBot();
+  if (live) bot.portfolio = guardedBot().portfolio;
+  bot.strategy.quotePolicy = 'smart-v3';
+  bot.policy.maxPriceImpactPercent = '4';
+  bot.state.lastTradeAt = START;
+  return bot;
+}
+
+/** Direct DAI to XOR route with the fee taken from the gross XOR output. */
+function smartSale(bot: BotDefinition, amount: string, gross: string, ideal: string) {
+  const fee = (BigInt(xor(gross)) * 6n) / 1000n;
+  const net = fromCodec(String(BigInt(xor(gross)) - fee), XOR.decimals);
+  const plan = sale(START, net, amount, ideal);
+  plan.network.genesisHash = bot.network;
+  const quote = plan.quote;
+  quote.request.dexId = 'best';
+  quote.dexId = 0;
+  quote.liquiditySources = [LiquiditySourceTypes.XYKPool];
+  quote.distribution = [
+    [
+      {
+        input: DAI.address,
+        output: XOR.address,
+        market: LiquiditySourceTypes.XYKPool,
+        income: amount,
+        outcome: net,
+        fee: fromCodec(fee.toString(), XOR.decimals),
+      },
+    ],
+  ];
+  quote.raw.fee = quote.liquidityProviderFee = fee.toString();
+  return plan;
+}
+
+describe('Smart sale valuation under thin liquidity', () => {
+  it('keeps earlier impact ceilings separate and rejects any Smart v3 sale above five percent', () => {
+    const bot = smartHolding();
+    expect(saleBand(bot, '4')).toBe('ordinary');
+    expect(saleBand(bot, '4.000000000000000001')).toBe('stressed');
+    expect(saleBand(bot, '5')).toBe('stressed');
+    expect(saleBand(bot, '5.000000000000000001')).toBe('blocked');
+    bot.policy.maxPriceImpactPercent = '20';
+    expect(saleBand(bot, '5.01')).toBe('blocked');
+    bot.strategy.quotePolicy = 'smart-v2';
+    expect(partialInput(bot)).toBe(0n);
+    expect(saleBand(bot, '14.99')).toBe('ordinary');
+    expect(saleBand(bot, '15')).toBe('blocked');
+    bot.policy.maxPriceImpactPercent = '4';
+    expect(saleBand(bot, '4.01')).toBe('blocked');
+  });
+
+  it('applies the original cost floor to each exact fraction and includes only current failed sale fees', () => {
+    const bot = smartHolding();
+    const p = bot.portfolio;
+    p.holdings[DAI.address] = '7';
+    p.openLotPrincipalCodec = '101';
+    p.openLotFeeCodec = '5';
+    p.failedFeesCodec = '20';
+    p.openLotFailedFeesCodec = '4';
+    // ceil(101 * 3/4) + 5 = 81. ceil(81 * 3/7) + 4 + 2 = 41.
+    expect(partialInput(bot)).toBe(3n);
+    expect(coversStressedExit(bot, 40n, 2n, 3n)).toBe(false);
+    expect(coversStressedExit(bot, 41n, 2n, 3n)).toBe(true);
+    expect(coversStressedExit(bot, 100n, 2n, 4n)).toBe(false);
+    expect(coversStressedExit(bot, 86n, 2n, 7n)).toBe(false);
+    expect(coversStressedExit(bot, 87n, 2n, 7n)).toBe(true);
+    p.trades = 2;
+    p.openLotDaiCodec = '7';
+    p.stressedExit = true;
+    p.holdings[DAI.address] = '4';
+    delete p.openLotFailedFeesCodec;
+    expect(partialInput(bot)).toBe(0n);
+    expect(coversStressedExit(bot, 48n, 2n, 4n)).toBe(false);
+    expect(coversStressedExit(bot, 49n, 2n, 4n)).toBe(true);
+    expect(coversStressedExit(bot, 49n, 2n, 2n)).toBe(false);
+    p.holdings[DAI.address] = '3';
+    expect(coversStressedExit(bot, 100n, 2n, 3n)).toBe(false);
+  });
+
+  it.each([false, true])('credits one size-matched portion only while both plans remain valid, live=%s', (live) => {
+    const bot = smartHolding(live);
+    const runtime = { ...node, genesisHash: bot.network };
+    const full = smartSale(bot, '4', '2.3', '2.5');
+    const partial = smartSale(bot, '2', '1.2', '1.25');
+    expect(maySplitPlan(bot, full, runtime, START)).toBe(true);
+    expect(paperLiquidation(bot, full, runtime, START).status).toBe('blocked');
+    expect(paperLiquidation(bot, partial, runtime, START).status).toBe('unavailable');
+    const mark = paperLiquidation(bot, partial, runtime, START, full);
+    expect(liquidationSnapshot(mark)).toEqual({
+      status: 'quoted',
+      heldDaiCodec: dai('4'),
+      quotedDaiCodec: dai('2'),
+      netXorCodec: xor('1.086836'),
+      creditedXorCodec: xor('1.086836'),
+    });
+    expect(recordEquityPoint(bot, START, undefined, undefined, mark).value).toBe('8.986836');
+    expect(bot.portfolio.holdings[DAI.address]).toBe(dai('4'));
+    for (const denied of [
+      smartSale(bot, '4', '2.4', '2.5'),
+      { ...full, expiresAt: START },
+      { ...full, fees: [] },
+      { ...full, warnings: [{ severity: 'critical' as const, code: 'HIGH_PRICE_IMPACT' as const, message: '' }] },
+      { ...full, network: { ...full.network, genesisHash: 'different' } },
+      { ...full, quote: { ...full.quote, minMaxCodec: xor('2.9') } },
+      { ...full, quote: { ...full.quote, priceImpact: '-5.01' } },
+    ]) {
+      expect(maySplitPlan(bot, denied, runtime, START)).toBe(false);
+      expect(paperLiquidation(bot, partial, runtime, START, denied).creditedXor).toBe(0n);
+    }
+    for (const denied of [
+      smartSale(bot, '2.000000000000000001', '1.2', '1.25'),
+      smartSale(bot, '2', '1.15', '1.25'),
+      smartSale(bot, '2', '0.9', '0.92'),
+      { ...partial, plannedAt: START - 1 },
+      { ...partial, network: { ...partial.network, blockNumber: 99 } },
+    ])
+      expect(paperLiquidation(bot, denied, runtime, START, full).creditedXor).toBe(0n);
+  });
+
+  it('retains two sale fees on a first split, then prices only the entire remaining holding', () => {
+    const bot = smartHolding();
+    const full = smartSale(bot, '4', '2.3', '2.5');
+    const part = smartSale(bot, '2', '1.2', '1.25');
+    expect(liquidationFeeReserve(bot, BigInt(xor('0.08')), BigInt(dai('2')))).toBe(BigInt(xor('0.18')));
+    expect(liquidationFeeReserve(bot, BigInt(xor('0.11')), BigInt(dai('2')))).toBe(BigInt(xor('0.22')));
+    bot.portfolio.feesPaidCodec = xor('1.800000000000000001');
+    expect(paperLiquidation(bot, part, node, START, full).status).toBe('blocked');
+    bot.portfolio.feesPaidCodec = xor('1.8');
+    expect(paperLiquidation(bot, part, node, START, full).status).toBe('quoted');
+    bot.portfolio.trades = 3;
+    expect(partialInput(bot)).toBe(0n);
+    expect(maySplitPlan(bot, full, node, START)).toBe(false);
+    bot.portfolio.trades = 2;
+    bot.portfolio.feesPaidCodec = xor('1.9');
+    bot.portfolio.stressedExit = true;
+    bot.portfolio.openLotDaiCodec = dai('4');
+    bot.portfolio.holdings[DAI.address] = dai('2');
+    expect(liquidationFeeReserve(bot, BigInt(xor('0.1')), BigInt(dai('2')))).toBe(BigInt(xor('0.1')));
+    expect(paperLiquidation(bot, part, node, START).status).toBe('quoted');
+    expect(paperLiquidation(bot, smartSale(bot, '2', '0.9', '0.92'), node, START).status).toBe('blocked');
+    expect(paperLiquidation(bot, smartSale(bot, '2', '1.15', '1.25'), node, START).creditedXor).toBe(0n);
+    expect(() => liquidationMark(2n, 1n, 1n, true, 3n)).toThrow();
+  });
+
+  it('applies the extra floor to stressed whole sales without substituting a profit hurdle on ordinary marks', () => {
+    const bot = smartHolding();
+    expect(paperLiquidation(bot, smartSale(bot, '4', '1.7', '1.75'), node, START).status).toBe('quoted');
+    expect(paperLiquidation(bot, smartSale(bot, '4', '1.7', '1.77'), node, START).status).toBe('blocked');
+    expect(paperLiquidation(bot, smartSale(bot, '4', '2.4', '2.5'), node, START).status).toBe('quoted');
+  });
+});
+
+describe('Smart depth-dependent exit marks', () => {
+  /** At 10% full impact, capacity is exactly 9/19 of this 3.8 DAI position. */
+  function stagedHolding(live = false) {
+    const bot = smartHolding(live);
+    bot.strategy.quotePolicy = 'smart-v4';
+    bot.sessionExpiresAt = START + bot.policy.sessionDurationMs;
+    bot.portfolio.holdings[DAI.address] = dai('3.8');
+    return bot;
+  }
+
+  it('rounds full impact up before sizing, requires current evidence, and keeps the five percent sale ceiling', () => {
+    const bot = stagedHolding();
+    expect(canSplitSale(bot)).toBe(true);
+    expect(saleBand(bot, '4')).toBe('ordinary');
+    expect(saleBand(bot, '5')).toBe('stressed');
+    expect(saleBand(bot, '5.000000000000000001')).toBe('blocked');
+    for (const impact of [undefined, '5', '14', '15']) expect(partialInput(bot, impact)).toBe(0n);
+    const held = BigInt(dai('3.8'));
+    expect(partialInput(bot, '5.01')).toBe((held * 2n) / 3n);
+    expect(partialInput(bot, '10')).toBe(BigInt(dai('1.8')));
+    expect(partialInput(bot, '10.000000000000000001')).toBe((held * 8999n) / (19n * 1001n));
+    expect(partialInput(bot, '10.000000000000000001')).toBe(partialInput(bot, '10.01'));
+    bot.portfolio.partialSaleInputCodec = '1';
+    expect(canSplitSale(bot)).toBe(false);
+    delete bot.portfolio.partialSaleInputCodec;
+    bot.portfolio.trades = 3;
+    expect(canSplitSale(bot)).toBe(false);
+  });
+
+  it.each([false, true])('requires a current over-limit full plan and a separate exact sale quote, live=%s', (live) => {
+    const bot = stagedHolding(live);
+    const runtime = { ...node, genesisHash: bot.network };
+    const full = smartSale(bot, '3.8', '2.25', '2.485');
+    const part = smartSale(bot, '1.8', '1.1', '1.135');
+    expect(full.quote.priceImpact).toBe('-10.00');
+    expect(maySplitPlan(bot, full, runtime, START)).toBe(true);
+    expect(paperLiquidation(bot, full, runtime, START).status).toBe('blocked');
+    expect(paperLiquidation(bot, part, runtime, START).creditedXor).toBe(0n);
+    expect(liquidationSnapshot(paperLiquidation(bot, part, runtime, START, full))).toEqual({
+      status: 'quoted',
+      heldDaiCodec: dai('3.8'),
+      quotedDaiCodec: dai('1.8'),
+      netXorCodec: xor('0.987933'),
+      creditedXorCodec: xor('0.987933'),
+    });
+    const mismatch = smartSale(bot, '1.800000000000000001', '1.1', '1.135');
+    expect(paperLiquidation(bot, mismatch, runtime, START, full).creditedXor).toBe(0n);
+    expect(paperLiquidation(bot, part, runtime, START, { ...full, expiresAt: START }).creditedXor).toBe(0n);
+    const padded = { ...full, quote: { ...full.quote, priceImpact: '-10.01' } };
+    expect(maySplitPlan(bot, padded, runtime, START)).toBe(false);
+    bot.sessionExpiresAt = START + 2 * HOUR;
+    expect(maySplitPlan(bot, full, runtime, START)).toBe(false);
+    expect(paperLiquidation(bot, part, runtime, START, full).creditedXor).toBe(0n);
+    bot.sessionExpiresAt += 1;
+    expect(maySplitPlan(bot, full, runtime, START)).toBe(true);
+  });
+
+  it('reserves every possible fee, then apportions the original floor and only the latest failed fees', () => {
+    const bot = stagedHolding();
+    const input = BigInt(dai('1.8'));
+    const full = smartSale(bot, '3.8', '2.25', '2.485');
+    const part = smartSale(bot, '1.8', '1.1', '1.135');
+    expect(liquidationFeeReserve(bot, BigInt(xor('0.08')), input)).toBe(BigInt(xor('0.28')));
+    expect(liquidationFeeReserve(bot, BigInt(xor('0.11')), input)).toBe(BigInt(xor('0.33')));
+    expect(liquidationFeeReserve(bot, BigInt(xor('0.11')), BigInt(dai('1.9')))).toBe(BigInt(xor('0.22')));
+    const p = bot.portfolio;
+    p.feesPaidCodec = xor('1.700000000000000001');
+    expect(paperLiquidation(bot, part, node, START, full).status).toBe('blocked');
+    p.feesPaidCodec = xor('1.7');
+    expect(paperLiquidation(bot, part, node, START, full).status).toBe('quoted');
+    p.openLotFailedFeesCodec = '4';
+    const fee = BigInt(xor('0.1'));
+    const floor = (BigInt(xor('1.6')) * 9n + 18n) / 19n + fee + 4n;
+    expect(coversStressedExit(bot, floor, fee, input)).toBe(false);
+    expect(coversStressedExit(bot, floor, fee, input, '10')).toBe(true);
+    expect(coversStressedExit(bot, floor - 1n, fee, input, '10')).toBe(false);
+    expect(coversStressedExit(bot, floor, fee, input, '10.01')).toBe(false);
+  });
+
+  it('reconstructs the original and second sales and never divides the remaining third', () => {
+    const bot = stagedHolding();
+    const p = bot.portfolio;
+    p.trades = 2;
+    p.stressedExit = true;
+    p.openLotDaiCodec = dai('3.8');
+    p.partialSaleInputCodec = dai('1.8');
+    p.partialSaleFailedFeesCodec = xor('0.1');
+    p.holdings[DAI.address] = dai('2');
+    p.partialSaleFullImpactPercent = '10.01';
+    expect(validStagedHolding(bot)).toBe(false);
+    p.partialSaleFullImpactPercent = '10';
+    expect(validStagedHolding(bot)).toBe(true);
+    expect(canSplitSale(bot)).toBe(true);
+    const full = smartSale(bot, '2', '1.2', '1.3');
+    const part = smartSale(bot, '1', '0.72', '0.7455');
+    const sale = BigInt(dai('1'));
+    const fee = BigInt(xor('0.1'));
+    expect(partialInput(bot, '10')).toBe(0n);
+    expect(partialInput(bot, '8')).toBe(sale);
+    expect(liquidationFeeReserve(bot, fee, sale)).toBe(2n * fee);
+    // The 4% quote implies 24 DAI in reserve. The first 1.8 DAI was sold only on paper.
+    const minimum = BigInt(part.quote.minMaxCodec);
+    const adjusted = (minimum * 240n * 250n) / (258n * 268n);
+    expect(paperSaleMinimum(bot, part.quote)).toBe(adjusted.toString());
+    expect(paperLiquidation(bot, part, node, START, full)).toMatchObject({
+      status: 'quoted',
+      quotedDai: sale,
+      creditedXor: adjusted - fee,
+    });
+    const floor = (BigInt(xor('1.6')) * 5n + 18n) / 19n + fee;
+    expect(coversStressedExit(bot, floor, fee, sale, '8')).toBe(true);
+    expect(coversStressedExit(bot, floor - 1n, fee, sale, '8')).toBe(false);
+    p.secondSaleFullImpactPercent = '8';
+    expect(validStagedHolding(bot)).toBe(false);
+    p.trades = 3;
+    p.holdings[DAI.address] = dai('1');
+    expect(validStagedHolding(bot)).toBe(true);
+    expect(canSplitSale(bot)).toBe(false);
+    expect(partialInput(bot, '6')).toBe(0n);
+    expect(liquidationFeeReserve(bot, fee, sale)).toBe(fee);
+    expect(coversStressedExit(bot, floor, fee, sale)).toBe(true);
+    // Both previous sales now precede the remaining DAI. Nothing is subtracted from live quotes.
+    const final = (minimum * 240n * 250n) / (268n * 278n);
+    expect(paperLiquidation(bot, part, node, START)).toMatchObject({ status: 'quoted', creditedXor: final - fee });
+    expect(paperSaleMinimum({ ...bot, mode: 'live' }, part.quote)).toBe(part.quote.minMaxCodec);
+    const belowFloor = smartSale(bot, '1', '0.6', '0.62125');
+    expect(BigInt(belowFloor.quote.minMaxCodec)).toBeGreaterThan(floor);
+    expect(paperLiquidation(bot, belowFloor, node, START).status).toBe('blocked');
+    const unsupported = structuredClone(part);
+    unsupported.quote.distribution = [];
+    expect(paperLiquidation(bot, unsupported, node, START).creditedXor).toBe(0n);
+    p.holdings[DAI.address] = dai('1.000000000000000001');
+    expect(validStagedHolding(bot)).toBe(false);
+    expect(paperLiquidation(bot, part, node, START).creditedXor).toBe(0n);
+    p.holdings[DAI.address] = dai('1');
+    p.secondSaleFullImpactPercent = '10';
+    expect(validStagedHolding(bot)).toBe(false);
+    delete p.secondSaleFullImpactPercent;
+    expect(validStagedHolding(bot)).toBe(false);
+  });
+
+  it('checks the cumulative sale target against the depleted paper pool before crediting another fill', async () => {
+    const bot = stagedHolding();
+    bot.state.lastTradeAt = START - 2 * HOUR;
+    const first = {
+      inputAsset: DAI.address,
+      inputCodec: dai('1.8'),
+      outputAsset: XOR.address,
+      outputCodec: xor('1.45'),
+      feeAsset: XOR.address,
+      feeCodec: xor('0.1'),
+      priceImpactPercent: '4',
+      fullSaleImpactPercent: '10',
+    };
+    bot.portfolio = applyPaperFill(bot, first, undefined, START - HOUR);
+    bot.state.lastTradeAt = START - HOUR;
+    const part = smartSale(bot, '1', '0.72', '0.7455');
+    const { quote } = part;
+    const next = (outputCodec: string) =>
+      acceptsPaperQuote(
+        bot,
+        { ...first, inputCodec: dai('1'), outputCodec, fullSaleImpactPercent: '8' },
+        undefined,
+        undefined,
+        { at: START, expiresAt: bot.sessionExpiresAt }
+      );
+    expect(next(quote.minMaxCodec)).toBe(true);
+    expect(next(paperSaleMinimum(bot, quote))).toBe(false);
+    expect(quote.minMaxCodec).toBe(xor('0.7121016'));
+    const h = await start(true, false, bot);
+    h.planSwap.mockResolvedValueOnce(smartSale(bot, '2', '1.2', '1.3')).mockResolvedValueOnce(part);
+    await h.controller.tick();
+    expect(h.planSwap).toHaveBeenCalledTimes(2);
+    expect(h.saved().status).toBe('running');
+    expect(h.saved().portfolio.trades).toBe(2);
+    expect(h.saved().portfolio.holdings[DAI.address]).toBe(dai('2'));
+    expect(h.saved().equity.at(-1)?.liquidation?.creditedXorCodec).toBe(
+      String(BigInt(paperSaleMinimum(bot, quote)) - BigInt(xor('0.1')))
+    );
+  });
+
+  it('stops after a larger first sale even if a later quote would otherwise permit another split', () => {
+    const bot = stagedHolding();
+    const p = bot.portfolio;
+    const first = partialInput(bot, '6');
+    expect(first).toBe((BigInt(dai('3.8')) * 2n) / 3n);
+    expect(liquidationFeeReserve(bot, BigInt(xor('0.08')), first)).toBe(BigInt(xor('0.18')));
+    p.trades = 2;
+    p.stressedExit = true;
+    p.openLotDaiCodec = dai('3.8');
+    p.partialSaleFullImpactPercent = '6';
+    p.partialSaleInputCodec = first.toString();
+    p.holdings[DAI.address] = (BigInt(dai('3.8')) - first).toString();
+    expect(validStagedHolding(bot)).toBe(true);
+    expect(canSplitSale(bot)).toBe(false);
+    expect(partialInput(bot, '8')).toBe(0n);
+    p.trades++;
+    p.secondSaleFullImpactPercent = '8';
+    expect(validStagedHolding(bot)).toBe(false);
+  });
+});
 
 describe('whole-lot liquidation accounting', () => {
   it('uses exact integer proceeds and keeps unpriceable and blocked lots separate', () => {
@@ -324,9 +693,9 @@ afterEach(() => {
 });
 
 /** Run the real paper controller without a wallet, RPC or signing capability. */
-async function start(open = true, stale = false) {
+async function start(open = true, stale = false, initial?: BotDefinition) {
   let now = START + 1000;
-  let saved = guardedBot(open);
+  let saved = initial ?? guardedBot(open);
   const status = { node, wallet: { connected: false } };
   const planSwap = vi.fn(async () => sale(now));
   const market = vi.fn(async () => ({ timestamp: now, close: '0.625', guardedImpactPercent: '1' }));

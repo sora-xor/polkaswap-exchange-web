@@ -168,7 +168,7 @@ describe('studio paper bots', () => {
           amount,
           positionMode: 'round-trip',
           exitFloor: 'quote-target',
-          quotePolicy: id === 'super-smart-flex' ? 'super-smart-orbit' : id,
+          quotePolicy: id === 'super-smart-flex' ? 'smart-v22' : id,
         },
       });
     }
@@ -177,6 +177,19 @@ describe('studio paper bots', () => {
   it('requires a replay of the current Dynamic policy before quoting or saving a new Studio bot', () => {
     const study = { ...replay, candidate: studioCandidate(defaultStudioState('super-smart-flex')) };
     for (const quotePolicy of [
+      'smart-v13',
+      'smart-v12',
+      'smart-v11',
+      'smart-v10',
+      'smart-v9',
+      'smart-v8',
+      'smart-v7',
+      'smart-v6',
+      'smart-v5',
+      'smart-v4',
+      'smart-v3',
+      'smart-v2',
+      'super-smart-orbit',
       'super-smart-curve',
       'super-smart-guarded',
       'super-smart-pulse',

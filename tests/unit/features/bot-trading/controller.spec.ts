@@ -1132,9 +1132,10 @@ describe('reviewed live Smart starts', () => {
   const at = Date.UTC(2026, 11, 15, 14, 7);
 
   /** A fresh unsigned Smart review and an empty simulated inventory. */
-  async function setup() {
+  async function setup(policy?: BotDefinition['strategy']['quotePolicy']) {
     const h = make();
     const template = smartExecutionBot(at);
+    if (policy) template.strategy.quotePolicy = policy;
     const denomination = { genesisHash: template.network, denominator: template.smartDenominator! };
     const research = template.research!;
     delete template.research;
@@ -1173,45 +1174,126 @@ describe('reviewed live Smart starts', () => {
     return { ...h, template, research, draft, denomination, expectedConnection };
   }
 
-  it('requires the approved identity, keeps the reviewed sale ceiling and consumes the hour before a quote', async () => {
-    const h = await setup();
-    expect(h.draft).toMatchObject({
-      mode: 'live',
-      status: 'idle',
-      smartDenominator: h.denomination.denominator,
-      extendedSession: true,
-      policy: h.template.policy,
-      portfolio: h.template.portfolio,
-    });
-    expect(h.live.authorize).not.toHaveBeenCalled();
+  it.each([
+    ['super-smart-orbit', 'smart-v2'],
+    ['smart-v2', 'super-smart-orbit'],
+    ['smart-v3', 'smart-v2'],
+    ['smart-v2', 'smart-v3'],
+    ['smart-v4', 'smart-v3'],
+    ['smart-v3', 'smart-v4'],
+    ['smart-v7', 'smart-v8'],
+    ['smart-v8', 'smart-v7'],
+    ['smart-v8', 'smart-v9'],
+    ['smart-v9', 'smart-v8'],
+    ['smart-v9', 'smart-v10'],
+    ['smart-v10', 'smart-v9'],
+    ['smart-v10', 'smart-v11'],
+    ['smart-v11', 'smart-v10'],
+    ['smart-v11', 'smart-v12'],
+    ['smart-v12', 'smart-v11'],
+    ['smart-v12', 'smart-v13'],
+    ['smart-v13', 'smart-v12'],
+    ['smart-v13', 'smart-v14'],
+    ['smart-v14', 'smart-v13'],
+    ['smart-v14', 'smart-v15'],
+    ['smart-v15', 'smart-v14'],
+    ['smart-v15', 'smart-v16'],
+    ['smart-v16', 'smart-v15'],
+    ['smart-v16', 'smart-v17'],
+    ['smart-v17', 'smart-v16'],
+    ['smart-v17', 'smart-v18'],
+    ['smart-v18', 'smart-v17'],
+    ['smart-v18', 'smart-v19'],
+    ['smart-v19', 'smart-v18'],
+    ['smart-v19', 'smart-v20'],
+    ['smart-v20', 'smart-v19'],
+    ['smart-v20', 'smart-v21'],
+    ['smart-v21', 'smart-v20'],
+    ['smart-v22', 'smart-v21'],
+    ['smart-v21', 'smart-v22'],
+  ] as const)('keeps the reviewed %s policy through authorization and resume', async (policy, other) => {
+    const h = await setup(policy);
+    expect(h.draft.strategy.quotePolicy).toBe(policy);
+    const altered = { ...h.draft, strategy: { ...h.draft.strategy, quotePolicy: other } };
+    await expect(h.controller.saveLiveBot(altered)).rejects.toThrow('bots.errors.config');
     const id = await h.controller.saveLiveBot(h.draft);
-    await expect(h.controller.startBot(id)).rejects.toThrow('bots.errors.session');
+    const stored = () => h.saved().find((item) => item.id === id)!;
+    const start = () => h.controller.startBot(id, { expectedConnection: h.expectedConnection });
+    stored().strategy.quotePolicy = other;
+    await expect(start()).rejects.toThrow('bots.errors.session');
+    stored().strategy.quotePolicy = policy;
+    h.live.reconcile.mockImplementationOnce(async () => {
+      stored().strategy.quotePolicy = other;
+    });
+    await expect(start()).rejects.toThrow('bots.errors.session');
     expect(h.live.authorize).not.toHaveBeenCalled();
-    await h.controller.startBot(id, { expectedConnection: h.expectedConnection });
-    h.live.execute.mockImplementationOnce(async () => {
-      const current = h.saved().find((item) => item.id === id)!;
-      expect(current.state.lastRuleObservationAt).toBe(smartCandles(at).at(-1)!.timestamp);
-      expect(current.portfolio.guardPeakCodec).toBe(toCodec('10', 18));
-    });
-    await h.controller.tick();
-    expect(h.live.execute).toHaveBeenCalledWith(
-      expect.objectContaining({ id }),
-      expect.objectContaining({ action: 'buy', amount: '2.35' })
-    );
-    expect(h.saved().find((item) => item.id === id)!.activity[0].message).toBe('bots.events.quoteSkipped');
-    h.advance(60_000);
-    await h.controller.tick();
-    expect(h.live.execute).toHaveBeenCalledTimes(1);
-    expect(h.agent.planSwap).not.toHaveBeenCalled();
+    stored().strategy.quotePolicy = policy;
+    await start();
     await h.controller.pauseBot(id);
-    await expect(h.controller.startBot(id, { expectedConnection: h.expectedConnection })).rejects.toThrow(
-      'bots.errors.session'
-    );
     await h.controller.startBot(id, { continueRun: true });
-    expect(h.live.authorize).toHaveBeenLastCalledWith(expect.objectContaining({ id }), undefined, {
-      endsAt: at + h.template.policy.sessionDurationMs,
-    });
+    expect(h.live.authorize).toHaveBeenLastCalledWith(
+      expect.objectContaining({ strategy: expect.objectContaining({ quotePolicy: policy }) }),
+      undefined,
+      { endsAt: at + h.template.policy.sessionDurationMs }
+    );
   });
+
+  it.each([
+    ['smart-v10', '2.333333333333333333'],
+    ['smart-v11', '1.875'],
+    ['smart-v12', '1.65'],
+    ['smart-v13', '1.4'],
+    ['smart-v14', '1.325'],
+    ['smart-v15', '1.3'],
+    ['smart-v16', '1.275'],
+    ['smart-v17', '1.25'],
+    ['smart-v18', '1.2325'],
+    ['smart-v19', '1.215'],
+    ['smart-v20', '1.19'],
+    ['smart-v21', '1.18'],
+    ['smart-v22', '1.18'],
+  ] as const)(
+    'requires the approved identity, keeps the reviewed sale ceiling and consumes the hour before a %s quote',
+    async (policy, amount) => {
+      const h = await setup(policy);
+      expect(h.draft).toMatchObject({
+        mode: 'live',
+        status: 'idle',
+        smartDenominator: h.denomination.denominator,
+        extendedSession: true,
+        policy: h.template.policy,
+        portfolio: h.template.portfolio,
+      });
+      expect(h.live.authorize).not.toHaveBeenCalled();
+      const id = await h.controller.saveLiveBot(h.draft);
+      await expect(h.controller.startBot(id)).rejects.toThrow('bots.errors.session');
+      expect(h.live.authorize).not.toHaveBeenCalled();
+      await h.controller.startBot(id, { expectedConnection: h.expectedConnection });
+      h.live.execute.mockImplementationOnce(async () => {
+        const current = h.saved().find((item) => item.id === id)!;
+        expect(current.state.lastRuleObservationAt).toBe(smartCandles(at).at(-1)!.timestamp);
+        expect(current.portfolio.guardPeakCodec).toBe(toCodec('10', 18));
+      });
+      await h.controller.tick();
+      expect(h.live.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ id }),
+        expect.objectContaining({ action: 'buy', amount })
+      );
+      expect(h.saved().find((item) => item.id === id)!.activity[0].message).toBe('bots.events.quoteSkipped');
+      h.advance(60_000);
+      await h.controller.tick();
+      expect(h.live.execute).toHaveBeenCalledTimes(1);
+      expect(h.agent.planSwap).not.toHaveBeenCalled();
+      await h.controller.pauseBot(id);
+      await expect(h.controller.startBot(id, { expectedConnection: h.expectedConnection })).rejects.toThrow(
+        'bots.errors.session'
+      );
+      await h.controller.startBot(id, { continueRun: true });
+      expect(h.live.authorize).toHaveBeenLastCalledWith(expect.objectContaining({ id }), undefined, {
+        endsAt: at + h.template.policy.sessionDurationMs,
+      });
+    }
+  );
 
   it('waits for the missing close and rejects mismatched hourly denomination evidence', async () => {
     const h = await setup();
@@ -1242,7 +1324,7 @@ describe('reviewed live Smart starts', () => {
   it('expires with the directional fee quote and refuses a draft altered in storage', async () => {
     const h = await setup();
     const id = await h.controller.saveLiveBot(h.draft);
-    h.saved().find((item) => item.id === id)!.policy.maxPriceImpactPercent = '10';
+    h.saved().find((item) => item.id === id)!.policy.maxPriceImpactPercent = '5';
     await expect(h.controller.startBot(id, { expectedConnection: h.expectedConnection })).rejects.toThrow(
       'bots.errors.session'
     );
@@ -3708,6 +3790,19 @@ describe('run continuity after the tab closes', () => {
     expect(h.live.authorize).toHaveBeenCalledWith(expect.objectContaining({ id: 'bot-1' }), undefined, {
       endsAt: 1_000_000 + 2 * HOUR,
     });
+  });
+
+  it('rechecks the latest pause before automatically continuing an interrupted wallet run', async () => {
+    const h = make(interrupted({ mode: 'live' }));
+    h.deps.isExternal = () => true;
+    await h.controller.initialize();
+    h.storage.listBots.mockImplementationOnce(async () => {
+      const waiting = clone(h.saved());
+      h.saved()[0].activity = [{ id: 'pause', kind: 'status', timestamp: 2, message: 'bots.events.paused' }];
+      return waiting;
+    });
+    expect(await h.controller.continueRuns()).toEqual([]);
+    expect(h.live.authorize).not.toHaveBeenCalled();
   });
 
   it('lets one tab run a bot at a time and releases the lock when the run pauses', async () => {

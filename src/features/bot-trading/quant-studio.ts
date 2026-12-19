@@ -133,7 +133,7 @@ export const STUDIO_AMOUNTS = [1, 2, 3] as const;
 /** Smart uses the existing variable-size link. Older recipes remain available for historical replays. */
 export const STUDIO_SMART_RECIPE = 'super-smart-flex';
 /** Only a fresh review adopts this policy. */
-export const STUDIO_DYNAMIC_POLICY = 'super-smart-orbit';
+export const STUDIO_DYNAMIC_POLICY = 'smart-v22';
 /** Upper bound on simulated rows for the parallel view; coarser grids keep it responsive. */
 export const STUDIO_GRID_BUDGET = 4_000;
 

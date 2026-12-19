@@ -248,9 +248,20 @@ describe('QuantStudio', () => {
     expect(wrapper.find('[data-testid="studio-recipe-super-smart"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="studio-dynamic-range"]').text()).toContain('bots.studio.dynamicRange');
     const terms = wrapper.get('[data-testid="studio-idea"]').text();
-    expect(terms).toContain('bots.studio.orbitTarget');
-    expect(terms).toContain('bots.studio.orbitRisk');
-    expect(terms).toContain('bots.studio.orbitRecoveryTarget');
+    expect(terms).toContain('bots.studio.smartTwentyTwoTarget');
+    expect(terms).toContain('bots.studio.smartTwelveRisk');
+    expect(terms).not.toContain('bots.studio.smartFifteenTarget');
+    expect(terms).not.toContain('bots.studio.smartFifteenSales');
+    expect(terms).not.toContain('bots.studio.smartTwelveTarget');
+    expect(terms).not.toContain('bots.studio.smartTwelveSales');
+    expect(terms).not.toContain('bots.studio.smartElevenTarget');
+    expect(terms).not.toContain('bots.studio.smartNineTarget');
+    expect(terms).not.toContain('bots.studio.smartNineOpeningTarget');
+    expect(terms).toContain('bots.studio.smartTenLiquidity');
+    expect(terms).toContain('bots.studio.smartElevenRisk');
+    expect(terms).toContain('bots.studio.smartTwentyTwoSales');
+    expect(terms).not.toContain('bots.studio.orbitRisk');
+    expect(terms).not.toContain('bots.studio.orbitRecoveryTarget');
     expect(wrapper.get('[data-testid="studio-paper-duration"]').text()).toContain(
       'bots.quant.consent.sessionDays {"count":14}'
     );
@@ -454,7 +465,7 @@ describe('QuantStudio', () => {
       await flushPromises();
       expect(loadFees).toHaveBeenCalledOnce();
       expect(wrapper.emitted('paper')?.[0][0]).toMatchObject({
-        bot: { mode: 'paper', strategy: { quotePolicy: id === 'super-smart-flex' ? 'super-smart-orbit' : id } },
+        bot: { mode: 'paper', strategy: { quotePolicy: id === 'super-smart-flex' ? 'smart-v22' : id } },
         research: { sellNetworkFeeXor: '0.15', trades: 4, returnPercent: '-2.19' },
       });
       wrapper.unmount();

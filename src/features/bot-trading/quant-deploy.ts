@@ -15,6 +15,7 @@ import {
   QUANT_FOLDS,
   QUANT_TRAIN_PERCENT,
 } from './quant-loop';
+import { usesStagedExits } from './quote-target';
 import { createResearchBot, type ResearchSettings } from './research';
 import { evaluateStrategyRules } from './strategy-rules';
 import type { QuantCadence, QuantCandidate, QuantLoopResult, QuantMarketResult } from './quant-loop';
@@ -105,10 +106,14 @@ export function quantResearchSettings(
  * researched trade in these pools; a looser one would admit trades the study never made.
  */
 export function quantImpactCeiling(market: QuantMarketResult): string {
-  return quantImpactCeilingFrom([
-    market.final?.train.maxImpactPercent ?? '0',
-    ...(market.walkForward?.fills ?? []).map((fill) => fill.impactPercent),
-  ]);
+  return quantImpactCeilingFrom(
+    [
+      market.final?.train.maxImpactPercent ?? '0',
+      ...(market.walkForward?.fills ?? []).map((fill) => fill.impactPercent),
+    ],
+    undefined,
+    market.final?.candidate.quotePolicy
+  );
 }
 
 /**
@@ -116,16 +121,21 @@ export function quantImpactCeiling(market: QuantMarketResult): string {
  * A quiet paper test may have zero fills. Include both reviewed directions for a
  * fixed quote target so the first order is not already outside its policy at creation.
  */
-export function quantImpactCeilingFrom(impacts: readonly string[], paperQuote?: ResearchFeeSnapshot): string {
+export function quantImpactCeilingFrom(
+  impacts: readonly string[],
+  paperQuote?: ResearchFeeSnapshot,
+  policy?: QuantCandidate['quotePolicy']
+): string {
+  const cap = usesStagedExits(policy) ? 5 : MAX_IMPACT_CEILING;
   const observed = impacts.reduce((largest, value) => Math.max(largest, Math.ceil(Number(value))), 0);
-  const ceiling = Math.min(MAX_IMPACT_CEILING, Math.max(2, observed + 1));
+  const ceiling = Math.min(cap, Math.max(2, observed + 1));
   if (!paperQuote) return String(ceiling);
   let reviewed = BigInt(ceiling);
   for (const impact of [paperQuote.priceImpactPercent, paperQuote.sellPriceImpactPercent]) {
     const roundedUp = BigInt(percent(impact, String(MAX_IMPACT_CEILING)).value.toFixed(0, 0));
     if (roundedUp >= reviewed) reviewed = roundedUp + 1n;
   }
-  return String(reviewed > BigInt(MAX_IMPACT_CEILING) ? MAX_IMPACT_CEILING : reviewed);
+  return String(reviewed > BigInt(cap) ? cap : reviewed);
 }
 
 /** Build an idle, credential-free template that the existing paper or live flow can review. */

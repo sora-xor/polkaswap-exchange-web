@@ -2,8 +2,8 @@ import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { toCodec } from '@/features/bot-trading/amounts';
 import { quantStrategy } from '@/features/bot-trading/quant-deploy';
 import { defaultStudioState, studioCandidate } from '@/features/bot-trading/quant-studio';
-import type { BotCandle, BotDefinition } from '@/features/bot-trading/types';
-import { executionBot } from './execution-fixtures';
+import type { BotCandle, BotDefinition, BotOrder } from '@/features/bot-trading/types';
+import { executionBot, executionOrder } from './execution-fixtures';
 
 const HOUR = 3_600_000;
 const GENESIS = '0x7e4e32d0feafd4f9c9414b0be86373f9a1efa904809b683453a9af6856d38ad5';
@@ -67,7 +67,36 @@ export function smartExecutionBot(at: number): BotDefinition {
   };
 }
 
-/** A quiet discount with a 2.35 XOR first purchase when the 3 XOR quote has 1% impact. */
+/** Seed the finalized purchase paired with a manually constructed open live lot. */
+export function smartBuyReceipt(bot: BotDefinition): BotOrder {
+  const p = bot.portfolio;
+  return {
+    ...executionOrder(),
+    id: 'prior-buy',
+    intentId: 'prior-buy',
+    botId: bot.id,
+    account: bot.account,
+    network: bot.network,
+    inputAsset: bot.assetIn.address,
+    outputAsset: bot.assetOut.address,
+    inputCodec: p.openLotPrincipalCodec!,
+    minOutputCodec: p.holdings[bot.assetOut.address],
+    outputCodec: p.holdings[bot.assetOut.address],
+    actualFeeCodec: p.openLotFeeCodec,
+    status: 'confirmed',
+    createdAt: p.openLotBlockTime!,
+    txHash: '0x' + 'a'.repeat(64),
+    signedEnvelopeDigest: 'b'.repeat(64),
+    finalized: {
+      blockHash: '0x' + 'c'.repeat(64),
+      blockNumber: 42,
+      extrinsicIndex: 1,
+      blockTimestamp: p.openLotBlockTime,
+    },
+  };
+}
+
+/** A quiet discount sizing a v7 opening at 2.1 XOR and earlier versions at 2.35 XOR with 1% impact. */
 export function smartCandles(at: number): BotCandle[] {
   const end = Math.floor(at / HOUR) * HOUR;
   return Array.from({ length: 168 }, (_, i) => ({

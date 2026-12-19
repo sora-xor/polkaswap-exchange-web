@@ -231,14 +231,7 @@
                 >
               </p>
             </template>
-            <p v-if="selected.openAmount !== '0'" data-testid="practice-open">
-              {{
-                t(unpricedPosition ? 'bots.studio.positionUnpriced' : 'bots.studio.positionOpen', {
-                  amount: decimal(selected.openAmount, 6),
-                  symbol: selected.output.symbol,
-                })
-              }}
-            </p>
+            <p v-if="selected.openAmount !== '0'" data-testid="practice-open">{{ openPosition }}</p>
             <dl>
               <div v-if="showBalance">
                 <dt>{{ t('bots.simpleResults.netChange') }}</dt>
@@ -405,6 +398,7 @@ import { useTranslation } from '@/composables/useTranslation';
 import { PageNames } from '@/consts/navigation';
 import { FPNumber } from '@/lib/substrate/math';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { fromCodec } from '@/features/bot-trading/amounts';
 import { QUANT_FEE_BUDGET_XOR, type QuantLoopResult, type QuantMarket } from '@/features/bot-trading/quant-loop';
 import { QUANT_SESSION_DAYS, quantDenomination, type QuantDeployPayload } from '@/features/bot-trading/quant-deploy';
 import {
@@ -626,10 +620,23 @@ const buyRange = computed(() => {
 });
 const buys = computed(() => selected.value?.replay.fills.filter((fill) => fill.side === 'buy').length ?? 0);
 const finalBalance = computed(() => selected.value?.replay.equity.at(-1)?.value ?? '0');
-/** A blocked or missing sale leaves DAI in the ledger without a liquidation credit. */
-const unpricedPosition = computed(() => {
-  const status = selected.value?.replay.equity.at(-1)?.liquidation?.status;
-  return status === 'blocked' || status === 'unavailable';
+/** Show the actual DAI quantity credited when only part of the position has a valid exit. */
+const openPosition = computed(() => {
+  const row = selected.value;
+  if (!row || row.openAmount === '0') return '';
+  const mark = row.replay.equity.at(-1)?.liquidation;
+  const symbol = row.output.symbol;
+  if (mark?.status === 'quoted' && mark.quotedDaiCodec)
+    return t('bots.studio.positionPartial', {
+      amount: row.openAmount,
+      symbol,
+      quoted: fromCodec(mark.quotedDaiCodec, row.output.decimals),
+    });
+  const unpriced = mark?.status === 'blocked' || mark?.status === 'unavailable';
+  return t(unpriced ? 'bots.studio.positionUnpriced' : 'bots.studio.positionOpen', {
+    amount: decimal(row.openAmount, 6),
+    symbol,
+  });
 });
 /** Include the net mark of any unsold tokens in both the table and the selected result. */
 function netChange(row: PracticeRow): string {

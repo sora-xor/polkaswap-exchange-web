@@ -1,5 +1,7 @@
 import { expect } from 'vitest';
 import { parseQuantArchive, type QuantMarket } from '@/features/bot-trading/quant-loop';
+import smartRiskHours from '../../../fixtures/bot-trading/xorDaiSmart20261216.json';
+import smartHour from '../../../fixtures/bot-trading/xorDaiSmart20261215.json';
 import orbitFreeze from '../../../../docs/reports/bots-xor-dai-super-smart-orbit-forward.json';
 import superHour from '../../../fixtures/bot-trading/xorDaiSuper20261215.json';
 import nextSuperHour from '../../../fixtures/bot-trading/xorDaiSuperNext20261215.json';
@@ -31,7 +33,9 @@ export function capturedMarket(
     | 'risk'
     | 'edge'
     | 'pulse'
-    | 'orbit' = false
+    | 'orbit'
+    | 'smart-v2'
+    | 'smart-v3' = false
 ): QuantMarket {
   const { xor, asset, runs, genesisHash, denominator, startAt } = captured;
   const assets = [xor, asset];
@@ -72,11 +76,27 @@ export function capturedMarket(
             if (name === extended) break;
             prior = hour;
           }
-          if (extended === 'orbit') {
+          if (extended === 'orbit' || extended === 'smart-v2' || extended === 'smart-v3') {
             for (const hour of [...orbitFreeze.earlierInspectedHours, orbitFreeze.inspectedHour]) {
               expect(hour.timestamp).toBe(startAt + pairs.length * HOUR);
               expect(hour.denominator).toBe(denominator);
               pairs.push(Object.values(hour.pools)[0]);
+            }
+            if (extended !== 'orbit') {
+              expect(smartHour.previousBlock).toBe(orbitFreeze.inspectedHour.blockHash);
+              expect(smartHour.timestamp).toBe(startAt + pairs.length * HOUR);
+              expect(smartHour.blockHeight).toBeGreaterThan(orbitFreeze.inspectedHour.blockHeight);
+              pairs.push(smartHour.pair);
+            }
+            if (extended === 'smart-v3') {
+              expect(smartRiskHours.previousBlock).toBe(smartHour.blockHash);
+              let previousHeight = smartHour.blockHeight;
+              for (const hour of smartRiskHours.rows) {
+                expect(hour.timestamp).toBe(startAt + pairs.length * HOUR);
+                expect(hour.blockHeight).toBeGreaterThan(previousHeight);
+                pairs.push(hour.pair);
+                previousHeight = hour.blockHeight;
+              }
             }
           }
         }
@@ -98,4 +118,14 @@ export function capturedMarket(
     baseAsset: xor.address,
     rows: rows.slice(-6 * WEEK),
   }).markets[0];
+}
+
+/** Six weeks ending at the first hourly close after the original Smart release. */
+export function smartMarket(): QuantMarket {
+  return capturedMarket('smart-v2');
+}
+
+/** Six weeks through the 16 December 2026 midnight UTC close for the Smart risk comparison. */
+export function smartRiskMarket(): QuantMarket {
+  return capturedMarket('smart-v3');
 }

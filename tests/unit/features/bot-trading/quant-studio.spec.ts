@@ -148,7 +148,7 @@ describe('studio recipes', () => {
         amount: id === 'super-smart-flex' ? '3' : '2',
         positionMode: 'round-trip',
         exitFloor: 'quote-target',
-        quotePolicy: id === 'super-smart-flex' ? 'super-smart-orbit' : id,
+        quotePolicy: id === 'super-smart-flex' ? 'smart-v22' : id,
       });
       expect(decodeStudioLink(encodeStudioLink('DAI', state))).toEqual({ market: 'DAI', state });
       expect(decodeStudioLink(encodeStudioLink('PSWAP', state))).toBeNull();

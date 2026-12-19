@@ -6,6 +6,7 @@
         <img :src="daiLogo" width="40" height="40" alt="" />
       </span>
       <h2 :id="title" dir="ltr">XOR / DAI</h2>
+      <span v-if="smart" class="launch-impact">{{ t('bots.quant.consent.impact', { value: impactCeiling }) }}</span>
     </div>
     <div class="launch-body">
       <div class="launch-info">
@@ -60,7 +61,18 @@
       </form>
     </div>
     <p class="launch-note">{{ t('bots.liveNote') }} {{ t('bots.quant.steps.live.text') }}</p>
-    <p v-if="smart" class="launch-note">{{ t('bots.smartLaunch.risk') }}</p>
+    <template v-if="smart">
+      <p class="launch-note">{{ t('bots.smartLaunch.risk') }} {{ t('bots.smartLaunch.depthRisk') }}</p>
+      <p
+        v-for="(term, index) in t('bots.studio.smartTwentyTwoTarget').split('\n\n')"
+        :key="index"
+        class="launch-note"
+        data-testid="smart-launch-term"
+      >
+        {{ term }}
+      </p>
+      <p class="launch-note">{{ t('bots.studio.smartTenLiquidity') }} {{ t('bots.studio.smartElevenRisk') }}</p>
+    </template>
   </section>
 </template>
 <script setup lang="ts">
@@ -70,6 +82,8 @@ import xorLogo from '@/lib/soramitsu-ui/icons/icomoon/finance-XOR-16.svg?url';
 import daiLogo from '@/assets/img/dai-coin.svg?url';
 import { QUANT_CAPITAL_XOR, QUANT_FEE_BUDGET_XOR } from '../quant-loop';
 import { LIVE_BASE, LIVE_PRESETS, launchDays } from '../smart-launch';
+import { fromCodec } from '../amounts';
+import { SMART_SALE_LIMIT_BPS } from '../quote-target';
 import { STUDIO_SMART_RECIPE, normalizeStudioState, studioCandidate, type StudioRecipeId } from '../quant-studio';
 
 defineProps<{ busy: boolean; preparing: boolean }>();
@@ -79,6 +93,8 @@ const title = useId();
 const description = useId();
 const recipe = ref<StudioRecipeId>(STUDIO_SMART_RECIPE);
 const smart = computed(() => recipe.value === STUDIO_SMART_RECIPE);
+// The pre-quote card shows the outer ceiling. The wallet review also shows the actual buy limit.
+const impactCeiling = fromCodec(SMART_SALE_LIMIT_BPS.toString(), 2);
 const days = computed(() => launchDays(recipe.value));
 const amount = computed(
   () => studioCandidate(normalizeStudioState({ recipe: recipe.value, values: { amount: LIVE_BASE } })).amount
@@ -97,7 +113,14 @@ const amount = computed(
     align-items: center;
   }
   .launch-pair {
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .launch-impact {
+    margin-inline-start: auto;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--bot-muted);
   }
   .coins img {
     border-radius: 50%;
@@ -230,6 +253,10 @@ const amount = computed(
     }
   }
   @container (max-width: 490px) {
+    .launch-impact {
+      width: 100%;
+      font-size: 13px;
+    }
     .launch-actions {
       grid-template-columns: 1fr;
     }

@@ -116,6 +116,26 @@ describe('XOR-funded DAI round trips', () => {
     expect(() => practiceComparison(market, 14, 2, COSTS, false, 'unknown' as never)).toThrow('bots.errors.config');
   });
 
+  it.each([7, 14] as const)('binds Smart Practice and its preceding window to the selected %i-day expiry', (days) => {
+    const [row] = practiceComparison(market, days, 2, COSTS, false, 'super-smart-flex').rows;
+    const hours = days * 24;
+    const end = market.timestamps.length;
+    const replay = (to: number) =>
+      replayQuantCandidate(market, row.candidate, to - hours, to, COSTS, undefined, {
+        production: { grantHours: hours, quoteMinute: 0 },
+      });
+    expect(row.replay).toEqual(replay(end));
+    const previous = replay(end - hours);
+    const net = BigInt(toCodec(previous.equity.at(-1)!.value, 18)) - BigInt(toCodec(row.capital, 18));
+    expect(row.earlier[0]).toEqual({
+      startAt: market.timestamps[end - 2 * hours],
+      endAt: market.timestamps[end - hours - 1],
+      trades: previous.trades,
+      open: previous.equity.at(-1)!.liquidation !== undefined,
+      net: (net < 0n ? '-' : '') + fromCodec((net < 0n ? -net : net).toString(), 18),
+    });
+  });
+
   it('offers the new presets only for the exact asset pair and compares to untouched XOR', () => {
     expect(market.timestamps).toHaveLength(6 * WEEK);
     expect(market.timestamps.at(-1)).toBe(captured.endAt);
@@ -128,7 +148,7 @@ describe('XOR-funded DAI round trips', () => {
     expect(reverse.roundTripCost).toBeNull();
     const { rows, holdStartingPercent, roundTripCost } = practiceComparison(market, 7, 2, COSTS);
     expect(rows).toHaveLength(35);
-    expect(rows[0].candidate).toMatchObject({ quotePolicy: 'super-smart-orbit', amount: '3' });
+    expect(rows[0].candidate).toMatchObject({ quotePolicy: 'smart-v22', amount: '3' });
     expect(rows.filter((row) => row.state.recipe.includes('smart'))).toHaveLength(1);
     expect(rows.slice(0, 15).map((row) => row.state.recipe)).toEqual([
       'super-smart-flex',
@@ -751,10 +771,11 @@ describe('XOR-funded DAI round trips', () => {
     const pool = capturedMarket('rebound');
     const from = pool.timestamps.length - 2 * WEEK;
     const change = from + 10 * 24;
+    const xorReserves = pool.xorReserves.map((v, i) => (i < change ? v : v * 2n));
     const altered = {
       ...pool,
-      xorReserves: pool.xorReserves.map((v, i) => (i < change ? v : v * 2n)),
-      closeUnits: pool.closeUnits.map((v, i) => (i < change ? v : v * 2n)),
+      xorReserves,
+      closeUnits: xorReserves.map((x, i) => (x * 10n ** 36n) / pool.tokenReserves[i]),
       closes: pool.closes.map((v, i) => (i < change ? v : v * 2)),
     };
     const current = recipes(
@@ -769,11 +790,41 @@ describe('XOR-funded DAI round trips', () => {
       'super-smart',
       'super-smart-flex'
     );
-    for (const { candidate, replay } of [...current, pulseReplay(pool)]) {
-      const other = replayQuantCandidate(altered, candidate, from, pool.timestamps.length, COSTS);
+    // Compare each version on its own clock. Keep the original next-close benchmark for approved v10 sessions.
+    const previous: QuantCandidate = { ...recipes(current, 'super-smart-flex')[0].candidate, quotePolicy: 'smart-v10' };
+    const v10 = {
+      candidate: previous,
+      replay: replayQuantCandidate(pool, previous, from, pool.timestamps.length, COSTS),
+    };
+    // Previously approved policies retain their 14-day clock even after leaving the review selector.
+    for (const quotePolicy of [
+      'smart-v12',
+      'smart-v13',
+      'smart-v14',
+      'smart-v15',
+      'smart-v16',
+      'smart-v17',
+      'smart-v18',
+      'smart-v19',
+      'smart-v20',
+    ] as const) {
+      const candidate = { ...previous, quotePolicy };
+      const approved = (source: QuantMarket) =>
+        replayQuantCandidate(source, candidate, from, source.timestamps.length, COSTS, undefined, {
+          production: { grantHours: 2 * WEEK, quoteMinute: 0 },
+        }).fills.filter((fill) => fill.timestamp < pool.timestamps[change]);
+      const before = approved(pool);
+      expect(before).toHaveLength(6);
+      expect(approved(altered)).toEqual(before);
+    }
+    for (const { candidate, replay } of [...current, pulseReplay(pool), v10]) {
+      const fresh = candidate.quotePolicy === 'smart-v22';
+      const other = fresh
+        ? practiceComparison(altered, 14, 2, COSTS, false, 'super-smart-flex').rows[0].replay
+        : replayQuantCandidate(altered, candidate, from, pool.timestamps.length, COSTS);
       const cutoff = pool.timestamps[change];
       const early = replay.fills.filter((fill) => fill.timestamp < cutoff);
-      expect(early).toHaveLength(usesPulseRules(candidate.quotePolicy) ? 8 : 6);
+      expect(early).toHaveLength(!fresh && usesPulseRules(candidate.quotePolicy) ? 8 : 6);
       expect(other.fills.filter((fill) => fill.timestamp < cutoff)).toEqual(early);
     }
   });

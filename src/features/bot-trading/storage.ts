@@ -10,8 +10,9 @@ import type { GoalExecutionStorage } from './goal-execution-types';
 import { addCodec, codec, subtractCodec } from './amounts';
 import { sameBotAccount } from './account-identity';
 import { assertTradeFunds } from './allocation';
-import { isLiveSmart } from './engine';
-import { usesGuardedMarks } from './liquidation';
+import { isLiveSmart, recordSmartSale, smartSaleAllowed, validateStrategy } from './engine';
+import { saleBand, usesGuardedMarks } from './liquidation';
+import { usesDepthExits, usesRecoveryRules, usesStagedExits, usesTimingRules } from './quote-target';
 import { assertAllocations, consentIdentity, pendingOrder } from './policy';
 import { validateBotGoalState } from './goals';
 import {
@@ -161,11 +162,77 @@ export function recordGoalProgress(ledger: Ledger, id: string, goal: BotGoal, st
   return true;
 }
 
+/**
+ * Since v7, proceeds orders are variable. Reconstructing their size from current cash
+ * alone would use the saved principal on both sides of the equation. Bind the
+ * open lot to the last confirmed purchase in append order, across any retries.
+ */
+function assertSmartPurchaseReceipt(bot: BotDefinition, orders: readonly BotOrder[]): void {
+  if (!isLiveSmart(bot) || !usesRecoveryRules(bot.strategy.quotePolicy)) return;
+  const p = bot.portfolio;
+  const xor = bot.assetIn.address;
+  const dai = bot.assetOut.address;
+  const held = p.holdings[dai];
+  if (!codec(held)) return;
+  const confirmed = orders.filter((order) => order.botId === bot.id && order.status === 'confirmed');
+  const parts = p.openLotDaiCodec === undefined ? 0 : p.trades - 1;
+  if (p.openLotDaiCodec !== undefined && parts !== 1 && parts !== 2) throw new Error('bots.errors.receipt');
+  const buy = confirmed.at(-1 - parts);
+  if (
+    !buy ||
+    !sameBotAccount(buy.account, bot.account) ||
+    buy.network !== bot.network ||
+    buy.inputAsset !== xor ||
+    buy.outputAsset !== dai ||
+    buy.feeAsset !== xor ||
+    buy.inputCodec !== p.openLotPrincipalCodec ||
+    buy.actualFeeCodec !== p.openLotFeeCodec ||
+    buy.outputCodec !== (p.openLotDaiCodec ?? held) ||
+    !buy.finalized ||
+    buy.finalized.blockTimestamp !== p.openLotBlockTime ||
+    !Number.isSafeInteger(p.openLotBlockTime) ||
+    !/^0x[0-9a-f]{64}$/i.test(buy.txHash ?? '') ||
+    !/^[0-9a-f]{64}$/i.test(buy.signedEnvelopeDigest ?? '') ||
+    !/^0x[0-9a-f]{64}$/i.test(buy.finalized.blockHash) ||
+    !Number.isSafeInteger(buy.finalized.blockNumber) ||
+    buy.finalized.blockNumber < 0 ||
+    !Number.isSafeInteger(buy.finalized.extrinsicIndex) ||
+    buy.finalized.extrinsicIndex < 0
+  )
+    throw new Error('bots.errors.receipt');
+  if (!parts) return;
+  let original = codec(held);
+  let proceeds = 0n;
+  let fees = 0n;
+  for (const sale of confirmed.slice(-parts)) {
+    if (
+      !sameBotAccount(sale.account, bot.account) ||
+      sale.network !== bot.network ||
+      sale.inputAsset !== dai ||
+      sale.outputAsset !== xor ||
+      sale.feeAsset !== xor ||
+      !sale.outputCodec ||
+      !sale.actualFeeCodec
+    )
+      throw new Error('bots.errors.receipt');
+    original += codec(sale.inputCodec);
+    proceeds += codec(sale.outputCodec);
+    fees += codec(sale.actualFeeCodec);
+  }
+  if (
+    original.toString() !== buy.outputCodec ||
+    proceeds.toString() !== p.partialSaleOutputCodec ||
+    fees.toString() !== p.partialSaleFeeCodec
+  )
+    throw new Error('bots.errors.receipt');
+}
+
 /** Compare inside the write transaction so a pause or settlement during wallet approval wins. */
 export function assertSmartAllocation(
   previous: BotDefinition | undefined,
   next: BotDefinition,
-  reviewed?: BotDefinition
+  reviewed?: BotDefinition,
+  orders: readonly BotOrder[] = []
 ): void {
   if (!isLiveSmart(next) && !(previous && isLiveSmart(previous))) return;
   if (
@@ -173,6 +240,7 @@ export function assertSmartAllocation(
     !reviewed ||
     JSON.stringify(previous) !== JSON.stringify(reviewed) ||
     !isLiveSmart(next) ||
+    (next.portfolio.stressedExit && !codec(next.portfolio.holdings[next.assetOut.address])) ||
     next.status !== 'running' ||
     consentIdentity(previous) !== consentIdentity(next) ||
     JSON.stringify(previous.portfolio) !== JSON.stringify(next.portfolio) ||
@@ -185,6 +253,7 @@ export function assertSmartAllocation(
         previous.sessionExpiresAt !== next.sessionExpiresAt)
   )
     throw new Error('bots.errors.session');
+  assertSmartPurchaseReceipt(next, orders);
 }
 
 /** Atomic, pure ledger reducer shared by IndexedDB transactions and deterministic unit tests. */
@@ -240,7 +309,38 @@ export function reserveOrder(ledger: Ledger, order: BotOrder, balances: Record<s
   if (usesGuardedMarks(bot)) {
     const held = codec(bot.portfolio.holdings[bot.assetOut.address] ?? '0');
     const buy = order.inputAsset === bot.assetIn.address;
-    if (buy ? held !== 0n : codec(order.inputCodec) !== held) throw new Error('bots.errors.policy');
+    if (buy) {
+      if (
+        held ||
+        bot.portfolio.stressedExit ||
+        order.smartSaleImpactPercent !== undefined ||
+        order.fullSaleImpactPercent !== undefined
+      )
+        throw new Error('bots.errors.policy');
+    } else if (usesStagedExits(bot.strategy.quotePolicy)) {
+      if (usesDepthExits(bot.strategy.quotePolicy)) {
+        validateStrategy(bot);
+        assertSmartPurchaseReceipt(bot, ledger.orders);
+        if (
+          bot.portfolio.openLotDaiCodec &&
+          (!Number.isSafeInteger(order.createdAt) ||
+            bot.state.lastTradeAt >= Math.floor(order.createdAt / 3_600_000) * 3_600_000)
+        )
+          throw new Error('bots.errors.policy');
+      }
+      if (
+        !smartSaleAllowed(
+          bot,
+          codec(order.inputCodec),
+          codec(order.minOutputCodec),
+          codec(order.feeCodec),
+          order.smartSaleImpactPercent,
+          order.fullSaleImpactPercent,
+          order.createdAt
+        )
+      )
+        throw new Error('bots.errors.policy');
+    } else if (codec(order.inputCodec) !== held) throw new Error('bots.errors.policy');
   }
   assertTradeFunds(bot, order.inputAsset, order.inputCodec, order.feeCodec);
   ledger.orders.push(clone(order));
@@ -284,6 +384,28 @@ export function settleOrder(ledger: Ledger, id: string, result: BotSettlement): 
   }
   const bot = ledger.bots.find((item) => item.id === order.botId);
   if (!bot) throw new Error('bots.errors.storage');
+  const settledAt = Date.now();
+  let blockTimestamp: number | undefined;
+  if (
+    result.success &&
+    isLiveSmart(bot) &&
+    usesTimingRules(bot.strategy.quotePolicy) &&
+    order.inputAsset === bot.assetIn.address
+  ) {
+    blockTimestamp = result.finalized?.blockTimestamp;
+    // Match the chain-clock tolerance at admission. Recovery time has no upper age limit.
+    if (
+      !order.signedEnvelopeDigest ||
+      !Number.isSafeInteger(order.createdAt) ||
+      order.createdAt < bot.createdAt ||
+      blockTimestamp === undefined ||
+      !Number.isSafeInteger(blockTimestamp) ||
+      blockTimestamp <= 0 ||
+      blockTimestamp < order.createdAt - 300_000 ||
+      blockTimestamp > settledAt + 30_000
+    )
+      throw new Error('bots.errors.receipt');
+  }
   const holdings = { ...bot.portfolio.holdings };
   if (result.success) {
     if (codec(result.outputCodec) < codec(order.minOutputCodec)) throw new Error('bots.errors.receipt');
@@ -307,6 +429,23 @@ export function settleOrder(ledger: Ledger, id: string, result: BotSettlement): 
       if (buy) {
         p.openLotPrincipalCodec = order.inputCodec;
         p.openLotFeeCodec = result.actualFeeCodec;
+        if (blockTimestamp !== undefined) p.openLotBlockTime = blockTimestamp;
+      } else if (usesStagedExits(bot.strategy.quotePolicy)) {
+        const sold = codec(order.inputCodec);
+        recordSmartSale(
+          p,
+          usesTimingRules(bot.strategy.quotePolicy)
+            ? (p.openLotBlockTime ?? bot.state.lastTradeAt)
+            : bot.state.lastTradeAt,
+          codec(holdings[order.inputAsset]) + sold,
+          sold,
+          result.outputCodec,
+          result.actualFeeCodec,
+          saleBand(bot, order.smartSaleImpactPercent!) === 'stressed',
+          usesDepthExits(bot.strategy.quotePolicy) ? order.fullSaleImpactPercent : undefined
+        );
+        if (!codec(holdings[order.inputAsset])) delete p.openLotBlockTime;
+        if (p.stressedExit && !codec(holdings[order.inputAsset])) bot.status = 'stopped';
       } else {
         delete p.openLotPrincipalCodec;
         delete p.openLotFeeCodec;
@@ -326,7 +465,7 @@ export function settleOrder(ledger: Ledger, id: string, result: BotSettlement): 
   }
   if (result.success) {
     bot.portfolio.trades++;
-    bot.state.lastTradeAt = Date.now();
+    bot.state.lastTradeAt = settledAt;
   }
   if (
     actualFee > codec(order.feeCodec) ||
@@ -337,7 +476,14 @@ export function settleOrder(ledger: Ledger, id: string, result: BotSettlement): 
   bot.activity.unshift({
     id: order.id,
     timestamp: Date.now(),
-    kind: result.success ? 'trade' : unbroadcast ? 'status' : 'error',
+    // A late, unbroadcast cancellation must not supersede the user's manual pause marker.
+    kind: result.success
+      ? 'trade'
+      : unbroadcast
+        ? bot.status === 'paused' && isLiveSmart(bot)
+          ? 'hold'
+          : 'status'
+        : 'error',
     message: result.success
       ? 'bots.events.confirmed'
       : unbroadcast
@@ -357,6 +503,7 @@ export function settleOrder(ledger: Ledger, id: string, result: BotSettlement): 
             blockHash: result.finalized.blockHash,
             blockNumber: result.finalized.blockNumber,
             extrinsicIndex: result.finalized.extrinsicIndex,
+            ...(blockTimestamp === undefined ? {} : { blockTimestamp }),
           },
         }
       : {}),
@@ -388,6 +535,38 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
   assertLegacyGoalRecords(existing);
   assertGoalAccountClear(ledger, bot.account, bot.network);
   validateBotGoalState(bot);
+  // A delayed signal or chart from another Smart review must never update this run, even while stopped.
+  if (existing && (isLiveSmart(existing) || isLiveSmart(bot)) && consentIdentity(existing) !== consentIdentity(bot))
+    throw new Error('bots.errors.stale');
+  if (existing?.portfolio.stressedExit && !bot.portfolio.stressedExit) throw new Error('bots.errors.stale');
+  if (
+    existing &&
+    usesDepthExits(existing.strategy.quotePolicy) &&
+    (existing.portfolio.stressedExit || bot.portfolio.stressedExit)
+  ) {
+    // Chart updates may raise the peak, but may never replace an unsettled sale with another tab's evidence.
+    const { guardPeakCodec: oldPeak, ...prior } = existing.portfolio;
+    const { guardPeakCodec: newPeak, ...incoming } = bot.portfolio;
+    if (
+      bot.strategy.quotePolicy !== existing.strategy.quotePolicy ||
+      bot.mode !== existing.mode ||
+      ((bot.mode === 'live' || incoming.trades === prior.trades) && JSON.stringify(prior) !== JSON.stringify(incoming))
+    )
+      throw new Error('bots.errors.stale');
+    if (bot.mode === 'paper' && incoming.trades !== prior.trades) {
+      if (
+        incoming.trades !== prior.trades + 1 ||
+        (prior.openLotDaiCodec &&
+          incoming.openLotDaiCodec &&
+          (prior.openLotDaiCodec !== incoming.openLotDaiCodec ||
+            prior.openLotBoughtAt !== incoming.openLotBoughtAt ||
+            prior.partialSaleInputCodec !== incoming.partialSaleInputCodec ||
+            prior.partialSaleFullImpactPercent !== incoming.partialSaleFullImpactPercent))
+      )
+        throw new Error('bots.errors.stale');
+      validateStrategy(bot);
+    }
+  }
   if (existing && usesGuardedMarks(existing) && usesGuardedMarks(bot)) {
     // A delayed chart write cannot undo a trade, lower the peak, or invent one for a damaged ledger.
     const previous = existing.portfolio.guardPeakCodec;
@@ -436,6 +615,13 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
     next.activity = mergeLiveActivity(existing.activity, bot.activity);
     // Only settlement may advance the durable fill clock; a UI snapshot may update signal fields.
     next.state = { ...clone(bot.state), lastTradeAt: existing.state.lastTradeAt };
+    if (isLiveSmart(existing)) {
+      // A pause that started before admission cannot unconsume a close and enable a second sale attempt.
+      const consumed = existing.state.lastRuleObservationAt;
+      if (consumed !== undefined && consumed > (next.state.lastRuleObservationAt ?? -1))
+        next.state.lastRuleObservationAt = consumed;
+      next.state.lastEvaluatedAt = Math.max(next.state.lastEvaluatedAt, existing.state.lastEvaluatedAt);
+    }
     // Only a monotone mark for this exact settled lot may affect the next order's risk budget.
     if (usesGuardedMarks(existing) && usesGuardedMarks(bot) && bot.portfolio.guardPeakCodec !== undefined) {
       const p = existing.portfolio;
@@ -445,6 +631,7 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
         incoming.feesPaidCodec !== p.feesPaidCodec ||
         incoming.openLotPrincipalCodec !== p.openLotPrincipalCodec ||
         incoming.openLotFeeCodec !== p.openLotFeeCodec ||
+        incoming.openLotBlockTime !== p.openLotBlockTime ||
         incoming.holdings[existing.assetIn.address] !== p.holdings[existing.assetIn.address] ||
         incoming.holdings[existing.assetOut.address] !== p.holdings[existing.assetOut.address] ||
         codec(incoming.guardPeakCodec!) < codec(p.initial[existing.assetIn.address])
@@ -701,7 +888,7 @@ export function createBotStorage(
           throw new Error('bots.errors.pending');
         }
         const previous = ledger.bots.find((item) => item.id === bot.id);
-        assertSmartAllocation(previous, bot, reviewed);
+        assertSmartAllocation(previous, bot, reviewed, ledger.orders);
         if (previous && codec(previous.portfolio.xorDeficitCodec ?? '0') > 0n) throw new Error('bots.errors.balance');
         const next = clone(bot);
         if (previous?.mode === 'live' && !['idle', 'stopped'].includes(previous.status)) {
