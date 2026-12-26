@@ -552,3 +552,27 @@ origin and accepted the purge. The five required routes plus Bridge, Wallet,
 Burn and Points passed on the candidate and public site. Stats still recorded
 the Pi indexer timeout reproduced on the previous release. The live 66,800 VAL
 signing test used a simulated transfer. See [Hashi release evidence and source retention](docs/reports/hashi-bridge-release-2026-12-13.md).
+
+The December 26 bot order fix is production root
+`bafybeiezvolbms4wh7di5urbta5uqkdoalypia36e3veqi4ztto66bvt2y`, paired with testnet
+`bafybeibxr22dvdsdjcr7tlnrftpfjglt5s2hlg3pt2bjmxhwmpzpthovka`. It is the December 23
+mobile bridge fee release (commit `572989e22` plus that release's overlay, tree
+`9b2b0fbc4038`) with four patches to three bot source files, tree `79583202f000`.
+A stop or goal reset in one browser window now holds against a start in another.
+Commit `e7fdce06c` preserves the exact source tree. Use this release history for
+subsequent fixes. The combined branch lacks 24 commits of the live history and
+includes a larger set of bot changes in `8952dcbaa`. Both DAGs passed full pin
+integrity, Bunny was saved and purged, all 927 public files matched, and the ten
+routes plus staking passed on the candidate and the public site with zero failed
+requests and console errors. See [the release record](docs/reports/bot-order-fix-release-2026-12-26.md);
+the patches and their reviews are in `artifacts/live-fix-20261225`.
+
+The later December 26 bot mode change release uses production root
+`bafybeifwrh6yesnehinloozmzdv3buzyh7dxnjfmeblq7gcpnbf32fjf4u`, paired with testnet
+`bafybeiczt7ziha5buheowwsvsrp7xrjgokog6rkmiolo5bhvxwjdog3oxe`. Build commit
+`b880f6164` preserves the preceding order fixes and ends a run on a change between
+paper and live mode. An older window can no longer continue the idle bot. Use
+**Start** to run it again. All 129 origin pins passed verification. Bunny saved
+the new production root and accepted the purge. All 927 public files, eleven
+candidate and live routes and the final Swap check passed. See
+[the release record](docs/reports/bot-resume-release-2026-12-26.md).
