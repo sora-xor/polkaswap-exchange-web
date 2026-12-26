@@ -1738,27 +1738,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@open-web3/api-mobx@npm:0.9.4-26":
+"@open-web3/api-mobx@file:./vendor/open-web3-api-mobx-types::locator=polkaswap-exchange-web%40workspace%3A.":
   version: 0.9.4-26
-  resolution: "@open-web3/api-mobx@npm:0.9.4-26"
+  resolution: "@open-web3/api-mobx@file:./vendor/open-web3-api-mobx-types#./vendor/open-web3-api-mobx-types::hash=ec0bae&locator=polkaswap-exchange-web%40workspace%3A."
   dependencies:
-    mobx: "npm:^5.15.7"
-    mobx-utils: "npm:^5.6.2"
-  peerDependencies:
-    "@polkadot/api": 5.*
-  checksum: 10c0/26969b3767cade16970a254b809a24be7c34ca14a622dbc67e70562c4778fc92b9f28e44c6e77d53e0abbaf7c98c691154e523eaab28b6e3cbf8d881cd946b43
-  languageName: node
-  linkType: hard
-
-"@open-web3/api-mobx@patch:@open-web3/api-mobx@npm:0.9.4-26#./.yarn/patches/@open-web3-api-mobx-npm-0.9.4-26-8b418ea100.patch::locator=polkaswap-exchange-web%40workspace%3A.":
-  version: 0.9.4-26
-  resolution: "@open-web3/api-mobx@patch:@open-web3/api-mobx@npm%3A0.9.4-26#./.yarn/patches/@open-web3-api-mobx-npm-0.9.4-26-8b418ea100.patch::version=0.9.4-26&hash=e513b8&locator=polkaswap-exchange-web%40workspace%3A."
-  dependencies:
-    mobx: "npm:^5.15.7"
-    mobx-utils: "npm:^5.6.2"
-  peerDependencies:
-    "@polkadot/api": 5.*
-  checksum: 10c0/caaf67476c1806f44e79f11f39de8faa6d61d9728fe56ead50ab71a2030f7a773f991e42f39f9e5555a54afd9796bdbc2db3057dc4504aad49245a1521e1ca8c
+    mobx: "npm:5.15.7"
+  checksum: 10c0/27be16a4af8cfc2e1bca12300d72cf52df2a762f3c2f91341ce3da3a4e377a2da3c2bec58895c8050d018e284e7dd00204c44d618cd82cd6ad483b51d2c3998a
   languageName: node
   linkType: hard
 
@@ -2188,7 +2173,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@polkadot/keyring@npm:14.0.3, @polkadot/keyring@npm:^14.0.3":
+"@polkadot/keyring@npm:14.0.3":
   version: 14.0.3
   resolution: "@polkadot/keyring@npm:14.0.3"
   dependencies:
@@ -2199,20 +2184,6 @@ __metadata:
     "@polkadot/util": 14.0.3
     "@polkadot/util-crypto": 14.0.3
   checksum: 10c0/3b7b3823e8d2f321780ab449a57725035ecd068d429fa4ac1137471aec10696636f0b6beae40e2dd3b58463ae5ef515db2b2d4dc56fcca8078d9c24de1c720f1
-  languageName: node
-  linkType: hard
-
-"@polkadot/keyring@npm:^14.0.1":
-  version: 14.0.2
-  resolution: "@polkadot/keyring@npm:14.0.2"
-  dependencies:
-    "@polkadot/util": "npm:14.0.2"
-    "@polkadot/util-crypto": "npm:14.0.2"
-    tslib: "npm:^2.8.0"
-  peerDependencies:
-    "@polkadot/util": 14.0.2
-    "@polkadot/util-crypto": 14.0.2
-  checksum: 10c0/cf782e75b16a2bf029610f5ea4cac869253f091788ea67bd60f82dd6dbae1c18f52127a0af276030879b7c14a9e8d93a6117f5f15526e972285de3c79eaefd81
   languageName: node
   linkType: hard
 
@@ -6596,6 +6567,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"css-tree@npm:3.2.1":
+  version: 3.2.1
+  resolution: "css-tree@npm:3.2.1"
+  dependencies:
+    mdn-data: "npm:2.27.1"
+    source-map-js: "npm:^1.2.1"
+  checksum: 10c0/1f65e9ccaa56112a4706d6f003dd43d777f0dbcf848e66fd320f823192533581f8dd58daa906cb80622658332d50284d6be13b87a6ab4556cbbfe9ef535bbf7e
+  languageName: node
+  linkType: hard
+
 "css-tree@npm:^2.3.1":
   version: 2.3.1
   resolution: "css-tree@npm:2.3.1"
@@ -10067,6 +10048,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"mdn-data@npm:2.27.1":
+  version: 2.27.1
+  resolution: "mdn-data@npm:2.27.1"
+  checksum: 10c0/eb8abf5d22e4d1e090346f5e81b67d23cef14c83940e445da5c44541ad874dc8fb9f6ca236e8258c3a489d9fb5884188a4d7d58773adb9089ac2c0b966796393
+  languageName: node
+  linkType: hard
+
 "memoizee@npm:^0.4.15":
   version: 0.4.17
   resolution: "memoizee@npm:0.4.17"
@@ -10237,12 +10225,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mobx-utils@npm:^5.6.2":
-  version: 5.6.2
-  resolution: "mobx-utils@npm:5.6.2"
-  peerDependencies:
-    mobx: ^4.13.1 || ^5.13.1
-  checksum: 10c0/d41c18224e5fb2a1afd1803db3517f6cea30494b8e4be7b3c753b3bd186985b378c0ba092baca5b69220fce123b67c8a401daa0761717668adfdc1ecc991a621
+"mobx@npm:5.15.7":
+  version: 5.15.7
+  resolution: "mobx@npm:5.15.7"
+  checksum: 10c0/ff493828f21e92470e21e294b8d3e5663d030cde78c10cd99e1d5f9154eeecd1e37b15b3fa377ea44ac3d81009fcaf6d48210a016c268a6cfc52399f4e1fd026
   languageName: node
   linkType: hard
 
@@ -10250,13 +10236,6 @@ __metadata:
   version: 6.16.1
   resolution: "mobx@npm:6.16.1"
   checksum: 10c0/8450dab51fa133c9dde9f6c9b42cdc9f16c70cf2b989acc25b2cf2c66948def053ad3f1fdfc3bc256ece394e607e9c15dbfe88792ffa81a041e2ec92ae268cdb
-  languageName: node
-  linkType: hard
-
-"mobx@npm:^5.15.7":
-  version: 5.15.7
-  resolution: "mobx@npm:5.15.7"
-  checksum: 10c0/ff493828f21e92470e21e294b8d3e5663d030cde78c10cd99e1d5f9154eeecd1e37b15b3fa377ea44ac3d81009fcaf6d48210a016c268a6cfc52399f4e1fd026
   languageName: node
   linkType: hard
 
@@ -10437,7 +10416,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"node-fetch@npm:^2.6.1, node-fetch@npm:^2.6.8, node-fetch@npm:^2.6.9, node-fetch@npm:^2.7.0":
+"node-fetch@npm:2.7.0, node-fetch@npm:^2.6.1, node-fetch@npm:^2.6.8, node-fetch@npm:^2.6.9, node-fetch@npm:^2.7.0":
   version: 2.7.0
   resolution: "node-fetch@npm:2.7.0"
   dependencies:
@@ -11046,7 +11025,7 @@ __metadata:
     "@interactjs/modifiers": "npm:1.10.28"
     "@interactjs/utils": "npm:1.10.28"
     "@modelcontextprotocol/server": "npm:2.4.0"
-    "@open-web3/api-mobx": "patch:@open-web3/api-mobx@npm:0.9.4-26#./.yarn/patches/@open-web3-api-mobx-npm-0.9.4-26-8b418ea100.patch"
+    "@open-web3/api-mobx": "file:./vendor/open-web3-api-mobx-types"
     "@open-web3/orml-api-derive": "npm:1.1.4"
     "@open-web3/orml-type-definitions": "npm:1.1.4"
     "@playwright/test": "npm:^1.65.1"
@@ -13480,12 +13459,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"use-sync-external-store@npm:1.2.0":
-  version: 1.2.0
-  resolution: "use-sync-external-store@npm:1.2.0"
+"use-sync-external-store@npm:1.6.0":
+  version: 1.6.0
+  resolution: "use-sync-external-store@npm:1.6.0"
   peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0
-  checksum: 10c0/ac4814e5592524f242921157e791b022efe36e451fe0d4fd4d204322d5433a4fc300d63b0ade5185f8e0735ded044c70bcf6d2352db0f74d097a238cebd2da02
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/35e1179f872a53227bdf8a827f7911da4c37c0f4091c29b76b1e32473d1670ebe7bcd880b808b7549ba9a5605c233350f800ffab963ee4a4ee346ee983b6019b
   languageName: node
   linkType: hard
 
@@ -14269,10 +14248,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zod@npm:4.6.7, zod@npm:^4.2.0":
+"zod@npm:4.6.7":
   version: 4.6.7
   resolution: "zod@npm:4.6.7"
   checksum: 10c0/4ce2eb14034317b7254e347ca37b5ad591cf8333147030cf05b9b5d31692d45073f7f2747aa50cf8c6b29012194d2b22978cecc89969cf34a0d18e89d0ee7d7b
+  languageName: node
+  linkType: hard
+
+"zod@patch:zod@npm:4.6.7#./.yarn/patches/zod-npm-4.6.7-rollup-comments.patch::locator=polkaswap-exchange-web%40workspace%3A.":
+  version: 4.6.7
+  resolution: "zod@patch:zod@npm%3A4.6.7#./.yarn/patches/zod-npm-4.6.7-rollup-comments.patch::version=4.6.7&hash=a12a9d&locator=polkaswap-exchange-web%40workspace%3A."
+  checksum: 10c0/2cb9e96608eb3558b970d73e1c9b5daaa712e64dcb5afdfd59b16ee143610a449513ddaa607e5022e1eb448da973ca04aa78c8d8b973fbd378417167b1c33a50
   languageName: node
   linkType: hard
 

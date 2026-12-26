@@ -1,0 +1,11 @@
+{
+  "name": "@open-web3/api-mobx",
+  "version": "0.9.4-26",
+  "private": true,
+  "description": "Storage declarations for the generated SORA v2 API types",
+  "license": "Apache-2.0",
+  "types": "index.d.ts",
+  "dependencies": {
+    "mobx": "5.15.7"
+  }
+}
