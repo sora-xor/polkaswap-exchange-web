@@ -58,6 +58,7 @@ async function loadComponentViteConfig() {
 }
 
 export default defineConfig({
+  allowCypressEnv: false,
   component: {
     async setupNodeEvents(on, config) {
       useAxeCoreReader(on)
