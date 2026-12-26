@@ -1,5 +1,6 @@
 /** Synthetic V14 pool metadata for offline archive-reader tests; contains no market observations. */
 import { Metadata, TypeRegistry } from '@polkadot/types';
+import { createFixtureLookup } from '../../unit/scripts/bots/fixtures/v14-lookup';
 import {
   HISTORICAL_EXECUTION_GENESIS as GENESIS,
   HISTORICAL_EXECUTION_KUSD as KUSD,
@@ -138,7 +139,7 @@ export function createHistoricalPoolFixture(
     magicNumber: 0x6174656d,
     metadata: {
       V14: {
-        lookup: { types: definitions.map((type, id) => ({ id, type: { path: [], params: [], docs: [], ...type } })) },
+        lookup: createFixtureLookup(definitions),
         pallets: [
           {
             name: 'LiquidityProxy',

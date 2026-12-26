@@ -141,7 +141,8 @@ function fixture(base = training) {
   };
 }
 
-describe('browser catalog metadata raw reconstruction', () => {
+// Every case rebuilds the synthetic runtime metadata before checking the evidence.
+describe('browser catalog metadata raw reconstruction', { timeout: 120_000 }, () => {
   it('verifies unchanged raw evidence under a separately pinned outer recovery disclosure', async () => {
     const f = fixture();
     const manifest = f.get('run-protocol');

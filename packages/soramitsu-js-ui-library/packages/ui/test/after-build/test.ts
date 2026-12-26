@@ -8,7 +8,8 @@ const ESM_TREE_SHAKING_TEST_LIB_DIR = 'esm-tree-shaking-test-lib'
 const LIB_BUNDLE_ESM_FILE = resolve('../../dist/lib.mjs')
 const LIB_BUNDLE_CJS_FILE = resolve('../../dist/lib.cjs')
 
-test('ESM build should be tree-shakeable', async () => {
+// This integration case runs a complete Vite library build before comparing the output.
+test('ESM build should be tree-shakeable', { timeout: 60_000 }, async () => {
   const { build } = await import('vite')
 
   await build({

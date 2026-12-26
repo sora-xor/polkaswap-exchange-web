@@ -3441,11 +3441,24 @@ describe('browser bot orchestration', () => {
   });
   it('stale quotes and missing fees stop paper execution', async () => {
     const h = make();
-    h.agent.planSwap.mockResolvedValueOnce({ quote: {} as never, expiresAt: 0, warnings: [], fees: [] });
+    const plan = await h.agent.planSwap();
+    h.agent.planSwap.mockResolvedValueOnce({ ...plan, expiresAt: 0, fees: [] });
     await h.controller.startBot('bot-1');
     await h.controller.tick();
     expect(h.saved()[0].status).toBe('attention');
     expect(h.saved()[0].portfolio.trades).toBe(0);
+  });
+  it.each(['an expired quote', 'a missing fee'])('rejects a paper plan with only %s', async (fault) => {
+    const h = make();
+    const plan = await h.agent.planSwap();
+    h.agent.planSwap.mockResolvedValueOnce(
+      fault === 'an expired quote' ? { ...plan, expiresAt: 0 } : { ...plan, fees: [] }
+    );
+    await h.controller.startBot('bot-1');
+    await h.controller.tick();
+    expect(h.saved()[0].status).toBe('attention');
+    expect(h.saved()[0].portfolio.trades).toBe(0);
+    expect(h.saved()[0].portfolio.holdings).toEqual({ in: '10000', out: '0' });
   });
   it('pause wins over a quote which resolves late', async () => {
     const h = make();

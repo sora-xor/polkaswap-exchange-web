@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Metadata, TypeRegistry } from '@polkadot/types';
+import { decorateStorage } from '@polkadot/types/metadata';
+import { createFixtureLookup } from './fixtures/v14-lookup';
 import {
   createHistoricalExecutionCodec,
   historicalMinimumCodec,
@@ -47,7 +49,7 @@ function fixture(
   methodIndex = 3,
   custom = false,
   extraExtension?: string,
-  extensionOverrides: Record<number, { identifier?: string; type?: number; additionalSigned?: number }> = {}
+  extensionOverrides: Partial<Record<number, { identifier?: string; type?: number; additionalSigned?: number }>> = {}
 ) {
   const registry = new TypeRegistry(BLOCK);
   const definitions: Array<Record<string, unknown>> = [
@@ -137,7 +139,7 @@ function fixture(
     magicNumber: 0x6174656d,
     metadata: {
       V14: {
-        lookup: { types: definitions.map((type, id) => ({ id, type: { path: [], params: [], docs: [], ...type } })) },
+        lookup: createFixtureLookup(definitions),
         pallets: [
           {
             name: 'LiquidityProxy',
@@ -203,6 +205,18 @@ const request = {
 };
 
 describe('historical execution codecs', () => {
+  it('resolves the SDK event alias and pallet version type from synthetic V14 metadata', () => {
+    const { registry } = fixture();
+    const { lookup } = registry;
+    const [event] = lookup.paramTypes.FrameSystemEventRecord;
+    expect(lookup.getTypeDef(event.type.unwrap()).type).toBe('Event');
+
+    const storage = decorateStorage(registry, registry.metadata, 14);
+    const version = storage.timestamp.palletVersion.meta.type.asPlain;
+    expect(lookup.getTypeDef(version).type).toBe('u16');
+    expect(registry.createType(registry.createLookupType(version), 513).toHex()).toBe('0x0201');
+  });
+
   it.each([130, 131])(
     'uses observed historical call and fee extension, native XOR, exact min and SCALE u32 (%s)',
     (version) => {

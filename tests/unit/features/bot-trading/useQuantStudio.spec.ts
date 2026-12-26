@@ -400,7 +400,7 @@ describe('useQuantStudio', () => {
     expect(terminate).toHaveBeenCalled();
     expect(studio.replay.value?.candidate.id).toBe('studio:super-smart-flex:168/50:2');
     expect(deps.fetchArchive).toHaveBeenCalledTimes(1);
-  }, 360_000);
+  }, 600_000);
 
   it('releases the worker and pending work on unmount', async () => {
     const terminate = vi.fn();

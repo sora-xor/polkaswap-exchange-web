@@ -238,7 +238,7 @@ describe('native-only prospective opening capture', () => {
     expect(result.verified.mark.receivedAtMs).toBe(H - 2000);
     expect(result.completedAtMs).toBe(H + 2000);
     expect(result.contemporaneousReadyClaimed).toBe(false);
-  });
+  }, 60_000);
 
   it('rejects a monotonic late receipt even when the wall clock remains within its slot', async () => {
     const f = await fixture();

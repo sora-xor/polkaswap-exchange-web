@@ -9,6 +9,7 @@ for (const locale of ['en', 'ar']) {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto(`${ipfsEntryUrl}#/staking/sora`);
     const card = page.locator('.staking-overview');
+    await expect(card).toBeVisible({ timeout: 15_000 });
     await expect(card.locator('.actions button')).toHaveCount(1);
     await card.locator('summary').click();
     const stats = card.locator('.overview-info');

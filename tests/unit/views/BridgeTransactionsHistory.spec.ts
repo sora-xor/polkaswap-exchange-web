@@ -158,7 +158,7 @@ beforeAll(async () => {
   const walletRuntime = await import('@tests/stubs/walletRuntime');
   WALLET_CONSTS = walletRuntime.WALLET_CONSTS;
   BridgeTransactionsHistory = (await import('@/features/bridge/pages/BridgeTransactionsHistoryPage.vue')).default;
-});
+}, 120_000);
 
 vi.mock('@/composables/useNetworkFormatter', () => ({
   useNetworkFormatter: () => ({

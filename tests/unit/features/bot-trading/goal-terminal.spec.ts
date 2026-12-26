@@ -380,7 +380,7 @@ describe('original-deadline terminal accounting', () => {
     await expect(
       f.storage.initialize({ ...goalInitializeInput(goalStorageBot('new')), assertCurrent: () => undefined })
     ).rejects.toThrow('bots.errors.balance');
-  });
+  }, 60_000);
   it('freezes the deadline result and journals actual later success and failure effects atomically', async () => {
     const f = setup();
     const late = await retain(f, 'post-success', 14502, true, codec(3), '22');

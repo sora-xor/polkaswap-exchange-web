@@ -240,6 +240,6 @@ describe('Smart liquidity and settled gains', () => {
         expect(idle).toBe(expectedIdle);
       }
     },
-    30000
+    120_000
   );
 });

@@ -72,6 +72,9 @@ test.describe('route rendering matrix', () => {
             // The route class can be present while the main controls are still loading.
             if (route.expectedClassToken === 'app-main--swap') {
               await expect(page.locator('.swap-form .token-input input')).toHaveCount(2, { timeout: 15_000 });
+            } else if (route.id === 'polkamarkt') {
+              // With the stub socket the board settles to an empty list after its initial loading state.
+              await expect(page.locator('.polkamarkt-empty')).toBeVisible({ timeout: 15_000 });
             } else if (route.id === 'wallet') {
               await expect(page.getByRole('heading', { name: /account/i }).first()).toBeVisible({ timeout: 15_000 });
             } else if (route.expectedClassToken === 'app-main--staking') {

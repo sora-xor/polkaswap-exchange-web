@@ -77,10 +77,10 @@ const walletStorageStub = vi.hoisted(() => ({
 
 vi.mock('@tests/stubs/walletRuntime', async () => {
   const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    storage: walletStorageStub,
-    settingsStorage: walletStorageStub,
-  });
+  const wallet = createWalletMock();
+  // This view reads serialized filters from both named exports and the default wallet.
+  const stores = { storage: walletStorageStub, settingsStorage: walletStorageStub };
+  return { ...wallet, ...stores, default: { ...wallet.default, ...stores } };
 });
 
 vi.mock('@/lib/soraneo-wallet/src/util/storage', () => ({
@@ -123,14 +123,12 @@ vi.mock('@/composables/useTranslation', () => ({
   }),
 }));
 
-let CedeStoreView: typeof import('@/features/deposit/pages/CedeStorePage.vue').default;
 const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-const mountComponent = async (attachTo?: HTMLElement) => {
-  if (!CedeStoreView) {
-    ({ default: CedeStoreView } = await import('@/features/deposit/pages/CedeStorePage.vue'));
-  }
+// Load the SDK-backed view once after installing its mocks, before timing individual mounts.
+const { default: CedeStoreView } = await import('@/features/deposit/pages/CedeStorePage.vue');
 
+const mountComponent = (attachTo?: HTMLElement) => {
   return mount(CedeStoreView, {
     attachTo,
     props: {
@@ -158,14 +156,14 @@ describe('CedeStore view', () => {
     pushMock.mockClear();
   });
 
-  it('renders header title using translation const', async () => {
-    const wrapper = await mountComponent();
+  it('renders header title using translation const', () => {
+    const wrapper = mountComponent();
 
     expect(wrapper.find('.generic-header').text()).toBe('Cede Store');
   }, 20_000);
 
   it('initializes Cede widget with wallet address and theme defaults', async () => {
-    await mountComponent();
+    mountComponent();
     await flushPromises();
 
     expect(renderSendWidgetMock).toHaveBeenCalledWith('#cede-widget', {
@@ -193,7 +191,7 @@ describe('CedeStore view', () => {
       host?.attachShadow({ mode: 'open' }).appendChild(layout);
     });
 
-    const wrapper = await mountComponent(parent);
+    const wrapper = mountComponent(parent);
     await flushPromises();
 
     expect(parseFloat(layout.style.minWidth)).toBe(0);
@@ -201,9 +199,9 @@ describe('CedeStore view', () => {
   }, 20_000);
 
   it('navigates back to deposit options through the feature router', async () => {
-    const wrapper = await mountComponent();
+    const wrapper = mountComponent();
 
-    await (wrapper.vm as any).goToDepositOptions();
+    await (wrapper.vm as unknown as { goToDepositOptions: () => Promise<void> }).goToDepositOptions();
 
     expect(pushMock).toHaveBeenCalledWith({ name: 'DepositOptions' });
   }, 20_000);

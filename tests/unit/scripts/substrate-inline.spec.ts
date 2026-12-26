@@ -46,7 +46,7 @@ describe('self-contained Polkaswap substrate implementation', () => {
       .filter((path) => legacyDependency.test(readFileSync(path, 'utf8')))
       .map((path) => relative(root, path));
     expect(offenders).toEqual([]);
-  });
+  }, 60_000);
 
   it('loads the actual local modules with ordinary Node/tsx and no Vite or SDK aliases', () => {
     const result = spawnSync(

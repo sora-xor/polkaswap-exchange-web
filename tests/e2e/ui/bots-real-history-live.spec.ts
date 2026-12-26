@@ -107,9 +107,8 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         locale: 'en-US',
         timezoneId: 'UTC',
         reducedMotion: 'reduce',
-        ...(recordReplay
-          ? { recordVideo: { dir: path.join(output, 'video'), size: { width: 1440, height: 1000 } } }
-          : {}),
+        // Scale only the recording. The full-size viewport and screenshots still exercise desktop layout.
+        ...(recordReplay ? { recordVideo: { dir: path.join(output, 'video') } } : {}),
       });
       const page = await context.newPage();
       const recordingStarted = Date.now();
@@ -214,7 +213,12 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           );
         }
         const history = await verifyBotHistory(page, candidateCount, recordingStarted);
-        await page.getByTestId('distribution-canvas').press('End');
+        // Scrolling the chart under the replay pointer can replace keyboard inspection with a bin hover.
+        const canvas = page.getByTestId('distribution-canvas');
+        await page.mouse.move(0, 0);
+        await canvas.focus();
+        await expect(canvas).toBeFocused();
+        await canvas.press('End');
         await expect(page.getByTestId('distribution-focused')).toContainText(
           `Decision ${candidateCount} of ${candidateCount}`
         );
@@ -354,6 +358,8 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       await page.addInitScript(() => localStorage.setItem('dexSettings.disclaimerApprove', 'true'));
       await page.goto(`${baseURL}${ipfsBasePath}/#/bots/lab`, { waitUntil: 'domcontentloaded' });
       await ensureAppLoaded(page);
+      // Token changes immediately schedule a fee quote. Wait for the live node before changing the pair.
+      await expect(page.getByRole('button', { name: 'Node connected', exact: true })).toBeVisible({ timeout: 90_000 });
       await openBacktesting(page);
       await page.getByTestId('research-token-out').selectOption(`0x020005${'0'.repeat(58)}`);
       await page.getByTestId('research-token-in').selectOption(`0x020004${'0'.repeat(58)}`);

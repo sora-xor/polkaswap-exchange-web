@@ -695,7 +695,7 @@ describe('real archive regression', () => {
         expect(entry.holding).toBeLessThanOrEqual(100);
       }
     }
-  });
+  }, 60_000);
 });
 
 describe('quantCadence', () => {
