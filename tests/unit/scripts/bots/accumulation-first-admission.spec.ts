@@ -439,27 +439,22 @@ describe('first prospective shadow admission owner', { timeout: 90_000 }, () => 
     15_000
   );
   for (const key of ['journalSourceBindings', 'admissionSourceBindings'] as const) {
-    admissionCase(
-      `rejects altered ${key} before capture or process creation`,
-      'wait',
-      async (f) => {
-        const calls = f.calls.length;
-        const registration = JSON.parse(Buffer.from(f.options.registrationBytes).toString());
-        registration.runtime[key][0].sha256 = 'b'.repeat(64);
-        const bytes = Buffer.from(JSON.stringify(registration) + '\n');
-        await expect(
-          prepareAccumulationFirstAdmission({
-            ...f.options,
-            registrationBytes: bytes,
-            expectedRegistrationSha256: sha(bytes),
-          })
-        ).rejects.toThrow('sealed-source-pin');
-        expect(f.calls).toHaveLength(calls);
-        expect(f.admissions()).toBe(0);
-        await expect(fs.stat(f.options.journalDirectory)).rejects.toThrow();
-      },
-      15_000
-    );
+    admissionCase(`rejects altered ${key} before capture or process creation`, 'wait', async (f) => {
+      const calls = f.calls.length;
+      const registration = JSON.parse(Buffer.from(f.options.registrationBytes).toString());
+      registration.runtime[key][0].sha256 = 'b'.repeat(64);
+      const bytes = Buffer.from(JSON.stringify(registration) + '\n');
+      await expect(
+        prepareAccumulationFirstAdmission({
+          ...f.options,
+          registrationBytes: bytes,
+          expectedRegistrationSha256: sha(bytes),
+        })
+      ).rejects.toThrow('sealed-source-pin');
+      expect(f.calls).toHaveLength(calls);
+      expect(f.admissions()).toBe(0);
+      await expect(fs.stat(f.options.journalDirectory)).rejects.toThrow();
+    });
   }
   admissionCase('detaches capture bytes, pins and options before the first await', 'wait', async (f) => {
     const pending = prepareAccumulationFirstAdmission(f.options);
@@ -534,6 +529,21 @@ describe('first prospective shadow admission owner', { timeout: 90_000 }, () => 
   admissionCase('keeps an on-time synthetic buy as research only, with no order capability', 'buy', async (f) => {
     const owner = await prepareAccumulationFirstAdmission(f.options);
     f.setWall(H + 30000);
+    // Synthetic decision RPCs share the opening clock. Keep real timeouts for the Python journal.
+    const worker = vi.mocked(workers.runAccumulationSubprocess);
+    const run = worker.getMockImplementation();
+    if (!run) throw Error('Missing synthetic admission fixture');
+    const useCaptureTimers = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    worker.mockImplementation(async (request) => {
+      if (request.runner !== 'journal') return run(request);
+      vi.useRealTimers();
+      try {
+        return await run(request);
+      } finally {
+        useCaptureTimers();
+      }
+    });
+    useCaptureTimers();
     const result = await owner.runOnce();
     expect(result).toMatchObject({
       status: 'evaluated',

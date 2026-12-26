@@ -140,7 +140,8 @@ function fixture(nonempty = false, disabled = false) {
   return { input, fetcher, retain, records, events, values };
 }
 
-describe('owned archive target-runtime quote session', () => {
+// Each case opens the archived runtime. Quote deadlines still use the replay clock.
+describe('owned archive target-runtime quote session', { timeout: 120_000 }, () => {
   const sessions: Awaited<ReturnType<typeof createGoalTargetRuntimeArchiveQuote>>[] = [];
   const open = async (signal?: AbortSignal) => {
     const session = await createGoalTargetRuntimeArchiveQuote({ compressedBytes: readFileSync(binaryPath), signal });

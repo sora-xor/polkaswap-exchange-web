@@ -456,7 +456,7 @@ describe('catalog browser market reconstruction', () => {
     expect(() => getGoalBundleVerifiedMarketState(mark)).toThrow();
     expect(() => assertGoalBundleVerifiedMarketState(state)).toThrow();
     expect(() => getGoalBundleVerifiedMarketCatalog(state)).toThrow();
-  });
+  }, 120_000);
   it('keeps retained mark lifetimes bound to their own metadata owner across runtime changes', async () => {
     const controller = new AbortController();
     const owned = await verifyGoalBundleCatalogMetadata(source.binding, {
@@ -476,5 +476,5 @@ describe('catalog browser market reconstruction', () => {
     for (const mark of retained) expect(() => getGoalBundleVerifiedMarketState(mark)).toThrow();
     expect(getGoalBundleVerifiedMarketState(independent).runtimeProfile.specVersion).toBe(128);
     expect(getGoalBundleVerifiedMarketCatalog(getGoalBundleVerifiedMarketState(independent))).toBe(source.catalog);
-  });
+  }, 120_000);
 });

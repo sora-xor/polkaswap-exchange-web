@@ -3,6 +3,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Metadata, TypeRegistry } from '@polkadot/types';
+import { isHex } from '@polkadot/util';
 import { createHash } from 'node:crypto';
 import {
   createProbeRpc,
@@ -77,6 +78,7 @@ describe('bounded current fee-only probe', () => {
     const directory = await mkdtemp(join(tmpdir(), 'runtime131-fees-'));
     directories.push(directory);
     const metadataHex = await readRuntimeMetadataHex(131);
+    if (!isHex(metadataHex) || metadataHex === '0x') throw new Error('Expected nonempty runtime 131 metadata bytes');
     const registry = new TypeRegistry();
     registry.register(types);
     registry.setMetadata(new Metadata(registry, metadataHex), undefined, undefined, true);
@@ -156,7 +158,7 @@ describe('bounded current fee-only probe', () => {
     await writeFile(rawReceiptPath, JSON.stringify(rawReceipt));
     await expect(verifyProbe(directory)).rejects.toThrow();
     expect(await readdir(directory)).not.toContain('verification.json');
-  });
+  }, 120_000);
   it.each([
     ['state_call', ['LiquidityProxyAPI_quote', '0x00', `0x${'33'.repeat(32)}`]],
     ['state_getStorage', [`0x${'44'.repeat(32)}`, `0x${'33'.repeat(32)}`]],

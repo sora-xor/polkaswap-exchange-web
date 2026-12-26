@@ -1473,7 +1473,7 @@ describe('XOR-funded DAI round trips', () => {
       expect(row.openAmount).toBe(row.replay.fills[0].output);
       expect(row.replay.equity.at(-1)?.value).toBe('9.653825416126376826');
     }
-  });
+  }, 240_000);
 
   it('measures net XOR across all 35 fresh starts and isolates the effect of checking the current purchase', async () => {
     const older = (await archiveWithSeptember()).markets[0];

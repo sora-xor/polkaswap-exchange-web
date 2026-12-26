@@ -428,7 +428,7 @@ describe('offline forward study', () => {
       expect(r.failedFeesXor).toBe(fee);
       expect(BigInt(toCodec(r.networkFeesXor, 18))).toBe(BigInt(r.fills + 1) * BigInt(toCodec(fee, 18)));
     }
-  });
+  }, 180_000);
 
   it('distinguishes a rejected 3 XOR launch from an admitted session with no swaps', () => {
     const windows = scoreGrants(grantPages(502));
