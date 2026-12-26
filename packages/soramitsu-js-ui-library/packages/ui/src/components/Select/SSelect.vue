@@ -26,11 +26,20 @@ const defaultOptionType = computed(() => (props.multiple ? SelectOptionType.Chec
 </script>
 
 <template>
-  <SSelectBase v-bind="{ ...$attrs, ...$props } as any" same-width-popper>
+  <SSelectBase
+    v-bind="{ ...$attrs, ...$props } as any"
+    same-width-popper
+  >
     <template #control="{ search }">
-      <SSelectInput data-testid="select-trigger" :search="search">
+      <SSelectInput
+        data-testid="select-trigger"
+        :search="search"
+      >
         <template #label="binding">
-          <slot name="label" v-bind="binding">
+          <slot
+            name="label"
+            v-bind="binding"
+          >
             {{ label }}
           </slot>
         </template>

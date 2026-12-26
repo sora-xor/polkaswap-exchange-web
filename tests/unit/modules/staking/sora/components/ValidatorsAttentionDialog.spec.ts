@@ -151,9 +151,7 @@ describe('ValidatorsAttentionDialog.vue', () => {
   it('passes the modal styling hook to DialogBase', () => {
     const wrapper = mountComponent();
 
-    expect(wrapper.findComponent({ name: 'DialogBaseStub' }).props('customClass')).toBe(
-      'validators-attention-dialog'
-    );
+    expect(wrapper.findComponent({ name: 'DialogBaseStub' }).props('customClass')).toBe('validators-attention-dialog');
   });
 
   it('renders object-based translation payloads in numeric order', () => {

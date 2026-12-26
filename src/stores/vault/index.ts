@@ -11,12 +11,7 @@ import { delay, areEqual } from '@/utils';
 import { subscribeAndWaitForFirst, TokenBalanceSubscriptions } from '@/utils/subscriptions';
 import type { ClosedVault } from '@/modules/vault/types';
 
-import type {
-  AccountBalance,
-  AccountAsset,
-  Asset,
-  RegisteredAccountAsset,
-} from '@/lib/substrate/sdk/assets/types';
+import type { AccountBalance, AccountAsset, Asset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 import type { BorrowTaxes, Collateral, StablecoinInfo, Vault } from '@/lib/substrate/sdk/kensetsu/types';
 import type { Subscription } from 'rxjs';
 

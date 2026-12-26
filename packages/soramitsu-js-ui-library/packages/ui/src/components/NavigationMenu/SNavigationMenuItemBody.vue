@@ -54,20 +54,30 @@ const props = withDefaults(
     }"
   >
     <div class="s-navigation-menu-item-body__prepend flex-shrink-0 flex items-center justify-end h-16px w-16px mr-8px">
-      <slot v-if="!submenuItem" name="icon" :class="'s-navigation-menu-item-body__icon'" />
+      <slot
+        v-if="!submenuItem"
+        name="icon"
+        :class="'s-navigation-menu-item-body__icon'"
+      />
     </div>
 
     <div
       class="s-navigation-menu-item-body__content truncate"
       :class="{
-        invisible: minified,
+        'invisible': minified,
       }"
     >
       <slot />
     </div>
 
-    <div v-show="!minified" class="ml-auto pl-8px">
-      <slot name="append" :class="'s-navigation-menu-item-body__append'" />
+    <div
+      v-show="!minified"
+      class="ml-auto pl-8px"
+    >
+      <slot
+        name="append"
+        :class="'s-navigation-menu-item-body__append'"
+      />
     </div>
   </component>
 </template>

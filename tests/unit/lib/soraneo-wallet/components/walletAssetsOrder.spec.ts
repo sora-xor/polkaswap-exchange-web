@@ -9,11 +9,7 @@ describe('wallet asset row ordering', () => {
     const val = { address: 'val', visible: true };
     const hiddenAfter = { address: 'hidden-after', visible: false };
 
-    const result = mergeVisibleAssetOrder(
-      [hiddenBefore, xor, val, hiddenAfter],
-      [val, xor],
-      (asset) => asset.visible
-    );
+    const result = mergeVisibleAssetOrder([hiddenBefore, xor, val, hiddenAfter], [val, xor], (asset) => asset.visible);
 
     expect(result).toEqual([hiddenBefore, val, xor, hiddenAfter]);
   });

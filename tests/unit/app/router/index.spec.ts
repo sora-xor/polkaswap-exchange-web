@@ -165,8 +165,7 @@ describe('app router singleton', () => {
     expect(utilityMocks.registerDocumentTitleResolver).toHaveBeenCalledTimes(1);
 
     const resolveCurrentRoute = utilityMocks.registerDocumentTitleResolver.mock.calls[0]?.[0] as
-      | (() => unknown)
-      | undefined;
+      (() => unknown) | undefined;
 
     expect(resolveCurrentRoute?.()).toBe(routerMocks.currentRoute.value);
   });
@@ -175,8 +174,7 @@ describe('app router singleton', () => {
     await loadRouterModule();
 
     const services = guardMocks.createBeforeEachGuard.mock.calls[0]?.[0] as
-      | { resetBridgeHistoryPage?: () => Promise<void> }
-      | undefined;
+      { resetBridgeHistoryPage?: () => Promise<void> } | undefined;
 
     await services?.resetBridgeHistoryPage?.();
 
@@ -188,8 +186,7 @@ describe('app router singleton', () => {
     await loadRouterModule();
 
     const services = guardMocks.createBeforeEachGuard.mock.calls[0]?.[0] as
-      | { getWalletStore?: () => Promise<unknown> }
-      | undefined;
+      { getWalletStore?: () => Promise<unknown> } | undefined;
 
     await services?.getWalletStore?.();
 

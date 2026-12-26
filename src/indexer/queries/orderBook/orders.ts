@@ -93,9 +93,5 @@ export async function fetchOrderBookAccountOrders(
   const filter = polkaswapAccountOrdersFilter(accountAddress, id);
   const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
 
-  return polkaswapIndexer.services.explorer.fetchAllEntities(
-    PolkaswapAccountOrdersQuery,
-    { filter },
-    parseOrderEntity
-  );
+  return polkaswapIndexer.services.explorer.fetchAllEntities(PolkaswapAccountOrdersQuery, { filter }, parseOrderEntity);
 }

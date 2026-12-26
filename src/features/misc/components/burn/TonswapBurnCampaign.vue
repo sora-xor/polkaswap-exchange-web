@@ -331,8 +331,7 @@
           </p>
           <div class="tonswap-burn__hash">
             <div>
-              <span>{{ t('burnPage.soraNetworkTxHashLabel') }}</span
-              ><code>{{ row.txHash }}</code>
+              <span>{{ t('burnPage.soraNetworkTxHashLabel') }}</span><code>{{ row.txHash }}</code>
             </div>
             <s-button
               type="action"

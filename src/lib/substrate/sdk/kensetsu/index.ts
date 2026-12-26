@@ -262,9 +262,11 @@ export class KensetsuModule<T> {
 
   subscribeOnBorrowTaxes(): Observable<BorrowTaxes> {
     return this.root.apiRx
-      .queryMulti<
-        Array<Percent>
-      >([this.root.apiRx.query.kensetsu.borrowTax as any, this.root.apiRx.query.kensetsu.tbcdBorrowTax, this.root.apiRx.query.kensetsu.karmaBorrowTax])
+      .queryMulti<Array<Percent>>([
+        this.root.apiRx.query.kensetsu.borrowTax as any,
+        this.root.apiRx.query.kensetsu.tbcdBorrowTax,
+        this.root.apiRx.query.kensetsu.karmaBorrowTax,
+      ])
       .pipe(
         map(([tax, tbcdTax, karmaTax]) => ({
           borrowTax: tax.toNumber(),

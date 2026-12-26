@@ -9,8 +9,7 @@ import {
 
 /** Public archive text and chain costs only; wallets, keys and bot storage never reach this worker. */
 export type StudioWorkerRequest =
-  | { id: number; type: 'load'; archive: string }
-  | { id: number; type: 'job'; job: StudioJob };
+  { id: number; type: 'load'; archive: string } | { id: number; type: 'job'; job: StudioJob };
 
 export type StudioWorkerResponse =
   | { id: number; type: 'loaded'; info: StudioArchiveInfo }

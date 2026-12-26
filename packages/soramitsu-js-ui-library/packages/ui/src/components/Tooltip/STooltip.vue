@@ -36,17 +36,31 @@ function handleSecondaryButtonClick() {
 </script>
 
 <template>
-  <SPopover distance="4" :placement="placement">
+  <SPopover
+    distance="4"
+    :placement="placement"
+  >
     <template #trigger>
-      <component :is="wrapperTag" v-bind="$attrs" data-testid="tooltip-trigger">
+      <component
+        :is="wrapperTag"
+        v-bind="$attrs"
+        data-testid="tooltip-trigger"
+      >
         <slot />
       </component>
     </template>
 
     <template #popper>
       <SPopoverWrappedTransition name="tooltip-default-transition">
-        <div class="s-tooltip__body sora-tpg-p4 px-16px py-12px" data-testid="tooltip-body">
-          <div v-if="$slots.header || header" class="sora-tpg-p1 mb-4px" data-testid="tooltip-header">
+        <div
+          class="s-tooltip__body sora-tpg-p4 px-16px py-12px"
+          data-testid="tooltip-body"
+        >
+          <div
+            v-if="$slots.header || header"
+            class="sora-tpg-p1 mb-4px"
+            data-testid="tooltip-header"
+          >
             <slot name="header">
               {{ header }}
             </slot>
@@ -58,7 +72,10 @@ function handleSecondaryButtonClick() {
             </slot>
           </div>
 
-          <div v-if="primaryButtonText || secondaryButtonText" class="mt-8px py-4px">
+          <div
+            v-if="primaryButtonText || secondaryButtonText"
+            class="mt-8px py-4px"
+          >
             <SButton
               v-if="primaryButtonText"
               class="s-tooltip__button first:mr-8px"

@@ -62,7 +62,9 @@ describe('staking validators indexer query', () => {
 
   it('returns null when the stream payload is missing or invalid', () => {
     expect(stakingValidatorsQueryInternals.parseValidatorsStream(null)).toBeNull();
-    expect(stakingValidatorsQueryInternals.parseValidatorsStream({ id: 'stakingValidators', block: 1, data: '{}' })).toBeNull();
+    expect(
+      stakingValidatorsQueryInternals.parseValidatorsStream({ id: 'stakingValidators', block: 1, data: '{}' })
+    ).toBeNull();
     expect(
       stakingValidatorsQueryInternals.parseValidatorsStream({ id: 'stakingValidators', block: 1, data: 'not-json' })
     ).toBeNull();

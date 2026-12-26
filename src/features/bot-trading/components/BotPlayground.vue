@@ -70,16 +70,16 @@
       <div class="playground-result">
         <div class="chart-heading">
           <div class="chart-context">
-            <strong>{{ pairLabel }}</strong
-            ><span class="source-label" data-testid="playground-data-label"
+            <strong>{{ pairLabel }}</strong><span class="source-label" data-testid="playground-data-label"
               ><i aria-hidden="true" />{{ t(provenanceKey) }}</span
             >
           </div>
         </div>
         <div class="research-metrics" :data-processed-trades="candidateTrades.length">
           <div>
-            <span>{{ t('bots.research.portfolioReturn') }}</span
-            ><strong data-testid="playground-return" :class="outcomeClass(studyResult?.returnPercent ?? '0')"
+            <span>{{ t('bots.research.portfolioReturn') }}</span><strong
+              data-testid="playground-return"
+              :class="outcomeClass(studyResult?.returnPercent ?? '0')"
               >{{ displayedReturn }}<small>%</small></strong
             ><small>{{
               calculating && researchProgress
@@ -160,8 +160,7 @@
           </div>
         </div>
         <div v-if="studyBot" class="cost-summary" data-testid="research-costs">
-          <span>{{ t('bots.research.costsTitle') }}</span
-          ><span
+          <span>{{ t('bots.research.costsTitle') }}</span><span
             >{{ t('bots.research.networkCosts') }} <b>{{ studyCosts?.networkFeeXor ?? '0' }} XOR</b></span
           ><span
             >{{ t('bots.research.swapCosts') }}
@@ -206,8 +205,9 @@
           </div>
           <ul class="constraint-list">
             <li v-for="check in selectedTrade.checks" :key="check.key" :class="{ passed: check.passed }">
-              <span class="check-mark">{{ check.passed ? '✓' : '×' }}</span
-              ><span>{{ t(`bots.research.checks.${check.key}`) }}</span
+              <span class="check-mark">{{ check.passed ? '✓' : '×' }}</span><span>{{
+                t(`bots.research.checks.${check.key}`)
+              }}</span
               ><small>{{ t(check.passed ? 'bots.research.passed' : 'bots.research.filtered') }}</small
               ><span v-if="check.actual || check.limit" class="check-values">{{ checkValue(check) }}</span>
             </li>
@@ -279,8 +279,7 @@
           </div>
 
           <div class="chart-timeline">
-            <span>{{ firstDate }}</span
-            ><span
+            <span>{{ firstDate }}</span><span
               >{{ t('bots.playground.trades') }} <b data-testid="playground-trades">{{ visibleTrades }}</b></span
             ><span>{{ lastDate }}</span>
           </div>
@@ -444,8 +443,10 @@
         </div>
         <div class="playground-actions">
           <button class="run-button" data-testid="playground-run" type="submit" :disabled="pending">
-            <span>{{ t(pending ? 'bots.playground.loadingHistory' : 'bots.research.run') }}</span
-            ><span aria-hidden="true">↗</span>
+            <span>{{ t(pending ? 'bots.playground.loadingHistory' : 'bots.research.run') }}</span><span
+              aria-hidden="true"
+              >↗</span
+            >
           </button>
         </div>
         <p v-if="!canSave && outcome && !pending" class="field-note">{{ t('bots.research.stale') }}</p>
@@ -551,8 +552,7 @@
       <div class="ledger-pagination">
         <span>{{
           t('bots.research.page', { current: tradePage + 1, total: pageCount, count: filteredTrades.length })
-        }}</span
-        ><button :disabled="tradePage === 0" @click="tradePage--">{{ t('bots.research.previous') }}</button
+        }}</span><button :disabled="tradePage === 0" @click="tradePage--">{{ t('bots.research.previous') }}</button
         ><button :disabled="tradePage + 1 >= pageCount" @click="tradePage++">{{ t('bots.research.next') }}</button>
       </div>
     </section>

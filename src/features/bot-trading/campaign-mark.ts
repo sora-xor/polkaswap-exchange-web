@@ -28,42 +28,56 @@ export async function readFinalizedDiscoveryCampaignMark(
   const timestampMs = Number((await state.query.timestamp.now()).toString());
   const denominator = (await state.query.denomination.denominator()).toString();
   if (
-    !HASH.test(blockHash) || !Number.isSafeInteger(blockNumber) || blockNumber < 1 ||
-    !Number.isSafeInteger(timestampMs) || timestampMs > now + 30_000 || now - timestampMs > MARK_MAX_AGE_MS ||
+    !HASH.test(blockHash) ||
+    !Number.isSafeInteger(blockNumber) ||
+    blockNumber < 1 ||
+    !Number.isSafeInteger(timestampMs) ||
+    timestampMs > now + 30_000 ||
+    now - timestampMs > MARK_MAX_AGE_MS ||
     !/^[1-9]\d{0,119}$/.test(denominator)
-  ) throw new Error('bots.errors.stale');
+  )
+    throw new Error('bots.errors.stale');
   const check = async () => {
     if (
-      walletApi.connection !== connection || connection.api !== chain || !chain.isConnected ||
+      walletApi.connection !== connection ||
+      connection.api !== chain ||
+      !chain.isConnected ||
       chain.genesisHash.toHex() !== network ||
       (await chain.rpc.chain.getBlockHash(blockNumber)).toHex() !== blockHash
-    ) throw new Error('bots.errors.stale');
+    )
+      throw new Error('bots.errors.stale');
   };
-  const quote = async (assetIn: string, assetOut: string, amountCodec: string, side: 'WithDesiredInput' | 'WithDesiredOutput') => {
+  const quote = async (
+    assetIn: string,
+    assetOut: string,
+    amountCodec: string,
+    side: 'WithDesiredInput' | 'WithDesiredOutput'
+  ) => {
     const amount = codec(amountCodec);
     if (!amount) return 0n;
     if (assetIn === assetOut) return amount;
-    const dexIds = [...new Set([0, ...(walletApi.dex?.publicDexes ?? []).map((dex) => Number(dex.dexId))])]
-      .filter((id) => Number.isSafeInteger(id) && id >= 0);
-    const results = await Promise.allSettled(dexIds.map((dexId) =>
-      chain.rpc.liquidityProxy.quote(dexId, assetIn, assetOut, amountCodec, side, [], 'Disabled', head)
-    ));
+    const dexIds = [...new Set([0, ...(walletApi.dex?.publicDexes ?? []).map((dex) => Number(dex.dexId))])].filter(
+      (id) => Number.isSafeInteger(id) && id >= 0
+    );
+    const results = await Promise.allSettled(
+      dexIds.map((dexId) =>
+        chain.rpc.liquidityProxy.quote(dexId, assetIn, assetOut, amountCodec, side, [], 'Disabled', head)
+      )
+    );
     await check();
     const amounts = results.flatMap((result) => {
       if (result.status !== 'fulfilled' || result.value.isNone) return [];
       const value = result.value.unwrap();
-      if (
-        value.route[0]?.toString() !== assetIn ||
-        value.route[value.route.length - 1]?.toString() !== assetOut
-      ) return [];
+      if (value.route[0]?.toString() !== assetIn || value.route[value.route.length - 1]?.toString() !== assetOut)
+        return [];
       const quoted = codec(value.amount.toString());
       return quoted > 0n ? [quoted] : [];
     });
     if (!amounts.length) throw new Error('bots.errors.quote');
     // Liquidation uses the best available output; capital uses the most conservative required XOR input.
     return side === 'WithDesiredInput'
-      ? amounts.reduce((best, value) => value > best ? value : best)
-      : amounts.reduce((worst, value) => value > worst ? value : worst);
+      ? amounts.reduce((best, value) => (value > best ? value : best))
+      : amounts.reduce((worst, value) => (value > worst ? value : worst));
   };
   const valueIn = async (holdings: Record<string, string>, target: string) => {
     let value = 0n;
@@ -76,8 +90,9 @@ export async function readFinalizedDiscoveryCampaignMark(
     const currentOutputCodec = await valueIn(bot.portfolio.holdings, bot.assetOut.address);
     const holdOutputCodec = await valueIn(bot.portfolio.initial, bot.assetOut.address);
     let capitalXor = 0n;
-    if (includeCapital) for (const [asset, amount] of Object.entries(bot.portfolio.initial))
-      capitalXor += await quote(XOR.address, asset, amount, 'WithDesiredOutput');
+    if (includeCapital)
+      for (const [asset, amount] of Object.entries(bot.portfolio.initial))
+        capitalXor += await quote(XOR.address, asset, amount, 'WithDesiredOutput');
     values[bot.id] = { currentOutputCodec, holdOutputCodec, capitalXorCodec: capitalXor.toString() };
   }
   await check();

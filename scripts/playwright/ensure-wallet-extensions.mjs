@@ -39,7 +39,10 @@ export const WALLET_EXTENSION_FIXTURES = [
  */
 export function extensionIdFromPublicKey(publicKey) {
   const digest = crypto.createHash('sha256').update(publicKey).digest().subarray(0, 16);
-  return [...digest].flatMap((byte) => [byte >> 4, byte & 0x0f]).map((value) => String.fromCharCode(97 + value)).join('');
+  return [...digest]
+    .flatMap((byte) => [byte >> 4, byte & 0x0f])
+    .map((value) => String.fromCharCode(97 + value))
+    .join('');
 }
 
 function readVarint(buffer, offset) {
@@ -164,10 +167,10 @@ async function fixtureIsReady(fixture, extensionPath) {
 
   return Boolean(
     manifest &&
-      fixture.expectedName.test(String(manifest.name ?? '')) &&
-      typeof manifest.version === 'string' &&
-      typeof manifest.key === 'string' &&
-      !hasWebStoreMetadata
+    fixture.expectedName.test(String(manifest.name ?? '')) &&
+    typeof manifest.version === 'string' &&
+    typeof manifest.key === 'string' &&
+    !hasWebStoreMetadata
   );
 }
 

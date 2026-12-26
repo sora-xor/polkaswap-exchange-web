@@ -36,10 +36,9 @@ describe('utils/serviceWorkerCleanup', () => {
   it('unregisters legacy service workers and clears origin caches', async () => {
     const unregisterFirst = vi.fn().mockResolvedValue(true);
     const unregisterSecond = vi.fn().mockResolvedValue(false);
-    const getRegistrations = vi.fn().mockResolvedValue([
-      { unregister: unregisterFirst },
-      { unregister: unregisterSecond },
-    ]);
+    const getRegistrations = vi
+      .fn()
+      .mockResolvedValue([{ unregister: unregisterFirst }, { unregister: unregisterSecond }]);
     const cacheKeys = vi.fn().mockResolvedValue(['ipfs-blocks', 'ipfs-metadata']);
     const deleteCache = vi.fn().mockResolvedValue(true);
 

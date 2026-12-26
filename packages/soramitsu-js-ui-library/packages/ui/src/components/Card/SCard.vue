@@ -114,13 +114,23 @@ const resolvedBodyStyle = computed(() => props.bodyStyle)
 </script>
 
 <template>
-  <component :is="rootTag" :class="classes" @click="handleClick">
-    <div v-if="shouldRenderHeader" class="el-card__header">
+  <component
+    :is="rootTag"
+    :class="classes"
+    @click="handleClick"
+  >
+    <div
+      v-if="shouldRenderHeader"
+      class="el-card__header"
+    >
       <slot name="header">
         {{ header }}
       </slot>
     </div>
-    <div class="el-card__body" :style="resolvedBodyStyle">
+    <div
+      class="el-card__body"
+      :style="resolvedBodyStyle"
+    >
       <slot />
     </div>
   </component>

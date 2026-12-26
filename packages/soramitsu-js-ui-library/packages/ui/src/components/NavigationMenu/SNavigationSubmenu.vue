@@ -61,7 +61,10 @@ whenever(isMenuCollapsed, () => toggle(false), { immediate: true })
       @click="handleTriggerClick"
     >
       <template #icon="iconProps">
-        <slot name="icon" v-bind="iconProps" />
+        <slot
+          name="icon"
+          v-bind="iconProps"
+        />
       </template>
 
       <slot name="title" />
@@ -79,7 +82,10 @@ whenever(isMenuCollapsed, () => toggle(false), { immediate: true })
 
     <SCollapseTransition>
       <div v-show="opened">
-        <ul class="s-navigation-submenu__items" data-testid="navigation-submenu-items">
+        <ul
+          class="s-navigation-submenu__items"
+          data-testid="navigation-submenu-items"
+        >
           <slot />
         </ul>
       </div>

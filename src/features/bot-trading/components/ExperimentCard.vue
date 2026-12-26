@@ -46,15 +46,13 @@
     <section v-if="portfolio && run.result" class="experiment-outcome" data-testid="experiment-outcome">
       <div class="portfolio-journey">
         <div>
-          <span>{{ t('bots.simpleResults.startValue') }}</span
-          ><strong data-testid="experiment-start-value"
+          <span>{{ t('bots.simpleResults.startValue') }}</span><strong data-testid="experiment-start-value"
             >{{ formatExperimentValue(portfolio.initial) }} <small>{{ inputSymbol }}</small></strong
           >
         </div>
         <span class="portfolio-arrow" aria-hidden="true">→</span>
         <div>
-          <span>{{ t('bots.simpleResults.endValue') }}</span
-          ><strong data-testid="experiment-final-value"
+          <span>{{ t('bots.simpleResults.endValue') }}</span><strong data-testid="experiment-final-value"
             >{{ formatExperimentValue(portfolio.final) }} <small>{{ inputSymbol }}</small></strong
           >
         </div>
@@ -100,8 +98,7 @@
 
     <div class="experiment-context">
       <p>
-        <span>{{ t('bots.uxResults.studyPeriod') }}</span
-        ><time>{{ studyPeriod }}</time>
+        <span>{{ t('bots.uxResults.studyPeriod') }}</span><time>{{ studyPeriod }}</time>
       </p>
       <p>
         <span>{{ t('bots.uxResults.latestHeldOut') }}</span>
@@ -122,16 +119,19 @@
     <section v-if="run.result" class="experiment-takeaway" data-testid="experiment-takeaway">
       <ol class="decision-counts" :aria-label="t('bots.simpleResults.decisionSummary')">
         <li>
-          <strong data-testid="experiment-checks">{{ decisions.checked }}</strong
-          ><span>{{ t('bots.simpleResults.priceChecks') }}</span>
+          <strong data-testid="experiment-checks">{{ decisions.checked }}</strong><span>{{
+            t('bots.simpleResults.priceChecks')
+          }}</span>
         </li>
         <li>
-          <strong data-testid="experiment-signals">{{ decisions.signals }}</strong
-          ><span>{{ t('bots.simpleResults.tradeSignals') }}</span>
+          <strong data-testid="experiment-signals">{{ decisions.signals }}</strong><span>{{
+            t('bots.simpleResults.tradeSignals')
+          }}</span>
         </li>
         <li>
-          <strong data-testid="experiment-trades">{{ decisions.taken }}</strong
-          ><span>{{ t('bots.simpleResults.tradesTaken') }}</span>
+          <strong data-testid="experiment-trades">{{ decisions.taken }}</strong><span>{{
+            t('bots.simpleResults.tradesTaken')
+          }}</span>
         </li>
       </ol>
       <p class="decision-note">
@@ -174,8 +174,9 @@
     <div class="experiment-visual">
       <template v-if="run.result || run.partial">
         <div class="visual-caption">
-          <span>{{ t('bots.lab.tradeFlow') }}</span
-          ><span>{{ t(processing ? 'bots.lab.processingData' : 'bots.lab.historical') }}</span>
+          <span>{{ t('bots.lab.tradeFlow') }}</span><span>{{
+            t(processing ? 'bots.lab.processingData' : 'bots.lab.historical')
+          }}</span>
         </div>
         <TradeDistribution
           ref="distribution"
@@ -211,8 +212,7 @@
 
     <div class="experiment-trace">
       <div class="visual-caption">
-        <span>{{ t('bots.lab.equityTrace') }}</span
-        ><span data-testid="experiment-live-return">{{
+        <span>{{ t('bots.lab.equityTrace') }}</span><span data-testid="experiment-live-return">{{
           traceReturn !== undefined ? `${formatExperimentPercent(traceReturn, true)}%` : '—'
         }}</span>
       </div>
@@ -225,8 +225,7 @@
         </g>
       </svg>
       <div class="trace-caption">
-        <span>{{ t('bots.lab.processedThrough') }}</span
-        ><time>{{ clockLabel }}</time>
+        <span>{{ t('bots.lab.processedThrough') }}</span><time>{{ clockLabel }}</time>
       </div>
       <p class="experiment-evidence-note">{{ t('bots.uxResults.holdingDefinition', { symbol: inputSymbol }) }}</p>
     </div>

@@ -1,9 +1,5 @@
 <template>
-  <div
-    :class="['s-divider', 'el-divider', `el-divider--${direction}`]"
-    role="separator"
-    :aria-orientation="direction"
-  >
+  <div :class="['s-divider', 'el-divider', `el-divider--${direction}`]" role="separator" :aria-orientation="direction">
     <slot />
   </div>
 </template>

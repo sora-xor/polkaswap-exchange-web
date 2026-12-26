@@ -574,7 +574,9 @@ export function assertGoalOrderAccounting(rawBot: GoalExecutionBot, rawOrders: r
 }
 /** An unaccounted receipt or deficit blocks this whole account, including legacy allocation/reservation. */
 export function assertGoalAccountClear(l: GoalStorageLedger, account: string, network: string): void {
-  for (const b of l.bots.filter((b) => sameBotAccount(b.account, account) && b.network === network && hasGoalExecutionMarker(b))) {
+  for (const b of l.bots.filter(
+    (b) => sameBotAccount(b.account, account) && b.network === network && hasGoalExecutionMarker(b)
+  )) {
     const bot = readGoalExecutionBot(b),
       deficit = bot.goalPostDeadline?.deficit ?? bot.exactGoalState.deficit;
     if (deficit.kusdCodec !== '0' || deficit.xorCodec !== '0') fail('bots.errors.balance');
@@ -976,7 +978,9 @@ export function createGoalStorage(transact: GoalStorageTransaction, now: () => n
         );
         assertGoalAccountClear(l, b.account, b.network);
         check(
-          !l.orders.some((v) => v.id !== o.id && sameBotAccount(v.account, b.account) && v.network === b.network && pendingOrder(v)),
+          !l.orders.some(
+            (v) => v.id !== o.id && sameBotAccount(v.account, b.account) && v.network === b.network && pendingOrder(v)
+          ),
           'bots.errors.pending'
         );
         o.status = 'submitted';

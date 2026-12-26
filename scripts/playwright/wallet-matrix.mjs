@@ -17,7 +17,10 @@ const USE_DETERMINISTIC_PROVIDER = process.env.WALLET_MATRIX_DETERMINISTIC_PROVI
 const DETERMINISTIC_ACCOUNT_ADDRESS =
   process.env.WALLET_MATRIX_ACCOUNT_ADDRESS || 'cnT6GtrVo7AYsRc2LgfTgW8Gu4gpZpxhaaKMm7zH8Ry14pJ8b';
 const LOCK_FILES = ['SingletonLock', 'SingletonCookie', 'SingletonSocket', 'lockfile'];
-const PERSISTENT_CONTEXT_IGNORE_DEFAULT_ARGS = ['--disable-extensions', '--disable-component-extensions-with-background-pages'];
+const PERSISTENT_CONTEXT_IGNORE_DEFAULT_ARGS = [
+  '--disable-extensions',
+  '--disable-component-extensions-with-background-pages',
+];
 const ROUTES = (process.env.WALLET_MATRIX_ROUTES || '#/swap,#/bridge,#/burn,#/trade/DAI/KUSD,#/wallet,#/stats')
   .split(',')
   .map((item) => item.trim())
@@ -210,14 +213,26 @@ const installDeterministicProvider = async (context, wallet) => {
 const waitForWalletModal = async (app, timeoutMs = 3_000) => {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if ((await app.locator('.account-card').count().catch(() => 0)) > 0) return true;
+    if (
+      (await app
+        .locator('.account-card')
+        .count()
+        .catch(() => 0)) > 0
+    )
+      return true;
     await sleep(120);
   }
   return false;
 };
 
 const openWalletModal = async (app) => {
-  if ((await app.locator('.account-card').count().catch(() => 0)) > 0) return true;
+  if (
+    (await app
+      .locator('.account-card')
+      .count()
+      .catch(() => 0)) > 0
+  )
+    return true;
 
   const connectButtons = app.getByRole('button', { name: /Connect account|Connect wallet/i });
   const count = await connectButtons.count().catch(() => 0);
@@ -545,43 +560,47 @@ const seedPolkadotAuthForAppOrigin = async (context, extensionOrigin, routeUrl) 
 
   const page = await context.newPage();
   try {
-    await page.goto(`${extensionOrigin}/index.html`, { waitUntil: 'domcontentloaded', timeout: 30_000 }).catch(() => {});
+    await page
+      .goto(`${extensionOrigin}/index.html`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
+      .catch(() => {});
 
     await page
-      .evaluate(async ({ origin, route }) => {
-        const parseAuth = (value) => {
-          if (!value) return {};
-          if (typeof value === 'string') {
-            try {
-              return JSON.parse(value) || {};
-            } catch {
-              return {};
+      .evaluate(
+        async ({ origin, route }) => {
+          const parseAuth = (value) => {
+            if (!value) return {};
+            if (typeof value === 'string') {
+              try {
+                return JSON.parse(value) || {};
+              } catch {
+                return {};
+              }
             }
-          }
-          return value;
-        };
+            return value;
+          };
 
-        const current = await chrome.storage.local.get(null);
-        const authUrls = parseAuth(current.authUrls);
-        const addresses = Object.values(current)
-          .filter((value) => value && typeof value === 'object' && typeof value.address === 'string')
-          .map((value) => value.address);
-        const uniqueAddresses = [...new Set(addresses)];
+          const current = await chrome.storage.local.get(null);
+          const authUrls = parseAuth(current.authUrls);
+          const addresses = Object.values(current)
+            .filter((value) => value && typeof value === 'object' && typeof value.address === 'string')
+            .map((value) => value.address);
+          const uniqueAddresses = [...new Set(addresses)];
 
-        authUrls[origin] = {
-          authorizedAccounts: uniqueAddresses,
-          count: 0,
-          id: origin,
-          origin: 'Polkaswap',
-          url: route,
-        };
+          authUrls[origin] = {
+            authorizedAccounts: uniqueAddresses,
+            count: 0,
+            id: origin,
+            origin: 'Polkaswap',
+            url: route,
+          };
 
-        await chrome.storage.local.set({
-          authUrls: JSON.stringify(authUrls || {}),
-          defaultAuthAccounts: JSON.stringify(uniqueAddresses),
-        });
-      },
-      { origin: appOrigin, route: routeUrl })
+          await chrome.storage.local.set({
+            authUrls: JSON.stringify(authUrls || {}),
+            defaultAuthAccounts: JSON.stringify(uniqueAddresses),
+          });
+        },
+        { origin: appOrigin, route: routeUrl }
+      )
       .catch(() => {});
   } finally {
     await page.close().catch(() => {});
@@ -596,30 +615,34 @@ const seedTalismanAuthForAppOrigin = async (context, extensionOrigin, routeUrl) 
 
   const page = await context.newPage();
   try {
-    await page.goto(`${extensionOrigin}/popup.html`, { waitUntil: 'domcontentloaded', timeout: 30_000 }).catch(() => {});
+    await page
+      .goto(`${extensionOrigin}/popup.html`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
+      .catch(() => {});
 
     await page
-      .evaluate(async ({ id, route }) => {
-        const current = await chrome.storage.local.get(['accountsCatalog', 'sitesAuthorized']);
-        const addresses = Array.isArray(current?.accountsCatalog?.portfolio)
-          ? current.accountsCatalog.portfolio.map((item) => item?.address).filter(Boolean)
-          : [];
+      .evaluate(
+        async ({ id, route }) => {
+          const current = await chrome.storage.local.get(['accountsCatalog', 'sitesAuthorized']);
+          const addresses = Array.isArray(current?.accountsCatalog?.portfolio)
+            ? current.accountsCatalog.portfolio.map((item) => item?.address).filter(Boolean)
+            : [];
 
-        if (!addresses.length) return;
+          if (!addresses.length) return;
 
-        const sitesAuthorized = current?.sitesAuthorized ?? {};
-        sitesAuthorized[id] = {
-          ...(sitesAuthorized[id] ?? {}),
-          addresses,
-          connectAllSubstrate: true,
-          id,
-          origin: 'Polkaswap',
-          url: route,
-        };
+          const sitesAuthorized = current?.sitesAuthorized ?? {};
+          sitesAuthorized[id] = {
+            ...(sitesAuthorized[id] ?? {}),
+            addresses,
+            connectAllSubstrate: true,
+            id,
+            origin: 'Polkaswap',
+            url: route,
+          };
 
-        await chrome.storage.local.set({ sitesAuthorized });
-      },
-      { id: siteId, route: routeUrl })
+          await chrome.storage.local.set({ sitesAuthorized });
+        },
+        { id: siteId, route: routeUrl }
+      )
       .catch(() => {});
   } finally {
     await page.close().catch(() => {});
@@ -812,7 +835,9 @@ const runRouteWalletCheck = async (wallet, routeHash, profilePath) => {
     }
 
     const hasStore = Boolean(result.storeSource && result.storeAddress);
-    const hasDirect = Boolean(result.direct && typeof result.direct === 'object' && 'count' in result.direct && result.direct.count > 0);
+    const hasDirect = Boolean(
+      result.direct && typeof result.direct === 'object' && 'count' in result.direct && result.direct.count > 0
+    );
     const canSign = Boolean(result.signature?.canSign);
     const nonBlockingSignatureTimeout =
       wallet.key === 'subwallet-js' && routeHash === '#/bridge' && Boolean(result.signature?.timeout);

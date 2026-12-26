@@ -11,8 +11,7 @@
         :disabled="locked && source !== method.source"
         @click="select(method.source)"
       >
-        <strong>{{ t(method.title) }}</strong
-        ><small>{{ t(method.hint) }}</small>
+        <strong>{{ t(method.title) }}</strong><small>{{ t(method.hint) }}</small>
       </button>
     </div>
     <p v-if="source === 'sora' || source === 'ton'" class="buy-xor-start__chosen">

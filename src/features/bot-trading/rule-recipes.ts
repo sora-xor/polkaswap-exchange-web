@@ -5,15 +5,7 @@ import type { BotAsset } from './types';
 import type { ExperimentDefinition } from './experiments';
 
 export type RuleRecipeId =
-  | 'trend'
-  | 'breakout'
-  | 'dip'
-  | 'quiet'
-  | 'spring'
-  | 'persistent'
-  | 'range'
-  | 'rebound'
-  | 'expansion';
+  'trend' | 'breakout' | 'dip' | 'quiet' | 'spring' | 'persistent' | 'range' | 'rebound' | 'expansion';
 export const RULE_RECIPE_IDS: readonly RuleRecipeId[] = [
   'spring',
   'trend',

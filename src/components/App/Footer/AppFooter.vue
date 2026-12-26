@@ -249,9 +249,7 @@ const indexerBlockStatus = computed(() => {
   }
 });
 
-const isIndexerBlockInitialLoading = computed(
-  () => isIndexerBlockLoading.value && latestIndexedBlock.value === null
-);
+const isIndexerBlockInitialLoading = computed(() => isIndexerBlockLoading.value && latestIndexedBlock.value === null);
 const latestIndexedBlockFormatted = computed(() => {
   if (latestIndexedBlock.value === null) return '-';
   return new FPNumber(latestIndexedBlock.value).toLocaleString();

@@ -68,12 +68,16 @@ describe('app-level store migration', () => {
     expect(appSource).not.toContain('./store/settings/types');
     expect(appSource).not.toContain('./store/web3/types');
     expect(bootstrapSource).not.toContain("from '@/plugins/pinia'");
-    expect(bootstrapSource).toContain("piniaModulePromise ??= loadAsyncImportWithRetry(() => import('@/plugins/pinia'));");
+    expect(bootstrapSource).toContain(
+      "piniaModulePromise ??= loadAsyncImportWithRetry(() => import('@/plugins/pinia'));"
+    );
     expect(bootstrapSource).toContain("from '@/plugins'");
     expect(bootstrapSource).not.toContain("from '@/lang'");
     expect(bootstrapSource).toContain("langModulePromise ??= loadAsyncImportWithRetry(() => import('@/lang'));");
     expect(bootstrapSource).not.toContain("from '@/app/router'");
-    expect(bootstrapSource).toContain("routerModulePromise ??= loadAsyncImportWithRetry(() => import('@/app/router'));");
+    expect(bootstrapSource).toContain(
+      "routerModulePromise ??= loadAsyncImportWithRetry(() => import('@/app/router'));"
+    );
     expect(bootstrapSource).toContain(
       "appShellModulePromise ??= loadAsyncImportWithRetry(() => import('@/app/shell/AppShell.vue'));"
     );

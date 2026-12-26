@@ -37,9 +37,7 @@ export function getMintBurnRange<T extends SupplyChartPoint>(
   data: readonly T[],
   paddingRate = 0.2
 ): { min: number; max: number } | undefined {
-  const values = data
-    .flatMap((item) => [item.mint, item.burn])
-    .filter((value) => Number.isFinite(value) && value > 0);
+  const values = data.flatMap((item) => [item.mint, item.burn]).filter((value) => Number.isFinite(value) && value > 0);
   if (!values.length) return undefined;
 
   const min = Math.min(...values);

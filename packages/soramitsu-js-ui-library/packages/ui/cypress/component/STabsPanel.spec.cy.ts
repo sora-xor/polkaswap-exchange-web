@@ -131,7 +131,6 @@ describe('STabsPanel', () => {
       props: {
         tabId: {
           type: String,
-          default: '',
           required: true,
         },
       },

@@ -105,9 +105,7 @@ export class EvmBridgeHistory {
 
       const edges = Array.isArray(response.edges) ? response.edges : [];
       const nextAfter = response.pageInfo?.endCursor ?? '';
-      const historyNodes = edges
-        .map((edge) => edge?.node)
-        .filter((node): node is HistoryElement => Boolean(node));
+      const historyNodes = edges.map((edge) => edge?.node).filter((node): node is HistoryElement => Boolean(node));
 
       hasNext = !!response.pageInfo?.hasNextPage && !!nextAfter && nextAfter !== after;
       history.push(...historyNodes);
@@ -161,7 +159,9 @@ export class EvmBridgeHistory {
       let historyItem: Nullable<EvmHistory>;
 
       try {
-        historyItem = (await indexer.services.dataParser.parseTransactionAsHistoryItem(historyElement)) as Nullable<EvmHistory>;
+        historyItem = (await indexer.services.dataParser.parseTransactionAsHistoryItem(
+          historyElement
+        )) as Nullable<EvmHistory>;
       } catch {
         continue;
       }
@@ -170,7 +170,9 @@ export class EvmBridgeHistory {
       if (![Operation.EvmIncoming, Operation.EvmOutgoing].includes(historyItem.type)) continue;
       if (!matchesNetwork(historyItem, network)) continue;
 
-      const localHistoryItem = currentHistory.find((item) => matchesNetwork(item, network) && isSameHistoryItem(item, historyItem));
+      const localHistoryItem = currentHistory.find(
+        (item) => matchesNetwork(item, network) && isSameHistoryItem(item, historyItem)
+      );
 
       if ((localHistoryItem?.id as string) in inProgressIds) continue;
       if (hasFinishedState(localHistoryItem)) continue;

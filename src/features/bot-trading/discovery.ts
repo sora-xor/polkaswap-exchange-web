@@ -139,11 +139,7 @@ export interface DiscoverySession {
   liveFeedback?: DiscoveryLiveFeedback;
   /** A stopped run keeps a specific AI connection failure (for example a rejected key) when one is known. */
   error?:
-    | 'bots.errors.stale'
-    | 'bots.errors.provider'
-    | 'bots.errors.history'
-    | 'bots.errors.storage'
-    | AiProviderFailure;
+    'bots.errors.stale' | 'bots.errors.provider' | 'bots.errors.history' | 'bots.errors.storage' | AiProviderFailure;
 }
 
 /** Training-only request. The provider never receives holdout candles, wallet data, or live transactions. */

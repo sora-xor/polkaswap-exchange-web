@@ -5,8 +5,12 @@ import appHeaderMenuSource from '@/components/App/Header/AppHeaderMenu.vue?raw';
 describe('AppHeaderMenu source', () => {
   it('eagerly imports the settings menu controls instead of waiting on global async components', () => {
     expect(appHeaderMenuSource).toContain("import SButton from '@/lib/soramitsu-ui/components/Button/SButton.vue';");
-    expect(appHeaderMenuSource).toContain("import SDropdown from '@/lib/soramitsu-ui/components/Select/SDropdown.vue';");
-    expect(appHeaderMenuSource).toContain("import SDropdownItem from '@/lib/soramitsu-ui/components/Select/SDropdownItem.vue';");
+    expect(appHeaderMenuSource).toContain(
+      "import SDropdown from '@/lib/soramitsu-ui/components/Select/SDropdown.vue';"
+    );
+    expect(appHeaderMenuSource).toContain(
+      "import SDropdownItem from '@/lib/soramitsu-ui/components/Select/SDropdownItem.vue';"
+    );
     expect(appHeaderMenuSource).toContain("import SIcon from '@/lib/soramitsu-ui/components/Icon/SIcon.vue';");
     expect(appHeaderMenuSource).toContain("import SSwitch from '@/lib/soramitsu-ui/components/Switch/SSwitch.vue';");
     expect(appHeaderMenuSource).not.toContain('createAsyncComponent');
@@ -51,7 +55,7 @@ describe('AppHeaderMenu source', () => {
 
   it('mirrors the settings toolbar drawer and indicators for RTL locales', () => {
     expect(appHeaderMenuSource).toContain("import { getLocaleDirection } from '@/lang/direction';");
-    expect(appHeaderMenuSource).toContain(":icon=\"headerMenuIcon\"");
+    expect(appHeaderMenuSource).toContain(':icon="headerMenuIcon"');
     expect(appHeaderMenuSource).toContain("'grid-block-align-right-24'");
     expect(appHeaderMenuSource).toContain("'arrows-chevron-left-rounded-24'");
     expect(appHeaderMenuSource).toContain("html[dir='rtl'] &");

@@ -63,8 +63,18 @@ const run = async () => {
         return { ok: false, reason: `row ${rowIndex} missing`, rowCount };
       }
 
-      const rowText = ((await rows.nth(rowIndex).innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
-      await rows.nth(rowIndex).click().catch(() => {});
+      const rowText = (
+        (await rows
+          .nth(rowIndex)
+          .innerText()
+          .catch(() => '')) || ''
+      )
+        .replace(/\s+/g, ' ')
+        .trim();
+      await rows
+        .nth(rowIndex)
+        .click()
+        .catch(() => {});
       await sleep(700);
 
       return {
@@ -94,7 +104,10 @@ const run = async () => {
       issues.push(`To token did not persist a changed value: ${toChange2.buttonText}`);
     }
 
-    await tokenButtons.nth(1).click().catch(() => {});
+    await tokenButtons
+      .nth(1)
+      .click()
+      .catch(() => {});
     await sleep(500);
     const dialog = page.locator('.asset-select').first();
     if (!(await dialog.isVisible().catch(() => false))) {

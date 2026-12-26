@@ -35,7 +35,10 @@ export const isSupportedPoolBasePair = (firstAddress: string, secondAddress: str
  * Keeps the supported base asset first so pool storage subscriptions use the
  * same asset order as XYK pool state.
  */
-export const normalizeSupportedPoolBasePair = ({ firstAddress, secondAddress }: PoolPairAddresses): PoolPairAddresses => {
+export const normalizeSupportedPoolBasePair = ({
+  firstAddress,
+  secondAddress,
+}: PoolPairAddresses): PoolPairAddresses => {
   if (!(firstAddress && secondAddress)) {
     return { firstAddress, secondAddress };
   }

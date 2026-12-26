@@ -61,8 +61,7 @@
         :aria-label="t('temporaryWallet.phrase')"
       >
         <li v-for="(word, index) in words" :key="index">
-          <span aria-hidden="true">{{ index + 1 }}</span
-          >{{ word }}
+          <span aria-hidden="true">{{ index + 1 }}</span>{{ word }}
         </li>
       </ol>
       <p class="temporary-wallet__warning">{{ t('temporaryWallet.privateWarning') }}</p>

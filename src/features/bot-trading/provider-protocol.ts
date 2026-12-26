@@ -21,6 +21,5 @@ export interface BotProviderRequest {
 
 /** Return one proposal or one deterministic configuration; usage counts are optional reported API units. */
 export type BotProviderResponse = (
-  | { proposal: TradeProposal; strategy?: never }
-  | { strategy: StrategyConfig; proposal?: never }
+  { proposal: TradeProposal; strategy?: never } | { strategy: StrategyConfig; proposal?: never }
 ) & { usage?: { input_tokens: number; output_tokens: number } };

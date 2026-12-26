@@ -115,13 +115,7 @@ export interface GoalExactLedgerState {
   readonly stateSha256: string;
 }
 export type GoalExactRejection =
-  | 'goal-complete'
-  | 'attention'
-  | 'trade-limit'
-  | 'balance'
-  | 'fee-budget'
-  | 'goal-trade-cost'
-  | 'receipt-capacity';
+  'goal-complete' | 'attention' | 'trade-limit' | 'balance' | 'fee-budget' | 'goal-trade-cost' | 'receipt-capacity';
 export interface GoalExactAssessment {
   readonly state: GoalExactLedgerState;
   readonly rejection?: GoalExactRejection;

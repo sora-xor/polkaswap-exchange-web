@@ -61,13 +61,11 @@
         </svg>
       </div>
       <div class="equity-timeline">
-        <time>{{ dateLabel(plot.start) }}</time
-        ><time>{{ dateLabel(plot.end) }}</time>
+        <time>{{ dateLabel(plot.start) }}</time><time>{{ dateLabel(plot.end) }}</time>
       </div>
       <p class="equity-period-note">{{ t('bots.uxResults.equityPeriodNote') }}</p>
       <div class="equity-inspector">
-        <label :for="inputId">{{ t('bots.lab.inspectTimeline') }}</label
-        ><input
+        <label :for="inputId">{{ t('bots.lab.inspectTimeline') }}</label><input
           :id="inputId"
           v-model.number="inspection"
           type="range"

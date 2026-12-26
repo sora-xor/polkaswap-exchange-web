@@ -82,7 +82,10 @@ const updateHoveredDate = (date: Date) => {
         @update:hovered-date="updateHoveredDate"
       />
     </div>
-    <div v-if="isRange" class="ml-4">
+    <div
+      v-if="isRange"
+      class="ml-4"
+    >
       <DatePanel
         v-show="currentView === 'dates'"
         :show-state="nextMonthShowState"
@@ -94,11 +97,21 @@ const updateHoveredDate = (date: Date) => {
         @update:hovered-date="updateHoveredDate"
       />
     </div>
-    <div v-if="currentView === 'months'" class="h-full w-full flex items-start justify-center">
-      <MonthTable :show-state="showState" @pick="updateShowedMonth" @update:showed-year="updateShowedYear" />
+    <div
+      v-if="currentView === 'months'"
+      class="h-full w-full flex items-start justify-center"
+    >
+      <MonthTable
+        :show-state="showState"
+        @pick="updateShowedMonth"
+        @update:showed-year="updateShowedYear"
+      />
     </div>
     <div v-if="currentView === 'years'">
-      <YearTable :value="showState.year" @pick="updateShowedYear" />
+      <YearTable
+        :value="showState.year"
+        @pick="updateShowedYear"
+      />
     </div>
   </div>
 </template>

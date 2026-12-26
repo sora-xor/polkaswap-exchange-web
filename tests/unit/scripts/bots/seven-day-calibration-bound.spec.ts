@@ -24,31 +24,47 @@ const mark = (index: number, target = 10n * UNIT) => ({
   base: UNIT,
   target,
 });
-const rows = (assetId: string, symbol: string) => Array.from({ length: 673 }, (_, index) => {
-  const completedAt = FIRST_CLOSE + index * HOUR;
-  return {
-    id: `asset-${assetId}-HOUR-${completedAt - HOUR}`,
-    assetId,
-    type: 'HOUR',
-    timestamp: completedAt - 6,
-    denominator: DENOMINATOR,
-    closeEvidence: {
-      kind: 'finalized-hour-close', genesisHash: GENESIS, completedAt,
-      blockHeight: 1000 + index, blockHash: hash(1000 + index), timestamp: completedAt - 6,
-      nextBlockHeight: 1001 + index, nextBlockHash: hash(1001 + index), nextTimestamp: completedAt,
-      requestedSymbol: symbol, symbol, decimals: 18,
-      xorPool: assetId === XOR ? null : {
-        baseAssetId: XOR, targetAssetId: KUSD,
-        baseAssetReserves: UNIT.toString(), targetAssetReserves: (10n * UNIT).toString(),
-        baseDecimals: 18, targetDecimals: 18,
+const rows = (assetId: string, symbol: string) =>
+  Array.from({ length: 673 }, (_, index) => {
+    const completedAt = FIRST_CLOSE + index * HOUR;
+    return {
+      id: `asset-${assetId}-HOUR-${completedAt - HOUR}`,
+      assetId,
+      type: 'HOUR',
+      timestamp: completedAt - 6,
+      denominator: DENOMINATOR,
+      closeEvidence: {
+        kind: 'finalized-hour-close',
+        genesisHash: GENESIS,
+        completedAt,
+        blockHeight: 1000 + index,
+        blockHash: hash(1000 + index),
+        timestamp: completedAt - 6,
+        nextBlockHeight: 1001 + index,
+        nextBlockHash: hash(1001 + index),
+        nextTimestamp: completedAt,
+        requestedSymbol: symbol,
+        symbol,
+        decimals: 18,
+        xorPool:
+          assetId === XOR
+            ? null
+            : {
+                baseAssetId: XOR,
+                targetAssetId: KUSD,
+                baseAssetReserves: UNIT.toString(),
+                targetAssetReserves: (10n * UNIT).toString(),
+                baseDecimals: 18,
+                targetDecimals: 18,
+              },
       },
-    },
-  };
-});
+    };
+  });
 
 describe('training-only seven-day one-buy screen', () => {
   it('joins 673 completed marks only when both assets share each closing and successor identity', () => {
-    const kusd = rows(KUSD, 'KUSD'), xor = rows(XOR, 'XOR');
+    const kusd = rows(KUSD, 'KUSD'),
+      xor = rows(XOR, 'XOR');
     expect(joinedCalibrationMarks(kusd, xor)).toHaveLength(673);
     xor[4].closeEvidence.nextBlockHash = hash(99999);
     expect(() => joinedCalibrationMarks(kusd, xor)).toThrow('pair-boundary');
@@ -62,7 +78,7 @@ describe('training-only seven-day one-buy screen', () => {
     const result = optimisticOneBuyEpisode(episode, '3900000000000000000', '100000000000000000');
     expect(result.idleOpeningXorCodec).toBe((2n * UNIT).toString());
     expect(result.idleFinalXorCodec).toBe((2n * UNIT).toString());
-    expect(result.best?.finalXorCodec).toBe((19n * UNIT / 10n).toString());
+    expect(result.best?.finalXorCodec).toBe(((19n * UNIT) / 10n).toString());
     expect(result.best?.worstDrawdownPercent).toBe('5.000000');
     expect(result.best?.targetHit).toBe(false);
     expect(result.satisfyingBuyCloses).toBe(0);
@@ -86,15 +102,31 @@ describe('training-only seven-day one-buy screen', () => {
     const sha = (value: Uint8Array | string) => createHash('sha256').update(value).digest('hex');
     const body = {
       access: { mode: 'training-calibration-only', validationAllowed: false, holdoutAllowed: false },
-      scope: { firstClose: FIRST_CLOSE, lastClose: FIRST_CLOSE + 4 * EPISODE_HOURS * HOUR, episodeCount: 4, episodeHours: EPISODE_HOURS },
+      scope: {
+        firstClose: FIRST_CLOSE,
+        lastClose: FIRST_CLOSE + 4 * EPISODE_HOURS * HOUR,
+        episodeCount: 4,
+        episodeHours: EPISODE_HOURS,
+      },
       sourceHashes: { analyzerSha256: sha(source) },
-      economics: { allocationKusdCodec: (10n * UNIT).toString(), feeReserveXorCodec: UNIT.toString(),
-        maxDrawdownPercent: '10', maxImpactPercent: '1', targetGainPercent: '5', slippageBps: 50,
-        datedNetworkFeeCodec: '100020712589707326' },
+      economics: {
+        allocationKusdCodec: (10n * UNIT).toString(),
+        feeReserveXorCodec: UNIT.toString(),
+        maxDrawdownPercent: '10',
+        maxImpactPercent: '1',
+        targetGainPercent: '5',
+        slippageBps: 50,
+        datedNetworkFeeCodec: '100020712589707326',
+      },
     };
     const registration = { kind: 'tc1-seven-day-calibration-registration-v1', body, sha256: sha(JSON.stringify(body)) };
     expect(verifyRegistration(registration, source)).toBe(body);
     expect(() => verifyRegistration(registration, Buffer.from('different'))).toThrow('analyzer-digest');
-    expect(() => verifyRegistration({ ...registration, body: { ...body, access: { ...body.access, holdoutAllowed: true } } }, source)).toThrow('registration-digest');
+    expect(() =>
+      verifyRegistration(
+        { ...registration, body: { ...body, access: { ...body.access, holdoutAllowed: true } } },
+        source
+      )
+    ).toThrow('registration-digest');
   });
 });

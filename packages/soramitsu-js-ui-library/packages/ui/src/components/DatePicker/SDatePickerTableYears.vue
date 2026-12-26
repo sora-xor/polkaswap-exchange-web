@@ -41,11 +41,17 @@ const handleYearTableClick = (event: any) => {
 <template>
   <div class="s-date-picker-year-table">
     <div class="sora-tpg-p2 s-date-picker-year-table__range-panel">
-      <button type="button" @click="changeDecade(-1)">
+      <button
+        type="button"
+        @click="changeDecade(-1)"
+      >
         <IconArrowsChevronLeft24 />
       </button>
       <p>{{ `${startYear} - ${startYear + 9}` }}</p>
-      <button type="button" @click="changeDecade(1)">
+      <button
+        type="button"
+        @click="changeDecade(1)"
+      >
         <IconArrowsChevronRight24 />
       </button>
     </div>
@@ -55,7 +61,12 @@ const handleYearTableClick = (event: any) => {
       @click="handleYearTableClick"
       @keydown="handleYearTableClick"
     >
-      <div v-for="year in 10" :key="year" class="available" :class="getCellStyle(startYear + year)">
+      <div
+        v-for="year in 10"
+        :key="year"
+        class="available"
+        :class="getCellStyle(startYear + year)"
+      >
         <a class="cell">{{ startYear + year }}</a>
       </div>
     </div>

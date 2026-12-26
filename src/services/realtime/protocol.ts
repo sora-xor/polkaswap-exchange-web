@@ -45,11 +45,7 @@ export type DataPlaneMetricsEvent = {
 };
 
 export type DataPlaneWorkerOutgoingMessage =
-  | DataPlaneAck
-  | DataPlaneResponse
-  | DataPlaneEvent
-  | DataPlaneStatusEvent
-  | DataPlaneMetricsEvent;
+  DataPlaneAck | DataPlaneResponse | DataPlaneEvent | DataPlaneStatusEvent | DataPlaneMetricsEvent;
 
 export type DataPlaneConnectCommand = {
   type: 'connect';

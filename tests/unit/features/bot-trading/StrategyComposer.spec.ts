@@ -55,13 +55,11 @@ function codexCallbacks(): CodexCallbacks {
 
 /** No provider or wallet network is used; the data boundary returns fabricated test observations. */
 function render(
-  loadHistory = vi.fn(
-    async (): Promise<BotHistory> => ({
-      denominationVerified: true,
-      missing: 0,
-      candles: [{ timestamp: Date.now(), close: '2' }],
-    })
-  )
+  loadHistory = vi.fn(async (): Promise<BotHistory> => ({
+    denominationVerified: true,
+    missing: 0,
+    candles: [{ timestamp: Date.now(), close: '2' }],
+  }))
 ) {
   const wrapper = mount(StrategyComposer, { props: { assets, settings: { ...settings }, loadHistory } });
   wrappers.push(wrapper);
@@ -240,13 +238,11 @@ describe('StrategyComposer', () => {
     const stableSettings = reactive({ ...settings });
     const batchBusy = ref(true);
     const renderTick = ref(0);
-    const loadHistory = vi.fn(
-      async (): Promise<BotHistory> => ({
-        denominationVerified: true,
-        missing: 0,
-        candles: [{ timestamp: Date.now(), close: '2' }],
-      })
-    );
+    const loadHistory = vi.fn(async (): Promise<BotHistory> => ({
+      denominationVerified: true,
+      missing: 0,
+      candles: [{ timestamp: Date.now(), close: '2' }],
+    }));
     const host = mount(
       defineComponent({
         setup: () => () =>

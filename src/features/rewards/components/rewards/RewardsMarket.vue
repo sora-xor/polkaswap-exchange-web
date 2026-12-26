@@ -156,9 +156,7 @@ const currencySymbol = computed(() => walletStore.currencySymbol ?? '$');
 const price = computed<FPNumber | null>(
   () => getAssetPrice(walletStore.fiatPriceObject, selected.value) ?? stats.value?.priceUSD ?? null
 );
-const priceText = computed(() =>
-  price.value ? formatPrice(price.value.mul(rate.value), currencySymbol.value) : ''
-);
+const priceText = computed(() => (price.value ? formatPrice(price.value.mul(rate.value), currencySymbol.value) : ''));
 
 const deltas = computed<Delta[]>(() => {
   const data = stats.value;

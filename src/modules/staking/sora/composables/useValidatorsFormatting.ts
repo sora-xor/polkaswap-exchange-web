@@ -26,7 +26,8 @@ export function useValidatorsFormatting() {
   /**
    * Rejects empty and control-character validator names from malformed identity data.
    */
-  const isPrintableIdentityName = (value: string): boolean => Boolean(value.trim()) && !/[\u0000-\u001F\u007F]/u.test(value);
+  const isPrintableIdentityName = (value: string): boolean =>
+    Boolean(value.trim()) && !/[\u0000-\u001F\u007F]/u.test(value);
 
   const decodeName = (validator: ValidatorInfoFull): string => {
     const identityName = validator.identity?.info?.display;

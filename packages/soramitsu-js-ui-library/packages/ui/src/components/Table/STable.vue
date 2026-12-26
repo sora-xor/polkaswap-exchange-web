@@ -589,9 +589,21 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
 </script>
 
 <template>
-  <div ref="tableWrapper" class="s-table" data-testid="table" :style="tableHeightStyles">
-    <div v-if="!isAdapted && showHeader" ref="headerWrapper" class="s-table__header-wrapper">
-      <table class="s-table__header w-full" :style="`width: ${columnsWidthsSum}px`">
+  <div
+    ref="tableWrapper"
+    class="s-table"
+    data-testid="table"
+    :style="tableHeightStyles"
+  >
+    <div
+      v-if="!isAdapted && showHeader"
+      ref="headerWrapper"
+      class="s-table__header-wrapper"
+    >
+      <table
+        class="s-table__header w-full"
+        :style="`width: ${columnsWidthsSum}px`"
+      >
         <thead>
           <tr
             class="s-table__tr"
@@ -615,19 +627,23 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
                 getStyleOrClass(headerCellClassName, { column, columnIndex }),
               ]"
               :style="{
-                width: `${columnsWidths[columnIndex]}px`,
+                'width': `${columnsWidths[columnIndex]}px`,
                 ...getStyleOrClass(headerCellStyle, { column, columnIndex }),
               }"
               data-testid="table-header-cell"
-              @click="handleHeaderMouseEvent({ column, event: $event })"
-              @contextmenu="handleHeaderMouseEvent({ column, event: $event })"
+              @click="handleHeaderMouseEvent({ column, 'event': $event })"
+              @contextmenu="handleHeaderMouseEvent({ column, 'event': $event })"
             >
               <component
                 :is="column.sortable ? 'button' : 'div'"
                 v-if="isDefaultColumn(column)"
                 class="s-table__header-cell inline-flex items-center sora-tpg-ch3 px-16px"
               >
-                <component :is="column.headerSlot" v-if="column.headerSlot" v-bind="{ column, columnIndex }" />
+                <component
+                  :is="column.headerSlot"
+                  v-if="column.headerSlot"
+                  v-bind="{ column, columnIndex }"
+                />
                 <template v-else>
                   {{ column.label }}
                 </template>
@@ -650,8 +666,14 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
         </thead>
       </table>
     </div>
-    <div class="s-table__body-wrapper" :style="bodyHeightStyles">
-      <div v-if="isAdapted" class="s-table__cards-grid">
+    <div
+      class="s-table__body-wrapper"
+      :style="bodyHeightStyles"
+    >
+      <div
+        v-if="isAdapted"
+        class="s-table__cards-grid"
+      >
         <STableCard
           v-for="(row, rowIndex) in sortedData"
           :key="getTemplateRowKey(row, rowIndex)"
@@ -661,7 +683,7 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
             's-table__card_first-row': rowIndex < cardsGridColumnNumber,
             's-table__card_last-column': !((rowIndex + 1) % cardsGridColumnNumber),
           }"
-          :row="{ data: row, index: rowIndex }"
+          :row="{ 'data': row, 'index': rowIndex }"
           :columns="columns"
           :active-expand-column="activeExpandColumn"
           :active-selection-column="activeSelectionColumn"
@@ -676,9 +698,17 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
         />
       </div>
 
-      <table v-else class="s-table__body w-full" :style="{ width: `${columnsWidthsSum}px` }" data-testid="table-body">
+      <table
+        v-else
+        class="s-table__body w-full"
+        :style="{ 'width': `${columnsWidthsSum}px` }"
+        data-testid="table-body"
+      >
         <tbody>
-          <template v-for="(row, rowIndex) in sortedData" :key="getTemplateRowKey(row, rowIndex)">
+          <template
+            v-for="(row, rowIndex) in sortedData"
+            :key="getTemplateRowKey(row, rowIndex)"
+          >
             <tr
               class="s-table__tr"
               :class="[
@@ -701,19 +731,26 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
                   getStyleOrClass(cellClassName, { row, rowIndex, column, columnIndex }),
                 ]"
                 :style="{
-                  width: rowIndex === 0 ? `${columnsWidths[columnIndex]}px` : '',
+                  'width': rowIndex === 0 ? `${columnsWidths[columnIndex]}px` : '',
                   ...getStyleOrClass(cellStyle, { row, rowIndex, column, columnIndex }),
-                  cursor: hasClickRowHandler ? 'pointer' : 'default',
+                  'cursor': hasClickRowHandler ? 'pointer' : 'default',
                 }"
                 data-testid="table-cell"
-                @mouseenter="handleCellMouseEvent({ row, column, event: $event })"
-                @mouseleave="handleCellMouseEvent({ row, column, event: $event })"
-                @click="handleCellMouseEvent({ row, column, event: $event })"
-                @dblclick="handleCellMouseEvent({ row, column, event: $event })"
-                @contextmenu="handleCellMouseEvent({ row, column, event: $event })"
+                @mouseenter="handleCellMouseEvent({ row, column, 'event': $event })"
+                @mouseleave="handleCellMouseEvent({ row, column, 'event': $event })"
+                @click="handleCellMouseEvent({ row, column, 'event': $event })"
+                @dblclick="handleCellMouseEvent({ row, column, 'event': $event })"
+                @contextmenu="handleCellMouseEvent({ row, column, 'event': $event })"
               >
-                <STableCellDefault v-if="isDefaultColumn(column)" :tooltip="getCellTooltipContent(row, column)">
-                  <component :is="column.cellSlot" v-if="column.cellSlot" v-bind="{ row, column, rowIndex }" />
+                <STableCellDefault
+                  v-if="isDefaultColumn(column)"
+                  :tooltip="getCellTooltipContent(row, column)"
+                >
+                  <component
+                    :is="column.cellSlot"
+                    v-if="column.cellSlot"
+                    v-bind="{ row, column, rowIndex }"
+                  />
                   <template v-else>
                     {{ getDefaultCellValue(row, column, rowIndex) }}
                   </template>
@@ -726,7 +763,10 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
                   @select="handleRowSelect(row)"
                 />
 
-                <STableCellExpand v-else-if="isExpandColumn(column)" :active="expandedRows.has(row)" />
+                <STableCellExpand
+                  v-else-if="isExpandColumn(column)"
+                  :active="expandedRows.has(row)"
+                />
 
                 <STableCellDetails v-else-if="isDetailsColumn(column)" />
               </td>
@@ -737,18 +777,25 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
               class="s-table__expanded-block"
               data-testid="table-expanded-block"
             >
-              <td class="s-table__expanded-cell py-16px px-32px" :colspan="columns.length">
+              <td
+                class="s-table__expanded-cell py-16px px-32px"
+                :colspan="columns.length"
+              >
                 <component
                   :is="activeExpandColumn.cellSlot"
                   v-if="activeExpandColumn.cellSlot"
-                  v-bind="{ row, column: activeExpandColumn, rowIndex }"
+                  v-bind="{ row, 'column': activeExpandColumn, rowIndex }"
                 />
               </td>
             </tr>
           </template>
         </tbody>
       </table>
-      <div v-if="!data.length" data-testid="table-empty-block" class="s-table__empty-block">
+      <div
+        v-if="!data.length"
+        data-testid="table-empty-block"
+        class="s-table__empty-block"
+      >
         <slot name="empty">
           <div class="s-table__empty-text flex justify-center items-center min-h-60px sora-tpg-p3">
             <slot name="empty-text">
@@ -757,7 +804,10 @@ const hasClickRowHandler = computed(() => !!instance?.vnode?.props?.['onClick:ro
           </div>
         </slot>
       </div>
-      <div v-if="$slots.append" class="s-table__append-wrapper">
+      <div
+        v-if="$slots.append"
+        class="s-table__append-wrapper"
+      >
         <slot name="append" />
       </div>
     </div>

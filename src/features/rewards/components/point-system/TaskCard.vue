@@ -106,7 +106,10 @@ function handleButtonClick(): void {
   display: flex;
   flex-direction: column;
   gap: $inner-spacing-mini;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     border-color: var(--s-color-theme-accent);

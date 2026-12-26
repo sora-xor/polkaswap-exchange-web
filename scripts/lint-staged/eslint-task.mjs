@@ -26,10 +26,7 @@ export const selectLintStagedFiles = (files, { fileExists = existsSync, ignoredF
  * @param {{ cwd?: string; execFileSyncImpl?: typeof execFileSync }} [options]
  * @returns {Set<string>}
  */
-export const getGitIgnoredFiles = (
-  files,
-  { cwd = process.cwd(), execFileSyncImpl = execFileSync } = {}
-) => {
+export const getGitIgnoredFiles = (files, { cwd = process.cwd(), execFileSyncImpl = execFileSync } = {}) => {
   if (!files.length) {
     return new Set();
   }

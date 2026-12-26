@@ -19,8 +19,7 @@ describe('STable', () => {
     const wrapper = shallowMount(STable);
     const setupState = (wrapper.vm as unknown as { $: { setupState: Record<string, unknown> } }).$.setupState;
     const handleCellMouseEvent = setupState.handleCellMouseEvent as
-      | ((ctx: { row: Record<string, unknown>; column: { type: string }; event: MouseEvent }) => void)
-      | undefined;
+      ((ctx: { row: Record<string, unknown>; column: { type: string }; event: MouseEvent }) => void) | undefined;
 
     const row = { id: 1 };
     const event = new MouseEvent('click');

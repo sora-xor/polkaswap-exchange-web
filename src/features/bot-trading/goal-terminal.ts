@@ -58,14 +58,7 @@ const owned = new WeakMap<object, () => void>();
 export class GoalTerminalError extends Error {
   constructor(
     readonly reason:
-      | 'invalid'
-      | 'unavailable'
-      | 'context-changed'
-      | 'timeout'
-      | 'aborted'
-      | 'not-finalized'
-      | 'unowned'
-      | 'accounting'
+      'invalid' | 'unavailable' | 'context-changed' | 'timeout' | 'aborted' | 'not-finalized' | 'unowned' | 'accounting'
   ) {
     super(`Goal terminal ${reason}`);
     this.name = 'GoalTerminalError';

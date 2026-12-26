@@ -32,7 +32,11 @@ const changeView = (viewName: string) => {
     class="s-date-picker-month-panel sora-tpg-p1 flex items-center"
     :class="hideArrows ? 'justify-center' : 'justify-between'"
   >
-    <button v-if="!hideArrows" type="button" @click="changeMonth(-1)">
+    <button
+      v-if="!hideArrows"
+      type="button"
+      @click="changeMonth(-1)"
+    >
       <IconArrowsChevronLeft24 />
     </button>
     <div class="flex justify-center items-center header">
@@ -42,18 +46,20 @@ const changeView = (viewName: string) => {
         tabIndex="0"
         @click="changeView('months')"
         @keydown="changeView('months')"
-        >{{ months[showMonth] }}</span
-      >
+      >{{ months[showMonth] }}</span>
       <span
         role="button"
         class="header__label"
         tabIndex="0"
         @click="changeView('years')"
         @keydown="changeView('years')"
-        >{{ showYear }}</span
-      >
+      >{{ showYear }}</span>
     </div>
-    <button v-if="!hideArrows" type="button" @click="changeMonth(1)">
+    <button
+      v-if="!hideArrows"
+      type="button"
+      @click="changeMonth(1)"
+    >
       <IconArrowsChevronRight24 />
     </button>
   </div>

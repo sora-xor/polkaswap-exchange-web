@@ -11,6 +11,8 @@ describe('Demeter StakeDialog source', () => {
     expect(stakeDialogSource).toMatch(
       /&\.three-char\s+\.el-input__inner\s*\{\s*max-width:\s*3\.6ch;\s*width:\s*3\.6ch;/s
     );
-    expect(stakeDialogSource).toMatch(/\.s-input__right\s+\.percent\s*\{\s*display:\s*inline-block;\s*min-width:\s*1ch;/s);
+    expect(stakeDialogSource).toMatch(
+      /\.s-input__right\s+\.percent\s*\{\s*display:\s*inline-block;\s*min-width:\s*1ch;/s
+    );
   });
 });
