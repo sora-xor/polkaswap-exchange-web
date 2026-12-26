@@ -1170,12 +1170,21 @@ describe('a late save after another tab stopped the bot and saved an edit', () =
   );
 
   it.each(Object.keys(STATES) as State[])(
-    'does not concern a paper copy that is %s over a paper bot',
+    'saves a paper copy that is %s and requires a reviewed start to begin a run',
     async (state) => {
       const next = botIn(state, { mode: 'paper' });
       for (const stored of Object.keys(STATES) as State[]) {
-        const { db, here } = twoTabs([botIn(stored, { mode: 'paper' })]);
-        await here.saveBot(next);
+        const reviewed = botIn(stored, { mode: 'paper' });
+        const { db, here } = twoTabs([reviewed]);
+        if (next.status === 'running' && reviewed.status !== 'running') {
+          await expect(here.saveBot(next)).rejects.toThrow('bots.errors.stale');
+          expect(db.read().bots).toEqual([reviewed]);
+          const { mode, status, sessionExpiresAt } = reviewed;
+          await here.saveBot(next, {
+            expected: { mode, status, sessionExpiresAt, pausedByUser: pausedByUser(reviewed) },
+            reviewed,
+          });
+        } else await here.saveBot(next);
         expect(db.read().bots).toEqual([next]);
       }
     }

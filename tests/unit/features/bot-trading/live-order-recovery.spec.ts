@@ -215,7 +215,8 @@ describe('declined orders in the ledger', () => {
     const declined = structuredClone(plain);
     settleOrder(plain, 'order-1', { ...release, declined: undefined });
     settleOrder(declined, 'order-1', release);
-    expect(plain.bots[0].activity[0]).toMatchObject({ kind: 'status', message: 'bots.events.sessionPaused' });
+    // An unsent release must leave a user's earlier manual pause in control.
+    expect(plain.bots[0].activity[0]).toMatchObject({ kind: 'hold', message: 'bots.events.sessionPaused' });
     expect(declined.bots[0].activity[0]).toMatchObject({ kind: 'hold', message: 'bots.events.quoteSkipped' });
     // Nothing but the activity entry tells the two releases apart.
     expect(declined.orders).toEqual(plain.orders);

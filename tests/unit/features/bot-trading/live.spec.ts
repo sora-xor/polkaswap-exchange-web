@@ -4308,7 +4308,10 @@ describe('scoped live execution', () => {
     h.executor.stop('bot-2');
     expect(h.release).toHaveBeenCalledTimes(1);
     vi.mocked(h.overrides.acquire).mockRejectedValueOnce(new Error('bots.errors.busy'));
-    await expect(h.executor.authorize(h.bot, 'password')).rejects.toThrow('bots.errors.busy');
+    // The first authorization can move the deadline. Review the stored row before testing the lease.
+    const stored = (await h.storage.listBots()).find((bot) => bot.id === h.bot.id)!;
+    await expect(h.executor.authorize(stored, 'password')).rejects.toThrow('bots.errors.busy');
+    expect(h.overrides.acquire).toHaveBeenCalledTimes(2);
     expect(h.overrides.signer).toHaveBeenCalledTimes(2);
   });
   it('holds one lease when the same wallet uses different SS58 prefixes', async () => {
@@ -6089,7 +6092,7 @@ describe('what the executor stores about a failure of its own', () => {
     // Behind a running order wait a new start of the bot and, handed over before it, an order of the old run.
     const first = h.executor.execute(h.bot, buy);
     await vi.waitFor(() => expect(h.overrides.block).toHaveBeenCalled());
-    const start = h.executor.authorize(h.bot, 'password');
+    const start = h.executor.authorize(clone(h.ledger.bots[0]), 'password');
     const late = h.executor.execute(h.bot, buy).catch((error: unknown) => error);
     release();
     await first;

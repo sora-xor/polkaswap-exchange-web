@@ -576,3 +576,12 @@ paper and live mode. An older window can no longer continue the idle bot. Use
 the new production root and accepted the purge. All 927 public files, eleven
 candidate and live routes and the final Swap check passed. See
 [the release record](docs/reports/bot-resume-release-2026-12-26.md).
+
+The December 26 six-feature release candidate pairs production
+`bafybeidh7pbe7amzlddlzgo53cet43j4awd3yb7l3yp6n4hurazde2r6qi` with testnet
+`bafybeigppv5wjryuwsc5wlthtm63rxht3hg2fizb2lvzsrqpzvtik5lcai`. Build `e44a5265b` extends the complete
+bot mode release with order recovery, cross-window controls, RPC retries, four
+Smart pairs, Discovery and Quant updates, and the Polkamarkt redesign. Preserve
+the paired roots, the earlier user pause and mode safeguards, and the original
+Store and payment configuration. See [the release record](docs/reports/six-feature-release-2026-12-26.md)
+and the merged pull request for the public verification results.

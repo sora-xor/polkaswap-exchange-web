@@ -50,6 +50,25 @@ describe('the highest value, from which the loss limit is measured', () => {
     expect(result(page)).toEqual(endedAtPeakLimit);
   });
 
+  it('commits the peak on a successful retry before the wallet can sign', async () => {
+    const page = await app.openPage();
+    await page.controller.continueRuns();
+    app.setPrice(PEAK);
+    app.db.failWrites(1);
+    let storedBeforeSigning: string | undefined;
+    page.next.signature = async () => {
+      storedBeforeSigning = app.bot()!.goalState!.peakValue;
+    };
+    await page.controller.tick();
+    expect(storedBeforeSigning).toBe('110');
+    expect(page.sign).toHaveBeenCalledOnce();
+    expect(app.bot()!.portfolio.trades).toBe(1);
+    app.setPrice(PAST_LIMIT);
+    vi.setSystemTime(Date.now() + 60_000);
+    await page.controller.tick();
+    expect(result(page)).toEqual({ ...endedAtPeakLimit, signed: 1 });
+  });
+
   it.each([
     ['twice, including the retry', 2, 'attention'],
     ['again, along with the fault', Infinity, 'running'],

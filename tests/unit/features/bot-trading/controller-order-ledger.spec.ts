@@ -3344,8 +3344,8 @@ describe('a start whose last refresh of the page fails', () => {
       fail();
     });
     if (record().mode === 'paper')
-      vi.spyOn(h.storage, 'saveBot').mockImplementationOnce(async (bot) => {
-        await h.ledger.saveBot(bot);
+      vi.spyOn(h.storage, 'saveBot').mockImplementationOnce(async (...args) => {
+        await h.ledger.saveBot(...args);
         fail();
       });
     await begin();
@@ -5117,12 +5117,12 @@ describe('a paper bot that another tab decides about while this tab works on it'
       theirs = structuredClone(h.bot());
       return ready();
     };
-    await controller.startBot('bot-1', options);
+    await expect(controller.startBot('bot-1', options)).rejects.toThrow('bots.errors.session');
     expect(theirs?.status).toBe(status);
     expect(h.bot()).toEqual(theirs);
-    // The page shows what the other tab did, without an error.
+    // The page shows the authoritative decision and reports the rejected start.
     expect(controller.bots.value).toEqual(theirs ? [theirs] : []);
-    expect(controller.error.value).toBe('');
+    expect(controller.error.value).toBe('bots.errors.session');
     expect(controller.busy.value).toBe(false);
     expect(controller.sessionActiveIds.value).toEqual([]);
     advance(2 * 60 * MINUTE);
@@ -6711,17 +6711,17 @@ describe('a paper Start or Continue that a pause overtakes', () => {
     ['Pause', 'paused', (h: Harness) => h.ledger.pauseBot!('bot-1', 'user')],
     ['Stop', 'stopped', (h: Harness) => h.ledger.stopBot('bot-1')],
     ['deletion', undefined, remove],
-  ] as const)("a Continue says nothing when it is the user's %s in another tab", async (_name, status, act) => {
+  ] as const)("a Continue reports a refusal after the user's %s in another tab", async (_name, status, act) => {
     const h = await run();
     offline();
     await vi.waitFor(() => expect(h.bot().status).toBe('paused'));
     await controller.reload();
     during(h, () => act(h));
-    await controller.startBot('bot-1', { continueRun: true });
+    await expect(controller.startBot('bot-1', { continueRun: true })).rejects.toThrow('bots.errors.session');
     expect(h.bot()?.status).toBe(status);
     // The page shows what that tab has decided.
     expect(controller.bots.value.map((bot) => bot.status)).toEqual(status ? [status] : []);
-    expect(controller.error.value).toBe('');
+    expect(controller.error.value).toBe('bots.errors.session');
     expect(controller.sessionActiveIds.value).toEqual([]);
   });
 
@@ -6736,8 +6736,10 @@ describe('a paper Start or Continue that a pause overtakes', () => {
       // The start reads the record once more, and then the page its list.
       list.mockImplementationOnce(h.ledger.listBots).mockRejectedValue(new Error(UNAVAILABLE));
     });
-    await controller.startBot('bot-1', { continueRun: true });
-    expect(controller.error.value).toBe('');
+    await expect(controller.startBot('bot-1', { continueRun: true })).rejects.toThrow('bots.errors.session');
+    expect(controller.error.value).toBe('bots.errors.session');
+    expect(controller.sessionActiveIds.value).toEqual([]);
+    expect(h.bot().status).toBe('stopped');
   });
 
   it('an automatic continuation stays silent', async () => {

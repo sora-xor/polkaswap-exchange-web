@@ -2028,7 +2028,9 @@ describe('quote-target paper execution', () => {
       return calls;
     };
     const { status, sessionExpiresAt } = bot;
-    expect(saves()).toEqual([[{ expected: { mode: 'paper', status, pausedByUser: false, sessionExpiresAt } }]]);
+    expect(saves()).toEqual([
+      [{ expected: { mode: 'paper', status, pausedByUser: false, sessionExpiresAt }, reviewed: bot }],
+    ]);
     const run = [
       {
         expected: {
