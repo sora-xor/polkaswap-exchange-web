@@ -181,6 +181,8 @@ const runtimeApi = computed(() => {
   if (app?.status?.connected === false) return null;
   return (app?.connection?.api ?? null) as ApiPromise | null;
 });
+// The shared SDK can still be validating the node when the index-only grace period ends.
+const runtimeConnecting = computed(() => Boolean(settingsStore.appConnection?.status?.nodeAddressConnecting));
 const runtimeEndpoint = computed(() => {
   const app = settingsStore.appConnection;
   const active = app?.status?.connected === false ? undefined : app?.connection?.endpoint;
@@ -243,7 +245,7 @@ function refreshMarketSource(): void {
   if (!runtimeApi.value) {
     fallbackTimer = setTimeout(() => {
       fallbackTimer = undefined;
-      if (!runtimeApi.value) void refreshMarkets();
+      if (!runtimeApi.value && !runtimeConnecting.value) void refreshMarkets();
     }, SHARED_CONNECTION_GRACE_MS);
   }
   void refreshMarkets();
@@ -267,7 +269,7 @@ async function refreshMarkets(): Promise<void> {
   try {
     const nextMarkets = await fetchPolkamarktMarkets({
       api: requestedApi,
-      endpoint: fallbackTimer === undefined ? requestedRuntimeEndpoint : undefined,
+      endpoint: fallbackTimer === undefined && !runtimeConnecting.value ? requestedRuntimeEndpoint : undefined,
       signal,
     });
 
@@ -430,6 +432,12 @@ watch([runtimeApi, runtimeEndpoint, polkaswapIndexerEndpoint], () => {
   markets.value = [];
   refreshedRuntimeMarkets = false;
   refreshMarketSource();
+});
+
+// Cancel a temporary read if the shared client starts connecting. If that attempt fails
+// after the grace period, allow the read-only fallback without waiting for a new block.
+watch(runtimeConnecting, () => {
+  if (!runtimeApi.value && fallbackTimer === undefined) void refreshMarkets();
 });
 
 watch(currentBlock, (block) => {

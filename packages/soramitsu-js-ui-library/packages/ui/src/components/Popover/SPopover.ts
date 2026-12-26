@@ -143,7 +143,7 @@ export default /* @__PURE__ */ defineComponent({
     const skidding = useNumberCast(() => props.skidding)
     const distance = useNumberCast(() => props.distance)
 
-    const { rawRef: triggerRawRef, sanitizedRef: triggerRef } = createSanitizedTemplateRef()
+    const { rawRef: triggerRawRef, sanitizedRef: triggerElementRef } = createSanitizedTemplateRef()
     const { rawRef: popperRawRef, sanitizedRef: popperNativeRef } = createSanitizedTemplateRef()
 
     // popper ref overrides for edge cases
@@ -183,7 +183,7 @@ export default /* @__PURE__ */ defineComponent({
     })
 
     const { instance } = usePopper({
-      referenceElem: triggerRef,
+      referenceElem: triggerElementRef,
       popperElem: popperRef,
       options: optionsState,
     })
@@ -233,11 +233,11 @@ export default /* @__PURE__ */ defineComponent({
     const showDelayed = useDelayedShow(show, { show: showDelay, hide: hideDelay })
     const showFinal = showDelayed
 
-    const { hover: triggerHover, listeners: triggerHoverListeners } = useElHover(triggerRef)
+    const { hover: triggerHover, listeners: triggerHoverListeners } = useElHover(triggerElementRef)
     const { hover: popperHover, listeners: popperHoverListeners } = useElHover(popperRef)
     const sharedHover = or(triggerHover, popperHover)
 
-    useResizeObserver(triggerRef, () => {
+    useResizeObserver(triggerElementRef, () => {
       instance.value?.update()
     })
 
@@ -259,7 +259,7 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     onClickOutside(popperRef, (ev) => {
-      const doesPathIncludeTrigger = ev.composedPath().includes(unrefElement(triggerRef) as any)
+      const doesPathIncludeTrigger = ev.composedPath().includes(unrefElement(triggerElementRef) as any)
       if (!doesPathIncludeTrigger) {
         emit('click-outside')
         if (props.trigger === 'click') {

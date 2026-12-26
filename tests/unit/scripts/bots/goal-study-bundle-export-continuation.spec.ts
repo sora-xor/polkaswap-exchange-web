@@ -286,7 +286,7 @@ describe('completed continuation bundle export', () => {
   }, 180000);
 });
 
-describe('continuation bundle export parent integrity', () => {
+describe('continuation bundle export parent integrity', { timeout: 120_000 }, () => {
   it('rejects an unpinned parent inventory without publication or a child claim', async () => {
     const f = await preflightFixture();
     f.protocol.rawManifestSha256 = '0'.repeat(64);

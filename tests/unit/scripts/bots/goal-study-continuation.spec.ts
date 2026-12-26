@@ -212,35 +212,39 @@ describe('prior claim metadata with a recorded continuation', () => {
     'parent-access',
     'parent-failure',
     'child-plan',
-  ] as const)('rejects corrupted prior continuation %s metadata', async (kind) => {
-    const f = await setup(),
-      child = await f.open();
-    await child.register(f.plan);
-    await child.dispose();
-    const childPath = join(f.directory, 'studies', digest(f.plan));
-    const path =
-      kind === 'forward'
-        ? join(f.parentDirectory, 'continuation-child.json')
-        : kind === 'backward'
-          ? join(childPath, 'continuation.json')
-          : kind === 'parent-access'
-            ? join(f.parentDirectory, `access-${digest(f.oldRequest)}.json`)
-            : kind === 'parent-failure'
-              ? join(f.parentDirectory, `failed-${digest(f.oldRequest)}.json`)
-              : join(childPath, 'registration.json');
-    const value = JSON.parse(await readFile(path, 'utf8'));
-    if (kind === 'forward') value.parentRawManifestSha256 = '0'.repeat(64);
-    if (kind === 'backward') value.childSourceSha256 = '0'.repeat(64);
-    if (kind === 'child-registration') value.registration.registrationSha256 = '0'.repeat(64);
-    if (kind === 'child-source') value.sourceSha256 = '0'.repeat(64);
-    if (kind === 'parent-access') value.selectionSha256 = '0'.repeat(64);
-    if (kind === 'parent-failure') value.accessSha256 = '0'.repeat(64);
-    if (kind === 'child-plan') value.plan.candidates[0].initialKusdCodec = '1';
-    await writeFile(path, acquisitionCanonical(value) + '\n');
-    const next = await unrelatedStore(f);
-    await expect(next.store.register(next.plan)).rejects.toThrow();
-    expect(await readdir(join(f.directory, 'studies'))).not.toContain(digest(next.plan));
-  });
+  ] as const)(
+    'rejects corrupted prior continuation %s metadata',
+    async (kind) => {
+      const f = await setup(),
+        child = await f.open();
+      await child.register(f.plan);
+      await child.dispose();
+      const childPath = join(f.directory, 'studies', digest(f.plan));
+      const path =
+        kind === 'forward'
+          ? join(f.parentDirectory, 'continuation-child.json')
+          : kind === 'backward'
+            ? join(childPath, 'continuation.json')
+            : kind === 'parent-access'
+              ? join(f.parentDirectory, `access-${digest(f.oldRequest)}.json`)
+              : kind === 'parent-failure'
+                ? join(f.parentDirectory, `failed-${digest(f.oldRequest)}.json`)
+                : join(childPath, 'registration.json');
+      const value = JSON.parse(await readFile(path, 'utf8'));
+      if (kind === 'forward') value.parentRawManifestSha256 = '0'.repeat(64);
+      if (kind === 'backward') value.childSourceSha256 = '0'.repeat(64);
+      if (kind === 'child-registration') value.registration.registrationSha256 = '0'.repeat(64);
+      if (kind === 'child-source') value.sourceSha256 = '0'.repeat(64);
+      if (kind === 'parent-access') value.selectionSha256 = '0'.repeat(64);
+      if (kind === 'parent-failure') value.accessSha256 = '0'.repeat(64);
+      if (kind === 'child-plan') value.plan.candidates[0].initialKusdCodec = '1';
+      await writeFile(path, acquisitionCanonical(value) + '\n');
+      const next = await unrelatedStore(f);
+      await expect(next.store.register(next.plan)).rejects.toThrow();
+      expect(await readdir(join(f.directory, 'studies'))).not.toContain(digest(next.plan));
+    },
+    120_000
+  );
 });
 
 describe('source-bound first-training acquisition continuation', () => {

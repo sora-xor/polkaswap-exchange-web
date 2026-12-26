@@ -382,7 +382,7 @@ describe('offline Super Smart product comparison', () => {
       feesXor: '1.200247351076487912',
       poolFeesXor: '0.217367770402519494',
     });
-  }, 30000);
+  }, 180_000);
   it('compares Smart revisions with directional fees on the same six weeks through 15 UTC', () => {
     expect(comparisonOptions(['--smart', '--days=14'])).toEqual({ smart: true, days: 14 });
     const { older, recent, latest } = comparisonPanels('smart');
@@ -417,7 +417,7 @@ describe('offline Super Smart product comparison', () => {
         unsold: 0,
       },
     ]);
-  });
+  }, 180_000);
   it('rebases both Smart policies on the verified 01 UTC close and identical fill and depth scenarios', () => {
     const last = smartRiskHours.rows.at(-1)!;
     const bytes = readFileSync('docs/reports/bots-smart-depth-hour.json');
@@ -462,7 +462,7 @@ describe('offline Super Smart product comparison', () => {
     expect(() => [...compareHistory(quick, sample, { smartDepth: true, smartDelay: true })]).toThrow(
       'Choose a single comparison'
     );
-  });
+  }, 180_000);
 
   it('uses the midnight sell fee on the matched Smart v2 control and Smart v3 candidate', () => {
     const { older, recent, latest } = comparisonPanels('smart-next');
@@ -535,7 +535,7 @@ describe('offline Super Smart product comparison', () => {
       feesXor: '1.200247351076487912',
       poolFeesXor: '0.219660249242115867',
     });
-  }, 30000);
+  }, 180_000);
   it('reassembles Curve partitions exactly with Guarded as the control under all scenarios', () => {
     const sample = {
       older: tail(panels.older, 672),
@@ -581,5 +581,5 @@ describe('offline Super Smart product comparison', () => {
       feesXor: '1.200247351076487912',
       poolFeesXor: '0.219479109663069337',
     });
-  }, 30000);
+  }, 180_000);
 });

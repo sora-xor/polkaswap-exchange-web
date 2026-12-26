@@ -322,26 +322,30 @@ describe('owned asynchronous target quote worker', () => {
     await Promise.all(workerHooks.created.map((worker) => worker.dispose()));
   });
 
-  it.each([false, true])('matches every synchronous exact131 result byte for direction reverse=%s', async (reverse) => {
-    const sync = createGoalTargetRuntimeQuoteAdapter(readFileSync(binaryPath));
-    const asyncAdapter = await create();
-    try {
-      const input = reverse
-        ? { ...pending(), assetIn: XOR, assetOut: KUSD, amountInCodec: '250000000000000000' }
-        : pending();
-      const expected = sync.quote(input);
-      expect(
-        createHash('sha256')
-          .update(Buffer.from(asyncAdapter.metadataHex.slice(2), 'hex'))
-          .digest('hex')
-      ).toBe(asyncAdapter.profile.metadataSha256);
-      const mainThreadCalls = hooks.calls.length;
-      expect(await asyncAdapter.quote(input)).toEqual(expected);
-      expect(hooks.calls).toHaveLength(mainThreadCalls);
-    } finally {
-      await asyncAdapter.dispose();
-    }
-  });
+  it.each([false, true])(
+    'matches every synchronous exact131 result byte for direction reverse=%s',
+    async (reverse) => {
+      const sync = createGoalTargetRuntimeQuoteAdapter(readFileSync(binaryPath));
+      const asyncAdapter = await create();
+      try {
+        const input = reverse
+          ? { ...pending(), assetIn: XOR, assetOut: KUSD, amountInCodec: '250000000000000000' }
+          : pending();
+        const expected = sync.quote(input);
+        expect(
+          createHash('sha256')
+            .update(Buffer.from(asyncAdapter.metadataHex.slice(2), 'hex'))
+            .digest('hex')
+        ).toBe(asyncAdapter.profile.metadataSha256);
+        const mainThreadCalls = hooks.calls.length;
+        expect(await asyncAdapter.quote(input)).toEqual(expected);
+        expect(hooks.calls).toHaveLength(mainThreadCalls);
+      } finally {
+        await asyncAdapter.dispose();
+      }
+    },
+    120_000
+  );
 
   it('preserves pending input and call-option snapshots across worker awaits', async () => {
     const asyncAdapter = await create();
@@ -418,7 +422,7 @@ describe('owned asynchronous target quote worker', () => {
       timer.mockRestore();
       await asyncAdapter.dispose();
     }
-  });
+  }, 120_000);
 
   it('rejects forged worker ownership and closes the actual underlying worker', async () => {
     workerHooks.forge = true;

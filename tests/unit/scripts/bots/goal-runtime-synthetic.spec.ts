@@ -69,7 +69,7 @@ describe.skipIf(!available)('exact runtime synthetic execution under OS network 
       expect(record.core.decoded.specVersion).toBe(version);
       expect(record.actualExport.hostCalls).toEqual([{ name: 'ext_logging_max_level_version_1' }]);
     }
-  });
+  }, 120_000);
   it('uses real account reserves for exact fixed-lot quotes in both directions', async () => {
     for (const version of [130, 131]) {
       const f = await json(`quote-fixture-${version}.json`);

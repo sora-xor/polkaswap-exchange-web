@@ -16,9 +16,9 @@
   ],
   "exports": {
     ".": {
+      "types": "./dist/lib.d.ts",
       "import": "./dist/lib.mjs",
-      "require": "./dist/lib.cjs",
-      "types": "./dist/lib.d.ts"
+      "require": "./dist/lib.cjs"
     },
     "./styles": "./dist/style.css"
   },
@@ -35,7 +35,7 @@
     "build:clean": "del dist dist-ts",
     "build:tsc": "vue-tsc --outDir dist-ts --declaration --emitDeclarationOnly && node ./scripts/postprocess-dts.mjs",
     "build:vite": "vite build",
-    "api:extract": "api-extractor run --typescript-compiler-folder ../../../../node_modules/typescript",
+    "api:extract": "api-extractor run --typescript-compiler-folder ../../node_modules/typescript",
     "api:extract:local": "api-extractor run --local"
   },
   "dependencies": {
@@ -69,6 +69,8 @@
     "@types/react": "19.2.2",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vitejs/plugin-vue-jsx": "^5.1.1",
+    "@vue/compiler-dom": "^3.5.22",
+    "@vue/language-core": "3.1.1",
     "@vue/test-utils": "^2.4.6",
     "axe-core": "^4.10.3",
     "body-scroll-lock": "^4.0.0-beta.0",

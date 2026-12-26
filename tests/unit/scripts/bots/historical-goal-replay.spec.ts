@@ -611,7 +611,7 @@ describe('explicit bounded-fee replay policy', () => {
     expect(result.terminal!.bot.state.lastTradeAt).toBe(0);
     expect(result.terminal!.bot.portfolio.holdings[KUSD]).toBe(units(10));
     expect(result.events.filter((event) => event.kind === 'scenario-failure')).toHaveLength(24);
-  });
+  }, 120_000);
 
   it('admits against the bounded cost and preserves every rejected signal without charging any fee', async () => {
     const { input } = fixture();

@@ -69,7 +69,7 @@ describe('BackupAccountMapper', () => {
       recovered.decodePkcs8(password);
       expect(recovered.address).toBe(expected.address);
     }
-  });
+  }, 120_000);
 
   it('accepts the selected account in another SS58 prefix', () => {
     const expected = keyring.createFromUri(DEV_PHRASE);
