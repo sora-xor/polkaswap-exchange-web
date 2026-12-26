@@ -173,6 +173,11 @@
         />
         <p class="quant-caption">{{ t('bots.quant.equity.caption', { symbol: selected.asset.symbol }) }}</p>
       </section>
+      <QuantSmartSimulation
+        v-if="selected?.walkForward && isPracticeDai(selected.asset)"
+        class="quant-panel"
+        :locale="locale"
+      />
       <section v-if="selectedAtlas" class="quant-panel quant-landscape" :aria-label="t('bots.studio.landscape.title')">
         <QuantRidges :key="selectedAtlas.market" :atlas="selectedAtlas" :locale="locale" :paused="calm" />
       </section>
@@ -677,6 +682,7 @@ import {
 import { useQuantLoop } from '@/features/bot-trading/useQuantLoop';
 import { pricePreview, studyCloses } from '@/features/bot-trading/quant-study-display';
 import QuantStudySummary from './QuantStudySummary.vue';
+import QuantSmartSimulation from './QuantSmartSimulation.vue';
 import QuantRidges from './QuantRidges.vue';
 import QuantGauge from './QuantGauge.vue';
 import QuantLattice from './QuantLattice.vue';

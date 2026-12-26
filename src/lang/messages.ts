@@ -21,6 +21,17 @@ import { AlertFrequencyTabs, AlertTypeTabs } from '../types/tabs';
 
 export default {
   bots: {
+    discovery: {
+      memberNote: 'This bot runs in a campaign. Pause or close the campaign in Discover.',
+    },
+    errors: {
+      noProgress:
+        'Bots in this tab have made no progress for 3 minutes. Trades and exits may be late. Check your wallet for an open request and check your connection. If this message stays, reload the tab and check for unfinished orders before you trade again.',
+    },
+    events: {
+      orderExpired: 'The order expired before it reached a block. No swap or fee.',
+      orderPending: 'Order sent. Waiting for the network to finalize it.',
+    },
     studio: {
       labImportInvalid:
         'This Strategy Studio draft is invalid or its token metadata is unavailable. Reopen it from Studio before running experiments.',

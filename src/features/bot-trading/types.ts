@@ -238,6 +238,8 @@ export interface BotCandle {
   /** Fee asset valued in assetIn. */ feeClose?: string;
   /** Unsigned XYK price impact at the reviewed XOR ceiling, rounded up in percentage points. */
   guardedImpactPercent?: string;
+  /** Reserves of the direct XOR pool behind this quote, in base units. Only set for a verified pair-policy quote. */
+  pool?: { xorCodec: string; tokenCodec: string };
 }
 export interface BotHistory {
   candles: BotCandle[];
@@ -305,8 +307,12 @@ export interface BotOrder {
   /** Encoded prepared swap call, retained to bind later finalized inclusion to consent. */
   signedCallHex?: string;
   signedAtBlock?: number;
+  /** First block at which the signed mortal era has ended, derived from the signature. Never early. */
+  expiresAtBlock?: number;
   /** Local pre-broadcast cancellation; no chain failure or paid fee is implied. */
   unbroadcast?: true;
+  /** The era ended on the finalized chain without this order. No fee and no fill. Holds the proof. */
+  expired?: { finalizedBlock: number; scannedFrom: number; scannedThrough: number };
   /** Canonical finalized inclusion, populated only after independent chain reconciliation. */
   finalized?: {
     blockHash: string;

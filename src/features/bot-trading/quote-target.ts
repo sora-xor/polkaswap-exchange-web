@@ -26,6 +26,8 @@ import {
   type GuardedRegime,
 } from './guarded-order';
 import { percent } from './amounts';
+import { PAIR_WINDOW } from './pair-rule';
+import type { PairReference } from './pair-policy';
 import type { StrategyRules } from './strategy-rules';
 import type { BotAsset } from './types';
 
@@ -79,12 +81,15 @@ export type QuotePolicy =
   | 'reserve-swing'
   | ReboundPolicy
   | 'momentum-range'
-  | 'momentum-swing';
+  | 'momentum-swing'
+  | 'pair-v1';
 
 const HOUR = 3_600_000;
 
 /** Initial net sale gain as a percentage of the first order. */
 const SALE_TARGETS: Record<QuotePolicy, bigint> = {
+  // Smart for pairs sets its own target in `pair-rule.ts` and never reads this one.
+  'pair-v1': 3n,
   smart: 25n,
   'super-smart': 25n,
   'super-smart-flex': 25n,
@@ -137,6 +142,21 @@ const SALE_TARGETS: Record<QuotePolicy, bigint> = {
 /** Share the exact DAI identity check across the picker, historical replay and paper engine. */
 export function isPracticeDai(asset: BotAsset): boolean {
   return asset.address === DAI.address && asset.decimals === DAI.decimals && asset.symbol === DAI.symbol;
+}
+
+/** Smart for XOR pairs. It shares the live checks of the other Smart policies, but none of their sizing or exits. */
+export function isPairPolicy(policy?: string): policy is 'pair-v1' {
+  return policy === 'pair-v1';
+}
+
+/** Policies that may run live with a quote target. Each one is pinned to the exact terms of its review. */
+export function isLivePolicy(policy?: string): policy is 'pair-v1' | OrbitPolicy {
+  return isPairPolicy(policy) || usesOrbitRules(policy);
+}
+
+/** Policies whose ledger keeps the block time of a live purchase and binds the position to that receipt. */
+export function recordsPurchase(policy?: string): boolean {
+  return isPairPolicy(policy) || usesTimingRules(policy);
 }
 
 /** All Smart revisions retain Orbit's guarded orders, review terms and session checks. */
@@ -273,6 +293,8 @@ export interface QuoteReference {
   budget?: GuardedBudget;
   price36: bigint;
   bufferPercent: bigint;
+  /** The complete frozen decision of a pair policy, which reads none of the other fields. */
+  pair?: PairReference;
   /** Independent bids calculated from the same completed observation, never the next pool. */
   smart?: { firstPurchase: boolean; quiet: QuoteReference; momentum: QuoteReference; support?: DailySupport };
   momentum?: {
@@ -1594,6 +1616,7 @@ export function superSmartExpandedOrder(
 
 /** Keep the displayed terms in sync with the policy saved in a paper bot. */
 export function quoteTermsKey(policy?: QuotePolicy): string {
+  if (isPairPolicy(policy)) return 'bots.smartPair.buys';
   if (policy === 'smart-v22') return 'bots.studio.smartTwentyTwoSales';
   if (usesReboundRoom(policy)) return 'bots.studio.smartTwentySales';
   if (policy === 'smart-v19') return 'bots.studio.smartNineteenSales';
@@ -1628,6 +1651,7 @@ export function quoteTermsKey(policy?: QuotePolicy): string {
 
 /** Keep entry, routing and settlement terms separate for long strategy reviews. */
 export function quoteTermKeys(policy?: QuotePolicy): string[] {
+  if (isPairPolicy(policy)) return [quoteTermsKey(policy), 'bots.smartPair.sells'];
   if (usesResilientRules(policy))
     return [
       quoteTermsKey(policy),
@@ -1693,6 +1717,11 @@ export function quoteTermKeys(policy?: QuotePolicy): string[] {
   return keys;
 }
 
+/** The warning that a review and the settings show for a live Smart bot. Older policies can sell at a loss. */
+export function smartRiskKey(policy?: QuotePolicy): string {
+  return isPairPolicy(policy) ? 'bots.smartPair.risk' : 'bots.smartLaunch.risk';
+}
+
 /** Compact reviews and the editor use the same terms as the full overview. */
 export function quoteTerms(t: (key: string) => string, policy?: QuotePolicy): string {
   return quoteTermKeys(policy)
@@ -1722,6 +1751,9 @@ export function quoteTargetWindow(rules: StrategyRules, policy?: QuotePolicy): n
     throw new Error('bots.errors.strategy');
   if (policy === undefined) {
     if (!first.threshold.startsWith('-')) throw new Error('bots.errors.strategy');
+  } else if (isPairPolicy(policy)) {
+    if (first.window !== PAIR_WINDOW || first.threshold !== '0' || rules.entry.conditions.length !== 1 || rules.exit)
+      throw new Error('bots.errors.strategy');
   } else if (
     !isQuotePolicy(policy) ||
     first.window < 96 ||

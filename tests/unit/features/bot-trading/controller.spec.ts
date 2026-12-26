@@ -16,6 +16,7 @@ import {
   createPaperBotFromTemplate,
   checkedStudiedDiscoveryLimits,
   livePriceSmaCandles,
+  NO_PROGRESS_MS,
   readPublicWalletTransferableBalance,
   validateBotDefinition,
 } from '@/features/bot-trading/controller';
@@ -40,6 +41,7 @@ import { copyExperimentDefinition, type ExperimentRun } from '@/features/bot-tra
 import { copyStoredExperiment } from '@/features/bot-trading/experiment-storage';
 import { createResearchBot, RESEARCH_DEFAULT_SETTINGS, runResearch } from '@/features/bot-trading/research';
 import { recordGoalProgress } from '@/features/bot-trading/storage';
+import { BotFlagged } from '@/features/bot-trading/execution-faults';
 import {
   createGoalResearchBinding,
   summarizeGoalEpisodes,
@@ -530,6 +532,107 @@ describe('goal episode live preparation', () => {
     expect(h.saved().at(-1)!.policy.maxTradeCodec[outputAsset.address]).toBe(toCodec('0.625', 18));
     expect(h.live.authorize).not.toHaveBeenCalled();
     expect(h.live.execute).not.toHaveBeenCalled();
+  });
+
+  describe('a reviewed first start whose first press the wallet refused', () => {
+    /**
+     * What the Autopilot does at a press: it saves the reviewed draft once, then starts it. The wallet refuses that
+     * first press, before anything of the run is stored or, with `allocated`, after the executor stored its start.
+     */
+    async function pressed(allocated = false) {
+      const { h, template, research } = fixture();
+      await h.controller.initialize();
+      h.controller.assets.value = [{ ...inputAsset }, { ...outputAsset }];
+      await h.controller.tick();
+      const review = await h.controller.prepareLiveBot(template, research, denomination);
+      const expectedConnection = h.controller.readConnectionIdentity();
+      const id = await h.controller.saveLiveBot(review);
+      const press = () => h.controller.startBot(id, { password: '', expectedConnection });
+      h.live.authorize.mockImplementationOnce(async (bot: BotDefinition) => {
+        if (allocated) await h.storage.saveBot(clone(bot));
+        throw new Error('bots.errors.wallet');
+      });
+      await expect(press()).rejects.toThrow('bots.errors.wallet');
+      expect(h.live.authorize).toHaveBeenCalledOnce();
+      return { h, id, review, press };
+    }
+    const doubled = (codecs: Record<string, string>) =>
+      Object.fromEntries(Object.entries(codecs).map(([asset, value]) => [asset, String(BigInt(value) * 2n)]));
+
+    it('starts at the second press with the limits of the review', async () => {
+      const { h, review, press } = await pressed();
+      await press();
+      expect(h.live.authorize).toHaveBeenCalledTimes(2);
+      const authorized = h.live.authorize.mock.calls[1][0] as BotDefinition;
+      expect(authorized.policy.maxTradeCodec).toEqual(review.policy.maxTradeCodec);
+      expect(authorized.strategy.amount).toBe(review.strategy.amount);
+    });
+
+    it('starts at the second press although the first one stored the opening of the goal', async () => {
+      // A press that fails after its allocation leaves the opening of the goal in the stored bot. That is no edit.
+      const { h, id, review, press } = await pressed(true);
+      const opened = h.saved().find((bot) => bot.id === id)!.goalState;
+      expect(opened).toMatchObject({ outcome: 'active' });
+      expect(review.goalState).toBeUndefined();
+      await press();
+      expect(h.live.authorize).toHaveBeenCalledTimes(2);
+      const authorized = h.live.authorize.mock.calls[1][0] as BotDefinition;
+      expect(authorized.policy.maxTradeCodec).toEqual(review.policy.maxTradeCodec);
+      expect(authorized.goalState).toMatchObject({
+        startedAt: opened!.startedAt,
+        baselineValue: opened!.baselineValue,
+      });
+    });
+
+    it.each([
+      ['has not read its list again', false],
+      ['has read its list again', true],
+    ] as const)(
+      'authorizes nothing after another window raised the limits of the stored bot: this page %s',
+      async (_name, reread) => {
+        const { h, id, review, press } = await pressed();
+        // The other window opens the bot that the first press stored, doubles the amount and the limits, and saves.
+        // An edit of the strategy removes the study, which described the old one.
+        const { research: _study, ...edited } = clone(h.saved().find((bot) => bot.id === id)!);
+        edited.strategy = { ...edited.strategy, amount: String(Number(edited.strategy.amount) * 2) };
+        edited.policy = { ...edited.policy, maxTradeCodec: doubled(edited.policy.maxTradeCodec) };
+        await h.storage.saveBot(edited as BotDefinition);
+        if (reread) await h.controller.reload();
+        // The review still shows the draft. However often the user confirms it, the stored limits are not authorized.
+        for (let i = 0; i < 3; i++) await expect(press()).rejects.toThrow('bots.errors.session');
+        expect(h.live.authorize).toHaveBeenCalledOnce();
+        expect(edited.policy.maxTradeCodec).not.toEqual(review.policy.maxTradeCodec);
+      }
+    );
+
+    it.each([
+      ['the amount', (bot: BotDefinition) => void (bot.strategy = { ...bot.strategy, amount: '0.5' })],
+      ['the loss limit of the goal', (bot: BotDefinition) => void (bot.goal = { ...bot.goal!, maxLossPercent: '55' })],
+    ] as const)('authorizes nothing after another window changed only %s of the stored bot', async (_name, change) => {
+      const { h, id, review, press } = await pressed();
+      const { research: _study, ...edited } = clone(h.saved().find((bot) => bot.id === id)!);
+      change(edited as BotDefinition);
+      expect([edited.strategy.amount, edited.goal?.maxLossPercent]).not.toEqual([
+        review.strategy.amount,
+        review.goal?.maxLossPercent,
+      ]);
+      await h.storage.saveBot(edited as BotDefinition);
+      for (let i = 0; i < 2; i++) await expect(press()).rejects.toThrow('bots.errors.session');
+      expect(h.live.authorize).toHaveBeenCalledOnce();
+    });
+
+    it('does not hold a Start from the card of the edited bot to the review that is still open', async () => {
+      const { h, id, review } = await pressed();
+      const { research: _study, ...edited } = clone(h.saved().find((bot) => bot.id === id)!);
+      edited.policy = { ...edited.policy, slippagePercent: '0.73' };
+      expect(review.policy.slippagePercent).not.toBe('0.73');
+      await h.storage.saveBot(edited as BotDefinition);
+      await h.controller.reload();
+      // The card shows the stored bot, and a Start from it names no review.
+      await h.controller.startBot(id, { password: '' });
+      expect(h.live.authorize).toHaveBeenCalledTimes(2);
+      expect((h.live.authorize.mock.calls[1][0] as BotDefinition).policy.slippagePercent).toBe('0.73');
+    });
   });
 
   /** Add synthetic, integrity-bound context while retaining all existing allocation and episode dates. */
@@ -1026,6 +1129,108 @@ describe('goal bot orchestration', () => {
     expect(h.saved()[0].activity.some((item) => item.kind === 'trade')).toBe(false);
   });
 
+  it('keeps the run and the purchases of a goal when any one read of the bot list in its turn fails', async () => {
+    /** Two proposals, one minute apart. The `nth` read of the bot list in the first turn fails. */
+    const minutes = async (nth: number) => {
+      const bot = goalBot();
+      bot.goal = { ...bot.goal!, targetReturnPercent: '500', maxLossPercent: '50', lossMetric: 'drawdown' };
+      const h = make(bot);
+      const client = await connect(h);
+      client.propose.mockResolvedValue({
+        proposal: { action: 'buy', amount: '1', reason: 'Signal' },
+        usage: { inputTokens: 0, outputTokens: 0, requests: 1 },
+      });
+      await h.controller.startBot('bot-1');
+      const read = h.storage.listBots.getMockImplementation()!;
+      let made = 0;
+      h.storage.listBots.mockImplementation(async () => {
+        made += 1;
+        if (made === nth) throw new Error('bots.errors.storage');
+        return read();
+      });
+      await h.controller.tick();
+      const reads = made;
+      const trades: number[] = [];
+      for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 5; j++) {
+          h.advance(10_000);
+          await h.controller.tick();
+        }
+        trades.push(h.saved()[0].portfolio.trades);
+        h.advance(10_000);
+        await h.controller.tick();
+      }
+      const errors = h.saved()[0].activity.filter((item) => item.kind === 'error').length;
+      const { status } = h.saved()[0];
+      const sessions = [...h.controller.sessionActiveIds.value];
+      const asked = client.propose.mock.calls.length;
+      return { reads, trades, asked, run: { status, sessions, errors, error: h.controller.error.value } };
+    };
+    const control = await minutes(0);
+    expect(control).toMatchObject({
+      trades: [1, 2],
+      asked: 3,
+      run: { status: 'running', sessions: ['bot-1'], errors: 0, error: '' },
+    });
+    expect(control.reads).toBeGreaterThan(7);
+    for (let nth = 1; nth <= control.reads; nth++) {
+      const { reads: _reads, ...result } = await minutes(nth);
+      // Before the provider is asked, the next tick makes up for it. After that, the read is tried again at once.
+      expect({ nth, ...result }).toEqual({ nth, trades: [1, 2], asked: expect.any(Number), run: control.run });
+      expect(result.asked).toBeLessThanOrEqual(control.asked);
+    }
+  });
+
+  it.each([
+    [1, 'paused', '', 'loss'],
+    [2, 'attention', 'bots.errors.storage', 'active'],
+  ] as const)(
+    'does not trade on after a price beyond the limit at the admission of a trade, when the next %i reads fail',
+    async (failures, status, shown, outcome) => {
+      const bot = goalBot();
+      bot.strategy.kind = 'dca';
+      bot.goal = { ...bot.goal!, lossMetric: 'drawdown' };
+      const h = make(bot);
+      await h.controller.startBot('bot-1');
+      let prices = 0;
+      h.deps.market.mockImplementation(async () => {
+        prices += 1;
+        if (prices !== 2) return { timestamp: h.deps.now(), close: '2' };
+        for (let i = 0; i < failures; i++) h.storage.listBots.mockRejectedValueOnce(new Error('bots.errors.storage'));
+        return { timestamp: h.deps.now(), close: '1.8' };
+      });
+      for (let i = 0; i < 3; i++) {
+        await h.controller.tick();
+        h.advance(60_000);
+      }
+      expect(h.saved()[0]).toMatchObject({ status, portfolio: { trades: 0 }, goalState: { outcome } });
+      expect(h.controller.error.value).toBe(shown);
+      expect(h.controller.sessionActiveIds.value).toEqual([]);
+    }
+  );
+
+  it('asks for a paper bot once per interval, although its fill is a little later than its evaluation', async () => {
+    const h = make(goalBot());
+    const client = await connect(h);
+    const asked: number[] = [];
+    client.propose.mockImplementation(async () => {
+      asked.push(h.deps.now());
+      h.advance(2_000);
+      return {
+        proposal: { action: 'buy', amount: '1', reason: 'Signal' },
+        usage: { inputTokens: 0, outputTokens: 0, requests: 1 },
+      };
+    });
+    await h.controller.startBot('bot-1');
+    const start = h.deps.now();
+    for (let at = 0; at <= 180_000; at += 6_000) {
+      h.advance(start + at - h.deps.now());
+      await h.controller.tick();
+    }
+    expect(h.saved()[0].portfolio.trades).toBe(4);
+    expect(asked.map((at) => at - start)).toEqual([0, 60_000, 120_000, 180_000]);
+  });
+
   it('does not overwrite concurrent paper inventory changed during the admission price read', async () => {
     const bot = goalBot();
     bot.goal = { ...bot.goal!, lossMetric: 'drawdown' };
@@ -1126,6 +1331,177 @@ describe('goal bot orchestration', () => {
     });
     expect(h.saved()[0].equity.at(-1)?.value).toBe('99.7');
   });
+
+  /** A running goal whose next price reaches its target, and a goal write that fails this many times. */
+  const reaching = async (failures: number, during: (h: ReturnType<typeof make>) => unknown = () => undefined) => {
+    const h = make(goalBot());
+    await connect(h);
+    await h.controller.startBot('bot-1');
+    h.deps.market.mockImplementation(async () => ({ timestamp: h.deps.now(), close: '2.2' }));
+    h.storage.saveGoalProgress.mockClear();
+    for (let i = 0; i < failures; i++)
+      h.storage.saveGoalProgress.mockImplementationOnce(async () => {
+        await during(h);
+        throw new Error('bots.errors.storage');
+      });
+    await h.controller.tick();
+    expect(h.controller.sessionActiveIds.value).toEqual([]);
+    return h;
+  };
+
+  it('writes the result of a finished goal once more when the first write fails', async () => {
+    const h = await reaching(1);
+    expect(h.storage.saveGoalProgress).toHaveBeenCalledTimes(2);
+    expect(h.saved()[0]).toMatchObject({ status: 'paused', goalState: { outcome: 'target' } });
+    expect(h.saved()[0].activity.some((item) => item.kind === 'error')).toBe(false);
+    expect(h.controller.error.value).toBe('');
+  });
+
+  it('reports a finished goal whose result cannot be written, without any sleep', async () => {
+    const h = await reaching(2);
+    expect(h.storage.saveGoalProgress).toHaveBeenCalledTimes(2);
+    expect(h.saved()[0]).toMatchObject({
+      status: 'attention',
+      goalState: { outcome: 'active' },
+      activity: [{ kind: 'error', message: 'bots.errors.storage' }, {}],
+    });
+    expect(h.controller.error.value).toBe('bots.errors.storage');
+    expect(h.live.stop).toHaveBeenCalledWith('bot-1');
+  });
+
+  it('takes a refused goal write for an answer, and reports it without a second try', async () => {
+    const h = make(goalBot());
+    await connect(h);
+    await h.controller.startBot('bot-1');
+    h.deps.market.mockImplementation(async () => ({ timestamp: h.deps.now(), close: '2.2' }));
+    h.storage.saveGoalProgress.mockClear();
+    h.storage.saveGoalProgress.mockResolvedValueOnce(false);
+    await h.controller.tick();
+    expect(h.storage.saveGoalProgress).toHaveBeenCalledOnce();
+    expect(h.saved()[0].status).toBe('attention');
+    expect(h.saved()[0].activity[0]).toMatchObject({ kind: 'error', message: 'bots.errors.stale' });
+  });
+
+  it('keeps a pause by the user that arrives while the result of a finished goal cannot be written', async () => {
+    let paused = false;
+    const h = await reaching(2, async (current) => {
+      if (paused) return;
+      paused = true;
+      await current.controller.pauseBot('bot-1');
+    });
+    expect(h.saved()[0].status).toBe('paused');
+    expect(h.saved()[0].activity[0].message).toBe('bots.events.paused');
+    expect(h.saved()[0].activity.some((item) => item.kind === 'error')).toBe(false);
+    expect(h.controller.error.value).toBe('');
+  });
+
+  it('does not flag a bot whose pause by the user is still being saved at that moment', async () => {
+    let release!: () => void;
+    let pause: Promise<void> | undefined;
+    const h = await reaching(2, (current) => {
+      // The pause waits for the executor to end its session, so the record still says that the bot runs.
+      if (pause) return;
+      current.live.stop.mockImplementationOnce(() => new Promise<void>((resolve) => (release = resolve)));
+      pause = current.controller.pauseBot('bot-1');
+    });
+    expect(h.saved()[0].status).toBe('running');
+    release();
+    await pause;
+    expect(h.saved()[0].status).toBe('paused');
+    expect(h.saved()[0].activity[0].message).toBe('bots.events.paused');
+  });
+});
+
+describe('a failure in a tick, and what is stored by then', () => {
+  it.each([
+    ['flagged the bot for it', 'attention', new BotFlagged('bots.errors.goalComplete', false), 'paused'],
+    ['left it to the scheduler', 'running', new Error('bots.errors.goalComplete'), 'paused'],
+    ['found the bot paused by another tab', 'paused', new Error('bots.errors.goalComplete'), 'paused'],
+    ['found the bot stopped by another tab', 'stopped', new Error('bots.errors.goalComplete'), 'stopped'],
+  ] as const)('finishes a goal that the executor found complete and %s', async (_name, found, failure, status) => {
+    const bot = botFixture();
+    bot.mode = 'live';
+    bot.goal = { title: 'Grow my capital', targetReturnPercent: '5', maxLossPercent: '5', durationMs: 3_600_000 };
+    bot.goalState = { startedAt: 1, baselineValue: '100', lastValue: '100', returnPercent: '0', outcome: 'active' };
+    const h = make(bot);
+    await h.controller.startBot('bot-1');
+    h.live.execute.mockImplementationOnce(async () => {
+      const stored = h.saved()[0];
+      stored.goalState = { ...stored.goalState!, lastValue: '90', returnPercent: '-10' };
+      stored.status = found;
+      throw failure;
+    });
+    await h.controller.tick();
+    expect(h.live.execute).toHaveBeenCalledOnce();
+    expect(h.saved()[0]).toMatchObject({ status, goalState: { outcome: 'loss', lastValue: '90' } });
+    expect(h.saved()[0].activity[0].message).toBe('bots.goals.events.loss');
+    expect(h.saved()[0].activity.some((item) => item.kind === 'error')).toBe(false);
+    expect(h.controller.error.value).toBe('');
+    expect(h.controller.sessionActiveIds.value).toEqual([]);
+  });
+
+  it.each(['paused', 'stopped', 'attention'] as const)(
+    'writes nothing over a paper record that another tab stored as %s',
+    async (status) => {
+      const h = make();
+      await h.controller.startBot('bot-1');
+      h.deps.market.mockImplementationOnce(async () => {
+        h.saved()[0].status = status;
+        h.storage.saveBot.mockClear();
+        throw new Error('bots.errors.quote');
+      });
+      const before = clone(h.saved()[0]);
+      await h.controller.tick();
+      expect(h.saved()[0]).toEqual({ ...before, status });
+      expect(h.storage.saveBot).not.toHaveBeenCalled();
+      expect(h.controller.error.value).toBe('bots.errors.quote');
+      expect(h.controller.sessionActiveIds.value).toEqual([]);
+      expect(h.controller.bots.value[0].status).toBe(status);
+    }
+  );
+
+  it('keeps the newest status entry in a full log, which tells who paused the bot', async () => {
+    const h = make();
+    await h.controller.startBot('bot-1');
+    const [started] = h.saved()[0].activity;
+    expect(started.message).toBe('bots.events.started');
+    // The log keeps 200 entries. The start is the oldest of them, and the next entry would push it out.
+    const trades = Array.from({ length: 199 }, (_, i) => ({
+      id: `trade-${i}`,
+      timestamp: 1_000_000,
+      kind: 'trade' as const,
+      message: 'bots.events.confirmed',
+    }));
+    h.saved()[0].activity = [...trades, started];
+    h.deps.market.mockRejectedValueOnce(new Error('bots.errors.quote'));
+    await h.controller.tick();
+    const { activity } = h.saved()[0];
+    expect(activity).toHaveLength(200);
+    expect(activity[0]).toMatchObject({ kind: 'error', message: 'bots.errors.quote' });
+    expect(activity.slice(1)).toEqual([...trades.slice(0, 198), started]);
+  });
+
+  it('dates a new status entry after every older one when the clock was set back, and other entries by the clock', async () => {
+    const bot = botFixture();
+    bot.activity = [
+      { id: 'hold', timestamp: 1_600_000, kind: 'hold', message: 'bots.events.quoteSkipped' },
+      { id: 'pause', timestamp: 1_500_000, kind: 'status', message: 'bots.events.paused' },
+    ];
+    const h = make(bot);
+    await h.controller.startBot('bot-1');
+    expect(h.saved()[0].activity[0]).toMatchObject({
+      kind: 'status',
+      message: 'bots.events.started',
+      timestamp: 1_500_001,
+    });
+    await h.controller.pauseBot('bot-1');
+    expect(h.saved()[0].activity[0]).toMatchObject({ message: 'bots.events.paused', timestamp: 1_500_002 });
+    await h.controller.startBot('bot-1', { continueRun: true });
+    expect(h.saved()[0].activity[0]).toMatchObject({ message: 'bots.events.continued', timestamp: 1_500_003 });
+    h.deps.market.mockRejectedValueOnce(new Error('bots.errors.quote'));
+    await h.controller.tick();
+    expect(h.saved()[0].activity[0]).toMatchObject({ kind: 'error', timestamp: 1_000_000 });
+  });
 });
 
 describe('reviewed live Smart starts', () => {
@@ -1219,19 +1595,21 @@ describe('reviewed live Smart starts', () => {
     const id = await h.controller.saveLiveBot(h.draft);
     const stored = () => h.saved().find((item) => item.id === id)!;
     const start = () => h.controller.startBot(id, { expectedConnection: h.expectedConnection });
+    /** The page reads its list again. A start by hand is refused while the list shows other settings than are stored. */
+    const reloaded = () => void (h.controller.bots.value = structuredClone(h.saved()));
     stored().strategy.quotePolicy = other;
-    // The scheduler reads each change into the page, so it is the review that refuses the start.
-    await h.controller.tick();
+    reloaded();
     await expect(start()).rejects.toThrow('bots.errors.session');
     stored().strategy.quotePolicy = policy;
-    await h.controller.tick();
+    reloaded();
     h.live.reconcile.mockImplementationOnce(async () => {
       stored().strategy.quotePolicy = other;
     });
     await expect(start()).rejects.toThrow('bots.errors.session');
+    expect(h.live.reconcile).toHaveBeenCalledOnce();
     expect(h.live.authorize).not.toHaveBeenCalled();
     stored().strategy.quotePolicy = policy;
-    await h.controller.tick();
+    reloaded();
     await start();
     await h.controller.pauseBot(id);
     await h.controller.startBot(id, { continueRun: true });
@@ -1281,7 +1659,8 @@ describe('reviewed live Smart starts', () => {
       await h.controller.tick();
       expect(h.live.execute).toHaveBeenCalledWith(
         expect.objectContaining({ id }),
-        expect.objectContaining({ action: 'buy', amount })
+        expect.objectContaining({ action: 'buy', amount }),
+        { withdrawn: expect.any(Function), progress: expect.any(Function) }
       );
       expect(h.saved().find((item) => item.id === id)!.activity[0].message).toBe('bots.events.quoteSkipped');
       h.advance(60_000);
@@ -1325,6 +1704,83 @@ describe('reviewed live Smart starts', () => {
     expect(h.controller.error.value).toBe('bots.errors.denomination');
   });
 
+  /** Start one reviewed Smart run and return its stored record. */
+  async function startSmart() {
+    const h = await setup();
+    const id = await h.controller.saveLiveBot(h.draft);
+    await h.controller.startBot(id, { expectedConnection: h.expectedConnection });
+    const order = {
+      ...executionOrder(),
+      botId: id,
+      network: h.denomination.genesisHash,
+      status: 'submitted' as const,
+      createdAt: at,
+    };
+    return { ...h, id, stored: () => h.saved().find((item) => item.id === id)!, order };
+  }
+
+  it('keeps an hourly close available while another bot of the account has an unfinished order', async () => {
+    const h = await startSmart();
+    const { account } = h.stored();
+    h.storage.listOrders.mockResolvedValue([{ ...h.order, botId: 'bot-1', account }]);
+    h.live.reconcile.mockClear();
+    h.deps.history.mockClear();
+    await h.controller.tick();
+    h.advance(60_000);
+    await h.controller.tick();
+    expect(h.live.reconcile).toHaveBeenCalledTimes(2);
+    expect(h.live.reconcile).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'bot-1' }));
+    expect(h.deps.history).not.toHaveBeenCalled();
+    expect(h.live.execute).not.toHaveBeenCalled();
+    expect(h.stored().state.lastRuleObservationAt).toBeUndefined();
+
+    h.storage.listOrders.mockResolvedValue([]);
+    h.advance(60_000);
+    await h.controller.tick();
+    expect(h.live.execute).toHaveBeenCalledOnce();
+    expect(h.stored().state.lastRuleObservationAt).toBe(smartCandles(at).at(-1)!.timestamp);
+  });
+
+  it('records a sent Smart order as pending, never as a skipped quote', async () => {
+    const h = await startSmart();
+    const { account } = h.stored();
+    h.live.execute.mockImplementationOnce(async () => {
+      h.storage.listOrders.mockResolvedValue([{ ...h.order, account }]);
+    });
+    await h.controller.tick();
+    h.advance(60_000);
+    await h.controller.tick();
+    const messages = h.stored().activity.map((item) => item.message);
+    expect(messages[0]).toBe('bots.events.orderPending');
+    expect(messages.filter((message) => message === 'bots.events.orderPending')).toHaveLength(1);
+    expect(messages).not.toContain('bots.events.quoteSkipped');
+    expect(h.stored().status).toBe('running');
+    expect(h.live.execute).toHaveBeenCalledOnce();
+  });
+
+  it('does not repeat a skipped quote that the ledger logged during the order', async () => {
+    const h = await startSmart();
+    const skipped = () => h.stored().activity.filter((item) => item.message === 'bots.events.quoteSkipped');
+    h.live.execute.mockImplementationOnce(async () => {
+      // A later entry on top proves that the check does not depend on merging repeated holds.
+      h.stored().activity.unshift(
+        { id: 'later', timestamp: h.deps.now(), kind: 'status', message: 'bots.events.continued' },
+        { id: 'released', timestamp: h.deps.now(), kind: 'hold', message: 'bots.events.quoteSkipped' }
+      );
+    });
+    await h.controller.tick();
+    expect(skipped().map((item) => item.id)).toEqual(['released']);
+    expect(h.stored().status).toBe('running');
+
+    // An older skip does not hide the next one. Ticks a minute apart keep the session awake for an hour.
+    for (let minute = 0; minute < 60; minute++) {
+      h.advance(60_000);
+      await h.controller.tick();
+    }
+    expect(h.live.execute).toHaveBeenCalledTimes(2);
+    expect(skipped()).toHaveLength(2);
+  });
+
   it('expires with the directional fee quote and refuses a draft altered in storage', async () => {
     const h = await setup();
     const id = await h.controller.saveLiveBot(h.draft);
@@ -1340,6 +1796,7 @@ describe('reviewed live Smart starts', () => {
 });
 
 describe('quote-target paper execution', () => {
+  const MINUTE = 60_000;
   const HOUR = 3_600_000;
   const xor = (value: string) => toCodec(value, XOR.decimals);
 
@@ -1350,7 +1807,8 @@ describe('quote-target paper execution', () => {
       policy === 'super-smart-adaptive' ||
       policy === 'super-smart-shield' ||
       policy === 'super-smart-edge' ||
-      policy === 'super-smart-pulse';
+      policy === 'super-smart-pulse' ||
+      policy === 'super-smart-guarded';
     const template = createTestedPlaygroundBot(
       {
         ...PLAYGROUND_DEFAULT_SETTINGS,
@@ -1557,6 +2015,56 @@ describe('quote-target paper execution', () => {
     }
   );
 
+  it('names its run in every save of a guarded lot, and what it found in the save of a start', async () => {
+    const { h, bot, quote } = await startTarget('super-smart-guarded', false, 24 * HOUR);
+    h.deps.market.mockImplementation(async () => ({
+      timestamp: h.deps.now(),
+      close: '1.25',
+      guardedImpactPercent: '1',
+    }));
+    const saves = () => {
+      const calls = h.storage.saveBot.mock.calls.map(([, ...options]) => options as unknown[]);
+      h.storage.saveBot.mockClear();
+      return calls;
+    };
+    const { status, sessionExpiresAt } = bot;
+    expect(saves()).toEqual([
+      [{ expected: { mode: 'paper', status, pausedByUser: false, sessionExpiresAt }, reviewed: bot }],
+    ]);
+    const run = [
+      {
+        expected: {
+          mode: 'paper',
+          status: 'running',
+          pausedByUser: false,
+          sessionExpiresAt: h.saved()[0].sessionExpiresAt,
+        },
+      },
+    ];
+    quote(true, '3', '0.05', { impact: '0.85' });
+    h.advance(6_000);
+    await h.controller.tick();
+    expect(h.saved()[0].portfolio.trades).toBe(1);
+    // The used signal, the purchase before its lot is priced, and the end of the turn.
+    expect(saves()).toEqual([run, run, run]);
+    // In the next hour the history does not have the new close yet, and only the lot is priced.
+    const end = Math.floor(h.deps.now() / HOUR) * HOUR;
+    h.deps.history.mockImplementation(async () => ({
+      candles: Array.from({ length: 168 }, (_, index) => ({ timestamp: end - (167 - index) * HOUR, close: '1.25' })),
+      missing: 0,
+      denominationVerified: true,
+    }));
+    for (let i = 0; i < 61; i++) {
+      h.advance(MINUTE);
+      await h.controller.tick();
+      if (h.deps.now() >= end + HOUR) break;
+      saves();
+    }
+    expect(h.deps.now()).toBeGreaterThanOrEqual(end + HOUR);
+    expect(h.saved()[0]).toMatchObject({ status: 'running', portfolio: { trades: 1 } });
+    expect(saves()).toEqual([run]);
+  });
+
   it.each(dynamicPolicies)(
     'requires %s fee evidence for the approved maximum at both save and start',
     async (policy) => {
@@ -1668,6 +2176,39 @@ describe('quote-target paper execution', () => {
     await h.controller.tick();
     expect(h.saved()[0]).toMatchObject({ status: 'attention', portfolio: bot.portfolio });
     expect(h.saved()[0].activity[0]).toMatchObject({ kind: 'error', message: 'bots.errors.quote' });
+  });
+
+  it.each([
+    ['declined', '-1.01', 0],
+    ['filled', '-1.00', 1],
+  ])('counts its next interval in blocks from an offer that was %s', async (_name, impact, trades) => {
+    const { h, quote } = await startTarget();
+    h.saved()[0].strategy.intervalMs = MINUTE;
+    const signal = h.deps.history.getMockImplementation()!;
+    h.deps.history.mockImplementation(async () => {
+      const history = await signal();
+      return { ...history, candles: history.candles.map((candle) => ({ ...candle, close: '1' })) };
+    });
+    /** How many prices the bot has read once this block is done. */
+    const at = async (ms: number, block: number) => {
+      h.advance(ms);
+      await h.controller.tick(block);
+      return h.deps.market.mock.calls.length;
+    };
+    const first = await at(6_000, 100);
+    expect(h.saved()[0].activity[0]).toMatchObject({ kind: 'hold', message: 'bots.events.noSignal' });
+    // The next hour brings the signal, and its offer.
+    h.deps.history.mockImplementation(signal);
+    quote(true, '2', '0.15', { impact });
+    expect(await at(50_000, 110)).toBe(first + 1);
+    expect(h.agent.planSwap).toHaveBeenCalledOnce();
+    expect(h.saved()[0]).toMatchObject({ status: 'running', portfolio: { trades } });
+    // Blocks take ten seconds now. The interval is ten of them, also after a minute has gone by.
+    expect(await at(50_000, 115)).toBe(first + 1);
+    expect(await at(20_000, 117)).toBe(first + 1);
+    expect(await at(20_000, 119)).toBe(first + 1);
+    expect(await at(10_000, 120)).toBe(first + 2);
+    expect(h.agent.planSwap).toHaveBeenCalledOnce();
   });
 
   it('consumes a declined minimum once without paying or acquiring, even though the gross output passes', async () => {
@@ -2216,8 +2757,7 @@ describe('browser bot orchestration', () => {
       await h.controller.startBot(prepared.id, { password: 'private', expectedConnection: identity });
       expect(h.live.authorize).toHaveBeenCalledWith(
         expect.objectContaining({ id: prepared.id, mode: 'live' }),
-        'private',
-        { endsAt: undefined, reviewed: expect.objectContaining({ id: prepared.id, status: 'idle' }) }
+        'private'
       );
       expect(h.controller.sessionActiveIds.value).toContain(prepared.id);
     }
@@ -2958,13 +3498,33 @@ describe('browser bot orchestration', () => {
     const h = make();
     const result = await h.agent.planSwap();
     h.agent.planSwap.mockImplementationOnce(async () => {
-      h.advance(3_600_001);
+      // An awake page: the timer keeps calling the scheduler while the quote is out.
+      for (let waited = 0; waited < 3_600_001; waited += 50_000) {
+        h.advance(Math.min(50_000, 3_600_001 - waited));
+        await h.controller.tick();
+      }
       return { ...result, expiresAt: 9_000_000 };
     });
     await h.controller.startBot('bot-1');
     await h.controller.tick();
     expect(h.saved()[0].status).toBe('attention');
     expect(h.saved()[0].portfolio.trades).toBe(0);
+  });
+  it('a sleep while waiting for a quote prevents its fill and pauses the bot without a flag', async () => {
+    const h = make();
+    const result = await h.agent.planSwap();
+    h.agent.planSwap.mockImplementationOnce(async () => {
+      // No timer and no block in between: the computer slept.
+      h.advance(3_600_001);
+      return { ...result, expiresAt: 9_000_000 };
+    });
+    await h.controller.startBot('bot-1');
+    await h.controller.tick();
+    await vi.waitFor(() => expect(h.saved()[0].status).toBe('paused'));
+    expect(h.saved()[0].activity[0].message).toBe('bots.events.sessionPaused');
+    expect(h.saved()[0].portfolio.trades).toBe(0);
+    expect(h.controller.error.value).toBe('');
+    expect(h.controller.sessionActiveIds.value).toEqual([]);
   });
   it('market failures suspend execution without reaching signing or paper fill', async () => {
     const h = make();
@@ -3248,13 +3808,85 @@ describe('browser bot orchestration', () => {
     await pending;
     expect(h.saved()[0].status).toBe('stopped');
   });
-  it('storage failures revoke active sessions and report a stable error', async () => {
+  it('storage that keeps failing for half a minute revokes active sessions and reports a stable error', async () => {
     const h = make();
     await h.controller.startBot('bot-1');
-    h.storage.listBots.mockRejectedValueOnce(new Error('db failed sensitive details'));
+    h.live.stop.mockClear();
+    h.storage.listBots.mockRejectedValue(new Error('db failed sensitive details'));
+    for (let i = 0; i < 3; i++) {
+      await h.controller.tick();
+      expect(h.live.stop).not.toHaveBeenCalled();
+      expect(h.controller.sessionActiveIds.value).toEqual(['bot-1']);
+      expect(h.controller.error.value).toBe('');
+      h.advance(10_000);
+    }
     await h.controller.tick();
     expect(h.live.stop).toHaveBeenCalledWith('bot-1');
+    expect(h.controller.sessionActiveIds.value).toEqual([]);
     expect(h.controller.error.value).toBe('bots.errors.operation');
+  });
+
+  it('a bot list that fails once in a turn costs a paper bot neither its run nor a purchase, and buys nothing twice', async () => {
+    /** One minute of a bot that buys once a minute. The `nth` read of the bot list in its first tick fails. */
+    const minute = async (nth: number) => {
+      const h = make();
+      await h.controller.startBot('bot-1');
+      const read = h.storage.listBots.getMockImplementation()!;
+      let made = 0;
+      h.storage.listBots.mockImplementation(async () => {
+        made += 1;
+        if (made === nth) throw new Error('bots.errors.storage');
+        return read();
+      });
+      await h.controller.tick();
+      const reads = made;
+      const { status } = h.saved()[0];
+      const run = { status, sessions: [...h.controller.sessionActiveIds.value], error: h.controller.error.value };
+      for (let i = 0; i < 5; i++) {
+        h.advance(10_000);
+        await h.controller.tick();
+      }
+      const errors = h.saved()[0].activity.filter((item) => item.kind === 'error').length;
+      return { reads, result: { ...run, errors, trades: h.saved()[0].portfolio.trades } };
+    };
+    const control = await minute(0);
+    expect(control.result).toEqual({ status: 'running', sessions: ['bot-1'], error: '', errors: 0, trades: 1 });
+    expect(control.reads).toBeGreaterThan(4);
+    for (let nth = 1; nth <= control.reads; nth++)
+      expect({ nth, ...(await minute(nth)).result }).toEqual({ nth, ...control.result });
+  });
+
+  it.each([
+    ['on the timer', undefined],
+    ['on blocks', 1_000],
+  ])('a paper bot whose turns all end at one read says so after three minutes, %s', async (_name, first) => {
+    // The reads of its turn up to the one before the fill.
+    for (let nth = 1; nth <= 5; nth++) {
+      const h = make();
+      await h.controller.startBot('bot-1');
+      const read = h.storage.listBots.getMockImplementation()!;
+      let made = 0;
+      let failing = true;
+      h.storage.listBots.mockImplementation(async () => {
+        made += 1;
+        if (failing && made === nth) throw new Error('bots.errors.storage');
+        return read();
+      });
+      const seen: boolean[] = [];
+      for (let i = 0; i <= NO_PROGRESS_MS / 6_000; i++) {
+        made = 0;
+        await h.controller.tick(first && first + i);
+        seen.push(h.controller.noProgress.value);
+        h.advance(6_000);
+      }
+      expect({ nth, last: seen.pop(), before: seen.includes(true) }).toEqual({ nth, last: true, before: false });
+      expect(h.saved()[0]).toMatchObject({ status: 'running', portfolio: { trades: 0 } });
+      expect(h.saved()[0].activity.map((item) => item.message)).toEqual(['bots.events.started']);
+      failing = false;
+      await h.controller.tick(first && first + 100);
+      expect(h.saved()[0].portfolio.trades).toBe(1);
+      expect(h.controller.noProgress.value).toBe(false);
+    }
   });
 });
 
@@ -3794,7 +4426,6 @@ describe('run continuity after the tab closes', () => {
     expect(await h.controller.continueRuns()).toEqual(['bot-1']);
     expect(h.live.authorize).toHaveBeenCalledWith(expect.objectContaining({ id: 'bot-1' }), undefined, {
       endsAt: 1_000_000 + 2 * HOUR,
-      reviewed: expect.objectContaining({ id: 'bot-1' }),
     });
   });
 

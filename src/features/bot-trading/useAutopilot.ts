@@ -26,6 +26,7 @@ import { GOAL_EXACT_XOR } from './goal-exact-ledger';
 import { hasGoalExecutionMarker } from './goal-storage';
 import { toCodec } from './amounts';
 import { copyBotGoal } from './goals';
+import { reviewedSettings } from './policy';
 import {
   clearAutopilotWatchCheckpoint,
   copyAutopilotWatchFailure,
@@ -1513,6 +1514,42 @@ export function useAutopilot(deps: AutopilotDependencies) {
     }
   }
 
+  /** A bot that has run before can be started from a review while it is live and its goal has not ended. */
+  const resumable = (bot: BotDefinition): boolean =>
+    bot.mode === 'live' && (!bot.goalState || bot.goalState.outcome === 'active');
+
+  /** Review a copy of the bot as the list shows it. New figures must not appear under a consent already given. */
+  function reviewListed(bot: BotDefinition): void {
+    reviewBot.value = JSON.parse(JSON.stringify(bot)) as BotDefinition;
+  }
+
+  /**
+   * The user consents to the limits that the review shows. The scheduler compares its list with the stored bot, so the
+   * review has to agree with that list. Another window may have edited the bot since the review was opened.
+   */
+  function assertReviewed(reviewed: BotDefinition): void {
+    const listed = trading.bots.value.find((bot) => bot.id === reviewed.id);
+    if (!listed || reviewedSettings(listed) !== reviewedSettings(reviewed)) throw new Error('bots.errors.session');
+  }
+
+  /**
+   * After a refused resume, show the bot as the list has it now: the next press confirms those figures. The scheduler
+   * reads its list again after each refusal. A bot that cannot be started from here any more closes the review, and
+   * only the reason stays.
+   */
+  function reviewAgain(id: string): void {
+    const listed = trading.bots.value.find((bot) => bot.id === id);
+    if (listed && resumable(listed)) {
+      reviewListed(listed);
+      return;
+    }
+    const reason = error.value;
+    // Nothing of this window is starting. The bot may be running in another one, and `cancel` would stop it.
+    startingId = '';
+    cancel();
+    error.value = reason;
+  }
+
   /** Authorize this reviewed budget; built-in wallets unlock once and external wallets retain their own approvals. */
   async function start(value: { password: string }): Promise<void> {
     if (busy.value || !reviewBot.value || (!resuming && !funding.value?.sufficient)) {
@@ -1539,6 +1576,9 @@ export function useAutopilot(deps: AutopilotDependencies) {
         if (!funding.value.sufficient) throw new Error('bots.errors.balance');
         savedId ||= await trading.saveLiveBot(draft);
         if (version !== generation) return;
+      } else {
+        // No wait may come between this and the start: the scheduler takes its own look at the list there.
+        assertReviewed(draft);
       }
       startingId = draft.id;
       await trading.startBot(draft.id, {
@@ -1564,6 +1604,7 @@ export function useAutopilot(deps: AutopilotDependencies) {
         failure(value, 'bots.errors.session');
         if (exactReviewId || (!resuming && value instanceof Error && value.message === 'bots.errors.session'))
           funding.value = null;
+        if (resuming) reviewAgain(draft.id);
       }
     } finally {
       if (startingId === draft.id) startingId = '';
@@ -1575,7 +1616,7 @@ export function useAutopilot(deps: AutopilotDependencies) {
   async function resume(id: string): Promise<void> {
     if (busy.value) return;
     const bot = trading.bots.value.find((entry) => entry.id === id);
-    if (!bot || bot.mode !== 'live' || (bot.goalState && bot.goalState.outcome !== 'active')) return;
+    if (!bot || !resumable(bot)) return;
     if (hasGoalExecutionMarker(bot)) {
       if (!trading.exactGoalAvailable || !trading.resumeGoalReview) {
         error.value = 'bots.errors.research';
@@ -1587,7 +1628,7 @@ export function useAutopilot(deps: AutopilotDependencies) {
     }
     cancel();
     selectedId.value = id;
-    reviewBot.value = JSON.parse(JSON.stringify(bot)) as BotDefinition;
+    reviewListed(bot);
     reviewIdentity = trading.readConnectionIdentity();
     resuming = true;
     funding.value = { sufficient: true, assets: [] };

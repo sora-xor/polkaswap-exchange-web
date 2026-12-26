@@ -60,6 +60,46 @@ afterEach(() => {
 });
 
 describe('QuantStudySummary', () => {
+  it('shows the three first-failure counts per UTC period separately from qualified but idle strategies', async () => {
+    const study = market('0.00');
+    study.folds.forEach((fold, i) => {
+      fold.robust = i < 2 ? 4 : 0;
+      fold.trades = 0;
+      fold.rejections = {
+        tested: 672,
+        insufficientTrades: 600 + i,
+        unprofitable: 70 - i - fold.robust,
+        inconsistent: 2,
+      };
+    });
+    const wrapper = render(study);
+    const values = (key: string) =>
+      wrapper
+        .get(`[data-testid="selection-${key}"]`)
+        .findAll('td')
+        .map((cell) => cell.text());
+    const table = wrapper.get('[data-testid="quant-selection"]');
+    expect(table.get('thead').text()).toContain('Nov 23 – Nov 28');
+    expect(table.text()).toContain('bots.quant.selection.activity {"min":8}');
+    expect(table.text()).toContain('bots.quant.selection.consistency {"min":3,"total":4}');
+    expect(values('tested')).toEqual(['672', '672', '672', '672']);
+    expect(values('insufficientTrades')).toEqual(['600', '601', '602', '603']);
+    expect(values('unprofitable')).toEqual(['66', '65', '68', '67']);
+    expect(values('inconsistent')).toEqual(['2', '2', '2', '2']);
+    expect(values('qualified')).toEqual(['4', '4', '0', '0']);
+    expect(wrapper.get('[data-testid="study-period-0"]').text()).toContain('bots.quant.equity.trades {"count":0}');
+    expect(wrapper.get('[data-testid="study-period-3"]').text()).toContain('bots.quant.equity.idle');
+    await wrapper.get('[data-testid="study-period-3"]').trigger('click');
+    expect(table.get('thead th:last-child').classes()).toContain('inspecting');
+    const legacy = market();
+    legacy.folds[1].rejections = study.folds[1].rejections;
+    await wrapper.setProps({ market: legacy });
+    expect(values('tested')).toEqual(['—', '672', '—', '—']);
+    await wrapper.setProps({ market: market() });
+    expect(wrapper.find('[data-testid="quant-selection"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it('distinguishes a losing sale from a profitable full run and relays clearing the selection', async () => {
     const selected = market();
     selected.walkForward!.fills = [

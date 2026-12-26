@@ -682,7 +682,8 @@
             "trainingCandidate": "stakaon wakaot",
             "unlockResume": "raonem raonem",
             "walletPassword": "walet luksavve",
-            "walletRequired": "konekem gohed falom wakaot walet luksavve gohed falom gohed."
+            "walletRequired": "konekem gohed falom wakaot walet luksavve gohed falom gohed.",
+            "memberNote": "Bot ia hem wak insaed long wanfala kampein. Stopem lelebet o klosim kampein ia long “gohed”."
         },
         "drawdown": "raonem",
         "durationMinutes": "stakaon raonem (wakaot)",
@@ -731,7 +732,8 @@
             "transaction": "gohed transaksen wakaot. raonem raonem netwok fi raonem stakaon gohed gohed gohed.",
             "wallet": "konekem gohed luksavve walet wakaot raonem gohed luksavve akaon luksavve falom.",
             "elsewhere": "Bot ia hem wak long nara tab blong Polkaswap. Iusim tab ya o klosim fastaem.",
-            "runEnded": "Ran ia hem finis. Statem niu ran nomoa."
+            "runEnded": "Ran ia hem finis. Statem niu ran nomoa.",
+            "noProgress": "Olketa bot long tab ia no muv go moa fo 3 minit nao. Olketa tred an olketa sel wea klosim posisen maet leit. Chekim walet blong iu sapos eni rikwest hem open, an chekim konekson blong iu. Sapos mesij ia no go aot, lodem tab ia moa an chekim sapos eni oda no finis yet bifoa iu tred moa."
         },
         "events": {
             "aiRequired": "wakaot luksavve gohed stakaon stakaon",
@@ -747,6 +749,8 @@
             "noAllocation": "luksavve wakaot stakaon gohed luksavve raonem falom",
             "noData": "wakaot luksavve maket raonem",
             "noSignal": "luksavve falom falom",
+            "orderExpired": "Taem blong oda hem finis bifoa hem go insaed long blok. No eni senis an no eni fi.",
+            "orderPending": "Olketa sendem oda. Weitim netwok fo konfemem.",
             "paused": "gohed stakaon",
             "quoteSkipped": "Praes wea olketa givim no kasem mak. No eni senis an no eni fi.",
             "scheduled": "luksavve wakaot",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "Senis long praes insaed {window} aoa anda {value}%",
                 "sell": "stakaon falom"
             },
+            "selection": {
+                "activity": "Namba blong olketa tred hem andanit long {min}",
+                "consistency": "Long {total} pat blong trening, namba blong olketa pat wea mekem profit hem andanit long {min}",
+                "explanation": "Mifala kaontem evri wei blong tred wea mifala no jusim wan taem nomoa, long fas test wea hem no pasim long olketa data blong bifoa.",
+                "profit": "No eni profit bihaen fo peim olketa fi",
+                "title": "Wae mifala no jusim samfala wei blong tred"
+            },
             "session": {
                 "label": "Bot wak fo",
                 "option": "{count}raonem",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "From olketa praes wea mifala sevim · {time}",
             "signalLive": "Mifala chekim long {time}",
+            "smartSimulation": {
+                "carry": "Tred gohed fo affectim praes",
+                "cash": "Averej ritern bihaen fo peim olketa fi",
+                "cost": "Averej fi",
+                "cycles": "Olketa raon wea baem an salem finis",
+                "delay": "Wet fo {min} sekon kasem {max} minit fo tred hem finis",
+                "failures": "Olketa swap wea fail bat fi hem go aot",
+                "idle": "Olketa seson wea no eni samting happen",
+                "liquidity": "Fas test putim pul go bak long mak blong hem evri taem mifala lukim pul. Long mek-tu test, olketa tred gohed fo affectim pul kasem taem olketa risef change.",
+                "open": "Olketa token wea no salem yet",
+                "ordinary": "Putim pul go bak long mak blong hem",
+                "sample": "{sessions} seson blong walet. Evri seson hem {days} de an stat wetem {capital} XOR. Mifala kaontem olketa seson wea no eni samting happen insaed long {approved} seson wea kasem oraet nomoa.",
+                "scope": "{scenarios} difren kaen test wea stat long {starts} difren de. Mifala no kaontem DAI wea no salem yet insaed long ritern.",
+                "through": "Data go kasem {date}",
+                "title": "Test blong Smart (vason bifoa)"
+            },
             "status": {
                 "error": "Mifala no save lodim risalt blong test.",
                 "fees": "Chekim netwok fi blong distaem…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "Smat joinim foa wei fo tred and changem saes blong oda followim maket and olketa fi.",
-                    "name": "Smat"
+                    "name": "Smat (vason bifoa)"
                 },
                 "swing-premium": {
                     "idea": "Hem iusim mak long tri kuata blong olketa niu praes. Sapos difrens blong hae an lou praes long wan de kasem 12%, hem iusim last 24 aoa nomoa. Sapos difrens hem kasem 50%, praes mas go daon moa bifo hem baem.",
@@ -2063,6 +2090,14 @@
             "risk": "Klostu taem hem finis, Smat savve salem and lusim kasem 25% blong valiu blong oda. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
             "splitRisk": "Smart savve salem samting wea hem baem firstaem long tufala haf, an peim wanfala ekstra network fi.",
             "start": "Statim otomatik treding"
+        },
+        "smartPair": {
+            "buys": "Smart lukluk long maket wan taem evri aoa an hem holem wanfala posisen nomoa long wan taem. Hem baem nomoa sapos praes wea go bak long avarij blong 48 aoa bae peim bak oda, evri fi an 3% moa. Oda hem 1 kasem 8 XOR, falom hao praes go daon an hao big pul hem. Hem stop fo baem 2 dei bifoa en. Praes no save go daon big plande taem, so sesen savve finis witaot eni tred.",
+            "choose": "Token fo tred wetem XOR",
+            "intro": "Smart baem {symbol} wetem XOR taem praes go daon big, an hem salem taem praes kam bak long avarij blong 48 aoa.",
+            "name": "Smat",
+            "risk": "No eni samting fo stopem lus. Sapos praes no kam bak bifoa sesen hem finis, iu kipim token ia an iu savve lusim bikfala pat blong valiu blong hem.",
+            "sells": "Smart salem evri samting wea hem holem long wan taem, taem praes hem kam bak long avarij blong 48 aoa an sale ia hem peim oda, evri fi an 3% moa. Sapos sale ia wea muvum praes winim 14%, hem mas weit. Fi blong baem wea no waka hem no kaontem."
         },
         "start": "Stat",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "{count} wakaot gohed gohed gohed luksavve",
             "title": "wakaot",
             "trending": "luksavve",
-            "viewMarket": "gohed maket"
+            "viewMarket": "gohed maket",
+            "all": "maket wakaot",
+            "onlyOpen": "stakaon wakaot falom gohed.",
+            "closesAround": "raonem {date}",
+            "closed": "raonem wakaot"
         },
         "metrics": {
             "closeBlock": "klos gohed",
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "luksavve luksavve",
             "walletYes": "luksavve wakaot",
-            "yourShares": "luksavve stakaon"
+            "yourShares": "luksavve stakaon",
+            "pricePerShare": "{price} luksavve",
+            "ifRight": "gohed {outcome} raonem",
+            "ifRightNote": "falom. gohed raonem luksavve.",
+            "getKusd": "gohed {symbol}",
+            "reportInstead": "falom raonem wakaot? gohed"
         },
         "units": {
             "bytes": "wakaot",
             "shares": "stakaon"
+        },
+        "how": {
+            "choose": "gohed falom stakaon.",
+            "pick": "gohed {yes} luksavve {no}, raonem {symbol}. stakaon gohed raonem luksavve.",
+            "paid": "wakaot falom, raonem stakaon {symbol} gohed maket.",
+            "title": "falom gohed raonem"
+        },
+        "future": {
+            "caption": "stakaon falom gohed. {count} / 100 raonem {outcome}.",
+            "unknown": "luksavve wakaot gohed falom.",
+            "pick": "gohed {outcome}"
+        },
+        "history": {
+            "title": "falom raonem"
         }
     },
     "pool": {

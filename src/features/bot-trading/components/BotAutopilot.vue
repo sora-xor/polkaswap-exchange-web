@@ -785,7 +785,10 @@
         <p v-if="exactProgress.kind === 'legacy' || runtimeStatus === 'running'" class="autopilot-note">
           {{ t('bots.autopilot.session') }}
         </p>
-        <div class="autopilot-actions">
+        <p v-if="displayBot.discoveryCampaignId" class="autopilot-note" data-testid="autopilot-campaign-note">
+          {{ t('bots.discovery.memberNote') }}
+        </p>
+        <div v-else class="autopilot-actions">
           <button
             v-if="goalCompleted && exactProgress.kind === 'legacy'"
             type="button"
@@ -1151,7 +1154,7 @@ const contextPageCountId = useId();
 const contextPages = computed(() => {
   const value = props.desktopContext;
   const pages: string[] = [];
-  for (let start = 0; start < value.length; ) {
+  for (let start = 0; start < value.length;) {
     let end = Math.min(start + 6_000, value.length);
     if (
       end < value.length &&

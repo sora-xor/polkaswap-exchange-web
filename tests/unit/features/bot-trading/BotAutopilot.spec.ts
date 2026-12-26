@@ -2190,6 +2190,7 @@ describe('BotAutopilot', () => {
     const wrapper = render({ stage: 'running', selectedBot: bot, activeIds: [bot.id] });
     expect(wrapper.text()).toContain('bots.status.running');
     expect(wrapper.text()).toContain('bots.swaps');
+    expect(wrapper.find('[data-testid="autopilot-campaign-note"]').exists()).toBe(false);
     await wrapper.get('[data-testid="autopilot-pause"]').trigger('click');
     await wrapper.get('[data-testid="autopilot-stop"]').trigger('click');
     expect(wrapper.emitted('pause')).toEqual([[bot.id]]);
@@ -2200,6 +2201,19 @@ describe('BotAutopilot', () => {
     await wrapper.get('[data-testid="autopilot-resume"]').trigger('click');
     expect(wrapper.emitted('resume')).toEqual([[bot.id]]);
   });
+
+  it.each([{ activeIds: [bot.id] }, { activeIds: [] }])(
+    'offers no controls of its own for a bot of a campaign, active in $activeIds',
+    ({ activeIds }) => {
+      const { goal: _goal, ...withoutGoal } = bot;
+      const member = { ...withoutGoal, discoveryCampaignId: 'campaign-1' };
+      const wrapper = render({ stage: 'running', selectedBot: member, activeIds });
+      expect(wrapper.text()).toContain(bot.name);
+      expect(wrapper.text()).toContain('bots.swaps');
+      expect(wrapper.findAll('.autopilot-running button')).toHaveLength(0);
+      expect(wrapper.get('[data-testid="autopilot-campaign-note"]').text()).toBe('bots.discovery.memberNote');
+    }
+  );
 
   it.each(['target', 'loss', 'expired'] as const)(
     'offers a new goal after %s without silently resuming or resetting the old baseline',

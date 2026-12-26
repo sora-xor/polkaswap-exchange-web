@@ -15,12 +15,14 @@ import {
   validStagedHolding,
   type LiquidationMark,
 } from './liquidation';
+import { isPairAsset } from './pair-policy';
 import { assertMarketQuote, assertSmartRoute, maySplitSale, passesPaperQuotePolicy } from './policy';
 import {
+  isLivePolicy,
+  isPairPolicy,
   isPracticeDai,
   isSuperSmartPolicy,
   usesGuardedRules,
-  usesOrbitRules,
   usesDepthExits,
   usesStagedExits,
 } from './quote-target';
@@ -174,15 +176,21 @@ function assertNode(node: AgentNodeStatus, bot: BotDefinition, previous?: AgentN
 }
 
 /**
- * XYK's no-impact DAI amount already excludes the input fee. Use the matching net
- * XOR numerator for running Smart marks, leaving creation caps unchanged.
+ * XYK's no-impact token amount already excludes the input fee. Use the matching net
+ * XOR numerator for running Smart marks, leaving creation caps unchanged. A pair policy
+ * also gets the pool's reserves, which its size depends on.
  */
-function marketInput(bot: BotDefinition, quote: AgentSwapQuote): { input: FPNumber; guardedImpactPercent?: string } {
+function marketInput(
+  bot: BotDefinition,
+  quote: AgentSwapQuote
+): { input: FPNumber; guardedImpactPercent?: string; pool?: BotCandle['pool'] } {
   const gross = parseBotPrice(quote.amountIn);
+  const pair = isPairPolicy(bot.strategy.quotePolicy);
+  const isToken = pair ? isPairAsset : isPracticeDai;
   const isXor = (asset: BotAsset) =>
     asset.address === XOR.address && asset.decimals === XOR.decimals && asset.symbol === XOR.symbol;
   if (
-    (bot.mode !== 'paper' && !(bot.mode === 'live' && usesOrbitRules(bot.strategy.quotePolicy))) ||
+    (bot.mode !== 'paper' && !(bot.mode === 'live' && isLivePolicy(bot.strategy.quotePolicy))) ||
     bot.status !== 'running' ||
     bot.goal ||
     bot.goalState ||
@@ -190,12 +198,12 @@ function marketInput(bot: BotDefinition, quote: AgentSwapQuote): { input: FPNumb
     bot.strategy.kind !== 'rules' ||
     bot.strategy.positionMode !== 'round-trip' ||
     bot.strategy.exitFloor !== 'quote-target' ||
-    !isSuperSmartPolicy(bot.strategy.quotePolicy) ||
+    !(pair || isSuperSmartPolicy(bot.strategy.quotePolicy)) ||
     !isXor(bot.assetIn) ||
     !isXor(bot.policy.feeAsset) ||
-    !isPracticeDai(bot.assetOut) ||
+    !isToken(bot.assetOut) ||
     !isXor(quote.assetIn) ||
-    !isPracticeDai(quote.assetOut) ||
+    !isToken(quote.assetOut) ||
     quote.execution !== undefined ||
     quote.dexId !== DexId.XOR ||
     !Array.isArray(quote.liquiditySources) ||
@@ -226,14 +234,23 @@ function marketInput(bot: BotDefinition, quote: AgentSwapQuote): { input: FPNumb
   )
     return { input: gross };
   if (
-    !usesGuardedRules(bot.strategy.quotePolicy) ||
+    !(pair || usesGuardedRules(bot.strategy.quotePolicy)) ||
     bot.policy.maxTradeCodec[XOR.address] !== quote.amountInMeta.codec ||
     toCodec(quote.request.slippageTolerance, 18) !== toCodec(bot.policy.slippagePercent, 18)
   )
     return { input: net };
   // The same verified route and ceiling supply both the fee-free mark and a conservative depth estimate.
   const ideal = codec(quote.raw.amountWithoutImpact);
-  const shortfall = ideal - codec(quote.raw.amount);
+  const amount = codec(quote.raw.amount);
+  const shortfall = ideal - amount;
+  if (pair) {
+    // For a net input n, the pool pays T·n/(X+n) and the price alone pays T·n/X. Both together give X and T.
+    if (!shortfall) return { input: net };
+    const paid = codec(net.toCodecString());
+    const xor = (paid * amount) / shortfall;
+    if (!xor) return { input: net };
+    return { input: net, pool: { xorCodec: xor.toString(), tokenCodec: ((ideal * xor) / paid).toString() } };
+  }
   const impact = (shortfall * 100n * 10n ** 18n + ideal - 1n) / ideal;
   return { input: net, guardedImpactPercent: fromCodec(impact.toString(), 18) };
 }
@@ -269,6 +286,10 @@ export async function fetchBotMarketSnapshot(
         side: 'input',
         slippageTolerance: bot.policy.slippagePercent,
         quoteTimeoutMs: TIMEOUT_MS,
+        // A pair bot reads the reserves of its own pool from this quote. Its orders still take the best route.
+        ...(isPairPolicy(bot.strategy.quotePolicy)
+          ? { dexId: DexId.XOR, liquiditySource: LiquiditySourceTypes.XYKPool }
+          : {}),
       });
       assertMarketQuote(quote, input, output, amount);
       return quote;
@@ -292,7 +313,7 @@ export async function fetchBotMarketSnapshot(
     }
     const elapsed = Date.now() - startedAt;
     if (elapsed < 0 || elapsed >= TIMEOUT_MS) throw new Error('bots.errors.stale');
-    const { input, guardedImpactPercent } = marketInput(bot, pair);
+    const { input, guardedImpactPercent, pool } = marketInput(bot, pair);
     const close = decimalRatio(input, parseBotPrice(pair.amountWithoutImpact));
     const feeClose = fee
       ? decimalRatio(parseBotPrice(fee.amountWithoutImpact), parseBotPrice(fee.amountIn))
@@ -305,6 +326,7 @@ export async function fetchBotMarketSnapshot(
       close: close.toString(),
       feeClose: feeClose.toString(),
       ...(guardedImpactPercent === undefined ? {} : { guardedImpactPercent }),
+      ...(pool ? { pool } : {}),
     };
   } catch (error) {
     if (error instanceof Error && /^bots\.errors\.[A-Za-z]+$/.test(error.message)) throw error;

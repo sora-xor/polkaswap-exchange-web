@@ -85,7 +85,7 @@
         />
         <circle class="pricing-curve__state-dot" data-polkamarkt-outcome="NO" :cx="currentX" :cy="currentNoY" r="6" />
         <circle class="pricing-curve__state-dot" data-polkamarkt-outcome="YES" :cx="currentX" :cy="currentYesY" r="7" />
-        <text class="pricing-curve__state-label" :x="currentStateLabelX" :y="currentStateLabelY">
+        <text class="pricing-curve__state-label" :x="currentStateLabelX" :y="STATE_LABEL_Y" text-anchor="middle">
           {{ t('polkamarkt.curve.currentState') }}
         </text>
 
@@ -118,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-/** @file Always-visible pricing curve for market details and trade tickets; compact only changes spacing. */
+/** @file Always-visible pricing curve of a market; compact only changes spacing. */
 import { computed } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
@@ -154,6 +154,7 @@ const Y_AXIS_LABEL_X = 30;
 const X_TICK_LABEL_Y = CHART_PADDING_TOP + PLOT_HEIGHT + 20;
 const X_AXIS_LABEL_Y = CHART_PADDING_TOP + PLOT_HEIGHT + 43;
 const DEMAND_CUE_LABEL_Y = CHART_HEIGHT - 8;
+const STATE_LABEL_Y = CHART_PADDING_TOP - 11;
 const quoteGridValues = [0, 0.25, 0.5, 0.75, 1] as const;
 const demandGridValues = [0, 25, 50, 75, 100] as const;
 const curvePoints = pricingCurvePoints();
@@ -184,10 +185,8 @@ const hasPosition = computed(
 const currentX = computed(() => (hasPosition.value ? demandX(position.value.yesDemand ?? 50) : demandX(50)));
 const currentYesY = computed(() => (hasPosition.value ? quoteY(position.value.yesQuote ?? 0.5) : quoteY(0.5)));
 const currentNoY = computed(() => (hasPosition.value ? quoteY(position.value.noQuote ?? 0.5) : quoteY(0.5)));
-const currentStateLabelX = computed(() => clamp(currentX.value + 10, PLOT_LEFT + 10, PLOT_RIGHT - 100));
-const currentStateLabelY = computed(() =>
-  clamp(Math.min(currentYesY.value, currentNoY.value) - 12, 16, CHART_HEIGHT - 58)
-);
+/** Centered above the marker line, where neither curve can run through the words. */
+const currentStateLabelX = computed(() => clamp(currentX.value, PLOT_LEFT + 60, PLOT_RIGHT - 60));
 
 const formatPercent = (value?: number): string =>
   value === undefined ? t('polkamarkt.notIndexed') : `${value.toFixed(1).replace(/\.0$/, '')}%`;
@@ -232,7 +231,6 @@ const curveMetrics = computed(() => [
   display: grid;
   gap: $inner-spacing-medium;
   min-width: 0;
-  margin-bottom: $inner-spacing-big;
 
   &--compact {
     gap: $inner-spacing-small;
@@ -280,6 +278,8 @@ const curveMetrics = computed(() => [
     display: block;
     width: 100%;
     height: auto;
+    // The axes run left to right in every language; otherwise labels anchor on the wrong side and leave the plot.
+    direction: ltr;
   }
 
   &__plot-bg {

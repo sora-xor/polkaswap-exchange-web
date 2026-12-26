@@ -33,6 +33,7 @@ function row(id: string, state: BotRunItem['state']): BotRunItem {
     returnPercent: null,
     account: '',
     needsPassword: false,
+    campaign: false,
   };
 }
 
@@ -138,6 +139,24 @@ describe('BotRunsButton', () => {
     await router.push('/bots');
     await flushPromises();
     expect(wrapper.find('[data-testid="bot-runs-panel"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('shows a bot of a campaign without its own controls and still opens it', async () => {
+    mocks.runs.items.value = [
+      { ...row('a', 'running'), campaign: true },
+      { ...row('b', 'open'), campaign: true },
+    ];
+    const wrapper = await render();
+    await wrapper.get('[data-testid="bot-runs-button"]').trigger('click');
+    expect(wrapper.get('[data-testid="bot-run-campaign-a"]').text()).toBe('bots.discovery.memberNote');
+    expect(wrapper.find('[data-testid="bot-run-pause-a"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="bot-run-stop-a"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="bot-run-stop-b"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="bot-run-status-b"]').text()).toBe('bots.status.paused');
+    await wrapper.get('[data-testid="bot-run-open-b"]').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe('/bots/my-bots?bot=b');
     wrapper.unmount();
   });
 

@@ -64,7 +64,8 @@ describe('a start against the record that another window left', () => {
 
   it('refuses a run whose goal ended in another window', async () => {
     const read = drawdownBot({ status: 'paused' });
-    await refused(read, { ...read, goalState: ended(read) });
+    const stored = { ...read, goalState: ended(read) };
+    expect(await start(read, stored)).toEqual({ result: 'bots.errors.goalComplete', bot: stored });
   });
 
   it('refuses a run whose goal was reset, though it is paused as before', async () => {
@@ -141,9 +142,9 @@ describe('goal progress that the browser refused to store', () => {
     expect(db.writes()).toBe(0);
   });
 
-  it('is kept when the browser has closed the database connection', async () => {
+  it.each([1, 2])('is kept after %i closed database connections', async (failures) => {
     const { bot, db, high } = setup();
-    let closed = true;
+    let closed = failures;
     const { factory } = db;
     const closing = {
       open: () => {
@@ -157,7 +158,7 @@ describe('goal progress that the browser refused to store', () => {
           outer.result = {
             transaction: (...args: unknown[]) => {
               if (!closed) return transaction(...args);
-              closed = false;
+              closed--;
               throw new DOMException('The connection is closing.', 'InvalidStateError');
             },
           };
@@ -167,8 +168,11 @@ describe('goal progress that the browser refused to store', () => {
       },
     } as unknown as IDBFactory;
     const storage = createBotStorage(closing);
-    await expect(storage.saveGoalProgress(bot.id, bot.goal!, high)).rejects.toThrow('The connection is closing.');
+    const write = storage.saveGoalProgress(bot.id, bot.goal!, high);
+    if (failures === 1) await expect(write).resolves.toBe(true);
+    else await expect(write).rejects.toThrow('bots.errors.storage');
     expect(await shownPeak(storage)).toBe('110');
+    expect(db.read().bots[0].goalState?.peakValue).toBe('110');
   });
 
   it('does not hide the bots when it no longer fits a bot that was edited meanwhile', async () => {

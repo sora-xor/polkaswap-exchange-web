@@ -95,6 +95,8 @@ export const MAX_IMPACT_CEILING = 20;
  * drawdown-tolerant, so the observed walk-forward drawdown is disclosed before deployment.
  */
 export const QUANT_MIN_TRAIN_TRADES = 8;
+/** Equal segments of each training window, independent of the number of test folds. */
+export const QUANT_TRAIN_SEGMENTS = 4;
 export const QUANT_MIN_POSITIVE_QUARTERS = 3;
 /** Deployment gate on chained out-of-sample folds. */
 export const QUANT_MIN_OOS_TRADES = 6;
@@ -284,12 +286,22 @@ export interface QuantFailedFill {
   reason: 'failed' | 'slippage';
 }
 
+/** Training counts before a test period. Each strategy is counted at its first failed check only. */
+export interface QuantFoldRejections {
+  tested: number;
+  insufficientTrades: number;
+  unprofitable: number;
+  inconsistent: number;
+}
+
 export interface QuantFold {
   startAt: number;
   endAt: number;
   candidateId: string | null;
   family: QuantFamily | null;
   robust: number;
+  /** Older study results have no breakdown. The three rejection counts plus robust equal tested. */
+  rejections?: QuantFoldRejections;
   returnPercent: string;
   trades: number;
   /** Token price change over the same hours, from exact spot closes. */
@@ -309,7 +321,11 @@ export interface QuantCadence {
 }
 
 /** Summarise trading episodes from chronological fills over a span of blind days. */
-export function quantCadence(fills: readonly QuantFill[], startAt: number, endAt: number): QuantCadence {
+export function quantCadence(
+  fills: readonly Pick<QuantFill, 'side' | 'timestamp'>[],
+  startAt: number,
+  endAt: number
+): QuantCadence {
   const episodes: { start: number; end: number }[] = [];
   let previous: QuantFill['side'] = 'sell';
   for (const fill of fills) {
@@ -1088,6 +1104,7 @@ function track(chained: QuantScreenChain, value: number): void {
 interface Selection {
   candidate: QuantCandidate | null;
   robust: number;
+  rejections: QuantFoldRejections;
   robustIds: Set<string>;
   /** Ranking-only training return per candidate, used for visual ordering. */
   scores: Map<string, number>;
@@ -1103,10 +1120,11 @@ function select(
   costs: QuantScreenCosts,
   cache: QuantScreenCache
 ): Selection {
-  const quarter = Math.floor(cutoff / 4);
+  const quarter = Math.floor(cutoff / QUANT_TRAIN_SEGMENTS);
   let best: { candidate: QuantCandidate; score: number } | null = null;
   let backtests = 0;
   const robustIds = new Set<string>();
+  const rejections = { tested: candidates.length, insufficientTrades: 0, unprofitable: 0, inconsistent: 0 };
   const scores = new Map<string, number>();
   for (const candidate of candidates) {
     const signals = screenQuantSignals(market, candidate, cache);
@@ -1114,16 +1132,26 @@ function select(
     const full = screenQuantReplay(market, signals, amount, 0, cutoff, costs);
     backtests++;
     scores.set(candidate.id, full.ret);
-    if (full.trades < QUANT_MIN_TRAIN_TRADES || full.ret <= 0) continue;
+    if (full.trades < QUANT_MIN_TRAIN_TRADES) {
+      rejections.insufficientTrades++;
+      continue;
+    }
+    if (full.ret <= 0) {
+      rejections.unprofitable++;
+      continue;
+    }
     let positive = 0;
     let worst = Infinity;
-    for (let part = 0; part < 4; part++) {
+    for (let part = 0; part < QUANT_TRAIN_SEGMENTS; part++) {
       const result = screenQuantReplay(market, signals, amount, part * quarter, (part + 1) * quarter, costs);
       backtests++;
       if (result.ret > 0) positive++;
       worst = Math.min(worst, result.ret);
     }
-    if (positive < QUANT_MIN_POSITIVE_QUARTERS) continue;
+    if (positive < QUANT_MIN_POSITIVE_QUARTERS) {
+      rejections.inconsistent++;
+      continue;
+    }
     robustIds.add(candidate.id);
     const score = full.ret - 0.5 * full.mdd + worst;
     if (!best || score > best.score) best = { candidate, score };
@@ -1131,6 +1159,7 @@ function select(
   return {
     candidate: best?.candidate ?? null,
     robust: robustIds.size,
+    rejections,
     robustIds,
     scores,
     killed: candidates.length - robustIds.size,
@@ -2601,6 +2630,7 @@ export async function runQuantLoop(
         candidateId: chosen.candidate?.id ?? null,
         family: chosen.candidate?.family ?? null,
         robust: chosen.robust,
+        rejections: chosen.rejections,
         returnPercent: replay.returnPercent,
         trades: replay.trades,
         priceChangePercent: quantPriceChange(market, start, end),

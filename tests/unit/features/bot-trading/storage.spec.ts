@@ -391,7 +391,14 @@ describe('bot durable allocation policy', () => {
     expect(bot.portfolio.trades).toBe(0);
   });
   it.each([
-    { success: true, outputCodec: '2000000000000000000', status: 'confirmed', trades: 1, input: '9000000000000000000', value: '12.4' },
+    {
+      success: true,
+      outputCodec: '2000000000000000000',
+      status: 'confirmed',
+      trades: 1,
+      input: '9000000000000000000',
+      value: '12.4',
+    },
     { success: false, outputCodec: '0', status: 'failed', trades: 0, input: '10000000000000000000', value: '9.4' },
   ] as const)('durably accounts a finalized $status fee overrun and a retry after reload only once', (caseName) => {
     const bot = executionBot();
@@ -460,6 +467,16 @@ describe('bot durable allocation policy', () => {
     const ledger = { bots: [bot], orders: [] };
     saveBotRecord(ledger, { ...structuredClone(bot), status: 'running' });
     expect(ledger.bots[0].status).toBe('stopped');
+  });
+  it.each([
+    ['attention', 'paused', 'attention'],
+    ['running', 'paused', 'paused'],
+    ['running', 'attention', 'attention'],
+  ] as const)('a stored %s live bot that is saved as %s ends as %s', (stored, status, expected) => {
+    const bot = { ...executionBot(), status: stored };
+    const ledger = { bots: [bot], orders: [] };
+    saveBotRecord(ledger, { ...structuredClone(bot), status });
+    expect(ledger.bots[0].status).toBe(expected);
   });
   it('fails closed when IndexedDB is unavailable', async () => {
     await expect(createBotStorage(undefined).listBots()).rejects.toThrow('bots.errors.storage');

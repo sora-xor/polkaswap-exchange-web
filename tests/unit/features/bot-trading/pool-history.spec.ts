@@ -9,7 +9,8 @@ import {
 import type { BotAsset } from '@/features/bot-trading/types';
 import { botFixture } from './fixtures';
 
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
 }));
 

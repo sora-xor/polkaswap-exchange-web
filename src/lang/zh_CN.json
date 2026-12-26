@@ -682,7 +682,8 @@
             "trainingCandidate": "训练结果",
             "unlockResume": "解锁活动",
             "walletPassword": "钱包密码",
-            "walletRequired": "连接内置 SORA 钱包以批准实时交易。"
+            "walletRequired": "连接内置 SORA 钱包以批准实时交易。",
+            "memberNote": "此机器人在活动中运行。请在“发现”中暂停或关闭该活动。"
         },
         "drawdown": "回撤",
         "durationMinutes": "会话时长（分钟）",
@@ -731,7 +732,8 @@
             "transaction": "交易失败。已收取的网络手续费会计入账本。",
             "wallet": "请连接匹配的钱包并解锁现有账户后启动。",
             "elsewhere": "此机器人正在另一个 Polkaswap 标签页中运行。请使用那个标签页，或先将其关闭。",
-            "runEnded": "本次会话已结束。请改为开始新的会话。"
+            "runEnded": "本次会话已结束。请改为开始新的会话。",
+            "noProgress": "此标签页中的机器人已有 3 分钟没有进展。交易和平仓卖出可能会延迟。请检查钱包中是否有待处理的请求，并检查网络连接。如果此消息一直显示，请重新加载标签页，并在再次交易前检查是否有未完成的订单。"
         },
         "events": {
             "aiRequired": "等待 AI 建议",
@@ -747,6 +749,8 @@
             "noAllocation": "没有可用于此交易的已分配代币",
             "noData": "等待市场数据",
             "noSignal": "无交易信号",
+            "orderExpired": "订单在进入区块前已过期。未执行兑换，也未收取费用。",
+            "orderPending": "订单已发送。正在等待网络最终确认。",
             "paused": "交易已暂停",
             "quoteSkipped": "报价未达到目标。未执行兑换，也未收取费用。",
             "scheduled": "计划买入",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "{window} 小时涨跌幅低于 {value}%",
                 "sell": "满足以下条件时卖出"
             },
+            "selection": {
+                "activity": "交易次数少于 {min} 次",
+                "consistency": "{total} 个训练期中，盈利的不足 {min} 个",
+                "explanation": "每个被淘汰的策略只统计一次，归入其在历史数据上首次未通过的检查项。",
+                "profit": "扣除手续费后无利润",
+                "title": "策略被淘汰的原因"
+            },
             "session": {
                 "label": "运行时长",
                 "option": "{count}天",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "基于已保存的价格 · {time}",
             "signalLive": "检查于 {time}",
+            "smartSimulation": {
+                "carry": "交易影响持续保留",
+                "cash": "扣除手续费后的平均收益率",
+                "cost": "平均手续费",
+                "cycles": "已完成的买卖周期",
+                "delay": "执行延迟为 {min} 秒至 {max} 分钟",
+                "failures": "已扣费的失败兑换",
+                "idle": "无交易的会话",
+                "liquidity": "第一种模拟在每个观测点将资金池重置为当时记录的状态。第二种模拟保留交易对资金池的影响，直到储备量发生变化。",
+                "open": "未卖出的持仓",
+                "ordinary": "重置资金池",
+                "sample": "共 {sessions} 次钱包会话，每次持续 {days} 天，初始资金为 {capital} XOR。无交易会话的统计范围为 {approved} 次已获批的会话。",
+                "scope": "共 {scenarios} 种情景，涵盖 {starts} 个起始日期。计算收益率时不计入未卖出的 DAI。",
+                "through": "数据截至 {date}",
+                "title": "Smart 模拟（旧版）"
+            },
             "status": {
                 "error": "无法加载测试结果。",
                 "fees": "正在查询当前网络手续费…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "“智能”结合四种策略，根据市场行情和手续费调整订单金额。",
-                    "name": "智能"
+                    "name": "智能（旧版）"
                 },
                 "swing-premium": {
                     "idea": "以近期价格的上四分位数为参考。日内振幅达到 12% 时，仅使用过去 24 小时的数据。振幅达到 50% 时，需要更大的折价才会买入。",
@@ -2063,6 +2090,14 @@
             "risk": "临近到期时，“智能”可能亏损卖出，亏损可达订单金额的 25%。你也可能仍持有未卖出的 DAI，遭受更大损失。",
             "splitRisk": "Smart 可能分两次卖出首次买入的资产，并额外支付一次网络费。",
             "start": "开启自动交易"
+        },
+        "smartPair": {
+            "buys": "“智能”每小时检查一次，同一时间只持有一个仓位。只有当价格回到 48 小时均价时能收回订单金额、全部费用并多出 3%，才会买入。每笔订单为 1 至 8 XOR，取决于跌幅和资金池大小。结束前 2 天停止买入。大跌并不常见，所以一次会话可能没有任何交易。",
+            "choose": "与 XOR 交易的代币",
+            "intro": "“智能”在大跌后用 XOR 买入 {symbol}，等价格回到 48 小时均价时卖出。",
+            "name": "智能",
+            "risk": "没有止损。如果会话结束前价格没有回升，代币会留在你手中，你可能损失其大部分价值。",
+            "sells": "当价格回到 48 小时均价，且卖出所得足以覆盖订单金额、全部费用并多出 3% 时，“智能”会一次卖出全部仓位。如果卖出会使价格变动超过 14%，就必须等待。失败买入的费用不计算在内。"
         },
         "start": "启动",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "{count} 市场符合当前过滤条件",
             "title": "市场",
             "trending": "体积",
-            "viewMarket": "查看市场"
+            "viewMarket": "查看市场",
+            "all": "所有市场",
+            "onlyOpen": "这是目前唯一开放的市场。",
+            "closesAround": "预计在 {date} 前后关闭",
+            "closed": "已关闭的市场"
         },
         "metrics": {
             "closeBlock": "关闭区块",
@@ -4153,7 +4192,7 @@
         },
         "status": {
             "active": "活跃",
-            "closed": "Closed",
+            "closed": "已关闭",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "你的份额"
+            "yourShares": "你的份额",
+            "pricePerShare": "每份 {price}",
+            "ifRight": "如果{outcome}获胜，你将得到",
+            "ifRightNote": "估算值，之后的交易会改变它。",
+            "getKusd": "获取 {symbol}",
+            "reportInstead": "结果已经揭晓？提交报告"
         },
         "units": {
             "bytes": "字节",
             "shares": "股份"
+        },
+        "how": {
+            "choose": "选择一个关于未来的问题。",
+            "pick": "选择{yes}或{no}，用 {symbol} 支付。市场关闭前可以再卖出。",
+            "paid": "如果你猜对了，就和其他猜对的人一起分享市场里的 {symbol}。",
+            "title": "如何运作"
+        },
+        "future": {
+            "caption": "每条线都是一种可能的未来。100 条中有 {count} 条通向{outcome}。",
+            "unknown": "这个市场的概率暂时无法获取。",
+            "pick": "选择{outcome}"
+        },
+        "history": {
+            "title": "概率走势"
         }
     },
     "pool": {

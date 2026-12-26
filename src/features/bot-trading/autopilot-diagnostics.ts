@@ -28,6 +28,7 @@ const BOT_ERROR_NAMES = new Set([
   'jevStrategyUnsupported',
   'model',
   'network',
+  'noProgress',
   'operation',
   'pending',
   'policy',

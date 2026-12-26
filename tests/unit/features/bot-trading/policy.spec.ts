@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   assertPreparedContext,
   assertQuote,
+  consentIdentity,
   passesPaperQuotePolicy,
   EXTENDED_SESSION_MAX_MS,
+  reviewedSettings,
   SESSION_MAX_MS,
   validatePolicy,
 } from '@/features/bot-trading/policy';
@@ -346,5 +348,59 @@ describe('session lifetime policy', () => {
     const malformed = ruleBot();
     (malformed as { extendedSession?: unknown }).extendedSession = 'yes';
     expect(() => validatePolicy(malformed)).toThrow('bots.errors.policy');
+  });
+});
+
+describe('what a page shows of a bot for the decision to start it', () => {
+  const GOAL = { title: 'Grow', targetReturnPercent: '50', maxLossPercent: '5', durationMs: 43_200_000 };
+  const RUN = { startedAt: 1, baselineValue: '100', lastValue: '100', returnPercent: '0', outcome: 'active' as const };
+  const goalBot = () => ({ ...executionBot(), goal: { ...GOAL }, goalState: { ...RUN } });
+
+  it('leaves out the account and the network, which a start fills in itself', () => {
+    const bot = goalBot();
+    const elsewhere = { ...bot, account: 'paper', network: 'paper' };
+    expect(reviewedSettings(elsewhere)).toBe(reviewedSettings(bot));
+    // A consent to a live run still names them.
+    expect(consentIdentity(elsewhere)).not.toBe(consentIdentity(bot));
+  });
+
+  it('leaves out what a run changes itself: its status, its log, its holdings and the progress of its goal', () => {
+    const bot = goalBot();
+    const later = structuredClone(bot);
+    later.name = 'Renamed';
+    later.status = 'paused';
+    later.activity.unshift({ id: 'a', timestamp: 2, kind: 'status', message: 'bots.events.paused' });
+    later.portfolio.holdings[bot.assetIn.address] = '1';
+    Object.assign(later.goalState, { lastValue: '103', peakValue: '104', returnPercent: '3' });
+    expect(reviewedSettings(later)).toBe(reviewedSettings(bot));
+  });
+
+  it.each<[string, (bot: ReturnType<typeof goalBot>) => void]>([
+    ['mode', (bot) => void (bot.mode = bot.mode === 'live' ? 'paper' : 'live')],
+    ['order limit', (bot) => void (bot.policy.maxTradeCodec[bot.assetIn.address] = toCodec('9', 18))],
+    ['slippage limit', (bot) => void (bot.policy.slippagePercent = '0.7')],
+    ['strategy', (bot) => void (bot.strategy = { ...bot.strategy, intervalMs: bot.strategy.intervalMs + 1 })],
+    ['asset to buy', (bot) => void (bot.assetOut = { ...bot.assetOut, address: '0xother' })],
+    ['allocation', (bot) => void (bot.portfolio.initial[bot.assetIn.address] = '1')],
+    ['loss limit of the goal', (bot) => void (bot.goal.maxLossPercent = '50')],
+    ['start of the run of the goal', (bot) => void (bot.goalState.startedAt += 1)],
+    ['opening value of the run of the goal', (bot) => void (bot.goalState.baselineValue = '90')],
+    [
+      'run of the goal, which another copy does not have',
+      (bot) => void delete (bot as { goalState?: unknown }).goalState,
+    ],
+  ])('covers the %s', (_name, change) => {
+    const bot = goalBot();
+    const changed = structuredClone(bot);
+    change(changed);
+    expect(reviewedSettings(changed)).not.toBe(reviewedSettings(bot));
+  });
+
+  it('cannot be formed for settings that the consent identity cannot be formed for', () => {
+    const broken = executionBot();
+    broken.strategy.quotePolicy = 'smart-v10';
+    broken.policy.maxPriceImpactPercent = '0';
+    expect(() => consentIdentity(broken)).toThrow('bots.errors.policy');
+    expect(() => reviewedSettings(broken)).toThrow('bots.errors.policy');
   });
 });

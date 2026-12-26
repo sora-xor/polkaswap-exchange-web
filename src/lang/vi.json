@@ -682,7 +682,8 @@
             "trainingCandidate": "Kết quả đào tạo",
             "unlockResume": "Mở khóa chiến dịch",
             "walletPassword": "Mật khẩu ví",
-            "walletRequired": "Kết nối ví SORA tích hợp để phê duyệt giao dịch trực tiếp."
+            "walletRequired": "Kết nối ví SORA tích hợp để phê duyệt giao dịch trực tiếp.",
+            "memberNote": "Bot này đang chạy trong một chiến dịch. Hãy tạm dừng hoặc đóng chiến dịch trong “Khám phá”."
         },
         "drawdown": "Mức sụt giảm",
         "durationMinutes": "Thời lượng phiên (phút)",
@@ -731,7 +732,8 @@
             "transaction": "Giao dịch thất bại. Phí mạng đã tính được ghi trong sổ giao dịch.",
             "wallet": "Kết nối ví phù hợp và mở khóa tài khoản hiện tại để bắt đầu.",
             "elsewhere": "Bot này đang chạy ở một thẻ Polkaswap khác. Hãy dùng thẻ đó hoặc đóng nó trước.",
-            "runEnded": "Phiên này đã kết thúc. Hãy bắt đầu một phiên mới."
+            "runEnded": "Phiên này đã kết thúc. Hãy bắt đầu một phiên mới.",
+            "noProgress": "Bot trong thẻ này không có tiến triển trong 3 phút. Giao dịch và lệnh bán để đóng vị thế có thể bị trễ. Hãy kiểm tra xem ví của bạn có yêu cầu nào đang mở không và kiểm tra kết nối. Nếu thông báo này không biến mất, hãy tải lại thẻ và kiểm tra xem có lệnh nào chưa hoàn tất không trước khi giao dịch lại."
         },
         "events": {
             "aiRequired": "Đang chờ đề xuất AI",
@@ -747,6 +749,8 @@
             "noAllocation": "Không có token được phân bổ cho giao dịch này",
             "noData": "Đang chờ dữ liệu thị trường",
             "noSignal": "Không có tín hiệu giao dịch",
+            "orderExpired": "Lệnh hết hạn trước khi vào khối. Không có giao dịch hoán đổi và không mất phí.",
+            "orderPending": "Đã gửi lệnh. Đang chờ mạng xác nhận hoàn tất.",
             "paused": "Đã tạm dừng giao dịch",
             "quoteSkipped": "Báo giá chưa đạt mục tiêu. Không có giao dịch hoán đổi và không mất phí.",
             "scheduled": "Mua theo lịch",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "Thay đổi giá {window} giờ thấp hơn {value}%",
                 "sell": "Bán khi"
             },
+            "selection": {
+                "activity": "Ít hơn {min} giao dịch",
+                "consistency": "Có lãi trong chưa đến {min} trên {total} giai đoạn huấn luyện",
+                "explanation": "Mỗi chiến lược bị loại chỉ được tính một lần, tại tiêu chí đầu tiên không đạt khi kiểm tra trên dữ liệu trước đó.",
+                "profit": "Không có lãi sau khi trừ phí",
+                "title": "Lý do chiến lược bị loại"
+            },
             "session": {
                 "label": "Chạy trong",
                 "option": "{count} ngày",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "Theo giá đã lưu · {time}",
             "signalLive": "Kiểm tra lúc {time}",
+            "smartSimulation": {
+                "carry": "Duy trì tác động giao dịch",
+                "cash": "Lợi suất trung bình sau phí",
+                "cost": "Phí trung bình",
+                "cycles": "Chu kỳ mua và bán đã hoàn tất",
+                "delay": "Độ trễ thực hiện từ {min} giây đến {max} phút",
+                "failures": "Lượt hoán đổi thất bại vẫn mất phí",
+                "idle": "Phiên không giao dịch",
+                "liquidity": "Mô phỏng thứ nhất đặt lại bể thanh khoản ở mỗi lần quan sát. Mô phỏng thứ hai giữ nguyên tác động của giao dịch cho đến khi lượng dự trữ thay đổi.",
+                "open": "Vị thế chưa bán",
+                "ordinary": "Đặt lại bể thanh khoản",
+                "sample": "{sessions} phiên ví, mỗi phiên kéo dài {days} ngày với số dư ban đầu là {capital} XOR. Số phiên không giao dịch được tính trong {approved} phiên đã được phê duyệt.",
+                "scope": "{scenarios} kịch bản với {starts} ngày bắt đầu khác nhau. Lợi suất không bao gồm DAI chưa bán.",
+                "through": "Dữ liệu đến {date}",
+                "title": "Mô phỏng Smart (phiên bản trước)"
+            },
             "status": {
                 "error": "Không tải được kết quả thử nghiệm.",
                 "fees": "Đang kiểm tra phí mạng hiện tại…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "Thông minh kết hợp bốn chiến lược và điều chỉnh quy mô lệnh theo điều kiện thị trường và phí.",
-                    "name": "Thông minh"
+                    "name": "Thông minh (phiên bản trước)"
                 },
                 "swing-premium": {
                     "idea": "Dùng tứ phân vị trên của giá gần đây. Khi biên độ ngày đạt 12%, chỉ dùng dữ liệu 24 giờ qua. Khi biên độ đạt 50%, cần mức chiết khấu lớn hơn.",
@@ -2063,6 +2090,14 @@
             "risk": "Gần cuối phiên, Thông minh có thể bán lỗ tới 25% giá trị lệnh. Bạn có thể còn giữ DAI chưa bán được và lỗ nhiều hơn.",
             "splitRisk": "Smart có thể bán lượng mua lần đầu thành hai đợt và trả thêm một khoản phí mạng.",
             "start": "Bắt đầu giao dịch tự động"
+        },
+        "smartPair": {
+            "buys": "Thông minh kiểm tra mỗi giờ một lần và mỗi lúc chỉ giữ một vị thế. Bot chỉ mua khi việc giá trở lại mức trung bình 48 giờ sẽ bù được giá trị lệnh, mọi khoản phí và thêm 3%. Mỗi lệnh từ 1 đến 8 XOR, tùy mức giảm và quy mô pool. Bot ngừng mua 2 ngày trước khi kết thúc. Giá hiếm khi giảm mạnh nên phiên có thể kết thúc mà không có giao dịch nào.",
+            "choose": "Token giao dịch với XOR",
+            "intro": "Thông minh dùng XOR mua {symbol} sau khi giá giảm mạnh và bán khi giá trở lại mức trung bình 48 giờ.",
+            "name": "Thông minh",
+            "risk": "Không có lệnh cắt lỗ. Nếu giá không hồi phục trước khi phiên kết thúc, bạn vẫn giữ token và có thể mất phần lớn giá trị của nó.",
+            "sells": "Thông minh bán toàn bộ vị thế một lần, khi giá đã trở lại mức trung bình 48 giờ và tiền bán bù được giá trị lệnh, mọi khoản phí và thêm 3%. Lệnh bán làm giá thay đổi hơn 14% phải chờ. Phí của các lệnh mua thất bại không được tính."
         },
         "start": "Bắt đầu",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "{count} thị trường phù hợp với các bộ lọc hiện tại",
             "title": "Thị trường",
             "trending": "khối lượng",
-            "viewMarket": "Xem thị trường"
+            "viewMarket": "Xem thị trường",
+            "all": "Tất cả thị trường",
+            "onlyOpen": "Đây là thị trường duy nhất đang mở lúc này.",
+            "closesAround": "Đóng vào khoảng {date}",
+            "closed": "Thị trường đã đóng"
         },
         "metrics": {
             "closeBlock": "Đóng khối",
@@ -4153,7 +4192,7 @@
         },
         "status": {
             "active": "Đang hoạt động",
-            "closed": "Closed",
+            "closed": "Đã đóng",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Cổ phần của bạn"
+            "yourShares": "Cổ phần của bạn",
+            "pricePerShare": "{price} mỗi cổ phần",
+            "ifRight": "Bạn nhận được nếu {outcome} thắng",
+            "ifRightNote": "Ước tính. Các giao dịch sau sẽ làm thay đổi con số này.",
+            "getKusd": "Nhận {symbol}",
+            "reportInstead": "Đã biết kết quả? Hãy báo cáo"
         },
         "units": {
             "bytes": "byte",
             "shares": "cổ phiếu"
+        },
+        "how": {
+            "choose": "Chọn một câu hỏi về tương lai.",
+            "pick": "Chọn {yes} hoặc {no} và trả bằng {symbol}. Bạn có thể bán lại trước khi thị trường đóng.",
+            "paid": "Nếu bạn đúng, bạn chia {symbol} của thị trường với tất cả những người cũng đúng.",
+            "title": "Cách hoạt động"
+        },
+        "future": {
+            "caption": "Mỗi đường là một tương lai có thể xảy ra. {count} trên 100 kết thúc ở {outcome}.",
+            "unknown": "Chưa có xác suất cho thị trường này.",
+            "pick": "Chọn {outcome}"
+        },
+        "history": {
+            "title": "Xác suất theo thời gian"
         }
     },
     "pool": {

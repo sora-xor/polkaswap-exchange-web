@@ -27,6 +27,9 @@
       <p class="bot-run-status" :data-testid="`bot-run-status-${item.id}`">
         <strong>{{ stateLabel(item) }}</strong> {{ stateDetail(item) }}
       </p>
+      <p v-if="item.campaign" class="bot-run-status" :data-testid="`bot-run-campaign-${item.id}`">
+        {{ t('bots.discovery.memberNote') }}
+      </p>
       <form
         v-if="passwordFor === item.id"
         class="bot-run-password"
@@ -42,7 +45,7 @@
           <button type="button" @click="passwordFor = ''">{{ t('bots.goals.cancel') }}</button>
         </div>
       </form>
-      <div v-else class="bot-run-actions">
+      <div v-else-if="!item.campaign || ['open', 'attention'].includes(item.state)" class="bot-run-actions">
         <button
           v-if="['running', 'elsewhere', 'continuing'].includes(item.state)"
           type="button"
@@ -80,7 +83,13 @@
         >
           {{ t('bots.runs.open') }}
         </button>
-        <button type="button" :disabled="busy" :data-testid="`bot-run-stop-${item.id}`" @click="emit('stop', item.id)">
+        <button
+          v-if="!item.campaign"
+          type="button"
+          :disabled="busy"
+          :data-testid="`bot-run-stop-${item.id}`"
+          @click="emit('stop', item.id)"
+        >
           {{ t('bots.stop') }}
         </button>
       </div>
@@ -99,7 +108,8 @@ defineOptions({ name: 'BotRunList' });
 
 /**
  * Saved bot runs with their state in plain words and the controls that apply: Pause, Resume or
- * Continue, Connect account, Open and Stop. Used by the top bar and the Bots page. It never stores
+ * Continue, Connect account, Open and Stop. Used by the top bar and the Bots page. A bot of a
+ * Discovery campaign offers only Open, with a note that the campaign controls it. It never stores
  * a password: the field is read once on submit, cleared, and passed to the `resume` handler.
  */
 const props = defineProps<{
@@ -167,7 +177,9 @@ function stateLabel(item: BotRunItem): string {
   }
 }
 
+/** What the state means for the user. A campaign's bot keeps only facts: its note says what to do instead. */
 function stateDetail(item: BotRunItem): string {
+  if (item.campaign && !['running', 'elsewhere', 'attention'].includes(item.state)) return '';
   const until = time(item.endsAt);
   switch (item.state) {
     case 'running':

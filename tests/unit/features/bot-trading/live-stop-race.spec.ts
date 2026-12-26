@@ -312,8 +312,9 @@ describe('a Pause that meets an order which was never sent', () => {
     here.next.signature = () => there.controller.pauseBot('bot-1');
     await here.controller.tick();
     expect(app.db.read().orders).toMatchObject([{ status: 'failed', unbroadcast: true }]);
-    // This window reports its own unsent order as a fault. Either way the bot waits for the user.
-    expect(await laterOn([here, there])).toEqual({ ...staysPaused, status: 'attention' });
+    // A fault cannot replace the manual pause marker or authorize a retry in either window.
+    expect(await laterOn([here, there])).toEqual(staysPaused);
+    expect(app.bot()!.activity.find((entry) => entry.kind === 'status')?.message).toBe('bots.events.paused');
   });
 
   it.each([
@@ -430,13 +431,17 @@ describe('a start that nothing interrupts', () => {
     expect(here.controller.error.value).toBe('bots.errors.wallet');
   });
 
-  it('refuses a Stop in the other window while this one holds the account, and says so there', async () => {
+  it('keeps the pause even when this window holds the account and the other cannot finish a Stop', async () => {
     app = browser(interruptedBot());
     const here = await app.openPage();
     const there = await app.openPage();
     here.next.wallet = () => there.controller.stopBot('bot-1').catch(() => undefined);
-    await here.controller.startBot('bot-1', CONTINUED);
+    await expect(here.controller.startBot('bot-1', CONTINUED)).rejects.toThrow('bots.errors.session');
     expect(there.controller.error.value).toBe('bots.errors.busy');
-    expect(app.bot()!.status).toBe('running');
+    expect(app.bot()!.status).toBe('paused');
+    expect(app.bot()!.activity.find((entry) => entry.kind === 'status')?.message).toBe('bots.events.paused');
+    expect(await here.controller.continueRuns()).toEqual([]);
+    await here.controller.tick();
+    expect(here.sign).not.toHaveBeenCalled();
   });
 });

@@ -682,7 +682,8 @@
             "trainingCandidate": "訓練結果",
             "unlockResume": "解鎖活動",
             "walletPassword": "錢包密碼",
-            "walletRequired": "連接內建 SORA 錢包以批准即時交易。"
+            "walletRequired": "連接內建 SORA 錢包以批准即時交易。",
+            "memberNote": "此機器人在活動中執行。請在「發現」中暫停或關閉該活動。"
         },
         "drawdown": "回撤",
         "durationMinutes": "會話時長（分鐘）",
@@ -731,7 +732,8 @@
             "transaction": "交易失敗。已收取的網路手續費會計入帳本。",
             "wallet": "請連接匹配的錢包並解鎖現有帳戶後啓動。",
             "elsewhere": "此機器人正在另一個 Polkaswap 分頁中執行。請使用那個分頁，或先將其關閉。",
-            "runEnded": "本次工作階段已結束。請改為開始新的工作階段。"
+            "runEnded": "本次工作階段已結束。請改為開始新的工作階段。",
+            "noProgress": "此分頁中的機器人已有 3 分鐘沒有進展。交易和平倉賣出可能會延遲。請檢查錢包中是否有待處理的請求，並檢查網路連線。如果此訊息一直顯示，請重新載入分頁，並在再次交易前檢查是否有未完成的訂單。"
         },
         "events": {
             "aiRequired": "等待 AI 建議",
@@ -747,6 +749,8 @@
             "noAllocation": "沒有可用於此交易的已分配代幣",
             "noData": "等待市場資料",
             "noSignal": "無交易信號",
+            "orderExpired": "訂單在進入區塊前已過期。未執行兌換，也未收取費用。",
+            "orderPending": "訂單已送出。正在等待網路最終確認。",
             "paused": "交易已暫停",
             "quoteSkipped": "報價未達目標。未執行兌換，也未收取費用。",
             "scheduled": "計劃買入",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "{window} 小時漲跌幅低於 {value}%",
                 "sell": "符合以下條件時賣出"
             },
+            "selection": {
+                "activity": "交易次數少於 {min} 次",
+                "consistency": "{total} 個訓練期間中，獲利的不足 {min} 個",
+                "explanation": "每個被淘汰的策略只計算一次，歸入該策略以歷史資料測試時第一個未通過的檢查項目。",
+                "profit": "扣除手續費後未獲利",
+                "title": "策略被淘汰的原因"
+            },
             "session": {
                 "label": "執行期間",
                 "option": "{count}天",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "依據已儲存的價格 · {time}",
             "signalLive": "檢查於 {time}",
+            "smartSimulation": {
+                "carry": "持續保留交易影響",
+                "cash": "扣除手續費後的平均報酬率",
+                "cost": "平均手續費",
+                "cycles": "已完成的買賣週期",
+                "delay": "執行延遲為 {min} 秒至 {max} 分鐘",
+                "failures": "已扣費的失敗兌換",
+                "idle": "未交易的工作階段",
+                "liquidity": "第一種模擬在每個觀測點將資金池重設為當時記錄的狀態。第二種模擬保留交易對資金池的影響，直到儲備量改變。",
+                "open": "尚未賣出的部位",
+                "ordinary": "重設資金池",
+                "sample": "共 {sessions} 個錢包工作階段，每個為期 {days} 天，起始資金為 {capital} XOR。未交易的工作階段僅統計自 {approved} 個已核准的工作階段。",
+                "scope": "共 {scenarios} 種情境，涵蓋 {starts} 個起始日期。計算報酬率時不計入尚未賣出的 DAI。",
+                "through": "資料截至 {date}",
+                "title": "Smart 模擬（舊版）"
+            },
             "status": {
                 "error": "無法載入測試結果。",
                 "fees": "正在查詢目前的網路手續費…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "「智慧」結合四種策略，依市場狀況和手續費調整訂單金額。",
-                    "name": "智慧"
+                    "name": "智慧（舊版）"
                 },
                 "swing-premium": {
                     "idea": "以近期價格的上四分位數為基準。日內振幅達到 12% 時，僅使用過去 24 小時的資料。振幅達到 50% 時，需要更大的折價才會買入。",
@@ -2063,6 +2090,14 @@
             "risk": "接近到期時，「智慧」可能虧損賣出，虧損可達訂單金額的 25%。你也可能仍持有未賣出的 DAI，承受更大的損失。",
             "splitRisk": "Smart 可能分兩次賣出首次買入的資產，並額外支付一次網路費。",
             "start": "啟動自動交易"
+        },
+        "smartPair": {
+            "buys": "「智慧」每小時檢查一次，同一時間只持有一個部位。只有當價格回到 48 小時均價時能收回訂單金額、全部費用並多出 3%，才會買入。每筆訂單為 1 至 8 XOR，取決於跌幅和資金池大小。結束前 2 天停止買入。大跌並不常見，所以一次工作階段可能沒有任何交易。",
+            "choose": "與 XOR 交易的代幣",
+            "intro": "「智慧」在大跌後用 XOR 買入 {symbol}，等價格回到 48 小時均價時賣出。",
+            "name": "智慧",
+            "risk": "沒有停損。如果工作階段結束前價格沒有回升，代幣會留在你手中，你可能損失其大部分價值。",
+            "sells": "當價格回到 48 小時均價，且賣出所得足以涵蓋訂單金額、全部費用並多出 3% 時，「智慧」會一次賣出全部部位。如果賣出會使價格變動超過 14%，就必須等待。失敗買入的費用不計算在內。"
         },
         "start": "啓動",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "{count} 市场符合当前过滤条件",
             "title": "市場",
             "trending": "體積",
-            "viewMarket": "查看市場"
+            "viewMarket": "查看市場",
+            "all": "所有市場",
+            "onlyOpen": "這是目前唯一開放的市場。",
+            "closesAround": "預計在 {date} 前後關閉",
+            "closed": "已關閉的市場"
         },
         "metrics": {
             "closeBlock": "關閉區塊",
@@ -4153,7 +4192,7 @@
         },
         "status": {
             "active": "活躍",
-            "closed": "Closed",
+            "closed": "已關閉",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "你的份額"
+            "yourShares": "你的份額",
+            "pricePerShare": "每份 {price}",
+            "ifRight": "如果{outcome}獲勝，你將得到",
+            "ifRightNote": "估算值，之後的交易會改變它。",
+            "getKusd": "取得 {symbol}",
+            "reportInstead": "結果已經揭曉？提交回報"
         },
         "units": {
             "bytes": "位元組",
             "shares": "股份"
+        },
+        "how": {
+            "choose": "選擇一個關於未來的問題。",
+            "pick": "選擇{yes}或{no}，用 {symbol} 支付。市場關閉前可以再賣出。",
+            "paid": "如果你猜對了，就和其他猜對的人一起分享市場裡的 {symbol}。",
+            "title": "如何運作"
+        },
+        "future": {
+            "caption": "每條線都是一種可能的未來。100 條中有 {count} 條通向{outcome}。",
+            "unknown": "這個市場的機率暫時無法取得。",
+            "pick": "選擇{outcome}"
+        },
+        "history": {
+            "title": "機率走勢"
         }
     },
     "pool": {

@@ -268,10 +268,19 @@ export function browser(bot: BotDefinition, options: BrowserOptions = {}) {
     } as unknown as AgentTradingDependencies);
 
     const storage = createBotStorage(db.factory);
-    const { saveBot } = storage;
+    const { saveBot, pauseBot, addUsage } = storage;
     storage.saveBot = async (...args) => {
       await during('save');
       return saveBot(...args);
+    };
+    // Pause and provider costs now have their own atomic paths in the ledger.
+    storage.pauseBot = async (...args) => {
+      await during('save');
+      return pauseBot!(...args);
+    };
+    storage.addUsage = async (...args) => {
+      await during('save');
+      return addUsage!(...args);
     };
     let signed = 0;
     const tx = {
@@ -279,7 +288,7 @@ export function browser(bot: BotDefinition, options: BrowserOptions = {}) {
       method: { section: 'liquidityProxy', method: 'swap', toHex: () => '0x1234' },
       paymentInfo: async () => partialFee,
       isSigned: true,
-      era: { isMortalEra: true, asMortalEra: { period: { toNumber: () => 64 } } },
+      era: { isMortalEra: true, asMortalEra: { period: { toNumber: () => 64 }, phase: { toNumber: () => 42 } } },
       signer: { toString: () => owner },
       hash: { toHex: () => `0x${signed.toString(16).padStart(64, '0')}` },
       send: async (callback: (result: unknown) => void) => {

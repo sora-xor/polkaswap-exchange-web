@@ -15,7 +15,8 @@ import {
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
 
 // Public Lab links validate complete asset identifiers.
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
   DAI: { address: '0x0200060000000000000000000000000000000000000000000000000000000000', symbol: 'DAI', decimals: 18 },
   VAL: { address: '0x0200040000000000000000000000000000000000000000000000000000000000', symbol: 'VAL', decimals: 18 },

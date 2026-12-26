@@ -12,7 +12,8 @@ import { goalQualificationDigest } from '@/features/bot-trading/goal-qualificati
 import { metadataFixtureCanonical, metadataFixtureDigest } from '../../../fixtures/bots/goal-bundle-metadata';
 
 vi.unmock('@polkadot/util-crypto');
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
 }));
 let original: Awaited<ReturnType<typeof createGoalBundleEpisodeFixture>>;

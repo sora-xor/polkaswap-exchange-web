@@ -126,6 +126,7 @@ class Connection {
     // other keys from its storage cache, which inherits the provider TTL (30 s by default).
     // Once an idle key expires, the next change decodes it as empty (no LP tokens, zero
     // balance) and pools vanish until reload. `null` disables expiry; capacity still bounds it.
+    // The repository's rpc-provider patch keeps failed calls out of that cache, so they are sent again.
     const provider = new WsProvider(endpoint, providerAutoConnectMs, {}, undefined, undefined, null);
 
     const options = { ...apiOptions, provider, noInitWarn: true };

@@ -682,7 +682,8 @@
             "trainingCandidate": "Résultat de la formation",
             "unlockResume": "Campagne de déverrouillage",
             "walletPassword": "Mot de passe du portefeuille",
-            "walletRequired": "Connectez le portefeuille SORA intégré pour approuver le trading en direct."
+            "walletRequired": "Connectez le portefeuille SORA intégré pour approuver le trading en direct.",
+            "memberNote": "Ce bot fonctionne dans une campagne. Suspendez ou fermez la campagne dans « Découvrez »."
         },
         "drawdown": "Repli maximal",
         "durationMinutes": "Durée de session (minutes)",
@@ -731,7 +732,8 @@
             "transaction": "La transaction a échoué. Les frais réseau facturés figurent dans le registre.",
             "wallet": "Connectez le portefeuille correspondant et déverrouillez le compte existant.",
             "elsewhere": "Ce bot fonctionne dans un autre onglet Polkaswap. Utilisez cet onglet ou fermez-le d’abord.",
-            "runEnded": "Cette session est terminée. Lancez plutôt une nouvelle session."
+            "runEnded": "Cette session est terminée. Lancez plutôt une nouvelle session.",
+            "noProgress": "Les bots de cet onglet n’avancent plus depuis 3 minutes. Les transactions et les ventes qui ferment une position peuvent avoir du retard. Vérifiez si une demande est ouverte dans votre portefeuille et vérifiez votre connexion. Si ce message reste affiché, rechargez l’onglet et vérifiez s’il reste des ordres non terminés avant de trader à nouveau."
         },
         "events": {
             "aiRequired": "En attente d’une proposition IA",
@@ -747,6 +749,8 @@
             "noAllocation": "Aucun jeton alloué pour cette opération",
             "noData": "En attente des données de marché",
             "noSignal": "Aucun signal de transaction",
+            "orderExpired": "L’ordre a expiré avant d’être inclus dans un bloc. Aucun échange ni frais.",
+            "orderPending": "Ordre envoyé. En attente de sa finalisation par le réseau.",
             "paused": "Trading suspendu",
             "quoteSkipped": "La cotation était inférieure à l’objectif. Aucun échange ni frais.",
             "scheduled": "Achat programmé",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "Variation du prix sur {window} h inférieure à {value}%",
                 "sell": "Vendre quand"
             },
+            "selection": {
+                "activity": "Moins de {min} transactions",
+                "consistency": "Bénéfice sur moins de {min} des {total} périodes d’entraînement",
+                "explanation": "Chaque stratégie écartée est comptée une seule fois, au premier test auquel elle a échoué sur les données antérieures.",
+                "profit": "Aucun bénéfice après déduction des frais",
+                "title": "Pourquoi des stratégies ont été écartées"
+            },
             "session": {
                 "label": "Durée",
                 "option": "{count} j",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "D’après les prix enregistrés · {time}",
             "signalLive": "Vérifié le {time}",
+            "smartSimulation": {
+                "carry": "Impact persistant",
+                "cash": "Rendement moyen après frais",
+                "cost": "Frais moyens",
+                "cycles": "Cycles d’achat et de vente terminés",
+                "delay": "Délais d’exécution de {min} s à {max} min",
+                "failures": "Échanges échoués avec frais",
+                "idle": "Sessions sans activité",
+                "liquidity": "La première simulation réinitialise le pool à chaque observation. La seconde conserve l’effet des transactions jusqu’à ce que les réserves changent.",
+                "open": "Positions non vendues",
+                "ordinary": "Réinitialisation du pool",
+                "sample": "{sessions} sessions de portefeuille de {days} jours chacune, avec un capital initial de {capital} XOR par session. Les sessions sans activité sont comptées parmi les {approved} sessions approuvées.",
+                "scope": "{scenarios} scénarios répartis sur {starts} dates de départ. Le rendement exclut les DAI non vendus.",
+                "through": "Données jusqu’au {date}",
+                "title": "Simulation de Smart (version précédente)"
+            },
             "status": {
                 "error": "Impossible de charger les résultats des tests.",
                 "fees": "Vérification des frais réseau actuels…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "Intelligent combine quatre stratégies et adapte le montant des ordres au marché et aux frais.",
-                    "name": "Intelligent"
+                    "name": "Intelligent (version précédente)"
                 },
                 "swing-premium": {
                     "idea": "Utilise le quartile supérieur des cours récents. Dès que l’amplitude journalière atteint 12 %, seules les dernières 24 h comptent. À partir de 50 %, une décote plus importante est nécessaire.",
@@ -2063,6 +2090,14 @@
             "risk": "À l’approche de l’échéance, Intelligent peut vendre à perte jusqu’à 25 % du montant de l’ordre. Il peut vous rester des DAI invendus et vos pertes peuvent être plus élevées.",
             "splitRisk": "Smart peut revendre le premier achat en deux fois et payer des frais de réseau supplémentaires.",
             "start": "Lancer le trading automatique"
+        },
+        "smartPair": {
+            "buys": "Intelligent vérifie le marché une fois par heure et ne détient qu’une position à la fois. Il n’achète que si un retour à la moyenne sur 48 heures rembourserait l’ordre, tous les frais et 3 % de plus. Les ordres vont de 1 à 8 XOR, selon la baisse et la taille du pool. Il n’achète plus 2 jours avant la fin. Les fortes baisses sont rares : une session peut se terminer sans aucun échange.",
+            "choose": "Jeton à échanger contre XOR",
+            "intro": "Intelligent achète des {symbol} avec des XOR après une forte baisse et les vend quand le prix revient à sa moyenne sur 48 heures.",
+            "name": "Intelligent",
+            "risk": "Il n’y a pas de stop-loss. Si le prix ne remonte pas avant la fin de la session, vous gardez le jeton et pouvez perdre la plus grande partie de sa valeur.",
+            "sells": "Intelligent vend toute la position en une fois, quand le prix est revenu à la moyenne sur 48 heures et que la vente couvre l’ordre, tous les frais et 3 % de plus. Une vente qui ferait bouger le prix de plus de 14 % doit attendre. Les frais des achats échoués ne sont pas comptés."
         },
         "start": "Démarrer",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "{count} marchés correspondent aux filtres actuels",
             "title": "Marchés",
             "trending": "Volume",
-            "viewMarket": "Voir le marché"
+            "viewMarket": "Voir le marché",
+            "all": "Tous les marchés",
+            "onlyOpen": "C'est le seul marché ouvert en ce moment.",
+            "closesAround": "Clôture vers le {date}",
+            "closed": "Marchés fermés"
         },
         "metrics": {
             "closeBlock": "Fermer le bloc",
@@ -4153,7 +4192,7 @@
         },
         "status": {
             "active": "Actif",
-            "closed": "Closed",
+            "closed": "Fermé",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Vos parts"
+            "yourShares": "Vos parts",
+            "pricePerShare": "{price} par part",
+            "ifRight": "Vous recevez si {outcome} gagne",
+            "ifRightNote": "Estimation. Les transactions suivantes la modifient.",
+            "getKusd": "Obtenir des {symbol}",
+            "reportInstead": "Le résultat est déjà connu ? Signalez-le"
         },
         "units": {
             "bytes": "octets",
             "shares": "actions"
+        },
+        "how": {
+            "choose": "Choisissez une question sur l'avenir.",
+            "pick": "Choisissez {yes} ou {no} et payez en {symbol}. Vous pouvez revendre avant la clôture du marché.",
+            "paid": "Si vous avez raison, vous partagez les {symbol} du marché avec tous ceux qui avaient raison aussi.",
+            "title": "Comment ça marche"
+        },
+        "future": {
+            "caption": "Chaque ligne est un avenir possible. {count} sur 100 finissent par {outcome}.",
+            "unknown": "Les probabilités de ce marché ne sont pas encore disponibles.",
+            "pick": "Choisir {outcome}"
+        },
+        "history": {
+            "title": "Probabilité au fil du temps"
         }
     },
     "pool": {

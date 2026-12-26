@@ -192,6 +192,28 @@ describe('bot run host', () => {
     expect(runs.failure.value).toBeNull();
   });
 
+  it('marks the bots of a campaign and never pauses, resumes or stops one of them on its own', async () => {
+    const state = trading([
+      saved({ id: 'member', mode: 'live', status: 'paused', activity: [closed], discoveryCampaignId: 'campaign-1' }),
+      saved({ id: 'own', mode: 'live', status: 'paused', activity: [closed] }),
+    ]);
+    const { runs } = host(state);
+    expect(runs.items.value.map((item) => [item.id, item.state, item.campaign])).toEqual([
+      ['member', 'open', true],
+      ['own', 'password', false],
+    ]);
+    expect(await runs.pause('member')).toBe(false);
+    expect(await runs.resume('member', 'secret')).toBe(false);
+    expect(await runs.stop('member')).toBe(false);
+    expect(state.pauseBot).not.toHaveBeenCalled();
+    expect(state.startBot).not.toHaveBeenCalled();
+    expect(state.stopBot).not.toHaveBeenCalled();
+    // Nothing was tried, so the row shows no error.
+    expect(runs.failure.value).toBeNull();
+    expect(await runs.pause('own')).toBe(true);
+    expect(state.pauseBot).toHaveBeenCalledExactlyOnceWith('own');
+  });
+
   it('stops listening when disposed', async () => {
     const state = trading();
     const { runs, remove } = host(state);

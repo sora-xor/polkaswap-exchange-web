@@ -24,6 +24,8 @@ import {
   acceptsRecoveryBid,
   adaptiveRepeats,
   bidImpactLimit,
+  isLivePolicy,
+  isPairPolicy,
   isAdaptivePolicy,
   usesGuardedRules,
   usesOrbitRules,
@@ -73,6 +75,16 @@ import {
   xorTargetReached,
   type QuoteReference,
 } from './quote-target';
+import {
+  PAIR_IMPACT_PERCENT,
+  PAIR_MAX_ORDER_XOR,
+  PAIR_PROBE_XOR,
+  acceptsPairFill,
+  isPairAsset,
+  pairSignal,
+  validPairLedger,
+} from './pair-policy';
+import { PAIR_MARGIN_BPS, PAIR_WINDOW, type PairPool } from './pair-rule';
 import { evaluateStrategyRules, parseStrategyRules, requiredRuleCandles, roundTripBand } from './strategy-rules';
 import type {
   BacktestResult,
@@ -98,21 +110,22 @@ const SMART_MAINNET = '0x7e4e32d0feafd4f9c9414b0be86373f9a1efa904809b683453a9af6
 
 /** Live Smart retains the exact policy reviewed for that session, including resumed Orbit sessions. */
 export function isLiveSmart(bot: BotDefinition): boolean {
-  return bot.mode === 'live' && usesOrbitRules(bot.strategy.quotePolicy);
+  return bot.mode === 'live' && isLivePolicy(bot.strategy.quotePolicy);
 }
 
 /** Pin Smart to the exact preset, funding and mainnet review, including both directional costs. */
 function validateLiveSmart(bot: BotDefinition): void {
   const { strategy: s, policy, portfolio, research } = bot;
   const entry = s.rules?.entry.conditions[0];
+  const pair = isPairPolicy(s.quotePolicy);
   if (
     s.kind !== 'rules' ||
     s.exitFloor !== 'quote-target' ||
     s.positionMode !== 'round-trip' ||
     entry?.kind !== 'deviation' ||
-    entry.window !== 168 ||
-    entry.threshold !== '50' ||
-    s.amount !== '3' ||
+    entry.window !== (pair ? PAIR_WINDOW : 168) ||
+    entry.threshold !== (pair ? '0' : '50') ||
+    s.amount !== (pair ? PAIR_MAX_ORDER_XOR : '3') ||
     s.intervalMs !== 6_000 ||
     s.direction !== 'below' ||
     s.threshold !== '' ||
@@ -134,6 +147,7 @@ function validateLiveSmart(bot: BotDefinition): void {
     policy.slippagePercent !== '0.5' ||
     typeof policy.maxPriceImpactPercent !== 'string' ||
     !/^(?:[2-9]|1[0-9]|20)$/.test(policy.maxPriceImpactPercent) ||
+    (pair && policy.maxPriceImpactPercent !== PAIR_IMPACT_PERCENT) ||
     (usesStagedExits(s.quotePolicy) && percent(policy.maxPriceImpactPercent).gt(percent('5'))) ||
     policy.feeBudgetCodec !== toCodec('2', XOR.decimals) ||
     portfolio.initial[XOR.address] !== toCodec('10', XOR.decimals) ||
@@ -181,7 +195,7 @@ function validateLiveSmart(bot: BotDefinition): void {
     bot.createdAt - research.endAt >= HOUR + 4 * 60_000 ||
     !fees ||
     fees.genesisHash !== bot.network ||
-    fees.amountIn !== s.amount ||
+    fees.amountIn !== (pair ? PAIR_PROBE_XOR : s.amount) ||
     !Number.isSafeInteger(fees.blockNumber) ||
     fees.blockNumber <= 0 ||
     !/^0x[0-9a-f]{64}$/i.test(fees.blockHash) ||
@@ -423,6 +437,18 @@ export function validateStrategy(bot: BotDefinition, replay?: ReplayFees): void 
     throw new Error('bots.errors.strategy');
   if (isSmartPolicy(s.quotePolicy) && (bot.assetIn.symbol !== XOR.symbol || !isPracticeDai(bot.assetOut)))
     throw new Error('bots.errors.strategy');
+  // Saved closes carry no pool depth, so a pair policy never runs in the shared close-only replays.
+  if (
+    isPairPolicy(s.quotePolicy) &&
+    (replay ||
+      s.exitFloor !== 'quote-target' ||
+      s.positionMode !== 'round-trip' ||
+      bot.assetIn.symbol !== XOR.symbol ||
+      !isPairAsset(bot.assetOut) ||
+      codec(toCodec(s.amount, XOR.decimals)) !== codec(toCodec(PAIR_MAX_ORDER_XOR, XOR.decimals)) ||
+      !validPairLedger(bot))
+  )
+    throw new Error('bots.errors.strategy');
   if (isDynamicPolicy(s.quotePolicy) && !validFlexLot(bot, codec(toCodec(s.amount, XOR.decimals)), replay))
     throw new Error('bots.errors.strategy');
   // A full exit may only spend inventory acquired by this bot, never an opening allocation.
@@ -528,7 +554,7 @@ export function assertReplayCadence(
   candles: readonly BotCandle[],
   interval: 'hour' | 'day' = 'hour'
 ): void {
-  if (!isSuperSmartPolicy(strategy.quotePolicy)) return;
+  if (!isSuperSmartPolicy(strategy.quotePolicy) && !isPairPolicy(strategy.quotePolicy)) return;
   const hour = 3_600_000;
   if (
     interval !== 'hour' ||
@@ -783,6 +809,11 @@ function flexOrder(bot: BotDefinition, reference: QuoteReference, maximum: bigin
   return order > 0n && order <= maximum ? order : 0n;
 }
 
+/** Reserves from a verified quote. Without them a pair policy can only hold. */
+function pairPool(pool: BotCandle['pool']): PairPool | undefined {
+  return pool && { xor: codec(pool.xorCodec), token: codec(pool.tokenCodec) };
+}
+
 /**
  * Evaluate one deterministic signal. `close` is assetOut's price in assetIn.
  * The caller updates lastTradeAt only after a fill; proposals never imply execution.
@@ -792,7 +823,8 @@ export function evaluateStrategy(
   candles: BotCandle[],
   now: number,
   replayFees?: ReplayFees,
-  guardedImpactPercent?: string
+  guardedImpactPercent?: string,
+  pool?: BotCandle['pool']
 ): {
   proposal: TradeProposal;
   state: StrategyState;
@@ -850,6 +882,31 @@ export function evaluateStrategy(
     return hold('bots.events.interval');
   if (bot.state.lastTradeAt > 0 && now - bot.state.lastTradeAt < bot.strategy.intervalMs) {
     return hold('bots.events.interval');
+  }
+  if (isPairPolicy(bot.strategy.quotePolicy)) {
+    const tail = observed.slice(-PAIR_WINDOW);
+    assertReplayCadence(bot.strategy, tail);
+    const closes = tail.map((candle) => BigInt(toCodec(candle.close, PRECISION)));
+    const signal = pairSignal(bot, closes, pairPool(pool), now);
+    if (signal.action === 'hold') return hold(signal.reason, signal.blocked);
+    const asset = signal.action === 'buy' ? bot.assetIn : bot.assetOut;
+    return {
+      proposal: {
+        action: signal.action,
+        amount: fromCodec(signal.amountCodec, asset.decimals),
+        reason: signal.reason,
+      },
+      state,
+      ...(signal.reference
+        ? {
+            quoteReference: {
+              price36: signal.reference.average,
+              bufferPercent: PAIR_MARGIN_BPS / 100n,
+              pair: signal.reference,
+            },
+          }
+        : {}),
+    };
   }
   if (bot.strategy.kind === 'ai') return hold('bots.events.aiRequired');
   const price = parseBotPrice(latest.close);
@@ -1115,6 +1172,8 @@ export function acceptsPaperQuote(
     validateStrategy(bot);
   }
   const policy = bot.strategy.quotePolicy;
+  if (isPairPolicy(policy))
+    return !replay && validPairLedger(bot) && acceptsPairFill(bot, fill, reference?.pair, clock);
   const { trades, openLotFeeCodec: paid } = bot.portfolio;
   const momentum = isMomentumPolicy(policy);
   let remainingMs: number | undefined;
@@ -1402,6 +1461,16 @@ export function applyPaperFill(bot: BotDefinition, fill: PaperFill, replay?: Rep
   if (codec(fill.inputCodec) > codec(policy.maxTradeCodec[fill.inputAsset] ?? '0'))
     throw new Error('bots.errors.policy');
   const flex = isDynamicPolicy(bot.strategy.quotePolicy);
+  const pair = isPairPolicy(bot.strategy.quotePolicy);
+  if (
+    pair &&
+    (replay ||
+      !validPairLedger(bot) ||
+      (fill.inputAsset === assetOut.address
+        ? fill.inputCodec !== portfolio.holdings[assetOut.address]
+        : codec(portfolio.holdings[assetOut.address] ?? '0') > 0n))
+  )
+    throw new Error('bots.errors.policy');
   const staged = usesStagedExits(bot.strategy.quotePolicy);
   const saleImpact = replay?.sell.priceImpactPercent ?? fill.priceImpactPercent;
   const maximum = flex ? codec(toCodec(bot.strategy.amount, XOR.decimals)) : 0n;
@@ -1453,7 +1522,7 @@ export function applyPaperFill(bot: BotDefinition, fill: PaperFill, replay?: Rep
   if (bot.mode === 'paper' && (bot.strategy.exitFloor === 'lot-cost' || bot.strategy.exitFloor === 'quote-target')) {
     if (fill.inputAsset === assetIn.address) {
       next.openLotFeeCodec = fill.feeCodec;
-      if (flex) next.openLotPrincipalCodec = fill.inputCodec;
+      if (flex || pair) next.openLotPrincipalCodec = fill.inputCodec;
     } else if (staged) {
       recordSmartSale(
         next,
@@ -1467,15 +1536,19 @@ export function applyPaperFill(bot: BotDefinition, fill: PaperFill, replay?: Rep
       );
     } else if (holdings[assetOut.address] === '0') {
       delete next.openLotFeeCodec;
-      if (flex) delete next.openLotPrincipalCodec;
+      if (flex || pair) delete next.openLotPrincipalCodec;
     }
   }
-  if (usesGuardedRules(bot.strategy.quotePolicy) && (!portfolio.trades || portfolio.guardPeakCodec !== undefined)) {
+  if (
+    (pair || usesGuardedRules(bot.strategy.quotePolicy)) &&
+    (!portfolio.trades || portfolio.guardPeakCodec !== undefined)
+  ) {
     const peak = codec(portfolio.guardPeakCodec ?? portfolio.initial[XOR.address]);
     const cash = codec(holdings[XOR.address]);
     next.guardPeakCodec = (cash > peak ? cash : peak).toString();
   }
   if (flex && !validFlexLot({ ...bot, portfolio: next }, maximum, replay)) throw new Error('bots.errors.policy');
+  if (pair && !validPairLedger({ ...bot, portfolio: next })) throw new Error('bots.errors.policy');
   return next;
 }
 

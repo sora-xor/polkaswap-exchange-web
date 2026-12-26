@@ -588,6 +588,7 @@
             "markedReturn": "Marked return",
             "markets": "Directed markets",
             "maxDrawdown": "Maximum drawdown",
+            "memberNote": "This bot runs in a campaign. Pause or close the campaign in Discover.",
             "model": "Model",
             "network": "Network",
             "newRun": "New search",
@@ -717,6 +718,7 @@
             "jevStrategyUnsupported": "Jev chooses trading actions. Use the Strategy Lab to build a historical strategy.",
             "model": "Enter a valid model ID available to your API account.",
             "network": "Connect to the network used by this bot.",
+            "noProgress": "Bots in this tab have made no progress for 3 minutes. Trades and exits may be late. Check your wallet for an open request and check your connection. If this message stays, reload the tab and check for unfinished orders before you trade again.",
             "operation": "The action could not be completed. Trading has been paused.",
             "pending": "A transaction is still unresolved. Reconcile it before trading or releasing its allocation.",
             "policy": "This trade exceeds the approved trading limits.",
@@ -749,6 +751,8 @@
             "noAllocation": "No allocated tokens available for this trade",
             "noData": "Waiting for market data",
             "noSignal": "No trade signal",
+            "orderExpired": "The order expired before it reached a block. No swap or fee.",
+            "orderPending": "Order sent. Waiting for the network to finalize it.",
             "paused": "Trading paused",
             "quoteSkipped": "The quote fell short of the target. No swap or fee.",
             "scheduled": "Scheduled purchase",
@@ -1318,6 +1322,13 @@
                 "momentumBelow": "{window}h price change below {value}%",
                 "sell": "Sell when"
             },
+            "selection": {
+                "activity": "Fewer than {min} trades",
+                "consistency": "Profit in fewer than {min} of {total} training periods",
+                "explanation": "Each rejected strategy counts once, at the first check it failed on earlier data.",
+                "profit": "No profit after fees",
+                "title": "Why strategies were rejected"
+            },
             "session": {
                 "label": "Run for",
                 "note": "The bot trades only while this tab stays open. Closing the tab pauses it until you come back.",
@@ -1333,6 +1344,22 @@
             },
             "signalArchive": "Based on saved prices · {time}",
             "signalLive": "Checked {time}",
+            "smartSimulation": {
+                "carry": "Persistent impact",
+                "cash": "Average return after fees",
+                "cost": "Average fees",
+                "cycles": "Completed round trips",
+                "delay": "Execution delays of {min} sec to {max} min",
+                "failures": "Failed swaps with fees",
+                "idle": "Idle sessions",
+                "liquidity": "The first simulation resets the pool at each observation. The second keeps trade impact until reserves change.",
+                "open": "Unsold positions",
+                "ordinary": "Pool resets",
+                "sample": "Each wallet starts with {capital} XOR for {days} days. Average returns and fees cover all {sessions} scheduled sessions, counting declined starts as zero. Idle counts cover the {approved} approved sessions.",
+                "scope": "{scenarios} scenarios across {starts} start dates. Returns exclude unsold DAI.",
+                "through": "Data through {date}",
+                "title": "Smart simulation (earlier version)"
+            },
             "status": {
                 "error": "Couldn't load test results.",
                 "fees": "Checking current network fees…",
@@ -1756,6 +1783,14 @@
             "splitRisk": "Smart may sell the first purchase in two parts and pay an extra network fee.",
             "start": "Start auto trading"
         },
+        "smartPair": {
+            "buys": "Smart checks once an hour and holds one position at a time. It buys only when a return to the 48-hour average would pay back the order, all fees and 3% more. Orders are 1 to 8 XOR, depending on the drop and on how much the pool holds. It stops buying 2 days before the end. Sharp drops are rare, so a session can end without a trade.",
+            "choose": "Token to trade against XOR",
+            "intro": "Smart buys {symbol} with XOR after a sharp drop and sells it when the price is back at its 48-hour average.",
+            "name": "Smart",
+            "risk": "There is no stop-loss. If the price does not recover before the session ends, you keep the token and can lose most of its value.",
+            "sells": "Smart sells the whole position at once, when the price is back at the 48-hour average and the sale covers the order, all fees and 3% more. A sale that would move the price by more than 14% has to wait. Fees of failed purchases are not counted."
+        },
         "spendToken": "Starting token",
         "start": "Start",
         "startFlow": {
@@ -2041,7 +2076,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "Smart combines four strategies and adjusts order sizes for market conditions and fees.",
-                    "name": "Smart"
+                    "name": "Smart (earlier version)"
                 },
                 "swing-premium": {
                     "idea": "Uses the upper quartile of recent prices. At a 12% daily range it switches to the last 24 hours. At 50% it requires a deeper discount.",
@@ -4814,13 +4849,31 @@
             "mine": "Mine",
             "more": "Filters"
         },
+        "future": {
+            "caption": "Each line is one possible future. {count} of 100 end in {outcome}.",
+            "pick": "Pick {outcome}",
+            "unknown": "The chances for this market are not available yet."
+        },
+        "history": {
+            "title": "Chance over time"
+        },
+        "how": {
+            "choose": "Choose a question about the future.",
+            "paid": "If you are right, you share the market's {symbol} with everyone else who was right.",
+            "pick": "Pick {yes} or {no} and pay with {symbol}. You can sell again before the market closes.",
+            "title": "How it works"
+        },
         "loadingMarkets": "Loading markets...",
         "markets": {
+            "all": "All markets",
             "chance": "chance",
+            "closed": "Closed markets",
+            "closesAround": "Closes around {date}",
             "groupCount": "{count} markets",
             "groupTotals": "Volume {volume}",
             "hotSubtitle": "{count} active markets ranked by volume and liquidity",
             "hotTitle": "Hot active markets",
+            "onlyOpen": "This is the only open market right now.",
             "search": "Search markets",
             "subtitle": "{count} markets match the current filters",
             "title": "Markets",
@@ -4909,6 +4962,9 @@
             "enterEvidenceUri": "Enter evidence URI",
             "evidenceHash": "Evidence hash",
             "evidenceUri": "Evidence URI",
+            "getKusd": "Get {symbol}",
+            "ifRight": "You get if {outcome} wins",
+            "ifRightNote": "Estimate. Later trades change it.",
             "impliedProbabilityShort": "Chance {value}",
             "indexedPosition": "Indexed position: YES {yes} / NO {no}",
             "insufficientKusd": "Insufficient {symbol} balance",
@@ -4917,11 +4973,13 @@
             "invalidEvidenceHash": "Evidence hash must be a 32-byte hex value",
             "noChainMarket": "Market is not tradable on-chain",
             "orderShares": "Shares",
+            "pricePerShare": "{price} per share",
             "quoteFailed": "Unable to refresh quote.",
             "quoteUnavailable": "Quote unavailable",
             "refreshingBalances": "Refreshing share balances...",
             "refreshingQuote": "Refreshing quote...",
             "reportBond": "Report bond",
+            "reportInstead": "Is the result already known? Report it",
             "reportReceipt": "Reporting {outcome} early resolution.",
             "selectMarket": "Select an active market to trade.",
             "sellReceipt": "Selling {shares} {outcome} shares. You receive at least {amount} {symbol}.",

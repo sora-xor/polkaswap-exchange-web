@@ -98,6 +98,15 @@ describe.each(controls)('%s in another window', (_name, status, press) => {
 });
 
 describe('an edit in another window', () => {
+  it('keeps an edit that arrives just before the start is written', async () => {
+    const { here, there } = await connect(paperAiBot(neverRan));
+    here.next.save = () => there.controller.updateBot({ ...app.bot()!, name: 'Another name' });
+    await expect(here.controller.startBot('bot-1')).rejects.toThrow('bots.errors.session');
+    await here.controller.tick();
+    expect(app.bot()).toMatchObject({ ...neverRan, name: 'Another name' });
+    expect(here.propose).not.toHaveBeenCalled();
+  });
+
   it('ends the paused run when the other window switches to live and back to paper', async () => {
     const bot = paperAiBot(paused);
     const { here, there } = await connect(bot);
