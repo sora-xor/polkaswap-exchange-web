@@ -7,6 +7,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { useReplayClock } from './fixtures/replay-clock';
 import {
   createGoalRuntimeCatalog,
   GOAL_RUNTIME_CATALOG_PROFILES,
@@ -43,6 +44,7 @@ const declarations = readRuntimeDispatchFixture().declarations as Array<{ key: s
 const network = vi.fn(() => {
   throw Error('network forbidden');
 });
+beforeAll(useReplayClock);
 beforeAll(() => vi.stubGlobal('fetch', network));
 afterAll(() => {
   expect(network).not.toHaveBeenCalled();
@@ -94,7 +96,8 @@ function fixture(version: number, reverse = false, disabled = false) {
     },
   };
 }
-describe('catalog archive acquisition and exact target replay', () => {
+// Each case decodes the pinned runtime fixture. Worker deadlines still use the replay clock.
+describe('catalog archive acquisition and exact target replay', { timeout: 120_000 }, () => {
   it.each(
     [128, 129, 130].flatMap(
       (v) =>

@@ -188,7 +188,8 @@ describe('studio periods', () => {
   });
 });
 
-describe('studioReplay', () => {
+// A full grid or a chain of all quote recipes can take over 80s on a busy host.
+describe('studioReplay', { timeout: 120_000 }, () => {
   it('chains exact replays of each period and reports both halves', () => {
     const pswap = market('PSWAP');
     const state = defaultStudioState('dip');

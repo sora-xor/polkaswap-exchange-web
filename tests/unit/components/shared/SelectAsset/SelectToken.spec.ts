@@ -9,11 +9,11 @@ import SPopoverPanel from '@/lib/soramitsu-ui/components/Popover/SPopoverPanel';
 import { SRadio, SRadioGroup } from '@/lib/soramitsu-ui/components/Radio';
 import { KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
 
-import type { AccountAsset, Asset, RegisteredAccountAsset, Whitelist } from '@/lib/substrate/sdk/assets/types';
+import type { Asset, RegisteredAccountAsset, Whitelist } from '@/lib/substrate/sdk/assets/types';
 
 const searchFocusSpy = vi.hoisted(() => vi.fn());
 
-const accountAssets: AccountAsset[] = [
+const accountAssets = [
   {
     address: 'xor-address',
     symbol: 'XOR',
@@ -58,7 +58,7 @@ const accountAssets: AccountAsset[] = [
   },
 ];
 
-const assets: Asset[] = accountAssets.map((asset) => ({
+const assets: Pick<Asset, 'address' | 'symbol' | 'name' | 'decimals'>[] = accountAssets.map((asset) => ({
   address: asset.address,
   symbol: asset.symbol,
   name: asset.name,
@@ -76,7 +76,7 @@ const assetLookup = new Map(
     {
       ...asset,
       externalAddress: asset.address,
-    } as RegisteredAccountAsset,
+    },
   ])
 );
 
@@ -104,7 +104,7 @@ const walletStoreMock = {
   isLoggedIn: false,
   assets,
   accountAssets,
-  pinnedAssets: [],
+  pinnedAssets: [] as string[],
   addAsset: vi.fn(),
 };
 
@@ -267,6 +267,7 @@ vi.mock('@/utils', () => ({
 vi.mock('@tests/stubs/walletRuntime', async () => {
   const { createWalletMock } = await import('@tests/stubs/createWalletMock');
 
+  type WalletModule = typeof import('@tests/stubs/walletRuntime');
   return createWalletMock({
     api: {
       assets: {
@@ -284,7 +285,7 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
       dex: {
         poolBaseAssetsIds: [XOR.address, KUSD.address],
       },
-    },
+    } as unknown as WalletModule['api'],
     components: {
       DialogBase: DialogBaseStub,
       SearchInput: SearchInputStub,
@@ -301,13 +302,13 @@ vi.mock('@tests/stubs/walletRuntime', async () => {
       FilterOptions: {
         All: 'All',
       },
-    },
+    } as WalletModule['WALLET_TYPES'],
   });
 });
 
-let SelectToken: typeof import('@/components/shared/SelectAsset/SelectToken.vue').default;
-let STabs: typeof import('@/lib/soramitsu-ui/components/Tabs/STabsPanel.vue').default;
-let STab: typeof import('@/lib/soramitsu-ui/components/Tabs/STab.vue').default;
+const { default: SelectToken } = await import('@/components/shared/SelectAsset/SelectToken.vue');
+const { default: STabs } = await import('@/lib/soramitsu-ui/components/Tabs/STabsPanel.vue');
+const { default: STab } = await import('@/lib/soramitsu-ui/components/Tabs/STab.vue');
 
 const mountComponent = (props: Record<string, unknown> = {}) =>
   mount(SelectToken, {
@@ -328,7 +329,7 @@ const mountComponent = (props: Record<string, unknown> = {}) =>
   });
 
 describe('SelectToken', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     settingsStoreMock.assetsFilter = FilterOptions.All;
     searchFocusSpy.mockClear();
     assetsStoreMock.assetDataByAddress.mockClear();
@@ -337,10 +338,6 @@ describe('SelectToken', () => {
     walletStoreMock.accountAssets = accountAssets;
     walletStoreMock.whitelist = whitelist;
     walletStoreMock.pinnedAssets = [];
-
-    ({ default: SelectToken } = await import('@/components/shared/SelectAsset/SelectToken.vue'));
-    ({ default: STabs } = await import('@/lib/soramitsu-ui/components/Tabs/STabsPanel.vue'));
-    ({ default: STab } = await import('@/lib/soramitsu-ui/components/Tabs/STab.vue'));
   });
 
   it('renders the modal styling hooks used by the token selector theme overrides', () => {

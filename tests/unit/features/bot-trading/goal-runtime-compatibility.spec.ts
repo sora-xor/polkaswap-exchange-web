@@ -43,6 +43,7 @@ describe('codec compatibility remains separate from runtime economic qualificati
     plan.runtimeProfiles[0].metadataSha256 = oldCodec.binding.metadataSha256;
     const frozenProfile = { ...plan.runtimeProfiles[0] };
     const { evaluator } = syntheticQualificationEvaluator(plan);
+    // This compatibility check also executes all six synthetic qualification episodes.
     const result = await createGoalQualificationBoundary(evaluator).qualify(plan);
     expect(() => assertGoalQualificationRuntime(result.verification, frozenProfile)).not.toThrow();
     expect(() =>
@@ -60,5 +61,5 @@ describe('codec compatibility remains separate from runtime economic qualificati
     ).toThrow();
     expect(result.certificate.plan.runtimeProfiles).toEqual([frozenProfile]);
     expect(result.verification.runtimeProfiles).toEqual([frozenProfile]);
-  }, 60_000);
+  }, 240_000);
 });

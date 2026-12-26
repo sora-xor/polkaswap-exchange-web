@@ -5,8 +5,10 @@ import {
 } from '../../../fixtures/bots/runtime-artifacts';
 /** Exact installed WASM plus invented retained state only; no network, wallet or cryptographic signing. */
 import { createHash } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useReplayClock } from './fixtures/replay-clock';
 import {
   createGoalTargetRuntimeQuoteAdapter,
   createGoalTargetRuntimeAsyncQuoteAdapter,
@@ -287,10 +289,31 @@ describe('offline exact target runtime quote adapter', () => {
   });
 });
 
+it('advances the replay deadline on demand and restores both clocks after use', () => {
+  const original = performance.now;
+  const restore = useReplayClock();
+  try {
+    const started = performance.now();
+    expect(performance.now() - started).toBe(1);
+    const expired = vi.fn();
+    setTimeout(expired, 750);
+    vi.advanceTimersByTime(749);
+    expect(expired).not.toHaveBeenCalled();
+    expect(performance.now() - started).toBeGreaterThan(750);
+    vi.advanceTimersByTime(1);
+    expect(expired).toHaveBeenCalledOnce();
+  } finally {
+    restore();
+  }
+  expect(performance.now).toBe(original);
+  expect(vi.isFakeTimers()).toBe(false);
+});
+
 describe('owned asynchronous target quote worker', () => {
   const create = (options = {}) =>
     createGoalTargetRuntimeAsyncQuoteAdapter({ compressedBytes: readFileSync(binaryPath), ...options });
   const pending = () => ({ state: state(), assetIn: KUSD, assetOut: XOR, amountInCodec: '2500000000000000000' });
+  beforeEach(useReplayClock);
   beforeEach(() => {
     hooks.transform = undefined;
     workerHooks.forge = false;

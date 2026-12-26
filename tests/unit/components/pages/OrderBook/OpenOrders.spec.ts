@@ -44,33 +44,18 @@ vi.mock('@/composables/useOrderBookUserOrders', () => ({
   }),
 }));
 
-vi.mock('@tests/stubs/walletRuntime', () => ({
-  components: {
-    HistoryPagination: { template: '<div class="history-pagination-stub"></div>' },
-  },
-  WALLET_CONSTS: {},
-  WALLET_TYPES: {},
-  INDEXER_TYPES: {
-    OrderStatus: {},
-  },
+// Stub the imported children before Vue loads their wallet and table dependencies.
+vi.mock('@/lib/soraneo-wallet/src/components/HistoryPagination.vue', () => ({
+  default: { template: '<div class="history-pagination-stub"></div>' },
 }));
 
-const mountComponent = async () => {
-  const module = await import('@/features/misc/components/order-book/Tables/OpenOrders.vue');
+vi.mock('@/features/misc/components/order-book/Tables/OrderTable.vue', () => ({
+  default: { template: '<div class="order-table-stub"></div>' },
+}));
 
-  return mount(module.default, {
-    props: {
-      parentLoading: false,
-    },
-    global: {
-      stubs: {
-        OrderTable: {
-          template: '<div class="order-table-stub"></div>',
-        },
-      },
-    },
-  });
-};
+const { default: OpenOrders } = await import('@/features/misc/components/order-book/Tables/OpenOrders.vue');
+
+const mountComponent = () => mount(OpenOrders, { props: { parentLoading: false } });
 
 const createLimitOrder = (id: number): LimitOrder =>
   ({
@@ -96,7 +81,7 @@ describe('OpenOrders.vue', () => {
   });
 
   it('subscribes to paged limit orders when handling pagination', async () => {
-    const wrapper = await mountComponent();
+    const wrapper = mountComponent();
     const exposed = wrapper.vm as unknown as {
       handlePagination: (page: number, items?: LimitOrder[]) => Promise<void>;
     };
@@ -108,8 +93,8 @@ describe('OpenOrders.vue', () => {
     expect(orderBookUserOrdersMocks.subscribeOnLimitOrders).toHaveBeenCalledWith([1, 2]);
   }, 15_000);
 
-  it('tracks selections added for cancellation', async () => {
-    const wrapper = await mountComponent();
+  it('tracks selections added for cancellation', () => {
+    const wrapper = mountComponent();
     const exposed = wrapper.vm as unknown as {
       handleSelectionChange: (rows: LimitOrder[]) => void;
       needToUpdateSelection: boolean;
@@ -128,8 +113,8 @@ describe('OpenOrders.vue', () => {
     expect(exposed.selectedPageItemIds).toEqual([order.id]);
   });
 
-  it('removes deselected orders from the cancellation list', async () => {
-    const wrapper = await mountComponent();
+  it('removes deselected orders from the cancellation list', () => {
+    const wrapper = mountComponent();
     const exposed = wrapper.vm as unknown as {
       handleSelectionChange: (rows: LimitOrder[]) => void;
       needToUpdateSelection: boolean;
@@ -148,7 +133,7 @@ describe('OpenOrders.vue', () => {
   });
 
   it('clears selections and subscriptions on unmount', async () => {
-    const wrapper = await mountComponent();
+    const wrapper = mountComponent();
     orderBookUserOrdersMocks.ordersToBeCancelled.value = [createLimitOrder(1)];
 
     await flushPromises();

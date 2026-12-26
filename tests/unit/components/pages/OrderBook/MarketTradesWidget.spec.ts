@@ -30,10 +30,11 @@ vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+const { default: MarketTradesWidget } = await import('@/features/misc/components/order-book/MarketTradesWidget.vue');
+
 describe('MarketTradesWidget.vue', () => {
   it('renders completed orders provided by useOrderBook composable', async () => {
-    const module = await import('@/features/misc/components/order-book/MarketTradesWidget.vue');
-    const wrapper = mount(module.default, {
+    const wrapper = mount(MarketTradesWidget, {
       global: {
         stubs: {
           BaseWidget: { template: '<div><slot /><slot name="title" /></div>' },

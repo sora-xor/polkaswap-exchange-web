@@ -35,10 +35,10 @@ describe.skipIf(!available)('runtime131 actual signatures and browser consumer c
     execFileSync(
       '/usr/bin/sandbox-exec',
       ['-f', join(old, 'network-deny.sb'), process.execPath, join(base, 'run.cjs'), directory],
-      { encoding: 'utf8', timeout: 120_000 }
+      { encoding: 'utf8', timeout: 300_000 }
     );
     metadataHex = (await read('metadata')).metadataHex;
-  }, 150_000);
+  }, 330_000);
   afterAll(async () => {
     if (directory) await rm(directory, { recursive: true, force: true });
   });

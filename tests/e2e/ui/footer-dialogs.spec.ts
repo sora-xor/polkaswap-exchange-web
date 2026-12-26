@@ -110,6 +110,8 @@ test('keeps footer node dialog parity across escape/outside/hash/breakpoint and 
     dialog: nodeDialog,
   });
 
+  // A pricing notice from returning to Swap would overlap Settings after the resize.
+  await expect(page.locator('.s-toasts-display__item')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(nodeDialog).toHaveCount(0);
   await expectSwapSettingsClickable(page);

@@ -977,7 +977,7 @@ describe('explicit v3 source/target study journal', () => {
     expect(producer).toHaveBeenCalledTimes(4 * plan.candidates.length + 2);
     await replay.dispose();
     expect(await retainedFiles(f.directory)).toEqual(before);
-  });
+  }, 120_000);
 
   it('read-only v3 refuses missing registration/completion without calling producers or creating records', async () => {
     const f = await setup();

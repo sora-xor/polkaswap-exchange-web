@@ -166,7 +166,8 @@ function signed(amount: string): string {
   return `${value.gt(FPNumber.ZERO) ? '+' : ''}${value.toFixed(2)}`;
 }
 
-describe('BotPlayground verified history and live fees', () => {
+// Archive replays can span multiple folds. The fake presentation clock stays deterministic.
+describe('BotPlayground verified history and live fees', { timeout: 60_000 }, () => {
   let frames: Map<number, FrameRequestCallback>;
   let frameId: number;
   let motion: (event: MediaQueryListEvent) => void;

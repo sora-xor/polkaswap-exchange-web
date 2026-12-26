@@ -344,7 +344,8 @@ function episode(value: unknown, ordinal: number, candidate: string, mode: Timin
   let cursor = 1,
     seenFills = 0,
     peak = initial;
-  const expectedStop = { outcome: 'active', atMs: end };
+  type StopOutcome = 'active' | 'loss' | 'target' | 'expired';
+  const expectedStop: { outcome: StopOutcome; atMs: number } = { outcome: 'active', atMs: end };
   const preFillControls: RecordValue[] = [];
   const observe = (row: RecordValue) => {
     const current = ratio(row.value),
@@ -388,7 +389,8 @@ function episode(value: unknown, ordinal: number, candidate: string, mode: Timin
         );
       seenFills++;
       observe(after);
-      check(expectedStop.outcome !== 'loss', 'fill-crossed-loss-admission');
+      // observe mutates the outcome after the pre-fill assertion narrowed it to active.
+      check((expectedStop.outcome as StopOutcome) !== 'loss', 'fill-crossed-loss-admission');
     }
   }
   check(cursor === control.length && seenFills === fills, 'extra-control-or-unmatched-fill');

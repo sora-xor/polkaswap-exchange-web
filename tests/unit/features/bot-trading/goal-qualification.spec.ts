@@ -48,14 +48,15 @@ function botFor(certificate: GoalQualificationCertificate) {
     },
   };
 }
-describe('explicit exact goal qualification boundary', () => {
+// Late invalid observations still require a full episode. Successful qualifications run six.
+describe('explicit exact goal qualification boundary', { timeout: 60_000 }, () => {
   let result: Awaited<ReturnType<ReturnType<typeof createGoalQualificationBoundary>['qualify']>>;
   let successful: ReturnType<typeof createGoalQualificationBoundary>;
   const provider = accountingEvaluator();
   beforeAll(async () => {
     successful = createGoalQualificationBoundary(provider.evaluator);
     result = await successful.qualify(p);
-  }, 120000);
+  }, 240_000);
   it('derives complete fee-paid episode results before locally owning a configuration-bound capability', () => {
     expect(provider.calls).toEqual([
       'register',
@@ -122,7 +123,7 @@ describe('explicit exact goal qualification boundary', () => {
     boundary.revoke();
     expect(() => assertGoalQualificationRuntime(restored.verification, p.runtimeProfiles[0])).toThrow();
     expect(() => assertGoalQualificationVerification(restored.verification, botFor(restored.certificate))).toThrow();
-  }, 120000);
+  }, 240_000);
   it('refuses a second unsealed attempt and corrupted imported certificates', async () => {
     await expect(successful.qualify(p)).rejects.toThrow();
     const changed = clone(result.certificate);
@@ -233,7 +234,7 @@ describe('explicit exact goal qualification boundary', () => {
     const delayedResult = await createGoalQualificationBoundary(evaluator).qualify(delayed);
     expect(delayedResult.certificate.validation.every((row) => row.fills === 2)).toBe(true);
     expect(delayedResult.certificate.plan.arrivalModel).toEqual(delayed.arrivalModel);
-  }, 120000);
+  }, 240_000);
   it('rejects positive mean percentage returns that conceal a negative absolute XOR gain', async () => {
     const { evaluator, calls } = accountingEvaluator((request, evidence) => {
       const e = clone(evidence),
@@ -265,7 +266,7 @@ describe('explicit exact goal qualification boundary', () => {
     expect(3n * 885n - 10010n).toBeLessThan(0n);
     await expect(createGoalQualificationBoundary(evaluator).qualify(p)).rejects.toThrow();
     expect(calls).toEqual(['register', 'training:0', 'training:1', 'training:2', 'training:3']);
-  }, 120000);
+  }, 240_000);
   it('rejects zero-fill evidence even with complete valuation coverage', async () => {
     const { evaluator, calls } = accountingEvaluator((_r, e) => ({
       ...e,
@@ -274,7 +275,7 @@ describe('explicit exact goal qualification boundary', () => {
     }));
     await expect(createGoalQualificationBoundary(evaluator).qualify(p)).rejects.toThrow();
     expect(calls.includes('seal')).toBe(false);
-  }, 120000);
+  }, 240_000);
   it('rejects sparse/accessor inputs and changed partition identity before an evaluator call', async () => {
     const { evaluator, calls } = syntheticQualificationEvaluator(p),
       boundary = createGoalQualificationBoundary(evaluator);

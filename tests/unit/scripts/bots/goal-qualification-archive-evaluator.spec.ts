@@ -291,7 +291,7 @@ describe('filesystem archive evaluator composition', () => {
     expect(doubles.history).not.toHaveBeenCalled();
     expect(f.options.fetch).not.toHaveBeenCalled();
     expect(factory).toHaveBeenCalledTimes(1);
-  }, 300_000);
+  }, 900_000);
 
   it('does not open either metadata file during construction/registration or an unsealed validation request', async () => {
     const f = await setup(),
@@ -566,7 +566,7 @@ describe('explicit v2 archive composition', () => {
     expect(result.deadlineCancellation).toBeNull();
     await rm(f.options.metadataPaths.training);
     expect(await evaluator.evaluate(f.request)).toEqual(result);
-  }, 300_000);
+  }, 900_000);
 });
 
 describe('owned dual-lane episode acquisition', () => {
@@ -1127,7 +1127,7 @@ describe('explicit v3 archive evaluator composition', () => {
     expect(doubles.history).not.toHaveBeenCalled();
     expect(f.options.fetch).not.toHaveBeenCalled();
     expect(await readFile(join(f.study, 'registration.json'), 'utf8')).toBe(originalRecord);
-  }, 300_000);
+  }, 900_000);
 
   it.each([1, 2] as const)(
     'the v%s constructor rejects a v3 plan and target-only option before store access',

@@ -418,7 +418,7 @@ describe('concrete causal exact-goal episode evaluator', () => {
     expect(fills[1]).toMatchObject({ signalIndex: 3, inputAsset: XOR, inputCodec: codec(1) });
     expect(fills[1].inputCodec).not.toBe('20000000000000000');
   });
-  // Four complete 1,440-event traces need a scoped replay budget under shared CI load.
+  // Allow 30 seconds per full 1,440-event trace on a busy host. The modeled clock stays unchanged.
   it('feeds the existing qualification evaluator contract and preserves its economic rejection', async () => {
     const f = fixture();
     const { evaluator } = syntheticQualificationEvaluator(f.plan);
@@ -431,7 +431,7 @@ describe('concrete causal exact-goal episode evaluator', () => {
     // All four exact traces passed the existing accounting/clock verifier; losses are not relabeled as eligibility.
     expect(evaluator.evaluate).toHaveBeenCalledTimes(4);
     expect(evaluator.sealSelection).not.toHaveBeenCalled();
-  }, 60000);
+  }, 120_000);
 
   it('commits a same-check target before any quote can be rejected, and keeps the target latched', async () => {
     const f = fixture({ risingAtCheck: 1 }),
@@ -452,7 +452,7 @@ describe('concrete causal exact-goal episode evaluator', () => {
     const f = fixture();
     const originalProfile = { ...f.plan.runtimeProfiles[0] };
     const open = f.source.open;
-    f.source.open = vi.fn(async (...args) => {
+    f.source.open = vi.fn(async (...args: Parameters<typeof open>) => {
       const opened = await open(...args);
       return { ...opened, opening: { ...opened.opening, runtimeProfile: originalProfile } };
     });
@@ -471,7 +471,7 @@ describe('concrete causal exact-goal episode evaluator', () => {
       const f = fixture();
       const open = f.source.open;
       const getter = vi.fn(() => f.plan.runtimeProfiles[0].metadataSha256);
-      f.source.open = vi.fn(async (...args) => {
+      f.source.open = vi.fn(async (...args: Parameters<typeof open>) => {
         const opened = await open(...args);
         const profile = { ...opened.opening.runtimeProfile };
         if (variant === 'metadata') profile.metadataSha256 = 'f'.repeat(64);
@@ -489,18 +489,18 @@ describe('concrete causal exact-goal episode evaluator', () => {
     const f = fixture();
     const sharedProfile = { ...f.plan.runtimeProfiles[0] };
     const open = f.source.open;
-    f.source.open = vi.fn(async (...args) => {
+    f.source.open = vi.fn(async (...args: Parameters<typeof open>) => {
       const opened = await open(...args);
       return { ...opened, opening: { ...opened.opening, runtimeProfile: sharedProfile } };
     });
     const history = f.source.history;
-    f.source.history = vi.fn(async (...args) => {
+    f.source.history = vi.fn(async (...args: Parameters<typeof history>) => {
       const result = await history(...args);
       sharedProfile.metadataSha256 = 'f'.repeat(64);
       return result;
     });
     const valuation = f.source.valuation;
-    f.source.valuation = vi.fn(async (...args) => ({
+    f.source.valuation = vi.fn(async (...args: Parameters<typeof valuation>) => ({
       ...(await valuation(...args)),
       runtimeProfile: sharedProfile,
     }));

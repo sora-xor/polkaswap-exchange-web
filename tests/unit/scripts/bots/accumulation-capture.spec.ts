@@ -26,6 +26,7 @@ const sha = (v: string | Uint8Array) => createHash('sha256').update(v).digest('h
 const roots: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
 });
@@ -35,6 +36,8 @@ async function fixture(
 ) {
   const baseDirectory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'accumulation-capture-test-')));
   roots.push(baseDirectory);
+  // Filesystem latency must not advance the synthetic request or retention deadlines.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   let wall = H + 2000;
   vi.spyOn(Date, 'now').mockImplementation(() => wall++);
   // Advance both synthetic clocks independently of host load. Only the monotonic case expires

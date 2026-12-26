@@ -2,7 +2,8 @@
 /** Complete invented archive observations; actual fixed target131 binary and original producer/evaluator. */
 import { runtimeWasmFixturePath } from '../../../fixtures/bots/runtime-artifacts';
 import { readFileSync } from 'node:fs';
-import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, afterAll, describe, expect, it, vi } from 'vitest';
+import { useEpisodeClock } from './fixtures/episode-clock';
 import { createGoalBundleEpisodeFixture } from '../../../fixtures/bots/goal-bundle-episode';
 import { metadataFixtureCanonical, metadataFixtureDigest } from '../../../fixtures/bots/goal-bundle-metadata';
 import {
@@ -20,6 +21,10 @@ import {
   GOAL_QUALIFICATION_POLICY_V2,
 } from '../../../../src/features/bot-trading/goal-qualification';
 
+import type { GoalSource130TargetExecutionModel } from '@/features/bot-trading/goal-target-model';
+
+type Source130Episode = GoalBundleEpisodeInput & { plan: { executionModel: GoalSource130TargetExecutionModel } };
+
 const binary = readFileSync(runtimeWasmFixturePath(131));
 const network = vi.fn(() => {
   throw Error('Network forbidden');
@@ -30,7 +35,12 @@ const COMPLETE_EPISODE_REPLAY_TIMEOUT_MS = 15 * 60_000;
 let original: Awaited<ReturnType<typeof createGoalBundleEpisodeFixture>>;
 beforeAll(async () => {
   vi.stubGlobal('fetch', network);
-  original = await createGoalBundleEpisodeFixture(false, undefined, true);
+  const restore = useEpisodeClock();
+  try {
+    original = await createGoalBundleEpisodeFixture(false, undefined, true);
+  } finally {
+    restore();
+  }
 }, 1_200_000);
 afterAll(() => {
   expect(network).not.toHaveBeenCalled();
@@ -39,7 +49,7 @@ afterAll(() => {
 
 function fixture() {
   const { metadata, ...raw } = original.input;
-  const input: GoalBundleEpisodeInput = { ...JSON.parse(JSON.stringify(raw)), metadata };
+  const input: Source130Episode = { ...JSON.parse(JSON.stringify(raw)), metadata };
   const artifacts = new Map(original.artifacts),
     reads: string[] = [];
   const readArtifact = async (name: string) => {
@@ -67,7 +77,31 @@ function fixture() {
   };
 }
 
+it('dispatches metadata batches without advancing deadlines and restores the native timers', async () => {
+  const schedule = globalThis.setTimeout;
+  const cancel = globalThis.clearTimeout;
+  const restore = useEpisodeClock();
+  try {
+    const expired = vi.fn();
+    const cancelled = vi.fn();
+    setTimeout(expired, 1);
+    clearTimeout(setTimeout(cancelled, 0));
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(cancelled).not.toHaveBeenCalled();
+    expect(expired).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(expired).toHaveBeenCalledOnce();
+  } finally {
+    restore();
+  }
+  expect(globalThis.setTimeout).toBe(schedule);
+  expect(globalThis.clearTimeout).toBe(cancel);
+  expect(vi.isFakeTimers()).toBe(false);
+});
+
 describe('fixed Node V3 raw episode replay', () => {
+  beforeEach(useEpisodeClock);
+
   it(
     'matches the real V3 archive trace from all raw causal evidence and actual target quote/fee APIs',
     async () => {

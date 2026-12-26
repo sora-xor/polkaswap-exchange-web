@@ -16,10 +16,11 @@ vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
 }));
+// The complete fixtures include source reads, exact execution and clock verification.
 let original: Awaited<ReturnType<typeof createGoalBundleEpisodeFixture>>;
 beforeAll(async () => {
   original = await createGoalBundleEpisodeFixture();
-}, 120000);
+}, 240_000);
 
 function fixture() {
   const { metadata, ...input } = original.input;
@@ -64,7 +65,7 @@ describe('complete original training episode replay in the browser', () => {
     } finally {
       network.mockRestore();
     }
-  }, 120000);
+  }, 240_000);
 
   it('requires the private owned metadata result before any artifact read', () => {
     const f = fixture();
@@ -173,7 +174,7 @@ describe('complete original training episode replay in the browser', () => {
     await expect(evaluateGoalBundleTrainingEpisode(f.input, { readArtifact: f.readArtifact })).rejects.toThrow(
       'source-completion'
     );
-  }, 120000);
+  }, 240_000);
 
   it('leaves original acquisition provenance to the study reader without treating it as extra economic evidence', async () => {
     const f = fixture();
@@ -191,7 +192,7 @@ describe('complete original training episode replay in the browser', () => {
     expect(goalQualificationDigest(trace)).toBe(goalQualificationDigest(original.trace));
     expect(f.reads).not.toContain('composition-metadata');
     expect(f.reads).not.toContain('acquisition-1-1-1');
-  }, 120000);
+  }, 240_000);
 
   it('reproduces an original deadline-cancelled prefix and closes using the real terminal successor', async () => {
     const ended = await createGoalBundleEpisodeFixture(true);
@@ -199,5 +200,5 @@ describe('complete original training episode replay in the browser', () => {
     expect(goalQualificationDigest(trace)).toBe(goalQualificationDigest(ended.trace));
     expect(ended.values.has('deadline-cancelled-stage.json')).toBe(true);
     expect(trace.terminal.successor.timestampMs).toBeGreaterThan(trace.terminal.accountingAtMs);
-  }, 120000);
+  }, 240_000);
 });

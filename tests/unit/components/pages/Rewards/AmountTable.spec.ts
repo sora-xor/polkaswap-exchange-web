@@ -7,12 +7,6 @@ const translationMock = {
   te: vi.fn(() => true),
 };
 
-const storageMock = {
-  get: vi.fn(),
-  set: vi.fn(),
-  remove: vi.fn(),
-};
-
 const FormattedAmountStub = defineComponent({
   name: 'FormattedAmount',
   setup(_props, { slots }) {
@@ -27,20 +21,18 @@ const FormattedAmountWithFiatValueStub = defineComponent({
   },
 });
 
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      FormattedAmount: FormattedAmountStub,
-      FormattedAmountWithFiatValue: FormattedAmountWithFiatValueStub,
-    },
-    WALLET_CONSTS: {
-      FontSizeRate: {
-        MEDIUM: 'medium',
-      },
-    },
-  });
-});
+vi.mock('@/lib/soraneo-wallet/src/components/FormattedAmount.vue', () => ({
+  default: FormattedAmountStub,
+}));
+
+vi.mock('@/lib/soraneo-wallet/src/components/FormattedAmountWithFiatValue.vue', () => ({
+  default: FormattedAmountWithFiatValueStub,
+}));
+
+vi.mock('@/lib/soraneo-wallet/src/consts', () => ({ FontSizeRate: { MEDIUM: 'medium' } }));
+
+// Keep the real zero-value check without loading unrelated SDK clients.
+vi.mock('@/utils', () => import('@/utils/asset-formatting'));
 
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => translationMock,
@@ -123,19 +115,15 @@ vi.mock('@/features/rewards/components/rewards/ItemTooltip.vue', () => ({
   default: RewardsItemTooltipStub,
 }));
 
-let AmountTable: (typeof import('@/features/rewards/components/rewards/AmountTable.vue'))['default'];
-let MountTarget: (typeof import('@/features/rewards/components/rewards/AmountTable.vue'))['default'];
+const { default: AmountTable } = await import('@/features/rewards/components/rewards/AmountTable.vue');
+const MountTarget = { ...AmountTable, render: () => h('div') } as unknown as typeof AmountTable;
 
-beforeEach(async () => {
+beforeEach(() => {
   Object.values(formattedAmountMocks).forEach((mock) => {
     if (typeof mock === 'function') vi.mocked(mock).mockClear();
   });
   translationMock.t.mockClear();
   translationMock.te.mockClear();
-
-  const module = await import('@/features/rewards/components/rewards/AmountTable.vue');
-  AmountTable = module.default;
-  MountTarget = { ...module.default, render: () => h('div') } as typeof module.default;
 });
 
 describe('RewardsAmountTable.vue', () => {

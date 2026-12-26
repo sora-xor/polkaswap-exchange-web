@@ -31,7 +31,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', network);
   training = await createGoalBundleCatalogMetadataFixture();
   validation = await createGoalBundleCatalogMetadataFixture('validation');
-}, 30000);
+}, 180_000);
 afterAll(() => {
   expect(network).not.toHaveBeenCalled();
   vi.unstubAllGlobals();

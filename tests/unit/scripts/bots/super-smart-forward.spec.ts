@@ -257,70 +257,74 @@ describe('offline forward study', () => {
     expect(() => checkForward(file, sha(altered), [])).toThrow(/Frozen study changed/);
   });
 
-  it.each(launchTrials)('scores $name on the same two grants and first-week checkpoints as its controls', (trial) => {
-    const windows = scoreGrants(grantPages(), trial.name);
-    expect(windows.map((w) => w.hours)).toEqual([168, 336, 168, 336]);
-    for (const [i, window] of windows.entries()) {
-      expect(window.reviews).toEqual(windows[i - (i % 2)].reviews);
-      expect(window.expiresAt).toBe(window.firstClose + 336 * H);
-      for (const cost of ['ordinary', 'higher']) {
-        const group = window.outcomes.filter((row) => row.cost === cost);
-        expect(group.filter((row) => row.scenario === 'direct').map((row) => row.policy)).toEqual(trial.policies);
-        const next = group.filter((row) => row.policy === trial.policies[2]);
-        expect(next).toHaveLength(14);
-        expect(next.filter((row) => row.scenario === 'thin-exit').map((row) => row.exitDepthPercent)).toEqual([
-          50, 25, 15, 14, 13, 10,
-        ]);
+  it.each(launchTrials)(
+    'scores $name on the same two grants and first-week checkpoints as its controls',
+    (trial) => {
+      const windows = scoreGrants(grantPages(), trial.name);
+      expect(windows.map((w) => w.hours)).toEqual([168, 336, 168, 336]);
+      for (const [i, window] of windows.entries()) {
+        expect(window.reviews).toEqual(windows[i - (i % 2)].reviews);
+        expect(window.expiresAt).toBe(window.firstClose + 336 * H);
+        for (const cost of ['ordinary', 'higher']) {
+          const group = window.outcomes.filter((row) => row.cost === cost);
+          expect(group.filter((row) => row.scenario === 'direct').map((row) => row.policy)).toEqual(trial.policies);
+          const next = group.filter((row) => row.policy === trial.policies[2]);
+          expect(next).toHaveLength(14);
+          expect(next.filter((row) => row.scenario === 'thin-exit').map((row) => row.exitDepthPercent)).toEqual([
+            50, 25, 15, 14, 13, 10,
+          ]);
+        }
       }
-    }
-    const controls = windows[3].outcomes.filter((row) => row.cost === 'ordinary' && row.scenario === 'direct');
-    const recorded = {
-      'smart-v10': { fills: 14, cashXor: '11.917041053472438589' },
-      'smart-v11': { fills: 10, cashXor: '11.557712067552747454' },
-      'smart-v12': { fills: 8, cashXor: '11.311870450121076674' },
-      'smart-v13': { fills: 8, cashXor: '11.014718853657514263' },
-      'smart-v14': { fills: 8, cashXor: '10.927373822568537502' },
-      'smart-v15': { fills: 8, cashXor: '10.887454446529063162' },
-      'smart-v16': { fills: 8, cashXor: '10.859059783530237297' },
-      'smart-v17': { fills: 8, cashXor: '10.841434557367418694' },
-      'smart-v18': { fills: 8, cashXor: '10.830531530996117792' },
-      'smart-v19': { fills: 6, cashXor: '10.753746918969620692' },
-      'smart-v20': { fills: 6, cashXor: '10.77292768685029319' },
-      'smart-v21': { fills: 6, cashXor: '10.762903215418519141' },
-      'smart-v22': { fills: 6, cashXor: '10.763861671465102738' },
-    };
-    for (const policy of trial.policies) {
-      expect(controls.find((row) => row.policy === policy)).toMatchObject(recorded[policy]);
-      if (
-        policy === trial.policies[2] &&
-        ['seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two'].includes(trial.name)
-      ) {
-        // The second synthetic grant ends on the same reserve sequence as the
-        // historical launch. Compare actual fills and cash across all sale depths.
-        const expected = Array.from(grantStudy('--latest', '--' + trial.name))
-          .filter((row) => 'scenario' in row)
-          .filter((row) => row.policy === policy && row.scoredHours === 336 && row.quoteMinute === 0)
-          .filter((row) => row.scenario === 'direct' || row.scenario === 'thin-exit')
-          .map(({ scenario, exitDepthPercent, fills, cashXor, heldDai, networkFeesXor, poolFeesXor }) => ({
-            scenario,
-            exitDepthPercent,
-            fills,
-            cashXor,
-            heldDai,
-            networkFeesXor,
-            poolFeesXor,
-          }));
-        const outcomes = windows[3].outcomes.filter(
-          (row) =>
-            row.policy === policy &&
-            row.cost === 'ordinary' &&
-            (row.scenario === 'direct' || row.scenario === 'thin-exit')
-        );
-        expect(expected).toHaveLength(7);
-        expect(outcomes).toMatchObject(expected);
+      const controls = windows[3].outcomes.filter((row) => row.cost === 'ordinary' && row.scenario === 'direct');
+      const recorded = {
+        'smart-v10': { fills: 14, cashXor: '11.917041053472438589' },
+        'smart-v11': { fills: 10, cashXor: '11.557712067552747454' },
+        'smart-v12': { fills: 8, cashXor: '11.311870450121076674' },
+        'smart-v13': { fills: 8, cashXor: '11.014718853657514263' },
+        'smart-v14': { fills: 8, cashXor: '10.927373822568537502' },
+        'smart-v15': { fills: 8, cashXor: '10.887454446529063162' },
+        'smart-v16': { fills: 8, cashXor: '10.859059783530237297' },
+        'smart-v17': { fills: 8, cashXor: '10.841434557367418694' },
+        'smart-v18': { fills: 8, cashXor: '10.830531530996117792' },
+        'smart-v19': { fills: 6, cashXor: '10.753746918969620692' },
+        'smart-v20': { fills: 6, cashXor: '10.77292768685029319' },
+        'smart-v21': { fills: 6, cashXor: '10.762903215418519141' },
+        'smart-v22': { fills: 6, cashXor: '10.763861671465102738' },
+      };
+      for (const policy of trial.policies) {
+        expect(controls.find((row) => row.policy === policy)).toMatchObject(recorded[policy]);
+        if (
+          policy === trial.policies[2] &&
+          ['seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two'].includes(trial.name)
+        ) {
+          // The second synthetic grant ends on the same reserve sequence as the
+          // historical launch. Compare actual fills and cash across all sale depths.
+          const expected = Array.from(grantStudy('--latest', '--' + trial.name))
+            .filter((row) => 'scenario' in row)
+            .filter((row) => row.policy === policy && row.scoredHours === 336 && row.quoteMinute === 0)
+            .filter((row) => row.scenario === 'direct' || row.scenario === 'thin-exit')
+            .map(({ scenario, exitDepthPercent, fills, cashXor, heldDai, networkFeesXor, poolFeesXor }) => ({
+              scenario,
+              exitDepthPercent,
+              fills,
+              cashXor,
+              heldDai,
+              networkFeesXor,
+              poolFeesXor,
+            }));
+          const outcomes = windows[3].outcomes.filter(
+            (row) =>
+              row.policy === policy &&
+              row.cost === 'ordinary' &&
+              (row.scenario === 'direct' || row.scenario === 'thin-exit')
+          );
+          expect(expected).toHaveLength(7);
+          expect(outcomes).toMatchObject(expected);
+        }
       }
-    }
-  });
+    },
+    180_000
+  );
 
   it('binds the last inspected fee and finalized close and excludes all pre-freeze data from scoring', () => {
     const file = join(dir, 'eleven.json');

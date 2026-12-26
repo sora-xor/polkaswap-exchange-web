@@ -21,6 +21,7 @@ const sha = (v: Uint8Array | string) => createHash('sha256').update(v).digest('h
 const roots: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
 });
@@ -30,7 +31,12 @@ async function fixture(
 ) {
   const baseDirectory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'opening-capture-test-')));
   roots.push(baseDirectory);
+  // Filesystem latency must not advance the synthetic request or retention deadlines.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  // Use the same slot progression for monotonic deadlines unless the case injects clock skew.
   let wall = H - 30000;
+  let elapsedNs = 0n;
+  vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => elapsedNs);
   let shiftAfterOriginalReceipt = false;
   vi.spyOn(Date, 'now').mockImplementation(() => {
     const original = wall;
@@ -117,6 +123,7 @@ async function fixture(
     calls,
     ambient,
     setNow: (at: number) => {
+      elapsedNs += BigInt(Math.max(0, at - wall)) * 1_000_000n;
       wall = at;
     },
   };

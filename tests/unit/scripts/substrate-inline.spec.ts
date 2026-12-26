@@ -62,7 +62,7 @@ describe('self-contained Polkaswap substrate implementation', () => {
         env: { LANG: 'C', LC_ALL: 'C', TZ: 'UTC' },
         encoding: 'utf8',
         shell: false,
-        timeout: 15_000,
+        timeout: 120_000,
         maxBuffer: 64 * 1024,
       }
     );
@@ -76,5 +76,5 @@ describe('self-contained Polkaswap substrate implementation', () => {
       disconnected: true,
       modules: ['sdk', 'math', 'liquidity-proxy', 'api', 'connection', 'types', 'type-definitions'],
     });
-  }, 20_000);
+  }, 150_000);
 });

@@ -330,6 +330,43 @@ describe('check-browser helpers', () => {
     ).toEqual(loader);
   });
 
+  it('waits for a visible connected node before starting the live observation window', async () => {
+    const waitFor = vi.fn().mockResolvedValue(undefined);
+    const locator = vi.fn(() => ({ waitFor }));
+
+    await checkBrowser.waitForLiveRpcStartup({ locator }, { path: '/swap' }, 934);
+
+    expect(locator).toHaveBeenCalledWith('.app-status .app-status__item.node.success');
+    expect(waitFor).toHaveBeenCalledExactlyOnceWith({ state: 'visible', timeout: 934 });
+  });
+
+  it('fails when the node never connects and propagates the original timeout', async () => {
+    const failure = new Error('node indicator hidden');
+    const waitFor = vi.fn().mockRejectedValue(failure);
+    const page = { locator: () => ({ waitFor }) };
+
+    await expect(checkBrowser.waitForLiveRpcStartup(page, { path: '/wallet' }, 150)).rejects.toBe(failure);
+    expect(waitFor).toHaveBeenCalledTimes(1);
+  });
+
+  it('never turns an expired hydration budget into an unlimited Playwright wait', async () => {
+    const locator = vi.fn();
+
+    await expect(checkBrowser.waitForLiveRpcStartup({ locator }, { path: '/swap' }, 0)).rejects.toThrow(
+      'Hydration deadline expired'
+    );
+    expect(locator).not.toHaveBeenCalled();
+  });
+
+  it('does not wait for a footer on the two immersive checkouts', async () => {
+    const locator = vi.fn();
+
+    for (const path of ['/buy-xor', '/get-ts']) {
+      await checkBrowser.waitForLiveRpcStartup({ locator }, { path }, 100);
+    }
+    expect(locator).not.toHaveBeenCalled();
+  });
+
   it('ensures screenshot directory is created recursively', async () => {
     mkdirMock.mockClear();
     await checkBrowser.ensureDirectory('/tmp/screenshots/output.png');
@@ -502,7 +539,7 @@ describe('check-browser static candidate preview', () => {
   const preview = { root: '/candidate/dist', origin: 'https://polkaswap.io' };
   const fileFs = () => ({
     realpathSync: vi.fn((filename: string) => filename),
-    statSync: vi.fn(() => ({ isDirectory: () => true, isFile: () => true })),
+    statSync: vi.fn(() => ({ isDirectory: (): boolean => true, isFile: (): boolean => true })),
     readFileSync: vi.fn(() => Buffer.from('candidate bytes')),
   });
 
@@ -802,6 +839,8 @@ function createLiveRpcLocator(
           callback(app, args)
         ),
       };
+    if (selector === '.app-status .app-status__item.node.success')
+      return { waitFor: vi.fn().mockResolvedValue(undefined) };
     if (selector === '.app-status .app-status__item.node')
       return { count: vi.fn().mockResolvedValue(options.count ?? 1), first: () => node };
     if (selector === '.app-status__tooltip')
@@ -921,6 +960,12 @@ describe('check-browser deployment result', () => {
     }
   });
 
+  type Failure = 'none' | 'cancelled' | 'net::ERR_ABORTED' | 'http-400' | 'cors' | 'pageerror';
+  type CaptureCase = {
+    operationFailure: Failure | 'http-500' | 'exception';
+    cleanupFailure: Failure | 'net::ERR_FAILED';
+    cleanupTarget: 'page' | 'context' | 'browser';
+  };
   it.each([
     { operationFailure: 'cancelled', cleanupFailure: 'none', cleanupTarget: 'page' },
     { operationFailure: 'net::ERR_ABORTED', cleanupFailure: 'none', cleanupTarget: 'page' },
@@ -938,7 +983,7 @@ describe('check-browser deployment result', () => {
     { operationFailure: 'exception', cleanupFailure: 'cancelled', cleanupTarget: 'page' },
   ] as const)(
     'keeps $operationFailure during capture separate from $cleanupFailure during $cleanupTarget cleanup',
-    async ({ operationFailure, cleanupFailure, cleanupTarget }) => {
+    async ({ operationFailure, cleanupFailure, cleanupTarget }: CaptureCase) => {
       const originalArgv = process.argv;
       const originalExitCode = process.exitCode;
       const originalLauncher = checkBrowser.BROWSER_LAUNCHERS.webkit;

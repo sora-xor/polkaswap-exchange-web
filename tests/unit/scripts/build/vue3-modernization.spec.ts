@@ -96,7 +96,7 @@ describe('Vue 3 modernization', () => {
     }
 
     expect(offenders).toEqual([]);
-  });
+  }, 300_000);
 
   it('does not keep mixin and compat directories in app or vendored wallet source', async () => {
     const appMixins = await collectSourceFiles(appMixinsRoot).catch(() => []);

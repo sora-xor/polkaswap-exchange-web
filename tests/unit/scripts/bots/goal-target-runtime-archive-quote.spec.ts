@@ -9,6 +9,7 @@ import { Metadata, TypeRegistry } from '@polkadot/types';
 import { expandMetadata } from '@polkadot/types/metadata';
 import { compactStripLength, u8aToHex } from '@polkadot/util';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useReplayClock } from './fixtures/replay-clock';
 import {
   createGoalTargetRuntimeArchiveQuote,
   type GoalTargetRuntimeArchiveQuoteRequest,
@@ -55,7 +56,7 @@ vi.mock('../../../../scripts/bots/goal-target-runtime-quote', async (original) =
   };
 });
 const metadata = readRuntimeMetadataHexSync;
-const sourceMetadataHex = metadata(130);
+const sourceMetadataHex = metadata(130) as `0x${string}`;
 const codec = createGoalTargetRuntimeStateCodec({ sourceMetadataHex, targetMetadataHex: metadata(131) });
 const binaryPath = runtimeWasmFixturePath(131);
 const block = { hash: `0x${'ab'.repeat(32)}`, height: 100 };
@@ -147,6 +148,7 @@ describe('owned archive target-runtime quote session', () => {
     return session;
   };
   beforeAll(() => vi.stubGlobal('fetch', network));
+  beforeEach(useReplayClock);
   beforeEach(() => {
     hooks.quote.mockClear();
     hooks.created = 0;
@@ -297,6 +299,7 @@ describe('owned archive target-runtime quote session', () => {
       if (mode === 'caller') caller.abort();
       if (mode === 'parent') parent.abort();
       if (mode === 'dispose') await session.dispose();
+      if (mode === 'deadline') await vi.advanceTimersByTimeAsync(750);
       await rejected;
       expect(f.fetcher).toHaveBeenCalledTimes(1);
       expect(f.records).toHaveLength(1);
@@ -310,7 +313,7 @@ describe('owned archive target-runtime quote session', () => {
     const session = await open();
     const f = fixture();
     f.retain.mockImplementationOnce(async (r) => {
-      await new Promise((resolve) => setTimeout(resolve, 80));
+      vi.advanceTimersByTime(80);
       f.records.push(r);
     });
     await session.quote(f.input, { timeoutMs: 5000 });

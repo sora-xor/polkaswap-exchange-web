@@ -125,7 +125,7 @@ async function stubNetwork(page: Page, options: PreparePageOptions = {}): Promis
     });
   }
 
-  const remoteRequestMatcher = (url: string): boolean => {
+  const remoteRequestMatcher = (url: string | URL): boolean => {
     try {
       const target = new URL(url, 'http://localhost');
       if (target.protocol !== 'http:' && target.protocol !== 'https:') return false;
@@ -165,7 +165,7 @@ async function stubNetwork(page: Page, options: PreparePageOptions = {}): Promis
 
 async function stubWebSocket(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    (window as Record<string, unknown>).__PS_FORCE_ONLINE__ = true;
+    window.__PS_FORCE_ONLINE__ = true;
 
     class MockWebSocket {
       static readonly CONNECTING = 0;

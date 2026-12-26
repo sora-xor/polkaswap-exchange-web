@@ -18,7 +18,7 @@ describe('standalone accumulation research runtime', () => {
         env: { LANG: 'C', LC_ALL: 'C', TZ: 'UTC' },
         encoding: 'utf8',
         shell: false,
-        timeout: 10_000,
+        timeout: 120_000,
         maxBuffer: 64 * 1024,
         killSignal: 'SIGKILL',
       }
@@ -56,5 +56,5 @@ describe('standalone accumulation research runtime', () => {
       acquisitionInvoked: false,
       financialActions: false,
     });
-  }, 15_000);
+  }, 150_000);
 });

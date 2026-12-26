@@ -200,26 +200,22 @@ describe('one-shot operational continuation', () => {
 
   it('retains an intent during an interrupted body and forbids a concurrent dispatch', async () => {
     const p = await directory();
-    let readerController: ReadableStreamDefaultController<Uint8Array> | undefined;
+    const ready = Promise.withResolvers<ReadableStreamDefaultController<Uint8Array>>();
     const transport = createContinuationTransport(
       p,
       async () =>
         new Response(
-          new ReadableStream({
-            start(c) {
-              readerController = c;
-            },
-          })
+          new ReadableStream<Uint8Array>({ pull: (controller) => ready.resolve(controller) }, { highWaterMark: 0 })
         )
     );
     transport.enableFresh();
     const pending = transport.fetch(url, rpc());
-    for (let i = 0; i < 50 && !readerController; i++) await new Promise((resolve) => setTimeout(resolve, 2));
+    const readerController = await ready.promise;
     expect(readerController).toBeDefined();
     await expect(transport.fetch(url, rpc())).rejects.toThrow('remaining-rpc-or-concurrency');
     expect(JSON.parse(await readFile(join(p, 'attempts/000001/intent.json'), 'utf8')).sequence).toBe(1);
     await expect(readFile(join(p, 'attempts/000001/response.json'))).rejects.toThrow();
-    readerController!.error(Error('synthetic interruption'));
+    readerController.error(Error('synthetic interruption'));
     await expect(pending).rejects.toThrow('synthetic interruption');
     expect(transport.journal().unresolved).toBe(1);
   });
@@ -227,26 +223,26 @@ describe('one-shot operational continuation', () => {
   it('settles an aborted stalled body, retains its intent and blocks later dispatches', async () => {
     const p = await directory(),
       signal = new AbortController();
-    let reading = false;
+    const reading = Promise.withResolvers<void>();
     const fetcher = vi.fn<typeof fetch>(
       async () =>
         new Response(
-          new ReadableStream<Uint8Array>({
-            pull() {
-              reading = true;
+          new ReadableStream<Uint8Array>(
+            {
+              pull: () => reading.resolve(),
+              cancel: () => new Promise<void>(() => undefined),
             },
-            cancel() {
-              return new Promise<void>(() => undefined);
-            },
-          })
+            { highWaterMark: 0 }
+          )
         )
     );
     const transport = createContinuationTransport(p, fetcher);
     transport.enableFresh();
     const pending = transport.fetch(url, { ...rpc(), signal: signal.signal });
     const rejected = expect(pending).rejects.toThrow('request-aborted');
-    for (let i = 0; i < 50 && !reading; i++) await new Promise((resolve) => setTimeout(resolve, 2));
-    expect(reading).toBe(true);
+    // With no prefetch, pull runs only once the retained request is waiting for a body.
+    await reading.promise;
+    expect(fetcher).toHaveBeenCalledOnce();
     signal.abort();
     await rejected;
     expect(await readdir(join(p, 'attempts/000001'))).toEqual(['failure.json', 'intent.json']);
