@@ -6,6 +6,7 @@ import {
   protectedAuthRouteAuditCases,
   protectedRedirectRouteAuditCases,
   publicRouteAuditCases,
+  type RouteAuditCase,
 } from './support/route-matrix';
 
 const AUTHENTICATED_WALLET_STATE = {
@@ -149,6 +150,29 @@ const openAuthenticatedWallet = async (page: Page): Promise<void> => {
   await ensureAppLoaded(page);
   await page.waitForTimeout(1_500);
   await expect(page.locator('.container--wallet')).toBeVisible();
+};
+
+/** Wait for the requested Explore table before inspecting the shell shared between tabs. */
+const visitLiveRoute = async (page: Page, route: RouteAuditCase): Promise<void> => {
+  await page.goto(`${ipfsBasePath}/${route.hash}`);
+  await ensureAppLoaded(page);
+
+  if (route.expectedClassToken.startsWith('app-main--explore/')) {
+    // A same-document hash change can precede the lazy child view and its entry animation.
+    await page.waitForFunction(
+      (token) => {
+        const panel = document.querySelector(`[class~="${token}"] [data-route-panel]`);
+        const content = panel?.closest('.app-content');
+        if (!content || !panel?.querySelector('.explore-table')) return false;
+
+        return [content, panel].every((element) => element.getAnimations().length === 0);
+      },
+      route.expectedClassToken,
+      { timeout: 15_000 }
+    );
+  }
+
+  await assertRouteRendering(page, route);
 };
 
 test.describe('live runtime smoke', () => {
@@ -824,9 +848,7 @@ test.describe('live runtime smoke', () => {
     await clearAuthenticatedWalletState(page);
 
     for (const route of routeCases) {
-      await page.goto(`${ipfsBasePath}/${route.hash}`);
-      await ensureAppLoaded(page);
-      await assertRouteRendering(page, route);
+      await visitLiveRoute(page, route);
     }
 
     expect(consoleErrors).toEqual([]);
@@ -843,9 +865,7 @@ test.describe('live runtime smoke', () => {
     await clearAuthenticatedWalletState(page);
 
     for (const route of routeCases) {
-      await page.goto(`${ipfsBasePath}/${route.hash}`);
-      await ensureAppLoaded(page);
-      await assertRouteRendering(page, route);
+      await visitLiveRoute(page, route);
     }
 
     expect(consoleErrors).toEqual([]);
@@ -861,9 +881,7 @@ test.describe('live runtime smoke', () => {
     await seedAuthenticatedWalletState(page);
 
     for (const route of protectedAuthRouteAuditCases) {
-      await page.goto(`${ipfsBasePath}/${route.hash}`);
-      await ensureAppLoaded(page);
-      await assertRouteRendering(page, route);
+      await visitLiveRoute(page, route);
     }
 
     expect(filterKnownWalletConsoleNoise(consoleErrors)).toEqual([]);

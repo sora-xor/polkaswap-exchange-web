@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed, nextTick, ref } from 'vue';
-import { createMemoryHistory, createRouter, type Router } from 'vue-router';
+import { createMemoryHistory, createRouter, matchedRouteKey, type Router } from 'vue-router';
 import { botTradingRoutes } from '@/features/bot-trading/routes';
 import messages from '@/lang/en.json';
 
@@ -260,6 +260,7 @@ const render = (attachTo?: HTMLElement) =>
     attachTo,
     global: {
       plugins: [router],
+      provide: { [matchedRouteKey]: computed(() => router.currentRoute.value.matched[0]) },
       renderStubDefaultSlot: true,
       stubs: {
         Teleport: true,
@@ -357,6 +358,8 @@ describe('BotsPage', () => {
     mocks.controller = state;
     await router.push('/bots/my-bots');
     const wrapper = render();
+    const { leaveGuards } = router.currentRoute.value.matched[0];
+    expect(leaveGuards.size).toBe(1);
     await vi.waitFor(() => expect(wrapper.get('[data-testid="bid-delay"]').text()).toContain('bots.bidInclusionDelay'));
     expect(mocks.translate).toHaveBeenCalledWith('bots.bidInclusionDelay', { duration: expect.stringContaining('6') });
     expect(read).toHaveBeenCalledExactlyOnceWith(order);
@@ -364,6 +367,7 @@ describe('BotsPage', () => {
     await flushPromises();
     expect(wrapper.find('[data-testid="bid-delay"]').exists()).toBe(false);
     wrapper.unmount();
+    expect(leaveGuards.size).toBe(0);
   });
 
   it('loads only selected exact order evidence and discards an older asynchronous reply', async () => {
@@ -437,9 +441,12 @@ describe('BotsPage', () => {
     expect(empty.get('[data-testid="bots-advanced"]').text()).toBe('bots.advanced');
     empty.unmount();
 
+    // Unmounting the only app resets the router to its initial location.
+    await router.push('/bots');
     state = controller([bot()]);
     mocks.controller = state;
     const wrapper = render();
+    expect(router.currentRoute.value.matched[0].leaveGuards.size).toBe(1);
     expect(wrapper.get('[data-testid="bots-my-bots"] .bots-top-count').text()).toBe('1');
     await wrapper.get('[data-testid="bots-my-bots"]').trigger('click');
     await flushPromises();
@@ -1059,9 +1066,12 @@ describe('BotsPage', () => {
       attachTo: document.body,
       global: {
         plugins: [router],
+        provide: { [matchedRouteKey]: computed(() => router.currentRoute.value.matched[0]) },
         stubs: { Teleport: true, BotPlayground: true, StrategyLab: true, QuantCommandCenter: true },
       },
     });
+    const { leaveGuards } = router.currentRoute.value.matched[0];
+    expect(leaveGuards.size).toBe(1);
     const heading = wrapper.get<HTMLElement>('.bot-toolbar h2');
     const scroll = vi.fn();
     heading.element.scrollIntoView = scroll;
@@ -1081,6 +1091,7 @@ describe('BotsPage', () => {
     expect(state.selectedBot.value?.status).toBe('idle');
     expect(state.startBot).not.toHaveBeenCalled();
     wrapper.unmount();
+    expect(leaveGuards.size).toBe(0);
   });
 
   it('preserves research location when creating a paper bot fails', async () => {

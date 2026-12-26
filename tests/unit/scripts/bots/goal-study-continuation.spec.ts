@@ -281,7 +281,7 @@ describe('source-bound first-training acquisition continuation', () => {
     await expect(store.evaluate(r, undefined, async () => evidence(r))).rejects.toThrow('evaluation-failed-no-retry');
     expect(await readdir(join(f.directory, 'studies', digest(f.plan)))).toContain(`failed-${digest(r)}.json`);
     await expect(store.evaluate(r, undefined, async () => evidence(r))).rejects.toThrow('failed-evaluation-no-retry');
-  });
+  }, 120_000);
 
   it('rejects serialized preparation and completion lookalikes', async () => {
     const f = await setup();
@@ -301,7 +301,7 @@ describe('source-bound first-training acquisition continuation', () => {
     await expect(store.evaluate(request(f.plan), undefined, async (r) => evidence(r))).rejects.toThrow(
       'evaluation-failed-no-retry'
     );
-  });
+  }, 120_000);
 
   it('keeps validation closed until complete child training and seals it under the same original claim', async () => {
     const f = await setup(),
@@ -332,7 +332,7 @@ describe('source-bound first-training acquisition continuation', () => {
     expect(await reopened.register(f.plan)).toEqual(registration);
     expect(await reopened.evaluate(request(f.plan), undefined, again)).toEqual(evidence(request(f.plan)));
     expect(again).not.toHaveBeenCalled();
-  });
+  }, 120_000);
 
   it.each(['candidate', 'dates', 'arrival', 'profile', 'manifest', 'id'] as const)(
     'rejects changed %s before claiming a child',

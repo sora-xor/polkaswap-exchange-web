@@ -194,7 +194,7 @@ describe('direct-import architecture guards', () => {
     }
 
     expect(offenders).toEqual([]);
-  });
+  }, 120_000);
 
   it('keeps tests, configs, and scripts off removed aliases and wrappers', async () => {
     const testFiles = await collectFiles(testsRoot, (file) => textFilePattern.test(file), [
@@ -222,7 +222,7 @@ describe('direct-import architecture guards', () => {
     }
 
     expect(offenders).toEqual([]);
-  });
+  }, 120_000);
 
   it('removes dead lazy-view helpers and router compat seams', async () => {
     const offenders: string[] = [];

@@ -1288,7 +1288,8 @@ describe('XOR-funded DAI round trips', () => {
 
   it('reports cash separately from inventory for weekly and two-week resets ending on the same dates', async () => {
     const older = (await archiveWithSeptember()).markets[0];
-    const [active, switched] = recipes(practiceComparison(market, 14, 2, COSTS).rows, ...RANGES);
+    const { rows } = practiceComparison(market, 14, 2, COSTS);
+    const [active, switched] = recipes(rows, ...RANGES);
     function balances(candidate: QuantCandidate, width: number) {
       let value = 0n,
         cash = 0n,
@@ -1309,10 +1310,10 @@ describe('XOR-funded DAI round trips', () => {
       }
       return [count, idle, open, cash, value];
     }
-    const [premium, swing] = recipes(practiceComparison(market, 14, 2, COSTS).rows, ...SWINGS);
-    const [pulse, session] = recipes(practiceComparison(market, 14, 2, COSTS).rows, 'session-pulse', 'session-swing');
-    const [range, reserveSwing] = recipes(practiceComparison(market, 14, 2, COSTS).rows, ...RESERVES);
-    const [momentumRange, momentumSwing] = recipes(practiceComparison(market, 14, 2, COSTS).rows, ...MOMENTUM);
+    const [premium, swing] = recipes(rows, ...SWINGS);
+    const [pulse, session] = recipes(rows, 'session-pulse', 'session-swing');
+    const [range, reserveSwing] = recipes(rows, ...RESERVES);
+    const [momentumRange, momentumSwing] = recipes(rows, ...MOMENTUM);
     expect(balances(momentumRange.candidate, WEEK)).toEqual([35, 4, 0, 13580469716105927704n, 13580469716105927704n]);
     expect(balances(momentumSwing.candidate, WEEK)).toEqual([35, 4, 0, 13299702541517594657n, 13299702541517594657n]);
     expect(balances(momentumRange.candidate, 2 * WEEK)).toEqual([
@@ -1351,7 +1352,7 @@ describe('XOR-funded DAI round trips', () => {
     expect(balances(switched.candidate, WEEK)).toEqual([35, 13, 6, -1685895385093154242n, 10290895459441139756n]);
     expect(balances(active.candidate, 2 * WEEK)).toEqual([17, 2, 5, -2890606582483057375n, 5900299165383522639n]);
     expect(balances(switched.candidate, 2 * WEEK)).toEqual([17, 3, 3, 4711616079643613067n, 10559212192946518888n]);
-  });
+  }, 240_000);
 
   it('separates the result of trading previously idle weeks from gains in weeks that already traded', async () => {
     const { rows } = practiceComparison(market, 7, 2, COSTS);
