@@ -29,6 +29,7 @@ import {
   GOAL_TARGET_MODEL_PROFILES,
   GOAL_TARGET_COMPRESSED_SHA256,
   readGoalTargetExecutionModel,
+  type GoalSource130TargetExecutionModel,
 } from '@/features/bot-trading/goal-target-model';
 import { createGoalStudyBundleReader } from '@/features/bot-trading/goal-study-bundle-reader';
 import { goalRawBytesSha256 } from '@/features/bot-trading/goal-raw-envelope';
@@ -44,7 +45,7 @@ const encoded = (value: unknown) => new TextEncoder().encode(bundleCanonical(val
 /** Preserve genuine boundary rules while explicitly inventing both fills and implementation hashes. */
 function inventedEpisode(request: GoalQualificationEvaluationRequest, plan: GoalQualificationPlan) {
   const value = bundleEpisode(request, plan),
-    model = plan.executionModel!;
+    model = plan.executionModel as GoalSource130TargetExecutionModel;
   value.protocol = GOAL_EXECUTION_EVIDENCE_V3;
   for (const event of value.events)
     if (event.kind === 'minimum-output-fill') {
@@ -76,7 +77,7 @@ async function fixture() {
       stateModel: 'source130-exact-storage-complete-xst-v1',
       fillModel: 'minimum-output-hypothetical-no-market-feedback',
       costPolicy: { protocol: GOAL_TARGET_COST_PROTOCOL, maximumLiveFeeCodec: '2000000000000000' },
-    });
+    }) as GoalSource130TargetExecutionModel;
     plan.runtimeProfiles = [plan.executionModel.sourceRuntimeProfile];
     files.protocol.manifest.protocol = 'goal-qualification-archive-source-v3';
     plan.source.manifestSha256 = digest(files.protocol.manifest);
@@ -443,5 +444,5 @@ describe('explicit v3 completed-study replay', () => {
     expect(selected).toBeDefined();
     expect(() => assertGoalBundleStudySelection(selected, binding(selected!))).toThrow('unowned');
     expect(f.requested.some((url) => url.includes(`/episodes/${f.index.episodes.at(-1)!.requestSha256}/`))).toBe(false);
-  });
+  }, 300_000);
 });

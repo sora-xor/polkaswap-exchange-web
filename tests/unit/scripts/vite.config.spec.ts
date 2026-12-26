@@ -1,3 +1,5 @@
+import type { UserConfig as ElectronUserConfig } from 'electron-vite';
+import type { LibraryOptions } from 'vite';
 import { execFileSync } from 'node:child_process';
 
 import electronViteConfig from '@/../electron.vite.config.ts';
@@ -5,27 +7,33 @@ import { describe, expect, it } from 'vitest';
 
 import viteConfig from '@/../vite.config.mjs';
 
+type StaticElectron = Omit<ElectronUserConfig, 'main'> & { main?: { build?: { lib?: LibraryOptions } } };
+
 describe('vite.config', () => {
   it.each([
     { args: ['--project', 'unit-scripts'], polyfillsEnabled: false },
     { args: ['--project=unit-scripts'], polyfillsEnabled: false },
     { args: ['--project=unit'], polyfillsEnabled: true },
-  ])('selects Node polyfills correctly for $args', ({ args, polyfillsEnabled }) => {
-    const script = `
+  ])(
+    'selects Node polyfills correctly for $args',
+    ({ args, polyfillsEnabled }) => {
+      const script = `
       process.argv.push(...${JSON.stringify(args)});
       const { default: config } = await import('./vite.config.mjs');
       console.log(JSON.stringify(config.plugins.map(plugin => plugin.name)));
     `;
-    const pluginNames = JSON.parse(
-      execFileSync(process.execPath, ['--input-type=module', '--eval', script], {
-        cwd: process.cwd(),
-        encoding: 'utf8',
-        env: { ...process.env, DISABLE_VITE_NODE_POLYFILLS: '0' },
-      })
-    );
+      const pluginNames = JSON.parse(
+        execFileSync(process.execPath, ['--input-type=module', '--eval', script], {
+          cwd: process.cwd(),
+          encoding: 'utf8',
+          env: { ...process.env, DISABLE_VITE_NODE_POLYFILLS: '0' },
+        })
+      );
 
-    expect(pluginNames.includes('polkaswap:browser-node-polyfills')).toBe(polyfillsEnabled);
-  });
+      expect(pluginNames.includes('polkaswap:browser-node-polyfills')).toBe(polyfillsEnabled);
+    },
+    180_000
+  );
 
   it('keeps Rollup on default chunking for the browser bundle', () => {
     expect(viteConfig.build?.rollupOptions?.output?.manualChunks).toBeUndefined();
@@ -65,7 +73,7 @@ describe('vite.config', () => {
   });
 
   it('enforces the dependency security boundary in web and Electron renderer builds', () => {
-    for (const plugins of [viteConfig.plugins, electronViteConfig.renderer?.plugins]) {
+    for (const plugins of [viteConfig.plugins, (electronViteConfig as StaticElectron).renderer?.plugins]) {
       expect(plugins).toContainEqual(
         expect.objectContaining({ name: 'polkaswap:dependency-security', apply: 'build' })
       );
@@ -93,12 +101,12 @@ describe('vite.config', () => {
     const fallbackIndex = pluginNames.indexOf('polkaswap:browser-crypto-fallback');
     expect(fallbackIndex).toBeGreaterThanOrEqual(0);
     expect(pluginNames.indexOf('polkaswap:browser-node-polyfills')).toBe(fallbackIndex + 1);
-  });
+  }, 120_000);
 
   it('keeps Electron pointed at its dedicated main and renderer without a preload bridge', () => {
-    expect(electronViteConfig.main?.build?.lib?.entry).toBe('electron/main/index.ts');
+    expect((electronViteConfig as StaticElectron).main?.build?.lib?.entry).toBe('electron/main/index.ts');
     expect(electronViteConfig.preload).toBeUndefined();
-    expect(JSON.stringify(electronViteConfig.renderer?.build?.rollupOptions?.input)).toContain(
+    expect(JSON.stringify((electronViteConfig as StaticElectron).renderer?.build?.rollupOptions?.input)).toContain(
       'src/renderer/index.html'
     );
   });

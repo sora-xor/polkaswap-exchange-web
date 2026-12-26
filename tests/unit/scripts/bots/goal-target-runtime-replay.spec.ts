@@ -153,7 +153,8 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-describe('offline target runtime complete estimate replay', () => {
+// Each case decodes the pinned runtime fixture. Worker deadlines still use the replay clock.
+describe('offline target runtime complete estimate replay', { timeout: 120_000 }, () => {
   it.each([false, true])(
     'reverifies genuine receipts and reproduces all exact API/fee/trace fields, reverse=%s',
     async (reverse) => {

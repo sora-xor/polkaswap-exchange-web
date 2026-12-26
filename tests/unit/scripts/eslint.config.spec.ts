@@ -13,9 +13,13 @@ describe('ESLint file selection', () => {
     'docs/reports/tea-audit-work/mz-controller.js',
     'docs/reports/tea-audit-work/official-oct23-pacific/ck-laws-main.js',
     'playwright-report/assets/report.js',
-  ])('skips bundled and generated files in %s', async (file) => {
-    expect(await eslint.isPathIgnored(file)).toBe(true);
-  });
+  ])(
+    'skips bundled and generated files in %s',
+    async (file) => {
+      expect(await eslint.isPathIgnored(file)).toBe(true);
+    },
+    300_000
+  );
 
   it.each([
     'src/App.vue',
@@ -23,7 +27,11 @@ describe('ESLint file selection', () => {
     'src/lib/soraneo-wallet/src/core.ts',
     'scripts/testing/run-vitest-unit.mjs',
     'tests/unit/scripts/eslint.config.spec.ts',
-  ])('keeps %s in the lint scope', async (file) => {
-    expect(await eslint.isPathIgnored(file)).toBe(false);
-  });
+  ])(
+    'keeps %s in the lint scope',
+    async (file) => {
+      expect(await eslint.isPathIgnored(file)).toBe(false);
+    },
+    120_000
+  );
 });

@@ -326,7 +326,7 @@ export const components = proxyComponent;
 export const mixins = proxyMixin as Record<string, new () => Vue>;
 export const Mixins = (...mixinsList: Array<new () => Vue>) => {
   class Mixed extends Vue {
-    constructor(...args: any[]) {
+    constructor(...args: ConstructorParameters<typeof Vue>) {
       super(...args);
       for (const Ctor of mixinsList) {
         Object.assign(this, new Ctor());
@@ -448,7 +448,7 @@ export const WALLET_CONSTS = {
 };
 
 const createTranslationMixin = () => {
-  let cached: new () => Vue | null = null;
+  let cached: (new () => Vue) | null = null;
 
   return () => {
     if (!cached) {
@@ -783,7 +783,7 @@ export function useTranslation() {
 }
 
 export class AppError extends Error {
-  constructor(public payload: Record<string, unknown> = {}) {
+  constructor(public payload: Record<string, unknown> & { key?: string } = {}) {
     super(payload.key ?? 'AppError');
     this.name = 'AppError';
   }

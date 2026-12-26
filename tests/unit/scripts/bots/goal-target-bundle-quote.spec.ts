@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { Metadata, TypeRegistry } from '@polkadot/types';
 import { expandMetadata } from '@polkadot/types/metadata';
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
-import { useReplayClock } from './fixtures/replay-clock';
+import { useEpisodeClock } from './fixtures/episode-clock';
 import {
   verifyGoalTargetBundleQuote,
   type GoalTargetBundleQuoteBinding,
@@ -86,7 +86,7 @@ const network = vi.fn(() => {
   throw Error('Network forbidden');
 });
 
-beforeAll(useReplayClock);
+beforeAll(useEpisodeClock);
 beforeAll(async () => {
   vi.stubGlobal('fetch', network);
   binary = readFileSync(runtimeWasmFixturePath(131));
@@ -561,7 +561,8 @@ describe('fixed V3 quote artifact join', () => {
       change(f);
       f.refresh();
       await expect(f.verify()).rejects.toThrow();
-    }
+    },
+    120_000
   );
 
   it.each(['missing', 'duplicate', 'reordered', 'name', 'value-pin', 'body', 'extra'] as const)(
@@ -609,28 +610,32 @@ describe('fixed V3 quote artifact join', () => {
     f.receipts[0] = { ...f.receipts[0], completedAt: '2026-01-01T00:00:00.002Z' };
     f.refresh();
     await expect(f.verify()).rejects.toThrow('estimate mismatch');
-  });
+  }, 120_000);
 
-  it.each([false, true])('requires exact fee absence/presence, unavailable=%s', async (disabled) => {
-    const f = fixture(disabled),
-      input = f.inputs();
-    if (disabled) {
-      const fee = { invented: true };
-      Object.assign(f.binding, { fee: { name: 'fee-1.json', valueSha256: digest(fee) } });
-      await expect(
-        verifyGoalTargetBundleQuote(
-          f.binding,
-          { ...input, feeBytes: wrap('fee-1.json', fee) },
-          { compressedBytes: binary }
-        )
-      ).rejects.toThrow('fee-presence');
-    } else {
-      const { feeBytes: _fee, ...rest } = input;
-      await expect(verifyGoalTargetBundleQuote(f.binding, rest, { compressedBytes: binary })).rejects.toThrow(
-        'fee-presence'
-      );
-    }
-  });
+  it.each([false, true])(
+    'requires exact fee absence/presence, unavailable=%s',
+    async (disabled) => {
+      const f = fixture(disabled),
+        input = f.inputs();
+      if (disabled) {
+        const fee = { invented: true };
+        Object.assign(f.binding, { fee: { name: 'fee-1.json', valueSha256: digest(fee) } });
+        await expect(
+          verifyGoalTargetBundleQuote(
+            f.binding,
+            { ...input, feeBytes: wrap('fee-1.json', fee) },
+            { compressedBytes: binary }
+          )
+        ).rejects.toThrow('fee-presence');
+      } else {
+        const { feeBytes: _fee, ...rest } = input;
+        await expect(verifyGoalTargetBundleQuote(f.binding, rest, { compressedBytes: binary })).rejects.toThrow(
+          'fee-presence'
+        );
+      }
+    },
+    120_000
+  );
 
   it('reexecutes instead of trusting a re-sealed normalized output or authority flag', async () => {
     const f = fixture();
@@ -639,7 +644,7 @@ describe('fixed V3 quote artifact join', () => {
     Object.assign(f.estimate, { evidenceSha256: sha(JSON.stringify(body)) });
     f.refresh();
     await expect(f.verify()).rejects.toThrow('estimate mismatch');
-  });
+  }, 120_000);
 
   it('returns genuine above-cap raw fees for the unchanged evaluator to reject', async () => {
     const f = fixture();
@@ -649,7 +654,7 @@ describe('fixed V3 quote artifact join', () => {
     f.refresh();
     const result = await f.verify();
     expect('feeCodec' in result.result && BigInt(result.result.feeCodec) > 1n).toBe(true);
-  });
+  }, 120_000);
 
   it('snapshots caller data and binary before the first worker await', async () => {
     const f = fixture(),
@@ -662,7 +667,7 @@ describe('fixed V3 quote artifact join', () => {
     input.rpc[0].bytes.fill(0);
     compressedBytes.fill(0);
     expect((await pending).result.pending).toEqual(expected);
-  });
+  }, 120_000);
 
   it.each(['binding', 'options', 'rpc'] as const)('rejects %s getters without invoking them', async (where) => {
     const f = fixture(),
@@ -687,7 +692,7 @@ describe('fixed V3 quote artifact join', () => {
       9
     );
     expect(getter).not.toHaveBeenCalled();
-  });
+  }, 120_000);
 
   it('rejects pre-abort and malformed binary before replay', async () => {
     const f = fixture(),

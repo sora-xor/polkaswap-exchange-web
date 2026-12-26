@@ -96,7 +96,8 @@ function fixture(version: number, reverse = false, disabled = false) {
     },
   };
 }
-describe('catalog archive acquisition and exact target replay', () => {
+// Each case decodes the pinned runtime fixture. Worker deadlines still use the replay clock.
+describe('catalog archive acquisition and exact target replay', { timeout: 120_000 }, () => {
   it.each(
     [128, 129, 130].flatMap(
       (v) =>

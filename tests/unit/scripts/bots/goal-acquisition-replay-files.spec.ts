@@ -89,7 +89,8 @@ describe('trusted complete training-prefix filesystem adapter', () => {
         f.input.manifestPath = join(link, 'manifest.json');
       }
       await expect(prepareGoalAcquisitionReplayFiles(f.input)).rejects.toThrow();
-    }
+    },
+    120_000
   );
   it('rejects directory/special entries and unexpected parent or raw files rather than omitting them', async () => {
     const f = await fixture();

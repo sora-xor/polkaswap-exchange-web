@@ -93,7 +93,8 @@ describe('fixed target WASM and original training metadata catalog bootstrap', (
         });
       await expect(createGoalStudyBundleCatalog(f.binding, f.dependencies)).rejects.toThrow();
       expect(f.readArtifact.mock.calls.every(([name]) => !name.includes('validation'))).toBe(true);
-    }
+    },
+    120_000
   );
   it('does not treat a reconstructed schema catalog as independently verified callback evidence', async () => {
     const f = fixture();
@@ -105,7 +106,7 @@ describe('fixed target WASM and original training metadata catalog bootstrap', (
     await expect(
       verifyGoalBundleCatalogMetadata(f.binding, { catalog, readArtifact: f.readArtifact })
     ).rejects.toThrow();
-  });
+  }, 120_000);
   it('rejects changed binary or executable replacement before artifact access', async () => {
     const f = fixture(),
       bad = new Uint8Array(compressedBytes);

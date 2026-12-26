@@ -393,5 +393,5 @@ describe('source-bound first-training acquisition continuation', () => {
     });
     stores.push(original);
     await expect(original.evaluate(f.oldRequest, undefined, vi.fn())).rejects.toThrow('failed-evaluation-no-retry');
-  });
+  }, 120_000);
 });

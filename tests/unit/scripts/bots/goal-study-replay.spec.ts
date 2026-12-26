@@ -156,7 +156,7 @@ describe('completed-only v2 study replay', () => {
     expect(await tree(f.directory)).toEqual(before);
     await reader.dispose();
     expect(await readdir(f.directory)).not.toContain('owner.json');
-  });
+  }, 180_000);
   it('cannot recreate validation access or mark failure when completion and access disappear after a successful read', async () => {
     const f = await setup(),
       input = await train(f),

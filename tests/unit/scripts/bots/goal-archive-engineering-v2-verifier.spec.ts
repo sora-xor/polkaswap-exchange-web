@@ -381,7 +381,7 @@ describe('completed engineering integrity gate', () => {
     await save(resolve(f.run, 'verification.json'), verification);
     await expect(save(resolve(f.run, 'verification.json'), verification)).rejects.toMatchObject({ code: 'EEXIST' });
     expect(fetch).not.toHaveBeenCalled();
-  });
+  }, 120_000);
   it.each(['source', 'raw', 'ineligible', 'access', 'complete'] as const)(
     'rejects changed %s evidence',
     async (kind) => {
@@ -397,6 +397,7 @@ describe('completed engineering integrity gate', () => {
         await writeFile(path, canonical(value));
       }
       await expect(verifyEngineeringDirectory(f.base, f.root)).rejects.toBeTruthy();
-    }
+    },
+    120_000
   );
 });

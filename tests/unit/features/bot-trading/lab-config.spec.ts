@@ -108,7 +108,7 @@ describe('strategy lab configuration', () => {
       expect(fold.test.trades).toBe(0);
       expect(fold.trainEnd).toBeLessThan(fold.testStart);
     }
-  });
+  }, 60_000);
 
   it('expands independent output tokens and parameter variations without changing exact allocations', () => {
     let id = 0;

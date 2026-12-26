@@ -65,13 +65,13 @@ const getDexesSwapQuoteObservableMock = vi.fn<(from: string, to: string) => Quot
   subscribe: quoteSubscribeMock,
 }));
 const checkSwapMock = vi.fn(async () => false);
-const swapUpdateMock = vi.fn(async () => undefined);
-const dexUpdateMock = vi.fn(async () => undefined);
+const swapUpdateMock = vi.fn<() => Promise<void>>(async () => undefined);
+const dexUpdateMock = vi.fn<() => Promise<void>>(async () => undefined);
 const swapMath = new SwapModule({} as never);
 const slippageTolerance = '0.1';
 
 const swapStoreMock = reactive({
-  swapQuote: null as null,
+  swapQuote: null as SwapQuoteData['quote'] | null,
   isPathAvailable: false,
   isAvailable: false,
   quoteError: false,
@@ -124,7 +124,7 @@ const swapStoreMock = reactive({
       }
 
       const { quote = null, isAvailable = false, liquiditySources = [] } = payload;
-      swapStoreMock.swapQuote = quote as any;
+      swapStoreMock.swapQuote = quote;
       swapStoreMock.isAvailable = isAvailable;
       if ('isPathAvailable' in payload) {
         swapStoreMock.isPathAvailable = payload.isPathAvailable ?? false;
@@ -408,11 +408,12 @@ vi.mock('@/utils/swap', () => ({
   getVisibleSwapTokenBalance: () => null,
 }));
 
+const { default: Form } = await import('@/features/swap/components/widgets/Form.vue');
+
 const mountWidget = async (
   props: { fixedPair?: boolean; maxPriceImpact?: string; purchasePurpose?: 'ts' | 'xor' } = {}
 ) => {
-  const module = await import('@/features/swap/components/widgets/Form.vue');
-  return mount(module.default, {
+  return mount(Form, {
     props,
     global: {
       stubs: {

@@ -10,7 +10,7 @@ import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 const web3StoreState = reactive({
   selectedNetworkData: null as { name?: string; shortName?: string } | null,
   networkType: BridgeNetworkType.Eth,
-  networkSelected: EvmNetworkId.EthereumMainnet,
+  networkSelected: EvmNetworkId.EthereumMainnet as EvmNetworkId | SubNetworkId | null,
   availableNetworks: {
     [BridgeNetworkType.Eth]: {},
     [BridgeNetworkType.Evm]: {},
@@ -41,6 +41,8 @@ vi.mock('@/composables/useTranslation', () => ({
   }),
 }));
 
+const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
+
 describe('useNetworkFormatter', () => {
   beforeEach(() => {
     web3StoreState.selectedNetworkData = null;
@@ -53,8 +55,7 @@ describe('useNetworkFormatter', () => {
     };
   });
 
-  it('falls back to static EVM network metadata when selectedNetwork is not hydrated', async () => {
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
+  it('falls back to static EVM network metadata when selectedNetwork is not hydrated', () => {
     const { formatSelectedNetwork, formatNetworkShortName, selectedNetworkName } = useNetworkFormatter();
 
     expect(selectedNetworkName.value).toBe('Ethereum Mainnet');
@@ -62,13 +63,12 @@ describe('useNetworkFormatter', () => {
     expect(formatNetworkShortName(false)).toBe('Ethereum');
   });
 
-  it('prefers selected network metadata when available', async () => {
+  it('prefers selected network metadata when available', () => {
     web3StoreState.selectedNetworkData = {
       name: 'Custom Mainnet',
       shortName: 'Custom',
     };
 
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
     const { formatSelectedNetwork, formatNetworkShortName, selectedNetworkName } = useNetworkFormatter();
 
     expect(selectedNetworkName.value).toBe('Custom Mainnet');
@@ -76,11 +76,10 @@ describe('useNetworkFormatter', () => {
     expect(formatNetworkShortName(false)).toBe('Custom');
   });
 
-  it('falls back to static Sub network metadata when selectedNetwork is not hydrated', async () => {
+  it('falls back to static Sub network metadata when selectedNetwork is not hydrated', () => {
     web3StoreState.networkType = BridgeNetworkType.Sub;
     web3StoreState.networkSelected = SubNetworkId.Polkadot;
 
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
     const { formatSelectedNetwork, formatNetworkShortName, selectedNetworkName } = useNetworkFormatter();
 
     expect(selectedNetworkName.value).toBe('Polkadot');
@@ -88,10 +87,9 @@ describe('useNetworkFormatter', () => {
     expect(formatNetworkShortName(false)).toBe('Polkadot');
   });
 
-  it('returns blank network labels when no selected network id is available', async () => {
-    web3StoreState.networkSelected = null as any;
+  it('returns blank network labels when no selected network id is available', () => {
+    web3StoreState.networkSelected = null;
 
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
     const { formatSelectedNetwork, formatNetworkShortName, selectedNetworkName, selectedNetworkShortName } =
       useNetworkFormatter();
 
@@ -101,17 +99,16 @@ describe('useNetworkFormatter', () => {
     expect(formatNetworkShortName(false)).toBe('');
   });
 
-  it('uses empty fallback metadata when the selected network id is unknown', async () => {
-    web3StoreState.networkSelected = 999999 as any;
+  it('uses empty fallback metadata when the selected network id is unknown', () => {
+    web3StoreState.networkSelected = 999999 as EvmNetworkId;
 
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
     const { selectedNetworkName, selectedNetworkShortName } = useNetworkFormatter();
 
     expect(selectedNetworkName.value).toBe('');
     expect(selectedNetworkShortName.value).toBe('');
   });
 
-  it('drops explorer links when network metadata contains unsafe URLs', async () => {
+  it('drops explorer links when network metadata contains unsafe URLs', () => {
     web3StoreState.availableNetworks = {
       [BridgeNetworkType.Eth]: {
         [EvmNetworkId.EthereumMainnet]: {
@@ -125,7 +122,6 @@ describe('useNetworkFormatter', () => {
       [BridgeNetworkType.Sub]: {},
     };
 
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
     const { getNetworkExplorerLinks } = useNetworkFormatter();
 
     expect(
@@ -138,7 +134,7 @@ describe('useNetworkFormatter', () => {
     ).toEqual([]);
   });
 
-  it('encodes node rpc URLs when constructing polkadot.js explorer links', async () => {
+  it('encodes node rpc URLs when constructing polkadot.js explorer links', () => {
     web3StoreState.availableNetworks = {
       [BridgeNetworkType.Eth]: {},
       [BridgeNetworkType.Evm]: {},
@@ -152,7 +148,6 @@ describe('useNetworkFormatter', () => {
       },
     };
 
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
     const { getNetworkExplorerLinks } = useNetworkFormatter();
 
     const links = getNetworkExplorerLinks({
@@ -168,8 +163,7 @@ describe('useNetworkFormatter', () => {
     expect(links.some((item) => item.value?.includes('subscan.io'))).toBe(false);
   });
 
-  it('maps known EVM and Substrate networks to icon names and falls back to ethereum', async () => {
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
+  it('maps known EVM and Substrate networks to icon names and falls back to ethereum', () => {
     const { getNetworkIcon } = useNetworkFormatter();
 
     expect(getNetworkIcon(0)).toBe('sora');
@@ -197,11 +191,10 @@ describe('useNetworkFormatter', () => {
     expect(getNetworkIcon(999999)).toBe('ethereum');
   });
 
-  it('formats network names and reports missing explorer metadata safely', async () => {
+  it('formats network names and reports missing explorer metadata safely', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     try {
-      const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
       const { getNetworkExplorerLinks, getNetworkName } = useNetworkFormatter();
 
       expect(getNetworkName(null, EvmNetworkId.EthereumMainnet)).toBe('');
@@ -223,7 +216,7 @@ describe('useNetworkFormatter', () => {
     }
   });
 
-  it('builds EVM transaction and account explorer links from safe network metadata', async () => {
+  it('builds EVM transaction and account explorer links from safe network metadata', () => {
     web3StoreState.availableNetworks = {
       [BridgeNetworkType.Eth]: {},
       [BridgeNetworkType.Evm]: {
@@ -237,7 +230,6 @@ describe('useNetworkFormatter', () => {
       [BridgeNetworkType.Sub]: {},
     };
 
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
     const { getNetworkExplorerLinks } = useNetworkFormatter();
 
     expect(
@@ -263,8 +255,7 @@ describe('useNetworkFormatter', () => {
     ).toEqual([]);
   });
 
-  it('classifies bridge transaction states and formats timestamps', async () => {
-    const { useNetworkFormatter } = await import('@/composables/useNetworkFormatter');
+  it('classifies bridge transaction states and formats timestamps', () => {
     const { formatDatetime, isFailedState, isOutgoingTx, isSuccessState, isWaitingForActionState } =
       useNetworkFormatter();
 

@@ -419,7 +419,7 @@ describe('fixed exact target runtime worker', () => {
     });
     const client = await f.ready({ compressedBytes: inputBytes });
     expect(getter).not.toHaveBeenCalled();
-    expect(Buffer.from(f.instances[0].options.workerData.compressedBytes)).toEqual(bytes);
+    expect(Buffer.from(f.instances[0].options.workerData.compressedBytes).equals(bytes)).toBe(true);
     await client.dispose();
   });
 
