@@ -1,4 +1,6 @@
 import { Interface, isAddress, isHexString } from 'ethers';
+import { parseEvmChainId } from '@/utils/connection/evm/chainId';
+
 import type { JsonRpcApiProvider } from 'ethers';
 
 const CLAIM_RPC_TIMEOUT_MS = 10_000;
@@ -52,7 +54,7 @@ export async function getOutgoingClaimStatus(
 
   // Raw JSON-RPC avoids ethers' short-lived read cache. The final nonce and
   // chain checks must reach the wallet again to detect intervening changes.
-  if (parseQuantity(await send('eth_chainId', [])) !== BigInt(network)) return 'inconclusive';
+  if (parseEvmChainId(await send('eth_chainId', [])) !== BigInt(network)) return 'inconclusive';
 
   // Use one mined block for every read, and include pending transactions so an
   // earlier wallet submission is not mistaken for an unsigned claim.
@@ -92,7 +94,7 @@ export async function getOutgoingClaimStatus(
   // initial nonce lookup. Keep a detected pending nonce even if the network
   // recheck fails; an incomplete read cannot authorize another signature.
   const [currentNetwork, currentPendingNonce] = await Promise.allSettled([
-    send('eth_chainId', []).then(parseQuantity),
+    send('eth_chainId', []).then(parseEvmChainId),
     send('eth_getTransactionCount', [recipient, 'pending']).then(parseQuantity),
   ]);
   if (

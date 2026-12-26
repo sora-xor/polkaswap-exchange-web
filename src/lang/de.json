@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Bitte beachte, dass du den Token nur einmal genehmigen musst. Wenn deine Erweiterung mehrere Token-Genehmigungsanfragen hat, stell bitte sicher, dass du nur die Letzte bestätigst und die Übrigen ablehnst.",
         "blocksLeft": "{count} Blöcke übrig...",
+        "failure": {
+            "balance": "Das verfügbare Guthaben reicht nicht aus",
+            "browser": "Dieser Browser kann doppelte Übermittlungen nicht verhindern",
+            "canceled": "Die Bestätigung in der Wallet wurde abgebrochen",
+            "checkBalance": "Prüfe dein verfügbares Token-Guthaben und behalte genug für die Netzwerkgebühren zurück.",
+            "checkFee": "Prüfe die angezeigte Gebühr. Vergewissere dich, dass die zahlende Wallet genug Token für diese Gebühr enthält.",
+            "checkHistory": "Prüfe den Verlauf der Brücke und die Aktivitäten in deiner Wallet. Sende die Übertragung nicht erneut, wenn sie aussteht oder bereits abgeschlossen ist.",
+            "claim": "Prüfe und bestätige für diese Übertragung nur die Abholung der Token auf Ethereum. Sende die Token nicht erneut.",
+            "confirm": "Wähle „Wiederholen“. Prüfe und bestätige dann die Anfrage in deiner Wallet.",
+            "connection": "Die Netzwerkverbindung ist fehlgeschlagen",
+            "fee": "Das Guthaben reicht nicht für die Netzwerkgebühr",
+            "limit": "Das Übertragungslimit der Brücke ist erreicht",
+            "liquidity": "Die Brücke hat zu wenig Liquidität",
+            "locked": "Die Wallet ist gesperrt",
+            "mismatch": "Die Brücke konnte die Angaben zur Abholung nicht bestätigen",
+            "network": "Die Wallet ist mit dem falschen Netzwerk verbunden",
+            "pending": "In der Wallet ist bereits eine Anfrage offen",
+            "prompt": "Das Fenster zum Signieren konnte nicht geöffnet werden",
+            "reconnect": "Entsperre deine Wallet, verbinde das ursprüngliche Konto erneut und prüfe die Übertragung noch einmal.",
+            "request": "Die Anfrage an die Brücke ist fehlgeschlagen",
+            "resolvePending": "Öffne deine Wallet und schließe die ausstehende Anfrage ab oder verwerfe sie. Prüfe die Wallet-Aktivitäten vor einem neuen Versuch.",
+            "restore": "Stelle die Verbindung wieder her. Prüfe vor einem neuen Versuch den Verlauf der Brücke und die Aktivitäten in deiner Wallet.",
+            "reverted": "Das Netzwerk hat die Transaktion rückgängig gemacht",
+            "source": "Das Quellnetzwerk hat die Transaktion abgelehnt",
+            "support": "Sende die Token nicht erneut. Wende dich mit dem Hash der Transaktion oder der Anfrage an den Support.",
+            "switchNetwork": "Wechsle zu dem Netzwerk, das für diese Übertragung angezeigt wird, und verbinde deine Wallet erneut.",
+            "unknown": "Es wurde kein genauer Fehler aufgezeichnet",
+            "updateBrowser": "Öffne Polkaswap in einem aktuellen Browser und prüfe vor einem neuen Versuch den Verlauf der Brücke.",
+            "wait": "Warte, bis wieder Kapazität verfügbar ist, und prüfe das Limit der Brücke erneut.",
+            "wallet": "Das Konto zum Signieren ist nicht verfügbar"
+        },
         "for": " zu ",
         "networkInfo": {
             "amount": "Menge",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Belohnung entgegennehmen",
-            "confirm": "Bestätigen Sie das Abstecken",
-            "more": "Setzen Sie mehr ein",
-            "remove": "Pfahl entfernen",
-            "withdraw": "Zurückziehen"
+            "claim": "Belohnungen abholen",
+            "confirm": "Staking bestätigen",
+            "more": "Mehr staken",
+            "remove": "Unstaking starten",
+            "withdraw": "Abheben"
         },
         "allWithdrawsDialog": {
-            "information": "Sobald Sie Tokens abheben, gibt es eine obligatorische 7-tägige Aufhebungsfrist. Nach diesem Zeitraum werden Ihre Token nicht automatisch wieder Ihrem Wallet gutgeschrieben. Sie müssen den Vorgang abschließen, indem Sie Ihre Token manuell abheben.",
-            "title": "Nicht absteckende Aktivität"
+            "information": "Hebe deine {XOR} nach Ablauf der Wartezeit ab, um sie zurück in deine Wallet zu übertragen.",
+            "title": "Freigabeübersicht"
         },
         "claimRewardsDialog": {
             "checkRewards": "Überprüfen Sie die Belohnungen pro Ära und Validator",
@@ -4504,23 +4535,27 @@
             "controllerAccount": "Controller-Konto"
         },
         "info": {
-            "minimumStake": "Mindesteinsatz",
+            "minimumStake": "Mindestbetrag für Staking",
             "nominators": "Nominatoren",
             "rewarded": "Belohnt",
             "rewardToken": "Belohnungs-Token",
             "selectedValidators": "Ausgewählte Validatoren",
             "stakingBalance": "Absteckguthaben",
-            "totalLiquidityStaked": "Gesamte eingesetzte Liquidität",
-            "unstaking": "Abstecken",
-            "unstakingPeriod": "Unstaking-Zeitraum",
+            "totalLiquidityStaked": "Gesamtwert im Staking",
+            "unstaking": "In der Freigabephase",
+            "unstakingPeriod": "Wartezeit bis zur Freigabe",
             "validators": "Validatoren"
         },
         "newStake": {
-            "title": "Beginnen Sie mit dem Abstecken"
+            "title": "Staking starten"
         },
         "overview": {
-            "description": "Setze {XOR}-Token im {Sora}-Netzwerk als Nominator ein, um Transaktionen zu validieren und {VAL}-Token-Belohnungen zu verdienen.",
-            "title": "{Sora} Wettend"
+            "description": "Wähle Validatoren und stake {XOR}, um Belohnungen in {VAL} zu erhalten.",
+            "disconnected": "Konto nicht verbunden",
+            "empty": "Keine {XOR} gestakt",
+            "ready": "Bereit zur Auszahlung",
+            "title": "Staking auf {Sora} v2",
+            "unavailable": "Staking-Guthaben nicht verfügbar"
         },
         "pendingRewardsDialog": {
             "information": "Validatoren zahlen die Belohnungen alle 2–5 Tage aus. Sie können die Prämien jedoch auch selbst auszahlen, insbesondere wenn die Prämien bald ablaufen, aber Sie zahlen die Gebühr.",
@@ -4555,7 +4590,7 @@
             "next": "Weiter",
             "recommended": "Empfohlene Validatoren",
             "save": "Änderungen speichern",
-            "select": "Wählen Sie Validatoren aus",
+            "select": "Validatoren auswählen",
             "selected": "{selected} / {total} ausgewählt",
             "tooManyValidators": "Zu viele Validatoren ausgewählt ( {Max} {max} )"
         },
@@ -4610,15 +4645,15 @@
             "return": "Zurückkehren",
             "search": "Suchen...",
             "selectAll": "Alles auswählen",
-            "staked": "Abgesteckt",
+            "staked": "Gestakt",
             "stakedTooltip": "Gesamter XOR-Einsatz mit diesem Validator, einschließlich des eigenen Einsatzes des Validators und des nominierten Einsatzes"
         },
         "withdraw": {
             "beingWithdrawn": "Zurückgezogen werden",
             "countdownLeft": "noch",
             "nextWithdrawal": "Nächste Auszahlung",
-            "seeAll": "Alles sehen",
-            "withdrawable": "Ausziehbar"
+            "seeAll": "Alle anzeigen",
+            "withdrawable": "Verfügbar zur Auszahlung"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Alle Auszahlungen anzeigen",

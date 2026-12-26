@@ -21,6 +21,7 @@ import {
   type TonswapConversionRequest,
 } from './tonswapConversion';
 import { isSwapPriceImpactAllowed } from '@/features/swap/services/priceImpactLimit';
+import { isEvmChain } from '@/utils/connection/evm/chainId';
 
 export const GET_TS_CARD_REVIEW_TTL_MS = 30_000;
 /** The Hashi bridge contract for DAI and ETH. */
@@ -303,7 +304,7 @@ export async function requestGetTsCardReadiness(
       Promise.all([dependencies.provider.send('eth_chainId', []), dependencies.provider.send('eth_accounts', [])])
     );
     if (
-      network !== '0x1' ||
+      !isEvmChain(network, 1) ||
       !Array.isArray(accounts) ||
       typeof accounts[0] !== 'string' ||
       accounts[0].toLowerCase() !== request.account.toLowerCase()

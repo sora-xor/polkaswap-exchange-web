@@ -32,6 +32,7 @@ const requiredFeeQuotes = new Set<Operation>([
   Operation.ReferralSetInvitedUser,
   Operation.StakingBondExtra,
   Operation.StakingUnbond,
+  Operation.StakingWithdrawUnbonded,
   Operation.DemeterFarmingDepositLiquidity,
   Operation.DemeterFarmingWithdrawLiquidity,
   Operation.DemeterFarmingStakeToken,

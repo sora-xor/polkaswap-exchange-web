@@ -95,9 +95,14 @@ export interface BotLiveExecutor {
   previewAllocation(bot: BotDefinition): Promise<BotFundingPreview>;
   /**
    * Grant a live session. `endsAt` continues an earlier run until its saved end; the session is
-   * then never longer than a fresh grant, and an end already passed is refused.
+   * then never longer than a fresh grant, and an end already passed is refused. `reviewed` is the
+   * saved bot that the user asked to start; a decision in another window since then refuses the grant.
    */
-  authorize(bot: BotDefinition, password?: string, options?: { endsAt?: number }): Promise<void>;
+  authorize(
+    bot: BotDefinition,
+    password?: string,
+    options?: { endsAt?: number; reviewed?: BotDefinition }
+  ): Promise<void>;
   /** One built-in-wallet unlock for a fixed reviewed campaign of at most three bots. */
   authorizeCampaign(campaignId: string, password: string): Promise<void>;
   stopCampaign(campaignId: string): Promise<void>;
@@ -706,7 +711,8 @@ export function createBotLiveExecutor(
     password?: string,
     campaignGrant?: NonNullable<DiscoveryCampaign['grant']>,
     campaignSigner?: SessionSigner,
-    endsAt?: number
+    endsAt?: number,
+    reviewed?: BotDefinition
   ): Promise<void> =>
     exclusive(keyFor(bot), async () => {
       // New-protocol records require their own qualification and exact-ledger executor before wallet access.
@@ -785,8 +791,9 @@ export function createBotLiveExecutor(
         }
         if (disposed || generations.get(bot.id) !== generation) throw new Error('bots.errors.session');
         assertSession(next, sessionBase, deps.agent.status(), deps.now());
-        if (isLiveSmart(next)) await storage.allocate(next, balances, saved);
-        else await storage.allocate(next, balances);
+        // A campaign's own grant is checked instead of its members' records.
+        if (campaignGrant) await storage.allocate(next, balances);
+        else await storage.allocate(next, balances, isLiveSmart(next) ? saved : (reviewed ?? saved));
         if (disposed || generations.get(bot.id) !== generation) throw new Error('bots.errors.session');
       } catch (error) {
         stop(bot.id);
@@ -1269,7 +1276,7 @@ export function createBotLiveExecutor(
     authorize: (bot, password, options) =>
       hasGoalExecutionMarker(bot)
         ? dispatchGoal(bot, (executor, valid) => executor.authorize(valid, password), true)
-        : authorize(bot, password, undefined, undefined, options?.endsAt),
+        : authorize(bot, password, undefined, undefined, options?.endsAt, options?.reviewed),
     authorizeCampaign,
     stopCampaign,
     execute: async (bot, proposal) => {

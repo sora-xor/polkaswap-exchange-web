@@ -1,9 +1,8 @@
-import { useDocumentVisibility, useIntersectionObserver, useIntervalFn, usePreferredReducedMotion } from '@vueuse/core';
+import { useDocumentVisibility, useIntersectionObserver, usePreferredReducedMotion } from '@vueuse/core';
 import { computed, inject, onScopeDispose, ref, watch, type Ref } from 'vue';
 
 import { chartLinkKey } from '@/components/shared/Chart/chartInspection';
 import type { ClosedSeries, MatchedSeries } from '@/components/shared/Chart/relationshipSources';
-import { useTranslation } from '@/composables/useTranslation';
 
 type Timeline = Ref<MatchedSeries | ClosedSeries>;
 
@@ -29,50 +28,17 @@ export function useHistoryWindow(series: Ref<Pick<ClosedSeries, 'slots' | 'step'
   return { chosen, options, size };
 }
 
-/** Share replay, scrubbing and linked inspection across single-series and paired histories. */
-export function useHistoryCursor(
-  series: Timeline,
-  playable?: () => readonly unknown[] | undefined,
-  linked = () => true
-) {
-  const { t } = useTranslation();
+/** Share manual timeline navigation and linked inspection across single-series and paired histories. */
+export function useHistoryCursor(series: Timeline, linked = () => true) {
   const rows = computed(() => ('samples' in series.value ? series.value.samples : series.value.pairs));
   const hoveredSlot = ref(-1);
-  const eligible = computed(() => {
-    const allowed = playable?.();
-    return rows.value.flatMap((_, i) => (!allowed || allowed[i] ? [i] : []));
-  });
   /** Each missing interval has its own blank space in the time strip. */
   const slots = computed(() => rows.value.map((pair) => (pair.timestamp - series.value.first) / series.value.step));
   const bySlot = computed(() => new Map(slots.value.map((slot, i) => [slot, i])));
   const link = inject(chartLinkKey, null);
   const owner = Symbol('relationship');
-  const index = ref(-1);
   const root = ref<HTMLElement>();
   const visible = ref(true);
-  const {
-    pause,
-    resume,
-    isActive: playing,
-  } = useIntervalFn(
-    () => select(next.value ?? -1),
-    () => Math.max(120, Math.min(700, 11000 / Math.max(1, eligible.value.length))),
-    { immediate: false }
-  );
-  const next = computed(() => eligible.value.find((i) => i > index.value));
-  const action = computed(() => {
-    if (playing.value) return t('bots.rules.flowPause');
-    return index.value < 0 || next.value === undefined ? t('bots.rules.flowReplay') : t('bots.rules.flowResume');
-  });
-
-  /** Play each matched interval once, including observations at identical coordinates. */
-  function toggle() {
-    if (playing.value) return pause();
-    if (!eligible.value.length) return;
-    if (index.value < 0 || next.value === undefined) select(eligible.value[0]);
-    if (next.value !== undefined) resume();
-  }
-
   const currentSlot = computed(() => {
     if (!visible.value) return -1;
     const other = linked() ? link?.cursor.value : null;
@@ -91,31 +57,27 @@ export function useHistoryCursor(
 
   /** Broadcast only a real observation. Transferring control to another chart clears our local selection. */
   function select(i: number, slot = slots.value[i] ?? -1) {
-    index.value = i;
     hoveredSlot.value = slot;
-    if (i < 0 || next.value === undefined) pause();
     link?.select(owner, series.value.step, linked() ? rows.value[i]?.timestamp : undefined);
   }
   /** Withdraw our own guide, including on a range or source change. */
   function clear() {
     select(-1);
   }
-  /** Touch and playback retain the selected observation when the pointer leaves. */
+  /** Keep a tapped observation selected after the finger lifts. */
   function leave(event: PointerEvent) {
-    if (!playing.value && event.pointerType !== 'touch') clear();
+    if (event.pointerType !== 'touch') clear();
   }
 
   /** Tab focus selects the first observation. A pointer press on a gap must leave it empty. */
   function focusStrip(event: FocusEvent) {
     if ((event.target as HTMLElement).matches(':focus-visible')) {
-      pause();
       select(Math.max(0, active.value));
     }
   }
 
   /** Scrub by UTC slot so a gap never silently selects a neighbor. */
   function scrub(event: PointerEvent) {
-    pause();
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const slot = Math.floor(((event.clientX - rect.left) / rect.width) * series.value.slots);
     select(bySlot.value.get(slot) ?? -1, slot >= 0 && slot < series.value.slots ? slot : -1);
@@ -138,7 +100,6 @@ export function useHistoryCursor(
     };
     if (!Object.hasOwn(next, event.key)) return;
     event.preventDefault();
-    pause();
     select(next[event.key]);
   }
   if (link)
@@ -152,7 +113,7 @@ export function useHistoryCursor(
     visible.value = entry.isIntersecting;
     if (!visible.value) clear();
   });
-  watch([eligible, useDocumentVisibility(), usePreferredReducedMotion()], clear);
+  watch([series, useDocumentVisibility(), usePreferredReducedMotion()], clear);
   onScopeDispose(clear);
 
   return {
@@ -161,12 +122,7 @@ export function useHistoryCursor(
     active,
     currentSlot,
     stamp,
-    playing,
-    action,
-    eligible,
-    toggle,
     select,
-    pause,
     clear,
     leave,
     focusStrip,

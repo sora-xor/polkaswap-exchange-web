@@ -1,6 +1,6 @@
 <template>
   <div>
-    <router-view class="sora-staking-container" v-bind="routerViewBindings"></router-view>
+    <router-view class="sora-staking-container" v-bind="routerViewBindings" @refresh-staking="updateSubscriptions" />
     <ValidatorsFilterDialog
       v-model:visible="showFilterDialog"
       :parent-loading="dialogParentLoading"
@@ -68,7 +68,10 @@ let subscriptionGeneration = 0;
 /** Prevents delayed initial reads from recreating streams after account reset or navigation. */
 const startStakingSubscriptions: AsyncFnWithoutArgs = async () => {
   const generation = ++subscriptionGeneration;
-  await Promise.all([
+  // The list and Explore also read this store. Never reuse their snapshot during a retry.
+  resetAccountData();
+  // Independent requests may fail separately. An absent record must stay unavailable.
+  await Promise.allSettled([
     getStakingInfo(),
     getValidatorsInfo(),
     getMinNominatorBond(),
@@ -83,8 +86,8 @@ const startStakingSubscriptions: AsyncFnWithoutArgs = async () => {
     subscribeOnNominations(),
     subscribeOnAccountLedger(),
   ]);
-  if (generation !== subscriptionGeneration) return;
-  await subscribeOnCurrentEraTotalStake();
+  if (generation !== subscriptionGeneration || currentEra.value == null) return;
+  await subscribeOnCurrentEraTotalStake().catch(() => undefined);
 };
 
 const resetStakingSubscriptions = async () => {
@@ -122,8 +125,8 @@ const handleChangeFilter = (filter: ValidatorsFilter): void => {
 watch(
   () => currentEra.value,
   (era, previous) => {
-    if (era === previous || era === undefined || era === null) return;
-    void subscribeOnCurrentEraTotalStake();
+    if (loading.value || era === previous || era == null) return;
+    void subscribeOnCurrentEraTotalStake().catch(() => undefined);
   }
 );
 

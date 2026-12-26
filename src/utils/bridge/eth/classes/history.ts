@@ -848,6 +848,7 @@ export class EthBridgeHistory {
         ...(recoveredSubmission && historyElement.execution?.success === true
           ? { status: TransactionStatus.Finalized, errorMessage: undefined }
           : {}),
+        ...(failedReceipt ? { errorMessage: 'bridge:reverted' } : {}),
         ...(requestFailed || recoveredSubmission
           ? {
               payload: {

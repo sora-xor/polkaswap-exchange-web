@@ -5,7 +5,7 @@
     :windowed="rolling"
     :options="options"
     :size="size"
-    :playable="correlations"
+    :eligible="correlations"
     :description="description"
     :label="labels.join(' × ')"
     :method="rolling ? t('chartStatistics.rollingHint', { count: size }) : t('chartStatistics.trendHint')"

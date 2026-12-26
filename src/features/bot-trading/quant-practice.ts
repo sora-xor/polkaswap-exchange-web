@@ -310,7 +310,8 @@ export function practiceComparison(
       input,
       output,
       capital,
-      initialValue: replay.equity[0].value,
+      // XOR includes its fee reserve and may trade on the first close. Other inputs carry a separate XOR reserve.
+      initialValue: inputPool ? replay.equity[0].value : capital,
       state,
       candidate,
       replay,

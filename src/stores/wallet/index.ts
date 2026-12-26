@@ -81,6 +81,7 @@ import type { Book, Nullable } from '@/types/common';
 import type { AppWallet } from '@/lib/soraneo-wallet/src/consts';
 import type { TransactionSignVisibilityController } from '@/lib/soraneo-wallet/src/util';
 import { resolveVersionedStaticAssetUrl } from '@/utils/staticAssets';
+import { fetchWhitelistText } from '@/utils/whitelistText';
 import { parseStoredBoolean, parseStoredJson } from '@/utils/storageParsing';
 import { waitForAccountPair } from '@/utils/walletReady';
 
@@ -128,8 +129,8 @@ const isNetworkFeesObject = (value: unknown): value is NetworkFeesObject =>
   !Array.isArray(value) &&
   Object.values(value).every((fee) => typeof fee === 'string' && /^\d+$/.test(fee));
 
-// Earlier snapshots could contain a placeholder zero for an unsupported asset or referral call.
-const NETWORK_FEE_QUOTE_VERSION = 2;
+// Older schedules could contain placeholder zeros for unsupported asset, referral or staking withdrawal calls.
+const NETWORK_FEE_QUOTE_VERSION = 3;
 
 type NetworkFeeCache = {
   quoteVersion: number;
@@ -1591,13 +1592,7 @@ export const useWalletStore = defineStore('wallet', () => {
     clearWhitelist();
 
     try {
-      const response = await fetch(resolveVersionedStaticAssetUrl(WHITE_LIST_URL), { cache: 'no-cache' });
-
-      if (!response.ok) {
-        throw new Error(`Whitelist request failed with status ${response.status}`);
-      }
-
-      const payload = await response.text();
+      const payload = await fetchWhitelistText(WHITE_LIST_URL);
       setWhitelist(sanitizeWhitelistPayload(payload));
     } catch (error) {
       clearWhitelist();

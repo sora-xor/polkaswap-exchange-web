@@ -4,29 +4,218 @@
     :class="{ 'quant--calm': calm }"
     :style="{ '--quant-motion': calm ? 'paused' : 'running' }"
     data-testid="quant-center"
-    :aria-busy="running"
     :aria-labelledby="titleId"
   >
-    <div class="quant-light" aria-hidden="true" />
-
-    <header class="quant-hero quant-glass quant-iridescent">
-      <div>
+    <header class="quant-heading" :class="{ 'quant-heading--running': running }">
+      <div class="quant-heading-copy">
         <h2 :id="titleId" class="quant-title">{{ t('bots.quant.title') }}</h2>
-        <p class="quant-subtitle">{{ t('bots.quant.intro') }}</p>
-        <ol class="quant-steps" data-testid="quant-steps">
-          <li v-for="(step, index) in STEPS" :key="step" class="quant-step">
-            <span class="quant-step-index" aria-hidden="true">{{ index + 1 }}</span>
-            <div>
-              <strong>{{ t(`bots.quant.steps.${step}.title`) }}</strong>
-              <p>{{ t(`bots.quant.steps.${step}.text`) }}</p>
-            </div>
-          </li>
-        </ol>
+        <p>{{ t('bots.simpleSetup.previewNote') }}</p>
       </div>
-      <QuantGlassArt class="quant-art" :active="running" :paused="calm" />
+      <div class="quant-meta">
+        <p v-if="loop.status.value !== 'done'" class="quant-status" data-testid="quant-status" role="status">
+          <i :class="['quant-pulse', loop.status.value]" aria-hidden="true" />{{ statusText }}
+          <button
+            v-if="loop.status.value === 'error'"
+            type="button"
+            class="quant-link"
+            data-testid="quant-retry"
+            @click="loop.start()"
+          >
+            {{ t('bots.quant.retry') }}
+          </button>
+        </p>
+        <time v-else-if="result" data-testid="quant-close" :datetime="new Date(result.archive.endAt).toISOString()">
+          {{ formatClose(result.archive.endAt) }}
+        </time>
+        <slot name="availability" />
+      </div>
+      <div v-if="selected" class="quant-tabs" role="tablist" :aria-label="t('bots.quant.equity.title')">
+        <button
+          v-for="{ market, preview, change, direction, label, endpoint } in previews"
+          :key="market.asset.address"
+          type="button"
+          role="tab"
+          :title="label"
+          :aria-label="label"
+          :aria-controls="`${titleId}-charts`"
+          :aria-selected="selected.asset.address === market.asset.address"
+          :data-testid="`quant-tab-${market.asset.symbol}`"
+          @click="selectedAddress = market.asset.address"
+        >
+          <span class="market-quote">
+            <bdi>{{ market.asset.symbol }}</bdi>
+            <bdi class="market-change" :class="direction" dir="ltr">{{ change }}</bdi>
+          </span>
+          <svg
+            v-if="preview"
+            class="market-preview"
+            :class="direction"
+            viewBox="-2 -5 67 30"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <title>{{ label }}</title>
+            <defs>
+              <marker :id="endpoint" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="5" refY="5">
+                <circle cx="5" cy="5" r="4.7" fill="currentColor" opacity=".22" />
+                <circle cx="5" cy="5" r="2.7" fill="currentColor" stroke="var(--q-panel)" stroke-width=".9" />
+              </marker>
+            </defs>
+            <path :d="preview + ' V23 H0 Z'" fill="currentColor" opacity=".12" />
+            <path
+              :d="preview"
+              :marker-end="`url(#${endpoint})`"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+        </button>
+      </div>
+      <div
+        v-if="running"
+        class="quant-progress"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="Math.round(progressFraction * 100)"
+        :aria-label="t('bots.quant.progress')"
+      >
+        <span :style="{ transform: `scaleX(${Math.max(0.02, progressFraction)})` }" />
+      </div>
     </header>
 
-    <section v-if="banner" class="quant-banner quant-glass quant-iridescent" data-testid="quant-banner" role="status">
+    <div
+      v-if="running || selected?.walkForward"
+      :id="`${titleId}-charts`"
+      class="quant-grid"
+      :aria-busy="running"
+      :role="selected ? 'tabpanel' : undefined"
+      :aria-label="selected?.asset.symbol"
+    >
+      <section
+        v-if="running || sells.length || screenOutcomes"
+        class="quant-panel quant-distribution"
+        :aria-labelledby="`${titleId}-lattice`"
+      >
+        <header class="quant-panel-heading">
+          <h3 :id="`${titleId}-lattice`">
+            {{ t(screenOutcomes ? 'chartStatistics.distribution' : 'bots.quant.lattice.title') }}
+          </h3>
+          <span v-if="screenOutcomes">{{ t('bots.studio.outcomes.second') }} · {{ t('bots.netReturn') }}</span>
+          <span v-else-if="selected">{{ selected.asset.symbol }} · {{ latticeSummary }}</span>
+          <div
+            v-if="sells.length && selectedAtlas"
+            role="group"
+            class="distribution-mode"
+            :aria-label="t('chartStatistics.distribution')"
+          >
+            <button
+              type="button"
+              data-testid="show-sales"
+              :aria-pressed="!showCandidates"
+              @click="showCandidates = false"
+            >
+              {{ t('bots.studio.chart.sells') }}
+            </button>
+            <button
+              type="button"
+              data-testid="show-candidates"
+              :aria-pressed="showCandidates"
+              @click="showCandidates = true"
+            >
+              {{ t('bots.research.filters.all') }}
+            </button>
+          </div>
+        </header>
+        <QuantLattice
+          ref="lattice"
+          :fills="selected?.walkForward?.fills ?? emptyFills"
+          :scanning="running"
+          :progress="running ? loop.progress.value : null"
+          :paused="calm"
+          :outcomes="screenOutcomes"
+          :locale="locale"
+          @highlight="highlight = $event"
+        />
+        <button
+          v-if="highlight"
+          class="quant-linked"
+          data-testid="quant-linked"
+          :aria-controls="screenOutcomes ? `${titleId}-strategies` : `${titleId}-performance`"
+          type="button"
+          @click="inspectRange"
+        >
+          <span dir="ltr">{{ highlight.label }}</span>
+          {{ t(screenOutcomes ? 'bots.quant.mesh.title' : 'bots.quant.equity.title') }}
+          <b>{{ number(highlight.rows.length) }}</b>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12m-5-5 5 5 5-5" /></svg>
+        </button>
+        <p v-if="sells.length && !screenOutcomes" class="quant-caption">{{ t('bots.quant.lattice.caption') }}</p>
+      </section>
+      <section
+        v-if="selected?.walkForward"
+        :id="`${titleId}-performance`"
+        ref="performancePanel"
+        tabindex="-1"
+        class="quant-panel quant-performance"
+        :aria-label="t('bots.quant.equity.title')"
+      >
+        <QuantStudySummary
+          :key="selected.asset.address"
+          :market="selected"
+          :closes="selectedCloses"
+          :highlight="screenOutcomes ? null : highlight"
+          @clear-highlight="clearHighlight"
+          :locale="locale"
+          :paused="calm"
+        />
+        <p class="quant-caption">{{ t('bots.quant.equity.caption', { symbol: selected.asset.symbol }) }}</p>
+      </section>
+      <section v-if="selectedAtlas" class="quant-panel quant-landscape" :aria-label="t('bots.studio.landscape.title')">
+        <QuantRidges :key="selectedAtlas.market" :atlas="selectedAtlas" :locale="locale" :paused="calm" />
+      </section>
+      <section
+        v-if="selectedAtlas"
+        :id="`${titleId}-strategies`"
+        ref="strategyPanel"
+        tabindex="-1"
+        class="quant-panel quant-mesh"
+        :aria-labelledby="`${titleId}-mesh`"
+      >
+        <header class="quant-panel-heading">
+          <h3 :id="`${titleId}-mesh`">{{ t('bots.quant.mesh.title') }}</h3>
+          <span v-if="selectedAtlas">{{ selectedAtlas.market }} · {{ meshSummary }}</span>
+        </header>
+        <QuantAtlasMap
+          ref="strategyMap"
+          :atlas="selectedAtlas"
+          :highlight="screenOutcomes ? highlight : null"
+          @clear-highlight="clearHighlight"
+          :locale="locale"
+          :aria-label="t('bots.quant.mesh.title')"
+          :paused="calm"
+        />
+      </section>
+    </div>
+    <p v-if="result" class="quant-disclaimer" data-testid="quant-disclaimer">
+      {{
+        t('bots.quant.disclaimer', {
+          start: formatDate(result.archive.startAt),
+          end: formatDate(result.archive.endAt),
+          fee: Number(result.costs.networkFeeXor).toFixed(4),
+          swap: String(Number(result.costs.swapFeePercent)),
+        })
+      }}
+    </p>
+
+    <!-- Session controls and setup stay mounted through loading, retries and market changes. -->
+    <div v-if="$slots.default" ref="setupPanel" class="quant-setup">
+      <slot />
+    </div>
+
+    <section v-if="banner" class="quant-banner" data-testid="quant-banner" role="status">
       <span class="quant-banner-dot" aria-hidden="true" />
       <div class="quant-banner-copy">
         <strong>{{ t('bots.quant.banner.title', { symbol: banner.symbol }) }}</strong>
@@ -56,539 +245,399 @@
       </div>
     </section>
 
-    <section class="quant-panel quant-glass quant-radar" :aria-labelledby="`${titleId}-radar`">
+    <section v-if="result" class="quant-panel quant-radar" :aria-labelledby="`${titleId}-radar`">
       <header class="quant-panel-heading">
         <h3 :id="`${titleId}-radar`">{{ t('bots.quant.radar.title') }}</h3>
-        <div class="quant-meta">
-          <p v-if="loop.status.value !== 'done'" class="quant-status" data-testid="quant-status" role="status">
-            <i :class="['quant-pulse', loop.status.value]" aria-hidden="true" />{{ statusText }}
-            <button
-              v-if="loop.status.value === 'error'"
-              type="button"
-              class="quant-link"
-              data-testid="quant-retry"
-              @click="loop.start()"
-            >
-              {{ t('bots.quant.retry') }}
-            </button>
-          </p>
-          <time v-else-if="result" data-testid="quant-close" :datetime="new Date(result.archive.endAt).toISOString()">
-            {{ formatClose(result.archive.endAt) }}
-          </time>
-        </div>
       </header>
-      <div
-        v-if="running"
-        class="quant-progress"
-        role="progressbar"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        :aria-valuenow="Math.round(progressFraction * 100)"
-        :aria-label="t('bots.quant.progress')"
-      >
-        <span :style="{ transform: `scaleX(${Math.max(0.02, progressFraction)})` }" />
-      </div>
-      <template v-if="!result">
-        <p v-if="loop.status.value === 'error'" class="quant-empty">{{ statusText }}</p>
-        <ul v-else class="quant-markets quant-skeletons" aria-hidden="true">
-          <li v-for="index in 2" :key="index" class="quant-market quant-skeleton"><span /><span /><span /></li>
-        </ul>
-      </template>
-      <template v-else>
-        <ul v-if="deployMarkets.length || liveMarkets.length" class="quant-markets">
-          <li
-            v-for="market in deployMarkets"
-            :key="market.asset.address"
-            class="quant-market quant-market--deploy"
-            :data-testid="`quant-market-${market.asset.symbol}`"
+      <p v-if="deployMarkets.length || liveMarkets.length" class="quant-caption">
+        {{ t('bots.quant.steps.paper.text') }}
+      </p>
+      <ul v-if="deployMarkets.length || liveMarkets.length" class="quant-markets">
+        <li
+          v-for="market in deployMarkets"
+          :key="market.asset.address"
+          class="quant-market quant-market--deploy"
+          :data-testid="`quant-market-${market.asset.symbol}`"
+        >
+          <header class="quant-market-heading">
+            <span class="quant-token" aria-hidden="true">{{ market.asset.symbol.slice(0, 1) }}</span>
+            <h4>{{ market.asset.symbol }}</h4>
+            <span class="quant-badge deploy">{{ t('bots.quant.marketStatus.deploy') }}</span>
+          </header>
+          <section
+            v-if="market.walkForward"
+            class="quant-test"
+            :aria-labelledby="`${titleId}-test-${market.asset.symbol}`"
+            :data-testid="`quant-test-${market.asset.symbol}`"
           >
-            <header class="quant-market-heading">
-              <span class="quant-token" aria-hidden="true">{{ market.asset.symbol.slice(0, 1) }}</span>
-              <h4>{{ market.asset.symbol }}</h4>
-              <span class="quant-badge deploy">{{ t('bots.quant.marketStatus.deploy') }}</span>
-            </header>
-            <section
-              v-if="market.walkForward"
-              class="quant-test"
-              :aria-labelledby="`${titleId}-test-${market.asset.symbol}`"
-              :data-testid="`quant-test-${market.asset.symbol}`"
-            >
-              <h5 :id="`${titleId}-test-${market.asset.symbol}`" class="quant-block-title">
-                {{ testPeriod(market) }}
-              </h5>
-              <div class="quant-test-main">
-                <span class="quant-test-label">{{ t('bots.quant.test.bot') }}</span>
-                <strong
-                  class="quant-number"
-                  :class="tone(market.walkForward.returnPercent)"
-                  :data-testid="`quant-return-${market.asset.symbol}`"
-                  >{{ signed(market.walkForward.returnPercent) }}</strong
-                >
-                <span class="quant-test-growth" :data-testid="`quant-growth-${market.asset.symbol}`">{{
-                  growthText(market)
-                }}</span>
-              </div>
-              <dl class="quant-stats">
-                <div class="quant-stat">
-                  <dt>{{ t('bots.quant.test.hold', { symbol: market.asset.symbol }) }}</dt>
-                  <dd class="quant-number" :data-testid="`quant-hold-${market.asset.symbol}`">
-                    {{ signed(market.walkForward.priceChangePercent) }}
-                  </dd>
-                </div>
-                <div class="quant-stat">
-                  <dt>{{ t('bots.quant.drawdown') }}</dt>
-                  <dd class="quant-number">{{ unsigned(market.walkForward.drawdownPercent) }}</dd>
-                </div>
-                <div class="quant-stat">
-                  <dt>{{ t('bots.quant.trades') }}</dt>
-                  <dd>{{ market.walkForward.trades }}</dd>
-                </div>
-              </dl>
-              <p class="quant-test-note" :data-testid="`quant-unit-${market.asset.symbol}`">{{ unitNote(market) }}</p>
-            </section>
-            <section
-              v-if="signalFor(market)?.source === 'live'"
-              class="quant-now"
-              :class="{ 'quant-now--gauge': gaugeFor(market) }"
-              :aria-labelledby="`${titleId}-now-${market.asset.symbol}`"
-            >
-              <QuantGauge
-                v-if="gaugeFor(market)"
-                class="quant-gauge"
-                :value="gaugeFor(market)!.value"
-                :threshold="gaugeFor(market)!.threshold"
-                :exit="gaugeFor(market)!.exit"
-                :state="signalFor(market)?.state ?? 'unavailable'"
-                :value-text="gaugeFor(market)!.text"
-                :label="t('bots.quant.fromMean', { window: gaugeFor(market)!.window })"
-                :aria-label="gaugeFor(market)!.aria"
-              />
-              <div class="quant-now-copy">
-                <h5 :id="`${titleId}-now-${market.asset.symbol}`" class="quant-block-title">
-                  {{ t('bots.quant.now.title') }}
-                </h5>
-                <p
-                  class="quant-signal"
-                  :class="signalFor(market)!.state"
-                  :data-testid="`quant-signal-${market.asset.symbol}`"
-                >
-                  <strong>{{ t(`bots.quant.signal.${signalFor(market)!.state}`) }}</strong>
-                  <span>{{ nowText(market) }}</span>
-                </p>
-                <p class="quant-now-source">{{ signalSource(market) }}</p>
-              </div>
-            </section>
-            <p v-else-if="signalFor(market)" class="quant-now-source">
-              {{ t('bots.quant.now.unavailable') }} {{ signalSource(market) }}
-            </p>
-            <dl v-if="market.final" class="quant-rule" :aria-label="t('bots.quant.rule.label')">
-              <div>
-                <dt>{{ t('bots.quant.rule.buy', { amount: market.final.candidate.amount }) }}</dt>
-                <dd v-for="(leaf, index) in market.final.candidate.rules.entry.conditions" :key="`entry-${index}`">
-                  {{ leafText(leaf) }}
-                </dd>
-              </div>
-              <div v-if="market.final.candidate.rules.exit?.conditions.length">
-                <dt>{{ t('bots.quant.rule.sell') }}</dt>
-                <dd v-for="(leaf, index) in market.final.candidate.rules.exit.conditions" :key="`exit-${index}`">
-                  {{ leafText(leaf) }}
-                </dd>
-              </div>
-            </dl>
-            <ul class="quant-facts">
-              <li
-                v-if="market.walkForward?.cadence?.daysPerEpisode"
-                class="quant-cadence"
-                :data-testid="`quant-cadence-${market.asset.symbol}`"
-              >
-                {{ cadenceText(market) }}
-              </li>
-              <li>
-                {{
-                  t('bots.quant.budget', {
-                    total: capital,
-                    amount: market.final?.candidate.amount ?? QUANT_AMOUNTS[0],
-                    reserve: QUANT_FEE_BUDGET_XOR,
-                  })
-                }}
-              </li>
-            </ul>
-            <div class="quant-session" role="radiogroup" :aria-label="t('bots.quant.session.label')">
-              <span class="quant-session-label">{{ t('bots.quant.session.label') }}</span>
-              <button
-                v-for="days in QUANT_SESSION_DAYS"
-                :key="days"
-                type="button"
-                role="radio"
-                :aria-checked="sessionDays === days"
-                :data-testid="`quant-session-${market.asset.symbol}-${days}`"
-                @click="sessionDays = days"
-              >
-                {{ t('bots.quant.session.option', { count: days }) }}
-              </button>
-            </div>
-            <p class="quant-session-note" :data-testid="`quant-session-note-${market.asset.symbol}`">
-              {{ sessionNote(market) }}
-            </p>
-            <p v-if="prepareError && prepareError.symbol === market.asset.symbol" class="quant-error" role="alert">
-              {{ t(prepareError.message) }}
-            </p>
-            <div class="quant-actions">
-              <button
-                type="button"
-                class="quant-secondary"
-                :data-testid="`quant-paper-${market.asset.symbol}`"
-                :disabled="busy || !!preparing"
-                @click="prepare(market, 'paper')"
-              >
-                {{ t('bots.quant.paper') }}
-              </button>
-              <button
-                type="button"
-                class="quant-primary"
-                :data-testid="`quant-live-${market.asset.symbol}`"
-                :disabled="busy || !!preparing"
-                @click="prepare(market, 'live')"
-              >
-                {{ preparing === `${market.asset.symbol}:live` ? t('bots.quant.preparing') : t('bots.quant.goLive') }}
-              </button>
-              <button
-                type="button"
-                class="quant-link"
-                :data-testid="`quant-swap-${market.asset.symbol}`"
-                @click="emit('swap', market.asset.address)"
-              >
-                {{ t('bots.quant.swap', { symbol: market.asset.symbol }) }} ↗
-              </button>
-            </div>
-          </li>
-          <li
-            v-for="market in liveMarkets"
-            :key="market.asset.address"
-            class="quant-market quant-market--live"
-            :data-testid="`quant-market-${market.asset.symbol}`"
-          >
-            <header class="quant-market-heading">
-              <span class="quant-token" aria-hidden="true">{{ market.asset.symbol.slice(0, 1) }}</span>
-              <h4>{{ market.asset.symbol }}</h4>
-              <span class="quant-badge live">{{ t('bots.quant.marketStatus.live') }}</span>
-            </header>
-            <section
-              class="quant-test quant-live"
-              :aria-labelledby="`${titleId}-live-${market.asset.symbol}`"
-              :data-testid="`quant-untested-${market.asset.symbol}`"
-            >
-              <h5 :id="`${titleId}-live-${market.asset.symbol}`" class="quant-block-title">
-                {{ t('bots.quant.live.title') }}
-              </h5>
-              <p class="quant-live-pool" :data-testid="`quant-live-pool-${market.asset.symbol}`">
-                {{
-                  t('bots.quant.live.pool', {
-                    xor: poolAmount(market.depth.xor, true),
-                    token: poolAmount(market.depth.token),
-                    symbol: market.asset.symbol,
-                  })
-                }}
-              </p>
-              <p class="quant-test-note">{{ t('bots.quant.live.note', { symbol: market.asset.symbol }) }}</p>
-            </section>
-            <section
-              v-if="liveSignal(market)"
-              class="quant-now"
-              :class="{ 'quant-now--gauge': liveGauge(market) }"
-              :aria-labelledby="`${titleId}-now-${market.asset.symbol}`"
-            >
-              <QuantGauge
-                v-if="liveGauge(market)"
-                class="quant-gauge"
-                :value="liveGauge(market)!.value"
-                :threshold="liveGauge(market)!.threshold"
-                :exit="liveGauge(market)!.exit"
-                :state="liveSignal(market)?.state ?? 'unavailable'"
-                :value-text="liveGauge(market)!.text"
-                :label="t('bots.quant.fromMean', { window: liveGauge(market)!.window })"
-                :aria-label="liveGauge(market)!.aria"
-              />
-              <div class="quant-now-copy">
-                <h5 :id="`${titleId}-now-${market.asset.symbol}`" class="quant-block-title">
-                  {{ t('bots.quant.now.title') }}
-                </h5>
-                <p
-                  class="quant-signal"
-                  :class="liveSignal(market)!.state"
-                  :data-testid="`quant-signal-${market.asset.symbol}`"
-                >
-                  <strong>{{ t(`bots.quant.signal.${liveSignal(market)!.state}`) }}</strong>
-                  <span>{{ nowTextOf(liveSignal(market), liveRules(market), market.asset.symbol) }}</span>
-                </p>
-                <p class="quant-now-source">{{ sourceOf(liveSignal(market)) }}</p>
-              </div>
-            </section>
-            <div class="quant-session" role="radiogroup" :aria-label="t('bots.quant.live.dip')">
-              <span class="quant-session-label">{{ t('bots.quant.live.dip') }}</span>
-              <button
-                v-for="preset in QUANT_LIVE_PRESETS"
-                :key="preset.id"
-                type="button"
-                role="radio"
+            <h5 :id="`${titleId}-test-${market.asset.symbol}`" class="quant-block-title">
+              {{ testPeriod(market) }}
+            </h5>
+            <div class="quant-test-main">
+              <span class="quant-test-label">{{ t('bots.quant.test.bot') }}</span>
+              <strong
                 class="quant-number"
-                :aria-checked="presetOf(market).id === preset.id"
-                :data-testid="`quant-live-dip-${market.asset.symbol}-${preset.id}`"
-                @click="livePresets = { ...livePresets, [market.asset.symbol]: preset.id }"
+                :class="tone(market.walkForward.returnPercent)"
+                :data-testid="`quant-return-${market.asset.symbol}`"
+                >{{ signed(market.walkForward.returnPercent) }}</strong
               >
-                <!-- The label already says "drop", so the size reads without a minus sign. -->
-                {{ `${Math.abs(preset.buy)}%` }}
-              </button>
+              <span class="quant-test-growth" :data-testid="`quant-growth-${market.asset.symbol}`">{{
+                growthText(market)
+              }}</span>
             </div>
-            <dl v-if="liveRules(market)" class="quant-rule" :aria-label="t('bots.quant.rule.label')">
-              <div>
-                <dt>{{ t('bots.quant.rule.buy', { amount: livePlan(market)!.order }) }}</dt>
-                <dd v-for="(leaf, leafIndex) in liveRules(market)!.entry.conditions" :key="`entry-${leafIndex}`">
-                  {{ leafText(leaf) }}
+            <dl class="quant-stats">
+              <div class="quant-stat">
+                <dt>{{ t('bots.quant.test.hold', { symbol: market.asset.symbol }) }}</dt>
+                <dd class="quant-number" :data-testid="`quant-hold-${market.asset.symbol}`">
+                  {{ signed(market.walkForward.priceChangePercent) }}
                 </dd>
               </div>
-              <div>
-                <dt>{{ t('bots.quant.rule.sell') }}</dt>
-                <dd v-for="(leaf, leafIndex) in liveRules(market)!.exit?.conditions ?? []" :key="`exit-${leafIndex}`">
-                  {{ leafText(leaf) }}
-                </dd>
+              <div class="quant-stat">
+                <dt>{{ t('bots.quant.drawdown') }}</dt>
+                <dd class="quant-number">{{ unsigned(market.walkForward.drawdownPercent) }}</dd>
+              </div>
+              <div class="quant-stat">
+                <dt>{{ t('bots.quant.trades') }}</dt>
+                <dd>{{ market.walkForward.trades }}</dd>
               </div>
             </dl>
-            <ul class="quant-facts">
-              <li :data-testid="`quant-live-budget-note-${market.asset.symbol}`">
-                {{
-                  t('bots.quant.budget', {
-                    total: QUANT_LIVE_BUDGET_XOR,
-                    amount: livePlan(market)?.order ?? '—',
-                    reserve: QUANT_LIVE_FEE_RESERVE_XOR,
-                  })
-                }}
-              </li>
-              <li v-if="loop.fees.value" :data-testid="`quant-live-costs-${market.asset.symbol}`">
-                {{
-                  t('bots.quant.live.costs', {
-                    fee: Number(loop.fees.value.networkFeeXor).toFixed(2),
-                    swap: String(Number(loop.fees.value.swapFeePercent)),
-                  })
-                }}
-              </li>
-              <li v-if="livePlan(market)" :data-testid="`quant-live-round-trip-${market.asset.symbol}`">
-                {{ t('bots.quant.live.roundTrip', { cost: livePlan(market)!.costPercent }) }}
-              </li>
-              <li :data-testid="`quant-live-break-even-${market.asset.symbol}`">
-                {{ t('bots.quant.live.breakEven') }}
-              </li>
-            </ul>
-            <div class="quant-session" role="radiogroup" :aria-label="t('bots.quant.session.label')">
-              <span class="quant-session-label">{{ t('bots.quant.session.label') }}</span>
-              <button
-                v-for="days in QUANT_SESSION_DAYS"
-                :key="days"
-                type="button"
-                role="radio"
-                :aria-checked="sessionDays === days"
-                :data-testid="`quant-session-${market.asset.symbol}-${days}`"
-                @click="sessionDays = days"
+            <p class="quant-test-note" :data-testid="`quant-unit-${market.asset.symbol}`">{{ unitNote(market) }}</p>
+          </section>
+          <section
+            v-if="signalFor(market)?.source === 'live'"
+            class="quant-now"
+            :class="{ 'quant-now--gauge': gaugeFor(market) }"
+            :aria-labelledby="`${titleId}-now-${market.asset.symbol}`"
+          >
+            <QuantGauge
+              v-if="gaugeFor(market)"
+              class="quant-gauge"
+              :value="gaugeFor(market)!.value"
+              :threshold="gaugeFor(market)!.threshold"
+              :exit="gaugeFor(market)!.exit"
+              :state="signalFor(market)?.state ?? 'unavailable'"
+              :value-text="gaugeFor(market)!.text"
+              :label="t('bots.quant.fromMean', { window: gaugeFor(market)!.window })"
+              :aria-label="gaugeFor(market)!.aria"
+            />
+            <div class="quant-now-copy">
+              <h5 :id="`${titleId}-now-${market.asset.symbol}`" class="quant-block-title">
+                {{ t('bots.quant.now.title') }}
+              </h5>
+              <p
+                class="quant-signal"
+                :class="signalFor(market)!.state"
+                :data-testid="`quant-signal-${market.asset.symbol}`"
               >
-                {{ t('bots.quant.session.option', { count: days }) }}
-              </button>
+                <strong>{{ t(`bots.quant.signal.${signalFor(market)!.state}`) }}</strong>
+                <span>{{ nowText(market) }}</span>
+              </p>
+              <p class="quant-now-source">{{ signalSource(market) }}</p>
             </div>
-            <p class="quant-session-note">{{ t('bots.quant.session.note') }}</p>
-            <p v-if="market.stale" class="quant-session-note" :data-testid="`quant-live-stale-${market.asset.symbol}`">
-              {{ t('bots.quant.now.unavailable') }}
-            </p>
-            <p v-if="prepareError && prepareError.symbol === market.asset.symbol" class="quant-error" role="alert">
-              {{ t(prepareError.message) }}
-            </p>
-            <div class="quant-actions">
-              <button
-                type="button"
-                class="quant-secondary"
-                :data-testid="`quant-paper-${market.asset.symbol}`"
-                :disabled="busy || !!preparing || !liveReady(market)"
-                @click="prepareLive(market, 'paper')"
-              >
-                {{ t('bots.quant.paper') }}
-              </button>
-              <button
-                type="button"
-                class="quant-primary"
-                :data-testid="`quant-live-${market.asset.symbol}`"
-                :disabled="busy || !!preparing || !liveReady(market)"
-                @click="prepareLive(market, 'live')"
-              >
-                {{ preparing === `${market.asset.symbol}:live` ? t('bots.quant.preparing') : t('bots.quant.goLive') }}
-              </button>
-              <button
-                type="button"
-                class="quant-link"
-                :data-testid="`quant-swap-${market.asset.symbol}`"
-                @click="emit('swap', market.asset.address)"
-              >
-                {{ t('bots.quant.swap', { symbol: market.asset.symbol }) }} ↗
-              </button>
+          </section>
+          <p v-else-if="signalFor(market)" class="quant-now-source">
+            {{ t('bots.quant.now.unavailable') }} {{ signalSource(market) }}
+          </p>
+          <dl v-if="market.final" class="quant-rule" :aria-label="t('bots.quant.rule.label')">
+            <div>
+              <dt>{{ t('bots.quant.rule.buy', { amount: market.final.candidate.amount }) }}</dt>
+              <dd v-for="(leaf, index) in market.final.candidate.rules.entry.conditions" :key="`entry-${index}`">
+                {{ leafText(leaf) }}
+              </dd>
             </div>
-          </li>
-        </ul>
-        <p v-else class="quant-empty">{{ t('bots.discovery.noQualified') }}</p>
-      </template>
-      <QuantPractice
-        :study="result"
-        :fees="loop.fees.value"
-        :active="selected?.asset"
-        :choices="practiceChoices"
-        :assets="assets"
-        :read-market="loop.practiceMarket"
-        :load-fees="loadFees"
-        :busy="busy || !!preparing"
-        @select="selectedAddress = $event"
-        @paper="emit('paper', $event)"
-      />
-      <template v-if="result">
-        <div v-if="idleMarkets.length" class="quant-other">
-          <h4 :id="`${titleId}-other`">{{ t('bots.quant.otherMarkets') }}</h4>
-          <ul class="quant-idle" :aria-labelledby="`${titleId}-other`">
+            <div v-if="market.final.candidate.rules.exit?.conditions.length">
+              <dt>{{ t('bots.quant.rule.sell') }}</dt>
+              <dd v-for="(leaf, index) in market.final.candidate.rules.exit.conditions" :key="`exit-${index}`">
+                {{ leafText(leaf) }}
+              </dd>
+            </div>
+          </dl>
+          <ul class="quant-facts">
             <li
-              v-for="market in idleMarkets"
-              :key="market.asset.address"
-              class="quant-idle-item"
-              :class="`quant-idle-item--${market.status}`"
-              :data-testid="`quant-market-${market.asset.symbol}`"
+              v-if="market.walkForward?.cadence?.daysPerEpisode"
+              class="quant-cadence"
+              :data-testid="`quant-cadence-${market.asset.symbol}`"
             >
-              <span class="quant-token" aria-hidden="true">{{ market.asset.symbol.slice(0, 1) }}</span>
-              <strong>{{ market.asset.symbol }}</strong>
-              <span class="quant-badge" :class="market.status">{{
-                t(`bots.quant.marketStatus.${market.status}`)
-              }}</span>
-              <span class="quant-idle-note">
-                {{
-                  market.status === 'thin'
-                    ? t('bots.quant.thinNote', { depth: formatNumber(thinDepth(market)) })
-                    : t('bots.quant.atlas.rejected')
-                }}
-              </span>
-              <button
-                v-if="market.status === 'watch'"
-                type="button"
-                class="quant-link"
-                :data-testid="`quant-swap-${market.asset.symbol}`"
-                @click="emit('swap', market.asset.address)"
-              >
-                {{ t('bots.quant.swap', { symbol: market.asset.symbol }) }} ↗
-              </button>
+              {{ cadenceText(market) }}
+            </li>
+            <li>
+              {{
+                t('bots.quant.budget', {
+                  total: capital,
+                  amount: market.final?.candidate.amount ?? QUANT_AMOUNTS[0],
+                  reserve: QUANT_FEE_BUDGET_XOR,
+                })
+              }}
             </li>
           </ul>
-        </div>
-      </template>
-    </section>
-
-    <section v-if="selected?.walkForward" class="quant-panel quant-glass" :aria-labelledby="`${titleId}-equity`">
-      <header class="quant-panel-heading">
-        <h3 :id="`${titleId}-equity`">{{ t('bots.quant.equity.title') }}</h3>
-        <div class="quant-tabs" role="tablist">
-          <button
-            v-for="market in comparableMarkets"
-            :key="market.asset.address"
-            type="button"
-            role="tab"
-            :aria-selected="selected.asset.address === market.asset.address"
-            :data-testid="`quant-tab-${market.asset.symbol}`"
-            @click="selectedAddress = market.asset.address"
-          >
-            {{ market.asset.symbol }}
-          </button>
-        </div>
-      </header>
-      <p class="quant-caption">{{ t('bots.quant.equity.caption', { symbol: selected.asset.symbol }) }}</p>
-      <section
-        v-if="selected.status === 'watch'"
-        class="quant-test"
-        :aria-labelledby="`${titleId}-watch`"
-        :data-testid="`quant-test-${selected.asset.symbol}`"
-      >
-        <h4 :id="`${titleId}-watch`" class="quant-block-title">{{ testPeriod(selected) }}</h4>
-        <dl class="quant-stats">
-          <div class="quant-stat">
-            <dt>{{ t('bots.quant.result') }}</dt>
-            <dd
-              class="quant-number"
-              :class="tone(selected.walkForward.returnPercent)"
-              :data-testid="`quant-return-${selected.asset.symbol}`"
+          <div class="quant-session" role="radiogroup" :aria-label="t('bots.quant.session.label')">
+            <span class="quant-session-label">{{ t('bots.quant.session.label') }}</span>
+            <button
+              v-for="days in QUANT_SESSION_DAYS"
+              :key="days"
+              type="button"
+              role="radio"
+              :aria-checked="sessionDays === days"
+              :data-testid="`quant-session-${market.asset.symbol}-${days}`"
+              @click="sessionDays = days"
             >
-              {{ signed(selected.walkForward.returnPercent) }}
-            </dd>
+              {{ t('bots.quant.session.option', { count: days }) }}
+            </button>
           </div>
-          <div class="quant-stat">
-            <dt>{{ t('bots.quant.priceChange', { symbol: selected.asset.symbol }) }}</dt>
-            <dd class="quant-number" :data-testid="`quant-hold-${selected.asset.symbol}`">
-              {{ signed(selected.walkForward.priceChangePercent) }}
-            </dd>
+          <p class="quant-session-note" :data-testid="`quant-session-note-${market.asset.symbol}`">
+            {{ sessionNote(market) }}
+          </p>
+          <p v-if="prepareError && prepareError.symbol === market.asset.symbol" class="quant-error" role="alert">
+            {{ t(prepareError.message) }}
+          </p>
+          <div class="quant-actions">
+            <button
+              type="button"
+              class="quant-secondary"
+              :data-testid="`quant-paper-${market.asset.symbol}`"
+              :disabled="busy || !!preparing"
+              @click="prepare(market, 'paper')"
+            >
+              {{ t('bots.quant.paper') }}
+            </button>
+            <button
+              type="button"
+              class="quant-primary"
+              :data-testid="`quant-live-${market.asset.symbol}`"
+              :disabled="busy || !!preparing"
+              @click="prepare(market, 'live')"
+            >
+              {{ preparing === `${market.asset.symbol}:live` ? t('bots.quant.preparing') : t('bots.quant.goLive') }}
+            </button>
+            <button
+              type="button"
+              class="quant-link"
+              :data-testid="`quant-swap-${market.asset.symbol}`"
+              @click="emit('swap', market.asset.address)"
+            >
+              {{ t('bots.quant.swap', { symbol: market.asset.symbol }) }} ↗
+            </button>
           </div>
-          <div class="quant-stat">
-            <dt>{{ t('bots.quant.trades') }}</dt>
-            <dd>{{ selected.walkForward.trades }}</dd>
-          </div>
-        </dl>
-      </section>
-      <QuantEquity
-        :key="selected.asset.address"
-        :points="selected.walkForward.equity"
-        :folds="selected.folds"
-        :fills="selected.walkForward.fills"
-        :capital="capital"
-        :locale="locale"
-        :strategy-label="t('bots.quant.equity.strategy')"
-        :price-label="t('bots.quant.priceChange', { symbol: selected.asset.symbol })"
-        :aria-label="t('bots.quant.equity.title')"
-      />
-      <ol class="quant-folds">
-        <li v-for="fold in selected.folds" :key="fold.startAt" :class="tone(fold.returnPercent)">
-          <time>{{ formatDate(fold.startAt) }} – {{ formatDate(fold.endAt) }}</time>
-          <strong>{{ fold.family ? signed(fold.returnPercent) : t('bots.quant.equity.idle') }}</strong>
-          <span v-if="fold.family">{{ t('bots.quant.equity.trades', { count: fold.trades }) }}</span>
         </li>
-      </ol>
+        <li
+          v-for="market in liveMarkets"
+          :key="market.asset.address"
+          class="quant-market quant-market--live"
+          :data-testid="`quant-market-${market.asset.symbol}`"
+        >
+          <header class="quant-market-heading">
+            <span class="quant-token" aria-hidden="true">{{ market.asset.symbol.slice(0, 1) }}</span>
+            <h4>{{ market.asset.symbol }}</h4>
+            <span class="quant-badge live">{{ t('bots.quant.marketStatus.live') }}</span>
+          </header>
+          <section
+            class="quant-test quant-live"
+            :aria-labelledby="`${titleId}-live-${market.asset.symbol}`"
+            :data-testid="`quant-untested-${market.asset.symbol}`"
+          >
+            <h5 :id="`${titleId}-live-${market.asset.symbol}`" class="quant-block-title">
+              {{ t('bots.quant.live.title') }}
+            </h5>
+            <p class="quant-live-pool" :data-testid="`quant-live-pool-${market.asset.symbol}`">
+              {{
+                t('bots.quant.live.pool', {
+                  xor: poolAmount(market.depth.xor, true),
+                  token: poolAmount(market.depth.token),
+                  symbol: market.asset.symbol,
+                })
+              }}
+            </p>
+            <p class="quant-test-note">{{ t('bots.quant.live.note', { symbol: market.asset.symbol }) }}</p>
+          </section>
+          <section
+            v-if="liveSignal(market)"
+            class="quant-now"
+            :class="{ 'quant-now--gauge': liveGauge(market) }"
+            :aria-labelledby="`${titleId}-now-${market.asset.symbol}`"
+          >
+            <QuantGauge
+              v-if="liveGauge(market)"
+              class="quant-gauge"
+              :value="liveGauge(market)!.value"
+              :threshold="liveGauge(market)!.threshold"
+              :exit="liveGauge(market)!.exit"
+              :state="liveSignal(market)?.state ?? 'unavailable'"
+              :value-text="liveGauge(market)!.text"
+              :label="t('bots.quant.fromMean', { window: liveGauge(market)!.window })"
+              :aria-label="liveGauge(market)!.aria"
+            />
+            <div class="quant-now-copy">
+              <h5 :id="`${titleId}-now-${market.asset.symbol}`" class="quant-block-title">
+                {{ t('bots.quant.now.title') }}
+              </h5>
+              <p
+                class="quant-signal"
+                :class="liveSignal(market)!.state"
+                :data-testid="`quant-signal-${market.asset.symbol}`"
+              >
+                <strong>{{ t(`bots.quant.signal.${liveSignal(market)!.state}`) }}</strong>
+                <span>{{ nowTextOf(liveSignal(market), liveRules(market), market.asset.symbol) }}</span>
+              </p>
+              <p class="quant-now-source">{{ sourceOf(liveSignal(market)) }}</p>
+            </div>
+          </section>
+          <div class="quant-session" role="radiogroup" :aria-label="t('bots.quant.live.dip')">
+            <span class="quant-session-label">{{ t('bots.quant.live.dip') }}</span>
+            <button
+              v-for="preset in QUANT_LIVE_PRESETS"
+              :key="preset.id"
+              type="button"
+              role="radio"
+              class="quant-number"
+              :aria-checked="presetOf(market).id === preset.id"
+              :data-testid="`quant-live-dip-${market.asset.symbol}-${preset.id}`"
+              @click="livePresets = { ...livePresets, [market.asset.symbol]: preset.id }"
+            >
+              <!-- The label already says "drop", so the size reads without a minus sign. -->
+              {{ `${Math.abs(preset.buy)}%` }}
+            </button>
+          </div>
+          <dl v-if="liveRules(market)" class="quant-rule" :aria-label="t('bots.quant.rule.label')">
+            <div>
+              <dt>{{ t('bots.quant.rule.buy', { amount: livePlan(market)!.order }) }}</dt>
+              <dd v-for="(leaf, leafIndex) in liveRules(market)!.entry.conditions" :key="`entry-${leafIndex}`">
+                {{ leafText(leaf) }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ t('bots.quant.rule.sell') }}</dt>
+              <dd v-for="(leaf, leafIndex) in liveRules(market)!.exit?.conditions ?? []" :key="`exit-${leafIndex}`">
+                {{ leafText(leaf) }}
+              </dd>
+            </div>
+          </dl>
+          <ul class="quant-facts">
+            <li :data-testid="`quant-live-budget-note-${market.asset.symbol}`">
+              {{
+                t('bots.quant.budget', {
+                  total: QUANT_LIVE_BUDGET_XOR,
+                  amount: livePlan(market)?.order ?? '—',
+                  reserve: QUANT_LIVE_FEE_RESERVE_XOR,
+                })
+              }}
+            </li>
+            <li v-if="loop.fees.value" :data-testid="`quant-live-costs-${market.asset.symbol}`">
+              {{
+                t('bots.quant.live.costs', {
+                  fee: Number(loop.fees.value.networkFeeXor).toFixed(2),
+                  swap: String(Number(loop.fees.value.swapFeePercent)),
+                })
+              }}
+            </li>
+            <li v-if="livePlan(market)" :data-testid="`quant-live-round-trip-${market.asset.symbol}`">
+              {{ t('bots.quant.live.roundTrip', { cost: livePlan(market)!.costPercent }) }}
+            </li>
+            <li :data-testid="`quant-live-break-even-${market.asset.symbol}`">
+              {{ t('bots.quant.live.breakEven') }}
+            </li>
+          </ul>
+          <div class="quant-session" role="radiogroup" :aria-label="t('bots.quant.session.label')">
+            <span class="quant-session-label">{{ t('bots.quant.session.label') }}</span>
+            <button
+              v-for="days in QUANT_SESSION_DAYS"
+              :key="days"
+              type="button"
+              role="radio"
+              :aria-checked="sessionDays === days"
+              :data-testid="`quant-session-${market.asset.symbol}-${days}`"
+              @click="sessionDays = days"
+            >
+              {{ t('bots.quant.session.option', { count: days }) }}
+            </button>
+          </div>
+          <p class="quant-session-note">{{ t('bots.quant.session.note') }}</p>
+          <p v-if="market.stale" class="quant-session-note" :data-testid="`quant-live-stale-${market.asset.symbol}`">
+            {{ t('bots.quant.now.unavailable') }}
+          </p>
+          <p v-if="prepareError && prepareError.symbol === market.asset.symbol" class="quant-error" role="alert">
+            {{ t(prepareError.message) }}
+          </p>
+          <div class="quant-actions">
+            <button
+              type="button"
+              class="quant-secondary"
+              :data-testid="`quant-paper-${market.asset.symbol}`"
+              :disabled="busy || !!preparing || !liveReady(market)"
+              @click="prepareLive(market, 'paper')"
+            >
+              {{ t('bots.quant.paper') }}
+            </button>
+            <button
+              type="button"
+              class="quant-primary"
+              :data-testid="`quant-live-${market.asset.symbol}`"
+              :disabled="busy || !!preparing || !liveReady(market)"
+              @click="prepareLive(market, 'live')"
+            >
+              {{ preparing === `${market.asset.symbol}:live` ? t('bots.quant.preparing') : t('bots.quant.goLive') }}
+            </button>
+            <button
+              type="button"
+              class="quant-link"
+              :data-testid="`quant-swap-${market.asset.symbol}`"
+              @click="emit('swap', market.asset.address)"
+            >
+              {{ t('bots.quant.swap', { symbol: market.asset.symbol }) }} ↗
+            </button>
+          </div>
+        </li>
+      </ul>
+      <p v-else class="quant-empty">{{ t('bots.discovery.noQualified') }}</p>
+      <div v-if="idleMarkets.length" class="quant-other">
+        <h4 :id="`${titleId}-other`">{{ t('bots.quant.otherMarkets') }}</h4>
+        <ul class="quant-idle" :aria-labelledby="`${titleId}-other`">
+          <li
+            v-for="market in idleMarkets"
+            :key="market.asset.address"
+            class="quant-idle-item"
+            :class="`quant-idle-item--${market.status}`"
+            :data-testid="`quant-market-${market.asset.symbol}`"
+          >
+            <span class="quant-token" aria-hidden="true">{{ market.asset.symbol.slice(0, 1) }}</span>
+            <strong>{{ market.asset.symbol }}</strong>
+            <span class="quant-badge" :class="market.status">{{ t(`bots.quant.marketStatus.${market.status}`) }}</span>
+            <span class="quant-idle-note">
+              {{
+                market.status === 'thin'
+                  ? t('bots.quant.thinNote', { depth: formatNumber(thinDepth(market)) })
+                  : t('bots.quant.atlas.rejected')
+              }}
+            </span>
+            <button
+              v-if="market.status === 'watch'"
+              type="button"
+              class="quant-link"
+              :data-testid="`quant-swap-${market.asset.symbol}`"
+              @click="emit('swap', market.asset.address)"
+            >
+              {{ t('bots.quant.swap', { symbol: market.asset.symbol }) }} ↗
+            </button>
+          </li>
+        </ul>
+      </div>
     </section>
-
-    <div class="quant-grid">
-      <section class="quant-panel quant-glass" :aria-labelledby="`${titleId}-mesh`">
-        <header class="quant-panel-heading">
-          <h3 :id="`${titleId}-mesh`">{{ t('bots.quant.mesh.title') }}</h3>
-          <span v-if="result">{{ selectedAtlas ? `${selectedAtlas.market} · ${meshSummary}` : meshSummary }}</span>
-        </header>
-        <p class="quant-caption">{{ t('bots.quant.atlas.caption') }}</p>
-        <QuantAtlasMap
-          :atlas="selectedAtlas"
-          :locale="locale"
-          :aria-label="t('bots.quant.mesh.title')"
-          :paused="calm"
-        />
-      </section>
-      <section class="quant-panel quant-glass" :aria-labelledby="`${titleId}-lattice`">
-        <header class="quant-panel-heading">
-          <h3 :id="`${titleId}-lattice`">{{ t('bots.quant.lattice.title') }}</h3>
-          <span v-if="selected">{{ `${selected.asset.symbol} · ${latticeSummary}` }}</span>
-        </header>
-        <p class="quant-caption">{{ t('bots.quant.lattice.caption') }}</p>
-        <QuantLattice :fills="selected?.walkForward?.fills ?? emptyFills" :scanning="running" :paused="calm" />
-      </section>
-    </div>
-
-    <p v-if="result" class="quant-disclaimer" data-testid="quant-disclaimer">
-      {{
-        t('bots.quant.disclaimer', {
-          start: formatDate(result.archive.startAt),
-          end: formatDate(result.archive.endAt),
-          fee: Number(result.costs.networkFeeXor).toFixed(4),
-          swap: String(Number(result.costs.swapFeePercent)),
-        })
-      }}
-    </p>
+    <QuantPractice
+      :study="result"
+      :fees="loop.fees.value"
+      :active="selected?.asset"
+      :choices="practiceChoices"
+      :assets="assets"
+      :read-market="loop.practiceMarket"
+      :load-fees="loadFees"
+      :busy="busy || !!preparing"
+      @select="selectedAddress = $event"
+      @paper="emit('paper', $event)"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, toRef, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRef, useId, watch } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { FPNumber } from '@/lib/substrate/math';
 import { isPracticeDai } from '@/features/bot-trading/quant-practice';
@@ -626,30 +675,31 @@ import {
   type QuantLivePresetId,
 } from '@/features/bot-trading/quant-live';
 import { useQuantLoop } from '@/features/bot-trading/useQuantLoop';
-import QuantEquity from './QuantEquity.vue';
+import { pricePreview, studyCloses } from '@/features/bot-trading/quant-study-display';
+import QuantStudySummary from './QuantStudySummary.vue';
+import QuantRidges from './QuantRidges.vue';
 import QuantGauge from './QuantGauge.vue';
-import QuantGlassArt from './QuantGlassArt.vue';
 import QuantLattice from './QuantLattice.vue';
 import QuantAtlasMap from './QuantAtlasMap.vue';
 import QuantPractice from './QuantPractice.vue';
 import type { PlaygroundSettings } from '@/features/bot-trading/playground';
-import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
+import type { ResearchFeeSnapshot, StudyFeeRead } from '@/features/bot-trading/research-fees';
 import type { StrategyRules } from '@/features/bot-trading/strategy-rules';
 import type { BotAsset, BotDefinition, BotHistory } from '@/features/bot-trading/types';
 
 defineOptions({ name: 'QuantCommandCenter' });
 
 /**
- * Ready-made rule bots from the in-browser research loop, with a three-step guide. It never
+ * Show the selected market's historical charts before the ready-made trading controls. This view never
  * signs or saves: Go live and Paper trade emit reviewed templates that the page passes to the
  * existing funding review and consent flow; Swap asks the page to open the Swap form.
  */
 const props = defineProps<{
   assets: BotAsset[];
-  loadFees: (bot: BotDefinition, settings: { slippagePercent: string }) => Promise<ResearchFeeSnapshot>;
+  loadFees: StudyFeeRead;
+  prepareStudyFees?: () => StudyFeeRead;
   loadHistory: (bot: BotDefinition, settings: PlaygroundSettings) => Promise<BotHistory>;
   busy: boolean;
-  defer?: boolean;
 }>();
 const emit = defineEmits<{
   live: [payload: QuantDeployPayload];
@@ -657,15 +707,36 @@ const emit = defineEmits<{
   swap: [assetAddress: string];
 }>();
 
-/** How-to steps, in the same order as each card's Paper trade and Go live actions. */
-const STEPS = ['choose', 'paper', 'live'] as const;
-
 const { t, language } = useTranslation();
 const titleId = useId();
-const loop = useQuantLoop(toRef(props, 'assets'), { loadFees: props.loadFees, loadHistory: props.loadHistory });
+const loop = useQuantLoop(toRef(props, 'assets'), {
+  loadFees: props.loadFees,
+  prepareStudyFees: props.prepareStudyFees,
+  loadHistory: props.loadHistory,
+});
 const emptyFills: QuantFill[] = [];
 const result = computed(() => loop.result.value);
 const running = computed(() => ['idle', 'loading', 'fees', 'running'].includes(loop.status.value));
+const setupPanel = ref<HTMLElement | null>(null);
+
+/** Hold visible setup controls in place when a study adds or removes charts above them. */
+async function preserveSetupPosition(): Promise<void> {
+  const panel = setupPanel.value;
+  const scroller = panel?.closest<HTMLElement>('.el-scrollbar__wrap');
+  if (!panel || !scroller || scroller.scrollTop <= 0) return;
+  const view = scroller.getBoundingClientRect();
+  const before = panel.getBoundingClientRect();
+  if (before.top >= view.bottom || before.bottom <= view.top) return;
+
+  // Measure the remaining displacement after native scroll anchoring, before the next paint.
+  await nextTick();
+  if (panel !== setupPanel.value) return;
+  const shift = panel.getBoundingClientRect().top - before.top;
+  if (Math.abs(shift) >= 1) scroller.scrollTop += shift;
+}
+// A progress update can trigger scroll anchoring before the completed study is committed.
+watch([loop.status, loop.progress, result], preserveSetupPosition, { flush: 'pre' });
+
 const preparing = ref<string | null>(null);
 const prepareError = ref<{ symbol: string; message: string } | null>(null);
 const selectedAddress = ref('');
@@ -691,14 +762,8 @@ function wake(): void {
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => (calm.value = true), IDLE_MS);
 }
-watch(
-  () => props.defer,
-  (defer) => {
-    if (!defer && loop.status.value === 'idle') void loop.start();
-  }
-);
 onMounted(() => {
-  if (!props.defer && loop.status.value === 'idle') void loop.start();
+  if (loop.status.value === 'idle') void loop.start();
   wake();
   WAKE_EVENTS.forEach((type) => document.addEventListener(type, wake, { passive: true, capture: true }));
 });
@@ -730,15 +795,18 @@ const formatClose = (timestamp: number) =>
     minute: '2-digit',
     timeZone: 'UTC',
     timeZoneName: 'short',
+    hourCycle: 'h23',
   });
 /** BigNumber ROUND_HALF_UP: 43.49 shows as 43.5, as the exact replay result rounds. */
 const HALF_UP = 4;
-/** Exact percent with an explicit sign, one decimal, in the app language's decimal mark. */
-const signed = (value?: string) => {
+/** Exact signed percent in the app language's decimal mark. Market previews preserve tiny moves. */
+const signed = (value?: string, preserveSmall = false) => {
   if (value === undefined) return '—';
-  const rounded = new FPNumber(value).dp(1, HALF_UP);
+  const exact = new FPNumber(value);
+  const digits = preserveSmall && !exact.isZero() && exact.dp(1, HALF_UP).isZero() ? 2 : 1;
+  const rounded = exact.dp(digits, HALF_UP);
   const sign = rounded.isGtZero() ? '+' : rounded.isLtZero() ? '-' : '';
-  return `${sign}${rounded.abs().toLocaleString(1, true)}%`;
+  return `${sign}${rounded.abs().toLocaleString(digits, true)}%`;
 };
 const unsigned = (value?: string) =>
   value === undefined ? '—' : `${new FPNumber(value).dp(1, HALF_UP).toLocaleString(1, true)}%`;
@@ -763,15 +831,6 @@ const statusText = computed(() => {
       return t('bots.quant.status.loading');
   }
 });
-
-const meshSummary = computed(() =>
-  result.value
-    ? t('bots.quant.mesh.summary', {
-        robust: number(result.value.counts.robust),
-        killed: number(result.value.counts.killed),
-      })
-    : ''
-);
 
 const order = { deploy: 0, watch: 1, thin: 2 } as const;
 /** Ready markets lead with the strongest test result; the rest follow by pool depth. */
@@ -811,17 +870,72 @@ const selected = computed(
     comparableMarkets.value.find(({ asset }) => isPracticeDai(asset) && props.assets.some(isPracticeDai)) ??
     comparableMarkets.value[0]
 );
-/** Every tested strategy of the market shown in "Results over time", for the strategy map. */
+/** Keep all mini charts bound to the same verified test window as the selected study. */
+const previews = computed(() =>
+  comparableMarkets.value.map((market, index) => {
+    const closes = studyCloses(market, loop.practiceMarket(market.asset.address));
+    const value = market.walkForward!.priceChangePercent;
+    const change = signed(value, true);
+    const label = `${t('bots.quant.priceChange', { symbol: market.asset.symbol })} ${change} · ${testPeriod(market)}`;
+    return {
+      market,
+      closes,
+      preview: pricePreview(closes),
+      change,
+      direction: tone(value),
+      label,
+      endpoint: `${titleId}-close-${index}`,
+    };
+  })
+);
+const selectedCloses = computed(() => previews.value.find((item) => item.market === selected.value)?.closes);
+/** Show only this market's strategies. The overall study counts include other markets and thin pools. */
 const selectedAtlas = computed(
   () =>
-    result.value?.atlas?.find((item) => item.market === selected.value?.asset.symbol) ??
-    result.value?.atlas?.[0] ??
-    null
+    result.value?.atlas?.find((item) => item.market === selected.value?.asset.symbol && item.entries.length > 0) ?? null
 );
+const meshSummary = computed(() => {
+  const entries = selectedAtlas.value?.entries ?? [];
+  const passed = entries.filter((entry) => entry.robust).length;
+  return t('bots.quant.mesh.summary', { robust: number(passed), killed: number(entries.length - passed) });
+});
+const sells = computed(() => selected.value?.walkForward?.fills.filter((fill) => fill.side === 'sell') ?? []);
+// Lead with the full distribution even when a market had just one sale.
+// Keep the user's comparison mode as they move between markets.
+const showCandidates = ref(true);
+const lattice = ref<InstanceType<typeof QuantLattice> | null>(null);
+const strategyPanel = ref<HTMLElement | null>(null);
+const strategyMap = ref<InstanceType<typeof QuantAtlasMap> | null>(null);
+const performancePanel = ref<HTMLElement | null>(null);
+const highlight = ref<{ label: string; rows: readonly number[] } | null>(null);
+
+/** A range refers to one sample. Clear both views together when its source changes. */
+function clearHighlight(): void {
+  highlight.value = null;
+  lattice.value?.clearBin?.();
+}
+watch([selected, selectedAtlas, showCandidates], clearHighlight);
+/** The candidate distribution is also available when the study made no sales. */
+const screenOutcomes = computed(() =>
+  sells.value.length && !showCandidates.value ? undefined : selectedAtlas.value?.entries.map((entry) => entry.second)
+);
+/** Keep the board in place until the user requests the corresponding graph or timeline. */
+async function inspectRange(): Promise<void> {
+  if (screenOutcomes.value) {
+    strategyMap.value?.showGraph?.();
+    await nextTick();
+  }
+  const target = screenOutcomes.value ? strategyPanel.value : performancePanel.value;
+  if (!target || !highlight.value) return;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  target.focus({ preventScroll: true });
+  const tall = target.clientHeight > window.innerHeight - 140;
+  target.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: tall ? 'start' : 'center' });
+}
 const latticeSummary = computed(() => {
-  const sells = selected.value?.walkForward?.fills.filter((fill) => fill.side === 'sell') ?? [];
-  const wins = sells.filter((fill) => Number(fill.pnlPercent) > 0).length;
-  return t('bots.quant.lattice.summary', { wins, losses: sells.length - wins });
+  const wins = sells.value.filter((fill) => Number(fill.pnlPercent) > 0).length;
+  const losses = sells.value.filter((fill) => Number(fill.pnlPercent) < 0).length;
+  return t('bots.quant.lattice.summary', { wins, losses });
 });
 
 const signalFor = (market: QuantMarketResult) => loop.signals.value[market.asset.symbol];
@@ -1097,6 +1211,12 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
 
 <style scoped lang="scss">
 .quant {
+  --q-positive: var(--s-color-status-success-text, #16725d);
+  --q-negative: var(--s-color-status-error-text, #b91849);
+  --q-mono: 'SFMono-Regular', 'Menlo', 'Consolas', monospace;
+  --q-panel: color-mix(in srgb, var(--q-surface) 46%, var(--q-light));
+  --q-rail: clamp(178px, 22%, 240px);
+  --q-border: color-mix(in srgb, var(--q-muted) 19%, transparent);
   --q-pink: var(--s-color-theme-accent, #f8087b);
   --q-action: var(--s-color-action-fill, #bf065f);
   --q-on-action: var(--s-color-on-action, #fff);
@@ -1105,134 +1225,56 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
   --q-surface: var(--s-color-utility-surface, #fdf7fb);
   --q-recess: var(--s-color-base-background, #faf4f8);
   --q-violet: color-mix(in srgb, var(--s-color-status-info, #479aef) 45%, var(--s-color-theme-accent, #f8087b));
-  --q-mint: var(--s-color-theme-secondary, #44e5b2);
   --q-light: var(--s-shadow-color-light-dark, rgba(255, 255, 255, 0.8));
   --q-dark: var(--s-shadow-color-dark, rgba(0, 0, 0, 0.1));
   --q-raised: 10px 10px 28px var(--q-dark), -8px -8px 22px var(--q-light);
   --q-inset: inset 3px 3px 8px var(--q-dark), inset -3px -3px 8px var(--q-light);
-  position: relative;
-  isolation: isolate;
   display: grid;
+  grid-template-columns: #{'minmax(0, 1fr)'};
   gap: 20px;
-  margin: 24px 0 28px;
   color: var(--q-ink);
   font-variant-numeric: tabular-nums;
   min-width: 0;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
 }
 
-/* This backdrop spans every market and chart. Keep it static and the panels free of backdrop filters. */
-.quant-light {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 28px;
-  background:
-    radial-gradient(48% 36% at 12% 6%, var(--q-light), transparent 72%),
-    radial-gradient(40% 32% at 88% 14%, color-mix(in srgb, var(--q-pink) 20%, transparent), transparent 70%),
-    radial-gradient(46% 40% at 72% 62%, color-mix(in srgb, var(--q-violet) 18%, transparent), transparent 72%),
-    radial-gradient(40% 30% at 18% 88%, color-mix(in srgb, var(--q-mint) 10%, transparent), transparent 70%);
-  pointer-events: none;
-}
-
-.quant-glass {
-  position: relative;
-  border-radius: 28px;
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--q-surface) 82%, transparent),
-    color-mix(in srgb, var(--q-surface) 50%, transparent)
-  );
-  border: 1px solid color-mix(in srgb, var(--q-light) 90%, transparent);
-  box-shadow:
-    var(--bot-shadow-raised, var(--q-raised)),
-    inset 0 1px 0 var(--q-light);
-}
-/* Animating the gradient repaints the whole panel even though only the rim is visible. */
-.quant-iridescent::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from 210deg,
-    color-mix(in srgb, var(--q-pink) 65%, transparent),
-    color-mix(in srgb, var(--q-violet) 65%, transparent),
-    color-mix(in srgb, var(--q-mint) 45%, transparent),
-    color-mix(in srgb, var(--q-light) 90%, transparent),
-    color-mix(in srgb, var(--q-pink) 65%, transparent)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.quant-hero {
+.quant-setup {
   display: grid;
-  grid-template-columns: #{'minmax(0, 1.2fr) minmax(0, 0.8fr)'};
+  grid-template-columns: #{'minmax(0, 1fr)'};
+  gap: inherit;
+  min-width: 0;
+}
+.quant-heading {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
-  padding: 32px 32px 28px;
-  overflow: hidden;
+  gap: 10px 20px;
+}
+.quant-heading-copy {
+  margin-inline-end: auto;
+  p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--q-muted);
+    line-height: 1.5;
+  }
 }
 .quant-title {
   margin: 0;
-  font-size: clamp(26px, 3vw, 36px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: var(--q-ink);
-}
-.quant-subtitle {
-  max-width: 62ch;
-  margin: 12px 0 18px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--q-muted);
-}
-.quant-steps {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.quant-step {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 0;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: var(--q-recess);
-  box-shadow: var(--q-inset);
-  strong {
-    font-size: 14px;
-  }
-  p {
-    margin: 2px 0 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--q-muted);
-  }
-}
-.quant-step-index {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--q-on-action);
-  background: linear-gradient(120deg, var(--q-action), color-mix(in srgb, var(--q-action) 55%, var(--q-pink)));
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
 }
 /* The verified close replaces progress in place, keeping the panels below the heading still. */
 .quant-meta {
+  time {
+    font: 11px/1.5 var(--q-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
   font-size: 12px;
   line-height: 1.5;
   color: var(--q-muted);
@@ -1253,22 +1295,39 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
     background: var(--s-color-status-error, #f754a3);
   }
 }
-.quant-art {
-  max-width: 420px;
-  justify-self: center;
-}
-
 .quant-grid {
   display: grid;
-  grid-template-columns: #{'minmax(0, 1.6fr) minmax(0, 1fr)'};
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: #{'minmax(0, 1fr)'};
+  gap: 12px;
+  .quant-panel {
+    position: relative;
+    gap: 12px;
+    background: var(--q-panel);
+    border: 1px solid var(--q-border);
+    border-radius: 15px;
+    padding: clamp(14px, 1.8cqi, 21px);
+    box-shadow: 0 2px 7px color-mix(in srgb, var(--q-dark) 32%, transparent);
+  }
+  .quant-panel-heading > span {
+    margin-inline-start: auto;
+    font: 500 11px/1.5 var(--q-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .quant-caption {
+    margin: 0;
+    font-size: 11px;
+  }
 }
 .quant-panel {
   display: grid;
+  grid-template-columns: #{'minmax(0, 1fr)'};
   gap: 14px;
   min-width: 0;
-  padding: 22px;
+}
+.quant-banner + .quant-radar {
+  border-block-start: 1px solid var(--bot-border);
+  padding-top: 22px;
 }
 .quant-panel-heading {
   display: flex;
@@ -1316,7 +1375,6 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
 }
 .quant-idle {
   display: grid;
-  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1327,10 +1385,8 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
   align-items: center;
   gap: 6px 12px;
   min-width: 0;
-  padding: 10px 14px;
-  border-radius: 18px;
-  background: var(--q-recess);
-  box-shadow: var(--q-inset);
+  padding: 8px 0;
+  border-block-start: 1px solid var(--bot-border);
   font-size: 12px;
   .quant-token {
     width: 24px;
@@ -1688,55 +1744,260 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
   display: flex;
   flex-wrap: wrap;
   min-width: 0;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 20px;
+  max-width: 100%;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
   background: var(--q-recess);
-  box-shadow: var(--q-inset);
+  border: 1px solid var(--q-border);
   button {
-    min-height: 32px;
-    padding: 0 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 38px;
+    border-radius: 9px;
+    padding: 3px 11px;
+    font: 700 12px/1.2 var(--q-mono);
     color: var(--q-muted);
     background: transparent;
+    &:hover {
+      color: var(--q-ink);
+    }
     &[aria-selected='true'] {
       color: var(--q-ink);
-      background: var(--q-surface);
-      box-shadow: var(--q-raised);
+      background: var(--q-panel);
+      box-shadow:
+        0 1px 5px var(--q-dark),
+        inset 0 0 0 1px var(--q-border);
+      .market-preview {
+        opacity: 1;
+      }
     }
   }
 }
-.quant-folds {
+.market-quote {
   display: grid;
-  grid-template-columns: repeat(4, #{'minmax(0, 1fr)'});
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  li {
+  gap: 2px;
+  text-align: start;
+}
+.market-change {
+  font-size: 11px;
+}
+.market-change,
+.market-preview {
+  &.up {
+    color: var(--q-positive);
+  }
+  &.down {
+    color: var(--q-negative);
+  }
+}
+.market-preview {
+  display: block;
+  width: 54px;
+  opacity: 0.8;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: market-trace 850ms ease-out;
+    // A study that finishes during quiet mode must still show its entire price history.
+    .quant--calm & {
+      animation-duration: 0s;
+    }
+  }
+}
+@keyframes market-trace {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@container (max-width: 850px) {
+  .quant-tabs {
+    width: 100%;
+    button {
+      flex: 1 1 auto;
+      padding: 0 8px;
+    }
+  }
+}
+@media (max-width: 700px) {
+  .quant {
+    gap: 12px;
+  }
+}
+@container (max-width: 530px) {
+  .quant-heading {
+    --market-height: 72px;
+    gap: 3px 6px;
+  }
+  // Give the study status the same space as the market tabs so the scanner stays on the board.
+  .quant-heading--running {
+    .quant-meta {
+      display: grid;
+      align-content: center;
+      min-height: var(--market-height);
+      width: 100%;
+      margin-top: 6px;
+      padding: 0 12px 10px;
+      border: 1px solid var(--q-border);
+      border-radius: 12px;
+      background: var(--q-panel);
+    }
+    .quant-progress {
+      inset: auto 12px 13px;
+    }
+  }
+  // The page title already identifies this view. Retain the section name for assistive technology.
+  .quant-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .quant-heading-copy p {
+    margin: 0;
+    font-size: 12px;
+  }
+  .quant-meta time {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .quant-tabs {
     display: grid;
-    gap: 3px;
-    min-width: 0;
-    padding: 10px 12px;
-    border-radius: 16px;
-    background: var(--q-recess);
-    box-shadow: var(--q-inset);
-    font-size: 11px;
+    grid-template-columns: repeat(auto-fit, #{'minmax(min(100%, 62px), 1fr)'});
+    gap: 4px;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    button {
+      flex-direction: column;
+      min-width: 0;
+      gap: 3px;
+      min-height: var(--market-height);
+      padding: 7px 3px 4px;
+      background: color-mix(in srgb, var(--q-panel) 68%, transparent);
+      border: 1px solid var(--q-border);
+      border-radius: 12px;
+      color: var(--q-ink);
+      &[aria-selected='true'] {
+        border-color: var(--q-action);
+        box-shadow:
+          inset 0 0 0 0.5px var(--q-action),
+          0 2px 6px var(--q-dark);
+      }
+    }
+  }
+  .market-quote {
+    text-align: center;
+    gap: 2px;
+    max-width: 100%;
+  }
+  .market-change {
+    font-size: 12px;
+  }
+  .market-preview {
+    width: min(100%, 80px);
+    height: 24px;
+    opacity: 1;
+  }
+  .quant-grid {
+    .quant-panel {
+      padding: 12px;
+      gap: 10px;
+    }
+    .quant-panel-heading {
+      gap: 4px 8px;
+      > span {
+        font-size: 10px;
+        letter-spacing: 0.01em;
+      }
+    }
+    .distribution-mode {
+      flex: 1 0 100%;
+      button {
+        flex: auto;
+        min-height: 38px;
+      }
+    }
+  }
+}
+@container (max-width: 350px) {
+  .quant-meta {
+    width: 100%;
+  }
+  .quant-heading--running .quant-meta {
+    min-height: calc(var(--market-height) + 21px);
+  }
+}
+.quant-linked {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  background: var(--q-surface);
+  border: 1px solid var(--q-border);
+  border-radius: 9px;
+  min-height: 36px;
+  padding: 6px 10px;
+  color: var(--q-ink);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  span,
+  b {
+    font: 600 12px var(--q-mono);
+  }
+  b,
+  svg {
+    color: var(--q-action);
+  }
+  svg {
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    width: 15px;
+    fill: none;
+  }
+  &:hover,
+  &:focus-visible {
+    border-color: var(--q-pink);
+  }
+}
+.distribution-mode {
+  display: flex;
+  gap: 0;
+  background: var(--q-recess);
+  padding: 3px;
+  border-radius: 9px;
+  max-width: 100%;
+  button {
+    cursor: pointer;
+    border: 0;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: none;
+    font: 600 12px/1.5 var(--q-mono);
     color: var(--q-muted);
-  }
-  strong {
-    font-size: 13px;
-    color: var(--q-ink);
-  }
-  .up strong {
-    color: var(--s-color-action-text, #ab0555);
+    &[aria-pressed='true'] {
+      color: var(--q-ink);
+      background: var(--q-surface);
+      box-shadow: 0 1px 4px var(--q-dark);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--q-pink);
+    }
   }
 }
 .quant-disclaimer {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--q-muted);
 }
@@ -1831,7 +2092,7 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
 /* Research progress and loading placeholders. */
 .quant-progress {
   position: absolute;
-  inset: 0 26px auto;
+  inset: auto 0 -12px;
   height: 4px;
   border-radius: 999px;
   overflow: hidden;
@@ -1849,49 +2110,18 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
     }
   }
 }
-.quant-skeleton {
-  display: grid;
-  gap: 12px;
-  min-height: 220px;
-  span {
-    height: 14px;
-    border-radius: 8px;
-    background: linear-gradient(
-      90deg,
-      var(--q-recess) 0%,
-      color-mix(in srgb, var(--q-pink) 12%, var(--q-recess)) 50%,
-      var(--q-recess) 100%
-    );
-    &:nth-child(1) {
-      width: 40%;
-      height: 22px;
-    }
-    &:nth-child(2) {
-      width: 85%;
-      height: 96px;
-      border-radius: 18px;
-    }
-    &:nth-child(3) {
-      width: 60%;
-    }
+@media (min-width: 1001px) and (max-height: 820px) {
+  .quant {
+    gap: 14px;
   }
-}
-
-@media (max-width: 1100px) {
-  .quant-grid {
-    grid-template-columns: #{'minmax(0, 1fr)'};
+  .quant-heading-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
   }
 }
 @media (max-width: 760px) {
-  .quant-hero {
-    grid-template-columns: #{'minmax(0, 1fr)'};
-    padding: 22px 18px;
-  }
-  .quant-art {
-    order: -1;
-    max-width: 230px;
-    margin-bottom: -6px;
-  }
   .quant-now--gauge {
     grid-template-columns: #{'minmax(0, 1fr)'};
     justify-items: center;
@@ -1910,12 +2140,6 @@ async function prepareLive(market: QuantLiveMarket, mode: 'live' | 'paper'): Pro
     button {
       padding: 0 8px;
     }
-  }
-  .quant-folds {
-    grid-template-columns: repeat(2, #{'minmax(0, 1fr)'});
-  }
-  .quant-panel {
-    padding: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

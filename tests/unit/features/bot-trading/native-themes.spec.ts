@@ -39,14 +39,16 @@ describe('Bots native theme contract', () => {
 
   it('keeps the Smart control at touch height and groups limits in four or two columns', () => {
     const launch = stylesheet(launchSource);
-    expect(values(launch, 'grid-template-columns')).toEqual([
-      '1fr 32%',
-      'repeat(4, 1fr)',
-      '1fr',
-      'repeat(2, 1fr)',
-      '1fr',
-      'repeat(2, 1fr)',
-    ]);
+    const limits: string[] = [];
+    launch.walkRules((rule) => {
+      if (rule.selector.endsWith(` dl[${SCOPE}]`)) {
+        rule.walkDecls('grid-template-columns', (declaration) => {
+          limits.push(declaration.value);
+        });
+      }
+    });
+    expect(limits).toEqual(['repeat(4, 1fr)', 'repeat(2, 1fr)']);
+    expect(values(launch, 'grid-template-columns')).toContain('minmax(0, 1.55fr) minmax(0, 1fr)');
     expect(values(launch, 'height')).toContain('46px');
     expect(values(launch, 'appearance')).toContain('none');
   });

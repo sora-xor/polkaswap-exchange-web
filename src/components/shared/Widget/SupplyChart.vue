@@ -187,7 +187,7 @@ const chartSpec = computed(() => {
       dimensions: ['timestamp', 'supply', 'mint', 'burn'],
     },
     grid: gridSpec({
-      // Give the replay legend its own row above the two axis titles on narrow screens.
+      // Give the legend its own row above the two axis titles on narrow screens.
       top: props.statistics ? 62 : 40,
       left: 50,
       right: Math.max(50, supplyAxis.value?.width ?? 0),

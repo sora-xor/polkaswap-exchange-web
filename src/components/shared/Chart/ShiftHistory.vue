@@ -5,7 +5,7 @@
     windowed
     :options="options"
     :size="size"
-    :playable="playable"
+    :eligible="eligible"
     :label="label + ' · ' + t('chartStatistics.shifts')"
     :description="description"
     :method="t('chartStatistics.shiftHint', { count: size }) + ' ' + t('chartStatistics.runHint')"
@@ -135,7 +135,7 @@ const scans = factors.map((n) => computed(() => volatilityShifts(props.series, s
 const analysis = computed(() => scans[factors.indexOf(factor.value)].value);
 const longest = computed(() => longestShifts(analysis.value.runs));
 // Changing only the threshold should preserve the current UTC slot.
-const playable = computed<boolean[]>((previous) => {
+const eligible = computed<boolean[]>((previous) => {
   const valid = analysis.value.points.map((p) => p.phase !== null);
   return previous?.length === valid.length && valid.every((test, i) => test === previous[i]) ? previous : valid;
 });

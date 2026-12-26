@@ -156,6 +156,13 @@ describe('Get TS verified Ethereum conversion progress', () => {
     expect(calls.send).toHaveBeenCalledTimes(4);
     expect(await readGetTsConversionProgress(client, '', account, () => true)).toEqual({ state: 'idle' });
   });
+  it('accepts the numeric mainnet ID reported by WalletConnect and rejects another chain', async () => {
+    let chainId = 1;
+    calls.send.mockImplementation(async (method: string) => (method === 'eth_accounts' ? [account] : chainId));
+    expect((await read()).state).toBe('received');
+    chainId = 10;
+    expect((await read()).state).toBe('unavailable');
+  });
   it('keeps unknown and unmined submitted hashes pending without inferring receipt from balances', async () => {
     calls.receipt.mockResolvedValue(null);
     expect((await read()).state).toBe('pending');

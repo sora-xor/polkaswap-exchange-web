@@ -7,6 +7,7 @@ import { ZeroStringValue } from '@/consts';
 import { SmartContracts, SmartContractType } from '@/consts/evm';
 import type { NetworkData } from '@/types/bridge';
 import type { AppEIPProvider } from '@/types/evm/provider';
+import { parseEvmChainId } from '@/utils/connection/evm/chainId';
 import { PredefinedProvider } from '@/utils/connection/evm/providers';
 import { settingsStorage } from '@/utils/storage';
 import { parseStoredJson } from '@/utils/storageParsing';
@@ -477,7 +478,7 @@ async function getEvmGasPrice(expectedChainId?: number): Promise<bigint> {
   const provider = getEthersInstance();
   const session = gasPriceSession;
   // BrowserProvider in "any" mode can return the preceding network on its first getNetwork after a switch.
-  const chainId = positiveRpcQuantity(await provider.send('eth_chainId', []));
+  const chainId = parseEvmChainId(await provider.send('eth_chainId', []));
   if (expectedChainId !== undefined && chainId !== BigInt(expectedChainId)) {
     throw new Error('EVM wallet is on a different network');
   }
@@ -495,7 +496,7 @@ async function getEvmGasPrice(expectedChainId?: number): Promise<bigint> {
   const baseFee = positiveRpcQuantity(await provider.send('eth_gasPrice', []));
   const gasPrice = (baseFee * 1355n) / 1000n + 1_500_000_000n;
   if (gasPrice > ethers.MaxUint256) throw new Error('EVM gas price exceeds uint256');
-  const currentChain = positiveRpcQuantity(await provider.send('eth_chainId', []));
+  const currentChain = parseEvmChainId(await provider.send('eth_chainId', []));
   if (session !== gasPriceSession || provider !== ethersInstance || currentChain !== chainId) {
     throw new Error('EVM provider or network changed');
   }

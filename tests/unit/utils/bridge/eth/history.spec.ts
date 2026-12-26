@@ -366,6 +366,7 @@ describe('EthBridgeHistory', () => {
       transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
       externalHash: EVM_HASH,
       externalNetworkFee: '123',
+      errorMessage: 'bridge:reverted',
     });
   });
 

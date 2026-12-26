@@ -10,7 +10,7 @@ For a window of length `n`, the calculation needs `n + 1` consecutive readings. 
 
 The implementation shares cumulative sums of changes, squared changes and squared declines across window lengths. Subtracting two cumulative sums gives the totals for a window. It evaluates `√(n Σd² − (Σd)²) / n` using scaled integers. Percentage calculations retain at least 160 decimal places before presentation. The result describes changes at the selected interval size. It is unannualized.
 
-Use the heatmap to compare different windows ending at the same UTC time. Select a row to display that window on the main plot. You can also use the timeline’s arrow keys and then Tab to a row. The marker follows replay. Blank cells indicate an unavailable measure. A measured zero has a color.
+Use the heatmap to compare different windows ending at the same UTC time. Select a row to display that window on the main plot. You can also use the timeline’s arrow keys and then Tab to a row. The marker follows the selected time. Blank cells indicate an unavailable measure. A measured zero has a color.
 
 - **Volatility percentile** compares σ with all defined values of σ in that row, including later observations in the selected range. The percentile is `100 × (count below + half the tied count) / count defined`. An entirely tied row reads 50%. This is a retrospective comparison and can change as the range moves.
 - **Downside share** measures the share of squared movement from declines, `100 × Σ min(d, 0)² / Σ d²`. When every change is zero the share is undefined. Equal nonzero declines give a 100% downside share even though σ is zero.
@@ -79,11 +79,11 @@ The one-day view offers 3, 6 and 12 hours. The week offers 6, 12, 24, 48 and 72 
 
 **Scatter plot** starts on Spearman midranks. Select Pearson to see the original levels. The displayed R² refers to the selected coordinate system. A numbered point groups repeated pairs. The strip below the plot follows UTC time from left to right. Correlation alone cannot establish causation.
 
-Drag or tap a timeline, or use the arrow keys, Home and End to inspect individual observations. Replay skips undefined windows and visits all matched observations for Trends and Scatter plot. Escape releases the selection. With Link charts enabled, visible charts with the same interval size highlight the selected UTC bucket. The charts respect reduced motion and playback stops when the panel leaves the viewport.
+Hover over a chart, click or tap a reading, or drag along a timeline to inspect individual observations. To use the keyboard, focus the chart or timeline and use the arrow keys, Home and End. Escape releases the selection. With Link charts enabled, visible charts with the same interval size highlight the selected UTC bucket. The charts respect reduced motion.
 
 ## Coverage and calculation
 
-The panel reads the current chart data through a page-scoped registry. Switching the period uses the visible metrics’ existing chart loaders. Changing the view or window and inspecting or replaying points require no additional queries.
+The panel reads the current chart data through a page-scoped registry. Switching the period uses the visible metrics’ existing chart loaders. Changing the view or window and inspecting points require no additional queries.
 
 The request clock determines the boundaries even if a request finishes in a later hour. Only fully enclosed UTC hours or days qualify. Dates identify the starts of the included buckets. Volume and fees use covered calendar flows. TVL and supply use the observation timestamp within each interval. Each side must have exactly one valid reading. Genuine zeros count. Matched intervals gives the pair count over the number of eligible slots. Rolling correlation, Trends and Scatter plot require at least three matched pairs. Joint shocks needs at least five overlapping slots to offer its shortest window.
 

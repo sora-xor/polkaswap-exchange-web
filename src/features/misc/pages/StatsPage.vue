@@ -64,8 +64,8 @@ import StatsNetworkStats from '@/features/misc/components/stats/NetworkStats.vue
 import StatsTvlChart from '@/features/misc/components/stats/TvlChart.vue';
 
 /**
- * Each chart replays its own selected period, with no extra indexer requests.
- * Focus Replay to step with the arrow keys, jump with Home/End or clear with Escape.
+ * Hover, click or tap a chart to inspect readings without extra indexer requests.
+ * Focus the chart to step with the arrow keys, jump with Home/End or clear with Escape.
  * Toggle the five-point mean to compare consecutive UTC buckets. Distribution
  * groups the observed levels by value. Focus a column for its interval and share.
  * Chart analysis starts with volatility of consecutive changes in one metric.
@@ -79,7 +79,7 @@ import StatsTvlChart from '@/features/misc/components/stats/TvlChart.vue';
  * Scatter plot switches between observed values and midranks.
  * Linked inspection highlights matching UTC buckets across the visible timelines.
  * Preview a summary statistic on hover, or pin its highlighted observations by pressing it.
- * Supply also serves the dashboard, so only this page opts into its replay layout.
+ * Supply also serves the dashboard, so only this page opts into its Statistics layout.
  */
 defineOptions({
   name: 'StatsPage',

@@ -1,5 +1,5 @@
 <template>
-  <main class="bots-page" :aria-busy="loading">
+  <main class="bots-page" :class="{ 'bots-page--home': workspaceView === 'simple' }" :aria-busy="loading">
     <header class="bots-top">
       <div class="bots-heading">
         <RouterLink
@@ -10,9 +10,38 @@
         >
           <span aria-hidden="true">←</span> {{ t('bots.title') }}
         </RouterLink>
-        <h1>{{ t('bots.title') }}</h1>
+        <h1>
+          <svg v-if="workspaceView === 'simple'" class="bots-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 4v5M2 16v5m28-5v5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="16" cy="3.5" r="2.5" />
+            <rect x="3.5" y="7" width="25" height="22" rx="9" />
+            <rect x="6" y="12" width="20" height="12" rx="6" fill="var(--bot-surface)" />
+            <path d="M12 16.5v3m8-3v3" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          {{ t('bots.title') }}
+        </h1>
       </div>
       <nav v-if="workspaceView === 'simple'" class="bots-top-links" :aria-label="t('bots.workspace')">
+        <button
+          class="bots-top-link"
+          data-testid="bots-ai-toggle"
+          type="button"
+          :aria-controls="aiToolsId"
+          :aria-expanded="aiOpen"
+          @click="aiOpen = !aiOpen"
+        >
+          {{ t('bots.autopilot.title') }}
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="m3 6 5 5 5-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
         <RouterLink class="bots-top-link" data-testid="bots-my-bots" :to="botWorkspaceLocation('bots')">
           {{ t('bots.yourBots') }}<span v-if="bots.length" class="bots-top-count">{{ bots.length }}</span>
         </RouterLink>
@@ -41,57 +70,23 @@
         </button>
       </div>
     </header>
-    <section
-      v-if="workspaceView === 'simple' && runs.items.value.length"
-      class="bots-runs"
-      data-testid="bots-runs"
-      :aria-labelledby="runsTitleId"
-    >
-      <div class="bots-runs-head">
-        <h2 :id="runsTitleId">{{ t('bots.runs.title') }}</h2>
-        <RouterLink class="bots-runs-manage" data-testid="bots-runs-manage" :to="botWorkspaceLocation('bots')">
-          {{ t('bots.runs.manage') }} <span aria-hidden="true">→</span>
-        </RouterLink>
-      </div>
-      <p class="bots-runs-note">{{ t('bots.runs.keepOpen') }} {{ t('bots.runs.controls') }}</p>
-      <BotRunList
-        :items="runs.items.value"
-        :busy="runs.busy.value"
-        :failure="runs.failure.value"
-        @pause="runs.pause"
-        @resume="runs.resume"
-        @stop="runs.stop"
-        @open="navigateBot"
-        @connect="connectSoraWallet"
-      />
-    </section>
     <p
-      v-if="workspaceView === 'simple' && simpleEligibilityMessage"
+      v-if="workspaceView === 'simple' && simpleEligibilityMessage && (aiOpen || assetsError)"
+      class="bots-availability"
       :class="{ 'bots-error': assetsError }"
       data-testid="autopilot-assets-status"
       :role="assetsError ? 'alert' : 'status'"
     >
       {{ simpleEligibilityMessage }}
     </p>
-    <SmartLaunch
+    <p v-if="pageError" class="bots-error" role="alert">{{ message(pageError) }}</p>
+    <div
       v-if="workspaceView === 'simple'"
-      :busy="busy || loading || assetsLoading || !!startIntent || autopilot.busy.value || startSubmitting"
-      :preparing="!!launch"
-      @review="requestLaunch"
-      @cancel="cancelLaunch"
-    />
-    <p v-if="error || localError" class="bots-error" role="alert">{{ message(localError || error) }}</p>
-    <details
-      v-if="workspaceView === 'simple'"
-      class="bots-tools"
+      :hidden="!aiOpen"
+      :id="aiToolsId"
+      class="bots-ai"
       data-testid="bots-ai-tools"
-      :open="
-        autopilot.canResumeWatch.value ||
-        !!autopilot.watchRecovery.value ||
-        !['welcome', 'fund'].includes(autopilot.stage.value)
-      "
     >
-      <summary>{{ t('bots.autopilot.title') }}</summary>
       <BotAutopilot
         :assets="assets"
         :bots="bots"
@@ -152,25 +147,58 @@
         @stop="(id) => run(() => stopBot(id))"
         @resume="autopilot.resume"
       />
-    </details>
-    <details
+    </div>
+    <QuantCommandCenter
       v-if="workspaceView === 'simple'"
-      class="bots-tools"
-      data-testid="bots-research-tools"
-      @toggle="revealResearch"
+      :assets="assets"
+      :load-fees="researchFees.load"
+      :prepare-study-fees="researchFees.prepareStudyFees"
+      :load-history="playgroundHistory.load"
+      :busy="busy || !!startIntent || !!launch"
+      @live="startQuant"
+      @paper="paperQuant"
+      @swap="openSwap"
     >
-      <summary>{{ t('bots.quant.title') }} · {{ t('bots.startFlow.tryStrategy') }}</summary>
-      <QuantCommandCenter
-        :defer="!researchOpened"
-        :assets="assets"
-        :load-fees="researchFees.load"
-        :load-history="playgroundHistory.load"
-        :busy="busy || !!startIntent || !!launch"
-        @live="startQuant"
-        @paper="paperQuant"
-        @swap="openSwap"
-      />
-    </details>
+      <template #availability>
+        <span
+          v-if="!aiOpen && !assetsError && simpleEligibilityMessage"
+          class="bots-token-status"
+          data-testid="autopilot-assets-status"
+          role="status"
+        >
+          {{ simpleEligibilityMessage }}
+        </span>
+      </template>
+      <section v-if="runs.items.value.length" class="bots-runs" data-testid="bots-runs" :aria-labelledby="runsTitleId">
+        <div class="bots-runs-head">
+          <h2 :id="runsTitleId">{{ t('bots.runs.title') }}</h2>
+          <RouterLink class="bots-runs-manage" data-testid="bots-runs-manage" :to="botWorkspaceLocation('bots')">
+            {{ t('bots.runs.manage') }} <span aria-hidden="true">→</span>
+          </RouterLink>
+        </div>
+        <p class="bots-runs-note">{{ t('bots.runs.keepOpen') }} {{ t('bots.runs.controls') }}</p>
+        <BotRunList
+          :items="runs.items.value"
+          :busy="runs.busy.value"
+          :failure="runs.failure.value"
+          @pause="runs.pause"
+          @resume="runs.resume"
+          @stop="runs.stop"
+          @open="navigateBot"
+          @connect="connectSoraWallet"
+        />
+      </section>
+      <SmartLaunch
+        :busy="busy || loading || assetsLoading || !!startIntent || autopilot.busy.value || startSubmitting"
+        :preparing="!!launch"
+        @review="requestLaunch"
+        @cancel="cancelLaunch"
+      >
+        <template #feedback>
+          <p v-if="setupError" class="bots-error" role="alert">{{ message(setupError) }}</p>
+        </template>
+      </SmartLaunch>
+    </QuantCommandCenter>
     <div
       v-show="workspaceView === 'lab'"
       :id="marketControlsId"
@@ -1492,6 +1520,19 @@ const autopilot = useAutopilot({
   loadFees: researchFees.load,
   requestWallet: connectSoraWallet,
 });
+const aiToolsId = useId();
+const aiOpen = ref(false);
+/** Keep the form mounted for drafts and bring recovery or an active wallet step back into view. */
+watch(
+  () =>
+    autopilot.canResumeWatch.value ||
+    !!autopilot.watchRecovery.value ||
+    !['welcome', 'fund'].includes(autopilot.stage.value),
+  (active) => {
+    if (active) aiOpen.value = true;
+  },
+  { immediate: true }
+);
 /** Explain initial token discovery until a liquid pair exists; watch, goal and qualification messages retain priority. */
 const simpleEligibilityMessage = computed(() => {
   if (
@@ -1703,6 +1744,11 @@ const modal = ref<'' | 'create' | 'goal' | 'consent' | 'provider' | 'backtest' |
 const dialog = ref<HTMLElement | null>(null);
 const activeBotHeading = ref<HTMLElement | null>(null);
 const localError = ref('');
+/** Keep action feedback near setup when the charts separate it from the page header. */
+const setupError = computed(() =>
+  workspaceView.value === 'simple' && !aiOpen.value && !modal.value ? localError.value : ''
+);
+const pageError = computed(() => (setupError.value ? '' : localError.value) || error.value);
 const password = ref('');
 const apiKey = ref('');
 const providerModels = ref<BotAiModel[]>([]);
@@ -1743,12 +1789,6 @@ function smartImpact(bot: BotDefinition | null): string {
 }
 const reviewImpact = computed(() => smartImpact(reviewBot.value));
 const editorImpact = computed(() => smartImpact(editor.value));
-const researchOpened = ref(false);
-/** Defer the full market search until the user asks to compare markets. */
-function revealResearch(event: Event): void {
-  if ((event.currentTarget as HTMLDetailsElement).open) researchOpened.value = true;
-}
-
 const launch = ref<{ recipe: StudioRecipeId; network: string; identity?: string } | null>(null);
 /** A disconnected click may open the wallet picker, never a signer or an unattended grant. */
 async function requestLaunch(recipe: StudioRecipeId): Promise<void> {
@@ -2628,17 +2668,16 @@ onUnmounted(() => {
     }
   }
 }
-/* Your bots: the same run list as the top bar, first on the page when bots run or wait. */
-.bots-tools {
-  border-block-end: 1px solid var(--bot-border);
-  summary {
-    padding: 16px 0;
-    cursor: pointer;
-    font-weight: 600;
-  }
-  summary:focus-visible {
-    outline: 2px solid var(--bot-accent);
-  }
+.bots-ai {
+  padding-block: 12px 30px;
+}
+.bots-token-status {
+  display: block;
+  margin-top: 2px;
+}
+.bots-page .bots-availability {
+  font-size: 13px;
+  margin-block-end: 10px;
 }
 .review-smart {
   padding: 12px 0;
@@ -2651,7 +2690,6 @@ onUnmounted(() => {
 .bots-runs {
   display: grid;
   gap: 10px;
-  margin: 0 0 24px;
   padding: 18px 20px;
   border-radius: 24px;
   background: var(--bot-surface);
@@ -3062,6 +3100,14 @@ onUnmounted(() => {
   gap: 20px;
   padding: 4px 0 18px;
 }
+@media (min-width: 1001px) and (max-height: 820px) {
+  .bots-page--home {
+    padding-block-start: 12px;
+    .bots-top {
+      padding: 0 0 10px;
+    }
+  }
+}
 .bots-heading h1 {
   display: flex;
   align-items: center;
@@ -3070,6 +3116,9 @@ onUnmounted(() => {
   letter-spacing: -0.8px;
   line-height: 1.3;
   font-weight: 650;
+}
+.bots-mark {
+  display: none;
 }
 .bots-heading h1::before {
   content: '';
@@ -3136,29 +3185,26 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 16px;
 }
-.bots-top-link {
+.bots-top-links .bots-top-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 40px;
-  color: var(--bot-accent);
+  padding: 4px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: var(--bot-surface);
-  box-shadow: var(--bot-shadow-raised);
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease;
+  color: var(--bot-accent);
+  border: none;
+  background: transparent;
   &:hover {
-    transform: translateY(-1px);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
-  &:active {
-    box-shadow: var(--bot-shadow-inset);
+  &[aria-expanded='true'] svg {
+    transform: rotate(180deg);
   }
   &:focus-visible {
     outline: 2px solid var(--bot-accent);
@@ -3878,6 +3924,44 @@ onUnmounted(() => {
   }
   .bots-top {
     padding-top: 10px;
+  }
+  // Use the app gutters directly so the board has the full content width.
+  .bots-page--home {
+    margin-inline: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    .bots-top {
+      gap: 0 6px;
+      padding: 0;
+    }
+    .bots-heading h1 {
+      gap: 7px;
+      font-size: clamp(22px, 6.5vw, 26px);
+      &::before {
+        display: none;
+      }
+    }
+    .bots-mark {
+      display: block;
+      width: 1.15em;
+      fill: currentColor;
+      color: var(--bot-accent);
+    }
+    .bots-top-links {
+      gap: 0 clamp(4px, 10vw - 29px, 16px);
+      .bots-top-link {
+        min-height: 44px;
+        font-size: clamp(11px, 3.3vw, 13px);
+      }
+    }
+  }
+  .bots-top-links {
+    gap: 0 8px;
+  }
+  .bots-top-links .bots-top-link {
+    padding-inline: 2px;
+    font-size: 12px;
   }
   .bots-heading h1 {
     font-size: 28px;

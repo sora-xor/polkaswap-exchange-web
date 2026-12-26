@@ -61,6 +61,7 @@ import {
   type BotStorage,
   type DiscoveryCampaignStorage,
   type GoalEnabledBotStorage,
+  userPause,
 } from './storage';
 import { assertLegacyGoalRecords, hasGoalExecutionMarker, readGoalExecutionBot } from './goal-storage';
 import type { createGoalRuntime } from './goal-runtime';
@@ -697,6 +698,14 @@ export function createBotTradingController(deps: ControllerDependencies) {
   let continuingRuns = false;
   const sessionVersions = new Map<string, number>();
   const providers = new Map<string, BotAiClient>();
+  // What each bot's client was connected with. Another tab may have given the bot another provider since.
+  const connectedWith = new Map<string, string>();
+  const providerIdentity = (bot: BotDefinition) => JSON.stringify([bot.provider, bot.model, bot.endpoint]);
+  const clientFor = (bot: BotDefinition): BotAiClient => {
+    const client = providers.get(bot.id);
+    if (!client || connectedWith.get(bot.id) !== providerIdentity(bot)) throw new Error('bots.errors.provider');
+    return client;
+  };
   const histories = new Map<string, { loadedAt: number; history: BotHistory; contiguousCloses?: number }>();
   const observations = new Map<string, BotCandle[]>();
   // Session-local scheduling evidence never changes stored execution/receipt timestamps.
@@ -803,6 +812,9 @@ export function createBotTradingController(deps: ControllerDependencies) {
     discoveryCampaigns.value = deps.storage.listCampaigns ? await deps.storage.listCampaigns() : [];
     syncActiveIds();
   };
+  /** What a user agrees to on this page. The account, the network and the goal's opening are filled in by a run. */
+  const approvedSettings = (bot: BotDefinition) =>
+    consentIdentity({ ...bot, account: '', network: '', goalState: undefined });
   const find = async (id: string) => {
     const bot = (await deps.storage.listBots()).find((item) => item.id === id);
     if (!bot) throw new Error('bots.errors.config');
@@ -1229,9 +1241,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
             if (!currentSession() || (await find(id)).status !== 'running') continue;
           }
           if (bot.strategy.kind === 'ai') {
-            const client = providers.get(id);
-            if (!client) throw new Error('bots.errors.provider');
-            const ai = await client.propose(bot, candles);
+            const ai = await clientFor(bot).propose(bot, candles);
             proposal = ai.proposal;
             bot.apiUsage.requests += ai.usage.requests;
             bot.apiUsage.inputTokens += ai.usage.inputTokens;
@@ -1441,6 +1451,8 @@ export function createBotTradingController(deps: ControllerDependencies) {
           if (!currentSession()) continue;
           revoke(id);
           bot = await find(id);
+          // Another tab stopped, paused or reset this paper bot; its record stands.
+          if (bot.mode === 'paper' && bot.status !== 'running') continue;
           if (failure instanceof Error && failure.message === 'bots.errors.goalComplete' && (await checkGoal(bot)))
             continue;
           if (usesGuardedMarks(bot) && codec(bot.portfolio.holdings[bot.assetOut.address] ?? '0') > 0n)
@@ -1489,6 +1501,8 @@ export function createBotTradingController(deps: ControllerDependencies) {
             await refresh();
             return;
           }
+          // Another tab paused, stopped or flagged it: keep that record, or the page would continue the run by itself.
+          if (bot.status !== 'running') return;
           bot.status = 'paused';
           event(bot, 'bots.events.sessionPaused');
           return deps.storage.saveBot(bot);
@@ -1764,7 +1778,11 @@ export function createBotTradingController(deps: ControllerDependencies) {
       if (document.hidden) throw new Error('bots.errors.hidden');
       if (options.expectedConnection && options.expectedConnection !== readConnectionIdentity())
         throw new Error('bots.errors.session');
+      // Taken before any wait: the user agrees to what this page shows now. Another tab may have changed the bot since.
+      const shown = automatic ? undefined : bots.value.find((item) => item.id === id);
       const bot = await find(id);
+      if (shown && approvedSettings(shown) !== approvedSettings(bot)) throw new Error('bots.errors.session');
+      const reviewed = copy(bot);
       if (bot.discoveryCampaignId) throw new Error('bots.errors.policy');
       if (automatic && !runWasInterrupted(bot)) throw new Error('bots.errors.session');
       if (bot.portfolio.stressedExit && !codec(bot.portfolio.holdings[bot.assetOut.address]))
@@ -1800,7 +1818,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
       validateBotDefinition(bot);
       requireTargetFees(bot.strategy, bot.research);
       if (await checkGoal(bot)) throw new Error('bots.errors.goalComplete');
-      if (bot.strategy.kind === 'ai' && !providers.has(id)) throw new Error('bots.errors.provider');
+      if (bot.strategy.kind === 'ai') clientFor(bot);
       if (deps.lockRun && !runLocks.has(id)) {
         const release = await deps.lockRun(id);
         if (!release) throw new Error('bots.errors.elsewhere');
@@ -1853,6 +1871,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
           const reconciled = await find(id);
           if (consentIdentity(reconciled) !== consentIdentity(bot)) throw new Error('bots.errors.session');
           if (automatic && !runWasInterrupted(reconciled)) throw new Error('bots.errors.session');
+          if (userPause(reconciled) && userPause(reconciled) !== userPause(bot)) throw new Error('bots.errors.session');
           bot.portfolio = reconciled.portfolio;
           bot.state = reconciled.state;
           bot.activity = reconciled.activity;
@@ -1872,16 +1891,23 @@ export function createBotTradingController(deps: ControllerDependencies) {
         if (bot.goal) {
           const observation = await market(bot);
           assertStarting();
-          if (await checkGoal(bot, observation.candle, false)) throw new Error('bots.errors.goalComplete');
+          // A goal that goes on stores a new high now, even if this start is refused later.
+          if (await checkGoal(bot, observation.candle, Boolean(bot.goalState)))
+            throw new Error('bots.errors.goalComplete');
         }
-        if (options.continueRun) await deps.live.authorize(bot, options.password, { endsAt: bot.sessionExpiresAt });
+        const endsAt = options.continueRun ? bot.sessionExpiresAt : undefined;
+        // A Smart start compares its whole record itself.
+        if (!isLiveSmart(bot)) await deps.live.authorize(bot, options.password, { endsAt, reviewed });
+        else if (options.continueRun) await deps.live.authorize(bot, options.password, { endsAt });
         else await deps.live.authorize(bot, options.password);
         if (isLiveSmart(bot)) liveReviews.delete(id);
       } else {
         if (bot.goal) {
           const observation = await market(bot);
           assertStarting();
-          if (await checkGoal(bot, observation.candle, false)) throw new Error('bots.errors.goalComplete');
+          // A goal that goes on stores a new high now, even if this start is refused later.
+          if (await checkGoal(bot, observation.candle, Boolean(bot.goalState)))
+            throw new Error('bots.errors.goalComplete');
         }
         bot.status = 'running';
         if (options.continueRun) event(bot, 'bots.events.continued');
@@ -1889,7 +1915,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
           bot.sessionExpiresAt = deps.now() + bot.policy.sessionDurationMs;
           event(bot, 'bots.events.started');
         }
-        await deps.storage.saveBot(bot);
+        await deps.storage.saveBot(bot, { reviewed });
       }
       assertStarting();
       assertContext(context);
@@ -1900,6 +1926,8 @@ export function createBotTradingController(deps: ControllerDependencies) {
       await refresh();
     } catch (failure) {
       await revoke(id).catch(() => undefined);
+      // The next press agrees to what the page shows then.
+      if (!automatic) await refresh().catch(() => undefined);
       throw failure;
     } finally {
       pendingStarts.delete(id);
@@ -2682,6 +2710,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
         if (bot.status === 'running') throw new Error('bots.errors.stopToEdit');
         providers.get(id)?.disconnect();
         providers.set(id, deps.ai(bot.provider, connection));
+        connectedWith.set(id, providerIdentity(bot));
         providerConnectedIds.value = [...providers.keys()];
       }),
     /** Transfer an already connected, model-reviewed memory client without handling its raw credential again. */
@@ -2705,19 +2734,21 @@ export function createBotTradingController(deps: ControllerDependencies) {
         const previous = providers.get(id);
         if (previous && previous !== client) previous.disconnect();
         providers.set(id, client);
+        connectedWith.set(id, providerIdentity(bot));
         providerConnectedIds.value = [...providers.keys()];
       }),
     suggestStrategy: (id: string) =>
       guard(async () => {
         const bot = await find(id);
         if (bot.discoveryCampaignId) throw new Error('bots.errors.policy');
-        const client = providers.get(id);
-        if (!client) throw new Error('bots.errors.provider');
+        const client = clientFor(bot);
         const result = await client.suggest(bot, (await market(bot)).candles);
-        bot.apiUsage.requests += result.usage.requests;
-        bot.apiUsage.inputTokens += result.usage.inputTokens;
-        bot.apiUsage.outputTokens += result.usage.outputTokens;
-        await deps.storage.saveBot(bot);
+        // The answer takes time. A Pause, a Stop or an edit made meanwhile stays.
+        const latest = await find(id);
+        latest.apiUsage.requests += result.usage.requests;
+        latest.apiUsage.inputTokens += result.usage.inputTokens;
+        latest.apiUsage.outputTokens += result.usage.outputTokens;
+        await deps.storage.saveBot(latest);
         await refresh();
         return result.strategy;
       }),

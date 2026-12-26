@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Houd er rekening mee dat het slechts één keer nodig is om het token goed te keuren. Als uw extensie meerdere goedkeuringsverzoeken voor tokens heeft, moet u ervoor zorgen dat u alleen de laatste bevestigt en de rest afwijst.",
         "blocksLeft": "{count} blokken over...",
+        "failure": {
+            "balance": "Onvoldoende beschikbaar saldo",
+            "browser": "Deze browser kan dubbele verzendingen niet voorkomen",
+            "canceled": "De bevestiging in de wallet is geannuleerd",
+            "checkBalance": "Controleer hoeveel tokens je kunt besteden en houd genoeg over voor de netwerkvergoedingen.",
+            "checkFee": "Controleer de vermelde vergoeding. Zorg dat de wallet waarmee je betaalt voldoende tokens van het vereiste type bevat.",
+            "checkHistory": "Controleer de geschiedenis van de brug en de activiteit in je wallet. Verzend de overdracht niet opnieuw als deze nog in behandeling is of al is voltooid.",
+            "claim": "Controleer en bevestig alleen het verzoek om de tokens van deze overdracht op Ethereum te ontvangen. Verstuur de tokens niet opnieuw.",
+            "confirm": "Kies ‘Probeer opnieuw’. Controleer en bevestig daarna het verzoek in je wallet.",
+            "connection": "De netwerkverbinding is mislukt",
+            "fee": "Onvoldoende saldo voor de netwerkvergoeding",
+            "limit": "De overdrachtslimiet van de brug is bereikt",
+            "liquidity": "De brug heeft onvoldoende liquiditeit",
+            "locked": "De wallet is vergrendeld",
+            "mismatch": "De brug kon de gegevens van het claimverzoek niet verifiëren",
+            "network": "De wallet is verbonden met het verkeerde netwerk",
+            "pending": "Er staat al een verzoek open in de wallet",
+            "prompt": "Het venster voor ondertekening kon niet worden geopend",
+            "reconnect": "Ontgrendel je wallet, verbind het oorspronkelijke account opnieuw en controleer de overdracht nogmaals.",
+            "request": "Het verzoek aan de brug is mislukt",
+            "resolvePending": "Open je wallet en rond het openstaande verzoek af of sluit het. Controleer de activiteit in je wallet voordat je het opnieuw probeert.",
+            "restore": "Maak opnieuw verbinding en controleer de geschiedenis van de brug en de activiteit in je wallet voordat je het opnieuw probeert.",
+            "reverted": "Het netwerk heeft de transactie teruggedraaid",
+            "source": "Het bronnetwerk heeft de transactie geweigerd",
+            "support": "Verstuur de tokens niet opnieuw. Neem contact op met de klantenservice en vermeld de hash van de transactie of het verzoek.",
+            "switchNetwork": "Schakel over naar het netwerk dat voor deze overdracht wordt getoond en verbind je wallet opnieuw.",
+            "unknown": "Er is geen specifieke fout vastgelegd",
+            "updateBrowser": "Open Polkaswap in een bijgewerkte browser en controleer de geschiedenis van de brug voordat je het opnieuw probeert.",
+            "wait": "Wacht tot er weer capaciteit beschikbaar is en controleer de limiet van de brug opnieuw.",
+            "wallet": "Het account voor ondertekening is niet beschikbaar"
+        },
         "for": " voor ",
         "networkInfo": {
             "amount": "Bedrag",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Claim beloningen",
-            "confirm": "Bevestig het uitzetten",
-            "more": "Zet meer in",
-            "remove": "Staak verwijderen",
+            "claim": "Beloningen claimen",
+            "confirm": "Staking bevestigen",
+            "more": "Meer staken",
+            "remove": "Unstaking starten",
             "withdraw": "Opnemen"
         },
         "allWithdrawsDialog": {
-            "information": "Zodra u tokens ongedaan maakt, is er een verplichte periode van zeven dagen. Na deze periode worden uw tokens niet automatisch teruggestuurd naar uw portemonnee. U moet het proces voltooien door uw tokens handmatig in te trekken.",
-            "title": "Niet-uitzettende activiteit"
+            "information": "Neem je {XOR} na afloop van de wachttijd op om ze terug te zetten in je wallet.",
+            "title": "Opnameschema"
         },
         "claimRewardsDialog": {
             "checkRewards": "Controleer beloningen per tijdperk en validator",
@@ -4504,30 +4535,34 @@
             "controllerAccount": "Controller-account"
         },
         "info": {
-            "minimumStake": "Minimale inzet",
+            "minimumStake": "Minimumbedrag voor staking",
             "nominators": "Nominatoren",
             "rewarded": "Beloond",
             "rewardToken": "Beloningstoken",
-            "selectedValidators": "Geselecteerde validatoren",
+            "selectedValidators": "Geselecteerde validators",
             "stakingBalance": "Balans uitzetten",
-            "totalLiquidityStaked": "Totale liquiditeitsinzet",
-            "unstaking": "Niet uitzetten",
-            "unstakingPeriod": "Onverzettelijke periode",
-            "validators": "Validatoren"
+            "totalLiquidityStaked": "Totale waarde in staking",
+            "unstaking": "In de wachttijd",
+            "unstakingPeriod": "Wachttijd voor opname",
+            "validators": "Validators"
         },
         "newStake": {
-            "title": "Begin met uitzetten"
+            "title": "Beginnen met staken"
         },
         "overview": {
-            "description": "Zet {XOR} tokens in op {Sora} Network als nominator om transacties te valideren en {VAL} token beloningen te verdienen.",
-            "title": "{Sora} Uitzetten"
+            "description": "Kies validators en stake {XOR} om beloningen in {VAL} te verdienen.",
+            "disconnected": "Account niet verbonden",
+            "empty": "Geen {XOR} gestaket",
+            "ready": "Klaar voor opname",
+            "title": "Staking op {Sora} v2",
+            "unavailable": "Stakingsaldo niet beschikbaar"
         },
         "pendingRewardsDialog": {
             "information": "Validators betalen de beloningen elke 2-5 dagen uit. U kunt ze echter zelf uitbetalen, vooral als de beloningen bijna verlopen, maar u betaalt wel de kosten.",
             "noPendingRewards": "Er zijn geen lopende beloningen",
             "noSelectedRewards": "Selecteer beloningen",
             "payout": "Uitbetaling",
-            "title": "Beloningen in behandeling"
+            "title": "Openstaande beloningen"
         },
         "selectedValidators": "{count} ( {Max} {max} )",
         "selectValidatorsMode": {
@@ -4555,7 +4590,7 @@
             "next": "Volgende",
             "recommended": "Aanbevolen validatoren",
             "save": "Wijzigingen opslaan",
-            "select": "Selecteer validatoren",
+            "select": "Validators selecteren",
             "selected": "{selected} / {total} geselecteerd",
             "tooManyValidators": "Te veel validators geselecteerd ( {Max} {max} )"
         },
@@ -4610,15 +4645,15 @@
             "return": "Opbrengst",
             "search": "Zoekopdracht...",
             "selectAll": "Selecteer alles",
-            "staked": "Uitgezet",
+            "staked": "Gestaket",
             "stakedTooltip": "Totale XOR-inzet bij deze validator, inclusief de eigen inzet van de validator en de genomineerde inzet"
         },
         "withdraw": {
             "beingWithdrawn": "Teruggetrokken zijn",
             "countdownLeft": "nog",
-            "nextWithdrawal": "Volgende terugtrekking",
-            "seeAll": "Alles zien",
-            "withdrawable": "Opneembaar"
+            "nextWithdrawal": "Volgende opname",
+            "seeAll": "Alles bekijken",
+            "withdrawable": "Beschikbaar voor opname"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Toon alle opnames",

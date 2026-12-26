@@ -45,6 +45,7 @@ export type StakingState = {
   currentEraTotalStake: Nullable<string>;
   currentEraTotalStakeUpdates: Nullable<Subscription>;
   stakingInfo: Nullable<MyStakingInfo>;
+  bondSubmitted: boolean;
   controller: Nullable<string>;
   controllerUpdates: Nullable<Subscription>;
   payee: Nullable<string>;

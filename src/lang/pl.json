@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Pamiętaj, że wystarczy raz zatwierdzić token. Jeśli Twoje rozszerzenie otrzymuje wiele żądań o zatwierdzenie tokena, pamiętaj, by potwierdzić tylko ostatnią, a pozostałe odrzucić.",
         "blocksLeft": "pozostało {count} bloków...",
+        "failure": {
+            "balance": "Niewystarczające dostępne saldo",
+            "browser": "Ta przeglądarka nie może zapobiec podwójnemu wysłaniu transakcji",
+            "canceled": "Anulowano potwierdzenie w portfelu",
+            "checkBalance": "Sprawdź, ile tokenów możesz wydać, i zostaw wystarczająco dużo środków na opłaty sieciowe.",
+            "checkFee": "Sprawdź podaną tutaj opłatę. Upewnij się, że w portfelu, z którego ją pokryjesz, jest dość tokenów odpowiedniego rodzaju.",
+            "checkHistory": "Sprawdź historię mostu i aktywność w portfelu. Jeśli transfer jest w toku lub został ukończony, nie wysyłaj go ponownie.",
+            "claim": "Sprawdź i potwierdź tylko odbiór tokenów z tego transferu w sieci Ethereum. Nie wysyłaj tokenów ponownie.",
+            "confirm": "Wybierz „Spróbuj ponownie”, a następnie sprawdź i potwierdź żądanie w portfelu.",
+            "connection": "Nie udało się połączyć z siecią",
+            "fee": "Brak środków na opłatę sieciową",
+            "limit": "Osiągnięto limit transferów przez most",
+            "liquidity": "Most nie ma wystarczającej płynności",
+            "locked": "Portfel jest zablokowany",
+            "mismatch": "Most nie mógł zweryfikować danych dotyczących odbioru tokenów",
+            "network": "Portfel jest połączony z niewłaściwą siecią",
+            "pending": "W portfelu jest już otwarte żądanie",
+            "prompt": "Nie udało się otworzyć okna podpisu",
+            "reconnect": "Odblokuj portfel, połącz ponownie pierwotne konto i jeszcze raz sprawdź transfer.",
+            "request": "Nie udało się zrealizować żądania transferu przez most",
+            "resolvePending": "Otwórz portfel i dokończ lub odrzuć oczekujące żądanie. Przed kolejną próbą sprawdź aktywność w portfelu.",
+            "restore": "Połącz się ponownie i przed kolejną próbą sprawdź historię mostu oraz aktywność w portfelu.",
+            "reverted": "Sieć wycofała transakcję",
+            "source": "Sieć źródłowa odrzuciła transakcję",
+            "support": "Nie wysyłaj tokenów ponownie. Skontaktuj się z pomocą techniczną i podaj hasz transakcji lub żądania.",
+            "switchNetwork": "Przełącz się na sieć wskazaną dla tego transferu i ponownie połącz portfel.",
+            "unknown": "Nie zarejestrowano konkretnego błędu",
+            "updateBrowser": "Otwórz Polkaswap w aktualnej wersji przeglądarki i przed kolejną próbą sprawdź historię mostu.",
+            "wait": "Poczekaj, aż most będzie mógł obsłużyć kolejne transfery, i ponownie sprawdź jego limit.",
+            "wallet": "Konto do podpisywania transakcji jest niedostępne"
+        },
         "for": " do ",
         "networkInfo": {
             "amount": "Kwota",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Odbieraj nagrody",
-            "confirm": "Potwierdź stakowanie",
-            "more": "Stawiaj więcej",
-            "remove": "Usuń stawkę",
-            "withdraw": "Wypłacanie"
+            "claim": "Odbierz nagrody",
+            "confirm": "Potwierdź staking",
+            "more": "Stakuj więcej",
+            "remove": "Wycofaj ze stakingu",
+            "withdraw": "Wypłać"
         },
         "allWithdrawsDialog": {
-            "information": "Po odstawieniu tokenów następuje obowiązkowy 7-dniowy okres odstawiania. Po tym okresie Twoje tokeny nie zostaną automatycznie zwrócone do Twojego portfela. Musisz zakończyć proces, ręcznie wycofując swoje tokeny.",
-            "title": "Bezinteresowna aktywność"
+            "information": "Po zakończeniu okresu oczekiwania wypłać {XOR}, aby trafiły z powrotem do portfela.",
+            "title": "Harmonogram odblokowania"
         },
         "claimRewardsDialog": {
             "checkRewards": "Sprawdź nagrody według epoki i walidatora",
@@ -4504,30 +4535,34 @@
             "controllerAccount": "Konto kontrolera"
         },
         "info": {
-            "minimumStake": "Minimalna stawka",
+            "minimumStake": "Minimalna kwota stakingu",
             "nominators": "Nominatorzy",
             "rewarded": "Wynagrodzony",
-            "rewardToken": "Żeton nagrody",
-            "selectedValidators": "Wybrane walidatory",
+            "rewardToken": "Token nagrody",
+            "selectedValidators": "Wybrani walidatorzy",
             "stakingBalance": "Bilans stawek",
-            "totalLiquidityStaked": "Całkowita postawiona płynność",
-            "unstaking": "Odstawienie",
-            "unstakingPeriod": "Okres odstawiania",
-            "validators": "Walidatory"
+            "totalLiquidityStaked": "Łączna wartość w stakingu",
+            "unstaking": "W trakcie odblokowywania",
+            "unstakingPeriod": "Czas odblokowania",
+            "validators": "Walidatorzy"
         },
         "newStake": {
-            "title": "Zacznij obstawiać"
+            "title": "Rozpocznij staking"
         },
         "overview": {
-            "description": "Stakuj tokeny {XOR} w sieci {Sora} jako mianownik, aby zatwierdzać transakcje i zdobywać nagrody w postaci tokenów {VAL}.",
-            "title": "{Sora} Wytyczania"
+            "description": "Wybierz walidatorów i stakuj {XOR}, aby otrzymywać nagrody w {VAL}.",
+            "disconnected": "Konto rozłączone",
+            "empty": "Brak {XOR} w stakingu",
+            "ready": "Gotowe do wypłaty",
+            "title": "Staking w sieci {Sora} v2",
+            "unavailable": "Saldo stakingu niedostępne"
         },
         "pendingRewardsDialog": {
             "information": "Walidatorzy wypłacają nagrody co 2-5 dni. Możesz jednak wypłacić je samodzielnie, zwłaszcza jeśli nagrody wkrótce wygasną, ale zapłacisz opłatę.",
             "noPendingRewards": "Brak oczekujących nagród",
             "noSelectedRewards": "Wybierz nagrody",
             "payout": "Wypłaty",
-            "title": "Wypłacanie wynagrodzenia w toku..."
+            "title": "Oczekujące nagrody"
         },
         "selectedValidators": "{count} ( {Max} {max} )",
         "selectValidatorsMode": {
@@ -4555,7 +4590,7 @@
             "next": "Dalej",
             "recommended": "Polecane walidatory",
             "save": "Zapisz zmiany",
-            "select": "Wybierz walidatory",
+            "select": "Wybierz walidatorów",
             "selected": "Wybrano {selected} / {total}",
             "tooManyValidators": "Wybrano zbyt wiele walidatorów ( {Max} {max} )"
         },
@@ -4610,15 +4645,15 @@
             "return": "Powrót",
             "search": "Szukaj...",
             "selectAll": "Zaznacz wszystko",
-            "staked": "Postawione",
+            "staked": "W stakingu",
             "stakedTooltip": "Całkowita stawka XOR postawiona u tego walidatora, w tym stawka własna walidatora i stawka nominowana"
         },
         "withdraw": {
             "beingWithdrawn": "Będąc wycofanym",
             "countdownLeft": "pozostało",
-            "nextWithdrawal": "Następne wycofanie",
-            "seeAll": "Widzieć wszystko",
-            "withdrawable": "Możliwość wypłaty"
+            "nextWithdrawal": "Następna wypłata",
+            "seeAll": "Pokaż wszystko",
+            "withdrawable": "Dostępne do wypłaty"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Pokaż wszystkie wypłaty",

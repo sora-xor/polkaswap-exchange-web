@@ -10,11 +10,11 @@
       <s-card class="staking-sora-card">
         <token-logo :token="soraStaking.asset" size="medium" class="token-logo"></token-logo>
         <div>
-          <h5 class="staking-info-subtitle">sora staking</h5>
+          <h5 class="staking-info-subtitle">{{ t('soraStaking.overview.title') }}</h5>
           <h3 class="staking-info-title">{{ soraStaking.asset.symbol }}</h3>
         </div>
         <s-icon class="staking-sora-arrow" name="arrows-chevron-right-rounded-24" size="24"></s-icon>
-        <div v-show="!page.isActiveCollapseItem('sora', activeCollapseItems)" class="s-flex staking-info-badges">
+        <div class="s-flex staking-info-badges">
           <sora-status-badge></sora-status-badge>
         </div>
       </s-card>

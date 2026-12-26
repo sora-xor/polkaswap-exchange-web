@@ -1,5 +1,6 @@
 import { u8aToHex } from '@polkadot/util';
 import { sha256AsU8a } from '@polkadot/util-crypto';
+import { isEvmChain } from '@/utils/connection/evm/chainId';
 import type { GetTsPurpose } from './getTsFlow';
 import { isGetTsTransactionReference } from './getTsPlan';
 import {
@@ -106,7 +107,7 @@ async function assertWallet(client: GetTsConversionReadClient, account: string, 
   if (
     !current() ||
     network.chainId !== 1n ||
-    chainId !== '0x1' ||
+    !isEvmChain(chainId, 1) ||
     !Array.isArray(accounts) ||
     !same(accounts[0], account)
   )

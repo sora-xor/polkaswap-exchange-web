@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Tieni presente che è necessario approvare il token solo una volta. Se la tua estensione ha più richieste di approvazione di token, assicurati di confermare solo l'ultima mentre rifiuti le altre.",
         "blocksLeft": "{count} blocchi rimasti...",
+        "failure": {
+            "balance": "Saldo disponibile insufficiente",
+            "browser": "Questo browser non può impedire invii duplicati",
+            "canceled": "La conferma nel portafoglio è stata annullata",
+            "checkBalance": "Controlla il saldo di token che puoi spendere e tieni da parte quanto basta per le commissioni di rete.",
+            "checkFee": "Controlla la commissione indicata qui e assicurati che il portafoglio usato per il pagamento contenga abbastanza token del tipo richiesto.",
+            "checkHistory": "Controlla la cronologia del ponte e l’attività del portafoglio. Se il trasferimento risulta in sospeso o completato, non inviarlo di nuovo.",
+            "claim": "Per questo trasferimento, verifica e conferma solo la richiesta di riscossione dei token su Ethereum. Non inviare di nuovo i token.",
+            "confirm": "Seleziona «Riprova», poi verifica e conferma la richiesta nel portafoglio.",
+            "connection": "Connessione alla rete non riuscita",
+            "fee": "Fondi insufficienti per la commissione di rete",
+            "limit": "È stato raggiunto il limite di trasferimento del ponte",
+            "liquidity": "La liquidità del ponte è insufficiente",
+            "locked": "Il portafoglio è bloccato",
+            "mismatch": "Il ponte non ha potuto verificare i dati della richiesta di riscossione",
+            "network": "Il portafoglio è connesso alla rete sbagliata",
+            "pending": "C’è già una richiesta aperta nel portafoglio",
+            "prompt": "Impossibile aprire la finestra di firma",
+            "reconnect": "Sblocca il portafoglio, ricollega l’account originale e controlla di nuovo il trasferimento.",
+            "request": "La richiesta di trasferimento tramite il ponte non è andata a buon fine",
+            "resolvePending": "Apri il portafoglio e completa o chiudi la richiesta in sospeso. Controlla l’attività del portafoglio prima di riprovare.",
+            "restore": "Riconnettiti e controlla la cronologia del ponte e l’attività del portafoglio prima di riprovare.",
+            "reverted": "La rete ha annullato la transazione",
+            "source": "La rete di origine ha rifiutato la transazione",
+            "support": "Non inviare di nuovo i token. Contatta l’assistenza fornendo l’hash della transazione o della richiesta.",
+            "switchNetwork": "Passa alla rete indicata per questo trasferimento e ricollega il portafoglio.",
+            "unknown": "Non è stato registrato alcun errore specifico",
+            "updateBrowser": "Apri Polkaswap in un browser aggiornato e controlla la cronologia del ponte prima di riprovare.",
+            "wait": "Attendi che torni disponibile della capacità e controlla di nuovo il limite del ponte.",
+            "wallet": "L’account per la firma non è disponibile"
+        },
         "for": " per ",
         "networkInfo": {
             "amount": "Quantità",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Richiedi premi",
-            "confirm": "Conferma puntata",
-            "more": "Punta di più",
-            "remove": "Rimuovi il paletto",
-            "withdraw": "Ritirare"
+            "claim": "Riscatta ricompense",
+            "confirm": "Conferma staking",
+            "more": "Aggiungi allo staking",
+            "remove": "Avvia lo sblocco",
+            "withdraw": "Preleva"
         },
         "allWithdrawsDialog": {
-            "information": "Una volta annullati i token, è previsto un periodo obbligatorio di annullamento dello staking di 7 giorni. Dopo questo periodo, i tuoi token non verranno automaticamente restituiti al tuo portafoglio. È necessario completare il processo ritirando manualmente i token.",
-            "title": "Attività non impegnativa"
+            "information": "Al termine del periodo di sblocco, preleva i tuoi {XOR} per riportarli nel tuo wallet.",
+            "title": "Calendario degli sblocchi"
         },
         "claimRewardsDialog": {
             "checkRewards": "Controlla i premi per epoca e validatore",
@@ -4504,30 +4535,34 @@
             "controllerAccount": "Conto controllore"
         },
         "info": {
-            "minimumStake": "Puntata minima",
+            "minimumStake": "Importo minimo per lo staking",
             "nominators": "Nominatori",
             "rewarded": "Premiato",
-            "rewardToken": "Gettone ricompensa",
+            "rewardToken": "Token di ricompensa",
             "selectedValidators": "Validatori selezionati",
             "stakingBalance": "Saldo della puntata",
-            "totalLiquidityStaked": "Liquidità totale investita",
-            "unstaking": "Instabile",
-            "unstakingPeriod": "Periodo non impegnativo",
+            "totalLiquidityStaked": "Valore totale in staking",
+            "unstaking": "Sblocco in corso",
+            "unstakingPeriod": "Periodo di sblocco",
             "validators": "Validatori"
         },
         "newStake": {
-            "title": "Inizia a scommettere"
+            "title": "Inizia lo staking"
         },
         "overview": {
-            "description": "Metti in staking i token {XOR} su {Sora} Network come nominatore per convalidare le transazioni e guadagnare ricompense in token {VAL}.",
-            "title": "{Sora} Picchettamento"
+            "description": "Scegli i validatori e metti in staking i tuoi {XOR} per ottenere ricompense in {VAL}.",
+            "disconnected": "Account disconnesso",
+            "empty": "Nessun {XOR} in staking",
+            "ready": "Pronto per il prelievo",
+            "title": "Staking su {Sora} v2",
+            "unavailable": "Saldo in staking non disponibile"
         },
         "pendingRewardsDialog": {
             "information": "I validatori pagano i premi ogni 2-5 giorni. Puoi comunque pagarli tu stesso, soprattutto se i premi sono prossimi alla scadenza, ma pagherai la commissione.",
             "noPendingRewards": "Non ci sono premi in sospeso",
             "noSelectedRewards": "Seleziona i premi",
             "payout": "Pagamento",
-            "title": "Premi in sospeso"
+            "title": "Ricompense in sospeso"
         },
         "selectedValidators": "{count} ( {Max} {max} )",
         "selectValidatorsMode": {
@@ -4610,15 +4645,15 @@
             "return": "Ritorno",
             "search": "Ricerca...",
             "selectAll": "Seleziona tutto",
-            "staked": "Picchettato",
+            "staked": "In staking",
             "stakedTooltip": "XOR totale puntato con questo validatore, inclusa la puntata propria del validatore e la puntata nominata"
         },
         "withdraw": {
             "beingWithdrawn": "Essere ritirato",
             "countdownLeft": "rimaste",
-            "nextWithdrawal": "Prossimo ritiro",
+            "nextWithdrawal": "Prossimo prelievo",
             "seeAll": "Vedi tutto",
-            "withdrawable": "Estraibile"
+            "withdrawable": "Disponibile per il prelievo"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Mostra tutti i prelievi",

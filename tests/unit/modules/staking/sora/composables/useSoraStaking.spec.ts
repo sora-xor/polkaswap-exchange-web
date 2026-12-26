@@ -1,17 +1,13 @@
-import { FPNumber } from '@/lib/substrate/sdk';
+import type { AccountStakingLedger, MyStakingInfo } from '@/lib/substrate/sdk/staking/types';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { reactive } from 'vue';
 
 const shared = vi.hoisted(() => {
   const stakingStore = {
-    stakingInfo: {
-      totalStake: '100',
-      activeStake: '50',
-      redeemAmount: '5',
-      myValidators: ['validator-1'],
-    } as any,
+    stakingInfo: null as MyStakingInfo | null,
     newStakeValidatorsMode: 'recommended' as any,
-    minNominatorBond: '1',
+    minNominatorBond: null as string | null,
     unbondPeriod: 2,
     stakeAmount: '10',
     validatorsInfo: [
@@ -21,14 +17,12 @@ const shared = vi.hoisted(() => {
     selectedValidators: [{ address: 'validator-2', apy: '15' }] as any[],
     activeEra: 10,
     activeEraStart: 100,
-    currentEra: 11,
-    currentEraTotalStake: '1000',
+    currentEra: null as number | null,
+    currentEraTotalStake: null as string | null,
     maxNominations: 16,
     historyDepth: 84,
-    accountLedger: {
-      active: '5',
-      unlocking: [{ era: 12, value: '1' }],
-    } as any,
+    accountLedger: null as AccountStakingLedger | null,
+    accountLedgerUpdates: null as { unsubscribe: () => void } | null,
     pendingRewards: [{ sumRewards: '3', validators: [] }] as any,
     validatorsFilter: {
       hasIdentity: false,
@@ -81,7 +75,7 @@ const shared = vi.hoisted(() => {
     subscribeOnCurrentEraTotalStake: vi.fn(async () => undefined),
   };
 
-  return { stakingStore };
+  return { stakingStore, quote: null as string | null };
 });
 
 vi.mock('@/stores/staking', () => ({
@@ -90,7 +84,7 @@ vi.mock('@/stores/staking', () => ({
 
 vi.mock('@/composables/useFormattedAmount', () => ({
   useFormattedAmount: () => ({
-    getAssetFiatPrice: () => '2',
+    getAssetFiatPrice: () => shared.quote,
     getFiatAmountByFPNumber: () => '10',
     formatCodecNumber: (value: string) => value,
   }),
@@ -135,7 +129,6 @@ vi.mock('@/utils', async () => {
     ...actual,
     getAssetBalance: () => '10',
     hasInsufficientXorForFee: () => false,
-    formatDecimalPlaces: () => '10',
   };
 });
 
@@ -144,7 +137,29 @@ import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStakin
 describe('useSoraStaking', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    shared.stakingStore.minNominatorBond = '1';
+    shared.quote = '2000000000000000000';
+    shared.stakingStore = reactive({
+      ...shared.stakingStore,
+      minNominatorBond: '1',
+      currentEra: 11,
+      currentEraTotalStake: '1000000000000000000',
+      stakingInfo: {
+        totalStake: '100',
+        activeStake: '50',
+        redeemAmount: '5',
+        myValidators: ['validator-1'],
+        controller: 'stash-1',
+        payee: 'Stash',
+        unbond: { sum: '50', unlocking: [] },
+      },
+      accountLedger: {
+        stash: 'stash-1',
+        active: '5',
+        total: '6',
+        unlocking: [{ era: 12, value: '1' }],
+      },
+      accountLedgerUpdates: null,
+    });
     Object.values(shared.stakingStore).forEach((value) => {
       if (typeof value === 'function' && 'mockClear' in value) {
         value.mockClear();
@@ -170,7 +185,148 @@ describe('useSoraStaking', () => {
 
     const staking = useSoraStaking();
 
+    expect(staking.minNominatorBondAvailable.value).toBe(true);
     expect(staking.minNominatorBondFormatted.value).toBe('0');
+  });
+
+  it('distinguishes missing network data from actual zero and retains sub-cent totals', () => {
+    const store = shared.stakingStore;
+    store.minNominatorBond = null;
+    shared.quote = null;
+    const unavailable = useSoraStaking();
+    expect(unavailable.minNominatorBondAvailable.value).toBe(false);
+    expect(unavailable.totalStakedAvailable.value).toBe(false);
+
+    shared.quote = '1';
+    const staking = useSoraStaking();
+    expect(staking.totalStakedAvailable.value).toBe(true);
+    expect(staking.totalStakedFormatted.value).toBe('$0.000000000000000001');
+    store.currentEraTotalStake = null;
+    expect(staking.totalStakedAvailable.value).toBe(false);
+    store.currentEraTotalStake = '0';
+    expect(staking.totalStakedAvailable.value).toBe(true);
+    expect(staking.totalStakedFormatted.value).toBe('$0');
+  });
+
+  it('distinguishes missing data, empty accounts and a single bonded base unit', () => {
+    const store = shared.stakingStore;
+    const snapshot = store.stakingInfo!;
+    store.accountLedger = null;
+    store.stakingInfo = null;
+    const staking = useSoraStaking();
+    expect(staking.positionAvailable.value).toBe(false);
+    expect(staking.withdrawalsAvailable.value).toBe(false);
+    expect(staking.stakingInitialized.value).toBe(false);
+
+    store.stakingInfo = { ...snapshot, activeStake: '0', totalStake: '0.00', redeemAmount: '0' };
+    expect(staking.positionAvailable.value).toBe(true);
+    expect(staking.withdrawalsAvailable.value).toBe(true);
+    expect(staking.stakingInitialized.value).toBe(false);
+    store.stakingInfo.activeStake = '0.000000000000000001';
+    store.stakingInfo.totalStake = '0.000000000000000001';
+    expect(staking.stakingInitialized.value).toBe(true);
+    expect(staking.lockedFunds.value.toCodecString()).toBe('1');
+  });
+
+  it('uses the live ledger and moves each chunk exactly once as the current era advances', () => {
+    const store = shared.stakingStore;
+    store.stakingInfo = null;
+    store.accountLedger = {
+      stash: 'stash-1',
+      active: '9007199254740993000000000000000001',
+      total: '9007199254740993000000000000000016',
+      unlocking: [
+        { era: 13, value: '5' },
+        { era: 11, value: '1' },
+        { era: 12, value: '4' },
+        { era: 10, value: '2' },
+        { era: 12, value: '3' },
+      ],
+    };
+    const staking = useSoraStaking();
+    expect(staking.positionAvailable.value).toBe(true);
+    expect(staking.stakingInitialized.value).toBe(true);
+    expect(staking.lockedFunds.value.toString()).toBe('9007199254740993.000000000000000001');
+    expect(staking.withdrawalsAvailable.value).toBe(true);
+    expect(
+      staking.withdrawalSchedule.value.map(({ era, value, ready }) => [era, value.toCodecString(), ready])
+    ).toEqual([
+      [10, '2', true],
+      [11, '1', true],
+      [12, '7', false],
+      [13, '5', false],
+    ]);
+    expect(staking.nextWithdrawalEra.value).toBe(12);
+    expect(staking.withdrawableFunds.value.toCodecString()).toBe('3');
+    expect(staking.withdrawableFundsFormatted.value).toBe('0.000000000000000003');
+    expect(staking.unlockingFunds.value.toCodecString()).toBe('12');
+
+    store.currentEra = 12;
+    expect(staking.nextWithdrawalEra.value).toBe(13);
+    expect(staking.withdrawableFunds.value.toCodecString()).toBe('10');
+    expect(staking.unlockingFunds.value.toCodecString()).toBe('5');
+    store.currentEra = 13;
+    expect(staking.nextWithdrawalEra.value).toBeNull();
+    expect(staking.withdrawableFunds.value.toCodecString()).toBe('15');
+    expect(staking.unlockingFunds.value.isZero()).toBe(true);
+  });
+
+  it('retains an all-unstaking position and waits for a fresh snapshot after ledger removal', () => {
+    const store = shared.stakingStore;
+    store.accountLedgerUpdates = { unsubscribe: vi.fn() };
+    store.accountLedger = { stash: 'stash-1', active: '0', total: '1', unlocking: [{ era: 11, value: '1' }] };
+    const staking = useSoraStaking();
+    expect(staking.stakingInitialized.value).toBe(true);
+    expect(staking.lockedFunds.value.isZero()).toBe(true);
+    expect(staking.withdrawableFunds.value.toCodecString()).toBe('1');
+    store.accountLedger = null;
+    store.stakingInfo = null;
+    expect(staking.positionAvailable.value).toBe(false);
+    expect(staking.stakingInitialized.value).toBe(false);
+    expect(staking.withdrawableFunds.value.isZero()).toBe(true);
+  });
+
+  it('does not interpret an initial null ledger as proof that the existing snapshot is empty', () => {
+    shared.stakingStore.accountLedgerUpdates = { unsubscribe: vi.fn() };
+    shared.stakingStore.accountLedger = null;
+    expect(useSoraStaking().lockedFunds.value.toString()).toBe('50');
+  });
+
+  it('uses natural snapshot amounts for a separate controller without counting redeemable funds twice', () => {
+    const store = shared.stakingStore;
+    store.accountLedger = null;
+    store.accountLedgerUpdates = { unsubscribe: vi.fn() };
+    store.stakingInfo!.controller = 'controller-1';
+    const staking = useSoraStaking();
+    expect(staking.stakingInitialized.value).toBe(true);
+    expect(staking.lockedFunds.value.toString()).toBe('50');
+    expect(staking.withdrawableFunds.value.toString()).toBe('5');
+    expect(staking.unlockingFunds.value.toString()).toBe('45');
+    expect(staking.withdrawalSchedule.value).toEqual([]);
+    expect(staking.nextWithdrawalEra.value).toBeNull();
+  });
+
+  it('withholds an uncertain withdrawal split and rejects invalid balances', () => {
+    const store = shared.stakingStore;
+    store.currentEra = null;
+    const staking = useSoraStaking();
+    expect(staking.positionAvailable.value).toBe(true);
+    expect(staking.withdrawalsAvailable.value).toBe(false);
+    expect(staking.withdrawalSchedule.value).toEqual([]);
+    expect(staking.withdrawableFunds.value.isZero()).toBe(true);
+    store.currentEra = 11;
+    store.accountLedger!.unlocking[0].value = '2';
+    expect(staking.withdrawalsAvailable.value).toBe(false);
+    store.accountLedger!.unlocking[0].value = '1.5';
+    expect(staking.withdrawalsAvailable.value).toBe(false);
+    store.accountLedger!.active = '7';
+    expect(staking.positionAvailable.value).toBe(false);
+    store.accountLedger = null;
+    store.stakingInfo!.redeemAmount = '51';
+    expect(staking.withdrawalsAvailable.value).toBe(false);
+    store.stakingInfo!.totalStake = '-1';
+    expect(staking.positionAvailable.value).toBe(false);
+    expect(staking.stakingInitialized.value).toBe(false);
   });
 
   it('formats a minimum nominator bond without converting its codec value to a number', () => {

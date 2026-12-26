@@ -113,7 +113,7 @@ describe('Supply chart', () => {
     wrapper.unmount();
   });
 
-  it('replays supply and both flows oldest first only on Statistics, preserving the exact tooltip', async () => {
+  it('shows supply and both flows oldest first only on Statistics, preserving the exact tooltip', async () => {
     read.mockResolvedValueOnce([row('8', 3), row('0.000000000000000001', 1)]);
     const wrapper = mount(SupplyChart, { props: { predefinedToken: XOR, statistics: true } });
     await flushPromises();
@@ -127,10 +127,11 @@ describe('Supply chart', () => {
     expect(option.tooltip.formatter([{ marker: '', seriesName: 'Supply', dataIndex: 0, seriesIndex: 0 }])).toContain(
       '0.000000000000000001'
     );
-    expect(wrapper.find('.stats-replay').exists()).toBe(true);
+    expect(wrapper.find('.stats-replay').exists()).toBe(false);
+    expect(wrapper.get('.stats-plot').attributes('tabindex')).toBe('0');
     expect(wrapper.get('.stats-summary dd').attributes('title')).toBe('4.0000000000000000005 XOR');
     await wrapper.setProps({ statistics: false });
-    expect(wrapper.find('.stats-replay').exists()).toBe(false);
+    expect(wrapper.find('.stats-plot').exists()).toBe(false);
     expect(wrapper.find('.stats-summary').exists()).toBe(false);
     const original = wrapper.getComponent({ name: 'Plot' }).props('option');
     expect(original.dataset.source[0][0]).toBe(3);

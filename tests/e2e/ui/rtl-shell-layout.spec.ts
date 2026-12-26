@@ -3,6 +3,32 @@ import { expect, test } from '@playwright/test';
 import { ensureAppLoaded, ipfsEntryUrl, preparePage } from './support/ipfs';
 
 for (const locale of ['en', 'ar']) {
+  test(`${locale}: Staking controls and expanded statistics fit a narrow phone`, async ({ page }) => {
+    await preparePage(page, { stubRuntimeEnv: true });
+    await page.addInitScript((language) => localStorage.setItem('dexSettings.language', language), locale);
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto(`${ipfsEntryUrl}#/staking/sora`);
+    const card = page.locator('.staking-overview');
+    await expect(card.locator('.actions button')).toHaveCount(1);
+    await card.locator('summary').click();
+    const stats = card.locator('.overview-info');
+    await expect(stats).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const positions = await card.locator('header > *').evaluateAll((items) =>
+      items.map((item) => {
+        const { y, height } = item.getBoundingClientRect();
+        return y + height / 2;
+      })
+    );
+    expect(positions).toHaveLength(3);
+    expect(Math.max(...positions) - Math.min(...positions)).toBeLessThan(2);
+    expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await stats.evaluate((el) => el.clientWidth)).toBeGreaterThan(220);
+    await card.locator('.back-button').click();
+    await expect(page).toHaveURL(/#\/staking(?:\/list)?$/);
+  });
+
   test(`${locale}: Staking loader stays centered on desktop and mobile`, async ({ page }) => {
     // Keep the configured node pending with the mock socket so the real loading mask stays visible.
     await preparePage(page);

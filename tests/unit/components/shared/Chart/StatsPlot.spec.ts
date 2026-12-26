@@ -83,12 +83,15 @@ describe('StatsPlot', () => {
     expect(wrapper.get('.stats-note').text()).toBe('chartStatistics.sampleNote');
     expect(wrapper.find('.stats-average').exists()).toBe(false);
     const button = wrapper.get('.stats-distribution-toggle');
-    await wrapper.get('.stats-replay').trigger('click');
+    const timeline = wrapper.get('.stats-plot');
+    expect(wrapper.find('.stats-replay').exists()).toBe(false);
+    await timeline.trigger('keydown', { key: 'Home' });
     expect(wrapper.get('.mini-histogram .selected').element).toBe(wrapper.findAll('.mini-histogram i')[0].element);
     await button.trigger('click');
     expect(vi.getTimerCount()).toBe(0);
     expect(button.attributes('aria-pressed')).toBe('true');
-    expect(wrapper.get('.stats-replay').attributes('disabled')).toBeDefined();
+    expect(timeline.attributes('tabindex')).toBeUndefined();
+    dispatch.mockClear();
     expect(wrapper.findAll('.summary dd').map((el) => el.text())).toEqual(['€10.67', '70.71%', '3']);
     const marks = wrapper.findAll('.mark');
     expect(marks).toHaveLength(3);
@@ -103,6 +106,8 @@ describe('StatsPlot', () => {
     await bins[7].trigger('keydown', { key: 'Escape' });
     expect(wrapper.find('.distribution').exists()).toBe(false);
     expect(document.activeElement).toBe(button.element);
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(timeline.attributes('tabindex')).toBe('0');
     wrapper.unmount();
   });
 
@@ -226,24 +231,28 @@ describe('StatsPlot', () => {
     const global = { provide: { [chartLinkKey]: link } };
     const source = mount(StatsPlot, { global, props: history(0, 1, 2) });
     const follower = mount(StatsPlot, { global, props: history(100, null, 200) });
-    const replay = source.get('.stats-replay');
-    await replay.trigger('keydown', { key: 'Home' });
-    // A linked source can already be playing while ECharts defers another chart's initial setOption.
+    const timeline = source.get('.stats-plot');
+    await timeline.trigger('keydown', { key: 'Home' });
+    // A source may be inspected before ECharts renders the linked chart.
     expect(follower.find('.linked-reading').exists()).toBe(false);
     follower.getComponent({ name: 'Plot' }).vm.$emit('rendered');
     await nextTick();
     expect(follower.get('.linked-reading .tag').text()).toBe('€200');
     expect(source.find('.linked-reading').exists()).toBe(false);
-    await replay.trigger('keydown', { key: 'ArrowRight' });
+    await timeline.trigger('keydown', { key: 'ArrowRight' });
     expect(follower.find('.linked-reading').exists()).toBe(false);
-    await replay.trigger('keydown', { key: 'Escape' });
+    await timeline.trigger('keydown', { key: 'Escape' });
     const { tooltip } = source.getComponent({ name: 'Plot' }).props('option');
     tooltip.formatter([{ dataIndex: 2, axisValueLabel: '12:00' }]);
     await nextTick();
     expect(follower.get('.linked-reading .tag').text()).toBe('€400');
-    await source.get('.stats-plot').trigger('pointerleave');
+    await timeline.trigger('pointerdown');
+    expect(follower.get('.linked-reading .tag').text()).toBe('€400');
+    dispatch.mockClear();
+    await timeline.trigger('pointerleave', { pointerType: 'mouse' });
+    expect(dispatch.mock.lastCall?.[0].currTrigger).toBe('leave');
     expect(follower.find('.linked-reading').exists()).toBe(false);
-    await replay.trigger('keydown', { key: 'Home' });
+    await timeline.trigger('keydown', { key: 'Home' });
     source.unmount();
     await nextTick();
     expect(follower.find('.linked-reading').exists()).toBe(false);
@@ -269,19 +278,34 @@ describe('StatsPlot', () => {
     wrapper.unmount();
   });
 
-  it('lets a second chart take control from a running replay without clearing its new selection', async () => {
+  it('lets a second chart take over from a keyboard selection without clearing the new cursor', async () => {
     const link = createChartLink();
     const global = { provide: { [chartLinkKey]: link } };
     const wrapper = mount(StatsPlot, { global, props: history(1, 2, 3) });
-    const replay = wrapper.get('.stats-replay');
-    await replay.trigger('click');
-    expect(replay.attributes('title')).toBe('bots.rules.flowPause');
+    await wrapper.get('.stats-plot').trigger('keydown', { key: 'Home' });
+    expect(link.cursor.value?.bucket).toBe(1);
     const other = Symbol('pointer');
     link.select(other, 1000, 2000);
     await nextTick();
-    vi.advanceTimersByTime(2000);
     expect(link.cursor.value?.owner).toBe(other);
-    expect(replay.attributes('title')).toBe('bots.rules.flowReplay');
+    expect(dispatch.mock.lastCall?.[0].currTrigger).toBe('leave');
+    wrapper.unmount();
+  });
+
+  it('keeps a tapped reading after lift and dismisses its tooltip when another chart takes over', async () => {
+    const link = createChartLink();
+    const wrapper = mount(StatsPlot, { global: { provide: { [chartLinkKey]: link } }, props: history(1, 2, 3) });
+    const timeline = wrapper.get('.stats-plot');
+    const { tooltip } = wrapper.getComponent({ name: 'Plot' }).props('option');
+    await timeline.trigger('pointerdown', { pointerType: 'touch' });
+    tooltip.formatter([{ dataIndex: 1, axisValueLabel: '12:00' }]);
+    await timeline.trigger('pointerleave', { pointerType: 'touch' });
+    expect(link.cursor.value?.bucket).toBe(2);
+    expect(dispatch).not.toHaveBeenCalled();
+    link.select(Symbol('other'), 1000, 3000);
+    await nextTick();
+    expect(dispatch.mock.lastCall?.[0].currTrigger).toBe('leave');
+    expect(link.cursor.value?.bucket).toBe(3);
     wrapper.unmount();
   });
 
@@ -293,49 +317,46 @@ describe('StatsPlot', () => {
     wrapper.unmount();
   });
 
-  it('replays actual timestamps, pauses on a gap, and stops at the last reading until restarted', async () => {
+  it('steps through actual timestamps and gaps on the chart without advancing on a timer', async () => {
     const wrapper = mount(StatsPlot, { props });
-    const replay = wrapper.get('button');
-    expect(replay.attributes('aria-label')).toContain('TVL');
-    await replay.trigger('click');
-    vi.advanceTimersToNextTimer();
-    await replay.trigger('click');
+    const timeline = wrapper.get('.stats-plot');
+    expect(wrapper.find('button').exists()).toBe(false);
+    expect(timeline.attributes('aria-label')).toBe('TVL');
+    expect(timeline.attributes('tabindex')).toBe('0');
+    await timeline.trigger('keydown', { key: 'Home' });
+    await timeline.trigger('keydown', { key: 'ArrowRight' });
     vi.advanceTimersByTime(10000);
     expect(dispatch).toHaveBeenCalledTimes(2);
     expect(dispatch.mock.lastCall?.[0]).toMatchObject({ type: 'updateAxisPointer', x: 40, y: 100 });
-
-    await replay.trigger('click');
-    vi.advanceTimersByTime(10000);
-    expect(dispatch.mock.calls.map(([event]) => event.axesInfo[0].value)).toEqual([1000, 4000, 5000]);
-    expect(vi.getTimerCount()).toBe(0);
-    await replay.trigger('click');
-    expect(dispatch.mock.lastCall?.[0].axesInfo[0].value).toBe(1000);
-    wrapper.unmount();
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it('yields playback to the keyboard and clears the pointer on Escape or pointer entry', async () => {
-    const wrapper = mount(StatsPlot, { props });
-    const replay = wrapper.get('button');
-    await replay.trigger('click');
-    for (const key of ['ArrowRight', 'End', 'ArrowLeft', 'Home']) await replay.trigger('keydown', { key });
-    vi.advanceTimersByTime(10000);
+    for (const key of ['End', 'ArrowLeft', 'Home']) await timeline.trigger('keydown', { key });
     expect(dispatch.mock.calls.map(([event]) => event.axesInfo[0].value)).toEqual([1000, 4000, 5000, 4000, 1000]);
-    await replay.trigger('keydown', { key: 'Escape' });
-    expect(dispatch.mock.lastCall?.[0].currTrigger).toBe('leave');
-    await replay.trigger('click');
-    await wrapper.get('.stats-plot').trigger('pointerenter');
+    await timeline.trigger('keydown', { key: 'Escape' });
     expect(dispatch.mock.lastCall?.[0].currTrigger).toBe('leave');
     expect(vi.getTimerCount()).toBe(0);
     wrapper.unmount();
   });
 
-  it('clears a previous range and offers no replay for entirely unknown data', async () => {
+  it('steps from a hovered point and hands control back to the pointer or clears on blur', async () => {
     const wrapper = mount(StatsPlot, { props });
-    await wrapper.get('button').trigger('click');
+    const timeline = wrapper.get('.stats-plot');
+    const { tooltip } = wrapper.getComponent({ name: 'Plot' }).props('option');
+    for (const event of ['pointermove', 'pointerdown', 'pointerenter', 'blur']) {
+      tooltip.formatter([{ dataIndex: 1, axisValueLabel: '12:00' }]);
+      await timeline.trigger('keydown', { key: 'ArrowRight' });
+      expect(dispatch.mock.lastCall?.[0].axesInfo[0].value).toBe(5000);
+      await timeline.trigger(event);
+      expect(dispatch.mock.lastCall?.[0].currTrigger).toBe('leave');
+    }
+    wrapper.unmount();
+  });
+
+  it('clears the previous range and skips entirely unknown data in the tab order', async () => {
+    const wrapper = mount(StatsPlot, { props });
+    await wrapper.get('.stats-plot').trigger('keydown', { key: 'Home' });
     const source = props.option.dataset.source.map(([time]) => [time, null]);
     await wrapper.setProps({ option: { ...props.option, dataset: { source } } });
-    expect(wrapper.find('button').exists()).toBe(false);
+    expect(wrapper.get('.stats-plot').attributes('tabindex')).toBeUndefined();
+    await wrapper.get('.stats-plot').trigger('keydown', { key: 'End' });
     expect(dispatch.mock.lastCall?.[0].currTrigger).toBe('leave');
     expect(vi.getTimerCount()).toBe(0);
     wrapper.unmount();
@@ -368,7 +389,7 @@ describe('StatsPlot', () => {
     wrapper.unmount();
   });
 
-  it('mounts once when visible and cancels replay when scrolled away', async () => {
+  it('mounts once when visible and clears the selection when scrolled away', async () => {
     let intersect!: (entries: { isIntersecting: boolean }[]) => void;
     vi.stubGlobal(
       'IntersectionObserver',
@@ -386,9 +407,10 @@ describe('StatsPlot', () => {
     intersect([{ isIntersecting: true }]);
     await nextTick();
     const canvas = wrapper.get('canvas').element;
-    await wrapper.get('button').trigger('click');
+    await wrapper.get('.stats-plot').trigger('keydown', { key: 'Home' });
     intersect([{ isIntersecting: false }]);
     await nextTick();
+    expect(dispatch.mock.lastCall?.[0].currTrigger).toBe('leave');
     expect(vi.getTimerCount()).toBe(0);
     expect(wrapper.get('canvas').element).toBe(canvas);
     wrapper.unmount();

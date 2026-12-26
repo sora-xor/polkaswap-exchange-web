@@ -1,9 +1,8 @@
 <template>
   <div class="stats-readout" :style="{ '--ink': color }">
     <slot />
-    <div v-if="mountedPlot && canReplay" class="stats-actions">
+    <div v-if="analysis" class="stats-actions">
       <button
-        v-if="analysis"
         ref="distributionButton"
         type="button"
         class="stats-toggle stats-distribution-toggle"
@@ -27,7 +26,7 @@
           <i
             v-for="(bin, i) in analysis.bins"
             :key="i"
-            :class="{ selected: analysis.binByIndex[index < 0 ? hovered : index] === i }"
+            :class="{ selected: analysis.binByIndex[active] === i }"
             :style="{ height: (100 * bin.indices.length) / tallest + '%', animationDelay: i * 35 + 'ms' }"
           ></i>
         </span>
@@ -57,33 +56,6 @@
         </svg>
         <span>5</span>
       </button>
-      <button
-        :disabled="showDistribution"
-        type="button"
-        class="stats-replay"
-        :aria-label="action + ' ' + label"
-        :title="action"
-        aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape"
-        @click="toggleReplay"
-        @keydown="navigate"
-        @blur="reset"
-      >
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-          <circle class="track" cx="16" cy="16" r="14" />
-          <circle
-            v-if="index >= 0"
-            class="progress"
-            cx="16"
-            cy="16"
-            r="14"
-            pathLength="1"
-            :stroke-dasharray="progress + ' 1'"
-            transform="rotate(-90 16 16)"
-          />
-          <path v-if="playing" d="M11 10h3.5v12H11zm6.5 0H21v12h-3.5z" />
-          <path v-else d="M12 9.8a.8.8 0 0 1 1.22-.68l10 6.2a.8.8 0 0 1 0 1.36l-10 6.2A.8.8 0 0 1 12 22.2z" />
-        </svg>
-      </button>
     </div>
   </div>
   <div
@@ -91,11 +63,17 @@
     class="chart stats-plot"
     :class="{ 'show-distribution': showDistribution }"
     :style="{ '--ink': color }"
-    :aria-live="index >= 0 && !playing ? 'polite' : 'off'"
-    @pointerenter="reset"
-    @pointerleave="hovered = -1"
-    @pointerdown="reset"
-    @keydown.esc="closeDistribution"
+    role="group"
+    :aria-label="label"
+    :tabindex="canInspect ? 0 : undefined"
+    :aria-keyshortcuts="canInspect ? 'ArrowLeft ArrowRight Home End Escape' : undefined"
+    :aria-live="keyboardIndex >= 0 ? 'polite' : 'off'"
+    @pointerenter="releaseKeyboard"
+    @pointermove="releaseKeyboard"
+    @pointerdown="releaseKeyboard"
+    @pointerleave="leave"
+    @keydown="navigate"
+    @blur="reset"
   >
     <v-chart
       v-if="mountedPlot"
@@ -116,7 +94,7 @@
       :size="size"
       :grid="option.grid"
       :project="project"
-      :inspecting="index >= 0 || hovered >= 0"
+      :inspecting="active >= 0"
     />
     <transition v-if="origins" name="regroup">
       <stats-distribution
@@ -138,14 +116,14 @@
     :unit="unit"
     @inspect="guide = $event"
   />
-  <div v-else-if="!mountedPlot && canReplay" class="summary-space"></div>
+  <div v-else-if="!mountedPlot && hasReadings" class="summary-space"></div>
   <p v-if="analysis && analysis.count < rows.length" class="stats-note">
     {{ t('chartStatistics.sampleNote') }}
   </p>
 </template>
 
 <script setup lang="ts">
-import { useDocumentVisibility, useIntersectionObserver, useIntervalFn, usePreferredReducedMotion } from '@vueuse/core';
+import { useDocumentVisibility, useIntersectionObserver, usePreferredReducedMotion } from '@vueuse/core';
 import escape from 'lodash/escape';
 import merge from 'lodash/fp/merge';
 import { computed, inject, onScopeDispose, ref, shallowRef, watch } from 'vue';
@@ -162,7 +140,7 @@ import VChart from '@/lib/echarts/component';
 /**
  * Wrap a chronological Statistics dataset. The slot holds the period summary.
  * Supply chronological FPNumber points alongside matching canvas rows to enable
- * analysis. Replay and the histogram refer to the same original row indices.
+ * analysis. The chart and histogram share the same original row indices.
  */
 const props = defineProps<{
   label: string;
@@ -192,10 +170,10 @@ const owner = Symbol('timeline');
 const guide = shallowRef<MetricGuide | null>(null);
 const size = shallowRef({ width: 0, height: 0 });
 const rows = computed(() => props.option.dataset.source);
-const canReplay = computed(() => rows.value.length > 1 && rows.value.some((row) => row[1] != null));
-const index = ref(-1);
+const hasReadings = computed(() => rows.value.length > 1 && rows.value.some((row) => row[1] != null));
+const keyboardIndex = ref(-1);
 const hovered = ref(-1);
-const progress = computed(() => (index.value + 1) / rows.value.length);
+const active = computed(() => (keyboardIndex.value < 0 ? hovered.value : keyboardIndex.value));
 const analysis = computed(() => {
   if (!mountedPlot.value || !props.points || props.points.length !== rows.value.length) return null;
   if (props.unit && 'rate' in props.unit && (!Number.isFinite(props.unit.rate) || props.unit.rate <= 0)) return null;
@@ -209,6 +187,7 @@ const averages = computed(() =>
 const hasAverage = computed(() => averages.value.some(Boolean));
 const showAverage = ref(props.averageByDefault);
 const showDistribution = ref(false);
+const canInspect = computed(() => mountedPlot.value && hasReadings.value && !showDistribution.value);
 const distributionButton = ref<HTMLButtonElement>();
 const origins = shallowRef<([number, number] | null)[] | null>(null);
 
@@ -292,7 +271,7 @@ const spec = computed(() => {
         const value = typeof formatValue === 'function' ? formatValue(readings) : '';
         const first = readings[0];
         if (!first?.axisValueLabel) return value;
-        if (index.value < 0) hovered.value = first.dataIndex;
+        if (keyboardIndex.value < 0) hovered.value = first.dataIndex;
         const z = analysis.value?.zScore(first.dataIndex);
         const average = overlay && averages.value[first.dataIndex];
         let tip = `<div class="stats-tip-date">${escape(first.axisValueLabel)}</div>${value}`;
@@ -316,66 +295,55 @@ const spec = computed(() => {
   };
 });
 
-const {
-  pause,
-  resume,
-  isActive: playing,
-} = useIntervalFn(
-  () => inspect(index.value + 1),
-  () => Math.max(120, Math.min(650, 10000 / rows.value.length)),
-  { immediate: false }
-);
-const action = computed(() => {
-  if (playing.value) return t('bots.rules.flowPause');
-  return index.value >= 0 && index.value < rows.value.length - 1
-    ? t('bots.rules.flowResume')
-    : t('bots.rules.flowReplay');
-});
-
 /** Use x alone so even a missing value has a date and an unavailable tooltip. */
 function inspect(next: number) {
   const current = chart.value;
   const time = rows.value[next]?.[0];
   if (!current || time == null) return;
-  index.value = next;
+  keyboardIndex.value = next;
   current.dispatchAction({
     type: 'updateAxisPointer',
     axesInfo: [{ axisDim: 'x', axisIndex: 0, value: time }],
     x: current.convertToPixel({ xAxisIndex: 0 }, time),
     y: current.getHeight() / 2,
   });
-  if (next === rows.value.length - 1) pause();
 }
 
-/** Pause in place, or advance from the start after a completed pass. */
-function toggleReplay() {
-  if (playing.value) return pause();
-  if (index.value < 0 || index.value === rows.value.length - 1) inspect(0);
-  resume();
-}
-
-/** Hand control back to the pointer without leaving a selected observation behind. */
+/** Clear the current inspection when the chart loses focus or changes its data. */
 function reset() {
-  pause();
+  if (active.value < 0) return;
   hovered.value = -1;
-  if (index.value < 0) return;
-  index.value = -1;
+  keyboardIndex.value = -1;
   chart.value?.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' });
 }
 
-/** Let the replay button double as a keyboard scrubber. */
+/** Let ECharts handle hover and clicks without clearing a pointer already on the same reading. */
+function releaseKeyboard() {
+  if (keyboardIndex.value >= 0) reset();
+}
+
+/** Keep taps and keyboard selections visible. Mouse exit dismisses both the tooltip and linked guide. */
+function leave(event: PointerEvent) {
+  if (event.pointerType !== 'touch' && keyboardIndex.value < 0) reset();
+}
+
+/** Step from the inspected reading and leave histogram navigation to its own buttons. */
 function navigate(event: KeyboardEvent) {
+  if (showDistribution.value) {
+    if (event.key === 'Escape') closeDistribution();
+    return;
+  }
+  if (!canInspect.value) return;
   const last = rows.value.length - 1;
   const steps: Record<string, number> = {
-    ArrowLeft: index.value < 0 ? last : Math.max(0, index.value - 1),
-    ArrowRight: Math.min(last, index.value + 1),
+    ArrowLeft: active.value < 0 ? last : Math.max(0, active.value - 1),
+    ArrowRight: Math.min(last, active.value + 1),
     Home: 0,
     End: last,
   };
   if (event.key === 'Escape') return reset();
   if (!Object.hasOwn(steps, event.key)) return;
   event.preventDefault();
-  pause();
   inspect(steps[event.key]);
 }
 
@@ -385,15 +353,15 @@ useIntersectionObserver(plot, ([entry]) => {
   if (entry.isIntersecting) mountedPlot.value = true;
   else reset();
 });
-watch([index, hovered], ([replay, pointer]) => {
-  link?.select(owner, props.stepMs ?? 0, props.points?.[replay < 0 ? pointer : replay]?.timestamp);
+watch(active, (i) => {
+  link?.select(owner, props.stepMs ?? 0, props.points?.[i]?.timestamp);
 });
-// Pointer inspection on another chart takes priority over an unattended replay.
+// Let another chart take over the linked cursor.
 if (link) {
   watch(
     () => link.cursor.value?.owner,
     (source) => {
-      if (source && source !== owner && index.value >= 0) reset();
+      if (source && source !== owner) reset();
     }
   );
 }
@@ -440,6 +408,11 @@ watch(
 .stats-plot {
   position: relative;
   min-width: 0;
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
 
   :deep(.stats-tip) {
     font-variant-numeric: tabular-nums;
@@ -569,47 +542,5 @@ watch(
   font-size: 11px;
   line-height: 1.4;
   color: var(--s-color-base-content-secondary);
-}
-
-.stats-replay {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  border: none;
-  color: color-mix(in srgb, var(--ink) 78%, var(--s-color-base-content-primary));
-  background: transparent;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-  .track {
-    opacity: 0.11;
-  }
-  .progress {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .progress {
-      transition: stroke-dasharray 130ms linear;
-    }
-    svg {
-      transition: transform 200ms ease;
-    }
-    &:hover svg {
-      transform: scale(1.12);
-    }
-    &:active svg {
-      transform: scale(0.96);
-    }
-  }
 }
 </style>

@@ -6,6 +6,7 @@ describe('Staking.vue source', () => {
   it('keeps the SORA chevron at the trailing edge independently of the badge width', () => {
     const card = stakingSource.match(/<s-card class="staking-sora-card">[\s\S]*?<\/s-card>/)?.[0] ?? '';
 
+    expect(card).toContain("t('soraStaking.overview.title')");
     expect(card).toMatch(/staking-info-title[\s\S]*staking-sora-arrow[\s\S]*staking-info-badges/);
     expect(stakingSource).toContain('grid-template-columns: auto 1fr auto;');
     expect(stakingSource).toMatch(/\.staking-info-badges \{\s*grid-column: 2 \/ -1;/);

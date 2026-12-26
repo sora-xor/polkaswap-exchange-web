@@ -13,16 +13,9 @@ vi.mock('@/modules/staking/sora/composables/useSoraStaking', () => ({
   }),
 }));
 
-vi.mock('vue-i18n', async () => {
-  const actual = await vi.importActual<typeof import('vue-i18n')>('vue-i18n');
-  return {
-    __esModule: true,
-    ...actual,
-    useI18n: () => ({
-      t: (key: string) => key,
-    }),
-  };
-});
+vi.mock('@/composables/useTranslation', () => ({
+  useTranslation: () => ({ t: (key: string) => key, language: ref('en') }),
+}));
 
 import EraCountdown from '@/modules/staking/sora/components/EraCountdown.vue';
 
@@ -39,7 +32,7 @@ describe('EraCountdown.vue', () => {
     vi.clearAllMocks();
   });
 
-  it('shows zero countdown when target is past or current era', async () => {
+  it('never implies withdrawal readiness when the time estimate has elapsed', async () => {
     const wrapper = mount(EraCountdown, {
       props: {
         targetEra: 10,
@@ -48,8 +41,19 @@ describe('EraCountdown.vue', () => {
 
     await flushPromises();
 
-    expect(wrapper.text().trim()).toBe('0D 0H 0M');
+    expect(wrapper.text().trim()).toBe('soraStaking.info.unstaking');
 
+    wrapper.unmount();
+  });
+
+  it('updates compact estimates and omits units with zero values', async () => {
+    const wrapper = mount(EraCountdown, { props: { targetEra: 15, translationKey: 'left' } });
+    expect(wrapper.text()).toBe('≈ 1 day 6 hr left');
+    await vi.advanceTimersByTimeAsync(6 * 3_600_000);
+    expect(wrapper.text()).toBe('≈ 1 day left');
+    activeEraStartRef.value = null;
+    await flushPromises();
+    expect(wrapper.text()).toBe('soraStaking.info.unstaking');
     wrapper.unmount();
   });
 
@@ -63,7 +67,7 @@ describe('EraCountdown.vue', () => {
 
     await flushPromises();
 
-    expect(wrapper.text().trim()).toBe('0D 12H 0M');
+    expect(wrapper.text().trim()).toBe('≈ 12 hr');
 
     wrapper.unmount();
     expect(clearSpy).toHaveBeenCalled();

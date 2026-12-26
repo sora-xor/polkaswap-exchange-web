@@ -188,8 +188,8 @@ function liveHarness(network?: string, smart?: BotDefinition) {
   const storage: BotStorage = {
     listBots: vi.fn(async () => clone(ledger.bots)),
     saveGoalProgress: vi.fn(async (id, goal, state) => recordGoalProgress(ledger, id, goal, state)),
-    saveBot: vi.fn(async (bot) => {
-      if (smart) saveBotRecord(ledger, bot);
+    saveBot: vi.fn(async (bot, options) => {
+      if (smart) saveBotRecord(ledger, bot, options);
       else ledger.bots = [clone(bot)];
     }),
     deleteBot: vi.fn(),

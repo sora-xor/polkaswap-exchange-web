@@ -5,7 +5,7 @@
     :label="label"
     :options="options"
     :size="size"
-    :playable="playable"
+    :eligible="eligible"
     :description="description"
     :method="hint"
     @choose="chosen = $event"
@@ -182,8 +182,8 @@ const percentages = computed(() => volatilityWindows(props.series, options.value
 const windows = computed(() => (props.anomalies ? undefined : relative.value ? percentages.value : levels.value));
 const volatility = computed(() => windows.value?.get(size.value));
 const fences = computed(() => (props.anomalies ? outlierFences(props.series, size.value, detector.value) : undefined));
-const playable = computed(() => fences.value ?? volatility.value?.map((point) => point.sigma));
-const available = computed(() => playable.value?.filter(Boolean).length ?? 0);
+const eligible = computed(() => fences.value ?? volatility.value?.map((point) => point.sigma));
+const available = computed(() => eligible.value?.filter(Boolean).length ?? 0);
 const flags = computed(() => fences.value?.flatMap((f, i) => (f?.side ? [i] : [])) ?? []);
 const tally = computed(() => (available.value ? flags.value.length + ' / ' + available.value : '—'));
 const plotKey = computed(() => [props.color, size.value, props.anomalies ? detector.value : relative.value].join('-'));
@@ -244,7 +244,7 @@ function description(index: number) {
           metricText(point[field])
       );
   }
-  if (!playable.value?.[index]) text.push(unavailable);
+  if (!eligible.value?.[index]) text.push(unavailable);
   return text.join(' · ');
 }
 </script>

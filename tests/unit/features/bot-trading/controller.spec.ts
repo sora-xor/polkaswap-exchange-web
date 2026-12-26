@@ -1220,14 +1220,18 @@ describe('reviewed live Smart starts', () => {
     const stored = () => h.saved().find((item) => item.id === id)!;
     const start = () => h.controller.startBot(id, { expectedConnection: h.expectedConnection });
     stored().strategy.quotePolicy = other;
+    // The scheduler reads each change into the page, so it is the review that refuses the start.
+    await h.controller.tick();
     await expect(start()).rejects.toThrow('bots.errors.session');
     stored().strategy.quotePolicy = policy;
+    await h.controller.tick();
     h.live.reconcile.mockImplementationOnce(async () => {
       stored().strategy.quotePolicy = other;
     });
     await expect(start()).rejects.toThrow('bots.errors.session');
     expect(h.live.authorize).not.toHaveBeenCalled();
     stored().strategy.quotePolicy = policy;
+    await h.controller.tick();
     await start();
     await h.controller.pauseBot(id);
     await h.controller.startBot(id, { continueRun: true });
@@ -2212,7 +2216,8 @@ describe('browser bot orchestration', () => {
       await h.controller.startBot(prepared.id, { password: 'private', expectedConnection: identity });
       expect(h.live.authorize).toHaveBeenCalledWith(
         expect.objectContaining({ id: prepared.id, mode: 'live' }),
-        'private'
+        'private',
+        { endsAt: undefined, reviewed: expect.objectContaining({ id: prepared.id, status: 'idle' }) }
       );
       expect(h.controller.sessionActiveIds.value).toContain(prepared.id);
     }
@@ -3469,7 +3474,7 @@ describe('public eligibility initialization status', () => {
     wallet.connection = { api: chain, endpoint: 'wss://unit-test.invalid' };
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => ({ ok: true, json: async () => [token] }))
+      vi.fn(async () => ({ ok: true, text: async () => JSON.stringify([token]) }))
     );
     const eligibleAssets = vi.fn(fetchLiquidBotAssets);
     const h = eligibilityHarness(eligibleAssets);
@@ -3789,6 +3794,7 @@ describe('run continuity after the tab closes', () => {
     expect(await h.controller.continueRuns()).toEqual(['bot-1']);
     expect(h.live.authorize).toHaveBeenCalledWith(expect.objectContaining({ id: 'bot-1' }), undefined, {
       endsAt: 1_000_000 + 2 * HOUR,
+      reviewed: expect.objectContaining({ id: 'bot-1' }),
     });
   });
 

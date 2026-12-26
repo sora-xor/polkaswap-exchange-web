@@ -8,6 +8,7 @@ import { Theme } from '@/consts/theme';
 import { NFTStorage } from 'nft.storage';
 import { AppWallet, SoraNetwork } from '@/lib/soraneo-wallet/src/consts';
 import { NFT_BLACK_LIST_URL, WHITE_LIST_URL } from '@/lib/soraneo-wallet/src/util';
+import { fetchWhitelistText } from '@/utils/whitelistText';
 import { StatsCoreNotReadyError } from '@/lib/soraneo-wallet/src/services/indexer/coreRefresh';
 import { Operation, TransactionStatus } from '@/lib/substrate/sdk';
 import { FPNumber } from '@/lib/substrate/math';
@@ -2662,9 +2663,14 @@ describe('wallet store actions', () => {
       ),
     });
 
-    await walletStore.getWhitelist();
+    const [text] = await Promise.all([fetchWhitelistText(WHITE_LIST_URL), walletStore.getWhitelist()]);
 
-    expect(fetchMock).toHaveBeenCalledWith(`https://app.test/${WHITE_LIST_URL}`, { cache: 'no-cache' });
+    expect(JSON.parse(text)).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(`https://app.test/${WHITE_LIST_URL}`, {
+      cache: 'no-cache',
+      signal: expect.any(AbortSignal),
+    });
     expect(walletStore.accountState.whitelistArray).toEqual([
       {
         address: 'xor',
@@ -2780,20 +2786,24 @@ describe('wallet store actions', () => {
       expect(store.networkFees.Swap).toBe('400');
     });
 
-    it('requotes legacy schedules that may contain synthetic zeros for unsupported calls', async () => {
+    it.each([
+      { quoteVersion: undefined, operation: 'Mint' },
+      { quoteVersion: 2, operation: 'StakingWithdrawUnbonded' },
+    ] as const)('requotes legacy placeholder zeros for $operation', async ({ quoteVersion, operation }) => {
       const stale = JSON.stringify({
+        quoteVersion,
         network: useWalletStore().soraNetwork,
         genesisHash: genesis,
         runtime: 1,
         multiplier: 2,
-        fees: { Swap: '750', Mint: '0' },
+        fees: { Swap: '750', [operation]: '0' },
       });
       runtimeStorage.set('networkFees', stale);
-      Object.assign(walletApi, { staticNetworkFeeDefaults: { Swap: '0', Mint: '0' } });
+      Object.assign(walletApi, { staticNetworkFeeDefaults: { Swap: '0', [operation]: '0' } });
       const store = useWalletStore();
       await store.subscribeOnFeeMultiplierAndRuntime();
       expect(schedule).toHaveLength(1);
-      expect(store.networkFees.Mint).toBeUndefined();
+      expect(store.networkFees[operation]).toBeUndefined();
       await resolveQuote(0, '200');
       expect(store.networkFees.Swap).toBe('200');
     });

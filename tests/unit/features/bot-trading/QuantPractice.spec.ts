@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageNames } from '@/consts/navigation';
 import { DAI, PSWAP, VAL, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { toCodec } from '@/features/bot-trading/amounts';
+import QuantEquity from '@/features/bot-trading/components/quant/QuantEquity.vue';
 import QuantPractice from '@/features/bot-trading/components/quant/QuantPractice.vue';
 import * as practice from '@/features/bot-trading/quant-practice';
 import { practiceComparison } from '@/features/bot-trading/quant-practice';
@@ -157,6 +158,52 @@ describe('QuantPractice', () => {
     expect(wrapper.find('table').exists()).toBe(false);
   });
 
+  it('plots the Smart replay against the same DAI closes and keeps only technical limits folded', async () => {
+    const dai = market(DAI, [4, 5, 6], 1008);
+    const { wrapper, get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
+    const chart = wrapper.getComponent(QuantEquity);
+    expect(chart.props('points')[0]).toMatchObject({ timestamp: END - 335 * HOUR, price: '3' });
+    expect(chart.props('points').at(-1)).toMatchObject({ timestamp: END, price: '6' });
+    expect(chart.props('capital')).toBe(chart.props('points')[0].value);
+    expect(get('equity').text()).toContain('bots.quant.priceChange DAI +100.0%');
+    expect(get('smart-overview').text()).toContain('bots.studio.recipes.super-smart-flex.idea');
+    expect(get('risk').text()).toContain('bots.smartLaunch.risk bots.smartLaunch.depthRisk');
+    for (const id of ['equity', 'bids-confirmed', 'risk', 'net', 'paper']) {
+      expect(get(id).element.closest('details')).toBeNull();
+    }
+    expect(get('limits').element).toHaveProperty('open', false);
+    expect(get('limits').get('summary').text()).toContain('bots.tradingLimits');
+    await get('days').setValue('1');
+    expect(chart.props('points')[0].timestamp).toBe(END - 23 * HOUR);
+    await get('compare').trigger('click');
+    expect(wrapper.findComponent(QuantEquity).exists()).toBe(false);
+    expect(get('risk').element.closest('details')).toBeNull();
+    await get('limits').get('summary').trigger('click');
+    expect(get('limits').element).toHaveProperty('open', true);
+    await get('row-recovery-range').trigger('click');
+    expect(get('limits').element).toHaveProperty('open', false);
+    expect(get('limits').text()).toContain('bots.studio.recoveryTarget');
+    expect(wrapper.find('[data-testid="practice-risk"]').exists()).toBe(false);
+    await get('reverse').trigger('click');
+    expect(wrapper.find('[data-testid="practice-limits"]').exists()).toBe(false);
+    expect(wrapper.emitted('paper')).toBeUndefined();
+  });
+
+  it('withholds the portfolio chart if a replay mark has no matching hourly close', () => {
+    const dai = smartDip();
+    const result = practiceComparison(dai, 14, 2, study.costs, false, 'super-smart-flex');
+    result.rows[0].replay.equity[1].timestamp += 60_000;
+    const mock = vi.spyOn(practice, 'practiceComparison').mockReturnValue(result);
+    try {
+      const { wrapper } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
+      expect(wrapper.findComponent(QuantEquity).exists()).toBe(false);
+      expect(wrapper.find('[data-testid="practice-smart-overview"]').exists()).toBe(true);
+      wrapper.unmount();
+    } finally {
+      mock.mockRestore();
+    }
+  });
+
   it('keeps the XOR round trip through Studio and fee review, falling back on reversal and restoring it on return', async () => {
     const dai = market(DAI, [2, 2, 2, 2, 2]);
     const loadFees = vi.fn(async () => ({
@@ -177,9 +224,9 @@ describe('QuantPractice', () => {
     expect(wrapper.find('[data-testid="practice-super-smart"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="practice-super-smart-flex"]').exists()).toBe(false);
     expect(get('smart').text()).toBe('bots.studio.recipes.super-smart-flex.name');
-    expect(get('smart-overview').text()).toContain('bots.studio.smartTarget');
-    expect(get('smart-overview').text()).toContain('bots.studio.smartTwentyTwoTarget');
-    expect(get('smart-overview').text()).not.toContain('bots.studio.orbitRecoveryTarget');
+    expect(get('limits').text()).toContain('bots.studio.smartTarget');
+    expect(get('limits').text()).toContain('bots.studio.smartTwentyTwoTarget');
+    expect(get('limits').text()).not.toContain('bots.studio.orbitRecoveryTarget');
     const smartNet = get('net').text();
     await get('compare').trigger('click');
     expect(get('net').text()).toBe(smartNet);
@@ -187,9 +234,9 @@ describe('QuantPractice', () => {
     expect(wrapper.find('[data-testid="practice-row-smart"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="practice-row-super-smart"]').exists()).toBe(false);
     expect(get('row-super-smart-flex').attributes('aria-pressed')).toBe('true');
-    expect(get('detail').text()).toContain('bots.studio.smartTarget');
-    expect(get('detail').text()).toContain('bots.studio.smartTwentyTwoTarget');
-    expect(get('detail').text()).not.toContain('bots.studio.orbitRecoveryTarget');
+    expect(get('limits').text()).toContain('bots.studio.smartTarget');
+    expect(get('limits').text()).toContain('bots.studio.smartTwentyTwoTarget');
+    expect(get('limits').text()).not.toContain('bots.studio.orbitRecoveryTarget');
     const smartLink = wrapper.getComponent(RouterLinkStub).props('to');
     expect(decodeStudioLink(typeof smartLink === 'string' ? smartLink : smartLink.query.studio)).toEqual({
       market: 'DAI',
@@ -197,45 +244,45 @@ describe('QuantPractice', () => {
     });
     await get('row-recovery-range').trigger('click');
     expect(get('row-recovery-range').attributes('aria-pressed')).toBe('true');
-    expect(get('detail').text()).toContain('bots.studio.recoveryTarget');
+    expect(get('limits').text()).toContain('bots.studio.recoveryTarget');
     await get('row-recovery-swing').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.recoveryTarget');
+    expect(get('limits').text()).toContain('bots.studio.recoveryTarget');
     await get('row-quiet-range').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.reboundTarget');
+    expect(get('limits').text()).toContain('bots.studio.reboundTarget');
     await get('row-quiet-swing').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.reboundTarget');
+    expect(get('limits').text()).toContain('bots.studio.reboundTarget');
     await get('row-rebound-range').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.reboundTarget');
+    expect(get('limits').text()).toContain('bots.studio.reboundTarget');
     await get('row-rebound-swing').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.reboundTarget');
+    expect(get('limits').text()).toContain('bots.studio.reboundTarget');
     await get('row-momentum-range').trigger('click');
     expect(get('row-momentum-range').attributes('aria-pressed')).toBe('true');
-    expect(get('detail').text()).toContain('bots.studio.momentumTarget');
+    expect(get('limits').text()).toContain('bots.studio.momentumTarget');
     await get('row-momentum-swing').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.momentumTarget');
+    expect(get('limits').text()).toContain('bots.studio.momentumTarget');
     await get('row-reserve-range').trigger('click');
     expect(get('row-reserve-range').attributes('aria-pressed')).toBe('true');
-    expect(get('detail').text()).toContain('bots.studio.reserveTarget');
+    expect(get('limits').text()).toContain('bots.studio.reserveTarget');
     expect(get('sale-minimum').attributes('title')).toBe('2.23 XOR');
     await get('row-reserve-swing').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.reserveTarget');
+    expect(get('limits').text()).toContain('bots.studio.reserveTarget');
     await get('row-session-pulse').trigger('click');
     expect(get('row-session-pulse').attributes('aria-pressed')).toBe('true');
-    expect(get('detail').text()).toContain('bots.studio.sessionTarget');
+    expect(get('limits').text()).toContain('bots.studio.sessionTarget');
     expect(get('detail').text()).toContain('bots.studio.sessionMinimum');
     expect(get('sale-minimum').attributes('title')).toBe('2.27 XOR');
     await get('row-swing-premium').trigger('click');
     expect(get('row-swing-premium').attributes('aria-pressed')).toBe('true');
-    expect(get('detail').text()).toContain('bots.studio.swingPremiumTarget');
+    expect(get('limits').text()).toContain('bots.studio.swingPremiumTarget');
     expect(get('sale-minimum').attributes('title')).toBe('2.19 XOR');
     await get('row-swing-return').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.swingReturnTarget');
+    expect(get('limits').text()).toContain('bots.studio.swingReturnTarget');
     expect(get('sale-minimum').attributes('title')).toBe('2.07 XOR');
     await get('row-active-range').trigger('click');
     expect(get('row-active-range').attributes('aria-pressed')).toBe('true');
-    expect(get('detail').text()).toContain('bots.studio.activeRangeTarget');
+    expect(get('limits').text()).toContain('bots.studio.activeRangeTarget');
     await get('row-range-switch').trigger('click');
-    expect(get('detail').text()).toContain('bots.studio.rangeSwitchTarget');
+    expect(get('limits').text()).toContain('bots.studio.rangeSwitchTarget');
     expect(get('sale-minimum').attributes('title')).toBe('2.23 XOR');
     expect(get('days').element).toHaveProperty('value', '7');
     await get('row-two-way').trigger('click');
@@ -244,7 +291,7 @@ describe('QuantPractice', () => {
     const gain = wrapper.get('tbody tr.chosen td:last-child bdi');
     expect(gain.text()).toBe('0.0000');
     expect(gain.attributes('title')).toBe('0.00%');
-    expect(get('detail').text()).toContain('bots.studio.quoteTarget');
+    expect(get('limits').text()).toContain('bots.studio.quoteTarget');
     expect(get('detail').text()).not.toContain('bots.studio.costGuard');
     expect(get('skips').text()).toBe('0');
     expect(get('sale-minimum').attributes('title')).toBe('2.13 XOR');
@@ -381,16 +428,16 @@ describe('QuantPractice', () => {
     const all = practiceComparison(dai, 14, 2, study.costs).rows;
     const single = practiceComparison(dai, 14, 2, study.costs, false, 'super-smart-flex').rows;
     expect(single).toEqual([all[0]]);
+    expect(single[0].initialValue).toBe('10');
     const { wrapper, get } = render({ active: DAI, choices: [DAI], assets: [XOR, DAI], readMarket: () => dai });
     expect(wrapper.find('table').exists()).toBe(false);
     expect(get('smart').attributes('aria-pressed')).toBe('true');
     expect(get('compare').attributes('aria-pressed')).toBe('false');
     expect(
-      get('smart-overview')
+      get('limits')
         .findAll('p')
         .map((p) => p.text())
     ).toEqual([
-      'bots.studio.recipes.super-smart-flex.idea',
       'bots.studio.smartTwentyTwoSales',
       'bots.studio.smartTwentyTwoTarget',
       'bots.studio.smartTenLiquidity',
@@ -401,6 +448,14 @@ describe('QuantPractice', () => {
       'bots.studio.smartTarget',
     ]);
     expect(get('bids-recovery-range').text()).toBe('1');
+    expect(get('equity').findAll('.equity-fill.buy')).toHaveLength(1);
+    // The first close already includes the buy, its fees and the estimated cost of selling.
+    const chart = wrapper.getComponent(QuantEquity);
+    expect(chart.props('capital')).toBe('10');
+    expect(chart.props('points')[0].value).not.toBe('10');
+    expect(get('net').text()).toBe('-0.0822 XOR');
+    expect(get('lot-net').text()).toContain(get('net').text());
+    expect(get('equity').text()).toContain('bots.studio.recipes.super-smart-flex.name -0.8%');
     expect(get('smart-bid').text()).toContain('bots.studio.recipes.recovery-range.name');
     const link = wrapper.getComponent(RouterLinkStub).props('to');
     expect(decodeStudioLink(typeof link === 'string' ? link : link.query.studio)).toEqual({
@@ -415,7 +470,7 @@ describe('QuantPractice', () => {
     expect(get('smart').attributes('aria-pressed')).toBe('true');
     await get('compare').trigger('click');
     expect(get('row-super-smart-flex').attributes('aria-pressed')).toBe('true');
-    expect(get('detail').text()).toContain('bots.studio.superSmartTarget');
+    expect(get('limits').text()).toContain('bots.studio.superSmartTarget');
     expect(get('net').text()).toBe(net);
     await get('row-quiet-range').trigger('click');
     await get('smart').trigger('click');
@@ -471,11 +526,11 @@ describe('QuantPractice', () => {
     await get('smart').trigger('click');
     expect(get('dynamic-range').text()).toBe('bots.studio.dynamicRange 2 3');
     expect(get('estimate').text()).toContain('2 XOR');
-    expect(get('smart-overview').text()).toContain('bots.studio.smartTwentyTwoTarget');
-    expect(get('smart-overview').text()).not.toContain('bots.studio.smartNineTarget');
-    expect(get('smart-overview').text()).not.toContain('bots.studio.smartNineOpeningTarget');
-    expect(get('smart-overview').text()).toContain('bots.studio.smartTwentyTwoSales');
-    expect(get('smart-overview').text()).not.toContain('bots.studio.orbitRisk');
+    expect(get('limits').text()).toContain('bots.studio.smartTwentyTwoTarget');
+    expect(get('limits').text()).not.toContain('bots.studio.smartNineTarget');
+    expect(get('limits').text()).not.toContain('bots.studio.smartNineOpeningTarget');
+    expect(get('limits').text()).toContain('bots.studio.smartTwentyTwoSales');
+    expect(get('limits').text()).not.toContain('bots.studio.orbitRisk');
     expect(get('size-range').text()).toContain('1.125000 XOR');
     await click();
     expect(reviewed()).toBe(true);
@@ -861,6 +916,7 @@ describe('QuantPractice', () => {
     await get('input').setValue(VAL.address);
     expect(get('counts').text()).toBe('0 / 0');
     expect(get('hold').text()).toBe('+1.56%');
+    expect(get('net').text()).toBe('+0.0667 VAL');
     expect(get('detail').text()).toContain('bots.uxResults.holdingDefinition VAL');
   });
 

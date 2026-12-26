@@ -3,6 +3,7 @@ import { BridgeNetworkType, BridgeTxStatus } from '@/lib/substrate/sdk/bridgePro
 import { SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 
 import { subBridgeApi } from '@/utils/bridge/sub/api';
+import { SubBridgeReconciliationErrorCode } from '@/utils/bridge/sub/types';
 
 import type { SubNetwork } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
 import type { BridgeTransactionData } from '@/lib/substrate/sdk/bridgeProxy/types';
@@ -72,16 +73,7 @@ export const isDisplayOnlyRecoveredSubBridgeHistory = (history: { payload?: unkn
   );
 };
 
-export const SubBridgeReconciliationErrorCode = {
-  Failed: 'SUB_BRIDGE_REQUEST_FAILED',
-  Refunded: 'SUB_BRIDGE_REQUEST_REFUNDED',
-  InvalidEndBlock: 'SUB_BRIDGE_REQUEST_INVALID_END_BLOCK',
-  SourceEventsIncomplete: 'SUB_BRIDGE_SOURCE_EVENTS_INCOMPLETE',
-  TrackingTimeout: 'SUB_BRIDGE_TRACKING_TIMEOUT',
-} as const;
-
-export type SubBridgeReconciliationErrorCode =
-  (typeof SubBridgeReconciliationErrorCode)[keyof typeof SubBridgeReconciliationErrorCode];
+export { SubBridgeReconciliationErrorCode };
 
 export type SubBridgeRequestReconciliation = {
   status: SubBridgeAuthoritativeStatus;

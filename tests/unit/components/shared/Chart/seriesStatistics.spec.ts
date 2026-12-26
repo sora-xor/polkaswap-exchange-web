@@ -78,7 +78,7 @@ describe('fivePointAverage', () => {
 });
 
 describe('summarizeSeries', () => {
-  it('computes population spread and interpolated quantiles without reordering replay indices', () => {
+  it('computes population spread and interpolated quantiles without reordering chart indices', () => {
     const points = series('7', '4', '4', '2', '5', '9', '5', '4');
     const stats = summarizeSeries(points)!;
     expect(stats.count).toBe(8);

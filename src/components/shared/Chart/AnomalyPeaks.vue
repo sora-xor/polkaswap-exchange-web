@@ -33,7 +33,7 @@ import type { FencePoint } from '@/components/shared/Chart/outlierFences';
 import type { ClosedSeries } from '@/components/shared/Chart/relationshipSources';
 import { useTranslation } from '@/composables/useTranslation';
 
-/** Keep the top three past breaches reachable without replaying an entire year. */
+/** Provide direct links to the three largest breaches in the selected period. */
 const props = defineProps<{
   series: ClosedSeries;
   fences: (FencePoint | null)[];

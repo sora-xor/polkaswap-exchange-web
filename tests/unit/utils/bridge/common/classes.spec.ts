@@ -151,10 +151,34 @@ describe('bridge base classes', () => {
       errorMessage: 'handler failed',
     });
     expect(removeTransactionFromProgress).toHaveBeenCalledWith('tx-1');
-    expect(consoleErrorSpy).toHaveBeenCalledWith(sourceError);
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
 
     consoleErrorSpy.mockRestore();
     nowSpy.mockRestore();
+  });
+
+  it.each([
+    [{ code: 4001, message: 'provider payload' }, '4001'],
+    [{ info: { error: { code: -32002 } }, code: 'UNKNOWN_ERROR' }, '-32002'],
+    [{ message: 'User rejected the request. Provider payload' }, 'bridge:canceled'],
+    [{ section: 'tokens', name: 'BalanceTooLow' }, 'bridge:balance'],
+    [{ code: 'CALL_EXCEPTION', receipt: { status: 0 } }, 'bridge:reverted'],
+    [Object.assign(new Error('provider payload'), { code: 'INSUFFICIENT_FUNDS' }), 'INSUFFICIENT_FUNDS'],
+    [{ message: 'provider payload', code: 'unknown provider payload' }, 'Bridge transaction processing failed'],
+  ])('saves a recognized wallet error code without the provider payload (%s)', async (error, expected) => {
+    const { options, updateTransaction } = createHarness();
+    const reducer = new NoopReducer(options as any);
+    await reducer.handleState('tx-1', {
+      nextState: 'done',
+      rejectState: 'failed',
+      handler: async () => {
+        throw error;
+      },
+    });
+    expect(updateTransaction).toHaveBeenCalledWith(
+      'tx-1',
+      expect.objectContaining({ transactionState: 'failed', errorMessage: expected })
+    );
   });
 
   it('cancels tracking without converting a pending transaction into a failure', async () => {

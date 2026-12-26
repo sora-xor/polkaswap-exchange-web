@@ -559,6 +559,45 @@ describe('NodesConnection reconnect behavior', () => {
     expect(nodesConnection.probeCalls).toBe(0);
   });
 
+  it('warms the RPC runtime during selection and connects before a stalled peer times out', async () => {
+    vi.useFakeTimers();
+    NodesConnection.enableLatencyProbe = true;
+    const preloadRuntime = vi.fn();
+    const storage = createStorage();
+    const connection = toConnection(createConnection(), { preloadRuntime });
+    const nodes = new SuccessfulNodesConnection(toStorage(storage), connection);
+    vi.mocked(fetchRpc).mockImplementation(async (address) => {
+      if (address === nodeA.address) return new Promise<never>(() => undefined);
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      return '0x1';
+    });
+    nodes.setDefaultNodes([nodeA, nodeB]);
+    const opening = nodes.connect();
+    expect(preloadRuntime).toHaveBeenCalledTimes(1);
+    expect(nodes.connectedNodes).toEqual([]);
+    await vi.advanceTimersByTimeAsync(25);
+    expect(nodes.connectedNodes).toEqual([nodeB]);
+    expect(nodes.defaultNodes).toEqual([nodeB, nodeA]);
+    await opening;
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(nodes.getNodeLatency(nodeA.address)).toBe(Number.MAX_SAFE_INTEGER);
+    expect(nodes.getNodeLatency(nodeB.address)).toBe(25);
+    expect(nodes.connectedNodes).toEqual([nodeB]);
+  });
+
+  it('ignores a failed probe and tries the other default immediately if the winner cannot open', async () => {
+    NodesConnection.enableLatencyProbe = true;
+    NodesConnection.enableBackoff = false;
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(fetchRpc).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce('0x1');
+    const connection = createConnection();
+    connection.open.mockRejectedValue(new Error('offline'));
+    const nodes = new NodesConnection(toStorage(createStorage()), toConnection(connection));
+    nodes.setDefaultNodes([nodeA, nodeB]);
+    await expect(nodes.connect()).rejects.toBeInstanceOf(AppHandledError);
+    expect(connection.open.mock.calls.map(([address]) => address)).toEqual([nodeB.address, nodeA.address]);
+  });
+
   it('selects and persists the fastest default node before the initial automatic connection', async () => {
     NodesConnection.enableLatencyProbe = true;
 

@@ -25,7 +25,9 @@
           :asset-symbol="xor?.symbol"
           :fiat-value="networkFeeFiat"
           is-formatted
-        ></InfoLine>
+        >
+          <template v-if="networkFee === null">{{ t('noDataText') }}</template>
+        </InfoLine>
       </div>
 
       <s-button
@@ -63,7 +65,7 @@ import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStakin
 import { useSettingsStore } from '@/stores/settings';
 import { hasInsufficientXorForFee } from '@/utils';
 
-import type { CodecString, NetworkFeesObject } from '@/lib/substrate/sdk';
+import type { CodecString } from '@/lib/substrate/sdk';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
@@ -102,18 +104,22 @@ const InfoLine = WalletComponentInfoLine;
 const TokenLogo = WalletComponentTokenLogo;
 const FormattedAmountWithFiatValue = WalletComponentFormattedAmountWithFiatValue;
 
-const networkFees = computed(() => settingsStore.networkFees as NetworkFeesObject);
-
-const networkFee = computed<CodecString>(
-  () => (networkFees.value?.[Operation.StakingWithdrawUnbonded] ?? '0') as CodecString
+/** Only a quoted, unsigned codec amount can authorize a withdrawal, including an explicit zero. */
+const networkFee = computed<CodecString | null>(() => {
+  const fee = settingsStore.networkFees?.[Operation.StakingWithdrawUnbonded];
+  return typeof fee === 'string' && /^\d+$/.test(fee) ? fee : null;
+});
+const networkFeeFormatted = computed(() => (networkFee.value === null ? null : formatCodecNumber(networkFee.value)));
+const networkFeeFiat = computed(() =>
+  xor.value && networkFee.value !== null ? getFiatAmountByCodecString(networkFee.value, xor.value) : null
 );
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-const networkFeeFiat = computed(() => (xor.value ? getFiatAmountByCodecString(networkFee.value, xor.value) : null));
 const insufficientXorForFee = computed(() =>
-  xor.value ? hasInsufficientXorForFee(xor.value, networkFee.value) : false
+  xor.value && networkFee.value !== null ? hasInsufficientXorForFee(xor.value, networkFee.value) : false
 );
-const insufficientBalance = computed(() => withdrawableFunds.value.isZero());
-const confirmDisabled = computed(() => insufficientXorForFee.value || insufficientBalance.value);
+const insufficientBalance = computed(() => !withdrawableFunds.value.isGtZero());
+const confirmDisabled = computed(
+  () => !xor.value || networkFee.value === null || insufficientXorForFee.value || insufficientBalance.value
+);
 const buttonLoading = computed(() => Boolean(props.parentLoading) || loading.value);
 
 const title = computed(() => t('soraStaking.withdrawDialog.title'));

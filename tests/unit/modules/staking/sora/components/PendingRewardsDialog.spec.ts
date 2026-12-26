@@ -32,6 +32,18 @@ const payoutMock = vi.fn();
 const beforeSignMock = vi.fn();
 const getPayoutNetworkFeeMock = vi.fn();
 const getPendingRewardsMock = vi.fn();
+const hideBalance = ref(false);
+const fiatValue = ref<string | null>(null);
+
+vi.mock('@/stores/wallet', () => ({
+  useWalletStore: () => ({
+    get shouldBalanceBeHidden() {
+      return hideBalance.value;
+    },
+    fiatExchangeRateObject: {},
+    currency: 'DAI',
+  }),
+}));
 
 vi.mock('@/modules/staking/sora/composables/useSoraStaking', () => ({
   __esModule: true,
@@ -75,7 +87,7 @@ vi.mock('@/composables/useTransaction', () => ({
 vi.mock('@/composables/useFormattedAmount', () => ({
   __esModule: true,
   useFormattedAmount: () => ({
-    getFiatAmountByFPNumber: () => '42',
+    getFiatAmountByFPNumber: () => fiatValue.value,
     getFiatAmountByCodecString: () => '10',
   }),
 }));
@@ -121,7 +133,6 @@ const mountComponent = () =>
       stubs: {
         DialogBase: { template: '<div class="dialog-base-stub"><slot /></div>' },
         InfoLine: { template: '<div class="info-line-stub"><slot /></div>' },
-        FormattedAmount: { template: '<div class="formatted-amount-stub"><slot /></div>' },
         ValidatorAvatar: { template: '<div class="validator-avatar-stub"><slot /></div>' },
         's-card': {
           emits: ['click'],
@@ -137,6 +148,8 @@ const mountComponent = () =>
 describe('PendingRewardsDialog.vue', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    hideBalance.value = false;
+    fiatValue.value = '42';
     pendingRewardsRef.value = [
       {
         era: '10',
@@ -162,6 +175,33 @@ describe('PendingRewardsDialog.vue', () => {
     stakingAssetRef.value = { symbol: 'XOR', decimals: 18, address: 'xor-address' };
     xorRef.value = { symbol: 'XOR', decimals: 18, address: 'xor-address' };
     getPayoutNetworkFeeMock.mockResolvedValue('123');
+  });
+
+  it('preserves small natural VAL rewards and hides both amounts with wallet privacy enabled', async () => {
+    pendingRewardsRef.value[0].validators[0].value = '0.000001234567890123';
+    fiatValue.value = '0.00000987654321';
+    const wrapper = mountComponent();
+    const row = wrapper.get('.reward');
+    expect(row.get('.value').text()).toContain('0.000001234567890123');
+    expect(row.get('.value').text()).toContain('VAL');
+    expect(row.get('.value-fiat').text()).toContain('0.00000987654321');
+
+    hideBalance.value = true;
+    await flushPromises();
+    expect(row.text()).not.toContain('123456789');
+    expect(row.text()).not.toContain('987654321');
+    expect(row.get('.value').text()).toContain('VAL');
+    wrapper.unmount();
+  });
+
+  it('omits a missing reward price but displays a real zero', async () => {
+    fiatValue.value = null;
+    const wrapper = mountComponent();
+    expect(wrapper.find('.value-fiat').exists()).toBe(false);
+    fiatValue.value = '0';
+    await flushPromises();
+    expect(wrapper.get('.value-fiat').text()).toContain('0.00');
+    wrapper.unmount();
   });
 
   it('quotes and pays only the selected validator in a multi-validator era', async () => {

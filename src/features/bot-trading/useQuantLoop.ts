@@ -14,6 +14,7 @@
 import { onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { warmStudyMetadata } from '@/lib/substrate/connection/metadata';
 import { fromCodec } from './amounts';
 import { PLAYGROUND_DEFAULT_SETTINGS, type PlaygroundSettings } from './playground';
 import {
@@ -39,13 +40,14 @@ import { fetchQuantArchiveText } from './quant-history';
 import { createQuantRefresh, quantCloseAt } from './quant-refresh';
 import { createResearchBot } from './research';
 import type { QuantWorkerRequest, QuantWorkerResponse } from './quant-loop.worker';
-import type { ResearchFeeSnapshot } from './research-fees';
+import type { ResearchFeeSnapshot, StudyFeeRead } from './research-fees';
 import type { BotAsset, BotDefinition, BotHistory } from './types';
 
 export type QuantLoopStatus = 'idle' | 'loading' | 'fees' | 'running' | 'done' | 'error';
 
 export interface QuantLoopDependencies {
-  loadFees: (bot: BotDefinition, settings: { slippagePercent: string }) => Promise<ResearchFeeSnapshot>;
+  loadFees: StudyFeeRead;
+  prepareStudyFees?: () => StudyFeeRead;
   loadHistory: (bot: BotDefinition, settings: PlaygroundSettings) => Promise<BotHistory>;
   fetchArchive?: () => Promise<string>;
   /** Current direct XOR pool reserves; omitted reads the connected node. */
@@ -143,30 +145,49 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
     return source;
   }
 
-  /** Wait until the eligible token list contains a market to quote. */
+  let cancelAssetWait: VoidFunction | undefined;
+
+  /** Wake on an eligible pair instead of waiting for the next one-second poll. */
   async function waitForAsset(version: number, parsed: QuantArchive): Promise<BotAsset> {
-    for (let attempt = 0; attempt < FEE_ATTEMPTS * 4; attempt++) {
-      if (stale(version)) throw new Error('bots.errors.stale');
-      const ranked = [...parsed.markets].sort((a, b) => b.medianXorDepth - a.medianXorDepth);
-      const asset = ranked
-        .map((market) => assets.value.find((item) => item.address === market.asset.address))
-        .find(Boolean);
-      if (asset && assets.value.some((item) => item.address === XOR.address)) return asset;
-      await wait(1_000);
-    }
-    throw new Error('bots.errors.config');
+    const ranked = [...parsed.markets].sort((a, b) => b.medianXorDepth - a.medianXorDepth);
+    const eligible = () => {
+      if (!assets.value.some((item) => item.address === XOR.address)) return;
+      return ranked.map((market) => assets.value.find((item) => item.address === market.asset.address)).find(Boolean);
+    };
+    if (stale(version)) throw new Error('bots.errors.stale');
+    const ready = eligible();
+    if (ready) return ready;
+    return new Promise<BotAsset>((resolve, reject) => {
+      const stop = watch(eligible, (asset) => {
+        if (asset) finish(asset);
+      });
+      const timer = setTimeout(() => finish(), FEE_ATTEMPTS * 4_000);
+      cancelAssetWait = () => finish();
+
+      /** Release the watcher on success, deadline or unmount. */
+      function finish(asset?: BotAsset): void {
+        clearTimeout(timer);
+        stop();
+        cancelAssetWait = undefined;
+        if (stale(version)) reject(new Error('bots.errors.stale'));
+        else if (!asset) reject(new Error('bots.errors.config'));
+        else resolve(asset);
+      }
+    });
   }
 
   /** Observe current fees from a finalized quote; the node may still be connecting. */
-  async function observeFees(version: number, asset: BotAsset): Promise<ResearchFeeSnapshot> {
+  async function observeFees(version: number, asset: BotAsset, prepared?: StudyFeeRead): Promise<ResearchFeeSnapshot> {
     let failure: unknown = new Error('bots.errors.quote');
     for (let attempt = 0; attempt < FEE_ATTEMPTS; attempt++) {
       if (stale(version)) throw new Error('bots.errors.stale');
       try {
-        return await deps.loadFees(quantProbeBot(asset, assets.value, now()), { slippagePercent: SLIPPAGE_PERCENT });
+        const load = attempt === 0 && prepared ? prepared : deps.loadFees;
+        return await load(quantProbeBot(asset, assets.value, now()), { slippagePercent: SLIPPAGE_PERCENT });
       } catch (reason) {
         failure = reason;
-        await wait(FEE_RETRY_MS);
+        // If the speculative read expired, try a fresh observation immediately.
+        if (attempt > 0 || !prepared) await wait(FEE_RETRY_MS);
       }
     }
     throw failure;
@@ -393,13 +414,17 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
     depths.value = {};
     try {
       status.value = 'loading';
-      const text = await (deps.fetchArchive ?? fetchQuantArchiveText)();
+      const prepared = version === 1 ? deps.prepareStudyFees?.() : undefined;
+      const release = !deps.fetchArchive && !api.connection?.api ? warmStudyMetadata() : undefined;
+      const text = await (deps.fetchArchive ? deps.fetchArchive() : fetchQuantArchiveText('dashboard')).finally(
+        release
+      );
       if (stale(version)) return;
       const parsed = parseQuantArchive(JSON.parse(text) as unknown);
       archive = parsed;
       status.value = 'fees';
       const asset = await waitForAsset(version, parsed);
-      const observed = await observeFees(version, asset);
+      const observed = await observeFees(version, asset, prepared);
       if (stale(version)) return;
       if (observed.genesisHash !== parsed.genesisHash) throw new Error('bots.errors.network');
       if (observed.denominator !== parsed.denominator) throw new Error('bots.errors.denomination');
@@ -439,6 +464,7 @@ export function useQuantLoop(assets: Ref<BotAsset[]>, deps: QuantLoopDependencie
   function dispose(): void {
     disposed = true;
     generation++;
+    cancelAssetWait?.();
     worker?.terminate();
     worker = null;
     clock.dispose();

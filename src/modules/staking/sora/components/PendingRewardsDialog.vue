@@ -38,18 +38,24 @@
                 <div class="name" :title="reward.address">
                   {{ reward.name }}
                 </div>
-                <div class="value">
-                  {{ reward.valueFormatted }}
-                </div>
+                <FormattedAmount
+                  class="value"
+                  :asset-symbol="rewardAsset?.symbol"
+                  :value="reward.valueFormatted"
+                  value-can-be-hidden
+                  symbol-as-decimal
+                />
               </div>
               <div class="reward-line">
                 <div :class="computedClassDaysLeft(reward.alert)">
                   {{ reward.daysLeftFormatted }}
                 </div>
                 <FormattedAmount
+                  v-if="reward.valueFiat !== null"
                   class="value-fiat"
                   is-fiat-value
-                  with-left-shift
+                  fiat-default-rounding
+                  value-can-be-hidden
                   :value="reward.valueFiat"
                 ></FormattedAmount>
               </div>
@@ -107,7 +113,7 @@ import ValidatorAvatar from '@/modules/staking/sora/components/ValidatorAvatar.v
 import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
 import { useValidatorsFormatting } from '@/modules/staking/sora/composables/useValidatorsFormatting';
 import { ERA_HOURS } from '@/modules/staking/sora/consts';
-import { formatAddress, formatDecimalPlaces, hasInsufficientXorForFee } from '@/utils';
+import { formatAddress, hasInsufficientXorForFee } from '@/utils';
 
 import type { CodecString } from '@/lib/substrate/sdk';
 import type { ValidatorInfoFull } from '@/lib/substrate/sdk/staking/types';
@@ -191,7 +197,8 @@ const payouts = computed(() => {
  * Flattens pending payouts into reward cards enriched with formatting metadata.
  */
 const rewards = computed<Reward[]>(() => {
-  if (!pendingRewards.value || !rewardAsset.value) return [];
+  const asset = rewardAsset.value;
+  if (!pendingRewards.value || !asset) return [];
 
   return pendingRewards.value
     .map((element) =>
@@ -206,9 +213,9 @@ const rewards = computed<Reward[]>(() => {
         const daysLeftFormatted = daysLeft < 1 ? 'less then 1 day left' : `${daysLeft} days left`;
         const alert = daysLeft < 5;
         const value = validator.value;
-        const rewardValue = new FPNumber(value, rewardAsset.value?.decimals);
-        const valueFormatted = `${formatDecimalPlaces(rewardValue)} ${rewardAsset.value?.symbol ?? ''}`;
-        const valueFiat = rewardAsset.value ? getFiatAmountByFPNumber(rewardValue, rewardAsset.value) : null;
+        const rewardValue = FPNumber.fromNatural(value, asset.decimals);
+        const valueFormatted = rewardValue.toLocaleString(asset.decimals);
+        const valueFiat = getFiatAmountByFPNumber(rewardValue, asset);
 
         return {
           id: `${validator.address}-${element.era}`,
@@ -416,19 +423,24 @@ defineExpose({
 
 .reward-lines {
   flex-grow: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
 .reward-line {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  height: 21px;
+  min-height: 21px;
+  column-gap: 6px;
+  overflow-wrap: anywhere;
 }
 
 .reward-check {
   display: flex;
+  flex-shrink: 0;
   justify-content: center;
   align-items: center;
   width: 32px;
@@ -469,6 +481,12 @@ defineExpose({
   &--alert {
     color: var(--s-color-status-warning);
   }
+}
+
+.value,
+.value-fiat {
+  margin-inline-start: auto;
+  text-align: end;
 }
 
 .value {

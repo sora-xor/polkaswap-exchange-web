@@ -2395,6 +2395,37 @@
         },
         "approveToken": "𒌷𒊭 𒅆𒀀 𒉌𒁺 𒉌𒁺 𒌷𒊭 𒌷𒊭 𒁕𒀭 𒁕𒀭 𒉌𒁺 𒉌𒁺 𒉌 𒉌𒁺. 𒁕𒀭 𒁕𒀭 𒉌𒁺 𒌷𒊭 𒌷𒊭 𒉌 𒉌𒁺 𒀭𒆠, 𒅆𒀀 𒉌𒁺 𒁕𒀭 𒌷𒊭 𒋼 𒉌𒁺 𒅆𒀀 𒅆𒀀 𒉌𒁺 𒊹𒌷 𒉌𒁺 𒅆𒀀.",
         "blocksLeft": "{count} 𒌷𒊭 𒉌𒁺...",
+        "failure": {
+            "balance": "𒈦 𒆷 𒅇𒈠𒀠𒆷",
+            "browser": "𒁾 𒀭𒉏 𒉌𒌌 𒋗𒈾 𒌋𒅇 𒆷 𒄿𒆗",
+            "canceled": "𒋼 𒃻𒋃 𒌋",
+            "checkBalance": "𒈦 𒉌 𒀀𒈬𒌨. 𒀀𒈾 𒈠𒄦 𒆠 𒈦 𒂊𒍣𒅁.",
+            "checkFee": "𒈠𒄦 𒀭𒉏 𒀀𒈬𒌨. 𒅔𒈾 𒃻𒋃 𒈦 𒉌 𒊭 𒈠𒄦 𒀀𒈬𒌨.",
+            "checkHistory": "𒈬 𒆜 𒌋 𒆠𒁲 𒃻𒋃 𒀀𒈬𒌨. 𒋳𒈠 𒄷𒄷 𒌋 𒁕𒀭, 𒆷 𒋼𒋫𒈾 𒉌𒌌.",
+            "claim": "𒂗𒆠 𒅔𒈾 𒂊𒋼𒊑𒌝 𒊭 𒆠𒁲 𒀭𒉏 𒁹 𒀀𒈬𒌨 𒌋 𒋼. 𒉌 𒆷 𒋼𒋫𒈾 𒉌𒌌.",
+            "confirm": "𒄷 𒊺. 𒅔𒈾 𒃻𒋃 𒋼𒅎 𒀀𒈬𒌨 𒌋 𒋼.",
+            "connection": "𒄑𒀭 𒆠 𒅁𒊒𒍑",
+            "fee": "𒈦 𒀀𒈾 𒈠𒄦 𒆠 𒆷 𒅇𒈠𒀠𒆷",
+            "limit": "𒉌𒌌 𒆜 𒀀𒈾 𒃲 𒅅𒋫𒊭𒀜",
+            "liquidity": "𒀀 𒅎 𒆜 𒆷 𒅇𒈠𒀠𒆷",
+            "locked": "𒃻𒋃 𒄿𒆪",
+            "mismatch": "𒆜 𒈨𒂊 𒂗𒆠 𒆷 𒅇𒆥",
+            "network": "𒃻𒋃 𒅔𒈾 𒆠 𒊭𒉏",
+            "pending": "𒋼𒅎 𒃻𒋃 𒅁𒋼 𒈠",
+            "prompt": "𒀀𒁉 𒊭 𒁹 𒆷 𒅁𒋼",
+            "reconnect": "𒃻𒋃 𒉿𒋼. 𒃻𒋃 𒈠𒄴𒊑𒀀𒄠 𒄑𒀭. 𒆠𒁲 𒋫𒉌𒅖 𒀀𒈬𒌨.",
+            "request": "𒋼𒅎 𒆜 𒆷 𒅔𒉈𒊑𒅖",
+            "resolvePending": "𒃻𒋃 𒉿𒋼. 𒋼𒅎 𒄷𒄷 𒋗𒌨𒁺 𒌋 𒌋. 𒄿𒈾 𒉺𒀭 𒄷 𒆠𒁲 𒃻𒋃 𒀀𒈬𒌨.",
+            "restore": "𒄑𒀭. 𒄿𒈾 𒉺𒀭 𒄷 𒈬 𒆜 𒌋 𒆠𒁲 𒃻𒋃 𒀀𒈬𒌨.",
+            "reverted": "𒆠 𒆠𒁲 𒅇𒋼𒅕",
+            "source": "𒆠 𒀭𒊺 𒆠𒁲 𒆷 𒅎𒄷𒌨",
+            "support": "𒉌 𒆷 𒋼𒋫𒈾 𒉌𒌌. 𒅆𒀀 𒊭 𒆠𒁲 𒌋 𒋼𒅎 𒀀𒈾 𒊑𒍪𒋗 𒆠𒁉.",
+            "switchNetwork": "𒆠 𒊭 𒆠𒁲 𒀭𒉏 𒊺. 𒃻𒋃 𒋫𒉌𒅖 𒄑𒀭.",
+            "unknown": "𒌋 𒈨𒂊 𒆷 𒊭𒋾𒅕",
+            "updateBrowser": "𒁍𒌌𒅗𒊍𒉿 𒅔𒈾 𒁾 𒂊𒅖𒅆 𒉿𒋼. 𒄿𒈾 𒉺𒀭 𒄷 𒈬 𒆜 𒀀𒈬𒌨.",
+            "wait": "𒀀𒁲 𒈦 𒄿𒁀𒅆 𒄷𒄷. 𒃲 𒆜 𒋫𒉌𒅖 𒀀𒈬𒌨.",
+            "wallet": "𒃻𒋃 𒊭 𒁹 𒌋𒆷 𒄿𒁀𒅆"
+        },
         "for": "𒁕𒀭",
         "networkInfo": {
             "amount": "𒈦",
@@ -4492,7 +4523,7 @@
             "withdraw": "𒂗"
         },
         "allWithdrawsDialog": {
-            "information": "𒉆𒀳 𒌋 𒊺 𒂗",
+            "information": "𒅖𒌅 𒌓𒈨𒌍 𒊭 𒉆𒀳 𒌋 𒂗 {XOR} 𒀀𒈾 𒃻𒋃",
             "title": "𒂗 𒉆𒀳"
         },
         "claimRewardsDialog": {
@@ -4519,8 +4550,12 @@
             "title": "𒉆𒀳 𒄷"
         },
         "overview": {
-            "description": "𒉆𒀳 {XOR} 𒀭 {Sora} 𒀭 𒉆𒀳 {VAL}",
-            "title": "{Sora} 𒉆𒀳"
+            "description": "𒊺 𒀭 𒅇 𒉆𒀳 {XOR} 𒀀𒈾 𒄀𒈪𒅋 {VAL}",
+            "disconnected": "𒃻𒋃 𒄑𒌋",
+            "empty": "{XOR} 𒉆𒀳 𒉡𒅅",
+            "ready": "𒀀𒈾 𒂗 𒊭𒆪𒌦",
+            "title": "{Sora} 𒈫 𒉆𒀳",
+            "unavailable": "𒈦 𒊭 𒉆𒀳 𒌑𒌌 𒄿𒁲"
         },
         "pendingRewardsDialog": {
             "information": "𒉆𒀳 𒂗𒆠 𒀭 𒊺 𒈠𒄦",

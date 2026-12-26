@@ -1,75 +1,28 @@
 import { mount } from '@vue/test-utils';
-import { computed, ref } from 'vue';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('@/utils', () => ({
-  __esModule: true,
-  asZeroValue: (value: number) => value === 0,
-  formatDecimalPlaces: (value: number) => value.toFixed(2),
-}));
-
-const stakingInitializedRef = ref(true);
-const maxApyRef = ref(0);
-const rewardAssetRef = ref({ symbol: 'VAL' });
-
-vi.mock('@/modules/staking/sora/composables/useSoraStaking', () => ({
-  __esModule: true,
-  useSoraStaking: () => ({
-    stakingInitialized: computed(() => stakingInitializedRef.value),
-    maxApy: computed(() => maxApyRef.value),
-    rewardAsset: computed(() => rewardAssetRef.value),
-  }),
-}));
-
-vi.mock('@/components/shared/StatusBadge.vue', () => ({
-  __esModule: true,
-  default: {
-    name: 'StatusBadgeSharedStub',
-    props: ['active', 'stopped', 'apr', 'rewardAsset'],
-    template: '<div class="status-badge-shared-stub"></div>',
-  },
-}));
-
-vi.mock('vue-i18n', async () => {
-  const actual = await vi.importActual<typeof import('vue-i18n')>('vue-i18n');
-  return {
-    __esModule: true,
-    ...actual,
-    useI18n: () => ({
-      t: (key: string) => key,
-    }),
-  };
-});
-
-vi.mock('@/composables/useTranslation', () => ({
-  __esModule: true,
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
+import { ref } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
 
 import StatusBadge from '@/modules/staking/sora/components/StatusBadge.vue';
+import { tokenLogoStub } from '@tests/stubs/walletComponents';
 
-describe('StatusBadge.vue', () => {
-  beforeEach(() => {
-    stakingInitializedRef.value = true;
-    maxApyRef.value = 0;
-    rewardAssetRef.value = { symbol: 'VAL' };
-  });
+const maxApy = ref(0);
 
-  it('renders calculating text when APY is zero', () => {
-    const wrapper = mount(StatusBadge);
-    const stub = wrapper.findComponent({ name: 'StatusBadgeSharedStub' });
+vi.mock('@/modules/staking/sora/composables/useSoraStaking', () => ({
+  useSoraStaking: () => ({ maxApy, rewardAsset: ref({ symbol: 'VAL' }) }),
+}));
 
-    expect(stub.exists()).toBe(true);
-    expect(stub.props('apr')).toBe('calculatingText');
-  });
+vi.mock('@/composables/useTranslation', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 
-  it('formats APY when value available', () => {
-    maxApyRef.value = 12.3456;
-    const wrapper = mount(StatusBadge);
-    const stub = wrapper.findComponent({ name: 'StatusBadgeSharedStub' });
-
-    expect(stub.props('apr')).toBe('12.35');
+describe('SORA v2 staking list', () => {
+  it('identifies the reward without guessing account status or a missing yield', async () => {
+    const wrapper = mount(StatusBadge, { global: { stubs: { TokenLogo: tokenLogoStub } } });
+    expect(wrapper.text()).toContain('soraStaking.info.rewardToken');
+    expect(wrapper.text()).toContain('VAL');
+    expect(wrapper.text()).not.toMatch(/APY|APR|calculatingText|demeterFarming/);
+    maxApy.value = 12.34;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.text()).toMatch(/Max\. APY 12\.34%$/);
   });
 });

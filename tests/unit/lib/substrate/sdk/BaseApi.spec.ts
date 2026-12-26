@@ -97,6 +97,23 @@ describe('BaseApi static network fee extrinsics', () => {
     expect(api.NetworkFee.EthBridgeIncoming).toBe('0');
   });
 
+  it('omits an unavailable staking withdrawal fee and accepts a quoted zero on retry', async () => {
+    const api = new BaseApi();
+    const withdrawUnbonded = vi
+      .fn()
+      .mockImplementationOnce(() => {
+        throw new Error('unsupported call shape');
+      })
+      .mockReturnValue({ paymentInfo: async () => ({ partialFee: '0' }) });
+    api.setConnection({ api: { tx: { staking: { withdrawUnbonded } } } } as never);
+
+    await api.calcStaticNetworkFees();
+    expect(api.NetworkFee.StakingWithdrawUnbonded).toBeUndefined();
+    await api.calcStaticNetworkFees();
+    expect(withdrawUnbonded).toHaveBeenCalledWith(0);
+    expect(api.NetworkFee.StakingWithdrawUnbonded).toBe('0');
+  });
+
   it('estimates burn-with-remark fees with a max-size Nexus remark payload', () => {
     const burnTx = { type: 'burn' };
     const remarkTx = { type: 'remark' };

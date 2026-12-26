@@ -314,8 +314,8 @@ vi.mock('@/composables/useLoading', () => ({
 
 vi.mock('@/composables/useTranslation', async () => {
   const english = (await import('@/lang/en.json')).default as Record<string, any>;
-  /** Renders the Security delay notice's English copy with its arguments, so its spec checks the text people read. */
-  const renderApprovalDelay = (key: string, args: Record<string, unknown> = {}): string => {
+  /** Render the actual English notices so tests can check the instructions people read. */
+  const renderNotice = (key: string, args: Record<string, unknown> = {}): string => {
     const message = key.split('.').reduce<any>((node, part) => node?.[part], english);
 
     return typeof message === 'string' ? message.replace(/\{(\w+)\}/g, (_, name) => String(args[name])) : key;
@@ -324,7 +324,7 @@ vi.mock('@/composables/useTranslation', async () => {
   return {
     useTranslation: () => ({
       t: (key: string, args?: Record<string, unknown>) =>
-        key.startsWith('bridgeTransaction.approvalDelay.') ? renderApprovalDelay(key, args) : key,
+        /^bridgeTransaction\.(approvalDelay|failure)\./.test(key) ? renderNotice(key, args) : key,
       tc: (key: string) => key,
     }),
   };
@@ -659,7 +659,7 @@ describe(
         externalHash: '',
         externalBlockId: '',
         blockId: '',
-        errorMessage: 'Recorded attempt status is unknown.',
+        errorMessage: 'Network error: provider payload',
         payload: { startBlock: 100, submissionState: 'unknown' },
       });
       let resolveProcessing!: () => void;
@@ -684,7 +684,9 @@ describe(
       const recovery = wrapper.get('[data-testid="bridge-tracking-recovery"]');
       expect(recovery.text()).toContain('bridgeTransaction.recovery.failedTitle');
       expect(recovery.text()).toContain('bridgeTransaction.recovery.failedDescription');
-      expect(recovery.text()).toContain('Recorded attempt status is unknown.');
+      expect(recovery.text()).toContain(en.bridgeTransaction.failure.connection);
+      expect(wrapper.text()).not.toContain('provider payload');
+      expect(wrapper.find('[data-testid="bridge-failure"]').exists()).toBe(false);
       expect(recovery.get('.transaction-recovery__title').text().trim()).not.toBe('');
       expect(recovery.get('.transaction-recovery__description').text().trim()).not.toBe('');
       expect(wrapper.text()).toContain('bridgeTransaction.statuses.trackingInterrupted');
@@ -721,7 +723,7 @@ describe(
       expect(bridgeStore.removeHistory).not.toHaveBeenCalled();
       expect(recovery.text()).toContain('bridgeTransaction.recovery.resumingTitle');
       expect(recovery.text()).toContain('bridgeTransaction.recovery.resumingDescription');
-      expect(recovery.text()).not.toContain('Recorded attempt status is unknown.');
+      expect(recovery.text()).not.toContain(en.bridgeTransaction.failure.connection);
       expect(resumeButton!.attributes()).toHaveProperty('disabled');
 
       resolveProcessing();
@@ -968,7 +970,7 @@ describe(
       expect(bridgeStore.removeHistory).not.toHaveBeenCalled();
     });
 
-    it.each(['source', 'claim'])(
+    it.each(['source', 'claim', 'reverted claim'])(
       'offers only a requested status check for a signed %s with an uncertain outcome',
       async (part) => {
         const transaction = createTransaction({
@@ -976,7 +978,7 @@ describe(
           externalNetworkType: 'Eth',
           transactionState: part === 'source' ? ETH_BRIDGE_STATES.SORA_REJECTED : ETH_BRIDGE_STATES.EVM_REJECTED,
           status: part === 'source' ? TransactionStatus.Error : TransactionStatus.Finalized,
-          errorMessage: 'raw provider details',
+          errorMessage: part === 'reverted claim' ? 'bridge:reverted' : 'raw provider details',
           to: `0x${'1'.repeat(40)}`,
           hash: part === 'source' ? '' : '0xrequest',
           externalHash: part === 'source' ? '' : '0xclaim',
@@ -993,6 +995,8 @@ describe(
         await flushBridgePromises();
         expect(wrapper.text()).toContain('bridgeTransaction.statuses.trackingInterrupted');
         expect(wrapper.text()).not.toContain('raw provider details');
+        if (part === 'reverted claim') expect(wrapper.text()).toContain(en.bridgeTransaction.failure.reverted);
+        expect(wrapper.find('[data-testid="bridge-failure"]').exists()).toBe(false);
         expect(wrapper.text()).not.toContain('retryText');
         expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();
         const resume = wrapper
@@ -1007,17 +1011,18 @@ describe(
       }
     );
 
-    it.each(['execution', 'Failed', 'Broken'])(
+    it.each(['execution', 'Failed', 'Broken', 'limit'])(
       'keeps a terminal Hashi %s visible without offering another submission',
       async (failure) => {
         const transaction = createTransaction({
           type: 'EthBridgeOutgoing',
           externalNetworkType: 'Eth',
           transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
-          status: failure === 'execution' ? TransactionStatus.Error : TransactionStatus.Finalized,
+          status: ['execution', 'limit'].includes(failure) ? TransactionStatus.Error : TransactionStatus.Finalized,
           blockId: 'source-block',
           externalHash: '',
-          payload: failure === 'execution' ? {} : { hashiRequestFailure: failure },
+          errorMessage: failure === 'limit' ? { section: 'bridgeProxy', name: 'TransferLimitReached' } : 'Cancelled',
+          payload: ['execution', 'limit'].includes(failure) ? {} : { hashiRequestFailure: failure },
         });
         mocks.historyItem.value = transaction;
         mocks.failedState.value = true;
@@ -1028,6 +1033,16 @@ describe(
         const wrapper = mountBridgeTransactionPage();
         await flushBridgePromises();
         expect(wrapper.text()).toContain('bridgeTransaction.statuses.failed');
+        const failureText = en.bridgeTransaction.failure;
+        const guidance = wrapper.get('[data-testid="bridge-failure"]').text();
+        if (failure === 'limit') {
+          expect(guidance).toContain(failureText.limit);
+          expect(guidance).toContain(failureText.wait);
+        } else {
+          expect(guidance).toContain(failure === 'execution' ? failureText.source : failureText.request);
+          expect(guidance).toContain(failureText.support);
+        }
+        expect(guidance).not.toContain(failureText.confirm);
         expect(wrapper.text()).not.toContain('bridgeTransaction.recovery.resume');
         expect(wrapper.text()).not.toContain('retryText');
         expect(wrapper.text()).not.toContain('confirmTransactionText');
@@ -1099,6 +1114,98 @@ describe(
       }
     );
 
+    it.each([
+      ['Cancelled', 'canceled', 'confirm'],
+      ['BRIDGE_EVM_SUBMISSION_LOCK_UNAVAILABLE', 'browser', 'updateBrowser'],
+      ['[Bridge]: Secure cross-tab EVM submission locking is unavailable', 'browser', 'updateBrowser'],
+      ['-32002', 'pending', 'resolvePending'],
+      ['<a href="https://example.invalid/">provider payload</a>', 'unknown', 'checkHistory'],
+      [undefined, 'unknown', 'checkHistory'],
+    ] as const)(
+      'explains a failed unsigned DAI transfer (%s) without requesting a signature',
+      async (errorMessage, reason, action) => {
+        const transaction = createTransaction({
+          type: 'EthBridgeOutgoing',
+          externalNetworkType: 'Eth',
+          transactionState: ETH_BRIDGE_STATES.SORA_REJECTED,
+          symbol: 'DAI',
+          to: `0x${'1'.repeat(40)}`,
+          amount: '1997.209',
+          amount2: '1997.209',
+          errorMessage,
+          txId: '',
+          hash: '',
+          externalHash: '',
+        });
+        mocks.historyItem.value = transaction;
+        mocks.failedState.value = true;
+        mocks.externalNetworkType.value = 'Eth';
+        useWeb3Store().evmAddress = transaction.to;
+        bridgeStore.setHistoryTransaction(transaction.id, mocks.historyItem.value);
+        const wrapper = mountBridgeTransactionPage();
+        await flushBridgePromises();
+        const notice = wrapper.get('[data-testid="bridge-failure"]');
+        expect(notice.attributes('role')).toBe('status');
+        expect(notice.get('strong').text()).toBe(en.bridgeTransaction.failure[reason]);
+        expect(notice.get('p').text()).toBe(en.bridgeTransaction.failure[action]);
+        expect(wrapper.html()).not.toContain('provider payload');
+        if (action === 'checkHistory' || action === 'updateBrowser') {
+          await notice.get('button').trigger('click');
+          expect(mocks.viewHistory).toHaveBeenCalledTimes(1);
+        } else {
+          expect(notice.find('button').exists()).toBe(false);
+        }
+        expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();
+
+        if (reason === 'canceled') {
+          useWeb3Store().evmAddress = '';
+          await nextTick();
+          expect(notice.get('p').text()).toBe(en.bridgeTransaction.failure.reconnect);
+          expect(wrapper.text()).not.toContain('retryText');
+        }
+
+        mocks.failedState.value = false;
+        mocks.successState.value = true;
+        await nextTick();
+        expect(wrapper.find('[data-testid="bridge-failure"]').exists()).toBe(false);
+        wrapper.unmount();
+      }
+    );
+
+    it.each([
+      [undefined, undefined, undefined],
+      ['4001', undefined, 'claim'],
+      ['4001', { evmSubmission: { nonce: 2 } }, 'checkHistory'],
+    ] as const)(
+      'keeps a waiting Ethereum claim separate from a source retry (%j, %j)',
+      async (errorMessage, payload, action) => {
+        const transaction = createTransaction({
+          type: 'EthBridgeOutgoing',
+          externalNetworkType: 'Eth',
+          transactionState: ETH_BRIDGE_STATES.EVM_REJECTED,
+          externalHash: '',
+          to: `0x${'1'.repeat(40)}`,
+          errorMessage,
+          payload,
+        });
+        mocks.historyItem.value = transaction;
+        mocks.failedState.value = true;
+        mocks.waitingForActionState.value = true;
+        mocks.externalNetworkType.value = 'Eth';
+        useWeb3Store().evmAddress = transaction.to;
+        bridgeStore.setHistoryTransaction(transaction.id, mocks.historyItem.value);
+        const wrapper = mountBridgeTransactionPage();
+        await flushBridgePromises();
+        const notice = wrapper.find('[data-testid="bridge-failure"]');
+        if (action) expect(notice.text()).toContain(en.bridgeTransaction.failure[action]);
+        else expect(notice.exists()).toBe(false);
+        expect(wrapper.text()).not.toContain(en.bridgeTransaction.failure.confirm);
+        expect(wrapper.text()).toContain('confirmTransactionText');
+        expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();
+        wrapper.unmount();
+      }
+    );
+
     it('reports a rejected VAL draft as failed and only retries that row on demand', async () => {
       const transaction = createTransaction({
         type: 'EthBridgeOutgoing',
@@ -1124,6 +1231,8 @@ describe(
 
       expect(wrapper.find('.header-icon--error').exists()).toBe(true);
       expect(wrapper.text()).toContain('bridgeTransaction.statuses.failed');
+      expect(wrapper.text()).toContain(en.bridgeTransaction.failure.prompt);
+      expect(wrapper.text()).toContain(en.bridgeTransaction.failure.updateBrowser);
       expect(wrapper.text()).not.toContain('bridgeTransaction.statuses.waitingForConfirmation');
       expect(wrapper.text()).not.toContain('receivedText');
       expect(bridgeStore.handleBridgeTransaction).not.toHaveBeenCalled();

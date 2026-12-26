@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Harap dicatat bahwa itu hanya diperlukan untuk menyetujui token sekali. Jika ekstensi Anda memiliki beberapa permintaan persetujuan token, pastikan untuk hanya mengonfirmasi yang terakhir sambil menolak sisanya.",
         "blocksLeft": "{count} blok kiri...",
+        "failure": {
+            "balance": "Saldo yang tersedia tidak mencukupi",
+            "browser": "Browser ini tidak dapat mencegah pengiriman ganda",
+            "canceled": "Konfirmasi di dompet dibatalkan",
+            "checkBalance": "Periksa saldo token yang dapat digunakan dan sisakan dana yang cukup untuk biaya jaringan.",
+            "checkFee": "Periksa biaya yang tertera di sini dan pastikan dompet pembayar memiliki cukup token untuk membayar biaya tersebut.",
+            "checkHistory": "Periksa riwayat jembatan dan aktivitas dompet. Jika transfer masih tertunda atau sudah selesai, jangan kirim ulang.",
+            "claim": "Periksa dan konfirmasikan hanya klaim di Ethereum untuk transfer ini. Jangan kirim ulang token.",
+            "confirm": "Pilih “Coba lagi”, lalu periksa dan konfirmasikan permintaan di dompet Anda.",
+            "connection": "Koneksi jaringan gagal",
+            "fee": "Dana tidak cukup untuk membayar biaya jaringan",
+            "limit": "Batas transfer melalui jembatan telah tercapai",
+            "liquidity": "Likuiditas jembatan tidak mencukupi",
+            "locked": "Dompet terkunci",
+            "mismatch": "Jembatan tidak dapat memverifikasi detail klaim",
+            "network": "Dompet terhubung ke jaringan yang salah",
+            "pending": "Masih ada permintaan terbuka di dompet",
+            "prompt": "Jendela penandatanganan tidak dapat dibuka",
+            "reconnect": "Buka kunci dompet, hubungkan kembali akun semula, lalu periksa kembali detail transfer.",
+            "request": "Permintaan transfer melalui jembatan gagal",
+            "resolvePending": "Buka dompet dan selesaikan atau tutup permintaan yang tertunda. Periksa aktivitas dompet sebelum mencoba lagi.",
+            "restore": "Hubungkan kembali dan periksa riwayat jembatan serta aktivitas dompet sebelum mencoba lagi.",
+            "reverted": "Jaringan membatalkan transaksi",
+            "source": "Jaringan asal menolak transaksi",
+            "support": "Jangan kirim ulang token. Hubungi tim dukungan dan sertakan hash transaksi atau hash permintaan.",
+            "switchNetwork": "Beralihlah ke jaringan yang ditampilkan untuk transfer ini, lalu hubungkan kembali dompet Anda.",
+            "unknown": "Tidak ada rincian kesalahan yang tercatat",
+            "updateBrowser": "Buka Polkaswap di browser versi terbaru dan periksa riwayat jembatan sebelum mencoba lagi.",
+            "wait": "Tunggu hingga kapasitas tersedia, lalu periksa kembali batas transfer jembatan.",
+            "wallet": "Akun untuk menandatangani transaksi tidak tersedia"
+        },
         "for": " untuk ",
         "networkInfo": {
             "amount": "Jumlah",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Klaim hadiah",
-            "confirm": "Konfirmasikan Taruhan",
-            "more": "Taruhan lebih banyak",
-            "remove": "Hapus taruhan",
-            "withdraw": "Menarik diri dari perjanjian"
+            "claim": "Klaim imbalan",
+            "confirm": "Konfirmasi staking",
+            "more": "Tambah stake",
+            "remove": "Unstake",
+            "withdraw": "Tarik"
         },
         "allWithdrawsDialog": {
-            "information": "Setelah Anda membatalkan staking token, ada periode wajib unstaking selama 7 hari. Setelah periode ini, token Anda tidak akan otomatis dikembalikan ke dompet Anda. Anda harus menyelesaikan prosesnya dengan menarik token Anda secara manual.",
-            "title": "Aktivitas yang tidak mempertaruhkan"
+            "information": "Setelah masa unstaking berakhir, tarik {XOR} agar kembali ke dompet Anda.",
+            "title": "Aktivitas unstaking"
         },
         "claimRewardsDialog": {
             "checkRewards": "Periksa hadiah per era dan validator",
@@ -4504,30 +4535,34 @@
             "controllerAccount": "akun pengontrol"
         },
         "info": {
-            "minimumStake": "Taruhan minimal",
+            "minimumStake": "Minimum staking",
             "nominators": "Nominator",
             "rewarded": "Dihargai",
-            "rewardToken": "Token hadiah",
+            "rewardToken": "Token imbalan",
             "selectedValidators": "Validator terpilih",
             "stakingBalance": "Saldo taruhan",
-            "totalLiquidityStaked": "Total likuiditas yang dipertaruhkan",
-            "unstaking": "Tidak mempertaruhkan",
-            "unstakingPeriod": "Periode yang tidak dipertaruhkan",
+            "totalLiquidityStaked": "Total likuiditas yang di-stake",
+            "unstaking": "Dalam proses unstaking",
+            "unstakingPeriod": "Masa unstaking",
             "validators": "Validator"
         },
         "newStake": {
-            "title": "Mulailah mempertaruhkan"
+            "title": "Mulai staking"
         },
         "overview": {
-            "description": "Stake token {XOR} di {Sora} Network sebagai nominator untuk memvalidasi transaksi dan mendapatkan reward token {VAL}.",
-            "title": "{Sora} Mempertaruhkan"
+            "description": "Pilih validator dan lakukan staking {XOR} untuk memperoleh imbalan dalam {VAL}.",
+            "disconnected": "Akun tidak terhubung",
+            "empty": "Belum ada {XOR} yang di-stake",
+            "ready": "Siap ditarik",
+            "title": "Staking di {Sora} v2",
+            "unavailable": "Saldo staking tidak tersedia"
         },
         "pendingRewardsDialog": {
             "information": "Validator membayar hadiahnya setiap 2-5 hari. Namun, Anda dapat membayarnya sendiri, terutama jika hadiahnya hampir habis masa berlakunya, namun Anda akan membayar biayanya.",
             "noPendingRewards": "Tidak ada imbalan yang tertunda",
             "noSelectedRewards": "Pilih hadiah",
             "payout": "Pembayaran",
-            "title": "Hadiah yang tertunda"
+            "title": "Imbalan yang belum diklaim"
         },
         "selectedValidators": "{count} ( {Max} {max} )",
         "selectValidatorsMode": {
@@ -4610,7 +4645,7 @@
             "return": "Kembali",
             "search": "Mencari...",
             "selectAll": "Pilih semua",
-            "staked": "Dipertaruhkan",
+            "staked": "Di-stake",
             "stakedTooltip": "Total XOR yang dipertaruhkan dengan validator ini, termasuk taruhan validator itu sendiri dan taruhan yang dinominasikan"
         },
         "withdraw": {

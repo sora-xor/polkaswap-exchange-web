@@ -13,6 +13,7 @@ const xorRef = ref({ symbol: 'XOR', decimals: 18, address: 'xor', balance: { tra
 const validatorsRef = ref([{ address: 'validator-1', apy: '0' }]);
 const selectedValidatorsRef = ref([{ address: 'validator-1' }]);
 const stakeAmountRef = ref('0');
+const minimumBondRef = ref<string | null>(null);
 const lockedFundsRef = ref(new FPNumber(0));
 const availableFundsRef = ref(new FPNumber(10));
 const bondAndNominateMock = vi.fn();
@@ -44,6 +45,9 @@ vi.mock('@/modules/staking/sora/composables/useSoraStaking', () => ({
       selectedValidatorsRef.value = value as typeof selectedValidatorsRef.value;
     },
     lockedFunds: computed(() => lockedFundsRef.value),
+    minNominatorBond: minimumBondRef,
+    minNominatorBondAvailable: computed(() => minimumBondRef.value !== null),
+    minNominatorBondFormatted: computed(() => FPNumber.fromCodecValue(minimumBondRef.value ?? '0').toString()),
     availableFunds: computed(() => availableFundsRef.value),
     stakeAmount: computed({
       get: () => stakeAmountRef.value,
@@ -155,7 +159,7 @@ const mountComponent = (mode: StakeDialogMode) =>
             title: { type: String, default: '' },
           },
           emits: ['update:visible'],
-          template: '<div class="dialog-base-stub"><slot /></div>',
+          template: '<div class="dialog-base-stub" :data-title="title"><slot /></div>',
         },
         's-card': { template: '<div class="s-card-stub"><slot /></div>' },
         's-button': { template: '<button class="s-button-stub"><slot /></button>' },
@@ -173,6 +177,7 @@ describe('StakeDialog.vue', () => {
     });
     selectedValidatorsRef.value = [{ address: 'validator-1' }];
     stakeAmountRef.value = '0';
+    minimumBondRef.value = null;
     lockedFundsRef.value = new FPNumber(0);
     availableFundsRef.value = new FPNumber(10);
     networkFees.value = { [Operation.StakingBondExtra]: '5', [Operation.StakingUnbond]: '6' };
@@ -213,6 +218,28 @@ describe('StakeDialog.vue', () => {
     expect(bondAndNominateMock).toHaveBeenCalledTimes(1);
     expect(wrapper.emitted('confirm')).toBeTruthy();
 
+    wrapper.unmount();
+  });
+
+  it('keeps the add-to-bond title when the whole position is unstaking', () => {
+    const wrapper = mountComponent(StakeDialogMode.ADD);
+    expect(wrapper.get('.dialog-base-stub').attributes('data-title')).toBe('soraStaking.actions.more');
+    wrapper.unmount();
+  });
+
+  it('shows and enforces the initial nomination minimum down to the smallest token unit', async () => {
+    minimumBondRef.value = '1000000000000000001';
+    const wrapper = mountComponent(StakeDialogMode.NEW);
+    await flushPromises();
+    const input = wrapper.getComponent({ name: 'TokenInputStub' });
+    input.vm.$emit('update:modelValue', '1');
+    await wrapper.vm.$nextTick();
+    const button = wrapper.get('.action-button');
+    expect(button.text()).toContain('soraStaking.info.minimumStake 1.000000000000000001');
+    expect(button.attributes('disabled')).toBeDefined();
+    input.vm.$emit('update:modelValue', '1.000000000000000001');
+    await wrapper.vm.$nextTick();
+    expect(button.attributes('disabled')).toBeUndefined();
     wrapper.unmount();
   });
 

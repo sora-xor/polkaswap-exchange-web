@@ -5,7 +5,7 @@
     :label="label + ' · ' + t('chartStatistics.shocks')"
     :options="options"
     :size="size"
-    :playable="eligible"
+    :eligible="eligible"
     :description="description"
     :method="t('chartStatistics.shockHint', { count: size })"
     windowed

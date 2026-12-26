@@ -7,7 +7,7 @@
     :offset="lag"
     :options="options"
     :size="size"
-    :playable="playable"
+    :eligible="eligible"
     :description="description"
     :label="labels.join(' × ')"
     :method="t('chartStatistics.moveHint') + ' ' + t('chartStatistics.jointHint')"
@@ -129,7 +129,7 @@ const byFactor = factors.map((n) => computed(() => jointShocks(props.x, props.y,
 const results = computed(() => byFactor[factor.value - 2].value);
 const row = computed(() => jointTimeline(results.value[lag.value + 3]));
 const profile = computed(() => jointProfile(results.value));
-const playable = computed(() => row.value.pairs.map((pair) => pair.eligible));
+const eligible = computed(() => row.value.pairs.map((pair) => pair.eligible));
 const flagged = computed(() => row.value.pairs.flatMap((pair, i) => (pair.same !== null ? [i] : [])));
 const tally = computed(() => (row.value.tests ? row.value.both + ' / ' + row.value.tests : '—'));
 

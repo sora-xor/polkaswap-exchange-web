@@ -89,6 +89,37 @@ describe('Connection', () => {
     vi.useRealTimers();
   });
 
+  it('shares a speculative runtime import with open without starting a socket during selection', async () => {
+    const { WsProvider, runtime } = mockRuntime();
+    let finish!: (value: typeof runtime) => void;
+    const load = vi.fn(() => new Promise<typeof runtime>((resolve) => (finish = resolve)));
+    const connection = new Connection(load);
+    connection.preloadRuntime();
+    connection.preloadRuntime();
+    await Promise.resolve();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(connection.loading).toBe(false);
+    expect(WsProvider).not.toHaveBeenCalled();
+    const opening = connection.open('wss://chosen.example');
+    finish(runtime);
+    await opening;
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(WsProvider).toHaveBeenCalledTimes(1);
+    await connection.close();
+  });
+
+  it('recovers when the optional runtime import failed during selection', async () => {
+    const { runtime, WsProvider } = mockRuntime();
+    const load = vi.fn(async () => runtime).mockRejectedValueOnce(new Error('offline'));
+    const connection = new Connection(load);
+    connection.preloadRuntime();
+    await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+    await connection.open('wss://chosen.example');
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(WsProvider).toHaveBeenCalledTimes(1);
+    await connection.close();
+  });
+
   it('loads the runtime on first open and reuses it across node switches', async () => {
     const { ApiPromise, WsProvider, runtime } = mockRuntime();
     const load = vi.fn(async () => runtime);

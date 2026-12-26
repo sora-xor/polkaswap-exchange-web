@@ -102,9 +102,20 @@
       </div>
       <div class="workspace" :class="{ automatic: smartView }">
         <section v-if="smartView" class="smart-overview" data-testid="practice-smart-overview">
-          <h5>{{ t('bots.simpleSetup.howItWorks') }}</h5>
+          <h5>{{ t('bots.playground.chartTitle') }}</h5>
           <p>{{ t('bots.studio.recipes.' + recipe + '.idea') }}</p>
-          <p v-for="key in quoteTermKeys(selected.candidate.quotePolicy)" :key="key">{{ t(key) }}</p>
+          <QuantEquity
+            v-if="smartEquity.length"
+            data-testid="practice-equity"
+            :points="smartEquity"
+            :fills="selected.replay.fills"
+            :folds="[]"
+            :capital="selected.capital"
+            :locale="locale"
+            :strategy-label="idea(recipe)"
+            :price-label="t('bots.quant.priceChange', { symbol: selected.output.symbol })"
+            :aria-label="t('bots.playground.chartTitle')"
+          />
           <div class="bid-heading">
             <strong>{{ t('bots.strategy') }}</strong>
             <strong>{{ t('bots.studio.chart.buys') }}</strong>
@@ -192,12 +203,7 @@
                 t('bots.studio.costGuard')
               }}</template>
             </p>
-            <template v-if="!smartView && selected.candidate.exitFloor === 'quote-target'">
-              <p v-for="key in quoteTermKeys(selected.candidate.quotePolicy)" :key="key" class="exit-check">
-                {{ t(key) }}
-              </p>
-            </template>
-            <p v-else-if="selected.candidate.exitFloor === 'lot-cost'" class="exit-check">
+            <p v-if="selected.candidate.exitFloor === 'lot-cost'" class="exit-check">
               {{ t('bots.studio.lotCost') }}
             </p>
             <p class="period">
@@ -368,6 +374,9 @@
             </section>
           </div>
           <div class="actions">
+            <p v-if="recipe === STUDIO_SMART_RECIPE" data-testid="practice-risk">
+              {{ t('bots.smartLaunch.risk') }} {{ t('bots.smartLaunch.depthRisk') }}
+            </p>
             <p v-if="error" role="alert">{{ t(error) }}</p>
             <p v-if="quote" data-testid="practice-review">{{ t('bots.lab.createBotNote') }}</p>
             <button
@@ -382,6 +391,15 @@
           </div>
         </div>
       </div>
+      <details
+        v-if="selected.candidate.exitFloor === 'quote-target'"
+        :key="recipe"
+        class="limits"
+        data-testid="practice-limits"
+      >
+        <summary>{{ t('bots.tradingLimits') }} · {{ idea(recipe) }}</summary>
+        <p v-for="key in quoteTermKeys(selected.candidate.quotePolicy)" :key="key">{{ t(key) }}</p>
+      </details>
       <footer>
         <span>{{ t('bots.simpleResults.historicalNote') }}</span>
         <span v-if="evidence">{{ t('bots.research.liveFeeNote', { block: evidence.blockNumber }) }}</span>
@@ -399,7 +417,12 @@ import { PageNames } from '@/consts/navigation';
 import { FPNumber } from '@/lib/substrate/math';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { fromCodec } from '@/features/bot-trading/amounts';
-import { QUANT_FEE_BUDGET_XOR, type QuantLoopResult, type QuantMarket } from '@/features/bot-trading/quant-loop';
+import {
+  QUANT_FEE_BUDGET_XOR,
+  type QuantEquityPoint,
+  type QuantLoopResult,
+  type QuantMarket,
+} from '@/features/bot-trading/quant-loop';
 import { QUANT_SESSION_DAYS, quantDenomination, type QuantDeployPayload } from '@/features/bot-trading/quant-deploy';
 import {
   encodeStudioLink,
@@ -416,6 +439,7 @@ import {
   type PracticeRow,
 } from '@/features/bot-trading/quant-practice';
 import { practicePaperPayload, practiceTemplate } from '@/features/bot-trading/quant-practice-paper';
+import QuantEquity from './QuantEquity.vue';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
 import type { BotAsset, BotDefinition } from '@/features/bot-trading/types';
 
@@ -575,6 +599,21 @@ const selected = computed(() => {
   return rows?.find((row) => row.state.recipe === chosenRecipe.value) ?? rows?.[0];
 });
 const smartView = computed(() => view.value !== 'compare' && selected.value?.state.recipe === view.value);
+
+/** Pair the simulated portfolio with the exact DAI closes from the same verified hourly window. */
+const smartEquity = computed(() => {
+  const pool = route.value?.outputPool;
+  const row = selected.value;
+  if (!smartView.value || !row || !pool) return [];
+  const points: QuantEquityPoint[] = [];
+  for (const point of row.replay.equity) {
+    const index = (point.timestamp - pool.timestamps[0]) / 3_600_000;
+    const close = pool.closeUnits[index];
+    if (pool.timestamps[index] !== point.timestamp || !close) return [];
+    points.push({ ...point, price: fromCodec(close.toString(), 36) });
+  }
+  return points;
+});
 
 /** Return to Smart without changing the pair, period or amount. */
 function showSmart(): void {
@@ -1218,6 +1257,7 @@ meter {
     background: var(--q-pink);
   }
 }
+.limits,
 .fills {
   margin-top: 8px;
   summary {
@@ -1229,6 +1269,14 @@ meter {
   summary:focus-visible {
     outline: 2px solid var(--q-pink);
   }
+}
+.limits p {
+  margin: 8px 0 16px;
+  white-space: pre-line;
+  line-height: 1.6;
+  max-width: 85ch;
+}
+.fills {
   ol {
     list-style: none;
     padding: 0;
@@ -1295,17 +1343,6 @@ footer {
     border: 0;
     padding-inline-start: 0;
   }
-  .automatic {
-    .detail {
-      display: contents;
-    }
-    .smart-overview {
-      grid-row: 2;
-    }
-    .actions {
-      grid-row: 3;
-    }
-  }
   .comparison {
     max-height: 286px;
   }
@@ -1314,7 +1351,11 @@ footer {
   }
 }
 @container (max-width: 600px) {
-  .trace,
+  .trace {
+    display: block;
+    width: min(100%, 80px);
+    margin-bottom: 4px;
+  }
   .drop {
     display: none;
   }
@@ -1348,10 +1389,12 @@ footer {
     }
   }
   .value-mode:not(.strategy-mode) {
-    flex-direction: column;
+    width: 100%;
     button {
+      flex: 1 1 auto;
       min-height: 40px;
-      text-align: start;
+      min-width: 0;
+      padding-inline: 6px;
     }
   }
   .fees {
@@ -1371,7 +1414,7 @@ footer {
   }
 }
 @container (max-width: 245px) {
-  .strategy-mode {
+  .value-mode {
     flex-direction: column;
   }
   .controls {

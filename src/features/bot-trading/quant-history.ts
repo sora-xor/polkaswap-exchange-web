@@ -17,19 +17,30 @@ const ASSETS = [XOR, VAL, PSWAP, DAI, ETH, XSTUSD, XST].map(({ address, symbol, 
 }));
 const METADATA = Object.fromEntries(ASSETS.map(({ address, symbol, decimals }) => [address, { symbol, decimals }]));
 const PAGE_HOURS = 100;
+// Each alias stays within the indexer's 100-row limit. At most 28 aliases share a request.
+const PAGES_PER_REQUEST = 4;
 type Explorer = PolkaswapIndexer['services']['explorer'];
 type Page = Record<string, { pageInfo: { hasNextPage: boolean }; edges: { node: IndexedPoolHistoryRow }[] }>;
 
-// The seven aliases are fixed SDK symbols. All request parameters travel as GraphQL variables.
-const HourlyPools =
-  gql<Page>(`query QuantHourlyPools(${ASSETS.map((a) => '$' + a.symbol + ': AssetSnapshotFilter!').join(', ')}) {
-  ${ASSETS.map(
-    (a) => `${a.symbol}: assetSnapshots(first: 100, filter: $${a.symbol}, orderBy: [TIMESTAMP_ASC]) {
-    pageInfo { hasNextPage }
-    edges { node { timestamp denominator closeEvidence } }
-  }`
-  ).join('\n')}
-}`);
+/** Derive GraphQL names only from fixed SDK symbols and the page position. */
+function alias(symbol: string, page: number): string {
+  return page === 0 ? symbol : `${symbol}_${page}`;
+}
+
+/** Build the four bounded query shapes once. All filter values remain GraphQL variables. */
+const queries = Array.from({ length: PAGES_PER_REQUEST }, (_, index) => {
+  const names = Array.from({ length: index + 1 }, (_, page) => ASSETS.map(({ symbol }) => alias(symbol, page))).flat();
+  return gql<Page>(`query QuantHourlyPools(${names.map((name) => '$' + name + ': AssetSnapshotFilter!').join(', ')}) {
+    ${names
+      .map(
+        (name) => `${name}: assetSnapshots(first: ${PAGE_HOURS}, filter: $${name}, orderBy: [TIMESTAMP_ASC]) {
+      pageInfo { hasNextPage }
+      edges { node { timestamp denominator closeEvidence } }
+    }`
+      )
+      .join('\n')}
+  }`);
+});
 
 /**
  * Release a stalled read so automatic retries can run. The indexer client is shared with
@@ -47,35 +58,62 @@ async function boundedRead<T>(task: Promise<T>): Promise<T> {
   }
 }
 
-/** Query a bounded range independently so a duplicate or truncated page cannot silently shift another hour. */
-async function loadPage(
-  session: Explorer,
-  denominator: string,
-  startAt: number,
-  endAt: number
-): Promise<IndexedQuantRow[]> {
-  const variables = Object.fromEntries(
-    ASSETS.map(({ address, symbol }) => [
-      symbol,
-      {
-        assetId: { equalTo: address },
-        type: { equalTo: 'HOUR' },
-        timestamp: { greaterThanOrEqualTo: startAt / 1000, lessThanOrEqualTo: endAt / 1000 - 1 },
-      },
-    ])
-  );
-  const data = await boundedRead(session.request(HourlyPools, variables));
-  const rows = new Map<string, IndexedPoolHistoryRow[]>();
-  for (const { address, symbol } of ASSETS) {
-    const page = data?.[symbol];
-    if (page?.pageInfo?.hasNextPage !== false || !Array.isArray(page.edges) || page.edges.length > PAGE_HOURS)
-      throw new Error('bots.errors.history');
-    rows.set(
-      address,
-      page.edges.map(({ node }) => node)
-    );
+type DecodeBatch = (denominator: string) => IndexedQuantRow[];
+
+/** Fetch only public data. Delay decoding until the connected node has confirmed its denomination. */
+async function loadBatch(session: Explorer, startAt: number, endAt: number): Promise<DecodeBatch> {
+  const ranges: Array<{ startAt: number; endAt: number }> = [];
+  for (let from = startAt; from < endAt; from += PAGE_HOURS * HOUR) {
+    ranges.push({ startAt: from, endAt: Math.min(endAt, from + PAGE_HOURS * HOUR) });
   }
-  return parseIndexedQuantRows(rows, ASSETS, { startAt, endAt, genesisHash: GENESIS, denominator });
+  const variables = Object.fromEntries(
+    ranges.flatMap((range, index) =>
+      ASSETS.map(({ address, symbol }) => [
+        alias(symbol, index),
+        {
+          assetId: { equalTo: address },
+          type: { equalTo: 'HOUR' },
+          timestamp: { greaterThanOrEqualTo: range.startAt / 1000, lessThanOrEqualTo: range.endAt / 1000 - 1 },
+        },
+      ])
+    )
+  );
+  const data = await boundedRead(session.request(queries[ranges.length - 1], variables));
+  return (denominator) =>
+    ranges.flatMap((range, index) => {
+      const rows = new Map<string, IndexedPoolHistoryRow[]>();
+      for (const { address, symbol } of ASSETS) {
+        const page = data?.[alias(symbol, index)];
+        if (page?.pageInfo?.hasNextPage !== false || !Array.isArray(page.edges) || page.edges.length > PAGE_HOURS)
+          throw new Error('bots.errors.history');
+        rows.set(
+          address,
+          page.edges.map(({ node }) => node)
+        );
+      }
+      return parseIndexedQuantRows(rows, ASSETS, { ...range, genesisHash: GENESIS, denominator });
+    });
+}
+
+/** Keep the bounded batch order independent of network completion order. */
+function fetchBatches(session: Explorer, cursor: number, endAt: number): Promise<DecodeBatch[]> {
+  const requests: Promise<DecodeBatch>[] = [];
+  const span = PAGES_PER_REQUEST * PAGE_HOURS * HOUR;
+  for (let from = cursor; from < endAt; from += span) {
+    requests.push(loadBatch(session, from, Math.min(endAt, from + span)));
+  }
+  return Promise.all(requests);
+}
+
+interface OpeningRead {
+  valid: boolean;
+  batch?: {
+    explorer: Explorer;
+    session: Explorer;
+    client: Explorer['client'];
+    endAt: number;
+    task: Promise<DecodeBatch[]>;
+  };
 }
 
 /**
@@ -86,8 +124,52 @@ export function createQuantHistoryLoader() {
   let cached: { key: string; client: Explorer['client']; rows: IndexedQuantRow[] } | undefined;
   let pending: { key: string; client: Explorer['client']; task: Promise<string> } | undefined;
 
+  let opening: OpeningRead | undefined;
+
+  /** Warm only a first dashboard visit, sharing the raw response with any concurrent verified reader. */
+  return async function fetchHistory(mode?: 'dashboard'): Promise<string> {
+    if (mode !== 'dashboard' || cached || pending || opening) return verifiedHistory();
+    const read: OpeningRead = { valid: true };
+    opening = read;
+    let stop: (() => void) | undefined;
+
+    /** Only the public indexer may run ahead of RPC. Configuration changes permanently revoke this attempt. */
+    function considerSource(ready: boolean): void {
+      if (read.batch && !ready) read.valid = false;
+      if (!ready || read.batch || pending || cached) return;
+      try {
+        const explorer = getCurrentIndexer()?.services.explorer;
+        if (!explorer?.initClient()) return;
+        const session = explorer.captureNetworkOnly();
+        const client = session.client;
+        const endAt = quantCloseAt(Date.now());
+        const task = fetchBatches(session, endAt - QUANT_HISTORY_HOURS * HOUR, endAt);
+        // A rejected node identity may discard this task before verifiedHistory awaits it.
+        void task.catch(() => undefined);
+        read.batch = { explorer, session, client, endAt, task };
+      } catch {
+        // A client still initializing will be checked again after the node is ready.
+      }
+    }
+
+    void import('./quant-dashboard-source')
+      .then(({ watchDashboardSource }) => {
+        if (opening === read && !pending && !cached) stop = watchDashboardSource(GENESIS, considerSource);
+      })
+      .catch(() => {
+        // Optional initialization must never prevent the normal verified path.
+      });
+    try {
+      return await verifiedHistory();
+    } finally {
+      read.valid = false;
+      stop?.();
+      opening = undefined;
+    }
+  };
+
   /** Bind the current RPC, denomination, indexer and completed interval before sharing any work. */
-  return async function fetchHistory(): Promise<string> {
+  async function verifiedHistory(): Promise<string> {
     const identity = await boundedRead(readHistoryIdentity());
     const endAt = quantCloseAt(Date.now());
     const startAt = endAt - QUANT_HISTORY_HOURS * HOUR;
@@ -100,45 +182,42 @@ export function createQuantHistoryLoader() {
     const client = session.client;
     const key = identity.key;
     const requestKey = JSON.stringify([key, endAt]);
+    const read = opening;
+    const batch = read?.batch;
     if (pending?.key === requestKey && pending.client === client) return pending.task;
 
     /** An endpoint change or a newly due close invalidates the whole in-flight study. */
     const check = () => {
       identity.assertCurrent();
       session.captureNetworkOnly();
-      if (getCurrentIndexer()?.services.explorer !== explorer || quantCloseAt(Date.now()) !== endAt)
+      if (batch) {
+        if (!read?.valid || batch.client !== client || batch.endAt !== endAt || batch.explorer !== explorer)
+          throw new Error('bots.errors.stale');
+        batch.session.captureNetworkOnly();
+      }
+      if (
+        session.client !== client ||
+        getCurrentIndexer()?.services.explorer !== explorer ||
+        quantCloseAt(Date.now()) !== endAt
+      )
         throw new Error('bots.errors.stale');
     };
 
     /** Bound cold loads to three simultaneous reads. Hourly refreshes need just one small query. */
     async function load(denominator: string): Promise<string> {
       check();
+      // Another reader can finish the same full batch while the dashboard is still binding its RPC.
       const retained =
-        cached?.key === key && cached.client === client
+        !batch && cached?.key === key && cached.client === client
           ? cached.rows.filter((row) => row.timestamp > startAt && row.timestamp <= endAt)
           : [];
       const overlap = retained.pop();
-      let cursor = overlap ? overlap.timestamp - HOUR : startAt;
+      const cursor = overlap ? overlap.timestamp - HOUR : startAt;
       if (retained.length && retained[0].timestamp !== startAt + HOUR) throw new Error('bots.errors.history');
-      const pages: IndexedQuantRow[][] = [];
-      let stopped = false;
-      const read = async () => {
-        while (!stopped && cursor < endAt) {
-          check();
-          const from = cursor;
-          cursor = Math.min(endAt, cursor + PAGE_HOURS * HOUR);
-          const index = pages.length;
-          pages.push([]);
-          pages[index] = await loadPage(session, denominator, from, cursor);
-        }
-      };
-      try {
-        await Promise.all([read(), read(), read()]);
-      } finally {
-        stopped = true;
-      }
+      const batches = await (batch?.task ?? fetchBatches(session, cursor, endAt));
       check();
-      const fresh = pages.flat();
+      const fresh = batches.flatMap((decode) => decode(denominator));
+      check();
       if (overlap && JSON.stringify(overlap) !== JSON.stringify(fresh[0])) {
         cached = undefined;
         throw new Error('bots.errors.stale');
@@ -174,7 +253,7 @@ export function createQuantHistoryLoader() {
     } finally {
       if (pending?.task === task) pending = undefined;
     }
-  };
+  }
 }
 
 /** A shared session prevents opening Studio from duplicating a full research download. */

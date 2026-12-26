@@ -71,6 +71,25 @@
         :label="t('bridgeTransaction.networkInfo.status')"
         :value="transactionStatus"
       ></info-line>
+      <div
+        v-if="failureGuidance"
+        class="transaction-failure"
+        data-testid="bridge-failure"
+        role="status"
+        aria-atomic="true"
+      >
+        <strong>{{ failureGuidance.reason }}</strong>
+        <p>{{ failureGuidance.action }}</p>
+        <s-button
+          v-if="failureGuidance.showHistory"
+          type="secondary"
+          size="small"
+          class="transaction-failure__history"
+          @click="handleViewTransactionsHistory"
+        >
+          {{ t('bridgeHistory.showHistory') }}
+        </s-button>
+      </div>
       <div v-if="isApprovalDelayShown" class="transaction-approval-delay" data-testid="bridge-approval-delay">
         <strong class="transaction-approval-delay__title">{{ t('bridgeTransaction.approvalDelay.title') }}</strong>
         <p class="transaction-approval-delay__description">
@@ -269,6 +288,7 @@ import {
   hasInsufficientXorForFee,
 } from '@/utils';
 import { isUnsignedTx } from '@/utils/bridge/common/utils';
+import { bridgeFailureActions, bridgeFailureReason, type BridgeFailureKey } from '@/utils/bridge/common/failure';
 import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 import { hasTerminalHashiFailure, hasUnknownHashiSubmission } from '@/utils/bridge/eth/recovery';
 import { areBridgeExternalAccountsEqual } from '@/utils/bridge/common/account';
@@ -276,7 +296,6 @@ import { subBridgeApi } from '@/utils/bridge/sub/api';
 import {
   isDisplayOnlyRecoveredSubBridgeHistory,
   SubBridgeAuthoritativeStatus,
-  SubBridgeReconciliationErrorCode,
   type SubBridgeRecoveryPayload,
 } from '@/utils/bridge/sub/reconciliation';
 import { hasSubBridgeIncomingSubmissionEvidence, hasSubBridgeIncomingTrackingEvidence } from '@/utils/bridge/sub/utils';
@@ -306,10 +325,6 @@ type LinkData = {
 type AddressLinkData = LinkData & {
   direction: string;
   ariaLabel: string;
-};
-
-type BridgeTransactionWithFailure = IBridgeTransaction & {
-  errorMessage?: unknown;
 };
 
 defineOptions({
@@ -556,6 +571,16 @@ const showTrackingRecovery = computed(
     isTerminalBridgeRecovery.value ||
     (resumeRequested.value && !isTxCompleted.value)
 );
+const fundingErrorKey = computed(() =>
+  tonswapBridgeFailureTranslation(tx.value?.errorMessage, fundingPurpose.value ?? 'ts')
+);
+const failureReason = computed(() => {
+  const reason = bridgeFailureReason(tx.value?.errorMessage);
+  // Restored chain results supersede any earlier wallet or provider error on this row.
+  if (!isTerminalHashiFailure.value) return reason;
+  if (tx.value?.payload?.hashiRequestFailure) return 'request';
+  return ['balance', 'limit', 'liquidity'].includes(reason) ? reason : 'source';
+});
 const trackingRecoveryTitle = computed(() => {
   if (resumeRequested.value) return t('bridgeTransaction.recovery.resumingTitle');
   if (bridgeRecoveryStatus.value === SubBridgeAuthoritativeStatus.Refunded) {
@@ -581,22 +606,11 @@ const trackingRecoveryDescription = computed(() => {
   return t('bridgeTransaction.recovery.failedDescription');
 });
 const trackingRecoveryError = computed(() => {
-  if (
-    resumeRequested.value ||
-    isTerminalBridgeRecovery.value ||
-    requiresManualBridgeRecovery.value ||
-    isSourceStatusCheck.value ||
-    isClaimStatusCheck.value
-  )
-    return '';
-
-  const errorMessage = (tx.value as BridgeTransactionWithFailure | null)?.errorMessage;
-  const fundingErrorKey = tonswapBridgeFailureTranslation(errorMessage, fundingPurpose.value ?? 'ts');
-  if (fundingErrorKey) return t(fundingErrorKey);
-
-  if (Object.values(SubBridgeReconciliationErrorCode).some((code) => code === errorMessage)) return '';
-
-  return typeof errorMessage === 'string' ? errorMessage.trim() : '';
+  if (resumeRequested.value || isTerminalBridgeRecovery.value || requiresManualBridgeRecovery.value) return '';
+  if (fundingErrorKey.value) return t(fundingErrorKey.value);
+  // A saved hash needs a status check even if the provider later reports a canceled prompt.
+  if (failureReason.value === 'unknown' || failureReason.value === 'canceled') return '';
+  return t(`bridgeTransaction.failure.${failureReason.value}`);
 });
 
 const headerIconClasses = computed(() => {
@@ -727,6 +741,35 @@ const confirmationButtonDisabled = computed(() => {
     isInsufficientEvmNativeTokenForFee.value ||
     isTxPending.value
   );
+});
+
+/** Only suggest confirmation when the matching wallet action is available on this row. */
+const failureAction = computed<BridgeFailureKey>(() => {
+  const row = tx.value;
+  const reason = failureReason.value;
+  if (!row || row.payload?.evmSubmission) return 'checkHistory';
+  if (reason !== 'canceled') return bridgeFailureActions[reason];
+  if (isAnotherExternalAddress.value) return 'reconnect';
+  if (isExternalNetworkUnavailable.value) return 'switchNetwork';
+  if (isInsufficientBalance.value) return 'checkBalance';
+  if (isInsufficientXorForFee.value || isInsufficientEvmNativeTokenForFee.value) return 'checkFee';
+  if (confirmationButtonDisabled.value) return 'checkHistory';
+  if (row.type === Operation.EthBridgeOutgoing && isTxWaiting.value) return 'claim';
+  if (!txIsUnsigned.value || row.txId || row.hash || row.externalHash || row.blockId || row.externalBlockId)
+    return 'checkHistory';
+  return bridgeFailureActions[reason];
+});
+
+/** A recovered claim can be waiting for its first signature without any failure. */
+const failureGuidance = computed(() => {
+  const row = tx.value;
+  if (!row || !isTxFailed.value || showTrackingRecovery.value || isDisplayOnlyRecoveredHistory.value) return null;
+  if (isTxWaiting.value && !row.errorMessage) return null;
+  return {
+    reason: fundingErrorKey.value ? t(fundingErrorKey.value) : t(`bridgeTransaction.failure.${failureReason.value}`),
+    action: t(`bridgeTransaction.failure.${failureAction.value}`),
+    showHistory: ['checkHistory', 'updateBrowser', 'restore'].includes(failureAction.value),
+  };
 });
 
 const externalNetworkName = computed(() => {
@@ -1220,6 +1263,10 @@ $network-title-max-width: 250px;
     &.el-loading-parent--relative .transaction-content {
       min-height: $bridge-height;
     }
+    :deep(.page-header-title) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
   }
   &-content .el-button,
   &-container .s-typography-button--large {
@@ -1280,6 +1327,7 @@ $network-title-max-width: 250px;
     margin-top: $inner-spacing-medium;
     font-size: var(--s-font-size-mini);
   }
+  &-failure,
   &-approval-delay {
     display: flex;
     flex-flow: column nowrap;
@@ -1289,7 +1337,29 @@ $network-title-max-width: 250px;
     background-color: var(--s-color-base-background);
     line-height: var(--s-line-height-mini);
     text-align: start;
+  }
+  &-failure {
+    border-inline-start: 3px solid var(--s-color-status-error);
+    color: var(--s-color-base-content-primary);
+    overflow-wrap: anywhere;
+    line-height: 1.4;
 
+    p {
+      margin: 0;
+      font-size: var(--s-font-size-small);
+    }
+
+    .transaction-failure__history {
+      align-self: flex-start;
+      width: auto;
+      max-width: 100%;
+      margin-top: 0;
+      white-space: normal;
+      text-align: start;
+    }
+  }
+
+  &-approval-delay {
     &__title {
       text-transform: uppercase;
       font-weight: 600;

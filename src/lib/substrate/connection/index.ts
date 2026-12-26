@@ -1,3 +1,4 @@
+import { initialMetadata } from './metadata';
 import type { ApiPromise } from '@polkadot/api';
 import type { WsProvider } from '@polkadot/rpc-provider';
 import type { ApiInterfaceEvents, ApiOptions } from '@polkadot/api/types';
@@ -39,6 +40,7 @@ class Connection {
   public loading = false;
 
   private runtime: ConnectionRuntime | (() => Promise<ConnectionRuntime>);
+  private preload?: Promise<ConnectionRuntime>;
   private cancelRun?: VoidFunction;
   private pendingOperations = 0;
 
@@ -47,6 +49,16 @@ class Connection {
   /** Accept a lazy chain runtime or the constructors supplied by an existing adapter. */
   constructor(...args: [load: () => Promise<ConnectionRuntime>] | [typeof ApiPromise, typeof WsProvider, ApiOptions]) {
     this.runtime = args.length === 1 ? args[0] : { ApiPromise: args[0], WsProvider: args[1], apiOptions: args[2] };
+  }
+
+  /** Download the lazy RPC runtime during node selection without creating a provider. */
+  public preloadRuntime(): void {
+    if (typeof this.runtime !== 'function' || this.preload) return;
+    const pending = Promise.resolve().then(this.runtime);
+    this.preload = pending;
+    void pending.catch(() => {
+      if (this.preload === pending) this.preload = undefined;
+    });
   }
 
   /** A cancelled attempt can finish after the next node has started opening. */
@@ -78,7 +90,10 @@ class Connection {
         if (this.cancelRun !== cancel) throw new Error('Connection cancelled');
       }
       if (typeof this.runtime === 'function') {
-        const runtime = await Promise.race([this.runtime(), cancelled]);
+        // Only this attempt consumes the preload. A cancelled or timed-out open can retry.
+        const pending = this.preload ?? this.runtime();
+        this.preload = undefined;
+        const runtime = await Promise.race([pending, cancelled]);
         // Closing or switching nodes can coincide with the import resolving.
         if (this.cancelRun !== cancel) throw new Error('Connection cancelled');
         this.runtime = runtime;
@@ -113,30 +128,36 @@ class Connection {
     // balance) and pools vanish until reload. `null` disables expiry; capacity still bounds it.
     const provider = new WsProvider(endpoint, providerAutoConnectMs, {}, undefined, undefined, null);
 
-    this.api = new ApiPromise({ ...apiOptions, provider, noInitWarn: true });
-    this.endpoint = endpoint;
-
-    const apiInstance = this.api;
-    let apiReadyPromise: Promise<unknown>;
-
+    const options = { ...apiOptions, provider, noInitWarn: true };
+    const releaseMetadata = initialMetadata(endpoint, provider, options);
     try {
-      apiReadyPromise = apiInstance[apiConnectionPromise];
-    } catch (error) {
-      console.warn(`[Connection] Failed to access ${apiConnectionPromise} on ApiPromise`, error);
-      apiReadyPromise = apiInstance.isReady;
+      this.api = new ApiPromise(options);
+      this.endpoint = endpoint;
+
+      const apiInstance = this.api;
+      let apiReadyPromise: Promise<unknown>;
+
+      try {
+        apiReadyPromise = apiInstance[apiConnectionPromise];
+      } catch (error) {
+        console.warn(`[Connection] Failed to access ${apiConnectionPromise} on ApiPromise`, error);
+        apiReadyPromise = apiInstance.isReady;
+      }
+
+      if (!apiReadyPromise) throw new Error('Connection readiness unavailable');
+
+      eventListeners.forEach(([eventName, eventHandler]) => {
+        this.addEventListener(eventName, eventHandler);
+      });
+
+      if (!providerAutoConnectMs) {
+        apiInstance.connect();
+      }
+
+      await Promise.race([apiReadyPromise, cancelled]);
+    } finally {
+      releaseMetadata();
     }
-
-    if (!apiReadyPromise) throw new Error('Connection readiness unavailable');
-
-    eventListeners.forEach(([eventName, eventHandler]) => {
-      this.addEventListener(eventName, eventHandler);
-    });
-
-    if (!providerAutoConnectMs) {
-      apiInstance.connect();
-    }
-
-    await Promise.race([apiReadyPromise, cancelled]);
   }
 
   private async stop(): Promise<void> {

@@ -127,6 +127,75 @@ afterEach(() => {
 });
 
 describe('live research fee loading', () => {
+  it('requests the reverse quote while the first network fee is still in flight', async () => {
+    const h = harness();
+    let complete!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      complete = resolve;
+    });
+    h.context.networkFee.mockImplementationOnce(async () => {
+      await gate;
+      return '100020612589707326' as const;
+    });
+    const result = h.loader.load(h.bot, h.settings);
+    await vi.waitFor(() => expect(h.context.quote).toHaveBeenCalledTimes(2));
+    expect(h.context.networkFee).toHaveBeenCalledTimes(1);
+    complete();
+    expect((await result).sellNetworkFeeCodec).toBe('200000000000000000');
+  });
+
+  it('counts history loading toward the deadline for stalled fee preparation', async () => {
+    vi.useFakeTimers();
+    const h = harness();
+    const loader = createResearchFeeLoader({ context: () => new Promise<never>(() => {}), now: Date.now });
+    const prepared = loader.prepareStudyFees();
+    await vi.advanceTimersByTimeAsync(24_950);
+    const failed = expect(prepared(h.bot, h.settings)).rejects.toThrow('bots.errors.stale');
+    await vi.advanceTimersByTimeAsync(50);
+    await failed;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('pins state during study loading and defers both quotes until the ranked pair arrives', async () => {
+    const h = finalizedRuntime();
+    const loader = createResearchFeeLoader();
+    const prepared = loader.prepareStudyFees();
+    await vi.waitFor(() => expect(h.chain.at).toHaveBeenCalledTimes(1));
+    expect(h.chain.rpc.liquidityProxy.quote).not.toHaveBeenCalled();
+    expect(h.queryInfo).not.toHaveBeenCalled();
+    const fees = await prepared(h.bot, h.settings);
+    expect(fees.blockHash).toBe('pinned-hash');
+    expect(h.chain.rpc.chain.getFinalizedHead).toHaveBeenCalledTimes(1);
+    expect(h.chain.rpc.liquidityProxy.quote).toHaveBeenCalledTimes(2);
+    await expect(prepared(h.bot, h.settings)).rejects.toThrow('bots.errors.stale');
+    expect(h.chain.rpc.liquidityProxy.quote).toHaveBeenCalledTimes(2);
+    await loader.load(h.bot, h.settings);
+    expect(h.chain.rpc.chain.getFinalizedHead).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['rejected', 'expired', 'changed', 'cleared', 'timed out'])(
+    'refuses a %s prepared study context before either quote',
+    async (fault) => {
+      vi.useFakeTimers();
+      const h = harness();
+      const finalizedAt = Date.now() - 299_999;
+      const context = vi.fn(async () => ({ ...h.context, finalizedAt }));
+      if (fault === 'rejected') context.mockRejectedValueOnce(new Error('offline'));
+      const loader = createResearchFeeLoader({ context, now: Date.now });
+      const prepared = loader.prepareStudyFees();
+      await vi.advanceTimersByTimeAsync(0);
+      if (fault === 'expired') vi.setSystemTime(Date.now() + 2);
+      if (fault === 'timed out') await vi.advanceTimersByTimeAsync(25_001);
+      if (fault === 'changed')
+        h.context.assertCurrent.mockImplementation(() => {
+          throw new Error('bots.errors.stale');
+        });
+      if (fault === 'cleared') loader.clear();
+      await expect(prepared(h.bot, h.settings)).rejects.toThrow('bots.errors.stale');
+      expect(h.context.quote).not.toHaveBeenCalled();
+    }
+  );
+
   it('uses the exact current network fee and route fee, including full finalized provenance', async () => {
     const h = harness();
     const fees = await h.loader.load(h.bot, h.settings);

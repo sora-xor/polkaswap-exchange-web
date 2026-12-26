@@ -1,4 +1,5 @@
 import { FPNumber } from '@/lib/substrate/sdk';
+import { isEvmChain } from '@/utils/connection/evm/chainId';
 import { isGetTsTransactionReference } from './getTsPlan';
 import { TONSWAP_CONVERSION_CONTRACTS } from './tonswapConversion';
 
@@ -138,7 +139,7 @@ export async function readGetTsConversionProgress(
       read(() => client.send('eth_chainId', [])),
       read(() => client.send('eth_accounts', [])),
     ]);
-    if (chain !== '0x1' || !Array.isArray(accounts) || !same(accounts[0], account)) throw new Error('wallet');
+    if (!isEvmChain(chain, 1) || !Array.isArray(accounts) || !same(accounts[0], account)) throw new Error('wallet');
   };
   try {
     if (!isGetTsTransactionReference(reference) || !address(account)) throw new Error('input');

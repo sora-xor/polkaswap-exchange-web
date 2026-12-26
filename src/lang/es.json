@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Tenga en cuenta que sólo es necesario aprobar el token una vez. Si su extensión tiene varias solicitudes de aprobación de tokens, asegúrese de confirmar solo la última y rechazar el resto.",
         "blocksLeft": "{count} bloques faltantes",
+        "failure": {
+            "balance": "Saldo disponible insuficiente",
+            "browser": "Este navegador no puede evitar envíos duplicados",
+            "canceled": "Se canceló la confirmación en la cartera",
+            "checkBalance": "Comprueba el saldo de tokens que puedes gastar y reserva lo suficiente para las comisiones de red.",
+            "checkFee": "Comprueba la comisión indicada aquí y asegúrate de que la cartera que la pagará tenga suficiente saldo del token correspondiente.",
+            "checkHistory": "Revisa el historial del puente y la actividad de tu cartera. Si la transferencia figura como pendiente o completada, no la vuelvas a enviar.",
+            "claim": "Revisa y confirma únicamente la solicitud para recibir en Ethereum los tokens de esta transferencia. No vuelvas a enviar los tokens.",
+            "confirm": "Selecciona «Reintentar» y luego revisa y confirma la solicitud en tu cartera.",
+            "connection": "No se pudo establecer la conexión con la red",
+            "fee": "No hay fondos suficientes para la comisión de red",
+            "limit": "Se alcanzó el límite de transferencias del puente",
+            "liquidity": "El puente no tiene suficiente liquidez",
+            "locked": "La cartera está bloqueada",
+            "mismatch": "El puente no pudo verificar los datos de la solicitud de cobro",
+            "network": "La cartera está conectada a una red incorrecta",
+            "pending": "Ya hay una solicitud abierta en la cartera",
+            "prompt": "No se pudo abrir la ventana de firma",
+            "reconnect": "Desbloquea tu cartera, vuelve a conectar la cuenta original y revisa la transferencia de nuevo.",
+            "request": "Falló la solicitud de transferencia a través del puente",
+            "resolvePending": "Abre tu cartera y completa o descarta la solicitud pendiente. Revisa la actividad de la cartera antes de volver a intentarlo.",
+            "restore": "Vuelve a conectarte y revisa el historial del puente y la actividad de tu cartera antes de volver a intentarlo.",
+            "reverted": "La red revirtió la transacción",
+            "source": "La red de origen rechazó la transacción",
+            "support": "No vuelvas a enviar los tokens. Contacta con el soporte e incluye el hash de la transacción o de la solicitud.",
+            "switchNetwork": "Cambia a la red indicada para esta transferencia y vuelve a conectar tu cartera.",
+            "unknown": "No se registró ningún error específico",
+            "updateBrowser": "Abre Polkaswap en un navegador actualizado y revisa el historial del puente antes de volver a intentarlo.",
+            "wait": "Espera a que haya capacidad disponible y vuelve a comprobar el límite del puente.",
+            "wallet": "La cuenta para firmar no está disponible"
+        },
         "for": " por ",
         "networkInfo": {
             "amount": "Monto",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Reclamar premios",
-            "confirm": "Confirmar apuesta",
-            "more": "Apuesta más",
-            "remove": "Quitar estaca",
+            "claim": "Reclamar recompensas",
+            "confirm": "Confirmar staking",
+            "more": "Añadir al staking",
+            "remove": "Iniciar desbloqueo",
             "withdraw": "Retirar"
         },
         "allWithdrawsDialog": {
-            "information": "Una vez que retiras los tokens, existe un período obligatorio de retirada de tokens de 7 días. Después de este período, sus tokens no se devolverán automáticamente a su billetera. Debes completar el proceso retirando manualmente tus tokens.",
-            "title": "Actividad desestacada"
+            "information": "Cuando termine el período de desbloqueo, retira tus {XOR} para que vuelvan a tu billetera.",
+            "title": "Calendario de desbloqueos"
         },
         "claimRewardsDialog": {
             "checkRewards": "Consultar recompensas por era y validador.",
@@ -4504,23 +4535,27 @@
             "controllerAccount": "Cuenta del controlador"
         },
         "info": {
-            "minimumStake": "Apuesta mínima",
+            "minimumStake": "Mínimo para hacer staking",
             "nominators": "Nominadores",
             "rewarded": "Recompensado",
-            "rewardToken": "ficha de recompensa",
+            "rewardToken": "Token de recompensa",
             "selectedValidators": "Validadores seleccionados",
             "stakingBalance": "Equilibrio de apuesta",
-            "totalLiquidityStaked": "Liquidez total apostada",
-            "unstaking": "Desestacar",
-            "unstakingPeriod": "Período de desestamado",
+            "totalLiquidityStaked": "Valor total en staking",
+            "unstaking": "En proceso de desbloqueo",
+            "unstakingPeriod": "Período de desbloqueo",
             "validators": "Validadores"
         },
         "newStake": {
-            "title": "Empezar a participar"
+            "title": "Empezar a hacer staking"
         },
         "overview": {
-            "description": "Haz staking de tokens {XOR} en {Sora} Network como nominador para validar transacciones y ganar recompensas de tokens {VAL}.",
-            "title": "{Sora} Apuestas"
+            "description": "Elige validadores y haz staking de {XOR} para ganar recompensas en {VAL}.",
+            "disconnected": "Cuenta desconectada",
+            "empty": "Sin {XOR} en staking",
+            "ready": "Listo para retirar",
+            "title": "Staking en {Sora} v2",
+            "unavailable": "Saldo en staking no disponible"
         },
         "pendingRewardsDialog": {
             "information": "Los validadores pagan las recompensas cada 2 a 5 días. Sin embargo, puede pagarlas usted mismo, especialmente si las recompensas están a punto de expirar, pero pagará la tarifa.",
@@ -4610,7 +4645,7 @@
             "return": "Devolver",
             "search": "Buscar...",
             "selectAll": "Seleccionar todo",
-            "staked": "apostado",
+            "staked": "En staking",
             "stakedTooltip": "XOR total apostado con este validador, incluida la participación propia del validador y la participación nominada"
         },
         "withdraw": {
@@ -4618,7 +4653,7 @@
             "countdownLeft": "quedan",
             "nextWithdrawal": "Próximo retiro",
             "seeAll": "Ver todo",
-            "withdrawable": "Retirable"
+            "withdrawable": "Disponible para retirar"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Mostrar todos los retiros",

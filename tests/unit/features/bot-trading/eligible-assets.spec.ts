@@ -2,11 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { XOR, VAL } from '@/lib/substrate/sdk/assets/consts';
 import { fetchLiquidBotAssets, selectLiquidBotAssets } from '@/features/bot-trading/eligible-assets';
 import { toCodec } from '@/features/bot-trading/amounts';
+import { resolveVersionedStaticAssetUrl } from '@/utils/staticAssets';
+import { fetchWhitelistText } from '@/utils/whitelistText';
 const mocks = vi.hoisted(() => ({ api: { connection: null as unknown }, ready: vi.fn() }));
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({ api: mocks.api }));
 vi.mock('@/features/bot-trading/playground-history', () => ({ waitForHistoryConnection: mocks.ready }));
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
 });
 
@@ -33,7 +36,7 @@ function mockLiquidConnection() {
   const connection = { api: chain, endpoint: 'wss://unit-test.invalid' };
   mocks.api.connection = connection;
   mocks.ready.mockResolvedValue({ chain, connection, endpoint: connection.endpoint, genesis: 'genesis' });
-  const fetch = vi.fn(async () => ({ ok: true, json: async () => [kusd] }));
+  const fetch = vi.fn(async () => ({ ok: true, text: async () => JSON.stringify([kusd]) }));
   vi.stubGlobal('fetch', fetch);
   return { entries, state, chain, connection, fetch };
 }
@@ -43,8 +46,8 @@ describe('bot token liquidity eligibility', () => {
     const { entries, chain, connection, fetch } = mockLiquidConnection();
     expect(await fetchLiquidBotAssets()).toEqual([{ address: XOR.address, symbol: 'XOR', decimals: 18 }, kusd]);
     expect(fetch).toHaveBeenCalledWith(
-      './whitelist.json',
-      expect.objectContaining({ signal: expect.any(AbortSignal) })
+      resolveVersionedStaticAssetUrl('whitelist.json'),
+      expect.objectContaining({ signal: expect.any(AbortSignal), cache: 'no-cache' })
     );
     expect(chain.at).toHaveBeenCalledWith('finalized');
     expect(entries).toHaveBeenCalledWith(XOR.address);
@@ -53,6 +56,40 @@ describe('bot token liquidity eligibility', () => {
       return [];
     });
     await expect(fetchLiquidBotAssets()).rejects.toThrow('bots.errors.stale');
+  });
+
+  it('shares the raw download while the chain is connecting and reads again after settlement', async () => {
+    const { fetch, chain, connection } = mockLiquidConnection();
+    const ready = Promise.withResolvers<void>();
+    mocks.ready.mockImplementationOnce(async () => {
+      await ready.promise;
+      return { chain, connection, endpoint: connection.endpoint, genesis: 'genesis' };
+    });
+    const assets = fetchLiquidBotAssets();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(await fetchWhitelistText('whitelist.json')).toBe(JSON.stringify([kusd]));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(chain.at).not.toHaveBeenCalled();
+    ready.resolve();
+    expect(await assets).toContainEqual(kusd);
+    fetch.mockResolvedValueOnce({ ok: true, text: async () => '[]' });
+    expect(await fetchLiquidBotAssets()).toEqual([]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('isolates concurrent reads by release and clears a failed download for retry', async () => {
+    const { fetch } = mockLiquidConnection();
+    fetch.mockResolvedValueOnce({ ok: false, text: async () => '[]' });
+    vi.stubEnv('VITE_APP_VERSION', 'first');
+    const failed = expect(fetchLiquidBotAssets()).rejects.toThrow('bots.errors.config');
+    const shared = expect(fetchWhitelistText('whitelist.json')).rejects.toThrow('Whitelist request failed');
+    vi.stubEnv('VITE_APP_VERSION', 'second');
+    const current = expect(fetchLiquidBotAssets()).resolves.toContainEqual(kusd);
+    await Promise.all([failed, shared, current]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.stubEnv('VITE_APP_VERSION', 'first');
+    expect(await fetchLiquidBotAssets()).toContainEqual(kusd);
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 
   it('bounds a stalled finalized-head read and discards its late reply before further RPC work', async () => {

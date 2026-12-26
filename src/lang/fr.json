@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Veuillez noter qu'il n'est nécessaire d'approuver le jeton qu'une seule fois. Si votre extension a plusieurs demandes d'approbation de jetons, assurez-vous de ne confirmer que la dernière tout en rejetant le reste.",
         "blocksLeft": "{count} blocs restants...",
+        "failure": {
+            "balance": "Solde disponible insuffisant",
+            "browser": "Ce navigateur ne peut pas empêcher les doubles envois",
+            "canceled": "La confirmation a été annulée dans le portefeuille",
+            "checkBalance": "Vérifiez le solde de jetons dont vous disposez et gardez de quoi couvrir les frais de réseau.",
+            "checkFee": "Vérifiez les frais indiqués ici. Assurez-vous que le portefeuille utilisé pour les payer contient assez de jetons du type requis.",
+            "checkHistory": "Consultez l’historique du pont et l’activité de votre portefeuille. Si le transfert est en attente ou terminé, ne le renvoyez pas.",
+            "claim": "Pour ce transfert, vérifiez et confirmez uniquement la demande de retrait des jetons sur Ethereum. Ne renvoyez pas les jetons.",
+            "confirm": "Sélectionnez « Réessayer », puis vérifiez et confirmez la demande dans votre portefeuille.",
+            "connection": "La connexion au réseau a échoué",
+            "fee": "Fonds insuffisants pour payer les frais de réseau",
+            "limit": "La limite de transfert du pont est atteinte",
+            "liquidity": "Le pont manque de liquidités",
+            "locked": "Le portefeuille est verrouillé",
+            "mismatch": "Le pont n’a pas pu vérifier les détails de la demande de retrait",
+            "network": "Le portefeuille est connecté au mauvais réseau",
+            "pending": "Une demande est déjà ouverte dans le portefeuille",
+            "prompt": "La fenêtre de signature n’a pas pu s’ouvrir",
+            "reconnect": "Déverrouillez votre portefeuille, reconnectez le compte d’origine et vérifiez à nouveau le transfert.",
+            "request": "La demande de transfert via le pont a échoué",
+            "resolvePending": "Ouvrez votre portefeuille et traitez ou fermez la demande en attente. Vérifiez l’activité du portefeuille avant de réessayer.",
+            "restore": "Reconnectez-vous et vérifiez l’historique du pont et l’activité de votre portefeuille avant de réessayer.",
+            "reverted": "Le réseau a annulé la transaction",
+            "source": "Le réseau d’origine a rejeté la transaction",
+            "support": "Ne renvoyez pas les jetons. Contactez l’assistance et indiquez le hachage de la transaction ou de la demande.",
+            "switchNetwork": "Passez au réseau indiqué pour ce transfert et reconnectez votre portefeuille.",
+            "unknown": "Aucune erreur précise n’a été enregistrée",
+            "updateBrowser": "Ouvrez Polkaswap dans un navigateur à jour et consultez l’historique du pont avant de réessayer.",
+            "wait": "Attendez que de la capacité se libère, puis vérifiez à nouveau la limite du pont.",
+            "wallet": "Le compte de signature est indisponible"
+        },
         "for": " pour ",
         "networkInfo": {
             "amount": "Montant",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Réclamez des récompenses",
-            "confirm": "Confirmer le jalonnement",
-            "more": "Miser davantage",
-            "remove": "Supprimer la mise",
-            "withdraw": "Virement"
+            "claim": "Récupérer les récompenses",
+            "confirm": "Confirmer le staking",
+            "more": "Staker plus",
+            "remove": "Lancer le déblocage",
+            "withdraw": "Retirer"
         },
         "allWithdrawsDialog": {
-            "information": "Une fois que vous avez retiré les jetons, il y a une période de retrait obligatoire de 7 jours. Passé ce délai, vos tokens ne seront pas automatiquement restitués dans votre portefeuille. Vous devez terminer le processus en retirant manuellement vos jetons.",
-            "title": "Activité sans enjeu"
+            "information": "À la fin du délai de déblocage, retirez vos {XOR} pour les récupérer dans votre portefeuille.",
+            "title": "Calendrier de déblocage"
         },
         "claimRewardsDialog": {
             "checkRewards": "Vérifiez les récompenses par époque et validateur",
@@ -4504,23 +4535,27 @@
             "controllerAccount": "Compte contrôleur"
         },
         "info": {
-            "minimumStake": "Mise minimale",
-            "nominators": "Présentateurs",
+            "minimumStake": "Montant minimum à staker",
+            "nominators": "Nominateurs",
             "rewarded": "Récompensé",
             "rewardToken": "Jeton de récompense",
             "selectedValidators": "Validateurs sélectionnés",
             "stakingBalance": "Solde de jalonnement",
-            "totalLiquidityStaked": "Liquidité totale mise en jeu",
-            "unstaking": "Détachement",
-            "unstakingPeriod": "Période sans mise en jeu",
+            "totalLiquidityStaked": "Valeur totale en staking",
+            "unstaking": "Déblocage en cours",
+            "unstakingPeriod": "Délai de déblocage",
             "validators": "Validateurs"
         },
         "newStake": {
-            "title": "Commencer à jalonner"
+            "title": "Commencer le staking"
         },
         "overview": {
-            "description": "Mettez en jeu des tokens {XOR} sur le réseau {Sora} en tant que nominateur pour valider les transactions et gagner des récompenses en tokens {VAL}.",
-            "title": "{Sora} Jalonnement"
+            "description": "Choisissez des validateurs et stakez vos {XOR} pour recevoir des récompenses en {VAL}.",
+            "disconnected": "Compte déconnecté",
+            "empty": "Aucun {XOR} en staking",
+            "ready": "Retrait disponible",
+            "title": "Staking sur {Sora} v2",
+            "unavailable": "Solde en staking indisponible"
         },
         "pendingRewardsDialog": {
             "information": "Les validateurs versent les récompenses tous les 2 à 5 jours. Cependant, vous pouvez les payer vous-même, surtout si les récompenses sont sur le point d'expirer, mais vous paierez les frais.",
@@ -4610,7 +4645,7 @@
             "return": "Retour",
             "search": "Recherche...",
             "selectAll": "Tout sélectionner",
-            "staked": "Jalonné",
+            "staked": "En staking",
             "stakedTooltip": "Total XOR mis en jeu avec ce validateur, y compris la propre mise du validateur et la mise nominée"
         },
         "withdraw": {
@@ -4618,7 +4653,7 @@
             "countdownLeft": "il reste",
             "nextWithdrawal": "Prochain retrait",
             "seeAll": "Voir tout",
-            "withdrawable": "Retirable"
+            "withdrawable": "Disponible au retrait"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Afficher tous les retraits",

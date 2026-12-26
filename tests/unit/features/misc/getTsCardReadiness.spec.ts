@@ -222,6 +222,16 @@ describe('before-card full-route readiness', () => {
     vi.mocked(deps.estimateConversion!).mockRejectedValue(new Error('unsupported'));
     expect(await requestGetTsCardReadiness(request, deps)).toMatchObject({ allowed: false, reason: 'simulation' });
   });
+  it('checks a WalletConnect wallet, which reports the chain as a number', async () => {
+    const deps = dependencies();
+    let chainId = 1;
+    vi.mocked(deps.provider.send).mockImplementation(async (method) =>
+      method === 'eth_chainId' ? chainId : [account]
+    );
+    expect(await requestGetTsCardReadiness(request, deps)).toMatchObject({ allowed: true });
+    chainId = 2;
+    expect(await requestGetTsCardReadiness(request, deps)).toMatchObject({ allowed: false, reason: 'wallet' });
+  });
   it('rejects wallet/mainnet changes, unregistered or migrating bridges and unsupported conversions', async () => {
     const deps = dependencies();
     vi.mocked(deps.provider.send).mockResolvedValue('0x2');

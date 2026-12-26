@@ -140,6 +140,17 @@ describe('ethers-util memoization and TTL', () => {
     await expect(ethersUtil.getEvmGasPrice(5)).rejects.toThrow(/different network/);
   });
 
+  // WalletConnect answers eth_chainId itself with a JavaScript number. Its other reads are hex quantities.
+  it.each([
+    ['WalletConnect number', 1],
+    ['decimal string', '1'],
+    ['padded hex', '0x01'],
+  ])('estimates the gas price when the wallet reports its chain as a %s', async (_, chainId) => {
+    testProvider.send.mockImplementation((method: string) => (method === 'eth_chainId' ? chainId : '0xa'));
+    await expect(ethersUtil.getEvmGasPrice(1)).resolves.toBe(1_500_000_013n);
+    await expect(ethersUtil.getEvmGasPrice(5)).rejects.toThrow(/different network/);
+  });
+
   it('getEvmGasPrice caches result within TTL', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(0));

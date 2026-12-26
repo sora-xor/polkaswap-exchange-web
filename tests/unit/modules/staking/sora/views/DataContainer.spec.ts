@@ -61,16 +61,16 @@ let routerPushMock: ReturnType<typeof vi.fn>;
 let routeNameRef: ReturnType<typeof ref<string>>;
 let showFilterDialogRef: ReturnType<typeof ref<boolean>>;
 let validatorsFilterRef: ReturnType<typeof ref<ValidatorsFilter>>;
-let setShowFilterMock: ReturnType<typeof vi.fn>;
-let setValidatorsFilterMock: ReturnType<typeof vi.fn>;
+let setShowFilterMock: ReturnType<typeof vi.fn<(value: boolean) => void>>;
+let setValidatorsFilterMock: ReturnType<typeof vi.fn<(filter: ValidatorsFilter) => void>>;
 let newStakeValidatorsModeRef: ReturnType<typeof ref<boolean>>;
 let currentEraRef: ReturnType<typeof ref<number | null>>;
-let dispatchStakingMocks: Record<string, ReturnType<typeof vi.fn>>;
-let commitStakingMocks: Record<string, ReturnType<typeof vi.fn>>;
-let updateSubscriptionsSpy: ReturnType<typeof vi.fn>;
+let dispatchStakingMocks: Record<string, ReturnType<typeof createDispatchMock>>;
+let commitStakingMocks: Record<string, ReturnType<typeof vi.fn<() => void>>>;
+let updateSubscriptionsSpy: ReturnType<typeof vi.fn<() => void>>;
 let resetHandlers: Array<() => Promise<unknown>>;
 
-const createDispatchMock = () => vi.fn().mockResolvedValue(undefined);
+const createDispatchMock = () => vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 
 vi.mock('vue-router', () => ({
   __esModule: true,
@@ -193,7 +193,7 @@ const mountComponent = async (options?: { parentLoading?: boolean; attrs?: Recor
         RouterView: RouterViewStub,
       },
       directives: {
-        loading: vi.fn(),
+        loading: vi.fn<() => void>(),
       },
     },
   });
@@ -265,6 +265,7 @@ describe('DataContainer.vue', () => {
 
   it('clears account-owned data when subscriptions are reset for an account change', async () => {
     await mountComponent();
+    commitStakingMocks.resetAccountData.mockClear();
     await Promise.all(resetHandlers.map((reset) => reset()));
     expect(commitStakingMocks.resetAccountData).toHaveBeenCalledTimes(1);
     expect(commitStakingMocks.resetActiveEraUpdates).toHaveBeenCalledTimes(1);
@@ -280,6 +281,26 @@ describe('DataContainer.vue', () => {
     await flushPromises();
     expect(dispatchStakingMocks.subscribeOnCurrentEraTotalStake).not.toHaveBeenCalled();
     wrapper.unmount();
+  });
+
+  it('rechecks account data on refresh even when the previous rewards read failed', async () => {
+    dispatchStakingMocks.getPendingRewards.mockRejectedValueOnce(new Error('offline'));
+    const wrapper = await mountComponent();
+    expect(dispatchStakingMocks.subscribeOnCurrentEraTotalStake).toHaveBeenCalledTimes(1);
+
+    wrapper.findComponent(RouterViewStub).vm.$emit('refresh-staking');
+    await flushPromises();
+
+    expect(commitStakingMocks.resetAccountData).toHaveBeenCalledTimes(2);
+    expect(dispatchStakingMocks.getStakingInfo).toHaveBeenCalledTimes(2);
+    expect(dispatchStakingMocks.getPendingRewards).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not request totals without a known era', async () => {
+    currentEraRef.value = null;
+    dispatchStakingMocks.getStakingInfo.mockRejectedValueOnce(new Error('offline'));
+    await mountComponent();
+    expect(dispatchStakingMocks.subscribeOnCurrentEraTotalStake).not.toHaveBeenCalled();
   });
 
   it('handles validators filter dialog interactions', async () => {

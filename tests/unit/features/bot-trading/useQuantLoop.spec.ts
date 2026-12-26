@@ -50,10 +50,11 @@ const fees = {
 
 function harness(deps: Partial<QuantLoopDependencies>, assets: BotAsset[] = ASSETS) {
   const statuses: string[] = [];
+  const eligible = ref(assets);
   let api!: ReturnType<typeof useQuantLoop>;
   const component = defineComponent({
     setup() {
-      api = useQuantLoop(ref(assets), {
+      api = useQuantLoop(eligible, {
         fetchArchive: async () => archiveText(),
         loadFees: vi.fn(async () => fees),
         loadHistory: vi.fn(async () => {
@@ -69,12 +70,46 @@ function harness(deps: Partial<QuantLoopDependencies>, assets: BotAsset[] = ASSE
     },
   });
   const wrapper = mount(component);
-  return { wrapper, api: () => api, statuses };
+  return { wrapper, api: () => api, statuses, eligible };
 }
 
 afterEach(() => resetQuantLoopCache());
 
 describe('useQuantLoop', () => {
+  it('prepares the first study during history and quotes only the verified market, refreshing normally later', async () => {
+    let finish!: (text: string) => void;
+    const history = new Promise<string>((resolve) => (finish = resolve));
+    const prepared = vi.fn(async (_bot: BotDefinition) => fees);
+    const prepareStudyFees = vi.fn(() => prepared);
+    const loadFees = vi.fn(async () => fees);
+    const { api, wrapper } = harness({ fetchArchive: () => history, prepareStudyFees, loadFees });
+    const opening = api().start();
+    expect(prepareStudyFees).toHaveBeenCalledTimes(1);
+    expect(prepared).not.toHaveBeenCalled();
+    finish(archiveText());
+    await opening;
+    expect(prepared.mock.calls[0][0].assetOut.address).toBe(TOKEN);
+    expect(loadFees).not.toHaveBeenCalled();
+    await api().start();
+    expect(prepareStudyFees).toHaveBeenCalledTimes(1);
+    expect(prepared).toHaveBeenCalledTimes(1);
+    expect(loadFees).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it('retries a discarded preparation promptly using the ordinary strict loader', async () => {
+    const prepared = vi.fn().mockRejectedValueOnce(new Error('bots.errors.stale'));
+    const loadFees = vi.fn(async () => fees);
+    const wait = vi.fn(async () => undefined);
+    const { api, wrapper } = harness({ prepareStudyFees: () => prepared, loadFees, wait });
+    await api().start();
+    expect(api().status.value).toBe('done');
+    expect(prepared).toHaveBeenCalledTimes(1);
+    expect(loadFees).toHaveBeenCalledTimes(1);
+    expect(wait).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it('loads the archive, observes fees, researches and evaluates live signals', async () => {
     const loadFees = vi.fn(async (_bot: BotDefinition) => fees);
     const loadHistory = vi.fn(async () => ({
@@ -166,6 +201,36 @@ describe('useQuantLoop', () => {
     expect(api().status.value).toBe('error');
     expect(api().error.value).toBe('bots.errors.history');
     expect(api().result.value).toBeNull();
+  });
+
+  it('starts the quote as soon as both assets arrive without polling', async () => {
+    const wait = vi.fn(async () => undefined);
+    const loadFees = vi.fn(async () => fees);
+    const { api, wrapper, eligible } = harness({ wait, loadFees }, []);
+    const study = api().start();
+    await flushPromises();
+    expect(api().status.value).toBe('fees');
+    eligible.value = [ASSETS[1]];
+    await flushPromises();
+    expect(loadFees).not.toHaveBeenCalled();
+    eligible.value = ASSETS;
+    await study;
+    expect(loadFees).toHaveBeenCalledTimes(1);
+    expect(wait).not.toHaveBeenCalled();
+    expect(api().status.value).toBe('done');
+    wrapper.unmount();
+  });
+
+  it('releases the asset wait when the dashboard is closed', async () => {
+    const loadFees = vi.fn(async () => fees);
+    const { api, wrapper, eligible } = harness({ loadFees }, []);
+    const study = api().start();
+    await flushPromises();
+    wrapper.unmount();
+    await study;
+    eligible.value = ASSETS;
+    await flushPromises();
+    expect(loadFees).not.toHaveBeenCalled();
   });
 
   it('stops pending work when the component unmounts', async () => {

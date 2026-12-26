@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { nextTick, ref } from 'vue';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { chartLinkKey, createChartLink } from '@/components/shared/Chart/chartInspection';
 import { createRelationshipSources, relationshipKey, type Source } from '@/components/shared/Chart/relationshipSources';
@@ -49,8 +49,6 @@ async function setup(
 }
 
 describe('Statistics relationship explorer', () => {
-  afterEach(() => vi.useRealTimers());
-
   it('compares horizons at the exact UTC slot and switches between percentile and downside share', async () => {
     const { wrapper, sources, link } = await setup('volatility');
     sources.volume = series(
@@ -100,7 +98,7 @@ describe('Statistics relationship explorer', () => {
     await nextTick();
     expect(slider.attributes('aria-valuenow')).toBe('22');
     expect(link.cursor.value?.bucket).toBe(start / hour + 21);
-    await row.trigger('focusout', { relatedTarget: wrapper.get('.play').element });
+    await row.trigger('focusout', { relatedTarget: wrapper.get('.windows button').element });
     expect(link.cursor.value).toBeNull();
     wrapper.unmount();
   });
@@ -154,7 +152,7 @@ describe('Statistics relationship explorer', () => {
     await nextTick();
     expect(wrapper.find('.peaks').exists()).toBe(false);
     expect(wrapper.get('[data-stat="score"]').text()).toBe('—');
-    expect(wrapper.get('.play').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.flags').attributes('disabled')).toBeDefined();
     await wrapper.findAll('.adjust button')[0].trigger('click');
     expect(wrapper.findAll('.peaks button')).toHaveLength(1);
     expect(wrapper.find('.score-line').exists()).toBe(false);
@@ -208,7 +206,7 @@ describe('Statistics relationship explorer', () => {
     const { wrapper, sources, link } = await setup('shocks');
     sources.volume = series(['3', '3', '3', '3', '3', '5', null, '7'], { token: 'XOR' });
     await nextTick();
-    expect(wrapper.get('.play').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.flags').attributes('disabled')).toBeDefined();
     expect(wrapper.get('.notice').text()).toContain('insufficient');
     await wrapper.findAll('.windows button')[0].trigger('click');
     await wrapper.get('.flags').trigger('click');
@@ -266,17 +264,17 @@ describe('Statistics relationship explorer', () => {
   });
 
   it('keeps signed changes visible when zeros interrupt every percentage window and clears stale data on load', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const { wrapper, sources, link } = await setup('volatility');
     sources.volume = series(
       Array.from({ length: 23 }, (_, i) => (i % 2 ? '1' : '0')),
       { currency: '$', rate: 1 }
     );
     await nextTick();
-    await wrapper.get('.play').trigger('click');
+    const timeline = wrapper.get('.timeline');
+    vi.spyOn(timeline.element, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 230, 90));
+    await timeline.trigger('pointerdown', { clientX: 65 });
     expect(link.cursor.value?.bucket).toBe(start / hour + 6);
     await wrapper.findAll('.adjust button')[1].trigger('click');
-    expect(vi.getTimerCount()).toBe(0);
     expect(link.cursor.value).toBeNull();
     expect(wrapper.get('.peak').attributes('disabled')).toBeDefined();
     expect(wrapper.get('.empty').text()).toContain('insufficient');
@@ -385,7 +383,7 @@ describe('Statistics relationship explorer', () => {
   it('skips incomplete comparisons and withdraws shift readouts after a source change', async () => {
     const { wrapper, sources, link } = await setup('shifts');
     expect(wrapper.get('.notice').text()).toContain('insufficient');
-    expect(wrapper.get('.play').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.jump.low').attributes('disabled')).toBeDefined();
     expect(wrapper.get('[data-stat="high"]').text()).toBe('—');
     expect(wrapper.find('.run').exists()).toBe(false);
     expect(wrapper.find('.run-span').exists()).toBe(false);
@@ -394,12 +392,12 @@ describe('Statistics relationship explorer', () => {
     await nextTick();
     expect(wrapper.get('[data-stat="high"]').text()).toBe('0 / 1');
     expect(wrapper.get('.jump.high').attributes('disabled')).toBeDefined();
-    await wrapper.get('.play').trigger('click');
+    const timeline = wrapper.get('.timeline');
+    vi.spyOn(timeline.element, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 230, 90));
+    await timeline.trigger('pointerdown', { clientX: 125 });
     expect(wrapper.get('.interactive').attributes('aria-valuenow')).toBe('13');
     expect(wrapper.get('[data-stat="prior"]').text()).toBe('0 XOR');
     expect(wrapper.get('[data-stat="ratio"]').text()).toBe('—');
-    const timeline = wrapper.get('.timeline');
-    vi.spyOn(timeline.element, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 230, 90));
     await timeline.trigger('pointermove', { clientX: 135 });
     expect(link.cursor.value).toBeNull();
     expect(wrapper.get('[data-stat="recent"]').text()).toBe('—');
@@ -487,7 +485,7 @@ describe('Statistics relationship explorer', () => {
     await nextTick();
     expect(wrapper.get('.joint-jump bdi').text()).toBe('—');
     expect(wrapper.get('.notice').text()).toContain('insufficient');
-    expect(wrapper.get('.play').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.joint-jump').attributes('disabled')).toBeDefined();
     sources.fees = { ...sources.fees!, loading: true };
     await nextTick();
     expect(wrapper.find('.joint').exists()).toBe(false);
@@ -498,8 +496,7 @@ describe('Statistics relationship explorer', () => {
     wrapper.unmount();
   });
 
-  it('opens on a six-hour trailing window and changes the window without carrying over playback', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  it('opens on a six-hour trailing window and clears manual inspection when the window changes', async () => {
     const { wrapper, sources, link } = await setup('rolling');
     expect(wrapper.get('[data-mode="rolling"]').attributes('aria-pressed')).toBe('true');
     const values = Array.from({ length: 23 }, (_, i) => String(i + 1));
@@ -520,12 +517,14 @@ describe('Statistics relationship explorer', () => {
     expect(wrapper.find('.window').exists()).toBe(false);
     expect(slider.attributes('aria-valuetext')).toContain('unavailable');
     await slider.trigger('keydown', { key: 'Escape' });
-    await wrapper.get('.play').trigger('click');
+    expect(wrapper.find('.play').exists()).toBe(false);
+    const timeline = wrapper.get('.timeline');
+    vi.spyOn(timeline.element, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 230, 90));
+    await timeline.trigger('pointermove', { clientX: 55 });
     expect(link.cursor.value?.bucket).toBe(start / hour + 5);
-    await vi.advanceTimersByTimeAsync(700);
+    await slider.trigger('keydown', { key: 'ArrowRight' });
     expect(link.cursor.value?.bucket).toBe(start / hour + 6);
     await windows[2].trigger('click');
-    expect(vi.getTimerCount()).toBe(0);
     expect(link.cursor.value).toBeNull();
     expect(wrapper.get('.date').text()).toBe('12-15 16:00 – 12-16 03:00 UTC');
     await slider.trigger('keydown', { key: 'End' });
@@ -538,7 +537,6 @@ describe('Statistics relationship explorer', () => {
   it('keeps original observations accessible without any eligible window and navigates around a missing slot', async () => {
     const { wrapper, link } = await setup('rolling');
     expect(wrapper.get('.empty').text()).toContain('noWindow');
-    expect(wrapper.get('.play').attributes('disabled')).toBeDefined();
     expect(wrapper.find('.traces').exists()).toBe(false);
     const timeline = wrapper.get('.timeline');
     const slider = wrapper.get('.interactive');
@@ -682,34 +680,25 @@ describe('Statistics relationship explorer', () => {
     wrapper.unmount();
   });
 
-  it('pauses and resumes, yields to linked inspection, then releases its timer and cursor on source changes', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  it('yields manual scatter inspection to a linked chart and releases the cursor on source changes', async () => {
     const { wrapper, link, sources } = await setup();
-    const play = wrapper.get('.play');
-    await play.trigger('click');
-    expect(play.attributes('title')).toContain('Pause');
-    await vi.advanceTimersByTimeAsync(700);
-    await play.trigger('click');
-    await vi.advanceTimersByTimeAsync(3000);
+    expect(wrapper.find('.play').exists()).toBe(false);
+    const slider = wrapper.get('[role="slider"]');
+    await slider.trigger('keydown', { key: 'Home' });
+    await slider.trigger('keydown', { key: 'ArrowRight' });
     expect(wrapper.get('.reading').text()).toContain('06:00 UTC');
-    expect(play.attributes('title')).toContain('Resume');
-    await play.trigger('click');
-    await vi.advanceTimersByTimeAsync(1500);
-    expect(wrapper.get('.reading').text()).toContain('09:00 UTC');
-    expect(vi.getTimerCount()).toBe(0);
-    await play.trigger('click');
     const other = Symbol('fees');
     link.select(other, hour, start + 3 * hour);
     await nextTick();
-    expect(vi.getTimerCount()).toBe(0);
     expect(wrapper.get('.reading').text()).toContain('08:00 UTC');
     link.select(other, hour, start + 2 * hour);
     await nextTick();
     expect(wrapper.find('.reading').exists()).toBe(false);
-    await play.trigger('click');
+    await slider.trigger('keydown', { key: 'End' });
+    expect(wrapper.get('.reading').text()).toContain('09:00 UTC');
+    expect(link.cursor.value?.bucket).toBe(start / hour + 4);
     sources.fees = { ...sources.fees!, loading: true };
     await nextTick();
-    expect(vi.getTimerCount()).toBe(0);
     expect(link.cursor.value).toBeNull();
     wrapper.unmount();
   });

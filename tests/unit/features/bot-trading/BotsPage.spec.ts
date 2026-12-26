@@ -247,11 +247,22 @@ function controller(initial: BotDefinition[] = []) {
 }
 
 let router: Router;
-const render = () =>
+const render = (attachTo?: HTMLElement) =>
   mount(BotsPage, {
+    attachTo,
     global: {
       plugins: [router],
-      stubs: { Teleport: true, BotPlayground: true, StrategyLab: true, QuantCommandCenter: true },
+      renderStubDefaultSlot: true,
+      stubs: {
+        Teleport: true,
+        BotPlayground: true,
+        StrategyLab: true,
+        QuantCommandCenter: {
+          name: 'QuantCommandCenter',
+          props: ['assets', 'loadFees', 'loadHistory', 'busy'],
+          template: '<div><slot name="availability" /><slot /></div>',
+        },
+      },
     },
   });
 
@@ -375,18 +386,28 @@ describe('BotsPage', () => {
     wrapper.unmount();
   });
 
-  it('opens with Smart, keeps the AI form under its own disclosure and links to Advanced', async () => {
+  it('shows Smart setup below the study, keeps AI drafts behind the header toggle and links to Advanced', async () => {
     await router.push('/bots');
-    const wrapper = render();
+    const wrapper = render(document.body);
     expect(wrapper.get('[data-testid="smart-launch"]').isVisible()).toBe(true);
-    const ai = wrapper.get<HTMLDetailsElement>('[data-testid="bots-ai-tools"]');
-    expect(ai.element.open).toBe(false);
+    const art = wrapper.get('[data-testid="smart-launch"] .glass-art');
+    expect(art.isVisible()).toBe(true);
+    expect(art.element.closest('details')).toBeNull();
+    const toggle = wrapper.get('[data-testid="bots-ai-toggle"]');
+    expect(toggle.attributes('aria-controls')).toBe(wrapper.get('[data-testid="bots-ai-tools"]').attributes('id'));
+    expect(toggle.attributes('aria-expanded')).toBe('false');
     expect(wrapper.get('[data-testid="autopilot-go"]').isVisible()).toBe(false);
-    await ai.get('summary').trigger('click');
-    expect(ai.element.open).toBe(true);
+    await toggle.trigger('click');
+    expect(toggle.attributes('aria-expanded')).toBe('true');
     expect(wrapper.get('[data-testid="autopilot-go"]').isVisible()).toBe(true);
     expect(wrapper.get('[data-testid="autopilot-capital"]').isVisible()).toBe(true);
     expect(wrapper.get('[data-testid="autopilot-asset-out"]').isVisible()).toBe(true);
+    const capital = wrapper.get<HTMLInputElement>('[data-testid="autopilot-capital"]');
+    await capital.setValue('25');
+    await toggle.trigger('click');
+    expect(capital.isVisible()).toBe(false);
+    await toggle.trigger('click');
+    expect(capital.element.value).toBe('25');
     expect(wrapper.find('[data-testid="create-goal"]').exists()).toBe(false);
     expect(wrapper.findComponent({ name: 'StrategyLab' }).exists()).toBe(false);
     await wrapper.get('[data-testid="bots-advanced"]').trigger('click');
@@ -403,6 +424,8 @@ describe('BotsPage', () => {
     const empty = render();
     expect(empty.get('[data-testid="bots-my-bots"]').text()).toBe('bots.yourBots');
     expect(empty.find('.bots-top-count').exists()).toBe(false);
+    expect(empty.get('.bots-heading h1').text()).toBe('bots.title');
+    expect(empty.get('.bots-mark').attributes('aria-hidden')).toBe('true');
     expect(empty.get('[data-testid="bots-advanced"]').text()).toBe('bots.advanced');
     empty.unmount();
 
@@ -413,6 +436,7 @@ describe('BotsPage', () => {
     await wrapper.get('[data-testid="bots-my-bots"]').trigger('click');
     await flushPromises();
     expect(router.currentRoute.value.params.section).toBe('my-bots');
+    expect(wrapper.find('.bots-mark').exists()).toBe(false);
     expect(wrapper.find('[data-testid="bots-my-bots"]').exists()).toBe(false);
     expect(state.startBot).not.toHaveBeenCalled();
     wrapper.unmount();
@@ -1352,7 +1376,7 @@ describe('BotsPage', () => {
     wrapper.unmount();
   });
 
-  it('lists running and waiting bots first on the main view, with their controls and the tab note', async () => {
+  it('keeps running and waiting controls ahead of setup below the visual study', async () => {
     await router.push('/bots');
     const running = { ...bot(), id: 'running', status: 'running' as const, sessionExpiresAt: Date.now() + 3_600_000 };
     const ended = { ...bot(), id: 'ended', status: 'paused' as const };
@@ -1360,10 +1384,8 @@ describe('BotsPage', () => {
     state.sessionActiveIds.value = ['running'];
     const wrapper = render();
     const panel = wrapper.get('[data-testid="bots-runs"]');
-    // It leads the page, before the ready-made bots.
-    expect(wrapper.html().indexOf('data-testid="bots-runs"')).toBeLessThan(
-      wrapper.html().indexOf('quant-command-center-stub')
-    );
+    expect(panel.element.parentElement).toBe(wrapper.getComponent({ name: 'QuantCommandCenter' }).element);
+    expect(panel.element.nextElementSibling).toBe(wrapper.get('[data-testid="smart-launch"]').element);
     expect(panel.text()).toContain('bots.runs.keepOpen');
     expect(panel.find('[data-testid="bot-run-running"]').exists()).toBe(true);
     expect(panel.find('[data-testid="bot-run-ended"]').exists()).toBe(false);
@@ -1937,7 +1959,8 @@ describe('BotsPage', () => {
       const wrapper = render();
       try {
         await flushPromises();
-        expect(wrapper.find('[data-testid="autopilot-watch-resume"]').exists()).toBe(true);
+        expect(wrapper.get('[data-testid="bots-ai-toggle"]').attributes('aria-expanded')).toBe('true');
+        expect(wrapper.get('[data-testid="autopilot-watch-resume"]').isVisible()).toBe(true);
         if (section === 'lab') await wrapper.get('[data-testid="bots-advanced"]').trigger('click');
         else await router.push(`/bots/${section}`);
         await flushPromises();
@@ -2184,6 +2207,30 @@ describe('BotsPage', () => {
         cadence: { episodes: 0, daysPerEpisode: null, holdHours: null, lastEntryAt: null },
       };
     }
+
+    it('shows wallet and loss warnings while keeping only the technical schedule behind Trading limits', async () => {
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      const limits = form.get<HTMLDetailsElement>('details');
+      expect(limits.element.open).toBe(false);
+      expect(limits.get('summary').text()).toBe('bots.tradingLimits');
+      const term = limits.get('[data-testid="smart-launch-term"]');
+      expect(term.isVisible()).toBe(false);
+      const warnings = form.findAll('.launch-notes > div > p');
+      expect(warnings.every((warning) => warning.isVisible())).toBe(true);
+      expect(warnings.map((warning) => warning.text())).toEqual([
+        'bots.liveNote bots.quant.steps.live.text',
+        'bots.smartLaunch.risk bots.smartLaunch.depthRisk',
+      ]);
+      await limits.get('summary').trigger('click');
+      expect(term.isVisible()).toBe(true);
+      await form.get('[data-testid="live-strategy"]').setValue('dip');
+      expect(form.find('details').exists()).toBe(false);
+      expect(form.text()).not.toContain('bots.smartLaunch.risk');
+      expect(form.text()).toContain('bots.liveNote');
+      expect(state.prepareLiveBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
 
     it('shows the current cash and fee limits on the launch card and consent form', async () => {
       const terms = new Map(
@@ -2463,6 +2510,18 @@ describe('BotsPage', () => {
       wrapper.unmount();
     });
 
+    it('shows a failed launch beside the setup controls below the study', async () => {
+      vi.spyOn(launch, 'prepareLaunch').mockRejectedValueOnce(new Error('bots.errors.history'));
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      await form.get('form').trigger('submit');
+      await flushPromises();
+      expect(form.get('[role="alert"]').text()).toBe('bots.errors.history');
+      expect(wrapper.findAll('.bots-error')).toHaveLength(1);
+      expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
     it.each(['cancel', 'account change'])('discards a delayed result after %s', async (reason) => {
       let resolve!: (payload: QuantDeployPayload) => void;
       const prepare = vi.spyOn(launch, 'prepareLaunch').mockReturnValue(
@@ -2555,30 +2614,19 @@ describe('BotsPage', () => {
       };
     }
 
-    it('defers research until opened and keeps the fee and history loaders available on reopening', async () => {
+    it('mounts the study ahead of setup with its own read-only loaders and no wallet action', async () => {
       await router.push('/bots');
       const wrapper = render();
       const center = wrapper.getComponent({ name: 'QuantCommandCenter' });
       expect(center.props('assets')).toEqual([bot().assetIn, bot().assetOut]);
       expect(center.props('loadFees')).toBe(mocks.loadFees);
       expect(center.props('loadHistory')).toBe(mocks.loadHistory);
-      const html = wrapper.html();
-      expect(html.indexOf('data-testid="smart-launch"')).toBeLessThan(html.indexOf('data-testid="autopilot"'));
-      expect(html.indexOf('data-testid="autopilot"')).toBeLessThan(html.indexOf('quant-command-center-stub'));
-      const tools = wrapper.get<HTMLDetailsElement>('[data-testid="bots-research-tools"]');
-      expect(tools.element.open).toBe(false);
-      expect(center.props('defer')).toBe(true);
+      expect(center.isVisible()).toBe(true);
+      expect(center.element.closest('details')).toBeNull();
+      expect(center.element.previousElementSibling).toBe(wrapper.get('[data-testid="bots-ai-tools"]').element);
+      expect(wrapper.get('[data-testid="bots-ai-tools"]').isVisible()).toBe(false);
+      expect(center.get('[data-testid="smart-launch"]').isVisible()).toBe(true);
       expect(mocks.createAi).not.toHaveBeenCalled();
-      expect(mocks.loadHistory).not.toHaveBeenCalled();
-      expect(mocks.loadFees).not.toHaveBeenCalled();
-      await tools.get('summary').trigger('click');
-      await tools.trigger('toggle');
-      expect(tools.element.open).toBe(true);
-      expect(center.props('defer')).toBe(false);
-      await tools.get('summary').trigger('click');
-      await tools.trigger('toggle');
-      expect(tools.element.open).toBe(false);
-      expect(center.props('defer')).toBe(false);
       expect(state.prepareLiveBot).not.toHaveBeenCalled();
       expect(state.startBot).not.toHaveBeenCalled();
       await router.push('/bots/lab');
@@ -2746,7 +2794,8 @@ describe('BotsPage initial public eligibility visibility', () => {
     const wrapper = render();
     try {
       await flushPromises();
-      expect(wrapper.get('[data-testid="autopilot-assets-status"]').text()).toBe('bots.autopilot.tokenLoading');
+      const study = wrapper.getComponent({ name: 'QuantCommandCenter' });
+      expect(study.get('[data-testid="autopilot-assets-status"]').text()).toBe('bots.autopilot.tokenLoading');
       expect(wrapper.get('[data-testid="autopilot-assets-status"]').attributes('role')).toBe('status');
       expect(wrapper.get('[data-testid="autopilot-go"]').attributes('disabled')).toBeDefined();
       expect(wrapper.get<HTMLInputElement>('[data-testid="autopilot-capital"]').element.value).toBe('');
@@ -2756,6 +2805,7 @@ describe('BotsPage initial public eligibility visibility', () => {
       await flushPromises();
       expect(wrapper.get('[data-testid="autopilot-assets-status"]').text()).toBe('bots.autopilot.tokenUnavailable');
       expect(wrapper.get('[data-testid="autopilot-assets-status"]').attributes('role')).toBe('alert');
+      expect(study.find('[data-testid="autopilot-assets-status"]').exists()).toBe(false);
       expect(wrapper.getComponent({ name: 'BotAutopilot' }).props('error')).toBe('');
       for (const cause of ['bots.errors.config', 'bots.errors.denomination']) {
         state.assetsError.value = cause;

@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Upozorňujeme, že token je nutné schválit pouze jednou. Pokud má vaše rozšíření více žádostí o schválení tokenu, nezapomeňte potvrdit pouze poslední a zbytek odmítnout.",
         "blocksLeft": "Zbývá {count} bloků...",
+        "failure": {
+            "balance": "Nedostatečný disponibilní zůstatek",
+            "browser": "Tento prohlížeč nedokáže zabránit dvojímu odeslání",
+            "canceled": "Potvrzení v peněžence bylo zrušeno",
+            "checkBalance": "Zkontrolujte, kolik tokenů máte k dispozici, a ponechte si dostatek prostředků na síťové poplatky.",
+            "checkFee": "Zkontrolujte uvedený poplatek. Ujistěte se, že v peněžence, ze které ho zaplatíte, máte dostatek příslušného tokenu.",
+            "checkHistory": "Zkontrolujte historii převodů přes most a aktivitu v peněžence. Pokud převod čeká na vyřízení nebo už byl dokončen, neodesílejte ho znovu.",
+            "claim": "Zkontrolujte a potvrďte pouze vyzvednutí tokenů z tohoto převodu v síti Ethereum. Tokeny znovu neodesílejte.",
+            "confirm": "Vyberte „Zkuste znovu“, poté v peněžence žádost zkontrolujte a potvrďte.",
+            "connection": "Připojení k síti se nezdařilo",
+            "fee": "Nedostatek prostředků na síťový poplatek",
+            "limit": "Byl dosažen limit převodů přes most",
+            "liquidity": "Most nemá dostatečnou likviditu",
+            "locked": "Peněženka je uzamčená",
+            "mismatch": "Most nemohl ověřit údaje pro vyzvednutí tokenů",
+            "network": "Peněženka je připojena k nesprávné síti",
+            "pending": "V peněžence už je otevřená žádost",
+            "prompt": "Okno pro podpis se nepodařilo otevřít",
+            "reconnect": "Odemkněte peněženku, znovu připojte původní účet a převod ještě jednou zkontrolujte.",
+            "request": "Žádost o převod přes most se nezdařila",
+            "resolvePending": "Otevřete peněženku a čekající žádost dokončete nebo zavřete. Před dalším pokusem zkontrolujte aktivitu v peněžence.",
+            "restore": "Znovu se připojte a před dalším pokusem zkontrolujte historii převodů přes most a aktivitu v peněžence.",
+            "reverted": "Síť vrátila změny provedené transakcí",
+            "source": "Zdrojová síť transakci odmítla",
+            "support": "Tokeny znovu neodesílejte. Obraťte se na podporu a uveďte hash transakce nebo žádosti.",
+            "switchNetwork": "Přepněte na síť uvedenou u tohoto převodu a znovu připojte peněženku.",
+            "unknown": "Konkrétní chyba nebyla zaznamenána",
+            "updateBrowser": "Otevřete Polkaswap v aktuální verzi prohlížeče a před dalším pokusem zkontrolujte historii převodů přes most.",
+            "wait": "Počkejte, až se uvolní kapacita, a znovu zkontrolujte limit mostu.",
+            "wallet": "Účet pro podpis není k dispozici"
+        },
         "for": " pro ",
         "networkInfo": {
             "amount": "Částka",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Nárokujte si odměny",
-            "confirm": "Potvrďte vytyčování",
-            "more": "Vsaďte více",
-            "remove": "Odstraňte sázku",
+            "claim": "Vyzvednout odměny",
+            "confirm": "Potvrdit staking",
+            "more": "Stakovat více",
+            "remove": "Zahájit odemykání",
             "withdraw": "Vybrat"
         },
         "allWithdrawsDialog": {
-            "information": "Jakmile vyjmete tokeny, nastává povinná 7denní lhůta pro odsazení. Po uplynutí této doby nebudou vaše tokeny automaticky vráceny do vaší peněženky. Proces musíte dokončit ručním stažením svých tokenů.",
-            "title": "Neustálá aktivita"
+            "information": "Po uplynutí čekací lhůty vyberte {XOR} zpět do peněženky.",
+            "title": "Přehled odemykání"
         },
         "claimRewardsDialog": {
             "checkRewards": "Zkontrolujte odměny za éru a validátor",
@@ -4504,23 +4535,27 @@
             "controllerAccount": "Účet správce"
         },
         "info": {
-            "minimumStake": "Minimální vklad",
+            "minimumStake": "Minimální částka pro staking",
             "nominators": "Nominátoři",
             "rewarded": "Odměněno",
-            "rewardToken": "Žeton odměny",
-            "selectedValidators": "Vybrané validátory",
+            "rewardToken": "Token odměny",
+            "selectedValidators": "Vybraní validátoři",
             "stakingBalance": "Vyrovnání rovnováhy",
-            "totalLiquidityStaked": "Celková vsazená likvidita",
-            "unstaking": "Nestanovení",
-            "unstakingPeriod": "Nesázkové období",
-            "validators": "Validátory"
+            "totalLiquidityStaked": "Celková hodnota ve stakingu",
+            "unstaking": "Probíhá odemykání",
+            "unstakingPeriod": "Doba odemčení",
+            "validators": "Validátoři"
         },
         "newStake": {
-            "title": "Začněte sázet"
+            "title": "Začít stakovat"
         },
         "overview": {
-            "description": "Vsaďte tokeny {XOR} v síti {Sora} jako nominátor, abyste mohli ověřovat transakce a získávat odměny v tokenech {VAL}.",
-            "title": "{Sora} Vytyčování"
+            "description": "Vyberte validátory a stakujte {XOR}, abyste získávali odměny v {VAL}.",
+            "disconnected": "Účet není připojen",
+            "empty": "Žádné {XOR} ve stakingu",
+            "ready": "Připraveno k výběru",
+            "title": "Staking na {Sora} v2",
+            "unavailable": "Zůstatek ve stakingu není k dispozici"
         },
         "pendingRewardsDialog": {
             "information": "Validátoři vyplácejí odměny každých 2-5 dní. Můžete si je však vyplatit sami, zvláště pokud se blíží konec platnosti odměn, ale budete platit poplatek.",
@@ -4610,15 +4645,15 @@
             "return": "Vrátit se",
             "search": "Vyhledávání...",
             "selectAll": "Vyberte vše",
-            "staked": "Vsazeno",
+            "staked": "Ve stakingu",
             "stakedTooltip": "Celkový vklad XOR s tímto validátorem, včetně jeho vlastního vkladu a nominovaného vkladu"
         },
         "withdraw": {
             "beingWithdrawn": "Být stažen",
             "countdownLeft": "zbývá",
-            "nextWithdrawal": "Další stažení",
-            "seeAll": "Vidět vše",
-            "withdrawable": "Vyjímatelné"
+            "nextWithdrawal": "Další výběr",
+            "seeAll": "Zobrazit vše",
+            "withdrawable": "K dispozici pro výběr"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Zobrazit všechny výběry",

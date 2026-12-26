@@ -2395,6 +2395,37 @@
         },
         "approveToken": "raonem falom gohed gohed raonem raonem luksavve luksavve gohed gohed token gohed. luksavve luksavve gohed raonem raonem token gohed stakaon, falom gohed luksavve raonem mekem tru gohed falom falom gohed wakaot gohed falom.",
         "blocksLeft": "{count} raonem gohed...",
+        "failure": {
+            "balance": "Balans wea iu savve iusim hem no inaf",
+            "browser": "Braosa ia no savve stopem sem transaksen fo go tufala taem",
+            "canceled": "Konfamesen long wallet hem kansol",
+            "checkBalance": "Chekim hamas token iu savve iusim, an leavim inaf fo peim fi blong netwok.",
+            "checkFee": "Chekim fi wea showaot long hia. Mek sua wallet wea bae pei garem inaf token fo peim fi ia.",
+            "checkHistory": "Chekim histri blong brij an olketa transaksen long wallet. Sapos transfer ia hem weit yet o hem finis, no sendem moa.",
+            "claim": "Chekim an konfem nomoa kleim long Ethereum fo transfer ia. No sendem olketa token moa.",
+            "confirm": "Chusim “traem gen”, then chekim an konfem rikwest long wallet blong iu.",
+            "connection": "Konekson long netwok hem fail",
+            "fee": "Selen no inaf fo peim fi blong netwok",
+            "limit": "Transfer long brij kasem limit finis",
+            "liquidity": "Brij no garem inaf token fo mekem transfer ia",
+            "locked": "Wallet hem lok",
+            "mismatch": "Brij no savve chekim sapos olketa ditel blong kleim hem stret",
+            "network": "Wallet hem konek long rong netwok",
+            "pending": "Wan rikwest long wallet hem open finis",
+            "prompt": "Windo fo saen no savve open",
+            "reconnect": "Anlokem wallet blong iu, konek bak long sem akaont wea iu iusim fastaem an chekim transfer ia moa.",
+            "request": "Rikwest long brij hem fail",
+            "resolvePending": "Openem wallet an finisim o klosem rikwest wea weit yet. Chekim olketa transaksen long wallet bifoa iu traem gen.",
+            "restore": "Konek bak, then chekim histri blong brij an olketa transaksen long wallet bifoa iu traem gen.",
+            "reverted": "Netwok tekem bak olketa senis blong transaksen ia",
+            "source": "Netwok wea transfer stat long hem rejectim transaksen ia",
+            "support": "No sendem olketa token moa. Kontaktem olketa sapot an givim hash blong transaksen o rikwest.",
+            "switchNetwork": "Go long netwok wea showaot fo transfer ia an konek bak wallet blong iu.",
+            "unknown": "No eni ditel blong era hem stap long rekod",
+            "updateBrowser": "Openem Polkaswap long wan braosa wea iu apdeitim finis, an chekim histri blong brij bifoa iu traem gen.",
+            "wait": "Weit kasem taem brij garem spes moa, then chekim limit blong brij gen.",
+            "wallet": "Iu no savve iusim akaont fo saen distaem"
+        },
         "for": "luksavve",
         "networkInfo": {
             "amount": "hamas",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "tekem praes",
-            "confirm": "mekem tru putim olketa token",
-            "more": "putim gohed",
-            "remove": "raosem putim",
-            "withdraw": "tekaot"
+            "claim": "Tekem praes",
+            "confirm": "Konfam staking",
+            "more": "Putim moa",
+            "remove": "Raosem long staking",
+            "withdraw": "Tekaot"
         },
         "allWithdrawsDialog": {
-            "information": "gohed luksavve gohed stakaon, falom raonem wakaot gohed 7-raonem stakaon luksavve. stakaon raonem luksavve, luksavve stakaon stakaon gohed gohed luksavve luksavve luksavve luksavve walet. luksavve gohed luksavve gohed luksavve wakaot luksavve raonem luksavve stakaon.",
-            "title": "stakaon wakaot"
+            "information": "Taem fo weit hem finis, tekaot {XOR} blong iu fo putim bak long walet blong iu.",
+            "title": "Taem fo tekaot olketa token"
         },
         "claimRewardsDialog": {
             "checkRewards": "falom praes luksavve raonem wakaot raonem",
@@ -4504,23 +4535,27 @@
             "controllerAccount": "stakaon akaon"
         },
         "info": {
-            "minimumStake": "raonem putim",
+            "minimumStake": "Smolfala amaont fo staking",
             "nominators": "falom",
             "rewarded": "stakaon",
             "rewardToken": "praes token",
-            "selectedValidators": "gohed luksavve",
+            "selectedValidators": "Olketa validator iu chusim",
             "stakingBalance": "putim olketa token balans",
             "totalLiquidityStaked": "total likwiditi stakaon",
-            "unstaking": "stakaon",
-            "unstakingPeriod": "stakaon luksavve",
+            "unstaking": "Weit fo tekaot",
+            "unstakingPeriod": "Taem fo weit",
             "validators": "luksavve"
         },
         "newStake": {
-            "title": "falom putim olketa token"
+            "title": "Statim staking"
         },
         "overview": {
-            "description": "putim {XOR} stakaon gohed {Sora} netwok raonem wakaot luksavve luksavve raonem transaksen wakaot falom {VAL} token praes.",
-            "title": "{Sora} putim olketa token"
+            "description": "Chusim olketa validator an putim {XOR} long staking fo kasem praes long {VAL}.",
+            "disconnected": "Akaon no konek",
+            "empty": "No eni {XOR} long staking",
+            "ready": "Redi fo tekaot",
+            "title": "Staking long {Sora} v2",
+            "unavailable": "No savve lukim balans blong staking"
         },
         "pendingRewardsDialog": {
             "information": "luksavve raonem gohed praes wakaot 2-5 wakaot. raonem, luksavve falom raonem raonem wakaot wakaot, gohed luksavve praes falom klos luksavve stakaon, gohed luksavve stakaon raonem gohed fi.",
@@ -4610,15 +4645,15 @@
             "return": "raonem",
             "search": "faenem...",
             "selectAll": "jusum evri",
-            "staked": "stakaon",
+            "staked": "Long staking",
             "stakedTooltip": "total luksavve stakaon falom raonem raonem, wakaot gohed raonem falom putim wakaot wakaot putim"
         },
         "withdraw": {
             "beingWithdrawn": "wakaot falom",
             "countdownLeft": "gohed",
-            "nextWithdrawal": "gohed wakaot",
-            "seeAll": "gohed evri",
-            "withdrawable": "falom"
+            "nextWithdrawal": "Neks taem fo tekaot",
+            "seeAll": "Lukim evriwan",
+            "withdrawable": "Redi fo tekaot"
         },
         "withdrawDialog": {
             "showAllWithdraws": "gohed evri wakaot",

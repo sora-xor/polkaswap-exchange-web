@@ -26,6 +26,12 @@
           :value="rewardAsset?.symbol"
         ></InfoLine>
         <InfoLine
+          v-if="mode === StakeDialogMode.NEW && minNominatorBondAvailable"
+          :label="t('soraStaking.info.minimumStake')"
+          :value="minNominatorBondFormatted"
+          :asset-symbol="stakingAsset?.symbol"
+        />
+        <InfoLine
           v-if="mode === StakeDialogMode.REMOVE"
           :label="t('soraStaking.info.unstakingPeriod')"
           :value="unbondPeriodFormatted"
@@ -66,6 +72,9 @@
         </template>
         <template v-else-if="valueFundsEmpty">
           {{ t('buttons.enterAmount') }}
+        </template>
+        <template v-else-if="belowMinimum">
+          {{ t('soraStaking.info.minimumStake') }} {{ minNominatorBondFormatted }} {{ stakingAsset.symbol }}
         </template>
         <template v-else>
           {{ t('confirmText') }}
@@ -111,6 +120,9 @@ const {
   xor,
   validators,
   selectedValidators,
+  minNominatorBond,
+  minNominatorBondAvailable,
+  minNominatorBondFormatted,
   unbondPeriodFormatted,
   lockedFunds,
   availableFunds,
@@ -166,6 +178,13 @@ const stakingBalanceCodec = computed(() => stakingBalance.value.toCodecString())
 
 const valueFunds = computed(() => (value.value ? new FPNumber(value.value) : FPNumber.ZERO));
 const valueFundsEmpty = computed(() => !valueFunds.value.isFinity() || !valueFunds.value.isGtZero());
+/** Only initial nominations require the whole minimum in this transaction. */
+const belowMinimum = computed(
+  () =>
+    props.mode === StakeDialogMode.NEW &&
+    minNominatorBondAvailable.value &&
+    valueFunds.value.lt(FPNumber.fromCodecValue(minNominatorBond.value, stakingAsset.value?.decimals))
+);
 
 const maxStake = computed(() => {
   if (!stakingAsset.value || networkFee.value === null) return FPNumber.ZERO;
@@ -198,7 +217,7 @@ const title = computed(() => {
     case StakeDialogMode.NEW:
       return t('soraStaking.actions.confirm');
     case StakeDialogMode.ADD:
-      return lockedFunds.value.isZero() ? t('soraStaking.newStake.title') : t('soraStaking.actions.more');
+      return t('soraStaking.actions.more');
     default:
       return t('soraStaking.actions.remove');
   }
@@ -209,7 +228,12 @@ const inputTitle = computed(() =>
 );
 
 const confirmDisabled = computed(
-  () => networkFee.value === null || insufficientXorForFee.value || valueFundsEmpty.value || insufficientBalance.value
+  () =>
+    networkFee.value === null ||
+    insufficientXorForFee.value ||
+    valueFundsEmpty.value ||
+    insufficientBalance.value ||
+    belowMinimum.value
 );
 const buttonLoading = computed(() => Boolean(props.parentLoading) || loading.value);
 

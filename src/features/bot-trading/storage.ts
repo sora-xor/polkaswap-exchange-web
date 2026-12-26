@@ -15,6 +15,7 @@ import { saleBand, usesGuardedMarks } from './liquidation';
 import { usesDepthExits, usesRecoveryRules, usesStagedExits, usesTimingRules } from './quote-target';
 import { assertAllocations, consentIdentity, pendingOrder } from './policy';
 import { validateBotGoalState } from './goals';
+import { pausedByUser } from './run-continuity';
 import {
   advanceDiscoveryCampaign,
   assertDiscoveryMarkLedger,
@@ -38,7 +39,8 @@ export interface BotSettlement {
 }
 export interface BotStorage {
   listBots(): Promise<BotDefinition[]>;
-  saveBot(bot: BotDefinition, options?: { resetGoal?: true }): Promise<void>;
+  /** `reviewed`: the saved bot that a paper start was asked for. A decision in another window since then refuses it. */
+  saveBot(bot: BotDefinition, options?: { resetGoal?: true; reviewed?: BotDefinition }): Promise<void>;
   saveGoalProgress(id: string, goal: BotGoal, state: BotGoalState): Promise<boolean>;
   deleteBot(id: string): Promise<void>;
   listOrders(botId?: string): Promise<BotOrder[]>;
@@ -152,7 +154,8 @@ export function recordGoalProgress(ledger: Ledger, id: string, goal: BotGoal, st
   if (state.outcome !== 'active') {
     if (!['idle', 'stopped'].includes(bot.status)) bot.status = 'paused';
     bot.activity.unshift({
-      id: crypto.randomUUID(),
+      // The same end can be recorded twice: in a read, and in the write that stores it later.
+      id: `goal-${state.startedAt}-${state.completedAt}`,
       timestamp: state.completedAt!,
       kind: 'status',
       message: `bots.goals.events.${state.outcome}`,
@@ -225,6 +228,27 @@ function assertSmartPurchaseReceipt(bot: BotDefinition, orders: readonly BotOrde
     fees.toString() !== p.partialSaleFeeCodec
   )
     throw new Error('bots.errors.receipt');
+}
+
+/** The user's own last pause, while the bot is still paused by it. */
+export const userPause = (bot: BotDefinition) =>
+  pausedByUser(bot) ? bot.activity.find((event) => event.kind === 'status')!.id : undefined;
+
+/**
+ * A start takes time. Compare inside the write transaction, so that a Stop, a Pause, an edit, a new goal or a Delete
+ * in another window meanwhile wins, and so does a fault (`attention`) that the user has not seen yet.
+ */
+function assertUndecided(existing: BotDefinition | undefined, reviewed: BotDefinition): void {
+  if (
+    !existing ||
+    existing.status !== reviewed.status ||
+    (pausedByUser(existing) && userPause(existing) !== userPause(reviewed)) ||
+    existing.sessionExpiresAt !== reviewed.sessionExpiresAt ||
+    existing.goalState?.outcome !== reviewed.goalState?.outcome ||
+    consentIdentity(existing) !== consentIdentity(reviewed) ||
+    (['name', 'provider', 'model', 'endpoint'] as const).some((key) => existing[key] !== reviewed[key])
+  )
+    throw new Error('bots.errors.session');
 }
 
 /** Compare inside the write transaction so a pause or settlement during wallet approval wins. */
@@ -477,13 +501,7 @@ export function settleOrder(ledger: Ledger, id: string, result: BotSettlement): 
     id: order.id,
     timestamp: Date.now(),
     // A late, unbroadcast cancellation must not supersede the user's manual pause marker.
-    kind: result.success
-      ? 'trade'
-      : unbroadcast
-        ? bot.status === 'paused' && isLiveSmart(bot)
-          ? 'hold'
-          : 'status'
-        : 'error',
+    kind: result.success ? 'trade' : unbroadcast ? 'hold' : 'error',
     message: result.success
       ? 'bots.events.confirmed'
       : unbroadcast
@@ -526,9 +544,14 @@ function mergeLiveActivity(existing: BotActivity[], incoming: BotActivity[]): Bo
 }
 
 /** Merge a UI snapshot only after the authoritative portfolio and finalized orders still validate it. */
-export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { resetGoal?: true } = {}): void {
+export function saveBotRecord(
+  ledger: Ledger,
+  bot: BotDefinition,
+  options: { resetGoal?: true; reviewed?: BotDefinition } = {}
+): void {
   assertLegacyGoalRecords(bot);
   const existing = ledger.bots.find((item) => item.id === bot.id);
+  if (options.reviewed) assertUndecided(existing, options.reviewed);
   if (bot.discoveryCampaignId && !existing) throw new Error('bots.errors.policy');
   if (existing?.discoveryCampaignId && existing.discoveryCampaignId !== bot.discoveryCampaignId)
     throw new Error('bots.errors.policy');
@@ -683,6 +706,9 @@ export function saveBotRecord(ledger: Ledger, bot: BotDefinition, options: { res
       !['stopped', 'idle'].includes(next.status)
     )
       next.status = 'stopped';
+    // Only a start sets a paper bot running. A late evaluation cannot bring back one that was stopped meanwhile.
+    if (next.mode === 'paper' && next.status === 'running' && existing?.status !== 'running' && !options.reviewed)
+      throw new Error('bots.errors.stale');
     assertDurableTargetFill(ledger, next);
     ledger.bots = [...ledger.bots.filter((item) => item.id !== bot.id), next];
   }
@@ -698,6 +724,8 @@ export function createBotStorage(
   let database: Promise<IDBDatabase> | undefined;
   // This set is intentionally lost on reload; an uncertain persisted submission remains pending.
   const locallyUnbroadcast = new Set<string>();
+  // Goal progress that the browser refused to store: a new high, or the end of the goal. Also lost on reload.
+  const unstoredGoals = new Map<string, { goal: BotGoal; state: BotGoalState }>();
   const open = (): Promise<IDBDatabase> => {
     if (!factory) return Promise.reject(new Error('bots.errors.storage'));
     return (database ??= new Promise((resolve, reject) => {
@@ -734,13 +762,25 @@ export function createBotStorage(
       );
       const store = tx.objectStore('ledger');
       const request = store.get('state');
+      const goals = [...unstoredGoals];
       let result: T;
       let failure: unknown;
       tx.onerror = tx.onabort = () => reject(failure ?? new Error('bots.errors.storage'));
-      tx.oncomplete = () => resolve(result);
+      tx.oncomplete = () => {
+        if (write) for (const [id, item] of goals) if (unstoredGoals.get(id) === item) unstoredGoals.delete(id);
+        resolve(result);
+      };
       request.onsuccess = () => {
         try {
           const ledger: Ledger = request.result ?? { bots: [], orders: [] };
+          // Every read and write of this tab starts from what it has seen of a goal, stored or not.
+          for (const [id, { goal, state }] of goals) {
+            try {
+              recordGoalProgress(ledger, id, goal, state);
+            } catch {
+              /* The bot has other settings now; its record stands. */
+            }
+          }
           result = action(ledger);
           if (write) store.put(ledger, 'state');
         } catch (error) {
@@ -752,15 +792,26 @@ export function createBotStorage(
   };
   return {
     goals: createGoalStorage(transact, options.now ?? Date.now),
-    listBots: () =>
-      transact(false, (ledger) =>
+    listBots: async () => {
+      if (unstoredGoals.size) await transact(true, () => undefined).catch(() => undefined);
+      return transact(false, (ledger) =>
         ledger.bots.map((bot) => {
           if (bot.goal?.targetRequiresIdleOutperformance) validateBotGoalState(bot);
           assertDurableTargetFill(ledger, bot);
           return hasGoalExecutionMarker(bot) ? readGoalExecutionBot(bot) : clone(bot);
         })
-      ),
-    saveGoalProgress: (id, goal, state) => transact(true, (ledger) => recordGoalProgress(ledger, id, goal, state)),
+      );
+    },
+    saveGoalProgress: async (id, goal, state) => {
+      try {
+        return await transact(true, (ledger) => recordGoalProgress(ledger, id, goal, state));
+      } catch (failure) {
+        // The ledger's own refusals are final; anything else is the browser failing to store.
+        if (!(failure instanceof Error && /^bots\.errors\.(?!storage$)/.test(failure.message)))
+          unstoredGoals.set(id, clone({ goal, state }));
+        throw failure;
+      }
+    },
     listOrders: (botId) =>
       transact(false, (ledger) =>
         ledger.orders
@@ -889,12 +940,19 @@ export function createBotStorage(
         }
         const previous = ledger.bots.find((item) => item.id === bot.id);
         assertSmartAllocation(previous, bot, reviewed, ledger.orders);
+        if (reviewed) assertUndecided(previous, reviewed);
         if (previous && codec(previous.portfolio.xorDeficitCodec ?? '0') > 0n) throw new Error('bots.errors.balance');
         const next = clone(bot);
         if (previous?.mode === 'live' && !['idle', 'stopped'].includes(previous.status)) {
           next.portfolio = clone(previous.portfolio);
-          if (previous.goalState) next.goalState = clone(previous.goalState);
+          // An order recovered inside this start has moved the trade clock and written to the log.
+          if (reviewed) {
+            next.state.lastTradeAt = previous.state.lastTradeAt;
+            next.activity = mergeLiveActivity(previous.activity, next.activity);
+          }
         }
+        // The stored goal goes on. A start has stored any new high in it before it comes here.
+        if (previous?.mode === 'live' && previous.goalState) next.goalState = clone(previous.goalState);
         validateBotGoalState(next);
         assertDurableTargetFill(ledger, next);
         const bots = [...ledger.bots.filter((item) => item.id !== bot.id), next];

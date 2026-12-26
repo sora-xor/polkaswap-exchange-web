@@ -45,20 +45,6 @@
       </div>
     </div>
     <div class="inspect">
-      <button
-        type="button"
-        class="play"
-        :title="action"
-        :aria-label="action + ' ' + xLabel + ' × ' + yLabel"
-        aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape"
-        @click="toggle"
-        @keydown="navigate"
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-          <path v-if="playing" d="M4 2h3v14H4zm7 0h3v14h-3z" />
-          <path v-else d="M4 3a1 1 0 0 1 1.5-.9l10 6a1 1 0 0 1 0 1.8l-10 6A1 1 0 0 1 4 15Z" />
-        </svg>
-      </button>
       <div v-if="selected" class="reading">
         <strong>{{ selected.time }}</strong>
         <span :title="selected.exact">→ {{ selected.x }}</span>
@@ -130,22 +116,9 @@ const { t } = useTranslation();
 const gradient = useId();
 const palette = ['#427af9', '#924aff', '#e53cbc', '#ff694a'];
 const positions = computed(() => (props.ranked ? props.analysis.rank : props.analysis));
-const {
-  root,
-  slots,
-  active,
-  stamp,
-  playing,
-  action,
-  toggle,
-  select,
-  pause,
-  clear,
-  leave,
-  focusStrip,
-  scrub,
-  navigate,
-} = useHistoryCursor(toRef(props, 'matched'));
+const { root, slots, active, stamp, select, clear, leave, focusStrip, scrub, navigate } = useHistoryCursor(
+  toRef(props, 'matched')
+);
 
 /** Compact axis endpoints expand when abbreviation would hide the entire observed spread. */
 function extent(low: FPNumber, high: FPNumber, unit: ChartUnit, ranks: number[]) {
@@ -210,7 +183,6 @@ const selected = computed(() => {
 
 /** A small hit radius picks the closest rendered reading in CSS pixels. */
 function locate(event: PointerEvent) {
-  pause();
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
   let distance = 25 ** 2;
   let nearest = -1;
@@ -377,30 +349,6 @@ function locate(event: PointerEvent) {
 }
 .inspect {
   margin-top: 5px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 10px;
-  align-items: center;
-}
-.play {
-  grid-row: 1/3;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 50%;
-  padding: 0;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
-  cursor: pointer;
-  &:hover {
-    background: color-mix(in srgb, var(--accent) 20%, transparent);
-  }
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
 }
 .reading {
   color: var(--ink);

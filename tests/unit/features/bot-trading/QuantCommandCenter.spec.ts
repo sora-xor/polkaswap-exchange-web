@@ -222,8 +222,9 @@ function setLoop(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function render(props: Partial<InstanceType<typeof QuantCommandCenter>['$props']> = {}) {
+function render(props: Partial<InstanceType<typeof QuantCommandCenter>['$props']> = {}, setup = '', availability = '') {
   return mount(QuantCommandCenter, {
+    slots: { default: setup, availability },
     props: {
       assets: ASSETS,
       loadFees: vi.fn(async () => FEES),
@@ -231,7 +232,7 @@ function render(props: Partial<InstanceType<typeof QuantCommandCenter>['$props']
       busy: false,
       ...props,
     },
-    global: { stubs: { RouterLink: true, QuantAtlasMap: true, QuantLattice: true, QuantGlassArt: true } },
+    global: { stubs: { RouterLink: true, QuantAtlasMap: true, QuantLattice: true } },
   });
 }
 
@@ -249,31 +250,137 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('QuantCommandCenter', () => {
-  it('leaves space below Autopilot and keeps the backdrop inside the ready-made bots section', () => {
+  it('puts all four historical visualizations ahead of the trading controls, outside disclosures', () => {
     const wrapper = render();
-    const style = document.createElement('style');
-    style.textContent = compileString(parse(centerSource).descriptor.styles[0].content).css;
-    document.head.append(style);
-    document.body.append(wrapper.element);
-    try {
-      expect(getComputedStyle(wrapper.element).marginTop).toBe('24px');
-      expect(getComputedStyle(wrapper.get('.quant-light').element).inset).toBe('0');
-      expect(getComputedStyle(wrapper.get('.quant-hero').element).boxShadow).toContain('var(--bot-shadow-raised');
-    } finally {
-      wrapper.unmount();
-      style.remove();
-    }
+    const charts = wrapper.get('.quant-grid');
+    expect(charts.element.closest('details')).toBeNull();
+    expect(charts.findComponent({ name: 'QuantAtlasMap' }).exists()).toBe(true);
+    expect(charts.findComponent({ name: 'QuantLattice' }).exists()).toBe(true);
+    expect(charts.get('[data-testid="quant-equity"]').isVisible()).toBe(true);
+    expect(wrapper.get('.quant-heading').text()).toContain('bots.simpleSetup.previewNote');
+    expect(wrapper.get('[data-testid="quant-tab-PSWAP"]').attributes('aria-controls')).toBe(charts.attributes('id'));
+    expect(
+      charts.element.compareDocumentPosition(wrapper.get('.quant-radar').element) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
-  it('explains how to use the page in three steps that match the card actions', () => {
+  it('leads with the animated board and keeps setup after all charts across loading, failure and retry', async () => {
+    const status = ref('loading');
+    const result = shallowRef<QuantLoopResult | null>(null);
+    setLoop({ status, result, signals: ref({}) });
+    const wrapper = render({}, '<section data-testid="setup"></section>');
+    const setup = wrapper.get('[data-testid="setup"]').element;
+    const panel = wrapper.get('.quant-setup').element;
+    expect(panel.contains(setup)).toBe(true);
+    expect(setup.closest('[aria-busy="true"]')).toBeNull();
+    const first = () => wrapper.get('.quant-grid > section:first-child');
+    expect(first().classes()).toContain('quant-distribution');
+    expect(panel.previousElementSibling).toBe(wrapper.get('.quant-grid').element);
+    status.value = 'error';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('[data-testid="setup"]').element).toBe(setup);
+    expect(wrapper.get('[data-testid="quant-retry"]').isVisible()).toBe(true);
+    status.value = 'running';
+    await wrapper.vm.$nextTick();
+    expect(first().classes()).toContain('quant-distribution');
+    result.value = RESULT;
+    status.value = 'done';
+    await wrapper.vm.$nextTick();
+    expect(first().classes()).toContain('quant-distribution');
+    expect(wrapper.get('[data-testid="setup"]').element).toBe(setup);
+    expect(panel.previousElementSibling).toBe(wrapper.get('.quant-disclaimer').element);
+    expect(panel.previousElementSibling?.previousElementSibling).toBe(wrapper.get('.quant-grid').element);
+    expect(panel.nextElementSibling).toBe(wrapper.get('.quant-radar').element);
+    wrapper.unmount();
+  });
+
+  it.each([
+    { label: 'a visible form', scroll: 540, top: -40, shift: 2477, expected: 3017 },
+    { label: 'native scroll anchoring', scroll: 540, top: -40, shift: 0, expected: 540 },
+    { label: 'the opening animation', scroll: 0, top: 630, shift: 2477, expected: 0 },
+    { label: 'setup below the viewport', scroll: 10, top: 812, shift: 2477, expected: 10 },
+    { label: 'setup above the viewport', scroll: 1800, top: -1100, shift: 2477, expected: 1800 },
+  ])('respects $label when charts arrive', async ({ scroll, top, shift, expected }) => {
+    const status = ref('running');
+    const result = shallowRef<QuantLoopResult | null>(null);
+    setLoop({ status, result, signals: ref({}) });
+    const wrapper = render({}, '<button>Setup</button>');
+    const scroller = document.createElement('div');
+    scroller.className = 'el-scrollbar__wrap';
+    scroller.scrollTop = scroll;
+    scroller.append(wrapper.element);
+    const panel = wrapper.get('.quant-setup').element;
+    vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 64, 390, 748));
+    vi.spyOn(panel, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, top + (wrapper.find('.quant-mesh').exists() ? shift : 0), 390, 950)
+    );
+
+    result.value = RESULT;
+    status.value = 'done';
+    await flushPromises();
+    expect(scroller.scrollTop).toBe(expected);
+    wrapper.unmount();
+  });
+
+  it('corrects a browser scroll adjustment during progress before the final results arrive', async () => {
+    const progress = shallowRef({ market: 'DAI', candidates: 672, completed: 20, total: 22, backtests: 2400 });
+    setLoop({ status: ref('running'), result: shallowRef(null), progress });
+    const wrapper = render({}, '<button>Setup</button>');
+    const scroller = document.createElement('div');
+    scroller.className = 'el-scrollbar__wrap';
+    scroller.scrollTop = 688;
+    scroller.append(wrapper.element);
+    const panel = wrapper.get('.quant-setup').element;
+    vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 64, 390, 748));
+    vi.spyOn(panel, 'getBoundingClientRect')
+      .mockReturnValueOnce(new DOMRect(0, -12, 390, 950))
+      .mockImplementation(() => {
+        scroller.scrollTop = 668;
+        return new DOMRect(0, 8, 390, 950);
+      });
+
+    progress.value = { ...progress.value, completed: 21 };
+    await flushPromises();
+    expect(scroller.scrollTop).toBe(688);
+    wrapper.unmount();
+  });
+
+  it('previews prices for the verified market only and withdraws the hourly grid when switching away', async () => {
+    const selected = market(PSWAP, 'deploy');
+    const start = selected.walkForward!.startAt;
+    const timestamps = Array.from({ length: 2401 }, (_, index) => start + index * 3_600_000);
+    const closeUnits = timestamps.map((_, i) => (i === 0 ? 5n : i === 1200 ? 7n : 8n) * 10n ** 31n);
+    setLoop({
+      practiceMarket: (address: string) =>
+        address === PSWAP.address ? { asset: PSWAP, timestamps, closeUnits } : null,
+    });
     const wrapper = render();
-    const steps = wrapper.findAll('[data-testid="quant-steps"] li');
-    expect(steps.map((step) => step.get('strong').text())).toEqual([
-      'bots.quant.steps.choose.title',
-      'bots.quant.steps.paper.title',
-      'bots.quant.steps.live.title',
-    ]);
-    expect(steps[1].text()).toContain('bots.quant.steps.paper.text');
+    expect(wrapper.findAll('.market-preview')).toHaveLength(1);
+    const tab = wrapper.get('[data-testid="quant-tab-PSWAP"]');
+    const preview = tab.get('svg');
+    expect(preview.text()).toContain('+60.0%');
+    expect(preview.attributes('preserveAspectRatio')).toBe('none');
+    expect(tab.get('.market-change').text()).toBe('+60.0%');
+    expect(tab.get('.market-change').classes()).toContain('up');
+    expect(tab.attributes('aria-label')).toBe(tab.attributes('title'));
+    expect(tab.attributes('title')).toContain('bots.quant.priceChange {"symbol":"PSWAP"} +60.0%');
+    expect(tab.attributes('title')).toContain('bots.quant.test.title');
+    expect(tab.attributes('title')).toContain('"days":100');
+    const line = preview.get('path[marker-end]');
+    expect(line.attributes('marker-end')).toBe(`url(#${preview.get('marker').attributes('id')})`);
+    expect(line.attributes('d')).toMatch(/L60\.00 0$/);
+    expect(preview.get('path[fill="currentColor"]').attributes('d')).toBe(line.attributes('d') + ' V23 H0 Z');
+    expect(wrapper.get('.study-hours .hour-label b').text()).toBe((2401).toLocaleString());
+    await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
+    expect(wrapper.get('[data-testid="quant-tab-PSWAP"] svg').element).toBe(preview.element);
+    expect(wrapper.find('.study-hours').exists()).toBe(false);
+    expect(wrapper.find('.study-close').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('keeps the paper trading explanation alongside the available actions', () => {
+    const wrapper = render();
+    expect(wrapper.get('.quant-radar').text()).toContain('bots.quant.steps.paper.text');
     const actions = wrapper.findAll('[data-testid="quant-market-PSWAP"] .quant-actions button');
     expect(actions.map((button) => button.attributes('data-testid'))).toEqual([
       'quant-paper-PSWAP',
@@ -308,6 +415,7 @@ describe('QuantCommandCenter', () => {
     expect(wrapper.get('[data-testid="quant-close"]').attributes('datetime')).toBe(
       new Date(RESULT.archive.endAt).toISOString()
     );
+    expect(wrapper.get('[data-testid="quant-close"]').text()).toContain('03:00');
     expect(wrapper.get('[data-testid="quant-disclaimer"]').text()).toContain('bots.quant.disclaimer');
   });
 
@@ -325,7 +433,7 @@ describe('QuantCommandCenter', () => {
     expect(wrapper.text()).not.toContain('bots.quant.watchNote');
     const test = wrapper.get('[data-testid="quant-test-VAL"]');
     expect(test.get('h4').text()).toBe('bots.quant.test.title {"start":"Nov 23","end":"Dec 14","days":21}');
-    expect(test.findAll('dd').map((item) => item.text())).toEqual(['+3.9%', '-2.8%', '2']);
+    expect(test.findAll('dd').map((item) => item.text())).toEqual(['+3.9%', '-2.8%', '2', '33.7%']);
     expect(wrapper.find('[data-testid="quant-live-VAL"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="quant-paper-VAL"]').exists()).toBe(false);
     await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
@@ -390,13 +498,21 @@ describe('QuantCommandCenter', () => {
     const running = render();
     expect(running.get('[data-testid="quant-status"]').text()).toBe('bots.quant.status.running');
     expect(running.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('25');
-    expect(running.findAll('.quant-skeleton')).toHaveLength(2);
-    expect(running.attributes('aria-busy')).toBe('true');
+    expect(running.find('[data-testid="quant-study-summary"]').exists()).toBe(false);
+    expect(running.getComponent({ name: 'QuantLattice' }).props('scanning')).toBe(true);
+    expect(running.getComponent({ name: 'QuantLattice' }).props('progress')).toMatchObject({
+      market: 'PSWAP',
+      backtests: 10,
+      completed: 5,
+      total: 20,
+    });
+    expect(running.findComponent({ name: 'QuantAtlasMap' }).exists()).toBe(false);
+    expect(running.get('.quant-grid').attributes('aria-busy')).toBe('true');
     setLoop();
     const done = render();
     expect(done.find('[data-testid="quant-status"]').exists()).toBe(false);
     expect(done.find('[role="progressbar"]').exists()).toBe(false);
-    expect(done.find('.quant-skeleton').exists()).toBe(false);
+    expect(done.get('[data-testid="quant-study-summary"]').isVisible()).toBe(true);
   });
 
   it('observes fresh fees and emits a reviewed live template', async () => {
@@ -457,6 +573,8 @@ describe('QuantCommandCenter', () => {
     const failed = render();
     expect(failed.get('[data-testid="quant-status"]').text()).toContain('bots.quant.status.error');
     expect(failed.find('.quant-skeleton').exists()).toBe(false);
+    expect(failed.find('.quant-grid').exists()).toBe(false);
+    expect(failed.find('.quant-radar').exists()).toBe(false);
     await failed.get('[data-testid="quant-retry"]').trigger('click');
     expect(start).toHaveBeenCalledTimes(1);
     const idleStart = vi.fn();
@@ -465,18 +583,100 @@ describe('QuantCommandCenter', () => {
     expect(idleStart).toHaveBeenCalledTimes(1);
   });
 
-  it('waits for the research disclosure and does not restart an existing run', async () => {
+  it('starts on arrival and never restarts the study when the launch controls change state', async () => {
     const status = ref('idle');
     const start = vi.fn(() => (status.value = 'loading'));
     setLoop({ status, result: shallowRef(null), start });
-    const wrapper = render({ defer: true });
+    const wrapper = render();
     await flushPromises();
-    expect(start).not.toHaveBeenCalled();
-    await wrapper.setProps({ defer: false });
     expect(start).toHaveBeenCalledOnce();
-    await wrapper.setProps({ defer: true });
-    await wrapper.setProps({ defer: false });
+    await wrapper.setProps({ busy: true });
+    await wrapper.setProps({ busy: false });
     expect(start).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('omits an empty sell board and a missing market map without losing the comparison', async () => {
+    const val = market(VAL, 'watch');
+    Object.assign(val.walkForward!, { trades: 0, fills: [] });
+    setLoop({ result: shallowRef({ ...RESULT, markets: [val, market(DAI, 'deploy')] }) });
+    const wrapper = render();
+    await wrapper.get('[data-testid="quant-tab-VAL"]').trigger('click');
+    expect(wrapper.findComponent({ name: 'QuantAtlasMap' }).exists()).toBe(false);
+    expect(wrapper.findComponent({ name: 'QuantLattice' }).exists()).toBe(false);
+    expect(wrapper.get('[data-testid="quant-equity"]').isVisible()).toBe(true);
+    expect(wrapper.get('[data-testid="quant-test-VAL"]').text()).toContain('0');
+    await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
+    expect(wrapper.getComponent({ name: 'QuantLattice' }).props('fills')).toHaveLength(1);
+    expect(wrapper.getComponent({ name: 'QuantAtlasMap' }).props('atlas')).toEqual(RESULT.atlas![0]);
+    wrapper.unmount();
+  });
+
+  it('keeps second-half strategy outcomes separate from completed sales and updates the whole dashboard', async () => {
+    const dai = market(DAI, 'watch');
+    Object.assign(dai.walkForward!, { trades: 0, fills: [] });
+    setLoop({ result: shallowRef({ ...RESULT, markets: [dai, market(PSWAP, 'deploy')] }) });
+    const wrapper = render();
+    await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
+    expect(wrapper.getComponent({ name: 'QuantLattice' }).props('outcomes')).toEqual([9]);
+    expect(wrapper.get('.quant-distribution').text()).toContain('bots.studio.outcomes.second');
+    expect(wrapper.get('.quant-distribution').text()).not.toContain('bots.quant.lattice.caption');
+    expect(wrapper.get('[data-testid="quant-ridges"]').text()).toContain('bots.quant.families.reversion');
+    expect(wrapper.get('.quant-grid > section:first-child').classes()).toContain('quant-distribution');
+    await wrapper.get('[data-testid="quant-tab-PSWAP"]').trigger('click');
+    expect(wrapper.get('[data-testid="show-candidates"]').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.getComponent({ name: 'QuantLattice' }).props('outcomes')).toEqual([21, -50]);
+    await wrapper.get('[data-testid="show-sales"]').trigger('click');
+    await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
+    expect(wrapper.getComponent({ name: 'QuantLattice' }).props('outcomes')).toEqual([9]);
+    await wrapper.get('[data-testid="quant-tab-PSWAP"]').trigger('click');
+    expect(wrapper.getComponent({ name: 'QuantLattice' }).props('outcomes')).toBeUndefined();
+    expect(wrapper.get('.quant-distribution').text()).toContain('bots.quant.lattice.caption');
+    await wrapper.get('[data-testid="show-candidates"]').trigger('click');
+    expect(wrapper.getComponent({ name: 'QuantLattice' }).props('outcomes')).toEqual([21, -50]);
+    expect(wrapper.get('.quant-distribution').text()).not.toContain('bots.quant.lattice.caption');
+    await wrapper.get('[data-testid="show-sales"]').trigger('click');
+    expect(wrapper.getComponent({ name: 'QuantLattice' }).props('outcomes')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('links the selected range to the correct panel and clears both views on a source change', async () => {
+    const wrapper = render();
+    expect(wrapper.get('[data-testid="show-candidates"]').attributes('aria-pressed')).toBe('true');
+    await wrapper.get('[data-testid="show-sales"]').trigger('click');
+    const lattice = wrapper.getComponent({ name: 'QuantLattice' });
+    const graph = wrapper.getComponent({ name: 'QuantAtlasMap' });
+    const summary = wrapper.getComponent({ name: 'QuantStudySummary' });
+    const link = '[data-testid="quant-linked"]';
+    const range = { label: '≥ 20%', rows: [0] };
+    lattice.vm.$emit('highlight', range);
+    await wrapper.vm.$nextTick();
+    expect(summary.props('highlight')).toEqual(range);
+    expect(graph.props('highlight')).toBeNull();
+    expect(wrapper.get(link).text()).toContain('bots.quant.equity.title');
+    await wrapper.get('[data-testid="show-candidates"]').trigger('click');
+    expect(wrapper.find(link).exists()).toBe(false);
+    expect(summary.props('highlight')).toBeNull();
+    lattice.vm.$emit('highlight', range);
+    await wrapper.vm.$nextTick();
+    expect(graph.props('highlight')).toEqual(range);
+    expect(summary.props('highlight')).toBeNull();
+    const panel = wrapper.get('.quant-mesh').element;
+    const scroll = vi.fn();
+    Object.defineProperty(panel, 'scrollIntoView', { value: scroll });
+    const focus = vi.spyOn(panel as HTMLElement, 'focus');
+    expect(wrapper.get(link).attributes('aria-controls')).toBe(panel.id);
+    await wrapper.get(link).trigger('click');
+    await flushPromises();
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'instant', block: 'center' });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    graph.vm.$emit('clearHighlight');
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find(link).exists()).toBe(false);
+    lattice.vm.$emit('highlight', range);
+    await wrapper.vm.$nextTick();
+    await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
+    expect(wrapper.find(link).exists()).toBe(false);
     wrapper.unmount();
   });
 
@@ -485,10 +685,11 @@ describe('QuantCommandCenter', () => {
     const map = wrapper.getComponent({ name: 'QuantAtlasMap' });
     // Ready markets lead with the strongest test result, so PSWAP is shown first.
     expect((map.props('atlas') as { market: string }).market).toBe('PSWAP');
-    expect(wrapper.text()).toContain('bots.quant.atlas.caption');
-    expect(wrapper.text()).toContain('PSWAP · bots.quant.mesh.summary {"robust":"125","killed":"3,907"}');
+    expect(wrapper.text()).not.toContain('bots.quant.atlas.caption');
+    expect(wrapper.text()).toContain('PSWAP · bots.quant.mesh.summary {"robust":"1","killed":"1"}');
     await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
     expect((wrapper.getComponent({ name: 'QuantAtlasMap' }).props('atlas') as { market: string }).market).toBe('DAI');
+    expect(wrapper.text()).toContain('DAI · bots.quant.mesh.summary {"robust":"1","killed":"0"}');
   });
 
   it('switches the results chart between markets and labels each test period', async () => {
@@ -550,9 +751,9 @@ describe('QuantCommandCenter long sessions', () => {
     const wrapper = render();
     const surfaces = [
       wrapper.element,
-      ...wrapper.element.querySelectorAll('.quant-light, .quant-glass, .quant-panel, .quant-market, .quant-badge'),
+      ...wrapper.element.querySelectorAll('.quant-heading, .quant-panel, .quant-market, .quant-badge'),
     ];
-    expect(wrapper.findAll('.quant-grid .quant-panel')).toHaveLength(2);
+    expect(wrapper.findAll('.quant-grid .quant-panel')).toHaveLength(4);
 
     // Check the normal-motion rules too. jsdom does not run CSS animations or composite layers.
     const style = parse(centerSource).descriptor.styles[0];
@@ -582,6 +783,24 @@ describe('QuantCommandCenter long sessions', () => {
     expect([...properties]).toEqual(['opacity']);
   });
 
+  it('reveals the market history once on arrival and leaves quiet or reduced-motion views complete', () => {
+    const style = parse(centerSource).descriptor.styles[0];
+    const traces: string[] = [];
+    parseCss(compileString(style.content).css).walkRules((rule) => {
+      if (!rule.selector.endsWith('.market-preview')) return;
+      rule.walkDecls(/^animation/, (decl) => {
+        const parent = rule.parent;
+        if (parent?.type === 'atrule' && parent.name === 'media') {
+          traces.push(`${parent.params} ${rule.selector} ${decl.prop} ${decl.value}`);
+        }
+      });
+    });
+    expect(traces).toEqual([
+      '(prefers-reduced-motion: no-preference) .market-preview animation market-trace 850ms ease-out',
+      '(prefers-reduced-motion: no-preference) .quant--calm .market-preview animation-duration 0s',
+    ]);
+  });
+
   it('keeps the page heading and setup visible during initial rendering and stage changes', () => {
     for (const source of [pageSource, autopilotSource]) {
       const style = parse(source).descriptor.styles[0];
@@ -601,12 +820,13 @@ describe('QuantCommandCenter long sessions', () => {
     const result = shallowRef<QuantLoopResult | null>(null);
     const start = vi.fn();
     setLoop({ status, result, start, signals: ref({}) });
-    const wrapper = render();
-    const slot = wrapper.get('.quant-radar .quant-meta').element;
+    const wrapper = render({}, '', '<span class="token-loading" />');
+    expect(wrapper.find('.quant-heading .quant-meta .token-loading').exists()).toBe(true);
+    const slot = wrapper.get('.quant-heading .quant-meta').element;
+    expect(wrapper.get('.quant-heading').classes()).toContain('quant-heading--running');
     const board = wrapper.getComponent({ name: 'QuantLattice' });
     const empty = board.props('fills');
-    expect(wrapper.find('.quant-radar [role="progressbar"]').exists()).toBe(true);
-    expect(wrapper.find('.quant-hero [role="status"]').exists()).toBe(false);
+    expect(wrapper.find('.quant-heading [role="progressbar"]').exists()).toBe(true);
     for (const stage of ['fees', 'running']) {
       status.value = stage;
       await wrapper.vm.$nextTick();
@@ -617,6 +837,7 @@ describe('QuantCommandCenter long sessions', () => {
     result.value = RESULT;
     await wrapper.vm.$nextTick();
     expect(slot.contains(wrapper.get('[data-testid="quant-close"]').element)).toBe(true);
+    expect(wrapper.get('.quant-heading').classes()).not.toContain('quant-heading--running');
     expect(wrapper.find('[role="progressbar"]').exists()).toBe(false);
     expect(wrapper.getComponent({ name: 'QuantLattice' }).element).toBe(board.element);
     expect(start).not.toHaveBeenCalled();
@@ -635,7 +856,6 @@ describe('QuantCommandCenter long sessions', () => {
       expect(root.attributes('style')).toContain('--quant-motion: paused');
       expect(wrapper.getComponent({ name: 'QuantAtlasMap' }).props('paused')).toBe(true);
       expect(wrapper.getComponent({ name: 'QuantLattice' }).props('paused')).toBe(true);
-      expect(wrapper.getComponent({ name: 'QuantGlassArt' }).props('paused')).toBe(true);
       document.dispatchEvent(new Event('pointerdown'));
       await wrapper.vm.$nextTick();
       expect(root.classes()).not.toContain('quant--calm');
@@ -657,6 +877,24 @@ describe('QuantCommandCenter result clarity', () => {
     changed.markets.find((item) => item.asset.symbol === 'PSWAP')!.walkForward!.priceChangePercent = priceChangePercent;
     return changed;
   }
+
+  it.each([
+    ['-2.75', '-2,8%', 'down'],
+    ['0.00', '0,0%', 'flat'],
+    ['0.04', '+0,04%', 'up'],
+    ['-0.01', '-0,01%', 'down'],
+  ])('shows the recorded holding change %s even when hourly samples are unavailable', (value, text, direction) => {
+    FPNumber.DELIMITERS_CONFIG = { thousand: '.', decimal: ',' };
+    setLoop({ result: shallowRef(withHolding(value)) });
+    const wrapper = render();
+    const tab = wrapper.get('[data-testid="quant-tab-PSWAP"]');
+    expect(tab.find('svg').exists()).toBe(false);
+    expect(tab.get('.market-change').text()).toBe(text);
+    expect(tab.get('.market-change').classes()).toContain(direction);
+    expect(tab.attributes('aria-label')).toContain(text);
+    expect(wrapper.find('[data-testid="quant-tab-XST"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
 
   it('states the test period, what 10 XOR became and that results are in XOR', () => {
     const card = render().get('[data-testid="quant-market-PSWAP"]');

@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Please note that it is only needed to approve the token once. If your extension has multiple token approval requests, make sure to only confirm the last one while rejecting the rest.",
         "blocksLeft": "{count} blocks left...",
+        "failure": {
+            "balance": "Insufficient available balance",
+            "browser": "This browser can’t prevent duplicate submissions",
+            "canceled": "Wallet confirmation was canceled",
+            "checkBalance": "Check your spendable token balance and leave enough for network fees.",
+            "checkFee": "Check the fee shown here and make sure the paying wallet has enough of the fee token.",
+            "checkHistory": "Check Bridge History and wallet activity. If the transfer is listed as pending or complete, do not send it again.",
+            "claim": "Review and confirm only the Ethereum claim for this transfer. Do not send the tokens again.",
+            "confirm": "Select Retry, then review and confirm the request in your wallet.",
+            "connection": "The network connection failed",
+            "fee": "Insufficient funds for the network fee",
+            "limit": "The bridge transfer limit was reached",
+            "liquidity": "The bridge has insufficient liquidity",
+            "locked": "The wallet is locked",
+            "mismatch": "The bridge could not verify the claim details",
+            "network": "The wallet is on the wrong network",
+            "pending": "A wallet request is already open",
+            "prompt": "The signing window could not open",
+            "reconnect": "Unlock your wallet, reconnect the original account and review the transfer again.",
+            "request": "The bridge request failed",
+            "resolvePending": "Open your wallet and finish or dismiss the pending request. Check wallet activity before trying again.",
+            "restore": "Reconnect and check Bridge History and wallet activity before trying again.",
+            "reverted": "The network reverted the transaction",
+            "source": "The source network rejected the transaction",
+            "support": "Do not send the tokens again. Contact support with the transaction or request hash.",
+            "switchNetwork": "Switch to the network shown for this transfer and reconnect your wallet.",
+            "unknown": "No specific error was recorded",
+            "updateBrowser": "Open Polkaswap in an up-to-date browser and check Bridge History before trying again.",
+            "wait": "Wait for available capacity and check the bridge limit again.",
+            "wallet": "The signing account is unavailable"
+        },
         "for": " for ",
         "networkInfo": {
             "amount": "Amount",
@@ -5225,7 +5256,7 @@
             "withdraw": "Withdraw"
         },
         "allWithdrawsDialog": {
-            "information": "Once you unstake tokens, there is a mandatory 7-day unstaking period. After this period, your tokens will not be automatically returned to your wallet. You must complete the process by manually withdrawing your tokens.",
+            "information": "When the unstaking period ends, withdraw your {XOR} to return it to your wallet.",
             "title": "Unstaking activity"
         },
         "claimRewardsDialog": {
@@ -5252,8 +5283,12 @@
             "title": "Start staking"
         },
         "overview": {
-            "description": "Stake {XOR} tokens on {Sora} Network as a nominator to validate transactions and earn {VAL} token rewards.",
-            "title": "{Sora} Staking"
+            "description": "Choose validators and stake {XOR} to earn {VAL} rewards.",
+            "disconnected": "Account disconnected",
+            "empty": "No {XOR} staked",
+            "ready": "Ready to withdraw",
+            "title": "{Sora} v2 staking",
+            "unavailable": "Staking balance unavailable"
         },
         "pendingRewardsDialog": {
             "information": "Validators payout the rewards every 2-5 days. However, you can payout them by yourself, especially if rewards are close to expiring, but you will pay the fee.",

@@ -2395,6 +2395,37 @@
         },
         "approveToken": "Xin lưu ý rằng chỉ cần phê duyệt token một lần. Nếu tiện ích mở rộng của bạn có nhiều yêu cầu phê duyệt token, hãy đảm bảo chỉ xác nhận yêu cầu cuối cùng trong khi từ chối phần còn lại.",
         "blocksLeft": "{count} block còn lại...",
+        "failure": {
+            "balance": "Số dư khả dụng không đủ",
+            "browser": "Trình duyệt này không thể ngăn việc gửi yêu cầu trùng lặp",
+            "canceled": "Đã hủy xác nhận trong ví",
+            "checkBalance": "Kiểm tra số dư token có thể sử dụng và chừa đủ tiền để trả phí mạng.",
+            "checkFee": "Kiểm tra mức phí hiển thị tại đây và đảm bảo ví trả phí có đủ loại token dùng để thanh toán phí.",
+            "checkHistory": "Kiểm tra lịch sử cầu nối và hoạt động của ví. Nếu giao dịch chuyển tiền đang chờ xử lý hoặc đã hoàn tất, đừng gửi lại.",
+            "claim": "Chỉ kiểm tra và xác nhận yêu cầu nhận token trên Ethereum cho lần chuyển này. Đừng gửi lại token.",
+            "confirm": "Chọn “Thử lại”, sau đó kiểm tra và xác nhận yêu cầu trong ví.",
+            "connection": "Kết nối mạng thất bại",
+            "fee": "Không đủ tiền trả phí mạng",
+            "limit": "Đã đạt hạn mức chuyển qua cầu nối",
+            "liquidity": "Cầu nối không đủ thanh khoản",
+            "locked": "Ví đang bị khóa",
+            "mismatch": "Cầu nối không thể xác minh thông tin yêu cầu nhận token",
+            "network": "Ví đang kết nối sai mạng",
+            "pending": "Ví đã có một yêu cầu đang chờ xử lý",
+            "prompt": "Không thể mở cửa sổ ký giao dịch",
+            "reconnect": "Mở khóa ví, kết nối lại tài khoản ban đầu rồi kiểm tra lại thông tin chuyển tiền.",
+            "request": "Yêu cầu chuyển qua cầu nối thất bại",
+            "resolvePending": "Mở ví để hoàn tất hoặc đóng yêu cầu đang chờ xử lý. Kiểm tra hoạt động của ví trước khi thử lại.",
+            "restore": "Kết nối lại rồi kiểm tra lịch sử cầu nối và hoạt động của ví trước khi thử lại.",
+            "reverted": "Mạng đã hoàn tác giao dịch",
+            "source": "Mạng nguồn đã từ chối giao dịch",
+            "support": "Đừng gửi lại token. Liên hệ bộ phận hỗ trợ và cung cấp mã băm của giao dịch hoặc yêu cầu.",
+            "switchNetwork": "Chuyển sang mạng hiển thị cho lần chuyển tiền này rồi kết nối lại ví.",
+            "unknown": "Không có thông tin cụ thể về lỗi",
+            "updateBrowser": "Mở Polkaswap trong trình duyệt đã cập nhật và kiểm tra lịch sử cầu nối trước khi thử lại.",
+            "wait": "Chờ đến khi có hạn mức khả dụng rồi kiểm tra lại hạn mức chuyển qua cầu nối.",
+            "wallet": "Không thể sử dụng tài khoản ký giao dịch"
+        },
         "for": " cho ",
         "networkInfo": {
             "amount": "Số lượng",
@@ -4485,15 +4516,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Yêu cầu phần thưởng",
-            "confirm": "Xác nhận đặt cược",
-            "more": "Đặt cược nhiều hơn",
-            "remove": "Xóa cổ phần",
-            "withdraw": "Rút tiền"
+            "claim": "Nhận thưởng",
+            "confirm": "Xác nhận staking",
+            "more": "Stake thêm",
+            "remove": "Hủy staking",
+            "withdraw": "Rút"
         },
         "allWithdrawsDialog": {
-            "information": "Khi bạn hủy đặt cược mã thông báo, sẽ có khoảng thời gian hủy đặt cược bắt buộc là 7 ngày. Sau khoảng thời gian này, token của bạn sẽ không được tự động trả về ví của bạn. Bạn phải hoàn tất quy trình bằng cách rút token theo cách thủ công.",
-            "title": "Hoạt động unstake"
+            "information": "Khi hết thời gian chờ sau khi hủy staking, hãy rút {XOR} về ví của bạn.",
+            "title": "Lịch sử hủy staking"
         },
         "claimRewardsDialog": {
             "checkRewards": "Kiểm tra phần thưởng theo thời đại và trình xác nhận",
@@ -4504,30 +4535,34 @@
             "controllerAccount": "Tài khoản điều khiển"
         },
         "info": {
-            "minimumStake": "cổ phần tối thiểu",
+            "minimumStake": "Mức stake tối thiểu",
             "nominators": "Người đề cử",
             "rewarded": "Được khen thưởng",
-            "rewardToken": "Mã thông báo phần thưởng",
+            "rewardToken": "Token phần thưởng",
             "selectedValidators": "Trình xác thực đã chọn",
             "stakingBalance": "Số dư đặt cược",
-            "totalLiquidityStaked": "Tổng thanh khoản đặt cược",
-            "unstaking": "Hủy đặt cược",
-            "unstakingPeriod": "Khoảng thời gian không đặt cược",
-            "validators": "Trình xác nhận"
+            "totalLiquidityStaked": "Tổng thanh khoản đã stake",
+            "unstaking": "Đang hủy staking",
+            "unstakingPeriod": "Thời gian chờ khi hủy staking",
+            "validators": "Trình xác thực"
         },
         "newStake": {
-            "title": "Bắt đầu đặt cược"
+            "title": "Bắt đầu staking"
         },
         "overview": {
-            "description": "Stake {XOR} token trên {Sora} Network với tư cách là người đề cử để xác thực giao dịch và kiếm phần thưởng token {VAL}.",
-            "title": "{Sora} Đặt cược"
+            "description": "Chọn trình xác thực và stake {XOR} để nhận phần thưởng bằng {VAL}.",
+            "disconnected": "Tài khoản chưa kết nối",
+            "empty": "Chưa stake {XOR}",
+            "ready": "Có thể rút",
+            "title": "Staking trên {Sora} v2",
+            "unavailable": "Không thể hiển thị số dư staking"
         },
         "pendingRewardsDialog": {
             "information": "Người xác nhận thanh toán phần thưởng cứ sau 2-5 ngày. Tuy nhiên, bạn có thể tự mình chi trả, đặc biệt nếu phần thưởng sắp hết hạn nhưng bạn sẽ phải trả phí.",
             "noPendingRewards": "Không có phần thưởng đang chờ xử lý",
             "noSelectedRewards": "Chọn phần thưởng",
             "payout": "Thanh toán",
-            "title": "Phần thưởng đang chờ"
+            "title": "Phần thưởng chờ nhận"
         },
         "selectedValidators": "{count} ( {Max} {max} )",
         "selectValidatorsMode": {
@@ -4555,7 +4590,7 @@
             "next": "Kế tiếp",
             "recommended": "Trình xác thực được đề xuất",
             "save": "Lưu thay đổi",
-            "select": "Chọn người xác nhận",
+            "select": "Chọn trình xác thực",
             "selected": "{selected} / {total} đã chọn",
             "tooManyValidators": "Đã chọn quá nhiều trình xác thực ( {Max} {max} )"
         },
@@ -4610,14 +4645,14 @@
             "return": "Trở lại",
             "search": "Tìm kiếm...",
             "selectAll": "Chọn tất cả",
-            "staked": "đặt cược",
+            "staked": "Đã stake",
             "stakedTooltip": "Tổng số XOR được đặt cược với trình xác thực này, bao gồm cả cổ phần của chính người xác thực và cổ phần được đề cử"
         },
         "withdraw": {
             "beingWithdrawn": "Bị rút tiền",
             "countdownLeft": "còn",
-            "nextWithdrawal": "Lần rút tiền tiếp theo",
-            "seeAll": "Nhìn thấy tất cả",
+            "nextWithdrawal": "Lần rút tiếp theo",
+            "seeAll": "Xem tất cả",
             "withdrawable": "Có thể rút"
         },
         "withdrawDialog": {

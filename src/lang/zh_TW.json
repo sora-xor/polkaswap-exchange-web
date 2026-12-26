@@ -2395,6 +2395,37 @@
         },
         "approveToken": "請注意：每種代幣僅需核准一次。若外掛要求多次代幣核准，請僅確認最後一次並拒絕其餘請求。",
         "blocksLeft": "剩餘 {count} 個區塊...",
+        "failure": {
+            "balance": "可用餘額不足",
+            "browser": "此瀏覽器無法防止重複送出請求",
+            "canceled": "已取消錢包確認",
+            "checkBalance": "請檢查可用的代幣餘額，並預留足夠的網路手續費。",
+            "checkFee": "請核對此處顯示的手續費，確認付款錢包中有足夠的代幣可支付手續費。",
+            "checkHistory": "請查看橋接歷史紀錄和錢包活動。若轉帳仍在處理中或已完成，請勿重複傳送。",
+            "claim": "請僅核對並確認這筆轉帳在以太坊上的領取請求。請勿再次傳送代幣。",
+            "confirm": "請選擇「重試」，然後在錢包中核對並確認請求。",
+            "connection": "網路連線失敗",
+            "fee": "餘額不足以支付網路手續費",
+            "limit": "已達橋接轉帳限額",
+            "liquidity": "跨鏈橋的流動性不足",
+            "locked": "錢包已鎖定",
+            "mismatch": "跨鏈橋無法驗證領取請求的詳細資料",
+            "network": "錢包連接的網路不正確",
+            "pending": "錢包中已有待處理的請求",
+            "prompt": "無法開啟簽署視窗",
+            "reconnect": "請解鎖錢包，重新連接原本的帳戶，然後再次核對轉帳資訊。",
+            "request": "橋接請求失敗",
+            "resolvePending": "請開啟錢包，完成或關閉待處理的請求。重試前請先查看錢包活動。",
+            "restore": "請重新連線，查看橋接歷史紀錄和錢包活動後再重試。",
+            "reverted": "網路已撤銷這筆交易",
+            "source": "來源網路拒絕了這筆交易",
+            "support": "請勿再次傳送代幣。請聯絡支援團隊並提供交易雜湊或請求雜湊。",
+            "switchNetwork": "請切換至這筆轉帳所顯示的網路，然後重新連接錢包。",
+            "unknown": "未記錄具體錯誤",
+            "updateBrowser": "請使用最新版瀏覽器開啟 Polkaswap，查看橋接歷史紀錄後再重試。",
+            "wait": "請等到有可用額度後，再次查看橋接轉帳限額。",
+            "wallet": "用於簽署的帳戶無法使用"
+        },
         "for": " 於 ",
         "networkInfo": {
             "amount": "金額",
@@ -4487,13 +4518,13 @@
         "actions": {
             "claim": "領取獎勵",
             "confirm": "確認質押",
-            "more": "質押更多",
-            "remove": "移除樁",
-            "withdraw": "撤回"
+            "more": "追加質押",
+            "remove": "解除質押",
+            "withdraw": "提領"
         },
         "allWithdrawsDialog": {
-            "information": "一旦您取消質押代幣，就有一個強制性的 7 天取消質押期。在此期限之後，您的代幣將不會自動返回您的錢包。您必須透過手動提取代幣來完成此過程。",
-            "title": "取消質押活動"
+            "information": "解除質押的等待期結束後，請提領 {XOR}，將其轉回錢包。",
+            "title": "解除質押紀錄"
         },
         "claimRewardsDialog": {
             "checkRewards": "檢查每個時代和驗證者的獎勵",
@@ -4504,30 +4535,34 @@
             "controllerAccount": "控制者帳戶"
         },
         "info": {
-            "minimumStake": "最低投注額",
+            "minimumStake": "最低質押額",
             "nominators": "提名者",
             "rewarded": "獎勵",
             "rewardToken": "獎勵代幣",
-            "selectedValidators": "選定的驗證者",
+            "selectedValidators": "已選驗證者",
             "stakingBalance": "質押餘額",
             "totalLiquidityStaked": "質押的總流動性",
-            "unstaking": "取消質押",
-            "unstakingPeriod": "質押期限",
+            "unstaking": "解除質押中",
+            "unstakingPeriod": "解除質押等待期",
             "validators": "驗證者"
         },
         "newStake": {
             "title": "開始質押"
         },
         "overview": {
-            "description": "作為提名人在 {Sora} 網路上質押 {XOR} 代幣來驗證交易並賺取 {VAL} 代幣獎勵。",
-            "title": "{Sora} 質押"
+            "description": "選擇驗證者並質押 {XOR}，即可獲得 {VAL} 獎勵。",
+            "disconnected": "帳戶未連線",
+            "empty": "尚未質押 {XOR}",
+            "ready": "可以提領",
+            "title": "{Sora} v2 質押",
+            "unavailable": "暫時無法取得質押餘額"
         },
         "pendingRewardsDialog": {
             "information": "驗證者每 2-5 天支付一次獎勵。但是，您可以自行支付，特別是當獎勵即將到期時，但您需要支付費用。",
             "noPendingRewards": "沒有待處理的獎勵",
             "noSelectedRewards": "選擇獎勵",
             "payout": "支出",
-            "title": "待獎勵"
+            "title": "待領取獎勵"
         },
         "selectedValidators": "{count} ({Max} {max})",
         "selectValidatorsMode": {
@@ -4610,15 +4645,15 @@
             "return": "返回",
             "search": "搜尋...",
             "selectAll": "選擇全部",
-            "staked": "質押",
+            "staked": "已質押",
             "stakedTooltip": "與該驗證者質押的 XOR 總量，包括驗證者自己的質押及指定質押"
         },
         "withdraw": {
             "beingWithdrawn": "被撤回",
             "countdownLeft": "左",
-            "nextWithdrawal": "下次提款",
-            "seeAll": "看全部",
-            "withdrawable": "可抽出式"
+            "nextWithdrawal": "下次可提領時間",
+            "seeAll": "查看全部",
+            "withdrawable": "可提領"
         },
         "withdrawDialog": {
             "showAllWithdraws": "顯示所有提款",
