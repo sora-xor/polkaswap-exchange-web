@@ -23,10 +23,12 @@ describe('strict offline runtime readiness', () => {
     async () => {
       const output = await mkdtemp(join(tmpdir(), 'offline-wasm-'));
       paths.push(output);
+      // Both invocations start a sandbox and load the runtime fixture in a fresh process.
+      const fixtureTimeoutMs = 60_000;
       const stdout = execFileSync(
         '/usr/bin/sandbox-exec',
         ['-f', join(base, 'network-deny.sb'), process.execPath, join(base, 'run.cjs'), output],
-        { encoding: 'utf8', timeout: 15000 }
+        { encoding: 'utf8', timeout: fixtureTimeoutMs }
       );
       const result = JSON.parse(stdout);
       expect(result).toMatchObject({
@@ -59,14 +61,22 @@ describe('strict offline runtime readiness', () => {
           '0xa1bd2c8b755a708aa525cd47c8e225fd49e90400771bdeb88bf8ecd95a3c447db4def25cfda6ef3a00000000'
         );
       }
-      expect(() =>
-        execFileSync(
-          '/usr/bin/sandbox-exec',
-          ['-f', join(base, 'network-deny.sb'), process.execPath, join(base, 'run.cjs'), output],
-          { encoding: 'utf8', timeout: 15000, stdio: 'pipe' }
-        )
-      ).toThrow();
-    }
+      let duplicateStatus: number | undefined;
+      expect(() => {
+        try {
+          execFileSync(
+            '/usr/bin/sandbox-exec',
+            ['-f', join(base, 'network-deny.sb'), process.execPath, join(base, 'run.cjs'), output],
+            { encoding: 'utf8', timeout: fixtureTimeoutMs, stdio: 'pipe' }
+          );
+        } catch (error) {
+          duplicateStatus = (error as { status?: number }).status;
+          throw error;
+        }
+      }).toThrow();
+      expect(duplicateStatus).toBeGreaterThan(0);
+    },
+    150_000
   );
   it('rejects a changed binary before decompression and unsupported profiles before file access', async () => {
     const output = await mkdtemp(join(tmpdir(), 'offline-wasm-invalid-'));

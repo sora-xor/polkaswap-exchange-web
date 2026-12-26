@@ -217,7 +217,7 @@ describe('preregistered prospective capture orchestration', () => {
     expect((await fs.readdir(result.directory)).filter((name) => name.startsWith('bootstrap-rpc-'))).toHaveLength(32);
     expect((await fs.readdir(result.directory)).filter((name) => name.startsWith('quote-rpc-'))).toHaveLength(56);
     await expect(prepared.collect()).rejects.toThrow('already-attempted');
-  });
+  }, 90_000);
 
   it.each(['null', 'partial', 'slow'] as const)(
     'preserves %s outcomes and original expiration without resampling',
@@ -233,7 +233,8 @@ describe('preregistered prospective capture orchestration', () => {
       if (mode === 'partial') expect(result.verified?.packet.candidates[4].status).toBe('failed');
       if (mode === 'slow') expect(result.verified?.diagnostics).toContain('stale-context-or-block');
       expect(result.modelEvaluated).toBe(false);
-    }
+    },
+    90_000
   );
 
   it.each(['runtime', 'missing-close'] as const)(

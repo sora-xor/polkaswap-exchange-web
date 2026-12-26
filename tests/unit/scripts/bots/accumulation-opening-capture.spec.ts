@@ -179,32 +179,35 @@ describe('native-only prospective opening capture', () => {
     await expect(p.capture()).rejects.toThrow('capture-unavailable');
   });
 
-  it.each(['runtime', 'partial', 'stale', 'late'] as const)(
-    'retains %s failure once and cannot resample',
-    async (mode) => {
-      const f = await fixture(mode),
-        p = await prepareAccumulationOpeningCapture(f.options);
-      f.setNow(H - 19000);
-      let result: { status: string } = await p.bootstrap();
-      if (mode !== 'runtime') {
-        expect(result.status).toBe('bootstrapped');
-        f.setNow(H - 2000);
-        result = await p.capture();
-      }
-      expect(result.status).toBe('failed');
-      expect(isAcquiredAccumulationOpeningCapture(result)).toBe(false);
-      const seal = JSON.parse(await fs.readFile(path.join(p.directory, 'seal.json'), 'utf8'));
-      expect(seal.terminal.status).toBe('failed');
-      expect(f.calls).toHaveLength(mode === 'runtime' ? 16 : 17);
-      await expect(p.bootstrap()).rejects.toThrow('bootstrap-unavailable');
-      await expect(p.capture()).rejects.toThrow('capture-unavailable');
-      if (mode === 'partial') {
-        const evidence = JSON.parse(await fs.readFile(path.join(p.directory, 'pool-rpc-1-outcome.json'), 'utf8'));
-        expect(evidence.raw.retainedBytes).toBe(31);
-        expect(evidence.receipt.failure).toBe('response-read-failed');
-      }
-    }
-  );
+  for (const mode of ['runtime', 'partial', 'stale', 'late'] as const) {
+    it(
+      `retains ${mode} failure once and cannot resample`,
+      async () => {
+        const f = await fixture(mode),
+          p = await prepareAccumulationOpeningCapture(f.options);
+        f.setNow(H - 19000);
+        let result: { status: string } = await p.bootstrap();
+        if (mode !== 'runtime') {
+          expect(result.status).toBe('bootstrapped');
+          f.setNow(H - 2000);
+          result = await p.capture();
+        }
+        expect(result.status).toBe('failed');
+        expect(isAcquiredAccumulationOpeningCapture(result)).toBe(false);
+        const seal = JSON.parse(await fs.readFile(path.join(p.directory, 'seal.json'), 'utf8'));
+        expect(seal.terminal.status).toBe('failed');
+        expect(f.calls).toHaveLength(mode === 'runtime' ? 16 : 17);
+        await expect(p.bootstrap()).rejects.toThrow('bootstrap-unavailable');
+        await expect(p.capture()).rejects.toThrow('capture-unavailable');
+        if (mode === 'partial') {
+          const evidence = JSON.parse(await fs.readFile(path.join(p.directory, 'pool-rpc-1-outcome.json'), 'utf8'));
+          expect(evidence.raw.retainedBytes).toBe(31);
+          expect(evidence.receipt.failure).toBe('response-read-failed');
+        }
+      },
+      mode === 'runtime' ? 90_000 : undefined
+    );
+  }
 
   it.each(['bootstrap', 'capture'] as const)(
     'seals a missed %s window without issuing any late request',

@@ -399,6 +399,24 @@ async function fixture(mode: Mode, base: string, signal: AbortSignal) {
   };
 }
 
+/** Keep simulated RPCs on the fixture clock while the Python journal retains its real timeout. */
+function useSyntheticCaptureTimers() {
+  const worker = vi.mocked(workers.runAccumulationSubprocess);
+  const run = worker.getMockImplementation();
+  if (!run) throw Error('Missing synthetic admission fixture');
+  const useCaptureTimers = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  worker.mockImplementation(async (request) => {
+    if (request.runner !== 'journal') return run(request);
+    vi.useRealTimers();
+    try {
+      return await run(request);
+    } finally {
+      useCaptureTimers();
+    }
+  });
+  useCaptureTimers();
+}
+
 // Real Python replay and synced journal files took up to 57 seconds under contention.
 describe('first prospective shadow admission owner', { timeout: 90_000 }, () => {
   admissionCase(
@@ -474,6 +492,7 @@ describe('first prospective shadow admission owner', { timeout: 90_000 }, () => 
       async (f) => {
         const owner = await prepareAccumulationFirstAdmission(f.options);
         f.setWall(H + 30000);
+        if (mode === 'monotonic-start-expiry') useSyntheticCaptureTimers();
         expect((await owner.runOnce()).status).toBe('expired-before-invocation');
         expect(f.admissions()).toBe(0);
         const records = (await fs.readdir(path.join(f.base, 'journal', 'records'))).sort();
@@ -529,21 +548,7 @@ describe('first prospective shadow admission owner', { timeout: 90_000 }, () => 
   admissionCase('keeps an on-time synthetic buy as research only, with no order capability', 'buy', async (f) => {
     const owner = await prepareAccumulationFirstAdmission(f.options);
     f.setWall(H + 30000);
-    // Synthetic decision RPCs share the opening clock. Keep real timeouts for the Python journal.
-    const worker = vi.mocked(workers.runAccumulationSubprocess);
-    const run = worker.getMockImplementation();
-    if (!run) throw Error('Missing synthetic admission fixture');
-    const useCaptureTimers = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    worker.mockImplementation(async (request) => {
-      if (request.runner !== 'journal') return run(request);
-      vi.useRealTimers();
-      try {
-        return await run(request);
-      } finally {
-        useCaptureTimers();
-      }
-    });
-    useCaptureTimers();
+    useSyntheticCaptureTimers();
     const result = await owner.runOnce();
     expect(result).toMatchObject({
       status: 'evaluated',
@@ -559,6 +564,7 @@ describe('first prospective shadow admission owner', { timeout: 90_000 }, () => 
     admissionCase(`quarantines ${mode} instead of accepting a result`, mode, async (f) => {
       const owner = await prepareAccumulationFirstAdmission(f.options);
       f.setWall(H + 30000);
+      if (mode === 'changed-prefix') useSyntheticCaptureTimers();
       await expect(owner.runOnce()).rejects.toThrow();
       expect(f.admissions()).toBe(mode === 'wall-rollback' ? 0 : 1);
       expect(await fs.readdir(path.join(f.base, 'journal'))).toContain('RECOVERY.json');

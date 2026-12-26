@@ -50,6 +50,8 @@ const clearToastNotifications = async (page: Page): Promise<void> => {
 
 const openBridge = async (page: Page): Promise<void> => {
   await page.goto(`${ipfsEntryUrl}#/bridge`);
+  // The document can finish loading while Vue is still mounting the lazy Bridge view.
+  await expect(page.locator('.bridge')).toBeVisible({ timeout: 15_000 });
   await ensureAppLoaded(page);
   await expectHash(page, '#/bridge');
 };
@@ -76,12 +78,12 @@ const installPolkadotJsProvider = async (page: Page): Promise<void> => {
       address: '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY',
       name: 'Mainnet Liberland',
       source: 'polkadot-js',
-      type: 'sr25519',
+      type: 'sr25519' as const,
       genesisHash: null,
     };
     const accounts = {
       get: async () => [account],
-      subscribe: async (callback: (items: (typeof account)[]) => void) => {
+      subscribe: (callback: (items: (typeof account)[]) => void) => {
         callback([account]);
         return () => undefined;
       },
