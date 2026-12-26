@@ -46,7 +46,7 @@ const mocks = vi.hoisted(() => ({
   settingsStore: {
     blockNumber: 100,
     appConnection: {
-      status: undefined as { connected: boolean } | undefined,
+      status: undefined as { connected: boolean; nodeAddressConnecting?: string } | undefined,
       connection: { api: null, endpoint: 'wss://runtime-a' },
       node: { address: 'wss://runtime-a' },
       defaultNodes: [] as Array<{ address: string }>,
@@ -2628,6 +2628,59 @@ describe('polkamarkt components', () => {
       wrapper.unmount();
       app.connection = original;
       app.status = undefined;
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps using the index during a slow shared handshake and manual refresh', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const app = mocks.settingsStore.appConnection;
+    app.status = { connected: false, nodeAddressConnecting: 'wss://runtime-a' };
+    const wrapper = mount(PolkamarktPage, { shallow: true, global: { stubs: globalStubs } });
+    try {
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(12_000);
+      expect(mocks.fetchMarkets).toHaveBeenCalledOnce();
+      expect(wrapper.vm.markets).toEqual([market]);
+      await wrapper.vm.refreshMarkets();
+      expect(mocks.fetchMarkets).toHaveBeenCalledTimes(2);
+      expect(mocks.fetchMarkets.mock.calls[1][0]).toMatchObject({ api: null, endpoint: undefined });
+
+      const api = { query: {} };
+      Object.assign(app.connection, { api });
+      app.status = { connected: true };
+      await flushPromises();
+      expect(mocks.fetchMarkets).toHaveBeenCalledTimes(3);
+      expect(mocks.fetchMarkets.mock.calls[2][0]).toMatchObject({ api, endpoint: 'wss://runtime-a' });
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it('releases the read-only fallback after failed validation and cancels it on reconnect', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const app = mocks.settingsStore.appConnection;
+    app.status = { connected: false, nodeAddressConnecting: 'wss://runtime-a' };
+    const wrapper = mount(PolkamarktPage, { shallow: true, global: { stubs: globalStubs } });
+    try {
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(12_000);
+      expect(mocks.fetchMarkets).toHaveBeenCalledOnce();
+      app.status = { connected: false };
+      await flushPromises();
+      expect(mocks.fetchMarkets).toHaveBeenCalledTimes(2);
+      const fallback = mocks.fetchMarkets.mock.calls[1][0];
+      expect(fallback).toMatchObject({ api: null, endpoint: 'wss://runtime-a' });
+      expect(fallback.signal.aborted).toBe(false);
+
+      app.status = { connected: false, nodeAddressConnecting: 'wss://runtime-a' };
+      await flushPromises();
+      expect(fallback.signal.aborted).toBe(true);
+      expect(mocks.fetchMarkets).toHaveBeenCalledTimes(3);
+      expect(mocks.fetchMarkets.mock.calls[2][0]).toMatchObject({ api: null, endpoint: undefined });
+    } finally {
+      wrapper.unmount();
       vi.useRealTimers();
     }
   });
