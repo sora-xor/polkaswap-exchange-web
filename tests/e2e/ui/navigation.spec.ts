@@ -95,22 +95,6 @@ const waitForNextPaint = async (page: Page): Promise<void> => {
   );
 };
 
-const clickFooterStatusTrigger = async (page: Page, trigger: Locator): Promise<void> => {
-  await expect(trigger).toBeVisible();
-  await trigger.scrollIntoViewIfNeeded();
-
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      await trigger.click({ trial: true, timeout: 2_000 });
-      await trigger.click();
-      return;
-    } catch (error) {
-      if (attempt === 1) throw error;
-      await waitForNextPaint(page);
-    }
-  }
-};
-
 const openSwap = async (page: Page): Promise<void> => {
   await page.goto(`${ipfsEntryUrl}#/swap`);
   await ensureAppLoaded(page);
@@ -1746,7 +1730,10 @@ test('restores footer status trigger clickability immediately after closing popo
   await expect(footerPopover).toHaveCount(0);
   await waitForNextPaint(page);
 
-  await clickFooterStatusTrigger(page, footerStatusItem);
+  await expect(footerStatusItem).toBeVisible();
+  await footerStatusItem.scrollIntoViewIfNeeded();
+  await footerStatusItem.click({ trial: true, timeout: 2_000 });
+  await footerStatusItem.click();
   await expect(footerPopover).toHaveCount(1);
 
   await page.keyboard.press('Escape');
@@ -1906,6 +1893,8 @@ test('keeps SORA Wallet popup within viewport on narrow screens', async ({ page 
   await infoPopover.getByRole('button', { name: /Get SORA Wallet/i }).click();
   await expect(mobilePopupDialog).toBeVisible();
   await expect(menu).not.toHaveClass(/visible/);
+  // The dialog is visible while its entry transition still translates the measured bounds.
+  await expect(mobilePopupDialog).not.toHaveClass(/transition-enter-active/);
   await expectNoHorizontalOverflow(page);
   await expectLocatorWithinViewport(page, '.popup-mobile');
 
@@ -1932,6 +1921,8 @@ test('keeps SORA Wallet popup within viewport on extra narrow screens', async ({
   await infoPopover.getByRole('button', { name: /Get SORA Wallet/i }).click();
   await expect(mobilePopupDialog).toBeVisible();
   await expect(menu).not.toHaveClass(/visible/);
+  // The dialog is visible while its entry transition still translates the measured bounds.
+  await expect(mobilePopupDialog).not.toHaveClass(/transition-enter-active/);
   await expectNoHorizontalOverflow(page);
   await expectLocatorWithinViewport(page, '.popup-mobile');
 
@@ -2026,6 +2017,8 @@ test('keeps disclaimer overlay within viewport on desktop', async ({ page }) => 
   const disclaimer = page.locator('.disclaimer');
   const swapForm = page.locator('.swap-form').first();
 
+  // The exchange-arrive animation translates the widget before it reaches its resting position.
+  await expect(page.locator('.swap-widget')).toHaveCSS('translate', 'none');
   const swapFormTopBefore = await swapForm.evaluate((element) => element.getBoundingClientRect().top);
 
   await settingsTrigger.click();

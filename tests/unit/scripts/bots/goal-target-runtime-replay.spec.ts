@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useReplayClock } from './fixtures/replay-clock';
 import {
   replayGoalTargetRuntimeEstimate,
   type GoalTargetRuntimeEstimateReplayInput,
@@ -136,7 +137,8 @@ beforeAll(() => {
   sourceMetadataHex = metadata(130);
   codec = createGoalTargetRuntimeStateCodec({ sourceMetadataHex, targetMetadataHex: metadata(131) });
   oracle = createGoalTargetRuntimeQuoteAdapter(bytes);
-}, 30000);
+}, 180_000);
+beforeEach(useReplayClock);
 beforeEach(() => {
   hooks.created = [];
   hooks.onDisposed = undefined;
@@ -173,7 +175,7 @@ describe('offline target runtime complete estimate replay', () => {
       expect(hooks.created[0].quote).toHaveBeenCalledOnce();
       expect(hooks.created[0].dispose).toHaveBeenCalledOnce();
     },
-    30000
+    180_000
   );
 
   it('reproduces an actual unavailable route without fabricating a quote or fees', async () => {

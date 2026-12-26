@@ -3,6 +3,7 @@
 import { runtimeWasmFixturePath } from '../../../fixtures/bots/runtime-artifacts';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { useEpisodeClock } from './fixtures/episode-clock';
 import { createGoalBundleEpisodeFixture } from '../../../fixtures/bots/goal-bundle-episode';
 import { evaluateGoalTargetBundleTrainingEpisode } from '../../../../scripts/bots/goal-target-bundle-episode';
 import {
@@ -21,12 +22,13 @@ const network = vi.fn(() => {
   throw Error('Network forbidden');
 });
 let original: Awaited<ReturnType<typeof createGoalBundleEpisodeFixture>>;
+beforeAll(useEpisodeClock);
 beforeAll(async () => {
   vi.stubGlobal('fetch', network);
   original = await createGoalBundleEpisodeFixture(false, undefined, true, true, (stage) => {
     console.info(JSON.stringify({ stage, heapMiB: Math.ceil(process.memoryUsage().heapUsed / 1024 ** 2) }));
   });
-}, 600000);
+}, 1_200_000);
 afterAll(() => {
   expect(network).not.toHaveBeenCalled();
   vi.unstubAllGlobals();

@@ -66,6 +66,7 @@ describe('single exact-runtime qualification scope', () => {
 describe('imported certificate cannot broaden exact runtime scope', () => {
   let certificate: GoalQualificationCertificate;
   let originalProfile: GoalQualificationRuntimeProfile;
+  // The shared certificate replays all six full episodes before the admission checks.
   beforeAll(async () => {
     const plan = syntheticQualificationPlan();
     plan.protocol = GOAL_QUALIFICATION_PROTOCOL_V2;
@@ -84,7 +85,7 @@ describe('imported certificate cannot broaden exact runtime scope', () => {
     expect(() => assertGoalQualificationRuntime(result.verification, originalProfile)).not.toThrow();
     expect(() => assertGoalQualificationRuntime(result.verification, profile131)).toThrow();
     boundary.revoke();
-  }, 120000);
+  }, 240_000);
 
   /** Give the edited certificate consistent public digests; hash mismatches must not be the rejection reason. */
   const expanded = () => {

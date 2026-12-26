@@ -703,6 +703,16 @@ describe('SModalCard', () => {
 })
 
 describe('A11y', () => {
+  /** Check contrast at the displayed opacity, after both Vue entry transitions have finished. */
+  function checkOpenModalAccessibility() {
+    cy.injectAxeAndConfigureCTDefaults()
+    // The modal covers the center of the backdrop, so check its transition and opacity directly.
+    findOverlay().should('not.have.class', 's-modal__overlay-transition-enter-active').and('have.css', 'opacity', '1')
+    findModal().should('be.visible').and('not.have.class', 's-modal__modal-transition-enter-active')
+    findModal().should('have.css', 'opacity', '1')
+    cy.checkA11y()
+  }
+
   it('When `labelledBy` of SModal is used, then a11y is ok', () => {
     cy.mount({
       template: `
@@ -716,8 +726,7 @@ describe('A11y', () => {
       `,
     })
 
-    cy.injectAxeAndConfigureCTDefaults()
-    cy.checkA11y()
+    checkOpenModalAccessibility()
   })
 
   it('When `labelled-by` prop is set, then its value is used for label', () => {
@@ -734,8 +743,7 @@ describe('A11y', () => {
 
     cy.get('h2').should('have.attr', 'id', CUSTOM_LABEL_ID)
 
-    cy.injectAxeAndConfigureCTDefaults()
-    cy.checkA11y()
+    checkOpenModalAccessibility()
   })
 
   it('When two different modals are rendered, they have different generated labels', () => {
@@ -782,8 +790,7 @@ describe('A11y', () => {
       `,
     })
 
-    cy.injectAxeAndConfigureCTDefaults()
-    cy.checkA11y()
+    checkOpenModalAccessibility()
 
     cy.get('h2').contains('Soramitsu')
   })
@@ -806,8 +813,7 @@ describe('A11y', () => {
     // btw `aria-describedby` is not checked by axe-core.
     // Maybe it should be configured more strict for it?
     // FIXME
-    cy.injectAxeAndConfigureCTDefaults()
-    cy.checkA11y()
+    checkOpenModalAccessibility()
 
     findModal().should('have.attr', 'aria-describedby', 'desc1')
   })

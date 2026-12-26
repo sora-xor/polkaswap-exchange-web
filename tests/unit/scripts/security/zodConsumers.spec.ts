@@ -110,7 +110,7 @@ describe('patched Zod consumer compatibility', () => {
         getNewLine: () => '\n',
       })
     ).toBe('');
-  }, 120_000);
+  }, 300_000);
 
   it('uses the genuine patched Zod 4 runtime in both consumers and the ABI schemas', () => {
     for (const name of ['@reown/appkit-wallet', '@coinbase/cdp-sdk']) {

@@ -62,8 +62,9 @@ const source = {
 };
 
 // This integration replays all 4,851 archived candles and three expanding folds,
-// each with three exact-decimal optimizer variants. The slowest fold set took
-// 73s under concurrent load. Keep the extra time local to these replays.
+// each with three exact-decimal optimizer variants. Give the whole archive
+// replay its own bound, separate from the longer walk-forward training.
+const ARCHIVE_REPLAY_TIMEOUT_MS = 60_000;
 const ARCHIVE_TRAINING_TIMEOUT_MS = 180_000;
 
 /** Use the same observed directional fees for the independent shared-engine comparison. */
@@ -122,7 +123,8 @@ describe('real bundled March 2026 history integration', () => {
           replayMs: Math.round(replayMs),
         })
       );
-    }
+    },
+    ARCHIVE_REPLAY_TIMEOUT_MS
   );
 
   it.each(['dca', 'threshold', 'sma'] as const)(

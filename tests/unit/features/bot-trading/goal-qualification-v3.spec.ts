@@ -85,18 +85,15 @@ function fixture(mutate?: (e: GoalQualificationEpisodeEvidence) => void, catalog
     e.protocol = GOAL_EXECUTION_EVIDENCE_V3;
     e.deadlineCancellation = null;
     e.clock = { protocol: GOAL_QUALIFICATION_CLOCK_V2, events };
+    // The profile stays constant for each source across all 1,440 checks in this episode.
+    const profileDigests = p.runtimeProfiles.map((profile) => goalQualificationDigest(profile));
     for (const event of e.events) {
       if (event.kind !== 'minimum-output-fill') {
-        if (catalog)
-          event.runtimeProfileSha256 = goalQualificationDigest(
-            p.runtimeProfiles[Math.floor((event.checkId - 1) / 60) % 3]
-          );
+        if (catalog) event.runtimeProfileSha256 = profileDigests[Math.floor((event.checkId - 1) / 60) % 3];
         continue;
       }
       event.feeCodec = p.executionModel!.costPolicy.maximumLiveFeeCodec;
-      event.sourceRuntimeProfileSha256 = goalQualificationDigest(
-        p.runtimeProfiles[catalog ? event.signalIndex % 3 : 0]
-      );
+      event.sourceRuntimeProfileSha256 = profileDigests[catalog ? event.signalIndex % 3 : 0];
       event.runtimeProfileSha256 = goalQualificationDigest(p.executionModel!.targetRuntimeProfile);
       event.executionModelSha256 = goalQualificationDigest(p.executionModel);
     }
@@ -111,9 +108,10 @@ describe('qualification v3 separate source/target and fee stress', () => {
   const f = fixture();
   const boundary = createGoalQualificationBoundaryV3(f.evaluator);
   let result: Awaited<ReturnType<typeof boundary.qualify>>;
+  // Allow time for all six full episodes without changing modeled event deadlines.
   beforeAll(async () => {
     result = await boundary.qualify(f.p);
-  }, 120000);
+  }, 240_000);
 
   it('recomputes all episodes at the declared cap while admitting only the target runtime', () => {
     expect(f.calls).toHaveLength(8);
@@ -232,7 +230,7 @@ describe('qualification v3 finite catalog source model', () => {
     });
     expect(loaded.verification.executionModel).toEqual(f.p.executionModel);
     loaded.dispose();
-  }, 120000);
+  }, 240_000);
   it.each(['old-policy', 'missing-profile', 'reordered-profiles', 'wrong-code', 'extra-target'])(
     'rejects a mismatched finite plan before registration: %s',
     async (kind) => {

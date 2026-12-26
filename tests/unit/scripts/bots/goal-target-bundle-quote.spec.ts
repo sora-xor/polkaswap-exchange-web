@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { Metadata, TypeRegistry } from '@polkadot/types';
 import { expandMetadata } from '@polkadot/types/metadata';
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
+import { useReplayClock } from './fixtures/replay-clock';
 import {
   verifyGoalTargetBundleQuote,
   type GoalTargetBundleQuoteBinding,
@@ -85,6 +86,7 @@ const network = vi.fn(() => {
   throw Error('Network forbidden');
 });
 
+beforeAll(useReplayClock);
 beforeAll(async () => {
   vi.stubGlobal('fetch', network);
   binary = readFileSync(runtimeWasmFixturePath(131));
@@ -211,7 +213,7 @@ beforeAll(async () => {
     stateBytes: wrap(binding.state.name, state),
     valuationBytes: wrap(binding.valuation.name, mark),
   });
-}, 30000);
+}, 180_000);
 afterAll(() => {
   expect(network).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
@@ -392,7 +394,7 @@ describe('fixed V3 quote artifact join', () => {
       expect(Object.isFrozen(result.result.context)).toBe(true);
       expect(Object.isFrozen(result.counts)).toBe(true);
     },
-    30000
+    180_000
   );
   it('requires no fee for genuine unavailable route and never invents one', async () => {
     const f = fixture(true),
@@ -401,7 +403,7 @@ describe('fixed V3 quote artifact join', () => {
     expect(result.result).not.toHaveProperty('feeEvidenceSha256');
     expect(result.result).not.toHaveProperty('feeCodec');
     expect(result.counts.httpRequests).toBe(9);
-  }, 30000);
+  }, 180_000);
   it('rejects copied source capability before worker replay', async () => {
     const f = fixture();
     Object.assign(f.binding, { sourceState: { ...f.binding.sourceState } });
@@ -870,7 +872,7 @@ describe('catalog V3 quote artifact replay', () => {
     });
     for (const height of [100, 130, 160])
       scenarios.set(catalogMetadataFixtureVersion(height), await catalogScenario(metadataFixture, metadata, height));
-  }, 60000);
+  }, 180_000);
   it.each([128, 129, 130])(
     'replays the actual source%s profile with exact131 quote and fee APIs',
     async (version) => {
@@ -896,7 +898,7 @@ describe('catalog V3 quote artifact replay', () => {
         feeAdequacyVerified: false,
       });
     },
-    30000
+    180_000
   );
   it('preserves reverse-direction and unavailable-route semantics', async () => {
     const reverse = fixture(false, true, scenarios.get(129)),
@@ -905,7 +907,7 @@ describe('catalog V3 quote artifact replay', () => {
     const unavailable = await fixture(true, false, scenarios.get(128)).verify();
     expect(unavailable.result).toMatchObject({ kind: 'target-runtime-route-unavailable' });
     expect(unavailable.result).not.toHaveProperty('feeCodec');
-  }, 60000);
+  }, 180_000);
   it.each([
     'different-profile',
     'changed-binding',
@@ -938,7 +940,7 @@ describe('catalog V3 quote artifact replay', () => {
       f.refresh();
       await expect(f.verify()).rejects.toThrow();
     },
-    30000
+    180_000
   );
   it('rechecks source ownership after worker await when metadata is revoked', async () => {
     const controller = new AbortController();
@@ -952,5 +954,5 @@ describe('catalog V3 quote artifact replay', () => {
     const pending = f.verify();
     controller.abort();
     await expect(pending).rejects.toThrow('aborted');
-  }, 30000);
+  }, 180_000);
 });

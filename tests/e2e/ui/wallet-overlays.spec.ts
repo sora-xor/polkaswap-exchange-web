@@ -72,16 +72,6 @@ const expectSwapSettingsClickable = async (page: Page): Promise<void> => {
   await expect(swapSettingsDialog).toHaveCount(0);
 };
 
-const clearToastNotifications = async (page: Page): Promise<void> => {
-  const toastItem = page.locator('.s-toasts-display__item').first();
-
-  await toastItem.waitFor({ state: 'detached', timeout: 1_000 }).catch(async () => {
-    await page.evaluate(() => {
-      document.querySelectorAll('.s-toasts-display__item').forEach((node) => node.remove());
-    });
-  });
-};
-
 const callWalletStore = async (page: Page, action: string, payload?: unknown): Promise<void> => {
   await page.evaluate(
     ({ action, payload }) => {
@@ -102,6 +92,8 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('sora.name', authState.name);
     localStorage.setItem('sora.source', authState.source);
     localStorage.setItem('sora.isExternal', authState.isExternal);
+    // Keep the offline pricing warning from covering the account settings button during startup.
+    localStorage.setItem('dexSettings.fiatExchangeRates', JSON.stringify({ dai: 1, usd: 1, timestamp: Date.now() }));
   }, AUTHENTICATED_WALLET_STATE);
 });
 
@@ -115,7 +107,7 @@ test('covers authenticated wallet account settings and account-action dialogs', 
   const accountSettingsDialog = dialogByTitle(page, /account settings/i);
 
   await expect(accountSettingsTrigger).toBeVisible();
-  await clearToastNotifications(page);
+  await expect(page.locator('.s-toasts-display__item')).toHaveCount(0);
   await accountSettingsTrigger.click({ trial: true, timeout: 2_000 });
   await accountSettingsTrigger.click();
   await expect(accountSettingsDialog).toBeVisible();

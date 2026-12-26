@@ -7,6 +7,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { useReplayClock } from './fixtures/replay-clock';
 import {
   createGoalRuntimeCatalog,
   GOAL_RUNTIME_CATALOG_PROFILES,
@@ -43,6 +44,7 @@ const declarations = readRuntimeDispatchFixture().declarations as Array<{ key: s
 const network = vi.fn(() => {
   throw Error('network forbidden');
 });
+beforeAll(useReplayClock);
 beforeAll(() => vi.stubGlobal('fetch', network));
 afterAll(() => {
   expect(network).not.toHaveBeenCalled();

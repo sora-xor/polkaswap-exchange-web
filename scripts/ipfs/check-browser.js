@@ -445,6 +445,18 @@ async function waitForHydratedUi(page, appSelector, readiness, timeoutMs = LOAD_
   return state;
 }
 
+/**
+ * Start the observation window only once the node indicator is ready. This wait shares
+ * the hydration deadline. The final popover and correlated socket proof remain mandatory.
+ */
+async function waitForLiveRpcStartup(page, readiness, remainingMs) {
+  if (readiness.path === '/buy-xor' || readiness.path === '/get-ts') return;
+  if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+    throw new Error('Hydration deadline expired before the live node indicator was ready.');
+  }
+  await page.locator('.app-status .app-status__item.node.success').waitFor({ state: 'visible', timeout: remainingMs });
+}
+
 async function captureOfflineShell(page, selector) {
   return page.evaluate((sel) => {
     const offlineEl = document.querySelector('.offline-shell');
@@ -1130,7 +1142,9 @@ async function run() {
     }
 
     const readiness = routeReadiness(targetUrl);
+    const hydrationDeadline = Date.now() + LOAD_TIMEOUT;
     await waitForHydratedUi(page, selector, readiness);
+    if (expectedLiveRpc) await waitForLiveRpcStartup(page, readiness, hydrationDeadline - Date.now());
 
     if (settleMs > 0) {
       let waitedMs = 0;
@@ -1348,6 +1362,7 @@ module.exports = {
   inspectHydratedUi,
   hydrationIssue,
   waitForHydratedUi,
+  waitForLiveRpcStartup,
   captureOfflineShell,
   filterConsoleMessages,
   filterFailedRequests,

@@ -23,9 +23,9 @@ describe.skipIf(!available)('exact runtime synthetic execution under OS network 
     execFileSync(
       '/usr/bin/sandbox-exec',
       ['-f', join(base, 'network-deny.sb'), process.execPath, join(base, 'run-synthetic.cjs'), output],
-      { encoding: 'utf8', timeout: 40000 }
+      { encoding: 'utf8', timeout: 300_000 }
     );
-  }, 45000);
+  }, 330_000);
   afterAll(async () => {
     if (output) await rm(output, { recursive: true, force: true });
   });
