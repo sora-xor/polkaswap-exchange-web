@@ -18,6 +18,7 @@ import { useSettingsStore } from '@/stores/settings';
 
 import type { OrderBook } from '@/lib/substrate/liquidity-proxy';
 import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { OrderBookState } from '@/stores/orderBook/types';
 import type { OrderBookDealData, OrderBookStats } from '@/types/orderBook';
 import type { AsyncFnWithoutArgs, Nullable } from '@/types/common';
 
@@ -64,12 +65,9 @@ export function useOrderBook(options: { maxRows?: number } = {}) {
       orderBookStore.setLimitOrderType(value);
     },
   });
-  const asks = computed<OrderBookPriceVolumeAggregated[]>(
-    () => (orderBookStore.asks as OrderBookPriceVolumeAggregated[]) ?? []
-  );
-  const bids = computed<OrderBookPriceVolumeAggregated[]>(
-    () => (orderBookStore.bids as OrderBookPriceVolumeAggregated[]) ?? []
-  );
+  // Pinia's unwrapped type omits FPNumber's private members. Keep the store's readonly rows.
+  const asks = computed(() => (orderBookStore.asks as OrderBookState['asks']) ?? []);
+  const bids = computed(() => (orderBookStore.bids as OrderBookState['bids']) ?? []);
 
   const currentOrderBook = computed<Nullable<OrderBook>>(
     () => (orderBookStore.currentOrderBook as Nullable<OrderBook>) ?? null
@@ -157,7 +155,7 @@ export function useOrderBook(options: { maxRows?: number } = {}) {
   const bookPrecision = computed(() => orderBookPrecision(currentOrderBook.value?.tickSize));
   const amountPrecision = computed(() => orderBookPrecision(currentOrderBook.value?.stepLotSize));
 
-  const formatOrders = (items: OrderBookPriceVolumeAggregated[]) =>
+  const formatOrders = (items: readonly OrderBookPriceVolumeAggregated[]) =>
     formatOrderRows({
       orders: items,
       tickSize: currentOrderBook.value?.tickSize ?? 0,

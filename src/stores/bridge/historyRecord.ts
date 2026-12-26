@@ -100,10 +100,10 @@ export const buildBridgeHistoryRecord = (
       return buffer;
     }
 
-    const transaction = { ...buffer[duplicateKey], ...item };
+    const transaction = Object.assign({}, buffer[duplicateKey], item);
 
     delete buffer[duplicateKey];
-    buffer[transaction.id] = transaction;
+    buffer[item.id] = transaction;
 
     return buffer;
   }, {});

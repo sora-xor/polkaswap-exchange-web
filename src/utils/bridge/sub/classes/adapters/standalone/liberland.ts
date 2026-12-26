@@ -19,7 +19,7 @@ class InvalidLiberlandAssetIdError extends Error {}
  * Converts bridge registry metadata into the exact Liberland asset enum shape.
  * Blank metadata is valid only for the native LLD asset.
  */
-const getLiberlandAssetId = (asset: RegisteredAsset, nativeSymbol: string): LiberlandAssetId => {
+const getLiberlandAssetId = (asset: RegisteredAsset, nativeSymbol: string | undefined): LiberlandAssetId => {
   const { externalAddress, symbol } = asset;
   const normalized = typeof externalAddress === 'string' ? externalAddress.trim() : '';
 
@@ -53,7 +53,7 @@ const getLiberlandAssetId = (asset: RegisteredAsset, nativeSymbol: string): Libe
 /**
  * Returns null for native LLD and a number for a validated pallet-assets ID.
  */
-const getLiberlandAssetNumber = (asset: RegisteredAsset, nativeSymbol: string): number | null => {
+const getLiberlandAssetNumber = (asset: RegisteredAsset, nativeSymbol: string | undefined): number | null => {
   const assetId = getLiberlandAssetId(asset, nativeSymbol);
 
   return assetId === LiberlandAssetType.LLD ? null : assetId[LiberlandAssetType.Asset];
@@ -62,7 +62,10 @@ const getLiberlandAssetNumber = (asset: RegisteredAsset, nativeSymbol: string): 
 /**
  * Safely resolves optional balance metadata without querying LLD for an invalid asset.
  */
-const tryGetLiberlandAssetNumber = (asset: RegisteredAsset, nativeSymbol: string): number | null | undefined => {
+const tryGetLiberlandAssetNumber = (
+  asset: RegisteredAsset,
+  nativeSymbol: string | undefined
+): number | null | undefined => {
   try {
     return getLiberlandAssetNumber(asset, nativeSymbol);
   } catch (error) {

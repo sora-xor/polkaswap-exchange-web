@@ -1977,6 +1977,17 @@ describe('wallet store actions', () => {
     expect(walletStore.theme).toBe(Theme.DARK);
   });
 
+  it('keeps the app and wallet themes in sync across both toggle directions', async () => {
+    const store = useWalletStore();
+    await store.setTheme(Theme.LIGHT);
+    await store.toggleTheme();
+    expect(store.theme).toBe(Theme.DARK);
+    expect(store.libraryTheme).toBe('dark');
+    await store.toggleTheme();
+    expect(store.theme).toBe(Theme.LIGHT);
+    expect(store.libraryTheme).toBe('light');
+  });
+
   it('exposes wallet permissions locally and keeps them in sync with updates', () => {
     const walletStore = useWalletStore();
 

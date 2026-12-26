@@ -520,7 +520,7 @@ export function useAppShell() {
     getAccountIdentity: () => `${walletStore.accountSource ?? ''}:${accountAddress.value}`,
     getAccountAddress: () => accountAddress.value,
     isLoggedIn: () => isLoggedIn.value,
-    getReferrer: () => withInvitationApi(() => referralsStore.getReferrer()),
+    getReferrer: () => withInvitationApi<void>(() => referralsStore.getReferrer()),
     getReferrerAddress: () => referrer.value,
     getStorageReferrer: () => storageReferrer.value,
     resetStorageReferrer: () => referralsStore.resetStorageReferrer(),
@@ -728,7 +728,7 @@ export function useAppShell() {
       initTelegramMiniApp(data?.TG_BOT_URL);
 
       try {
-        await walletStore.setApiKeys(data?.API_KEYS);
+        await walletStore.setApiKeys(data?.API_KEYS ?? {});
       } catch (error) {
         console.warn('[bootstrap] failed to set API keys', error);
       }

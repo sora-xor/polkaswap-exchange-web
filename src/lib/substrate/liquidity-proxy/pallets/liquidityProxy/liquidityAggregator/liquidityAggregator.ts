@@ -215,7 +215,7 @@ export class LiquidityAggregator {
   }
 
   public calculateResult(): AggregationResult {
-    const distribution = [];
+    const distribution: AggregationResult['distribution'] = [];
     const swapInfo: SwapInfo = new Map();
     let desiredAmount = FPNumber.ZERO;
     let resultAmount = FPNumber.ZERO;

@@ -313,6 +313,7 @@ describe('useAssetsStore getters', () => {
 
     const asset = store.assetDataByAddress(XOR.address);
 
+    expect(asset?.balance).toBeUndefined();
     expect(asset).toMatchObject({
       address: XOR.address,
       symbol: XOR.symbol,

@@ -191,7 +191,10 @@ export function useNetworkFormatter() {
   const isFailedState = (item: Nullable<IBridgeTransaction>): boolean => {
     if (!item?.transactionState) return false;
 
-    if ([ETH_BRIDGE_STATES.EVM_REJECTED, ETH_BRIDGE_STATES.SORA_REJECTED].includes(item.transactionState)) {
+    if (
+      item.transactionState === ETH_BRIDGE_STATES.EVM_REJECTED ||
+      item.transactionState === ETH_BRIDGE_STATES.SORA_REJECTED
+    ) {
       return true;
     }
 

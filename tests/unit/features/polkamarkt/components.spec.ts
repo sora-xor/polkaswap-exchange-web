@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, reactive } from 'vue';
+import { defineComponent, markRaw, reactive } from 'vue';
 
 import type { TransactionNotificationResult } from '@/composables/useTransaction';
 import type { PolkamarktMarket } from '@/features/polkamarkt/types';
@@ -46,6 +46,7 @@ const mocks = vi.hoisted(() => ({
   settingsStore: {
     blockNumber: 100,
     appConnection: {
+      status: undefined as { connected: boolean } | undefined,
       connection: { api: null, endpoint: 'wss://runtime-a' },
       node: { address: 'wss://runtime-a' },
       defaultNodes: [] as Array<{ address: string }>,
@@ -296,6 +297,7 @@ describe('polkamarkt components', () => {
     mocks.connectSoraWallet.mockReset();
     mocks.withNotifications.mockClear();
     mocks.settingsStore.blockNumber = 100;
+    mocks.settingsStore.appConnection.status = undefined;
     mocks.settingsStore.appConnection.connection.api = null;
     mocks.settingsStore.appConnection.connection.endpoint = 'wss://runtime-a';
     mocks.settingsStore.appConnection.node.address = 'wss://runtime-a';
@@ -2599,7 +2601,59 @@ describe('polkamarkt components', () => {
     expect(wrapper.get('.polkamarkt__external-link').attributes('rel')).toContain('noopener');
   });
 
+  it('shows indexed markets immediately and switches to the validated raw API without opening a fallback', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const app = mocks.settingsStore.appConnection;
+    const original = app.connection;
+    const raw = markRaw({ api: null, endpoint: 'wss://runtime-a' });
+    app.connection = raw;
+    app.status = { connected: false };
+    const wrapper = mount(PolkamarktPage, { shallow: true, global: { stubs: globalStubs } });
+    try {
+      await flushPromises();
+      expect(wrapper.vm.markets).toEqual([market]);
+      const initial = mocks.fetchMarkets.mock.calls[0][0];
+      expect(initial).toMatchObject({ api: null, endpoint: undefined });
+      const api = { query: {} };
+      Object.assign(raw, { api });
+      await flushPromises();
+      expect(mocks.fetchMarkets).toHaveBeenCalledOnce();
+      app.status = { connected: true };
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(initial.signal.aborted).toBe(true);
+      expect(mocks.fetchMarkets).toHaveBeenCalledTimes(2);
+      expect(mocks.fetchMarkets.mock.calls[1][0]).toMatchObject({ api, endpoint: 'wss://runtime-a' });
+    } finally {
+      wrapper.unmount();
+      app.connection = original;
+      app.status = undefined;
+      vi.useRealTimers();
+    }
+  });
+
+  it('starts a single fallback for a stalled node and cancels it on unmount', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const wrapper = mount(PolkamarktPage, { shallow: true, global: { stubs: globalStubs } });
+    try {
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(7_999);
+      expect(mocks.fetchMarkets).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(mocks.fetchMarkets).toHaveBeenCalledTimes(2);
+      const fallback = mocks.fetchMarkets.mock.calls[1][0];
+      expect(fallback).toMatchObject({ api: null, endpoint: 'wss://runtime-a' });
+      expect(fallback.signal.aborted).toBe(false);
+      wrapper.unmount();
+      expect(fallback.signal.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps markets from the latest endpoints when the previous request resolves last', async () => {
+    const api = { query: {} };
+    Object.assign(mocks.settingsStore.appConnection.connection, { api });
     let resolvePreviousMarkets!: (markets: PolkamarktMarket[]) => void;
     let resolveCurrentMarkets!: (markets: PolkamarktMarket[]) => void;
     const previousMarkets = new Promise<PolkamarktMarket[]>((resolve) => {
@@ -2626,15 +2680,15 @@ describe('polkamarkt components', () => {
       },
     });
 
-    await vi.waitFor(() =>
-      expect(mocks.fetchMarkets).toHaveBeenNthCalledWith(1, { api: null, endpoint: 'wss://runtime-a' })
-    );
+    await vi.waitFor(() => expect(mocks.fetchMarkets).toHaveBeenCalledOnce());
+    const previous = mocks.fetchMarkets.mock.calls[0][0];
+    expect(previous).toMatchObject({ api, endpoint: 'wss://runtime-a' });
 
     mocks.settingsStore.appConnection.connection.endpoint = 'wss://runtime-b';
     mocks.settingsStore.indexers.polkaswap.endpoint = 'https://indexer-b';
-    await vi.waitFor(() =>
-      expect(mocks.fetchMarkets).toHaveBeenNthCalledWith(2, { api: null, endpoint: 'wss://runtime-b' })
-    );
+    await vi.waitFor(() => expect(mocks.fetchMarkets).toHaveBeenCalledTimes(2));
+    expect(previous.signal.aborted).toBe(true);
+    expect(mocks.fetchMarkets.mock.calls[1][0]).toMatchObject({ api, endpoint: 'wss://runtime-b' });
 
     resolveCurrentMarkets([currentMarket]);
     await currentMarkets;

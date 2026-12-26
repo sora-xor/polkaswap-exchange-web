@@ -145,7 +145,7 @@ function poolCodec(
   binding: PoolBinding,
   keys: PoolKeys,
   decodeState: ReturnType<typeof createHistoricalExecutionCodec>['decodeStorage'],
-  layout: ReturnType<typeof createValidatedHistoricalPoolLayout>,
+  layout: Pick<ReturnType<typeof createValidatedHistoricalPoolLayout>, 'decodeProperties' | 'decodeReserves'>,
   owner: PoolOwner
 ) {
   if (new Set(Object.values(keys)).size !== 7) return fail();

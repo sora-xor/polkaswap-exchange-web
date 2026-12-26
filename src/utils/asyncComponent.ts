@@ -1,6 +1,4 @@
-import { defineAsyncComponent } from 'vue';
-
-type AsyncComponentLoader<T> = () => Promise<T>;
+import { defineAsyncComponent, type AsyncComponentLoader, type Component } from 'vue';
 
 type AsyncComponentOptions = {
   /**
@@ -28,7 +26,10 @@ const DEFAULT_RETRY_DELAY = 1_000;
  * The helper ensures missing chunks surface actionable console errors and
  * automatically retries transient failures (e.g. slow gateway responses).
  */
-export function createAsyncComponent<T>(loader: AsyncComponentLoader<T>, options: AsyncComponentOptions = {}) {
+export function createAsyncComponent<T extends Component>(
+  loader: AsyncComponentLoader<T>,
+  options: AsyncComponentOptions = {}
+) {
   const { name, retryAttempts = DEFAULT_RETRY_ATTEMPTS, retryDelay = DEFAULT_RETRY_DELAY } = options;
 
   return defineAsyncComponent({
@@ -44,7 +45,9 @@ export function createAsyncComponent<T>(loader: AsyncComponentLoader<T>, options
         return;
       }
 
-      fail(error);
+      // Vue ignores the optional cause, but custom loader hosts can use it.
+      const onFailure: (cause: Error) => void = fail;
+      onFailure(error);
     },
   });
 }

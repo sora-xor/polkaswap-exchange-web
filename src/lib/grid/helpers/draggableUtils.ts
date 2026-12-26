@@ -1,5 +1,3 @@
-import type { PointerEvent as InteractPointerEvent } from '@interactjs/types/index';
-
 interface OffsetPosition {
   x: number;
   y: number;
@@ -9,7 +7,7 @@ type EventTargetWithParent = EventTarget & {
   offsetParent?: HTMLElement | null;
 };
 
-type MouseTouchEvent = (MouseEvent | TouchEvent | InteractPointerEvent) & {
+type MouseTouchEvent = (MouseEvent | TouchEvent | PointerEvent) & {
   target: EventTargetWithParent;
   clientX: number;
   clientY: number;

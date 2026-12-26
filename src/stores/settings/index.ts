@@ -108,7 +108,7 @@ const buildInitialState = (): SettingsState => {
   return state;
 };
 
-const updateIntlArtifacts = (state: SettingsState): void => {
+const updateIntlArtifacts = (state: Pick<SettingsState, 'language' | 'displayRegions' | 'percentFormat'>): void => {
   const locale = state.language;
 
   try {

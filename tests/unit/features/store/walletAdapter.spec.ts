@@ -115,6 +115,20 @@ describe('Polkaswap Sora Pay signing adapter', () => {
     expect(hooks.onPending).toHaveBeenCalledOnce();
   });
 
+  it('refuses the fee call when the connection drops just after reading wallet state', async () => {
+    const chain = runtime.api.connection.api;
+    chain.query.denomination.denominator.mockResolvedValue({
+      toString: () => {
+        runtime.api.connection.api = null;
+        return '1000000';
+      },
+    });
+    await expect(createStoreWalletAdapter(hooks).submit(request())).rejects.toThrow('wallet_network_changed');
+    expect(chain.tx.liquidityProxy.xorlessTransfer).not.toHaveBeenCalled();
+    expect(hooks.beginAttempt).not.toHaveBeenCalled();
+    expect(runtime.api.assets.transfer).not.toHaveBeenCalled();
+  });
+
   it('blocks wrong-chain, denomination changes and insufficient fee balance before leasing', async () => {
     const adapter = createStoreWalletAdapter(hooks);
     runtime.api.connection.api.genesisHash.toString = () => `0x${'0'.repeat(64)}`;

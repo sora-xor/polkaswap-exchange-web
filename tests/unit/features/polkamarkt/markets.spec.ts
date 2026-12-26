@@ -2,6 +2,12 @@ import { print } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const indexerRequestMock = vi.hoisted(() => vi.fn());
+const readOnlyRuntime = vi.hoisted(() => vi.fn());
+
+vi.mock('@/features/polkamarkt/services/runtimeMarkets', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/polkamarkt/services/runtimeMarkets')>()),
+  fetchReadOnlyRuntimePolkamarktMarkets: readOnlyRuntime,
+}));
 
 vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({
   getCurrentIndexer: () => ({
@@ -62,6 +68,7 @@ const baseMarket = (overrides: Partial<PolkamarktMarket> = {}): PolkamarktMarket
 describe('polkamarkt market helpers', () => {
   beforeEach(() => {
     indexerRequestMock.mockReset();
+    readOnlyRuntime.mockReset().mockResolvedValue([]);
   });
 
   it('normalizes categories and aliases from indexed metadata', () => {
@@ -169,6 +176,12 @@ describe('polkamarkt market helpers', () => {
     expect(position.yesDemand).toBeCloseTo(62.5);
     expect(position.yesQuote).toBe(0.51);
     expect(position.noQuote).toBe(0.49);
+  });
+
+  it('uses implied odds when only one side of the reserve pair is known', () => {
+    const partial = baseMarket({ virtualDepth: 100, realNoShares: 45, impliedYesProbabilityBps: 6000 });
+    expect(getPricingCurvePosition(partial)).toMatchObject({ yesDemand: 60, noDemand: 40 });
+    expect(getPricingCurvePosition({ ...partial, impliedYesProbabilityBps: undefined }).yesDemand).toBeUndefined();
   });
 
   it('falls back safely for partial or non-DPM curve state', () => {
@@ -364,6 +377,48 @@ describe('polkamarkt market helpers', () => {
       { chainId: 1, title: 'Will GPT 5.6 ship before the market deadline?' },
     ]);
     expect(print(indexerRequestMock.mock.calls[0][0])).toContain('orderBy: [ID_DESC]');
+  });
+
+  it('keeps the legacy index fallback but never duplicates an authoritative empty runtime read', async () => {
+    indexerRequestMock
+      .mockResolvedValueOnce({ markets: { edges: [] } })
+      .mockResolvedValueOnce({ markets: [baseMarket()] });
+    const entries = vi.fn().mockResolvedValue([]);
+    const api = { query: { polkamarkt: { markets: { entries } } } };
+    await expect(fetchPolkamarktMarkets({ api: api as never, endpoint: 'wss://runtime-a' })).resolves.toMatchObject([
+      { title: baseMarket().title },
+    ]);
+    expect(indexerRequestMock).toHaveBeenCalledTimes(2);
+    expect(entries).toHaveBeenCalledOnce();
+    expect(readOnlyRuntime).not.toHaveBeenCalled();
+  });
+
+  it('still finds unindexed markets if the shared runtime is missing or fails', async () => {
+    const endpoint = 'wss://runtime-a';
+    indexerRequestMock.mockResolvedValue({ markets: { edges: [] } });
+    readOnlyRuntime.mockResolvedValue([baseMarket()]);
+    const entries = vi.fn().mockRejectedValue(new Error('disconnected'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      for (const api of [null, { query: {} }, { query: { polkamarkt: { markets: { entries } } } }]) {
+        await expect(fetchPolkamarktMarkets({ api: api as never, endpoint })).resolves.toEqual([baseMarket()]);
+      }
+      expect(readOnlyRuntime).toHaveBeenCalledTimes(3);
+      expect(readOnlyRuntime).toHaveBeenCalledWith(endpoint, undefined);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('does not start another provider when a superseded indexer request finishes', async () => {
+    const controller = new AbortController();
+    const indexed = Promise.withResolvers<unknown>();
+    indexerRequestMock.mockReturnValue(indexed.promise);
+    const pending = fetchPolkamarktMarkets({ endpoint: 'wss://runtime-a', signal: controller.signal });
+    controller.abort();
+    indexed.resolve({ markets: { edges: [] } });
+    await expect(pending).resolves.toEqual([]);
+    expect(readOnlyRuntime).not.toHaveBeenCalled();
   });
 
   it('falls back to the legacy market query when the latest indexed schema is unavailable', async () => {

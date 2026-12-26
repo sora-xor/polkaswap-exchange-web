@@ -39,7 +39,10 @@ export async function getReferralRewards(
 ): Promise<Nullable<ReferrerRewards>> {
   const filter = referrer ? { referrer: { equalTo: referrer } } : undefined;
   const { indexer: polkaswapIndexer } = await requireEntitlements(indexer ?? getCurrentIndexer());
-  const result = await polkaswapIndexer.services.explorer.fetchAllEntities(PolkaswapReferrerRewardsQuery, { filter });
+  const result = await polkaswapIndexer.services.explorer.fetchAllEntities<ReferrerRewardEntity, ReferrerRewardEntity>(
+    PolkaswapReferrerRewardsQuery,
+    { filter }
+  );
 
   if (!result) return null;
   await requireEntitlements(polkaswapIndexer);

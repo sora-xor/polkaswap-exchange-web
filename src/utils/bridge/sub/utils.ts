@@ -261,6 +261,25 @@ export const isMessageDispatchedNonces = (sendedBatchNonce: number, sendedMessag
   return sendedBatchNonce === eventBatchNonce && sendedMessageNonce === eventMessageNonce;
 };
 
+/** Reads the amount from a matched XCM transfer, preserving the exact codec representation. */
+export function getChannelTransferAmount(message: unknown): CodecString {
+  if (!message || typeof message !== 'object' || !('asTransfer' in message)) {
+    throw new Error('Missing XCM transfer');
+  }
+
+  const transfer = message.asTransfer;
+  if (!transfer || typeof transfer !== 'object' || !('amount' in transfer) || transfer.amount == null) {
+    throw new Error('Missing XCM transfer amount');
+  }
+
+  const amount = transfer.amount;
+  if (typeof amount === 'object' && 'isSubstrate' in amount && amount.isSubstrate) {
+    if (!('asSubstrate' in amount) || amount.asSubstrate == null) throw new Error('Missing Substrate amount');
+    return amount.asSubstrate.toString();
+  }
+  return amount.toString();
+}
+
 export const isAssetAddedToChannel = (
   e: any,
   asset: RegisteredAccountAsset,

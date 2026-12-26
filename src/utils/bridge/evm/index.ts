@@ -53,7 +53,7 @@ const evmBridge: EvmBridge = new Bridge({
   addTransactionToProgress: (id: string) => resolveBridgeStore().addTransactionToProgress(id),
   removeTransactionFromProgress: (id: string) => resolveBridgeStore().removeTransactionFromProgress(id),
   // transaction signing
-  beforeTransactionSign: (...args: any[]) => resolveBridgeStore().beforeTransactionSign(evmBridgeApi, ...args),
+  beforeTransactionSign: (signerApi, mode) => resolveBridgeStore().beforeTransactionSign(signerApi, mode),
   // custom
   removeTransactionByHash: (options: { tx: Partial<EvmHistory>; force: boolean }) =>
     resolveBridgeStore().removeHistory(options),

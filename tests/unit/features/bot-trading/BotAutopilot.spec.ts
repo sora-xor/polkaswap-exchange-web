@@ -704,7 +704,7 @@ describe('BotAutopilot', () => {
     expect(wrapper.emitted('start')).toBeUndefined();
     await wrapper.setProps({ desktopLink: '' });
     expect(wrapper.find('[data-testid="autopilot-open-desktop"]').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="autopilot-copy-desktop-prompt"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="autopilot-copy-desktop-prompt"]').exists()).toBe(true);
     await wrapper.setProps({ desktopLink: link, desktopPending: false });
     expect(wrapper.find('[data-testid="autopilot-open-desktop"]').exists()).toBe(false);
   });
@@ -1428,7 +1428,7 @@ describe('BotAutopilot', () => {
     expect(wrapper.findAll('.autopilot-primary')).toHaveLength(1);
     expect(wrapper.get('[data-testid="autopilot-go"]').text()).toBe('Find a strategy');
     expect(wrapper.get('[data-testid="autopilot-go"]').attributes('disabled')).toBeDefined();
-    expect(wrapper.get('[data-testid="autopilot-capital"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="autopilot-capital"]').exists()).toBe(true);
     expect(wrapper.get('[data-testid="autopilot-capital"]').element.closest('label')?.textContent).toContain(
       'Trading budget (XOR)'
     );
@@ -1591,7 +1591,7 @@ describe('BotAutopilot', () => {
         href: './.well-known/polkaswap-codex-companion.mjs',
         download: '',
       });
-      expect(wrapper.get('[data-testid="autopilot-assistant-controls"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="autopilot-assistant-controls"]').exists()).toBe(true);
       expect(wrapper.emitted('companionPair')).toBeUndefined();
       expect(wrapper.emitted('go')).toBeUndefined();
       expect(wrapper.emitted('start')).toBeUndefined();
@@ -1961,7 +1961,7 @@ describe('BotAutopilot', () => {
       expect(wrapper.get('[data-testid="autopilot-capital"]').element).toHaveProperty('value', '10.000000000000000001');
       expect(wrapper.get('[data-testid="autopilot-asset-in"]').element).toHaveProperty('value', KUSD.address);
       expect(wrapper.get('[data-testid="autopilot-asset-out"]').element).toHaveProperty('value', XOR.address);
-      expect(wrapper.get('[data-testid="autopilot-desktop-selected"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="autopilot-desktop-selected"]').exists()).toBe(true);
       expect(wrapper.find('[data-testid="autopilot-progress"]').exists()).toBe(false);
       expect(wrapper.find('[data-testid="autopilot-start"]').exists()).toBe(false);
       await wrapper.get('form').trigger('submit');

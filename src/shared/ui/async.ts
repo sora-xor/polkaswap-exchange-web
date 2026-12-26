@@ -1,4 +1,4 @@
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, type AsyncComponentLoader, type Component } from 'vue';
 
 import {
   isRetryableAsyncComponentError,
@@ -101,7 +101,7 @@ export const preloadAsyncComponents = async (
 /**
  * Shared async-component helper for new app/feature boundaries.
  */
-export const createAsyncComponent = <T>(loader: () => Promise<T>) =>
+export const createAsyncComponent = <T extends Component>(loader: AsyncComponentLoader<T>) =>
   defineAsyncComponent({
     loader,
     delay: 0,

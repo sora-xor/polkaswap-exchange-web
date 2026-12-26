@@ -1,8 +1,8 @@
 import { app, TranslationConsts } from '@/consts/app';
 
-import type { Route, RouteLocationNormalizedLoaded } from 'vue-router';
+import type { RouteLocationNormalizedLoaded } from 'vue-router';
 
-type RouteLike = Pick<Route | RouteLocationNormalizedLoaded, 'name'>;
+type RouteLike = Pick<RouteLocationNormalizedLoaded, 'name'>;
 type LangModule = typeof import('@/lang');
 
 let documentTitleRouteResolver: (() => RouteLike | undefined) | null = null;

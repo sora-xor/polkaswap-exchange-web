@@ -1,6 +1,6 @@
 import isElectron from 'is-electron';
 
-import type { Book } from '@/types/common';
+import type { Book } from '@/lib/soraneo-wallet/src/types/common';
 
 import { DefaultPassphraseTimeout } from '@/lib/soraneo-wallet/src/consts';
 import { storage, settingsStorage } from '@/lib/soraneo-wallet/src/util/storage';

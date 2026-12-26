@@ -1,3 +1,4 @@
+import { shallowReactive, shallowRef } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
 import type { TableColumnApi } from './api';
 import type { TableColumnSortOrder, TableRow } from './types';

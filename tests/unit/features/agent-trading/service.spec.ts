@@ -197,6 +197,7 @@ const createHarness = () => {
       getReserves: vi.fn(async () => [reserveInCodec, reserveOutCodec]),
       getTotalSupply: vi.fn(async () => totalSupplyCodec),
       getInfo: vi.fn(() => poolToken),
+      getInfoByPoolAccount: vi.fn((_address: string) => poolToken),
       estimatePoolTokensMinted: vi.fn(() => [new FPNumber('5', 18).toCodecString(), totalSupplyCodec]),
       estimateTokensRetrieved: vi.fn(() => [
         new FPNumber('1', 18).toCodecString(),
@@ -2599,6 +2600,27 @@ describe('PolkaswapAgent service', () => {
         poolShare: '10',
       }),
     ]);
+  });
+
+  it('fills in missing pool labels while keeping the precision supplied with the position', async () => {
+    const { agent, api, poolToken } = createHarness();
+    const position = api.poolXyk.accountLiquidity[0];
+    Reflect.deleteProperty(position, 'symbol');
+    position.name = 'My pool';
+    position.decimals = 6;
+    position.balance = '1234567';
+    const [result] = await agent.liquidityPositions();
+    expect(api.poolXyk.getInfoByPoolAccount).toHaveBeenCalledExactlyOnceWith(position.address);
+    expect(result).toMatchObject({
+      poolToken: { symbol: poolToken.symbol, name: position.name, decimals: 6 },
+      liquidityAmount: '1.234567',
+    });
+  });
+
+  it('refuses to infer precision for a pool position without decimals', async () => {
+    const { agent, api } = createHarness();
+    Reflect.deleteProperty(api.poolXyk.accountLiquidity[0], 'decimals');
+    await expect(agent.liquidityPositions()).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
   });
 
   it('quotes full withdrawal minimums in each requested asset’s precision, including reversed pairs', async () => {

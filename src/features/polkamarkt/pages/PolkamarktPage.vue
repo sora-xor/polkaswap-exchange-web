@@ -142,6 +142,7 @@ const route = useRoute();
 const settingsStore = useSettingsStore();
 const { isLoggedIn, soraAddress } = useInternalConnect();
 const POLKAMARKT_RUNTIME_ENDPOINT_FALLBACK = 'wss://ws.mof.sora.org';
+const SHARED_CONNECTION_GRACE_MS = 8_000;
 
 const markets = ref<PolkamarktMarket[]>([]);
 const marketsLoading = ref(false);
@@ -174,15 +175,19 @@ const accountAddress = computed(() =>
   String(typeof accountAddressSource === 'object' ? (accountAddressSource.value ?? '') : (accountAddressSource ?? ''))
 );
 const currentBlock = computed(() => Number(settingsStore.blockNumber ?? 0));
-const runtimeApi = computed(() => (settingsStore.appConnection?.connection?.api ?? null) as ApiPromise | null);
-const runtimeEndpoint = computed(() =>
-  String(
-    settingsStore.appConnection?.connection?.endpoint ||
-      settingsStore.appConnection?.node?.address ||
-      settingsStore.appConnection?.defaultNodes?.[0]?.address ||
-      POLKAMARKT_RUNTIME_ENDPOINT_FALLBACK
-  )
-);
+// The SDK is markRaw. Its reactive status changes after node validation, including same-endpoint reconnects.
+const runtimeApi = computed(() => {
+  const app = settingsStore.appConnection;
+  if (app?.status?.connected === false) return null;
+  return (app?.connection?.api ?? null) as ApiPromise | null;
+});
+const runtimeEndpoint = computed(() => {
+  const app = settingsStore.appConnection;
+  const active = app?.status?.connected === false ? undefined : app?.connection?.endpoint;
+  return String(
+    active || app?.node?.address || app?.defaultNodes?.[0]?.address || POLKAMARKT_RUNTIME_ENDPOINT_FALLBACK
+  );
+});
 const polkaswapIndexerEndpoint = computed(() =>
   String(settingsStore.indexers?.[IndexerType.POLKASWAP]?.endpoint ?? '')
 );
@@ -228,8 +233,26 @@ let marketHistoryRequestId = 0;
 let activityRequestId = 0;
 let marketsRequestId = 0;
 let refreshedRuntimeMarkets = false;
+let marketRead: AbortController | undefined;
+let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Show indexed markets immediately while the shared node connects. Only a stalled connection needs a separate read. */
+function refreshMarketSource(): void {
+  clearTimeout(fallbackTimer);
+  fallbackTimer = undefined;
+  if (!runtimeApi.value) {
+    fallbackTimer = setTimeout(() => {
+      fallbackTimer = undefined;
+      if (!runtimeApi.value) void refreshMarkets();
+    }, SHARED_CONNECTION_GRACE_MS);
+  }
+  void refreshMarkets();
+}
 
 async function refreshMarkets(): Promise<void> {
+  marketRead?.abort();
+  marketRead = new AbortController();
+  const { signal } = marketRead;
   const requestId = ++marketsRequestId;
   const requestedApi = runtimeApi.value;
   const requestedRuntimeEndpoint = runtimeEndpoint.value;
@@ -242,7 +265,11 @@ async function refreshMarkets(): Promise<void> {
   marketsLoading.value = true;
   marketsError.value = '';
   try {
-    const nextMarkets = await fetchPolkamarktMarkets({ api: requestedApi, endpoint: requestedRuntimeEndpoint });
+    const nextMarkets = await fetchPolkamarktMarkets({
+      api: requestedApi,
+      endpoint: fallbackTimer === undefined ? requestedRuntimeEndpoint : undefined,
+      signal,
+    });
 
     if (requestId === marketsRequestId && isCurrentSource()) {
       markets.value = nextMarkets;
@@ -402,7 +429,7 @@ watch(
 watch([runtimeApi, runtimeEndpoint, polkaswapIndexerEndpoint], () => {
   markets.value = [];
   refreshedRuntimeMarkets = false;
-  void refreshMarkets();
+  refreshMarketSource();
 });
 
 watch(currentBlock, (block) => {
@@ -412,11 +439,11 @@ watch(currentBlock, (block) => {
   void refreshMarkets();
 });
 
-onMounted(() => {
-  void refreshMarkets();
-});
+onMounted(refreshMarketSource);
 
 onBeforeUnmount(() => {
+  clearTimeout(fallbackTimer);
+  marketRead?.abort();
   activityRequestId += 1;
   marketsRequestId += 1;
   marketHistoryRequestId += 1;

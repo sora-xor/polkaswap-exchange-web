@@ -1,5 +1,5 @@
+import { computed, defineComponent, shallowReactive, useSlots, watchEffect } from 'vue';
 import type { PropType } from 'vue';
-import { defineComponent } from 'vue';
 import type { TableActionColumnApi, TableColumnApi } from '@soramitsu-ui/ui/components';
 import { useTableApi } from '@soramitsu-ui/ui/components';
 import { uniqueElementId } from '@soramitsu-ui/ui/util';

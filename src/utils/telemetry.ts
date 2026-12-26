@@ -12,7 +12,7 @@ const BUILD_VARIANT_GLOBAL_KEY = '__PS_BUILD_VARIANT__';
  */
 export const getBuildVariant = (): typeof APP_BUILD_VARIANT => {
   if (typeof window !== 'undefined') {
-    const variant = (window as Record<string, unknown>)[BUILD_VARIANT_GLOBAL_KEY];
+    const variant = window[BUILD_VARIANT_GLOBAL_KEY];
     if (variant === APP_BUILD_VARIANT) {
       return variant;
     }
@@ -220,8 +220,7 @@ const bindPilotFeedbackForms = (): void => {
  */
 export const registerPilotFeedbackBridge = (): void => {
   if (typeof window === 'undefined') return;
-  const scope = window as Record<string, unknown>;
-  scope.__PS_SUBMIT_PILOT_FEEDBACK__ = submitPilotFeedback;
+  Object.assign(window, { __PS_SUBMIT_PILOT_FEEDBACK__: submitPilotFeedback });
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
     bindPilotFeedbackForms();
   } else {

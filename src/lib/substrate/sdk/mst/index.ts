@@ -203,11 +203,7 @@ export class MstModule<T> {
 
     const multisigAddress = multisigAccountPair.address;
     const info = await this.root.api.query.multisig.multisigs(multisigAddress, callHash);
-    let maybeTimepoint = null;
-    if (info.isSome) {
-      const { when } = info.unwrap();
-      maybeTimepoint = when;
-    }
+    const maybeTimepoint = info.isSome ? info.unwrap().when : null;
 
     const MAX_WEIGHT = new BN('640000000');
     const maxWeight = this.root.api.registry.createType('Weight', {

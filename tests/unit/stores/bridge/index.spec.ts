@@ -146,7 +146,7 @@ const ethBridgeApiMock = vi.hoisted(() => ({
   saveHistory: vi.fn(),
   history: {} as Record<string, any>,
   getHistory: vi.fn<(id: string) => any>(),
-  getLockedAssets: vi.fn(async () => FPNumber.fromNatural(5).toCodecString()),
+  getLockedAssets: vi.fn<() => Promise<string | null>>(async () => FPNumber.fromNatural(5).toCodecString()),
   generateHistoryItem: vi.fn(),
   removeHistory: vi.fn<(id: string) => void>(),
 }));
@@ -697,6 +697,17 @@ describe('useBridgeStore', () => {
       state.subscriptions = seeded.state.subscriptions as any;
       state.connector = seeded.state.connector as any;
     });
+  });
+
+  it('resets the form without replacing the connector or history maps', () => {
+    const connector = store.connector;
+    const history = store.history.internal;
+
+    store.reset();
+
+    expect(store.form.assetAddress).toBe('');
+    expect(store.connector).toBe(connector);
+    expect(store.history.internal).toBe(history);
   });
 
   it('derives eth-bridge metadata from wallet, assets, and web3 Pinia stores', () => {
@@ -1638,10 +1649,10 @@ describe('useBridgeStore', () => {
     });
   });
 
-  it('rejects failed history generation without mutating local history', async () => {
+  it.each([null, {}, { id: '' }])('rejects invalid history rows without mutating local history (%j)', async (row) => {
     const previousHistory = store.history.internal;
 
-    ethBridgeApiMock.generateHistoryItem.mockReturnValueOnce(null);
+    ethBridgeApiMock.generateHistoryItem.mockReturnValueOnce(row);
 
     await expect(store.generateHistoryItem({ amount: '10' })).rejects.toThrow('[Bridge]: "generateHistoryItem" failed');
 
@@ -3724,6 +3735,18 @@ describe('useBridgeStore', () => {
     expect(ethersUtilMock.getErc20BalancesBatch).not.toHaveBeenCalled();
     expect(ethersUtilMock.getAccountAssetBalance).not.toHaveBeenCalledWith('0xrecipient', '0xstale-dai');
     expect(store.balances.assetSenderBalance).toBe('0');
+  });
+
+  it('keeps a missing locked balance unavailable even when the EVM balance is known', async () => {
+    store.form.assetAddress = '0x02';
+    store.balances.assetLockedBalance = FPNumber.fromNatural(99);
+    ethBridgeApiMock.getLockedAssets.mockResolvedValueOnce(null);
+    ethersUtilMock.getAccountAssetBalance.mockResolvedValueOnce(FPNumber.fromNatural(7).toCodecString());
+
+    await store.updateExternalLockedBalance();
+
+    expect(ethBridgeApiMock.getLockedAssets).toHaveBeenCalledOnce();
+    expect(store.balances.assetLockedBalance).toBeNull();
   });
 
   it('updates fees and locked funds directly through the bridge runtime', async () => {

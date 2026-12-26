@@ -27,7 +27,7 @@ export const relationshipKey: InjectionKey<Sources> = Symbol('relationship');
 
 /** One registry per page. Only the four source references need to be reactive. */
 export function createRelationshipSources(): Sources {
-  return shallowReactive({});
+  return shallowReactive<Sources>({});
 }
 
 /** Publish the exact series even while its canvas is off screen. Clear it when the chart leaves the page. */

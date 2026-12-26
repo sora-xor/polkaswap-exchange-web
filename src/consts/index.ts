@@ -94,7 +94,9 @@ export const LiquiditySourceForMarketAlgorithm = {
   [MarketAlgorithms.ORB]: LiquiditySourceTypes.OrderBook,
 };
 
-export const MarketAlgorithmForLiquiditySource = invert(LiquiditySourceForMarketAlgorithm);
+export const MarketAlgorithmForLiquiditySource = invert(LiquiditySourceForMarketAlgorithm) as Partial<
+  Record<LiquiditySourceTypes, MarketAlgorithms>
+>;
 
 export enum Theme {
   Light = 'light',

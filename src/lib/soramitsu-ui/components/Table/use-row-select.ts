@@ -1,3 +1,4 @@
+import { computed, shallowReactive } from 'vue';
 import type { Ref } from 'vue';
 import type { TableColumnRowSelectableFunc, TableRow } from './types';
 

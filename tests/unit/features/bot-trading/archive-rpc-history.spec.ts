@@ -254,8 +254,8 @@ describe('recent finalized archive history', () => {
     expect(source.fetch).not.toHaveBeenCalled();
     const controller = new AbortController();
     const fetch = vi.fn<typeof globalThis.fetch>(
-      (_url, init) =>
-        new Promise((_resolve, reject) => {
+      (_url, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
           init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true });
           controller.abort();
         })
@@ -269,8 +269,8 @@ describe('recent finalized archive history', () => {
   it('times out an unresponsive read without retrying or continuing the search', async () => {
     vi.useFakeTimers();
     const fetch = vi.fn<typeof globalThis.fetch>(
-      (_url, init) =>
-        new Promise((_resolve, reject) => {
+      (_url, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
           init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true });
         })
     );

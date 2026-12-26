@@ -52,6 +52,22 @@ function memoryExposureStore(): AutopilotValidationExposureStore {
   };
 }
 
+/** Build a complete public context with a unique request ID using a disposable, offline mailbox. */
+async function desktopContext(): Promise<DesktopAiContext> {
+  const client = await createDesktopAiClient({ portable: true }, document.implementation.createHTMLDocument());
+  await client.connect({ connectionId: client.connectionId });
+  const bot = botFixture();
+  bot.account = bot.network = 'paper';
+  bot.strategy.prompt = 'Use the supplied synthetic sample.';
+  const draft = client.suggest(bot, [{ timestamp: 1, close: '2', feeClose: '1' }]);
+  try {
+    return client.readContext();
+  } finally {
+    client.disconnect();
+    await draft.catch(() => undefined);
+  }
+}
+
 /** Only public fixture data crosses these boundaries; no wallet, provider or chain is contacted. */
 function setup(
   exact = false,
@@ -69,7 +85,7 @@ function setup(
     sessionActiveIds: ref<string[]>([]),
     readConnectionIdentity: vi.fn(() => trading.connectionIdentity.value),
     readNetworkIdentity: vi.fn(() => JSON.stringify([true, 'genesis', 'endpoint', 123])),
-    prepareLiveBot: vi.fn(async () => draft),
+    prepareLiveBot: vi.fn(async (_template: BotDefinition) => draft),
     previewLiveFunding: vi.fn(async () => ({ sufficient: true, assets: [] })),
     saveLiveBot: vi.fn(async () => {
       trading.bots.value = [draft];
@@ -118,6 +134,7 @@ function setup(
   const ai = vi.fn(() => client);
   const desktopClient = {
     ...client,
+    draftTransport: 'desktop' as const,
     connectionId: String(crypto.randomUUID()),
     disconnect: vi.fn(),
     syncTools: vi.fn(async () => true),
@@ -451,7 +468,7 @@ describe('beginner automatic trading setup', () => {
     expect(state.companionConnected.value).toBe(true);
     expect(trading.startBot).not.toHaveBeenCalled();
 
-    for (const [index, requestId] of ['first-hour', 'next-hour'].entries()) {
+    for (let index = 0; index < 2; index++) {
       let finish = finishFirst;
       let researching: Promise<void> | undefined;
       if (index > 0) {
@@ -459,7 +476,8 @@ describe('beginner automatic trading setup', () => {
         researching = state.research(goal);
         await flushPromises();
       }
-      const context = { requestId, purpose: 'autopilot-training' } as unknown as DesktopAiContext;
+      const context = await desktopContext();
+      const { requestId } = context;
       reportDesktopPending(true);
       reportDesktopContext(context);
       await flushPromises();
@@ -493,12 +511,13 @@ describe('beginner automatic trading setup', () => {
     const researching = state.research(input);
     await flushPromises();
     reportDesktopPending(true);
-    reportDesktopContext({ requestId: 'old-hour' } as DesktopAiContext);
+    const context = await desktopContext();
+    reportDesktopContext(context);
     await flushPromises();
     const signal = vi.mocked(companion.draft).mock.calls[0][1];
     state.cancel();
     expect(signal.aborted).toBe(true);
-    reply({ requestId: 'old-hour', strategy: {} });
+    reply({ requestId: context.requestId, strategy: {} });
     await researching;
     await flushPromises();
     expect(desktopClient.submitDraft).not.toHaveBeenCalled();
@@ -519,14 +538,15 @@ describe('beginner automatic trading setup', () => {
     const researching = state.research(input);
     await flushPromises();
     reportDesktopPending(true);
-    reportDesktopContext({ requestId: 'manual-fallback' } as DesktopAiContext);
+    const context = await desktopContext();
+    reportDesktopContext(context);
     await flushPromises();
     expect(state.companionError.value).toBe('bots.autopilot.companion.draftError');
     expect(state.desktopPending.value).toBe(true);
     expect(state.companionError.value).not.toContain('private local process output');
-    await state.submitDesktopDraft('{"requestId":"manual-fallback","strategy":{}}');
+    await state.submitDesktopDraft(JSON.stringify({ requestId: context.requestId, strategy: {} }));
     expect(desktopClient.submitDraft).toHaveBeenCalledExactlyOnceWith({
-      requestId: 'manual-fallback',
+      requestId: context.requestId,
       strategy: {},
     });
     state.cancel();
@@ -544,7 +564,7 @@ describe('beginner automatic trading setup', () => {
     await flushPromises();
     f.reportHistory(Math.floor(Date.now() / 3_600_000) * 3_600_000);
     f.reportDesktopPending(true);
-    f.reportDesktopContext({ requestId: 'quota-hour' } as DesktopAiContext);
+    f.reportDesktopContext(await desktopContext());
     await flushPromises();
     expect(f.state.companionError.value).toBe('bots.autopilot.companion.usageLimit');
     expect(f.state.companionConnected.value).toBe(true);
@@ -574,7 +594,7 @@ describe('beginner automatic trading setup', () => {
     );
     const researching = state.research(input);
     await flushPromises();
-    const context = { requestId: 'retry-hour' } as DesktopAiContext;
+    const context = await desktopContext();
     reportDesktopPending(true);
     reportDesktopContext(context);
     await flushPromises();
@@ -583,7 +603,7 @@ describe('beginner automatic trading setup', () => {
     state.retryCompanionDraft();
     await flushPromises();
     expect(companion.draft).toHaveBeenCalledTimes(2);
-    expect(desktopClient.submitDraft).toHaveBeenCalledWith({ requestId: 'retry-hour', strategy: {} });
+    expect(desktopClient.submitDraft).toHaveBeenCalledWith({ requestId: context.requestId, strategy: {} });
     state.cancel();
     await researching;
   });
@@ -601,7 +621,7 @@ describe('beginner automatic trading setup', () => {
     );
     const researching = state.research(input);
     await flushPromises();
-    const context = { requestId: 'renewed-hour' } as DesktopAiContext;
+    const context = await desktopContext();
     reportDesktopPending(true);
     reportDesktopContext(context);
     await flushPromises();
@@ -612,7 +632,7 @@ describe('beginner automatic trading setup', () => {
     await flushPromises();
     expect(companion.pair).toHaveBeenCalledTimes(2);
     expect(state.companionConnected.value).toBe(true);
-    expect(desktopClient.submitDraft).toHaveBeenCalledWith({ requestId: 'renewed-hour', strategy: {} });
+    expect(desktopClient.submitDraft).toHaveBeenCalledWith({ requestId: context.requestId, strategy: {} });
     state.cancel();
     await researching;
   });
@@ -630,7 +650,7 @@ describe('beginner automatic trading setup', () => {
     );
     const researching = state.research(input);
     await flushPromises();
-    const context = { requestId: 'interrupted-hour' } as DesktopAiContext;
+    const context = await desktopContext();
     reportDesktopPending(true);
     reportDesktopContext(context);
     await flushPromises();
@@ -643,7 +663,7 @@ describe('beginner automatic trading setup', () => {
     await state.pairCompanion('b'.repeat(32));
     await flushPromises();
     expect(state.companionConnected.value).toBe(true);
-    expect(desktopClient.submitDraft).toHaveBeenCalledWith({ requestId: 'interrupted-hour', strategy: {} });
+    expect(desktopClient.submitDraft).toHaveBeenCalledWith({ requestId: context.requestId, strategy: {} });
     state.cancel();
     await researching;
   });
@@ -915,7 +935,7 @@ describe('beginner automatic trading setup', () => {
     } = setup();
     await state.connectDesktop();
     reportAgentConnected();
-    const context = { requestId: 'public-draft', purpose: 'autopilot-training' } as unknown as DesktopAiContext;
+    const context = await desktopContext();
     researcher.run.mockImplementationOnce(
       (_input, _client, signal) =>
         new Promise((_resolve, reject) => {
@@ -927,18 +947,18 @@ describe('beginner automatic trading setup', () => {
     const researching = state.research(input);
     await flushPromises();
     expect(JSON.parse(state.desktopContext.value)).toEqual(context);
-    expect(state.desktopPrompt.value).toContain('public-draft');
-    expect(state.desktopLink.value).not.toContain('public-draft');
+    expect(state.desktopPrompt.value).toContain(context.requestId);
+    expect(state.desktopLink.value).not.toContain(context.requestId);
     await state.submitDesktopDraft('bad JSON');
     await state.submitDesktopDraft('x'.repeat(32769));
     expect(desktopClient.submitDraft).not.toHaveBeenCalled();
-    await state.submitDesktopDraft('{"requestId":"public-draft","strategy":{}}');
-    expect(desktopClient.submitDraft).toHaveBeenCalledExactlyOnceWith({ requestId: 'public-draft', strategy: {} });
+    await state.submitDesktopDraft(JSON.stringify({ requestId: context.requestId, strategy: {} }));
+    expect(desktopClient.submitDraft).toHaveBeenCalledExactlyOnceWith({ requestId: context.requestId, strategy: {} });
     state.cancel();
     await researching;
     reportDesktopContext(context);
     expect(state.desktopContext.value).toBe('');
-    await state.submitDesktopDraft('{"requestId":"public-draft","strategy":{}}');
+    await state.submitDesktopDraft(JSON.stringify({ requestId: context.requestId, strategy: {} }));
     expect(desktopClient.submitDraft).toHaveBeenCalledOnce();
   });
 

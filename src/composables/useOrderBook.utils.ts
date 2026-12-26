@@ -14,7 +14,7 @@ export type LimitOrderForm = {
 export type OrderBookPriceVolumeAggregated = [FPNumber, FPNumber, FPNumber?];
 
 type FormatOrderRowsOptions = {
-  orders: OrderBookPriceVolumeAggregated[];
+  orders: readonly OrderBookPriceVolumeAggregated[];
   tickSize: FPNumber | number;
   stepLotSize: FPNumber | number;
   selectedStep: string;

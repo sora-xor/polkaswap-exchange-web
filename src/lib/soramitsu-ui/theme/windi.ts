@@ -1,5 +1,3 @@
-import type { Config } from 'windicss/types/interfaces';
-
 const cssVar = (token: string) => `var(--sora_${token.replace(/\./g, '_')})`;
 
 const surfaceTokens = {
@@ -48,7 +46,7 @@ const surfaceTokens = {
   },
 } as const;
 
-export const windicssPreset: Config = {
+export const windicssPreset = {
   theme: {
     extend: {
       colors: surfaceTokens,

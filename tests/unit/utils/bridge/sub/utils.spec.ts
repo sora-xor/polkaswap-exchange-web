@@ -56,6 +56,7 @@ import {
   getMessageDispatchedNonces,
   getParachainSystemMessageHash,
   getReceivedAmount,
+  getChannelTransferAmount,
   getSoraBridgeProviderHash,
   getTransaction,
   findTransaction,
@@ -368,6 +369,18 @@ describe('Substrate bridge utils', () => {
     expect(isMessageDispatchedNonces(4, 6, event('system', 'ExtrinsicSuccess'))).toBe(false);
     expect(() => isMessageDispatchedNonces(3, 6, dispatchedEvent)).toThrow(
       'Parachain channel batch nonce 4 is larger than tx batch nonce 3'
+    );
+  });
+
+  it('reads both XCM amount codecs without losing precision and rejects missing amounts', () => {
+    const amount = codec('123456789012345678901');
+    expect(getChannelTransferAmount({ asTransfer: { amount } })).toBe('123456789012345678901');
+    const wrapped = { isSubstrate: true, asSubstrate: amount };
+    expect(getChannelTransferAmount({ asTransfer: { amount: wrapped } })).toBe('123456789012345678901');
+    expect(() => getChannelTransferAmount(null)).toThrow('Missing XCM transfer');
+    expect(() => getChannelTransferAmount({ asTransfer: {} })).toThrow('Missing XCM transfer amount');
+    expect(() => getChannelTransferAmount({ asTransfer: { amount: { isSubstrate: true } } })).toThrow(
+      'Missing Substrate amount'
     );
   });
 

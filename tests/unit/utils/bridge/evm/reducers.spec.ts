@@ -61,8 +61,15 @@ describe('EvmBridgeOutgoingReducer', () => {
     );
   });
 
-  it('keeps mutating the generated local transaction id after resolving the SORA hash', async () => {
+  it.each([true, false])('keeps the local transaction id with a prior signature of %s', async (signed) => {
     const tx = createTransaction();
+    const beforeTransactionSign = vi.fn(async () => undefined);
+    if (!signed) {
+      tx.txId = '';
+      reducerMocks.evmBridgeApi.transfer.mockImplementationOnce(async () => {
+        tx.txId = '0xextrinsic';
+      });
+    }
     const transactions = new Map<string, TestEvmHistory>([[tx.id, tx]]);
     const updateTransaction = vi.fn((id: string, params: Partial<TestEvmHistory>) => {
       const current = transactions.get(id);
@@ -83,7 +90,7 @@ describe('EvmBridgeOutgoingReducer', () => {
       getActiveTransaction: vi.fn(() => transactions.get(tx.id) ?? null),
       addTransactionToProgress: vi.fn(),
       removeTransactionFromProgress: vi.fn(),
-      beforeTransactionSign: vi.fn(async () => undefined),
+      beforeTransactionSign,
       boundaryStates: {
         [Operation.EvmOutgoing]: {
           done: BridgeTxStatus.Done,
@@ -95,6 +102,13 @@ describe('EvmBridgeOutgoingReducer', () => {
 
     await reducer.changeState(tx as any);
 
+    if (signed) {
+      expect(beforeTransactionSign).not.toHaveBeenCalled();
+      expect(reducerMocks.evmBridgeApi.transfer).not.toHaveBeenCalled();
+    } else {
+      expect(beforeTransactionSign).toHaveBeenCalledWith(reducerMocks.evmBridgeApi);
+      expect(beforeTransactionSign).toHaveBeenCalledBefore(reducerMocks.evmBridgeApi.transfer);
+    }
     expect(transactions.get(tx.id)?.hash).toBe('0xsora-hash');
     expect(updateTransaction.mock.calls.map(([id]) => id)).not.toContain('0xsora-hash');
     expect(updateTransaction).toHaveBeenCalledWith(tx.id, expect.objectContaining({ endTime: expect.any(Number) }));

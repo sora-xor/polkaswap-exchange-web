@@ -32,8 +32,6 @@ export type UseAssetsOptions = {
   searchOptions?: AssetSearchOptions;
 };
 
-type RegisteredAssetsMap = Record<string, RegisteredAccountAsset>;
-
 /**
  * Shared asset helpers that wrap the wallet Pinia stores and expose
  * filtering/sorting utilities for asset dialogs and selectors.
@@ -104,7 +102,7 @@ export function useAssets(options: UseAssetsOptions = {}) {
   };
 
   const registeredAssets = computed<RegisteredAccountAsset[]>(() => {
-    const entries = (assetsStore.registeredAssets ?? {}) as RegisteredAssetsMap;
+    const entries = assetsStore.registeredAssets ?? {};
     return getAssetsWithBalances(Object.keys(entries));
   });
 

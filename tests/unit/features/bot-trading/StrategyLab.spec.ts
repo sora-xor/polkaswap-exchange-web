@@ -209,7 +209,7 @@ describe('StrategyLab', () => {
       const details = wrapper.get(`[data-testid="${selector}"]`);
       expect(details.element.tagName).toBe('DETAILS');
       expect(details.attributes('open')).toBeUndefined();
-      expect(details.get('summary').exists()).toBe(true);
+      expect(details.find('summary').exists()).toBe(true);
       expect(details.get('.lab-settings-grid').isVisible()).toBe(false);
       (details.element as HTMLDetailsElement).open = true;
       expect(details.get('.lab-settings-grid').isVisible()).toBe(true);

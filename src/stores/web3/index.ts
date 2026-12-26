@@ -1,5 +1,6 @@
 import { FPNumber } from '@/lib/substrate/math';
 import { defineStore, type Pinia } from 'pinia';
+import type { Raw } from 'vue';
 import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 
@@ -41,8 +42,10 @@ type EvmProviderDiscoverySubscription = {
   unsubscribe: VoidFunction;
 };
 
-type SubNetworkConnectionStore = Web3State & {
-  $pinia: Pinia;
+// Legacy consumers can supply a Pinia instance. Otherwise useStore resolves the active Pinia.
+type ScopedWeb3State = Web3State & { readonly $pinia?: Raw<Pinia> };
+
+type SubNetworkConnectionStore = ScopedWeb3State & {
   selectedNetworkData: Nullable<NetworkData>;
 };
 
@@ -184,12 +187,12 @@ const buildSelectedNetwork = (
   return networks[networkSelected]?.data ?? null;
 };
 
-const getAssetsStore = async (pinia: Pinia): Promise<ReturnType<typeof import('@/stores/assets').useAssetsStore>> => {
+const getAssetsStore = async (pinia?: Pinia): Promise<ReturnType<typeof import('@/stores/assets').useAssetsStore>> => {
   const { useAssetsStore } = await import('@/stores/assets');
   return useAssetsStore(pinia);
 };
 
-const getBridgeStore = async (pinia: Pinia): Promise<ReturnType<typeof import('@/stores/bridge').useBridgeStore>> => {
+const getBridgeStore = async (pinia?: Pinia): Promise<ReturnType<typeof import('@/stores/bridge').useBridgeStore>> => {
   const { useBridgeStore } = await import('@/stores/bridge');
   return useBridgeStore(pinia);
 };
@@ -227,12 +230,12 @@ const persistExternalNetworkSelection = async (
   ethersUtil.storeSelectedNetwork(networkId);
 };
 
-const resolveBridgeConnector = async (pinia: Pinia): Promise<Nullable<SubNetworksConnector>> => {
+const resolveBridgeConnector = async (pinia?: Pinia): Promise<Nullable<SubNetworksConnector>> => {
   const bridgeStore = await getBridgeStore(pinia);
   return bridgeStore.subBridgeConnector ?? null;
 };
 
-const resolveAutoselectedBridgeAssetAddress = async (pinia: Pinia): Promise<Nullable<string>> => {
+const resolveAutoselectedBridgeAssetAddress = async (pinia?: Pinia): Promise<Nullable<string>> => {
   const bridgeStore = await getBridgeStore(pinia);
   return bridgeStore.autoselectedAssetAddress ?? null;
 };
@@ -384,7 +387,7 @@ const connectSubNetwork = async (store: SubNetworkConnectionStore): Promise<void
   }
 };
 
-const updateProvidedEvmNetwork = async (store: Web3State & { $pinia: Pinia }, evmNetworkId?: number): Promise<void> => {
+const updateProvidedEvmNetwork = async (store: ScopedWeb3State, evmNetworkId?: number): Promise<void> => {
   let evmNetwork = evmNetworkId;
 
   if (evmNetwork == null) {
@@ -398,8 +401,7 @@ const updateProvidedEvmNetwork = async (store: Web3State & { $pinia: Pinia }, ev
 };
 
 const subscribeOnEvm = async (
-  store: Web3State & {
-    $pinia: Pinia;
+  store: ScopedWeb3State & {
     resetEvmProviderConnection: () => Promise<void>;
   }
 ): Promise<void> => {
@@ -430,7 +432,7 @@ const subscribeOnEvm = async (
   web3Mutations.setEvmProviderSubscription(store, subscription);
 };
 
-const autoselectBridgeAsset = async (pinia: Pinia): Promise<void> => {
+const autoselectBridgeAsset = async (pinia?: Pinia): Promise<void> => {
   const assetAddress = await resolveAutoselectedBridgeAssetAddress(pinia);
 
   if (assetAddress) {
@@ -445,7 +447,7 @@ const autoselectBridgeAsset = async (pinia: Pinia): Promise<void> => {
  * root-store module stays mounted only for old compatibility consumers.
  */
 export const useWeb3Store = defineStore('web3-legacy', {
-  state: (): Web3State => cloneWeb3State(),
+  state: (): ScopedWeb3State => cloneWeb3State(),
   getters: {
     selectedNetworkData(state): Nullable<NetworkData> {
       return buildSelectedNetwork(state, this.availableNetworks);
@@ -574,7 +576,7 @@ export const useWeb3Store = defineStore('web3-legacy', {
      * serialized and an already-attached adapter is retained.
      */
     async connectSelectedSubNetwork(): Promise<void> {
-      await connectSubNetwork(this as typeof this & SubNetworkConnectionStore);
+      await connectSubNetwork(this);
     },
     async disconnectExternalNetwork(): Promise<void> {
       const connector = await resolveBridgeConnector(this.$pinia);
@@ -626,10 +628,8 @@ export const useWeb3Store = defineStore('web3-legacy', {
         if (address && this.evmProviderLoading?.uuid === provider.uuid) {
           web3Mutations.setEvmAddress(this, address);
           web3Mutations.setEvmProvider(this, provider);
-          await updateProvidedEvmNetwork(this as typeof this & { $pinia: Pinia });
-          await subscribeOnEvm(
-            this as typeof this & { $pinia: Pinia; resetEvmProviderConnection: () => Promise<void> }
-          );
+          await updateProvidedEvmNetwork(this);
+          await subscribeOnEvm(this);
         }
       } finally {
         web3Mutations.setEvmProviderLoading(this);

@@ -188,9 +188,9 @@ export async function setI18nLocale(lang: Language): Promise<void> {
   i18nGlobal.locale.value = locale;
   applyDocumentLocaleAttributes(locale);
 }
-const globalComposer = i18n.global as Record<string, unknown>;
+const globalComposer = i18n.global;
 if (typeof globalComposer.rt !== 'function') {
-  globalComposer.rt = (...args: unknown[]) => (i18n.global as any).t(...(args as [unknown]));
+  Object.assign(globalComposer, { rt: globalComposer.t.bind(globalComposer) });
 }
 
 export default i18n;

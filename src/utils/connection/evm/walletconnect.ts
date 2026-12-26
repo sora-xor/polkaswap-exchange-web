@@ -56,7 +56,7 @@ export const safeDisconnectSigner = async (signer: unknown): Promise<void> => {
   try {
     const result = disconnect.call(signer);
     if (isPromiseLike(result)) {
-      await result.catch(() => undefined);
+      await result;
     }
   } catch {
     // Ignore best-effort disconnect failures.
@@ -78,7 +78,7 @@ export const safeSubscribeModal = (modal: unknown, callback: (state: ModalState)
   return typeof unsub === 'function' ? unsub : () => undefined;
 };
 
-const attachModal = (provider: EthereumProvider, modal: AppKit): void => {
+const attachModal = (provider: InstanceType<typeof EthereumProvider>, modal: AppKit): void => {
   Object.assign(provider, { modal });
 };
 
@@ -160,7 +160,7 @@ export class WcEthereumProvider extends EthereumProvider {
   public override async connect(opts?: ConnectOps): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       let settled = false;
-      let unsubscribe = () => undefined;
+      let unsubscribe: () => void = () => undefined;
 
       const finish = (callback: () => void): void => {
         if (settled) return;

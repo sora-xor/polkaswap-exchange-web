@@ -10,7 +10,7 @@ export default function getScrollbarWidth(): number {
   const outer = document.createElement('div');
   outer.style.visibility = 'hidden';
   outer.style.width = '100px';
-  outer.style.msOverflowStyle = 'scrollbar';
+  outer.style.setProperty('-ms-overflow-style', 'scrollbar');
   outer.style.overflow = 'scroll';
   document.body.appendChild(outer);
 

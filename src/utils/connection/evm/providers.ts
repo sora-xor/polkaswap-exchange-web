@@ -44,7 +44,7 @@ const ensureProviderDiscoveryListener = (): void => {
     return;
   }
 
-  window.addEventListener('eip6963:announceProvider', handleProviderAnnouncement as EventListener);
+  window.addEventListener('eip6963:announceProvider', handleProviderAnnouncement);
   providerDiscoveryListenerRegistered = true;
 };
 

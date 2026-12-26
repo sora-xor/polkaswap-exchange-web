@@ -138,7 +138,9 @@ export async function createGoalBundleEpisodeFixture(
   let targetCodec: ReturnType<typeof createGoalTargetRuntimeStateCodec> | undefined;
   let targetDeclarations: Map<string, string | null> | undefined;
   if (targetRuntime) {
-    codec.identity.metadataHex = readRuntimeMetadataHexSync(130);
+    const metadata = readRuntimeMetadataHexSync(130);
+    if (!/^0x(?:[0-9a-fA-F]{2})+$/.test(metadata)) throw Error('Invalid source runtime metadata');
+    codec.identity.metadataHex = `0x${metadata.slice(2)}`;
     targetBinary = readFileSync(runtimeWasmFixturePath(131));
     targetCodec = createGoalTargetRuntimeStateCodec({
       sourceMetadataHex: codec.identity.metadataHex,

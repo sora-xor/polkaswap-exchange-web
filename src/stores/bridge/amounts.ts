@@ -11,7 +11,7 @@ export type BridgeCounterAmountParams = {
   externalDecimals?: number;
   isEthDenominatedAsset: boolean;
   isSoraToEvm: boolean;
-  denominator: string | number;
+  denominator: string | number | FPNumber;
 };
 
 /** Both sides of the form must be representable at the coarser of the two network precisions. */
@@ -90,7 +90,7 @@ const resolveExternalTransferFee = (externalTransferFee: CodecString, externalDe
   return FPNumber.fromCodecValue(externalTransferFee, externalDecimals);
 };
 
-const resolveDenominator = (denominator: string | number): FPNumber => {
+const resolveDenominator = (denominator: BridgeCounterAmountParams['denominator']): FPNumber => {
   return new FPNumber(denominator || 1);
 };
 
