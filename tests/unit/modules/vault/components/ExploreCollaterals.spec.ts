@@ -84,6 +84,11 @@ describe('ExploreCollaterals source', () => {
     expect(exploreCollateralsSource).not.toContain('background-color: var(--s-color-utility-surface);');
   });
 
+  it('keeps the search icon inside the input text gutter without repeating the outer padding', () => {
+    expect(exploreCollateralsSource).toMatch(/\.s-input__prefix\)\s*\{[^}]*left: 0;[^}]*top: 50%;/);
+    expect(exploreCollateralsSource).toMatch(/\.el-input__inner\)\s*\{[^}]*padding: 0 26px;/);
+  });
+
   it('hides insignificant decimals in collateral table token amounts', () => {
     expect(exploreCollateralsSource).toContain(':integer-only="isAmountValueIntegerOnly(row.totalLocked)"');
     expect(exploreCollateralsSource).toContain(':integer-only="isAmountValueIntegerOnly(row.totalDebt)"');

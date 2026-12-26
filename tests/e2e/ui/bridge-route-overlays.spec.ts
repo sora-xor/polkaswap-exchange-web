@@ -111,26 +111,32 @@ const getEip6963DiscoveryState = async (page: Page) =>
     };
   });
 
+/** Attach a connected mock relay chain using the status snapshot consumed by SelectNodeDialog. */
 const injectSubNodeDialogContext = async (page: Page): Promise<void> => {
   await page.evaluate(() => {
     const pinia = (window as Record<string, any>).__PS_ACTIVE_PINIA__;
     const bridgeStore = pinia?._s?.get('bridge');
     const web3Store = pinia?._s?.get('web3-legacy') ?? pinia?._s?.get('web3');
 
+    const node = { chain: 'Kusama', name: 'Parity', address: 'wss://kusama-rpc.polkadot.io', location: 'JP' };
     const subConnection = {
-      nodeIsConnected: true,
-      nodeAddressConnecting: '',
-      connectionAllowance: true,
-      node: { chain: 'Kusama', name: 'Parity', address: 'wss://kusama-rpc.polkadot.io', location: 'JP' },
-      nodeList: [{ chain: 'Kusama', name: 'Parity', address: 'wss://kusama-rpc.polkadot.io', location: 'JP' }],
-      defaultNodes: [{ chain: 'Kusama', name: 'Parity', address: 'wss://kusama-rpc.polkadot.io', location: 'JP' }],
-      customNodes: [],
+      status: {
+        connected: true,
+        nodeAddressConnecting: '',
+        connectionAllowance: true,
+        node,
+        nodeList: [node],
+        defaultNodes: [node],
+        customNodes: [],
+      },
       connect: async () => undefined,
       updateCustomNode: () => undefined,
       removeCustomNode: () => undefined,
     };
 
     if (bridgeStore?.connector) {
+      // Match the destination and publish the same revision as a completed adapter attachment.
+      bridgeStore.connector.destinationNetwork = 'Kusama';
       bridgeStore.connector.relaychain = {
         subNetwork: 'Kusama',
         subNetworkConnection: subConnection,
@@ -138,6 +144,7 @@ const injectSubNodeDialogContext = async (page: Page): Promise<void> => {
         stop: async () => undefined,
       };
       bridgeStore.connector.standalone = undefined;
+      bridgeStore.connector.touchConnectionState();
     }
 
     web3Store?.$patch?.({

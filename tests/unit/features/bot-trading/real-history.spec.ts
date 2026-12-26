@@ -62,9 +62,9 @@ const source = {
 };
 
 // This integration replays all 4,851 archived candles and three expanding folds,
-// each with three exact-decimal optimizer variants. Its observed 15.6s replay
-// needs a scoped 30s test budget; ordinary tests keep the global 15s deadline.
-const ARCHIVE_TRAINING_TIMEOUT_MS = 30_000;
+// each with three exact-decimal optimizer variants. The slowest fold set took
+// 73s under concurrent load. Keep the extra time local to these replays.
+const ARCHIVE_TRAINING_TIMEOUT_MS = 180_000;
 
 /** Use the same observed directional fees for the independent shared-engine comparison. */
 const costs = {

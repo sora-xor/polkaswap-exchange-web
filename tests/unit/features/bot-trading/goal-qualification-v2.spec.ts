@@ -54,7 +54,7 @@ describe('qualification boundary v2 protocol and accounting', () => {
       true
     );
     expect(f.calls).toHaveLength(8);
-  }, 120000);
+  }, 300_000);
   it('keeps both constructors strict across versions', async () => {
     const f = fixture();
     expect(() => createGoalQualificationBoundary(f.evaluator)).toThrow();

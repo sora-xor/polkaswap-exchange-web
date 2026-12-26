@@ -508,8 +508,9 @@ $min_breakpoint_large-mobile: $breakpoint_large-mobile - 1px;
 
     > :deep(.search.search-input .s-input__prefix) {
       position: absolute;
-      left: 16px;
-      top: 8px;
+      // SearchInput positions this inside the already padded content box.
+      left: 0;
+      top: 50%;
       display: block;
       height: 21px;
       line-height: 21px;

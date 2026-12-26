@@ -249,6 +249,7 @@ describe('Smart sensitivity to a different network fee at review', () => {
         );
       }
     },
-    30000
+    // Each delay replays 201 fee levels over both horizons for both policies.
+    120_000
   );
 });

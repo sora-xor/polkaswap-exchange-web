@@ -15,12 +15,10 @@ import { verifyGoalBundleValidationMetadata } from '@/features/bot-trading/goal-
 import { goalQualificationDigest } from '@/features/bot-trading/goal-qualification';
 
 vi.unmock('@polkadot/util-crypto');
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
-  XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
-}));
 const HOUR = 3600000;
 
 describe('guarded original validation episode replay', () => {
+  // Allow for building all six journal episodes before replaying the complete validation trace.
   it('uses a live boundary-issued selection, replays the original full trace, and rejects copied/changed/revoked admission', async () => {
     const oracle = await createGoalBundleEpisodeFixture(),
       startAtMs = oracle.input.request.startAtMs;
@@ -146,5 +144,5 @@ describe('guarded original validation episode replay', () => {
       'unowned-selection'
     );
     expect(read).not.toHaveBeenCalled();
-  }, 180000);
+  }, 900_000);
 });

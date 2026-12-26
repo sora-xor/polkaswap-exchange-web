@@ -171,7 +171,7 @@ describe('browser Node polyfills', () => {
       configFile: false,
       root,
       logLevel: 'silent',
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, ws: false },
       optimizeDeps: { noDiscovery: true },
       plugins: [
         {
@@ -211,7 +211,7 @@ describe('browser Node polyfills', () => {
       cacheDir: join(directory, 'cache'),
       customLogger: logger,
       resolve: { alias: { vue: join(root, 'node_modules/vue/dist/vue.runtime.esm-bundler.js') } },
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, ws: false },
       optimizeDeps: { entries: [entry] },
       plugins: [browserNodePolyfillsPlugin()],
     });

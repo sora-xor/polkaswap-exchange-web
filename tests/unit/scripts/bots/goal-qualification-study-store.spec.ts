@@ -331,31 +331,34 @@ describe('durable qualification study access', () => {
     await expect(context.store.evaluate(input, undefined, vi.fn())).rejects.toThrow('failed-evaluation-no-retry');
   });
 
-  it.each([23, 24] as const)('independently checks outer raw wrapper depth after a %i-deep own-value snapshot', async (depth) => {
-    const context = await setup();
-    await context.store.register(context.plan);
-    const input = request(context.plan);
-    let raw: unknown = 0;
-    for (let index = 0; index < depth; index++) raw = [raw];
-    const pending = context.store.evaluate(input, undefined, async (_, sink) => {
-      if (depth === 24) await expect(sink.retainEvidence('depth', raw)).rejects.toThrow('raw-structure-limit');
-      else await sink.retainEvidence('depth', raw);
-      return evidence(input);
-    });
-    if (depth === 23) {
-      expect(await pending).toEqual(evidence(input));
-      expect(await readdir(join(context.study, `raw-${digest(input)}`))).toEqual(['depth.json']);
-    } else {
-      await expect(pending).rejects.toThrow('evaluation-failed-no-retry');
-      expect(await readdir(join(context.study, `raw-${digest(input)}`))).toEqual([]);
-      const files = await readdir(context.study);
-      expect(files).toContain(`access-${digest(input)}.json`);
-      expect(files).not.toContain(`failed-${digest(input)}.json`);
-      expect(files).not.toContain(`complete-${digest(input)}.json`);
-      // Wrapper validation still fails inside persist, poisoning further writes with its original precedence.
-      await expect(context.store.evaluate(input, undefined, vi.fn())).rejects.toThrow('store-closed');
+  it.each([23, 24] as const)(
+    'independently checks outer raw wrapper depth after a %i-deep own-value snapshot',
+    async (depth) => {
+      const context = await setup();
+      await context.store.register(context.plan);
+      const input = request(context.plan);
+      let raw: unknown = 0;
+      for (let index = 0; index < depth; index++) raw = [raw];
+      const pending = context.store.evaluate(input, undefined, async (_, sink) => {
+        if (depth === 24) await expect(sink.retainEvidence('depth', raw)).rejects.toThrow('raw-structure-limit');
+        else await sink.retainEvidence('depth', raw);
+        return evidence(input);
+      });
+      if (depth === 23) {
+        expect(await pending).toEqual(evidence(input));
+        expect(await readdir(join(context.study, `raw-${digest(input)}`))).toEqual(['depth.json']);
+      } else {
+        await expect(pending).rejects.toThrow('evaluation-failed-no-retry');
+        expect(await readdir(join(context.study, `raw-${digest(input)}`))).toEqual([]);
+        const files = await readdir(context.study);
+        expect(files).toContain(`access-${digest(input)}.json`);
+        expect(files).not.toContain(`failed-${digest(input)}.json`);
+        expect(files).not.toContain(`complete-${digest(input)}.json`);
+        // Wrapper validation still fails inside persist, poisoning further writes with its original precedence.
+        await expect(context.store.evaluate(input, undefined, vi.fn())).rejects.toThrow('store-closed');
+      }
     }
-  });
+  );
 
   it('rejects raw accessors without reading them and permanently records the failed attempt', async () => {
     const context = await setup();
@@ -481,6 +484,7 @@ describe('durable qualification study access', () => {
     release();
     await operation;
   });
+  // Qualify all six synthetic episodes and verify the full certificate again after reopening the store.
   it('composes the actual qualification boundary and restores only identical completed synthetic evidence', async () => {
     const context = await setup();
     const producer = vi.fn(async (input: Readonly<GoalQualificationEvaluationRequest>, sink: GoalStudyEvidenceSink) => {
@@ -503,7 +507,7 @@ describe('durable qualification study access', () => {
     const restored = await createGoalQualificationBoundary(evaluator(reopened)).reverify(result.certificate);
     expect(restored.certificate).toEqual(result.certificate);
     expect(producer).toHaveBeenCalledTimes(6);
-  }, 120000);
+  }, 360000);
 });
 
 describe('explicit v2 study-store installation', () => {

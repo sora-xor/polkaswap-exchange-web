@@ -1,5 +1,11 @@
 import { reactive } from 'vue';
 
+// The pair-policy module reads these immutable definitions on import. The test balances stay synthetic.
+export { DAI, ETH, KUSD } from '../../../src/lib/substrate/sdk/assets/consts';
+
+/** Keep the separate Quant Studio and its wallet subscriptions out of the Discovery component harness. */
+export default { name: 'QuantStudioFixture', render: () => null };
+
 export const XOR = { address: 'xor', symbol: 'XOR', decimals: 18 };
 export const VAL = { address: 'val', symbol: 'VAL', decimals: 18 };
 export const assets = [VAL, XOR];

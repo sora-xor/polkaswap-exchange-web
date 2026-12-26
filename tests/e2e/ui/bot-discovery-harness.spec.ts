@@ -1,4 +1,39 @@
-import { expect, test, type Page } from '@playwright/test';
+import { resolve } from 'node:path';
+
+import { expect, test as base, type Page } from '@playwright/test';
+import { createServer } from 'vite';
+
+/** The dedicated Discovery project already serves its fixture. Start it locally for the full UI suite. */
+const test = base.extend<Record<never, never>, { discoveryOrigin: string }>({
+  discoveryOrigin: [
+    // eslint-disable-next-line no-empty-pattern -- Playwright requires dependency destructuring for fixtures.
+    async ({}, use, worker) => {
+      if (worker.project.use.baseURL === 'http://127.0.0.1:41879') {
+        await use(worker.project.use.baseURL);
+        return;
+      }
+
+      const server = await createServer({
+        configFile: resolve(__dirname, '../discovery-harness/vite.config.mjs'),
+        server: { port: 41879, strictPort: false, hmr: false },
+        logLevel: 'error',
+      });
+      try {
+        await server.listen();
+        const address = server.httpServer?.address();
+        if (!address || typeof address === 'string') throw new Error('Discovery preview did not start.');
+        await use(`http://127.0.0.1:${address.port}`);
+      } finally {
+        await server.close();
+      }
+    },
+    { scope: 'worker' },
+  ],
+  baseURL: async ({ discoveryOrigin }, use) => use(discoveryOrigin),
+});
+
+// Keep the real CSS fallback for decorative bubbles. Software WebGL can stall these IndexedDB flows.
+test.use({ launchOptions: { args: ['--disable-webgl'] } });
 
 type HarnessEvent = { type: string; data?: unknown };
 type HarnessWindow = Window & {
@@ -18,10 +53,13 @@ async function harnessEvents(page: Page): Promise<HarnessEvent[]> {
   return page.evaluate(() => (window as HarnessWindow).__discoveryHarness.events);
 }
 
-test('research pauses to IndexedDB and requires provider reconnection after reload', async ({ page }) => {
+test('research pauses to IndexedDB and requires provider reconnection after reload', async ({
+  page,
+  discoveryOrigin,
+}) => {
   const remoteRequests: string[] = [];
   page.on('request', (request) => {
-    if (!request.url().startsWith('http://127.0.0.1:41879/')) remoteRequests.push(request.url());
+    if (!request.url().startsWith(`${discoveryOrigin}/`)) remoteRequests.push(request.url());
   });
   await page.goto('/');
   await expect(page.getByTestId('bot-discovery')).toBeVisible();
@@ -126,10 +164,11 @@ test('reconnecting with a different provider requires an explicit switch', async
 
 test('finalist approval needs funding review and consent; campaign pause, unlock and close stay explicit', async ({
   page,
+  discoveryOrigin,
 }) => {
   const remoteRequests: string[] = [];
   page.on('request', (request) => {
-    if (!request.url().startsWith('http://127.0.0.1:41879/')) remoteRequests.push(request.url());
+    if (!request.url().startsWith(`${discoveryOrigin}/`)) remoteRequests.push(request.url());
   });
   await page.goto('/');
   await expect(page.getByTestId('bot-discovery')).toBeVisible();

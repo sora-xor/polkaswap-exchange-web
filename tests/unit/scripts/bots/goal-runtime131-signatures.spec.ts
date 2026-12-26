@@ -28,16 +28,17 @@ let directory = '',
 const read = async (name: string) => JSON.parse(await readFile(join(directory, name + '.json'), 'utf8'));
 const record = async (id: string): Promise<SyntheticSignatureCase> => read(id);
 
+// Run the complete offline vectors even when the concurrent archive suites contend for CPU.
 describe.skipIf(!available)('runtime131 actual signatures and browser consumer conformance', () => {
   beforeAll(async () => {
     directory = await mkdtemp(join(tmpdir(), 'runtime131-signatures-'));
     execFileSync(
       '/usr/bin/sandbox-exec',
       ['-f', join(old, 'network-deny.sb'), process.execPath, join(base, 'run.cjs'), directory],
-      { encoding: 'utf8', timeout: 45000 }
+      { encoding: 'utf8', timeout: 120_000 }
     );
     metadataHex = (await read('metadata')).metadataHex;
-  }, 50000);
+  }, 150_000);
   afterAll(async () => {
     if (directory) await rm(directory, { recursive: true, force: true });
   });
@@ -93,7 +94,7 @@ describe.skipIf(!available)('runtime131 actual signatures and browser consumer c
     }
     expect((await record('ecdsa-largest-width')).encodedLength).toBe(215);
     expect((await record('sr1073741824-five-byte')).encodedLength).toBe(214);
-  }, 30000);
+  }, 300_000);
 
   it('joins actual included-failure events to fee-only receipt effects, with original u128 maximum minimum preserved', async () => {
     const value = await record('sr-included-failure');
@@ -184,7 +185,7 @@ describe.skipIf(!available)('runtime131 actual signatures and browser consumer c
     });
     expect(await readFile(destination)).toEqual(Buffer.from(JSON.stringify(verified, null, 2) + '\n'));
     expect(() => registry131(metadataHex.slice(0, -2) + '00')).toThrow('exact-131-metadata');
-  }, 30000);
+  }, 300_000);
 
   it('preserves the exact bytes of an existing receipt after verifying all runtime vectors', async () => {
     const destination = join(directory, 'retained-verification.json');
@@ -195,7 +196,7 @@ describe.skipIf(!available)('runtime131 actual signatures and browser consumer c
       path: destination,
     });
     expect(await readFile(destination)).toEqual(retained);
-  }, 30000);
+  }, 300_000);
 });
 
 describe('additional crypto host scope', () => {

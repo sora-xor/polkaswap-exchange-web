@@ -8,10 +8,8 @@ vi.mock('@/lang', () => ({
   },
 }));
 
-vi.mock('@/consts', () => ({
-  app: { name: 'Polkaswap', title: 'Polkaswap' },
-  TranslationConsts: {},
-}));
+// The CSS helper shares a module with wallet utilities. Keep the store out of this DOM-only test.
+vi.mock('@/stores/wallet', () => ({ useWalletStore: vi.fn() }));
 
 import { getCssVariableValue } from '@/utils';
 

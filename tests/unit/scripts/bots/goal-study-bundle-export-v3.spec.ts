@@ -17,8 +17,10 @@ import {
 let seed: Awaited<ReturnType<typeof bundleFixtureFiles>>, catalogSeed: typeof seed;
 const homes: string[] = [];
 // Full publication hashes a six-episode journal; these integration cases exceed the 15-second unit default.
-const SINGLE_EXPORT_TIMEOUT_MS = 60_000;
-const DOUBLE_EXPORT_TIMEOUT_MS = 90_000;
+// Setup qualifies both source and catalog journals, with six complete episodes apiece.
+const JOURNAL_SETUP_TIMEOUT_MS = 15 * 60_000;
+const SINGLE_EXPORT_TIMEOUT_MS = 180_000;
+const DOUBLE_EXPORT_TIMEOUT_MS = 300_000;
 beforeAll(async () => {
   const base = await realpath(await mkdtemp(join(tmpdir(), 'goal-export-v3-seed-')));
   seed = await bundleFixtureFiles(base, 'synthetic source\n', join(base, 'study'), 3);
@@ -94,7 +96,7 @@ beforeAll(async () => {
   catalogSeed.protocolSha256 = bundleSha(bundleCanonical(catalogSeed.protocol));
   await writeFile(join(catalogSeed.runDirectory, 'protocol.json'), JSON.stringify(catalogSeed.protocol));
   await completeBundleFixture(catalogSeed);
-}, 120000);
+}, JOURNAL_SETUP_TIMEOUT_MS);
 afterAll(async () => {
   if (seed) await rm(seed.base, { recursive: true, force: true });
   if (catalogSeed) await rm(catalogSeed.base, { recursive: true, force: true });

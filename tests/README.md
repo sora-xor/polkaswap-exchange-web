@@ -40,3 +40,21 @@ platform. Missing fixture files are errors, not grounds for skipping tests.
 `yarn test:unit` runs the application and script projects in separate processes.
 The complete script suite includes long offline runtime replays; allow those
 cases to finish without replacing their real runtime execution with mocks.
+
+### Browser regression checks
+
+Build the static app with `yarn build --base ./`. Run `yarn test:e2e:all` for
+the IPFS prefix, root path and live runtime projects. The live wallet and
+transaction tests require separate opt-in settings. Leave them off for
+ordinary regression runs.
+
+- Use `yarn test:e2e:render` to compare route screenshots. Inspect the actual
+  page before updating references. A closed mobile menu spans the viewport
+  even when hidden, so the mask must target only a visible menu. The transfer
+  widget must fit on screen and the Kensetsu search text must clear its icon.
+- The offline Bots scenarios use synthetic pool reserves in a test-only
+  build under Playwright's output directory. They exercise the real asset
+  selector without a chain connection. The unmodified build is checked
+  separately for disabled actions when it cannot establish pool eligibility.
+- Keep longer replay budgets local to the relevant tests. Preserve every
+  archive row, fold, fee combination and runtime assertion when rerunning them.

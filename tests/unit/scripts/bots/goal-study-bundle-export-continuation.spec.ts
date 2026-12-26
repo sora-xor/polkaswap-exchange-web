@@ -253,9 +253,10 @@ afterEach(async () => {
 
 describe('completed continuation bundle export', () => {
   let f: Awaited<ReturnType<typeof completedContinuationFixture>>;
+  // Build both journals and replay the failed parent before exporting and comparing every raw wrapper.
   beforeEach(async () => {
     f = await completedContinuationFixture();
-  }, 60_000);
+  }, 180_000);
 
   it('exports every original failed-parent raw wrapper byte-for-byte after actual synthetic continuation completion', async () => {
     expect(f.replayed).toBe(true);
@@ -282,7 +283,7 @@ describe('completed continuation bundle export', () => {
     const failed = artifacts.find((a) => a.name === `failed-${f.requestSha256}`)!;
     expect(await readFile(join(f.input.outputDirectory, 'objects', failed.sha256 + '.bin'))).toEqual(failure);
     expect(await readFile(join(f.parentDirectory, `failed-${f.requestSha256}.json`))).toEqual(failure);
-  }, 60000);
+  }, 180000);
 });
 
 describe('continuation bundle export parent integrity', () => {

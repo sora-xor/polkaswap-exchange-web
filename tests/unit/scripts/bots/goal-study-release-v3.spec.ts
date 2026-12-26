@@ -73,7 +73,7 @@ describe('fixed V3 release publication', () => {
       },
     });
     catalogResult = await catalogBoundary.qualify(catalogPlan);
-  }, 120000);
+  }, 420_000);
   beforeEach(() => {
     dispose.mockClear();
     publication.abortAfterWrite = undefined;

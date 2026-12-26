@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
+import { mountBotFixture, prepareBotFixture } from './support/bot-app';
 import { ensureAppLoaded, ipfsBasePath, ipfsEntryUrl, preparePage, trackConsole } from './support/ipfs';
 
 /** Mount the same production bundle at / as well as the preview server's IPFS prefix. */
@@ -57,6 +58,8 @@ async function ledger(page: Page, persistRunning = false) {
   }, persistRunning);
 }
 
+test.beforeAll(async () => prepareBotFixture(test.info()));
+
 for (const browserName of ['chromium', 'webkit'] as const) {
   test.describe(`Bots ${browserName}`, () => {
     for (const hosting of ['root', 'ipfs'] as const) {
@@ -68,6 +71,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         try {
           if (hosting === 'root') await mountRootAssets(page);
           await preparePage(page, { stubRuntimeEnv: true });
+          await mountBotFixture(page, test.info());
           const errors = trackConsole(page);
           const failures: string[] = [];
           page.on('requestfailed', (request) => failures.push(request.url()));
@@ -84,7 +88,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           await expect(page.getByTestId('bot-name')).toBeVisible();
           await page.getByTestId('bot-name').fill('XOR strategy');
           await page.getByTestId('allocation').fill('12.000000000000000001');
-          await page.getByRole('button', { name: 'Create bot', exact: true }).click();
+          await page.getByTestId('create-form').getByRole('button', { name: 'Create paper bot', exact: true }).click();
           await expect(page.locator('.bot-toolbar h2')).toHaveText('XOR strategy');
           await expect(page.getByTestId('mode')).toHaveValue('paper');
           await expect(page.locator('input[type="password"]')).toHaveCount(0);
@@ -119,6 +123,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           const mobilePage = await mobileContext.newPage();
           if (hosting === 'root') await mountRootAssets(mobilePage);
           await preparePage(mobilePage, { stubRuntimeEnv: true });
+          await mountBotFixture(mobilePage, test.info());
           const mobileErrors = trackConsole(mobilePage);
           await mobilePage.goto(page.url());
           await ensureAppLoaded(mobilePage);
@@ -160,7 +165,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           await page.getByTestId('your-bots-tab').click();
           await expect(page.getByTestId('start')).toHaveText('Resume');
           await expect(page.getByTestId('pause')).toHaveCount(0);
-          await expect(page.locator('fieldset')).toHaveAttribute('disabled', '');
+          await expect(page.locator('.bot-inspector fieldset')).toHaveAttribute('disabled', '');
           expect((await ledger(page)).orders).toBe(0);
           await page.getByTestId('start').click();
           await expect(page.getByTestId('consent-form')).toBeVisible();
@@ -168,6 +173,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           const secondPage = await context.newPage();
           if (hosting === 'root') await mountRootAssets(secondPage);
           await preparePage(secondPage, { stubRuntimeEnv: true });
+          await mountBotFixture(secondPage, test.info());
           const secondErrors = trackConsole(secondPage);
           await secondPage.goto(page.url());
           await secondPage.getByTestId('your-bots-tab').click();

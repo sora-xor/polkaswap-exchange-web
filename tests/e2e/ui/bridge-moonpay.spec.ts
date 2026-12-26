@@ -484,7 +484,7 @@ test('reconnects persisted Dwellir and selects a Polkadot.js Liberland account w
   await injectLiberlandSubBridgeContext(page);
 
   await expect(page.locator('.input-title--network').nth(1)).toHaveText(/Liberland/i);
-  const connectTrigger = page.getByRole('button', { name: /connect account/i }).last();
+  const connectTrigger = page.locator('.bridge').getByRole('button', { name: /connect Liberland wallet/i });
   const nodeDialog = page
     .getByRole('dialog')
     .filter({ hasText: /network node selection/i })
