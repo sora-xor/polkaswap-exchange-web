@@ -1,13 +1,14 @@
 import { remainingFeeReserveCodec } from './allocation';
 import { codec, percent, toCodec } from './amounts';
 import {
+  isLivePolicy,
+  isPairPolicy,
   saleImpactLimit,
   salePortion,
   stagedSaleFees,
   stagedSaleInput,
   stressedExitFloor,
   usesGuardedRules,
-  usesOrbitRules,
   usesDepthExits,
   usesStagedExits,
 } from './quote-target';
@@ -16,8 +17,8 @@ import type { BotDefinition } from './types';
 /** Older saved strategies retain the valuation model they reviewed. */
 export function usesGuardedMarks(bot: BotDefinition): boolean {
   return bot.mode === 'paper'
-    ? usesGuardedRules(bot.strategy.quotePolicy)
-    : bot.mode === 'live' && usesOrbitRules(bot.strategy.quotePolicy);
+    ? isPairPolicy(bot.strategy.quotePolicy) || usesGuardedRules(bot.strategy.quotePolicy)
+    : bot.mode === 'live' && isLivePolicy(bot.strategy.quotePolicy);
 }
 
 /** The wider Smart sale ceiling never widens bids or overrides the SDK's critical warning threshold. */

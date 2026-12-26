@@ -682,7 +682,8 @@
             "trainingCandidate": "Výsledek tréninku",
             "unlockResume": "Odemknout kampaň",
             "walletPassword": "Heslo peněženky",
-            "walletRequired": "Připojte vestavěnou peněženku SORA a schvalujte živé obchodování."
+            "walletRequired": "Připojte vestavěnou peněženku SORA a schvalujte živé obchodování.",
+            "memberNote": "Tento bot běží v kampani. Kampaň pozastavte nebo zavřete v části „Objevte“."
         },
         "drawdown": "Propad hodnoty",
         "durationMinutes": "Délka relace (minuty)",
@@ -731,7 +732,8 @@
             "transaction": "Transakce selhala. Případný účtovaný síťový poplatek je v evidenci.",
             "wallet": "Připojte odpovídající peněženku a odemkněte stávající účet.",
             "elsewhere": "Tento bot běží v jiné kartě Polkaswap. Použijte tu kartu, nebo ji nejdřív zavřete.",
-            "runEnded": "Tato relace skončila. Spusťte místo toho novou relaci."
+            "runEnded": "Tato relace skončila. Spusťte místo toho novou relaci.",
+            "noProgress": "Boti v této kartě už 3 minuty nijak nepostoupili. Obchody a prodeje, které uzavírají pozice, se mohou zpozdit. Zkontrolujte, zda v peněžence není otevřená žádost, a zkontrolujte připojení. Pokud tato zpráva nezmizí, obnovte kartu a před dalším obchodováním zkontrolujte, zda nezůstaly nedokončené příkazy."
         },
         "events": {
             "aiRequired": "Čekání na návrh AI",
@@ -747,6 +749,8 @@
             "noAllocation": "Pro tento obchod nejsou vyhrazené tokeny",
             "noData": "Čekání na tržní data",
             "noSignal": "Žádný obchodní signál",
+            "orderExpired": "Platnost příkazu vypršela dřív, než se dostal do bloku. Ke směně nedošlo a žádný poplatek se neúčtoval.",
+            "orderPending": "Příkaz odeslán. Čeká se, až ho síť finalizuje.",
             "paused": "Obchodování pozastaveno",
             "quoteSkipped": "Nabídka nedosáhla cíle. Ke směně nedošlo a žádný poplatek se neúčtoval.",
             "scheduled": "Plánovaný nákup",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "{window}hodinová změna ceny pod {value}%",
                 "sell": "Prodat, když"
             },
+            "selection": {
+                "activity": "Méně než {min} obchodů",
+                "consistency": "Zisk v méně než {min} ze {total} tréninkových období",
+                "explanation": "Každá zamítnutá strategie se započítá jen jednou, u první podmínky, kterou na dřívějších datech nesplnila.",
+                "profit": "Po odečtení poplatků bez zisku",
+                "title": "Proč byly strategie zamítnuty"
+            },
             "session": {
                 "label": "Doba běhu",
                 "option": "{count} d",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "Podle uložených cen · {time}",
             "signalLive": "Zkontrolováno {time}",
+            "smartSimulation": {
+                "carry": "Přetrvávající dopad obchodů",
+                "cash": "Průměrný výnos po odečtení poplatků",
+                "cost": "Průměrné poplatky",
+                "cycles": "Dokončené cykly nákupu a prodeje",
+                "delay": "Zpoždění provedení od {min} s do {max} min",
+                "failures": "Neúspěšné směny s poplatkem",
+                "idle": "Relace bez obchodů",
+                "liquidity": "První simulace při každém měření obnoví zaznamenaný stav poolu. Druhá zachová dopad obchodů, dokud se rezervy nezmění.",
+                "open": "Neprodané pozice",
+                "ordinary": "Obnova stavu poolu",
+                "sample": "Počet relací peněženek je {sessions}. Každá trvá {days} dní a začíná s {capital} XOR. Relace bez obchodů se počítají z {approved} schválených relací.",
+                "scope": "Počet scénářů je {scenarios}, počet různých počátečních dat je {starts}. Neprodané DAI se do výnosů nezapočítávají.",
+                "through": "Data do {date} včetně",
+                "title": "Simulace Smart (dřívější verze)"
+            },
             "status": {
                 "error": "Výsledky testů se nepodařilo načíst.",
                 "fees": "Zjišťování aktuálních síťových poplatků…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "Chytrý kombinuje čtyři strategie a upravuje velikost příkazů podle situace na trhu a poplatků.",
-                    "name": "Chytrý"
+                    "name": "Chytrý (dřívější verze)"
                 },
                 "swing-premium": {
                     "idea": "Používá horní kvartil posledních cen. Jakmile denní rozpětí dosáhne 12 %, bere v úvahu jen posledních 24 hodin. Od 50 % vyžaduje větší slevu.",
@@ -2063,6 +2090,14 @@
             "risk": "Před koncem může Chytrý prodat se ztrátou až 25 % částky příkazu. Mohou vám zůstat neprodané DAI a ztráta může být vyšší.",
             "splitRisk": "Smart může první nákup prodat po dvou částech a zaplatit další síťový poplatek.",
             "start": "Spustit automatické obchodování"
+        },
+        "smartPair": {
+            "buys": "Chytrý kontroluje trh jednou za hodinu a drží vždy jen jednu pozici. Nakoupí jen tehdy, když by návrat k průměru za 48 hodin vrátil částku příkazu, všechny poplatky a 3 % navíc. Příkazy mají 1 až 8 XOR podle poklesu a velikosti poolu. 2 dny před koncem přestane nakupovat. Prudké poklesy jsou vzácné, takže relace může skončit bez obchodu.",
+            "choose": "Token k obchodování proti XOR",
+            "intro": "Chytrý nakoupí {symbol} za XOR po prudkém poklesu a prodá, když se cena vrátí k průměru za 48 hodin.",
+            "name": "Chytrý",
+            "risk": "Není tu žádný stop-loss. Pokud se cena do konce relace nezotaví, token vám zůstane a můžete přijít o většinu jeho hodnoty.",
+            "sells": "Chytrý prodá celou pozici najednou, když se cena vrátí k průměru za 48 hodin a prodej pokryje částku příkazu, všechny poplatky a 3 % navíc. Prodej, který by pohnul cenou o více než 14 %, musí počkat. Poplatky za neúspěšné nákupy se nepočítají."
         },
         "start": "Spustit",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "Aktuálním filtrům odpovídá {count} trhy",
             "title": "trhy",
             "trending": "Hlasitost",
-            "viewMarket": "Zobrazit trh"
+            "viewMarket": "Zobrazit trh",
+            "all": "Všechny trhy",
+            "onlyOpen": "Toto je teď jediný otevřený trh.",
+            "closesAround": "Uzavírá se kolem {date}",
+            "closed": "Uzavřené trhy"
         },
         "metrics": {
             "closeBlock": "Zavřít blok",
@@ -4153,7 +4192,7 @@
         },
         "status": {
             "active": "Aktivní",
-            "closed": "Closed",
+            "closed": "Uzavřeno",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Vaše podíly"
+            "yourShares": "Vaše podíly",
+            "pricePerShare": "{price} za podíl",
+            "ifRight": "Pokud vyhraje {outcome}, dostanete",
+            "ifRightNote": "Odhad. Pozdější obchody ho změní.",
+            "getKusd": "Získat {symbol}",
+            "reportInstead": "Výsledek už je známý? Nahlaste ho"
         },
         "units": {
             "bytes": "bajtů",
             "shares": "akcií"
+        },
+        "how": {
+            "choose": "Vyberte otázku o budoucnosti.",
+            "pick": "Zvolte {yes} nebo {no} a zaplaťte v {symbol}. Než se trh uzavře, můžete zase prodat.",
+            "paid": "Pokud máte pravdu, rozdělíte si {symbol} z trhu s ostatními, kteří ji měli také.",
+            "title": "Jak to funguje"
+        },
+        "future": {
+            "caption": "Každá čára je jedna možná budoucnost. {count} ze 100 končí {outcome}.",
+            "unknown": "Pravděpodobnosti pro tento trh zatím nejsou k dispozici.",
+            "pick": "Zvolit {outcome}"
+        },
+        "history": {
+            "title": "Vývoj pravděpodobnosti"
         }
     },
     "pool": {

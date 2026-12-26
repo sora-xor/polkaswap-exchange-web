@@ -59,6 +59,16 @@ export function consentIdentity(bot: BotDefinition): string {
   });
 }
 
+/**
+ * What a page shows of a bot when the user decides to start it: the consent identity without the account and the
+ * network. A start fills those in from the wallet and the node that are connected then, and checks them by its own
+ * rules. Two copies of a bot that differ in this were shown with another mode, other assets, another strategy, other
+ * limits, another goal, another run of that goal or another allocation.
+ */
+export function reviewedSettings(bot: BotDefinition): string {
+  return consentIdentity({ ...bot, account: '', network: '' });
+}
+
 /** Resolve a directional proposal into the exact token pair and positive input base units. */
 export function proposalInput(bot: BotDefinition, proposal: TradeProposal) {
   if (!['buy', 'sell'].includes(proposal.action)) throw new Error('bots.errors.proposal');

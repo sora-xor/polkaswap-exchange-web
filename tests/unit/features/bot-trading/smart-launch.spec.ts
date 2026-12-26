@@ -1,31 +1,39 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
-import { toCodec } from '@/features/bot-trading/amounts';
+import { fromCodec, toCodec } from '@/features/bot-trading/amounts';
 import { isLiveSmart, validateStrategy } from '@/features/bot-trading/engine';
 import { validatePolicy } from '@/features/bot-trading/policy';
-import { parseQuantArchive, quantCadence, replayQuantCandidate } from '@/features/bot-trading/quant-loop';
-import { practiceComparison } from '@/features/bot-trading/quant-practice';
+import { parseQuantArchive, replayQuantCandidate } from '@/features/bot-trading/quant-loop';
 import { defaultStudioState, STUDIO_SMART_RECIPE, studioCandidate } from '@/features/bot-trading/quant-studio';
-import { LIVE_PRESETS, hasLaunchPair, launchDays, prepareLaunch } from '@/features/bot-trading/smart-launch';
+import {
+  LIVE_PRESETS,
+  hasLaunchPair,
+  launchDays,
+  launchPool,
+  prepareLaunch,
+  unavailableLaunchPairs,
+} from '@/features/bot-trading/smart-launch';
 import type { ResearchFeeSnapshot } from '@/features/bot-trading/research-fees';
-import type { BotDefinition } from '@/features/bot-trading/types';
-import capture from '../../../fixtures/bot-trading/xorDaiHourly20261214.json';
-import forward from '../../../fixtures/bot-trading/xorDaiSmartForward20261216.json';
-import midnight from '../../../fixtures/bot-trading/xorDaiSmart20261216.json';
-import { capturedMarket, smartRiskMarket } from './quant-hourly-market';
+import { PAIR_ASSETS } from '@/features/bot-trading/pair-policy';
+import { pairBuy, pairPrice, type PairPool } from '@/features/bot-trading/pair-rule';
+import { replayPair } from '@/features/bot-trading/pair-replay';
+import type { BotAsset, BotDefinition, BotHistory } from '@/features/bot-trading/types';
 
 vi.unmock('@/lib/substrate/sdk/assets/consts');
 
 const HOUR = 3_600_000;
 const endAt = Date.UTC(2026, 11, 15, 14);
 const now = endAt + 600_000;
-const { xor, asset, genesisHash, denominator } = capture;
+const genesisHash = '0x7e4e32d0feafd4f9c9414b0be86373f9a1efa904809b683453a9af6856d38ad5';
+const denominator = '1000000';
+const [xor, asset] = [XOR, DAI].map(({ address, symbol, decimals }) => ({ address, symbol, decimals }));
+const PAIR_POOL: PairPool = { xor: 200n * 10n ** 18n, token: 800n * 10n ** 18n };
 const smart = STUDIO_SMART_RECIPE;
 const units = (value: string) => toCodec(value, 18);
 
-/** Rebuild the production archive layout from consecutive offline observations, including all 167 warmup hours. */
-function archive(pool = capturedMarket('orbit')) {
+/** Synthetic 14-day market with all 167 warmup hours and one two-hour dip in the review window. */
+function archive() {
   const assets = [xor, asset];
   const metadata = Object.fromEntries(assets.map(({ address, symbol, decimals }) => [address, { symbol, decimals }]));
   return {
@@ -35,14 +43,12 @@ function archive(pool = capturedMarket('orbit')) {
     genesisHash,
     assets,
     baseAsset: XOR.address,
-    rows: pool.timestamps
-      .map((timestamp, i) => ({
-        timestamp,
-        denominator,
-        metadata,
-        pools: { [asset.address]: [String(pool.xorReserves[i]), String(pool.tokenReserves[i])] },
-      }))
-      .slice(-503),
+    rows: Array.from({ length: 503 }, (_, i) => ({
+      timestamp: endAt - (502 - i) * HOUR,
+      denominator,
+      metadata,
+      pools: { [asset.address]: [units(i === 200 || i === 201 ? '140' : '200'), units('800')] },
+    })),
   };
 }
 
@@ -81,7 +87,46 @@ function sources(patch: Partial<ResearchFeeSnapshot> = {}) {
     ...patch,
   }));
   const history = vi.fn(async () => JSON.stringify(data));
-  return { assets: [xor, asset], now: () => now, history, fees, data };
+  const closes = vi.fn(async (): Promise<BotHistory> => {
+    throw new Error('bots.errors.history');
+  });
+  return { assets: [xor, asset], now: () => now, history, closes, fees, data };
+}
+
+/** 383 made-up hourly closes at the pool's price with a few drops. They never come from recorded markets. */
+function pairHistory(pool: PairPool, drops: Record<number, number> = { 120: 78, 260: 74 }): BotHistory {
+  const price = pairPrice(pool);
+  return {
+    candles: Array.from({ length: 383 }, (_, i) => ({
+      timestamp: endAt - (382 - i) * HOUR,
+      close: fromCodec(((price * BigInt(drops[i] ?? 100)) / 100n).toString(), 36),
+    })),
+    missing: 0,
+    denominationVerified: true,
+    identity: { genesisHash, denominator },
+  };
+}
+
+/** Launch sources for one pair: a two-way 1 XOR quote in `pool` and its verified closes. */
+function pairSources(token: BotAsset, patch: Partial<ResearchFeeSnapshot> = {}, pool = PAIR_POOL) {
+  const input = 10n ** 18n;
+  const net = (input * 9_940n) / 10_000n;
+  const output = fromCodec(pairBuy(pool, input).toString(), 18);
+  const impact = fromCodec(((net * 100n * 10n ** 18n) / (pool.xor + net)).toString(), 18);
+  const base = sources({
+    amountOut: output,
+    sellAmountIn: output,
+    sellAmountOut: '0.98',
+    priceImpactPercent: impact,
+    sellPriceImpactPercent: impact,
+    assetOutAddress: token.address,
+    route: [XOR.address, token.address],
+    sellRoute: [token.address, XOR.address],
+    ...patch,
+  });
+  const record = pairHistory(pool);
+  const closes = vi.fn(async (): Promise<BotHistory> => record);
+  return { ...base, assets: [xor, ...PAIR_ASSETS], closes, record };
 }
 
 describe('Smart and manual live launch reviews', () => {
@@ -97,158 +142,192 @@ describe('Smart and manual live launch reviews', () => {
     expect(s.fees).not.toHaveBeenCalled();
   });
 
-  it('prices the 3 XOR maximum once, preserving 10 XOR including the 2 XOR reserve and the 14-day review', async () => {
-    const s = sources();
-    const { bot, research, sessionDurationMs, denomination } = await prepareLaunch(smart, 'Smart', s);
-    expect(s.fees).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ strategy: expect.objectContaining({ amount: '3' }) }),
-      { slippagePercent: '0.5' }
-    );
-    expect(bot).toMatchObject({
-      mode: 'paper',
-      status: 'idle',
-      name: 'Smart',
-      strategy: { kind: 'rules', amount: '3', quotePolicy: 'smart-v22', positionMode: 'round-trip' },
-      policy: { feeBudgetCodec: units('2'), maxTradeCodec: { [XOR.address]: units('3') } },
+  describe.each(PAIR_ASSETS)('Smart on XOR/$symbol', (token) => {
+    it('reviews 14 days of the chosen pool with the live rule and its fixed limits', async () => {
+      const s = pairSources(token);
+      const { bot, research, sessionDurationMs, denomination, cadence, settings } = await prepareLaunch(
+        smart,
+        `Smart · XOR/${token.symbol}`,
+        s,
+        token
+      );
+      expect(s.closes).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ assetOut: token }), {
+        startAt: endAt - 383 * HOUR,
+        endAt,
+        interval: 'hour',
+        basis: 'xor-pool',
+      });
+      expect(s.history).not.toHaveBeenCalled();
+      expect(s.fees).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ strategy: expect.objectContaining({ amount: '1' }) }),
+        { slippagePercent: '0.5' }
+      );
+      expect(bot).toMatchObject({
+        mode: 'paper',
+        status: 'idle',
+        name: `Smart · XOR/${token.symbol}`,
+        assetIn: { address: XOR.address },
+        assetOut: { address: token.address },
+        strategy: { kind: 'rules', quotePolicy: 'pair-v1', amount: '8' },
+        policy: {
+          feeBudgetCodec: units('2'),
+          maxPriceImpactPercent: '14',
+          slippagePercent: '0.5',
+          maxTradeCodec: { [XOR.address]: units('8') },
+        },
+      });
+      // Twice the 10 XOR budget at 0.25 XOR per token, up to the rounding of the quote.
+      const cap = BigInt(bot.policy.maxTradeCodec[token.address]);
+      expect(cap > 79_990n * 10n ** 15n && cap < 80_010n * 10n ** 15n).toBe(true);
+      expect(bot.portfolio.holdings).toEqual({ [XOR.address]: units('10'), [token.address]: '0' });
+      expect(sessionDurationMs).toBe(336 * HOUR);
+      expect(denomination).toEqual({ genesisHash, denominator });
+      expect(settings).toMatchObject({ validation: 'none', historyStartAt: endAt - 335 * HOUR, historyEndAt: endAt });
+
+      const fees = await s.fees.mock.results[0].value;
+      const replay = replayPair(
+        s.record.candles.map(({ close }) => BigInt(toCodec(close, 36))),
+        s.record.candles[0].timestamp,
+        launchPool(fees, token),
+        { buyFee: 10n ** 17n, sellFee: 10n ** 17n, slippageBps: 50n }
+      );
+      expect(replay.trades).toBe(4);
+      expect(research).toMatchObject({
+        source: 'historical',
+        validation: 'none',
+        startAt: endAt - 335 * HOUR,
+        endAt,
+        coverage: 1,
+        returnPercent: replay.returnPercent,
+        drawdownPercent: replay.drawdownPercent,
+        trades: 4,
+        feeObservation: { finalizedAt: now - 7_000, amountIn: '1' },
+      });
+      expect(cadence.episodes).toBe(2);
+
+      const live: BotDefinition = {
+        ...bot,
+        mode: 'live',
+        extendedSession: true,
+        smartDenominator: denomination.denominator,
+        account: 'account',
+        network: denomination.genesisHash,
+        research,
+        policy: { ...bot.policy, sessionDurationMs },
+      };
+      expect(isLiveSmart(live)).toBe(true);
+      expect(() => validateStrategy(live)).not.toThrow();
+      expect(() => validatePolicy(live)).not.toThrow();
     });
-    expect(bot.portfolio.holdings).toEqual({ [XOR.address]: units('10'), [DAI.address]: '0' });
-    expect(bot.portfolio.trades).toBe(0);
-    expect(sessionDurationMs).toBe(336 * HOUR);
-    expect(research).toMatchObject({
-      startAt: endAt - 335 * HOUR,
-      endAt,
-      coverage: 1,
-      source: 'historical',
-      valuationAsset: 'input',
-      sellSwapFeePercent: '0.600000000000000012',
-      feeObservation: { finalizedAt: now - 7_000, amountIn: '3' },
-    });
-    expect(denomination).toEqual({ genesisHash, denominator });
-    expect(isLiveSmart(bot)).toBe(false);
-    expect(() => validateStrategy({ ...bot, mode: 'live' })).toThrow();
-    const live: BotDefinition = {
-      ...bot,
-      mode: 'live',
-      extendedSession: true,
-      smartDenominator: denomination.denominator,
-      account: 'account',
-      network: denomination.genesisHash,
-      research,
-      policy: { ...bot.policy, sessionDurationMs },
-    };
-    expect(isLiveSmart(live)).toBe(true);
-    expect(() => validatePolicy(live)).not.toThrow();
   });
 
-  it('keeps the original impact limit and shows the actual Smart grant replay after sizing changes', async () => {
-    const costs = { networkFeeXor: '0.01', swapFeePercent: '0.6', slippagePercent: '0.5' };
-    const s = sources({
-      networkFeeXor: costs.networkFeeXor,
-      networkFeeCodec: units(costs.networkFeeXor),
-      sellNetworkFeeXor: costs.networkFeeXor,
-      sellNetworkFeeCodec: units(costs.networkFeeXor),
-      sellSwapFeePercent: costs.swapFeePercent,
-      priceImpactPercent: '1.6',
-      sellPriceImpactPercent: '1.6',
-    });
-    // The broad study enters a sustained dip. The reviewed 3% ceiling requires a smaller order.
-    for (const [index, row] of s.data.rows.entries()) {
-      const priceTenths = index < 143 ? (index % 2 ? 24n : 25n) : 20n;
-      row.pools[asset.address] = [((priceTenths * BigInt(units('36'))) / 10n).toString(), units('36')];
+  it('reads the depth of the pool from the fee quote', async () => {
+    const token = PAIR_ASSETS[1];
+    for (const pool of [PAIR_POOL, { xor: 21n * 10n ** 18n, token: 9_000n * 10n ** 18n }]) {
+      const fees = await pairSources(token, {}, pool).fees({ strategy: { amount: '1' } } as BotDefinition);
+      const read = launchPool(fees, token);
+      for (const side of ['xor', 'token'] as const) {
+        const off = read[side] - pool[side];
+        expect((off < 0n ? -off : off) * 1_000_000n < pool[side]).toBe(true);
+      }
+      expect(() => launchPool({ ...fees, priceImpactPercent: '0' }, token)).toThrow('bots.errors.quote');
+      expect(() => launchPool({ ...fees, priceImpactPercent: '100' }, token)).toThrow('bots.errors.quote');
+      expect(() => launchPool({ ...fees, amountOut: '0' }, token)).toThrow('bots.errors.quote');
     }
-    const market = parseQuantArchive(s.data).markets.find((item) => item.asset.address === DAI.address)!;
-    const [initial] = practiceComparison(market, 14, 2, costs, false, smart).rows;
-    const { bot, research, cadence } = await prepareLaunch(smart, 'Smart', s);
-    expect(bot.policy.maxPriceImpactPercent).toBe('3');
-    const end = market.timestamps.length;
-    const reviewed = replayQuantCandidate(market, initial.candidate, end - 336, end, costs, undefined, {
-      impactLimit: 3n,
-      production: { grantHours: 336, quoteMinute: 0 },
-    });
-    expect(initial.replay.fills[0].input).not.toBe(reviewed.fills[0].input);
-    expect(initial.replay.returnPercent).not.toBe(reviewed.returnPercent);
-    expect(research).toMatchObject({
-      returnPercent: reviewed.returnPercent,
-      drawdownPercent: reviewed.drawdownPercent,
-      trades: reviewed.trades,
-    });
-    expect(cadence).toEqual(quantCadence(reviewed.fills, initial.startAt, initial.endAt));
-    expect(s.history).toHaveBeenCalledOnce();
-    expect(s.fees).toHaveBeenCalledOnce();
   });
 
-  it('withdraws the Smart review when its fee quote expires during the final replay', async () => {
-    const s = sources();
-    const clock = vi.fn().mockReturnValueOnce(now).mockReturnValueOnce(now).mockReturnValueOnce(now);
-    clock.mockReturnValue(now + 299_000);
-    await expect(prepareLaunch(smart, 'Smart', { ...s, now: clock })).rejects.toThrow('bots.errors.stale');
+  it('shows a review without trades when nothing dropped far enough', async () => {
+    const s = pairSources(PAIR_ASSETS[2]);
+    s.closes.mockResolvedValue(pairHistory(PAIR_POOL, {}));
+    const { research, cadence } = await prepareLaunch(smart, 'Smart', s, PAIR_ASSETS[2]);
+    expect(research).toMatchObject({ returnPercent: '0', drawdownPercent: '0', trades: 0 });
+    expect(cadence).toMatchObject({ episodes: 0, lastEntryAt: null });
   });
 
-  it('replays the first new finalized close through the unsigned one-button review', async () => {
-    const data = archive(smartRiskMarket());
-    const { close, fees } = forward;
-    expect(forward.previousBlock).toBe(midnight.rows.at(-1)?.blockHash);
-    expect(close.timestamp).toBe(data.rows.at(-1)!.timestamp + HOUR);
-    expect(close.blockTime).toBeLessThan(close.timestamp);
-    expect(close.nextBlockTime).toBeGreaterThanOrEqual(close.timestamp);
-    expect(forward.finalizedHeight).toBeGreaterThan(close.blockHeight);
-    expect(fees.blockNumber).toBeGreaterThan(close.blockHeight);
-    data.rows.push({ ...data.rows.at(-1)!, timestamp: close.timestamp, pools: { [asset.address]: close.pair } });
-    data.generatedAt = close.timestamp;
-    const { bot, research, cadence } = await prepareLaunch(smart, 'Smart', {
-      assets: [xor, asset],
-      now: () => fees.queriedAt,
-      history: async () => JSON.stringify(data),
-      fees: async () => fees,
-    });
-    expect(bot).toMatchObject({
-      mode: 'paper',
-      status: 'idle',
-      strategy: { quotePolicy: 'smart-v22' },
-      policy: { maxPriceImpactPercent: '4' },
-    });
-    expect(research).toMatchObject({
-      endAt: close.timestamp,
-      trades: 6,
-      returnPercent: '7.63',
-      drawdownPercent: '2.55',
-    });
-    expect(cadence.episodes).toBe(3);
+  it('withdraws the Smart review when its quote expires or a new hour closes during the replay', async () => {
+    for (const later of [now + 299_000, endAt + HOUR + 5 * 60_000]) {
+      const s = pairSources(PAIR_ASSETS[0], { expiresAt: later === now + 299_000 ? later : later + 1 });
+      const clock = vi.fn().mockReturnValue(later).mockReturnValueOnce(now).mockReturnValueOnce(now);
+      await expect(prepareLaunch(smart, 'Smart', { ...s, now: clock })).rejects.toThrow('bots.errors.stale');
+    }
+  });
 
-    // Replay each approval against the same reserves and the unrounded network fee.
-    const market = parseQuantArchive(data).markets.find((item) => item.asset.address === DAI.address)!;
+  it('rejects incomplete, shifted, foreign or unverified closes before asking for a quote', async () => {
+    const changes: [(record: BotHistory) => void, string][] = [
+      [(r) => void r.candles.shift(), 'bots.errors.history'],
+      [(r) => (r.missing = 1), 'bots.errors.history'],
+      [(r) => r.candles.forEach((candle) => (candle.timestamp -= HOUR)), 'bots.errors.history'],
+      [(r) => (r.candles[7].timestamp += 1), 'bots.errors.history'],
+      [(r) => (r.denominationVerified = false), 'bots.errors.denomination'],
+      [(r) => (r.identity = undefined), 'bots.errors.network'],
+      [(r) => (r.identity = { genesisHash: '0x' + 'ff'.repeat(32), denominator }), 'bots.errors.network'],
+    ];
+    for (const [change, message] of changes) {
+      const s = pairSources(PAIR_ASSETS[2]);
+      change(s.record);
+      await expect(prepareLaunch(smart, 'Smart', s, PAIR_ASSETS[2]), String(change)).rejects.toThrow(message);
+      expect(s.fees).not.toHaveBeenCalled();
+    }
+  });
+
+  it('names the tokens that have no usable pool now', () => {
+    const [dai, kusd, val, eth] = PAIR_ASSETS;
+    expect(unavailableLaunchPairs([XOR, dai, kusd, val, eth])).toEqual([]);
+    expect(unavailableLaunchPairs([XOR, dai, { ...val, decimals: 6 }, eth])).toEqual([kusd.address, val.address]);
+    expect(unavailableLaunchPairs([dai, kusd, val, eth])).toHaveLength(4);
+  });
+
+  it('rejects tokens outside the list, and standard rules on anything but DAI', async () => {
+    const other = { ...PAIR_ASSETS[1], address: '0x' + '12'.repeat(32) };
+    const s = pairSources(PAIR_ASSETS[1]);
+    expect(hasLaunchPair([...s.assets, other], other)).toBe(false);
+    await expect(prepareLaunch(smart, 'Smart', { ...s, assets: [...s.assets, other] }, other)).rejects.toThrow(
+      'bots.errors.config'
+    );
+    await expect(prepareLaunch('dip', 'dip', s, PAIR_ASSETS[1])).rejects.toThrow('bots.errors.strategy');
+    await expect(prepareLaunch(smart, 'Smart', { ...s, assets: [xor, asset] }, PAIR_ASSETS[1])).rejects.toThrow(
+      'bots.errors.config'
+    );
+    expect(s.closes).not.toHaveBeenCalled();
+    expect(s.fees).not.toHaveBeenCalled();
+  });
+
+  it('keeps every older Smart approval on its own reviewed rule', () => {
+    const market = parseQuantArchive(archive()).markets.find((item) => item.asset.address === DAI.address)!;
     const end = market.timestamps.length;
-    for (const [quotePolicy, trades, returnPercent, drawdownPercent, input] of [
-      ['smart-v12', 8, '13.11', '2.90'],
-      ['smart-v13', 8, '10.14', '2.69'],
-      ['smart-v14', 8, '9.27', '2.63'],
-      ['smart-v15', 8, '8.87', '2.62'],
-      ['smart-v16', 8, '8.59', '2.61', '1.25'],
-      ['smart-v17', 8, '8.41', '2.59', '1.2375'],
-      ['smart-v18', 8, '8.30', '2.58', '1.2325'],
-      ['smart-v19', 6, '7.53', '2.76', '1.2125'],
-      ['smart-v20', 6, '7.72', '2.55', '1.1875'],
-      ['smart-v21', 6, '7.62', '2.55', '1.17875'],
-      ['smart-v22', research.trades, research.returnPercent, research.drawdownPercent, '1.179921875'],
+    // One base unit above 0.1 XOR rules out the next grid step at each revision's cash limit.
+    const fees = {
+      networkFeeXor: '0.100000000000000001',
+      sellNetworkFeeXor: '0.100000000000000002',
+      swapFeePercent: '0.6',
+      sellSwapFeePercent: '0.6',
+      slippagePercent: '0.5',
+    };
+    for (const [quotePolicy, input] of [
+      ['smart-v12', '1.625'],
+      ['smart-v13', '1.375'],
+      ['smart-v14', '1.3'],
+      ['smart-v15', '1.275'],
+      ['smart-v16', '1.25'],
+      ['smart-v17', '1.2375'],
+      ['smart-v18', '1.2325'],
+      ['smart-v19', '1.2125'],
+      ['smart-v20', '1.1875'],
+      ['smart-v21', '1.17875'],
+      ['smart-v22', '1.179921875'],
     ] as const) {
       const approved = replayQuantCandidate(
         market,
         { ...studioCandidate(defaultStudioState(smart)), quotePolicy },
         end - 336,
         end,
-        {
-          networkFeeXor: fees.networkFeeXor,
-          sellNetworkFeeXor: fees.sellNetworkFeeXor,
-          swapFeePercent: fees.swapFeePercent,
-          sellSwapFeePercent: fees.sellSwapFeePercent,
-          slippagePercent: '0.5',
-        },
+        fees,
         undefined,
         { impactLimit: 4n, production: { grantHours: 336, quoteMinute: 0 } }
       );
-      expect(approved).toMatchObject({ trades, returnPercent, drawdownPercent });
-      // The measured network fee can exclude a larger order that would fit at exactly 0.1 XOR.
-      if (input !== undefined) expect(approved.fills[0]).toMatchObject({ side: 'buy', input, fee: fees.networkFeeXor });
+      expect.soft(approved.trades, quotePolicy).toBe(2);
+      expect.soft(approved.fills[0], quotePolicy).toMatchObject({ side: 'buy', input, fee: fees.networkFeeXor });
+      expect.soft(approved.fills[1], quotePolicy).toMatchObject({ side: 'sell', fee: fees.sellNetworkFeeXor });
     }
   });
 
@@ -308,7 +387,7 @@ describe('Smart and manual live launch reviews', () => {
     for (const change of changes) {
       const s = sources();
       change(s.data);
-      await expect(prepareLaunch(smart, 'Smart', s), String(change)).rejects.toThrow();
+      await expect(prepareLaunch('dip', 'dip', s), String(change)).rejects.toThrow();
       expect(s.fees).not.toHaveBeenCalled();
     }
   });
@@ -321,7 +400,7 @@ describe('Smart and manual live launch reviews', () => {
       { networkFeeCodec: '0' },
       { sellNetworkFeeCodec: '1' },
       { sellAmountIn: '2' },
-      { amountIn: '2' },
+      { amountIn: '3' },
       { denominator: '1' },
       { assetOutAddress: 'spoof' },
       { expiresAt: now },
@@ -329,7 +408,11 @@ describe('Smart and manual live launch reviews', () => {
       { finalizedAt: endAt - 1 },
       { queriedAt: now + 1 },
     ]) {
-      await expect(prepareLaunch(smart, 'Smart', sources(patch)), JSON.stringify(patch)).rejects.toThrow();
+      const { assetOutAddress, ...pairPatch } = patch;
+      await expect(prepareLaunch('dip', 'dip', sources(patch)), JSON.stringify(patch)).rejects.toThrow();
+      if (assetOutAddress) continue;
+      const s = pairSources(PAIR_ASSETS[1], pairPatch);
+      await expect(prepareLaunch(smart, 'Smart', s, PAIR_ASSETS[1]), JSON.stringify(patch)).rejects.toThrow();
     }
   });
 });

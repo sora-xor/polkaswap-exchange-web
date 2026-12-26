@@ -143,9 +143,9 @@
         @read-setup-funding="readSetupFunding"
         @start="autopilot.start"
         @cancel="autopilot.cancel"
-        @pause="(id) => run(() => pauseBot(id))"
-        @stop="(id) => run(() => stopBot(id))"
-        @resume="autopilot.resume"
+        @pause="(id) => runSingle(id, () => pauseBot(id))"
+        @stop="(id) => runSingle(id, () => stopBot(id))"
+        @resume="(id) => (inCampaign(id) ? undefined : autopilot.resume(id))"
       />
     </div>
     <QuantCommandCenter
@@ -191,6 +191,7 @@
       <SmartLaunch
         :busy="busy || loading || assetsLoading || !!startIntent || autopilot.busy.value || startSubmitting"
         :preparing="!!launch"
+        :unavailable="unavailablePairs"
         @review="requestLaunch"
         @cancel="cancelLaunch"
       >
@@ -245,10 +246,14 @@
     <div v-if="workspaceView !== 'simple' && workspaceView !== 'bots' && activeBots.length" class="playground-sessions">
       <div v-for="bot in activeBots" :key="bot.id">
         <strong>{{ bot.name }}</strong><span
-          >{{ t(`bots.status.${runtimePresentation(bot).state}`) }} · {{ runtimePresentation(bot).detail }}</span
+          >{{ t(`bots.status.${runtimePresentation(bot).state}`)
+          }}{{ runtimePresentation(bot).detail && ` · ${runtimePresentation(bot).detail}` }}</span
         >
-        <button v-if="bot.status === 'running'" @click="run(() => pauseBot(bot.id))">{{ t('bots.pause') }}</button>
-        <button @click="run(() => stopBot(bot.id))">{{ t('bots.stop') }}</button>
+        <span v-if="bot.discoveryCampaignId" data-testid="campaign-row-note">{{ t('bots.discovery.memberNote') }}</span>
+        <template v-else>
+          <button v-if="bot.status === 'running'" @click="run(() => pauseBot(bot.id))">{{ t('bots.pause') }}</button>
+          <button @click="run(() => stopBot(bot.id))">{{ t('bots.stop') }}</button>
+        </template>
       </div>
     </div>
     <BotDiscovery
@@ -345,7 +350,10 @@
                 }}<span class="mode-tag">{{ t(`bots.modes.${selectedBot.mode}`) }}</span>
               </p>
             </div>
-            <div class="toolbar-actions">
+            <p v-if="selectedBot.discoveryCampaignId" data-testid="campaign-member-note">
+              {{ t('bots.discovery.memberNote') }}
+            </p>
+            <div v-else class="toolbar-actions">
               <button
                 v-if="
                   (selectedBot.status === 'running' && sessionActiveIds.includes(selectedBot.id)) ||
@@ -386,10 +394,14 @@
             role="status"
           >
             <i aria-hidden="true" />
-            <details :open="['paused', 'attention'].includes(runtimePresentation(selectedBot).state)">
+            <details
+              v-if="runtimePresentation(selectedBot).detail"
+              :open="['paused', 'attention'].includes(runtimePresentation(selectedBot).state)"
+            >
               <summary>{{ t(`bots.status.${runtimePresentation(selectedBot).state}`) }}</summary>
               <p>{{ runtimePresentation(selectedBot).detail }}</p>
             </details>
+            <strong v-else>{{ t(`bots.status.${runtimePresentation(selectedBot).state}`) }}</strong>
           </div>
           <div v-if="selectedBot.mode === 'live' || selectedBot.sessionExpiresAt" class="session-strip">
             <span v-if="selectedBot.goal"
@@ -409,6 +421,7 @@
           <div
             v-if="
               selectedBot.goal &&
+              !selectedBot.discoveryCampaignId &&
               ((selectedBot.goalState && selectedBot.goalState.outcome !== 'active') ||
                 (!providerConnectedIds.includes(selectedBot.id) && selectedBot.strategy.kind === 'ai'))
             "
@@ -601,11 +614,16 @@
             <div class="section-heading">
               <h3>{{ t('bots.settings') }}</h3>
             </div>
+            <p v-if="selectedBot.discoveryCampaignId" class="field-note" data-testid="campaign-settings-note">
+              {{ t('bots.discovery.memberNote') }}
+            </p>
             <p v-if="editor.strategy.exitFloor === 'quote-target'" class="field-note">
               {{ quoteTerms(t, editor.strategy.quotePolicy) }}
-              {{ t(editor.mode === 'live' ? 'bots.smartLaunch.risk' : 'bots.studio.fixedTerms') }}
+              {{ t(editor.mode === 'live' ? smartRiskKey(editor.strategy.quotePolicy) : 'bots.studio.fixedTerms') }}
             </p>
-            <p v-else-if="settingsLocked && !busy" class="field-note">{{ t('bots.stopToEdit') }}</p>
+            <p v-else-if="settingsLocked && !busy && !selectedBot.discoveryCampaignId" class="field-note">
+              {{ t('bots.stopToEdit') }}
+            </p>
             <fieldset :disabled="settingsLocked || editor.strategy.exitFloor === 'quote-target'">
               <label>{{ t('bots.name') }}<input v-model="editor.name" maxlength="64" required /></label
               ><label
@@ -805,7 +823,12 @@
                   :max="selectedBot.extendedSession ? 20160 : 1440"
                   required
               /></label>
-              <button class="save-button" data-testid="save-settings" type="submit">
+              <button
+                v-if="!selectedBot.discoveryCampaignId"
+                class="save-button"
+                data-testid="save-settings"
+                type="submit"
+              >
                 {{ t('bots.saveSettings') }}
               </button>
             </fieldset>
@@ -845,6 +868,7 @@
           <div class="inspector-footer">
             <p>{{ t('bots.appLimitsNotice') }}</p>
             <button
+              v-if="!selectedBot.discoveryCampaignId"
               class="delete-button"
               :disabled="busy || selectedBot.status === 'running'"
               @click="openModal('delete')"
@@ -1035,8 +1059,12 @@
             </section>
             <p class="modal-intro">{{ t(startIntent ? 'bots.startFlow.reviewIntro' : 'bots.consentIntro') }}</p>
             <section v-if="smartReview" class="review-smart" data-testid="smart-review">
-              <strong>{{ t('bots.smartLaunch.risk') }}</strong>
-              <template v-if="usesResilientRules(reviewBot.strategy.quotePolicy)">
+              <strong>{{ t(smartRiskKey(reviewBot.strategy.quotePolicy)) }}</strong>
+              <template
+                v-if="
+                  isPairPolicy(reviewBot.strategy.quotePolicy) || usesResilientRules(reviewBot.strategy.quotePolicy)
+                "
+              >
                 <p v-for="key in quoteTermKeys(reviewBot.strategy.quotePolicy)" :key="key">{{ t(key) }}</p>
               </template>
               <template v-else>
@@ -1348,7 +1376,7 @@
             <button class="primary full-width" :disabled="busy" @click="submitDelete">{{ t('bots.delete') }}</button>
           </div>
           <button
-            v-if="(busy || startSubmitting) && reviewBot"
+            v-if="(busy || startSubmitting) && reviewBot && !reviewBot.discoveryCampaignId"
             class="full-width modal-stop"
             data-testid="stop-pending"
             @click="stopPending"
@@ -1364,13 +1392,15 @@
 <script setup lang="ts">
 import {
   isDynamicPolicy,
+  isLivePolicy,
+  isPairPolicy,
   quoteTermKeys,
   quoteTerms,
   quoteTermsKey,
   saleImpactLimit,
+  smartRiskKey,
   usesCreditRules,
   usesLiquidityRules,
-  usesOrbitRules,
   usesStagedExits,
   usesReboundRules,
   usesResilientRules,
@@ -1386,6 +1416,7 @@ import { XOR, VAL } from '@/lib/substrate/sdk/assets/consts';
 import { fromCodec, toCodec } from '../amounts';
 import { hasGoalExecutionMarker } from '../goal-storage';
 import { useBotTrading } from '../controller';
+import { reviewedSettings } from '../policy';
 import { bidDuration, useBidTiming } from '../latency/activity';
 import type { GoalResearchSnapshot } from '../goal-research';
 import { createBotAiClient, type BotAiClient } from '../ai';
@@ -1402,9 +1433,10 @@ import QuantCommandCenter from '../components/quant/QuantCommandCenter.vue';
 import { useBotRuns } from '../runs';
 import type { QuantDeployPayload } from '../quant-deploy';
 import SmartLaunch from '../components/SmartLaunch.vue';
-import { hasLaunchPair, prepareLaunch } from '../smart-launch';
+import { hasLaunchPair, launchNameKey, prepareLaunch, unavailableLaunchPairs } from '../smart-launch';
 import { fetchQuantArchiveText } from '../quant-history';
-import type { StudioRecipeId } from '../quant-studio';
+import { fetchBotHistory } from '../history';
+import { STUDIO_SMART_RECIPE, type StudioRecipeId } from '../quant-studio';
 import { useSwapStore } from '@/features/swap/stores/useSwapStore';
 import { buildRouteTokens } from '@/shared/navigation/useSelectedTokensRoute';
 import { useWalletStore } from '@/stores/wallet';
@@ -1416,7 +1448,15 @@ import { createResearchFeeLoader } from '../research-fees';
 import { PLAYGROUND_DEFAULT_SETTINGS } from '../playground';
 import type { PlaygroundSettings } from '../playground';
 import type { BacktestOptions, BotDraft } from '../controller';
-import type { BotDefinition, BotGoal, BotHistory, BotOrder, BotResearchSnapshot, StrategyConfig } from '../types';
+import type {
+  BotAsset,
+  BotDefinition,
+  BotGoal,
+  BotHistory,
+  BotOrder,
+  BotResearchSnapshot,
+  StrategyConfig,
+} from '../types';
 import { encodeRuleShare } from '../rule-recipes';
 import { PageNames } from '@/consts/navigation';
 import {
@@ -1643,22 +1683,28 @@ const activeBots = computed(() => bots.value.filter((bot) => ['running', 'paused
 const browserOnline = ref(navigator.onLine);
 const pauseReasons = reactive<Record<string, 'offline'>>({});
 
-/** Explain browser interruptions without inferring that a persisted running record still has session authority. */
+/**
+ * Explain browser interruptions without inferring that a persisted running record still has session authority.
+ * A campaign's bot gets no detail that asks to start or resume it: its note says what to do instead.
+ */
 function runtimePresentation(bot: BotDefinition): { state: BotDefinition['status']; detail: string } {
   if (bot.status === 'idle' || bot.status === 'stopped') {
     return {
       state: bot.status,
-      detail: t(
-        `bots.uxWorkspace.${bot.status === 'stopped' ? 'stopped' : bot.mode === 'paper' ? 'paperReady' : 'liveReady'}`
-      ),
+      detail: bot.discoveryCampaignId
+        ? ''
+        : t(
+            `bots.uxWorkspace.${bot.status === 'stopped' ? 'stopped' : bot.mode === 'paper' ? 'paperReady' : 'liveReady'}`
+          ),
     };
   }
   if (bot.status === 'attention') return { state: 'attention', detail: t('bots.uxWorkspace.attention') };
-  if (!browserOnline.value) return { state: 'paused', detail: t('bots.uxWorkspace.offline') };
+  if (!browserOnline.value)
+    return { state: 'paused', detail: bot.discoveryCampaignId ? '' : t('bots.uxWorkspace.offline') };
   if (bot.status === 'running' && sessionActiveIds.value.includes(bot.id)) {
     return { state: 'running', detail: t(`bots.uxWorkspace.${bot.mode === 'paper' ? 'paperRunning' : 'liveRunning'}`) };
   }
-  if (pauseReasons[bot.id]) {
+  if (pauseReasons[bot.id] && !bot.discoveryCampaignId) {
     return { state: 'paused', detail: t(`bots.uxWorkspace.${pauseReasons[bot.id]}Resume`) };
   }
   return runPresentation(bot);
@@ -1666,6 +1712,7 @@ function runtimePresentation(bot: BotDefinition): { state: BotDefinition['status
 
 /** Paused, interrupted and finished runs, in the same words as the top bar. */
 function runPresentation(bot: BotDefinition): { state: BotDefinition['status']; detail: string } {
+  if (bot.discoveryCampaignId && runs.stateOf(bot) !== 'elsewhere') return { state: 'paused', detail: '' };
   const until = bot.sessionExpiresAt ? time(bot.sessionExpiresAt) : '';
   switch (runs.stateOf(bot)) {
     case 'elsewhere':
@@ -1748,7 +1795,13 @@ const localError = ref('');
 const setupError = computed(() =>
   workspaceView.value === 'simple' && !aiOpen.value && !modal.value ? localError.value : ''
 );
-const pageError = computed(() => (setupError.value ? '' : localError.value) || error.value);
+/** Every real error comes before the notice that a bot check in this tab makes no progress. */
+const pageError = computed(
+  () =>
+    (setupError.value ? '' : localError.value) ||
+    error.value ||
+    (!setupError.value && trading.noProgress?.value ? 'bots.errors.noProgress' : '')
+);
 const password = ref('');
 const apiKey = ref('');
 const providerModels = ref<BotAiModel[]>([]);
@@ -1778,8 +1831,26 @@ const startFunding = ref<BotFundingPreview | null>(null);
 let startIntentVersion = 0;
 const reviewBot = computed(() => startIntent.value?.draft ?? (startIntent.value ? null : selectedBot.value));
 const smartReview = computed(
-  () => reviewBot.value?.mode === 'live' && usesOrbitRules(reviewBot.value.strategy.quotePolicy)
+  () => reviewBot.value?.mode === 'live' && isLivePolicy(reviewBot.value.strategy.quotePolicy)
 );
+/**
+ * What the dialog shows of the bot under review for the user's decision: its mode and every setting that bounds its
+ * orders, as the controller compares them with the stored bot at the press.
+ */
+const reviewedTerms = computed(() => {
+  if (!reviewBot.value) return '';
+  try {
+    return reviewedSettings(reviewBot.value);
+  } catch {
+    return '';
+  }
+});
+// The consent is to the limits that the dialog shows. Another window can change them while it is open, and the
+// dialog shows the new ones as soon as the list is read again: the user then ticks once more. The same holds for
+// the end of the run that a Continue shows, which another window moves when it stops the bot and starts it again.
+watch([reviewedTerms, () => continueMode.value && reviewBot.value?.sessionExpiresAt], () => {
+  consented.value = false;
+});
 /** Show both authorized limits from the exact policy being reviewed or resumed. */
 function smartImpact(bot: BotDefinition | null): string {
   if (!bot || !usesStagedExits(bot.strategy.quotePolicy)) return '';
@@ -1789,12 +1860,15 @@ function smartImpact(bot: BotDefinition | null): string {
 }
 const reviewImpact = computed(() => smartImpact(reviewBot.value));
 const editorImpact = computed(() => smartImpact(editor.value));
-const launch = ref<{ recipe: StudioRecipeId; network: string; identity?: string } | null>(null);
+const launch = ref<{ recipe: StudioRecipeId; token: BotAsset; network: string; identity?: string } | null>(null);
+/** Nothing is ruled out before the token list has arrived. */
+const unavailablePairs = computed(() => (assetsLoaded?.value ? unavailableLaunchPairs(assets.value) : []));
+
 /** A disconnected click may open the wallet picker, never a signer or an unattended grant. */
-async function requestLaunch(recipe: StudioRecipeId): Promise<void> {
+async function requestLaunch(recipe: StudioRecipeId, token: BotAsset): Promise<void> {
   if (launch.value || startIntent.value || busy.value || startSubmitting.value || autopilot.busy.value) return;
   localError.value = '';
-  launch.value = { recipe, network: readNetworkIdentity() };
+  launch.value = { recipe, token, network: readNetworkIdentity() };
   if (walletConnected.value) await prepareSelectedLaunch();
   else if (!(await run(connectSoraWallet))) cancelLaunch();
 }
@@ -1816,22 +1890,29 @@ async function prepareSelectedLaunch(): Promise<void> {
       !walletConnected.value ||
       pending.network !== readNetworkIdentity() ||
       pending.identity !== readConnectionIdentity() ||
-      !hasLaunchPair(assets.value)
+      !hasLaunchPair(assets.value, pending.token)
     )
       throw new Error('bots.errors.stale');
   };
   try {
     assertCurrent();
-    const name = t(`bots.studio.recipes.${pending.recipe}.name`);
-    const payload = await prepareLaunch(pending.recipe, name, {
-      assets: assets.value,
-      history: fetchQuantArchiveText,
-      now: Date.now,
-      fees: (bot, settings) => {
-        assertCurrent();
-        return researchFees.load(bot, settings);
+    const name = t(launchNameKey(pending.recipe));
+    const payload = await prepareLaunch(
+      pending.recipe,
+      // Several Smart bots can run side by side, one per pair, so each name says which.
+      pending.recipe === STUDIO_SMART_RECIPE ? `${name} · XOR/${pending.token.symbol}` : name,
+      {
+        assets: assets.value,
+        history: fetchQuantArchiveText,
+        closes: fetchBotHistory,
+        now: Date.now,
+        fees: (bot, settings) => {
+          assertCurrent();
+          return researchFees.load(bot, settings);
+        },
       },
-    });
+      pending.token
+    );
     assertCurrent();
     cancelLaunch();
     await startQuant(payload);
@@ -2057,6 +2138,7 @@ watch(() => selectedBot.value?.mode, loadEditor);
 const settingsLocked = computed(
   () =>
     busy.value ||
+    Boolean(selectedBot.value?.discoveryCampaignId) ||
     selectedBot.value?.status === 'running' ||
     (selectedBot.value?.mode === 'live' && !['idle', 'stopped'].includes(selectedBot.value.status))
 );
@@ -2162,6 +2244,14 @@ async function run(action: () => unknown | Promise<unknown>): Promise<boolean> {
     return false;
   }
 }
+/** A Discovery campaign pauses, resumes and closes its bots together; the controller refuses them one by one. */
+function inCampaign(id: string): boolean {
+  return bots.value.some((bot) => bot.id === id && Boolean(bot.discoveryCampaignId));
+}
+/** Run an action on one bot, unless the bot belongs to a campaign. */
+async function runSingle(id: string, action: () => unknown | Promise<unknown>): Promise<boolean> {
+  return !inCampaign(id) && run(action);
+}
 /** Open a focused dialog and remember the triggering control for keyboard users. */
 function openModal(kind: Exclude<typeof modal.value, ''>): void {
   previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -2193,7 +2283,7 @@ async function stopPending(): Promise<void> {
   cancelStartIntent(false);
   password.value = '';
   apiKey.value = '';
-  if (id && (await run(() => stopBot(id)))) {
+  if (id && (await runSingle(id, () => stopBot(id)))) {
     modal.value = '';
     consented.value = false;
     previousFocus?.focus();
@@ -2285,6 +2375,7 @@ async function saveSettings(): Promise<void> {
     const selected = selectedBot.value;
     const draft = editor.value;
     if (!draft || !selected || draft.id !== selected.id || selected.strategy.exitFloor === 'quote-target') return;
+    if (selected.discoveryCampaignId) return;
     const next = {
       ...selected,
       name: draft.name,
@@ -2309,7 +2400,7 @@ async function saveSettings(): Promise<void> {
 }
 /** Live always requires fresh consent; paper execution never displays a password input. */
 async function requestStart(): Promise<void> {
-  if (!selectedBot.value) return;
+  if (!selectedBot.value || selectedBot.value.discoveryCampaignId) return;
   if (selectedBot.value.strategy.kind === 'ai' && !providerConnectedIds.value.includes(selectedBot.value.id)) {
     openModal('provider');
     return;
@@ -2324,7 +2415,7 @@ async function requestStart(): Promise<void> {
  */
 async function requestResume(): Promise<void> {
   const bot = selectedBot.value;
-  if (!bot) return;
+  if (!bot || bot.discoveryCampaignId) return;
   if (bot.mode === 'paper' || (walletConnected.value && externalWallet.value)) {
     await run(() => startBot(bot.id, { continueRun: true }));
     return;
@@ -2336,6 +2427,7 @@ async function requestResume(): Promise<void> {
 async function submitConsent(): Promise<void> {
   if (
     !reviewBot.value ||
+    reviewBot.value.discoveryCampaignId ||
     !consented.value ||
     !walletConnected.value ||
     busy.value ||
@@ -2411,7 +2503,7 @@ function providerContext(): string {
 async function submitProvider(): Promise<void> {
   const bot = selectedBot.value;
   const currentEditor = editor.value;
-  if (!bot || !currentEditor || modelsLoading.value || busy.value) return;
+  if (!bot || bot.discoveryCampaignId || !currentEditor || modelsLoading.value || busy.value) return;
   if (providerDiscovered.value) {
     await transferProvider();
     return;
@@ -2499,7 +2591,7 @@ async function generateStrategy(): Promise<void> {
 }
 /** Apply only the reviewed strategy configuration, preserving the current portfolio and policy. */
 async function applySuggestion(): Promise<void> {
-  if (!selectedBot.value || !suggestedStrategy.value) return;
+  if (!selectedBot.value || selectedBot.value.discoveryCampaignId || !suggestedStrategy.value) return;
   if (await run(() => updateBot({ ...selectedBot.value!, strategy: { ...suggestedStrategy.value! } }))) {
     loadEditor();
     closeModal();
@@ -2557,7 +2649,8 @@ async function submitBacktest(): Promise<void> {
 }
 /** Deletion is deliberate and leaves account tokens in the existing wallet. */
 async function submitDelete(): Promise<void> {
-  if (selectedBot.value && (await run(() => deleteBot(selectedBot.value!.id)))) closeModal();
+  const id = selectedBot.value?.id;
+  if (id && (await runSingle(id, () => deleteBot(id)))) closeModal();
 }
 
 onMounted(() => {

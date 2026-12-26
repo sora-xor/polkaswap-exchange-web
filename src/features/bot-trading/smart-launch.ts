@@ -1,11 +1,31 @@
-/** One fixed Smart session and the standard rules a user can explicitly select instead. */
+/**
+ * One fixed Smart session per XOR pair, and the standard XOR/DAI rules that a user can select instead.
+ *
+ * Smart follows the pair rule (`pair-rule.ts`) on all of its tokens. Its review replays the last 14 days of the chosen
+ * pool. Bots that were saved under an older Smart keep the policy that their user approved.
+ */
 import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { DexId } from '@/lib/substrate/sdk/dex/consts';
-import { codec, toCodec } from './amounts';
+import { codec, percent, toCodec } from './amounts';
+import type { BotHistoryOptions } from './history';
+import {
+  PAIR_ASSETS,
+  PAIR_BUDGET_XOR,
+  PAIR_DAYS,
+  PAIR_FEE_RESERVE_XOR,
+  PAIR_IMPACT_PERCENT,
+  PAIR_MAX_ORDER_XOR,
+  PAIR_PROBE_XOR,
+  PAIR_SLIPPAGE_PERCENT,
+  isPairAsset,
+  pairStrategy,
+} from './pair-policy';
+import { replayPair } from './pair-replay';
+import { PAIR_POOL_FEE_BPS, PAIR_WINDOW, type PairCosts, type PairPool } from './pair-rule';
 import { quantResearchSettings, quantStrategy, type QuantDeployPayload } from './quant-deploy';
-import { parseQuantArchive, quantCadence, replayQuantCandidate } from './quant-loop';
+import { parseQuantArchive, quantCadence } from './quant-loop';
 import { practiceComparison } from './quant-practice';
-import { practicePaperPayload } from './quant-practice-paper';
+import { assertPaperRoute, practicePaperPayload } from './quant-practice-paper';
 import { quantCloseAt } from './quant-refresh';
 import {
   STUDIO_RECIPES,
@@ -14,10 +34,10 @@ import {
   studioCandidate,
   type StudioRecipeId,
 } from './quant-studio';
-import { isPracticeDai, usesResilientRules } from './quote-target';
+import { isPracticeDai } from './quote-target';
 import { createResearchBot } from './research';
 import type { ResearchFeeSnapshot } from './research-fees';
-import type { BotAsset, BotDefinition } from './types';
+import type { BotAsset, BotDefinition, BotHistory } from './types';
 
 export const LIVE_PRESETS = STUDIO_RECIPES.filter(
   ({ id, positionMode }) => id === STUDIO_SMART_RECIPE || !positionMode
@@ -30,35 +50,194 @@ export function launchDays(id: StudioRecipeId): 1 | 14 {
   return id === STUDIO_SMART_RECIPE ? 14 : 1;
 }
 
+/** Text key of a rule's name here. The Studio keeps the Smart rule from before the pairs, under its own name. */
+export function launchNameKey(id: StudioRecipeId): string {
+  return id === STUDIO_SMART_RECIPE ? 'bots.smartPair.name' : `bots.studio.recipes.${id}.name`;
+}
+
+const HOUR = 3_600_000;
+const E18 = 10n ** 18n;
+
 /** Only exact, currently eligible SORA v2 assets can enter the wallet review. */
-export function hasLaunchPair(assets: BotAsset[]): boolean {
+export function hasLaunchPair(assets: BotAsset[], token: BotAsset = PAIR_ASSETS[0]): boolean {
   return (
-    assets.some(isPracticeDai) &&
+    isPairAsset(token) &&
+    assets.some(
+      ({ address, decimals, symbol }) =>
+        address === token.address && decimals === token.decimals && symbol === token.symbol
+    ) &&
     assets.some(
       ({ address, decimals, symbol }) => address === XOR.address && decimals === XOR.decimals && symbol === XOR.symbol
     )
   );
 }
 
+/** Addresses of the Smart tokens that cannot be traded with the given list of eligible assets. */
+export function unavailableLaunchPairs(assets: BotAsset[]): string[] {
+  return PAIR_ASSETS.filter((token) => !hasLaunchPair(assets, token)).map(({ address }) => address);
+}
+
 interface LaunchSources {
   assets: BotAsset[];
+  /** Bundled XOR/DAI archive of the standard rules. */
   history: () => Promise<string>;
+  /** Verified hourly closes of any pair, from the same source that a running bot uses. */
+  closes: (bot: BotDefinition, options: BotHistoryOptions) => Promise<BotHistory>;
   fees: (bot: BotDefinition, settings: { slippagePercent: string }) => Promise<ResearchFeeSnapshot>;
   now: () => number;
 }
 
+/** Both directions must have used the main DEX at a finalized block after the last close, with real network fees. */
+function assertLaunchFees(fees: ResearchFeeSnapshot, endAt: number): void {
+  if (
+    fees.dexId !== DexId.XOR ||
+    fees.sellDexId !== DexId.XOR ||
+    !fees.finalizedAt ||
+    fees.finalizedAt < endAt ||
+    !codec(fees.networkFeeCodec) ||
+    !codec(fees.sellNetworkFeeCodec) ||
+    fees.networkFeeCodec !== toCodec(fees.networkFeeXor, XOR.decimals) ||
+    fees.sellNetworkFeeCodec !== toCodec(fees.sellNetworkFeeXor, XOR.decimals)
+  )
+    throw new Error('bots.errors.quote');
+}
+
 /**
- * Price only the selected preset. A fresh two-way quote covers the maximum, never the smaller base.
+ * Reserves behind the fee quote. For a net input `n` the pool pays `T·n/(X+n)`, and its impact is `n/(X+n)`. The
+ * quote reports both, so one observation gives the depth without a second read at another block.
+ */
+export function launchPool(fees: ResearchFeeSnapshot, token: BotAsset): PairPool {
+  const net = (codec(toCodec(fees.amountIn, XOR.decimals)) * (10_000n - PAIR_POOL_FEE_BPS)) / 10_000n;
+  const impact = codec(toCodec(fees.priceImpactPercent, 18));
+  const output = codec(toCodec(fees.amountOut, token.decimals));
+  const whole = 100n * E18;
+  if (!net || !output || !impact || impact >= whole) throw new Error('bots.errors.quote');
+  const xor = (net * (whole - impact)) / impact;
+  if (!xor) throw new Error('bots.errors.quote');
+  return { xor, token: (output * (xor + net)) / net };
+}
+
+/** The Smart review of one pair: its fixed terms, a fresh fee quote and a replay of its last 14 days. */
+async function preparePair(token: BotAsset, name: string, sources: LaunchSources): Promise<QuantDeployPayload> {
+  const { assets, now } = sources;
+  const settings = { ...quantResearchSettings({ asset: token }), slippagePercent: PAIR_SLIPPAGE_PERCENT };
+  if (settings.capital !== PAIR_BUDGET_XOR || settings.feeBudgetXor !== PAIR_FEE_RESERVE_XOR)
+    throw new Error('bots.errors.config');
+  const bot = createResearchBot(settings, assets, now(), pairStrategy());
+  const hours = PAIR_DAYS * 24 + PAIR_WINDOW - 1;
+  const endAt = quantCloseAt(now());
+  const history = await sources.closes(bot, {
+    startAt: endAt - hours * HOUR,
+    endAt,
+    interval: 'hour',
+    basis: 'xor-pool',
+  });
+  if (history.identity?.genesisHash !== MAINNET) throw new Error('bots.errors.network');
+  if (!history.denominationVerified) throw new Error('bots.errors.denomination');
+  if (
+    history.missing !== 0 ||
+    history.candles.length !== hours ||
+    history.candles.some(({ timestamp }, i) => timestamp !== endAt - (hours - 1 - i) * HOUR)
+  )
+    throw new Error('bots.errors.history');
+  const probe = { ...bot, strategy: { ...bot.strategy, amount: PAIR_PROBE_XOR } };
+  const fees = await sources.fees(probe, { slippagePercent: PAIR_SLIPPAGE_PERCENT });
+  assertLaunchFees(fees, endAt);
+  assertPaperRoute(fees, bot.assetIn, bot.assetOut);
+  // The rule sizes orders with the fee of a direct XOR pool. Another fee means another market.
+  const poolFee = percent((Number(PAIR_POOL_FEE_BPS) / 100).toString());
+  for (const fee of [fees.swapFeePercent, fees.sellSwapFeePercent])
+    if (percent(fee).sub(poolFee).abs().gt(percent('0.001'))) throw new Error('bots.errors.quote');
+  if (
+    fees.amountIn !== PAIR_PROBE_XOR ||
+    fees.genesisHash !== MAINNET ||
+    fees.denominator !== history.identity.denominator
+  )
+    throw new Error('bots.errors.quote');
+  const pool = launchPool(fees, token);
+  const costs: PairCosts = {
+    buyFee: codec(fees.networkFeeCodec),
+    sellFee: codec(fees.sellNetworkFeeCodec),
+    slippageBps: codec(toCodec(PAIR_SLIPPAGE_PERCENT, 2)),
+  };
+  const startAt = endAt - (PAIR_DAYS * 24 - 1) * HOUR;
+  const closes = history.candles.map(({ close }) => codec(toCodec(close, 36)));
+  const replay = replayPair(closes, history.candles[0].timestamp, pool, costs);
+  const testedAt = now();
+  if (testedAt < fees.queriedAt || testedAt >= fees.expiresAt || quantCloseAt(testedAt) !== endAt)
+    throw new Error('bots.errors.stale');
+  bot.name = name.slice(0, 80);
+  bot.policy.maxPriceImpactPercent = PAIR_IMPACT_PERCENT;
+  bot.policy.slippagePercent = PAIR_SLIPPAGE_PERCENT;
+  // Twice the budget at today's price, so that a purchase after a further fall and the sale of it stay allowed.
+  bot.policy.maxTradeCodec[token.address] = (
+    (2n * codec(toCodec(PAIR_BUDGET_XOR, XOR.decimals)) * pool.token) /
+    pool.xor
+  ).toString();
+  return {
+    bot,
+    settings: {
+      ...settings,
+      ...quantResearchSettings({ asset: token }, fees),
+      tradePercent: (Number(PAIR_MAX_ORDER_XOR) / Number(PAIR_BUDGET_XOR)) * 100,
+      historyStartAt: startAt,
+      historyEndAt: endAt,
+      validation: 'none',
+      optimize: false,
+    },
+    denomination: { ...history.identity },
+    sessionDurationMs: PAIR_DAYS * 24 * HOUR,
+    cadence: quantCadence(replay.fills, startAt, endAt),
+    research: {
+      version: 1,
+      source: 'historical',
+      testedAt,
+      startAt,
+      endAt,
+      coverage: 1,
+      validation: 'none',
+      trainPercent: settings.trainPercent,
+      folds: settings.folds,
+      optimized: false,
+      valuationAsset: 'input',
+      returnPercent: replay.returnPercent,
+      drawdownPercent: replay.drawdownPercent,
+      trades: replay.trades,
+      networkFeeXor: fees.networkFeeXor,
+      swapFeePercent: fees.swapFeePercent,
+      sellNetworkFeeXor: fees.sellNetworkFeeXor,
+      sellSwapFeePercent: fees.sellSwapFeePercent,
+      priceImpactPercent: fees.priceImpactPercent,
+      sellPriceImpactPercent: fees.sellPriceImpactPercent,
+      feeObservation: {
+        blockNumber: fees.blockNumber,
+        blockHash: fees.blockHash,
+        genesisHash: fees.genesisHash,
+        endpoint: fees.endpoint,
+        queriedAt: fees.queriedAt,
+        finalizedAt: fees.finalizedAt,
+        amountIn: fees.amountIn,
+        sellAmountIn: fees.sellAmountIn,
+      },
+    },
+  };
+}
+
+/**
+ * Price only the selected preset on the selected pair. Standard rules exist for DAI only.
  * The template remains unsigned and unallocated until BotsPage completes its normal consent flow.
  */
 export async function prepareLaunch(
   id: StudioRecipeId,
   name: string,
-  sources: LaunchSources
+  sources: LaunchSources,
+  token: BotAsset = PAIR_ASSETS[0]
 ): Promise<QuantDeployPayload> {
   const { assets, now } = sources;
   if (!LIVE_PRESETS.some((recipe) => recipe.id === id)) throw new Error('bots.errors.strategy');
-  if (!hasLaunchPair(assets)) throw new Error('bots.errors.config');
+  if (!hasLaunchPair(assets, token)) throw new Error('bots.errors.config');
+  if (id === STUDIO_SMART_RECIPE) return preparePair(token, name, sources);
+  if (!isPracticeDai(token)) throw new Error('bots.errors.strategy');
   const days = launchDays(id);
   const state = normalizeStudioState({ recipe: id, values: { amount: LIVE_BASE } });
   const candidate = studioCandidate(state);
@@ -70,17 +249,7 @@ export async function prepareLaunch(
   if (!market || archive.hours < 336 + 167 || archive.endAt !== quantCloseAt(now()))
     throw new Error('bots.errors.history');
   const fees = await sources.fees(template, { slippagePercent: settings.slippagePercent });
-  if (
-    fees.dexId !== DexId.XOR ||
-    fees.sellDexId !== DexId.XOR ||
-    !fees.finalizedAt ||
-    fees.finalizedAt < archive.endAt ||
-    !codec(fees.networkFeeCodec) ||
-    !codec(fees.sellNetworkFeeCodec) ||
-    fees.networkFeeCodec !== toCodec(fees.networkFeeXor, XOR.decimals) ||
-    fees.sellNetworkFeeCodec !== toCodec(fees.sellNetworkFeeXor, XOR.decimals)
-  )
-    throw new Error('bots.errors.quote');
+  assertLaunchFees(fees, archive.endAt);
   const costs = {
     networkFeeXor: fees.networkFeeXor,
     sellNetworkFeeXor: fees.sellNetworkFeeXor,
@@ -97,7 +266,7 @@ export async function prepareLaunch(
     row.candidate.amount !== fees.amountIn
   )
     throw new Error('bots.errors.strategy');
-  const payload = practicePaperPayload(
+  return practicePaperPayload(
     market.asset,
     row,
     assets,
@@ -107,28 +276,4 @@ export async function prepareLaunch(
     days,
     now()
   );
-  if (!usesResilientRules(candidate.quotePolicy)) return payload;
-
-  // Freeze the reviewed limit from the original study and quote. Repricing a smaller
-  // order may change historical fills, but must never alter the limit being approved.
-  const end = market.timestamps.length;
-  const grantHours = days * 24;
-  const replay = replayQuantCandidate(market, candidate, end - grantHours, end, costs, undefined, {
-    production: { grantHours, quoteMinute: 0 },
-    impactLimit: BigInt(payload.bot.policy.maxPriceImpactPercent),
-  });
-  const testedAt = now();
-  if (testedAt < fees.queriedAt || testedAt >= fees.expiresAt || quantCloseAt(testedAt) !== row.endAt)
-    throw new Error('bots.errors.stale');
-  return {
-    ...payload,
-    cadence: quantCadence(replay.fills, row.startAt, row.endAt),
-    research: {
-      ...payload.research,
-      testedAt,
-      returnPercent: replay.returnPercent,
-      drawdownPercent: replay.drawdownPercent,
-      trades: replay.trades,
-    },
-  };
 }

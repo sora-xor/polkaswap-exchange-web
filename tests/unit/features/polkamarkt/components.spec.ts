@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import { flushPromises, mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, reactive } from 'vue';
 
 import type { TransactionNotificationResult } from '@/composables/useTransaction';
@@ -64,6 +64,7 @@ const mocks = vi.hoisted(() => ({
       estimateSellTradeNetworkFee: vi.fn().mockResolvedValue('1'),
       estimateReportEarlyResolutionNetworkFee: vi.fn().mockResolvedValue('1'),
       getClaimableInfo: vi.fn(),
+      getMarketState: vi.fn(),
       estimateClaimMarketNetworkFee: vi.fn().mockResolvedValue('1'),
       estimateClaimCreatorFeesNetworkFee: vi.fn().mockResolvedValue('1'),
       submitBuyTrade: vi.fn(),
@@ -152,6 +153,7 @@ vi.mock('@/lib/soraneo-wallet/src/components/DialogBase.vue', () => ({
   }),
 }));
 
+import { FPNumber } from '@/lib/substrate/sdk';
 import { KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { Operation } from '@/lib/substrate/sdk/types';
 import CreateMarketDialog from '@/features/polkamarkt/components/CreateMarketDialog.vue';
@@ -161,6 +163,7 @@ import MarketProbabilitySparkline from '@/features/polkamarkt/components/MarketP
 import MarketShareWidget from '@/features/polkamarkt/components/MarketShareWidget.vue';
 import MyPositionsPanel from '@/features/polkamarkt/components/MyPositionsPanel.vue';
 import TradeTicket from '@/features/polkamarkt/components/TradeTicket.vue';
+import { getPricingCurvePosition } from '@/features/polkamarkt/lib/pricingCurve';
 import PolkamarktPage from '@/features/polkamarkt/pages/PolkamarktPage.vue';
 
 const market = {
@@ -181,6 +184,20 @@ const market = {
   realYesShares: 26,
   realNoShares: 74,
 } satisfies PolkamarktMarket;
+
+/** The runtime's answer for an account without shares in a market that is still open. */
+const openMarketAccount = {
+  marketId: 1,
+  account: 'cnAccount',
+  status: 'Open',
+  yesShares: '0',
+  noShares: '0',
+  netCollateralPaid: '0',
+  traderPayout: '0',
+  claimablePayout: '0',
+  creatorFees: '0',
+  isCreator: false,
+};
 
 const sButtonStub = defineComponent({
   props: ['loading', 'disabled', 'nativeType'],
@@ -317,6 +334,7 @@ describe('polkamarkt components', () => {
     mocks.api.polkamarkt.estimateBuyTradeNetworkFee.mockReset().mockResolvedValue('1');
     mocks.api.polkamarkt.estimateSellTradeNetworkFee.mockReset().mockResolvedValue('1');
     mocks.api.polkamarkt.estimateReportEarlyResolutionNetworkFee.mockReset().mockResolvedValue('1');
+    mocks.api.polkamarkt.getMarketState.mockReset().mockResolvedValue(null);
     mocks.api.polkamarkt.submitBuyTrade.mockReset();
     mocks.api.polkamarkt.submitSellTrade.mockReset();
     mocks.api.polkamarkt.claimMarket.mockReset();
@@ -443,30 +461,30 @@ describe('polkamarkt components', () => {
     expect(wrapper.findAll('.market-card__outcome strong').map((odds) => odds.text())).toEqual([yes, no]);
   });
 
-  it('keeps secondary filters collapsed and supports search, category selection, and reset', async () => {
+  it('keeps search, ownership and category filters in view and resets them together', async () => {
     const wrapper = mount(MarketList, {
-      props: { markets: [market], search: '', category: 'all', account: 'cnAccount' },
+      props: {
+        markets: [market, { ...market, id: 'm-2', category: 'AI' }],
+        search: '',
+        category: 'all',
+        account: 'cnAccount',
+      },
       global: { stubs: globalStubs },
     });
-    expect(wrapper.get('.polkamarkt-filters').attributes('open')).toBeUndefined();
-    const summary = wrapper.get('.polkamarkt-filters > summary.dropdown-chip');
-    const icon = summary.get('.dropdown-chip__icon');
-    expect(icon.attributes('data-name')).toBe('chevron-down-rounded-16');
-    expect(icon.attributes('data-size')).toBe('18');
-    expect(icon.attributes('aria-hidden')).toBe('true');
-    await summary.trigger('click');
-    expect(wrapper.get('.polkamarkt-filters').attributes('open')).toBeDefined();
+    const clearButton = () =>
+      wrapper.findAll('.polkamarkt-text-action').find((button) => button.text() === 'polkamarkt.filters.clear');
+    expect(wrapper.find('details').exists()).toBe(false);
+    expect(clearButton()).toBeUndefined();
     expect(wrapper.get('input[type="search"]').attributes('aria-label')).toBe('polkamarkt.markets.search');
     await wrapper.get('input[type="search"]').setValue('inflation');
     expect(wrapper.emitted('update:search')?.[0]).toEqual(['inflation']);
-    await wrapper.findAll('.polkamarkt-categories__option')[1].trigger('click');
+    const categories = wrapper.findAll('.polkamarkt-categories__option');
+    await categories.find((button) => button.text() === 'Crypto')!.trigger('click');
     expect(wrapper.emitted('update:category')?.[0]).toEqual(['Crypto']);
+    await wrapper.get('.polkamarkt-check input').setValue(true);
+    expect(wrapper.emitted('update:mineOnly')?.[0]).toEqual([true]);
     await wrapper.setProps({ search: 'inflation', category: 'Crypto', status: 'all', mineOnly: true });
-    expect(wrapper.get('.polkamarkt-filters__count').text()).toBe('2');
-    const reset = wrapper
-      .findAll('.polkamarkt-text-action')
-      .find((button) => button.text() === 'polkamarkt.filters.clear');
-    await reset?.trigger('click');
+    await clearButton()!.trigger('click');
     expect(wrapper.emitted('update:search')?.at(-1)).toEqual(['']);
     expect(wrapper.emitted('update:category')?.at(-1)).toEqual(['all']);
     expect(wrapper.emitted('update:status')?.at(-1)).toEqual(['active']);
@@ -503,9 +521,9 @@ describe('polkamarkt components', () => {
       global: { stubs: globalStubs },
     });
 
-    expect(emptyWrapper.text()).toContain('polkamarkt.status.closed polkamarkt.markets.title');
+    expect(emptyWrapper.text()).toContain('polkamarkt.markets.closed');
     expect(wrapper.text()).toContain('polkamarkt.noMarkets');
-    expect(wrapper.text()).toContain('polkamarkt.status.closed polkamarkt.markets.title');
+    expect(wrapper.text()).toContain('polkamarkt.markets.closed');
 
     await wrapper.get('.polkamarkt-empty__action').trigger('click');
 
@@ -551,12 +569,14 @@ describe('polkamarkt components', () => {
     expect(wrapper.find('[data-testid="market-share-native"]').exists()).toBe(true);
     expect(wrapper.find('a[href^="https://t.me/share/url"]').exists()).toBe(true);
     expect(wrapper.find('a[href^="https://twitter.com/intent/tweet"]').exists()).toBe(true);
-    expect(wrapper.text()).toMatch(/\d{4}\/\d{1,2}\/\d{1,2} \d{2}:\d{2} UTC[+-]\d{2}:\d{2}/);
-    expect(wrapper.text()).not.toMatch(/\d{4}\/\d{1,2}\/\d{1,2} \d{2}:\d{2}:\d{2}/);
+    // The estimated close: a date and a time with minutes, and the time zone they are written in.
+    expect(wrapper.get('.market-detail__metrics small').text()).toMatch(
+      /^[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2}\s[AP]M GMT([+-]\d{1,2}(:\d{2})?)?$/
+    );
     expect(wrapper.find('[data-testid="market-history-line-yes"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="market-history-line-no"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="market-history-label-yes"]').text()).toContain('YES 63%');
-    expect(wrapper.find('[data-testid="market-history-label-no"]').text()).toContain('NO 37%');
+    expect(wrapper.find('[data-testid="market-history-label-yes"]').text()).toBe('polkamarkt.outcomes.yes 63%');
+    expect(wrapper.find('[data-testid="market-history-label-no"]').text()).toBe('polkamarkt.outcomes.no 37%');
     expect(wrapper.find('svg [data-testid="market-history-label-yes"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="market-history-label-yes"]').element.tagName).toBe('SPAN');
     expect(wrapper.findAll('.market-detail__section')).toHaveLength(2);
@@ -565,15 +585,18 @@ describe('polkamarkt components', () => {
     expect(wrapper.findAll('.market-detail__fact--wide')).toHaveLength(3);
   });
 
-  it('renders the market detail status as closed when the close block has passed', () => {
-    const wrapper = mount(MarketDetail, {
-      props: {
-        market: { ...market, closeBlock: 99 },
-        currentBlock: 100,
-      },
-    });
+  it('stops drawing possible futures once the close block has passed', () => {
+    const history = [
+      { id: 'h1', marketId: 1, timestamp: 1780229164, probability: 60 },
+      { id: 'h2', marketId: 1, timestamp: 1780232764, probability: 63 },
+    ];
+    const open = mount(MarketDetail, { props: { market, history, currentBlock: 100 } });
+    expect(open.find('[data-testid="market-history-futures"]').exists()).toBe(true);
 
-    expect(wrapper.text()).toContain('polkamarkt.status.closed');
+    const closed = mount(MarketDetail, {
+      props: { market: { ...market, closeBlock: 99 }, history, currentBlock: 100 },
+    });
+    expect(closed.find('[data-testid="market-history-futures"]').exists()).toBe(false);
   });
 
   it('keeps market detail facts in responsive compact grids', () => {
@@ -607,7 +630,7 @@ describe('polkamarkt components', () => {
     expect(marketProbabilitySparklineSource).not.toContain(`marketHistory${'Fallback'}`);
   });
 
-  it('keeps the pricing curves, history and ticket on the same YES and NO colors after selection', async () => {
+  it('keeps the pricing curve, history and ticket on the same YES and NO colors after selection', async () => {
     const host = document.createElement('div');
     // Vitest stubs stylesheet imports. Apply the feature's CSS to the mounted components.
     const styles = document.createElement('style');
@@ -628,15 +651,15 @@ describe('polkamarkt components', () => {
         const selector = `[data-polkamarkt-outcome="${side.toUpperCase()}"]`;
         const series = detail.get(`[data-testid="market-history-series-${side}"]${selector}`);
         expect(series.get('.market-outcome-chart__series-line').attributes('stroke')).toBe('currentColor');
-        expect(series.get('circle').attributes('fill')).toBe('currentColor');
-        expect(detail.get(`.market-outcome-chart__chip${selector}`).text()).toContain(`polkamarkt.outcomes.${side}`);
-        expect(detail.get(`.market-outcome-chart__series-label${selector}`).text()).toContain(side.toUpperCase());
-        for (const wrapper of [detail, ticket]) {
-          expect(wrapper.get(`.pricing-curve__line--${side}${selector}`).attributes('d')).toMatch(/^M /);
-          expect(wrapper.find(`.pricing-curve__state-dot${selector}`).exists()).toBe(true);
-          const labels = wrapper.findAll(`.pricing-curve__metric${selector} dt`);
-          expect(labels.map((label) => label.text())).toContain(`polkamarkt.curve.${side}Quote`);
-        }
+        expect(series.get('.market-outcome-chart__end').attributes('stroke')).toBe('currentColor');
+        expect(detail.get(`.market-outcome-chart__series-label${selector}`).text()).toContain(
+          `polkamarkt.outcomes.${side}`
+        );
+        expect(ticket.get(`.trade-ticket__outcomes button${selector}`).text()).toContain(`polkamarkt.outcomes.${side}`);
+        expect(detail.get(`.pricing-curve__line--${side}${selector}`).attributes('d')).toMatch(/^M /);
+        expect(detail.find(`.pricing-curve__state-dot${selector}`).exists()).toBe(true);
+        const labels = detail.findAll(`.pricing-curve__metric${selector} dt`);
+        expect(labels.map((label) => label.text())).toContain(`polkamarkt.curve.${side}Quote`);
         for (const theme of ['light', 'dark']) {
           host.dataset.theme = theme;
           const red = theme === 'dark' ? 'rgb(255, 170, 164)' : 'rgb(180, 35, 45)';
@@ -674,7 +697,7 @@ describe('polkamarkt components', () => {
     expect(noHistoryWrapper.find('[data-testid="market-card-sparkline-line-yes"]').exists()).toBe(false);
   });
 
-  it('renders DPM trade modes with the pricing curve always visible before an amount is entered', async () => {
+  it('renders DPM trade modes with each side’s chance and its real price per share', async () => {
     const wrapper = mount(TradeTicket, {
       props: { market },
       global: { stubs: globalStubs },
@@ -688,17 +711,35 @@ describe('polkamarkt components', () => {
     expect(wrapper.find('.trade-ticket__tabs').text()).not.toContain('polkamarkt.modes.merge');
     expect(wrapper.find('.trade-ticket__tabs').text()).not.toContain('polkamarkt.modes.flip');
     expect(wrapper.find('.trade-ticket__tabs').text()).not.toContain('polkamarkt.modes.liquidity');
-    expect(wrapper.find('.trade-ticket__tabs').text()).toContain('polkamarkt.modes.report');
-    expect(wrapper.get('[data-testid="trade-ticket-outcome-yes"]').text()).toContain('0.63 KUSD');
-    expect(wrapper.get('[data-testid="trade-ticket-outcome-no"]').text()).toContain('0.37 KUSD');
-    expect(wrapper.get('[data-testid="trade-ticket-outcome-yes"]').find('small').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="pricing-curve-position-chart"]').exists()).toBe(true);
-    expect(wrapper.get('[data-testid="pricing-curve-position-chart"]').element.closest('details')).toBeNull();
-    expect(wrapper.find('[data-testid="pricing-curve-toggle"]').exists()).toBe(false);
-
-    expect(wrapper.text()).toContain('polkamarkt.curve.steps.buy');
+    expect(wrapper.find('.trade-ticket__tabs').text()).not.toContain('polkamarkt.modes.report');
+    const { yesQuote, noQuote } = getPricingCurvePosition(market);
+    const yes = wrapper.get('[data-testid="trade-ticket-outcome-yes"]');
+    const no = wrapper.get('[data-testid="trade-ticket-outcome-no"]');
+    expect(yes.get('.trade-ticket__chance').text()).toBe('63%');
+    expect(no.get('.trade-ticket__chance').text()).toBe('37%');
+    if (yesQuote === undefined || noQuote === undefined) throw new Error('Missing DPM quotes for test market');
+    // On the curve a 63% chance does not cost 0.63 KUSD.
+    expect(yesQuote.toFixed(2)).not.toBe('0.63');
+    expect(yes.get('small').text()).toContain(`${yesQuote.toFixed(2)} KUSD`);
+    expect(no.get('small').text()).toContain(`${noQuote.toFixed(2)} KUSD`);
+    // The curve is drawn once per page, in the market details.
+    expect(wrapper.find('[data-testid="pricing-curve-position-chart"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="polkamarkt-order-book"]').exists()).toBe(false);
     expect(mocks.api.polkamarkt.quoteBuyTrade).not.toHaveBeenCalled();
+  });
+
+  it('writes the price per share with the decimal sign of the app language', () => {
+    const delimiters = FPNumber.DELIMITERS_CONFIG;
+    FPNumber.DELIMITERS_CONFIG = { thousand: '.', decimal: ',' };
+    try {
+      const wrapper = mount(TradeTicket, { props: { market }, global: { stubs: globalStubs } });
+      const { yesQuote } = getPricingCurvePosition(market);
+      if (yesQuote === undefined) throw new Error('Missing DPM quote for test market');
+      const price = yesQuote.toFixed(2).replace('.', ',');
+      expect(wrapper.get('[data-testid="trade-ticket-outcome-yes"] small').text()).toContain(`${price} KUSD`);
+    } finally {
+      FPNumber.DELIMITERS_CONFIG = delimiters;
+    }
   });
 
   it('quotes and submits DPM buys with slippage protection', async () => {
@@ -1547,10 +1588,7 @@ describe('polkamarkt components', () => {
         props: { market: { ...market, mechanism: 'DynamicPariMutuel' } },
         global: { stubs: globalStubs },
       });
-      const reportTab = wrapper
-        .findAll('.trade-ticket__tabs button')
-        .find((button) => button.text().includes('polkamarkt.modes.report'));
-      await reportTab?.trigger('click');
+      await wrapper.get('[data-testid="early-report-open"]').trigger('click');
       await wrapper.get('[data-testid="early-report-evidence-uri"]').setValue('https://openai.com/news');
       await wrapper
         .get('[data-testid="early-report-evidence-hash"]')
@@ -1604,15 +1642,13 @@ describe('polkamarkt components', () => {
             ...market,
             status: 'Open',
             mechanism: 'DynamicPariMutuel',
-            earlyResolutionOutcome: 'YES',
           },
         },
         global: { stubs: globalStubs },
       });
-      const reportTab = wrapper
-        .findAll('.trade-ticket__tabs button')
-        .find((button) => button.text().includes('polkamarkt.modes.report'));
-      await reportTab?.trigger('click');
+      await wrapper.get('[data-testid="early-report-open"]').trigger('click');
+      // Somebody else's report arrives while this form is open.
+      await wrapper.setProps({ market: { ...market, status: 'Open', earlyResolutionOutcome: 'YES' } });
       await wrapper.get('[data-testid="early-report-evidence-uri"]').setValue('https://openai.com/news');
       await vi.advanceTimersByTimeAsync(301);
 
@@ -1625,6 +1661,174 @@ describe('polkamarkt components', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('does not offer a second report while one is pending', () => {
+    const wrapper = mount(TradeTicket, {
+      props: { market: { ...market, earlyResolutionOutcome: 'YES' } },
+      global: { stubs: globalStubs },
+    });
+    expect(wrapper.find('[data-testid="early-report-open"]').exists()).toBe(false);
+    expect(wrapper.get('.trade-ticket__submit').text()).toBe('polkamarkt.ticket.earlyReportPending');
+  });
+
+  it('keeps the chosen side in step with the page and quotes that side', async () => {
+    vi.useFakeTimers();
+    try {
+      mocks.api.polkamarkt.getClaimableInfo.mockResolvedValue(openMarketAccount);
+      const wrapper = mount(TradeTicket, { props: { market, side: 'NO' }, global: { stubs: globalStubs } });
+      expect(wrapper.get('[data-testid="trade-ticket-outcome-no"]').attributes('aria-pressed')).toBe('true');
+
+      await wrapper.get('[data-testid="trade-ticket-outcome-yes"]').trigger('click');
+      expect(wrapper.emitted('update:side')).toEqual([['YES']]);
+
+      await wrapper.setProps({ side: 'YES' });
+      await wrapper.setProps({ side: 'NO' });
+      await wrapper.get('.trade-field input').setValue('1');
+      await vi.advanceTimersByTimeAsync(301);
+      expect(mocks.api.polkamarkt.quoteBuyTrade).toHaveBeenLastCalledWith(expect.objectContaining({ outcome: 'No' }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('withdraws a quote as soon as the page chooses the other side', async () => {
+    vi.useFakeTimers();
+    try {
+      mocks.api.polkamarkt.getClaimableInfo.mockResolvedValue(openMarketAccount);
+      const wrapper = mount(TradeTicket, { props: { market, side: 'YES' }, global: { stubs: globalStubs } });
+      await wrapper.get('.trade-field input').setValue('1');
+      await vi.advanceTimersByTimeAsync(301);
+      expect(wrapper.get('.trade-ticket__quote-primary').text()).toContain('2 polkamarkt.units.shares');
+
+      await wrapper.setProps({ side: 'NO' });
+      expect(wrapper.get('.trade-ticket__quote-primary').text()).toContain('—');
+      expect(wrapper.get('.trade-ticket__submit').attributes('disabled')).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  describe('payout estimate', () => {
+    const units = (value: number): string => (BigInt(value) * 10n ** 18n).toString();
+    const state = {
+      marketId: 1,
+      virtualDepth: units(100),
+      dpmCollateral: units(100),
+      realYesShares: units(26),
+      realNoShares: units(74),
+    };
+
+    /** Quotes a one-KUSD purchase of YES. */
+    async function quoteOne() {
+      const wrapper = mount(TradeTicket, { props: { market }, global: { stubs: globalStubs } });
+      await wrapper.get('.trade-field input').setValue('1');
+      await vi.advanceTimersByTimeAsync(301);
+      await flushPromises();
+      return wrapper;
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      mocks.api.polkamarkt.getClaimableInfo.mockResolvedValue(openMarketAccount);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('shows what the quoted purchase would return, and drops it with the quote', async () => {
+      mocks.api.polkamarkt.getMarketState.mockResolvedValue(state);
+      const wrapper = await quoteOne();
+      // (100 + 0.99) * 2 / (26 + 2) = 7.2135…
+      expect(wrapper.get('[data-testid="trade-ticket-payout"] strong').text()).toBe('≈ 7.21 KUSD');
+      expect(wrapper.get('[data-testid="trade-ticket-payout"]').classes()).not.toContain('trade-ticket__payout--loss');
+
+      await wrapper.get('.trade-field input').setValue('2');
+      expect(wrapper.find('[data-testid="trade-ticket-payout"]').exists()).toBe(false);
+    });
+
+    it('marks a purchase that would return less than it costs', async () => {
+      mocks.api.polkamarkt.getMarketState.mockResolvedValue({ ...state, realYesShares: units(400) });
+      const wrapper = await quoteOne();
+      expect(wrapper.get('[data-testid="trade-ticket-payout"]').classes()).toContain('trade-ticket__payout--loss');
+    });
+
+    it.each(['rejects', 'never answers'] as const)(
+      'leaves the trade itself available when the read %s',
+      async (how) => {
+        mocks.api.polkamarkt.getMarketState.mockImplementation(() =>
+          how === 'rejects' ? Promise.reject(new Error('offline')) : new Promise(() => undefined)
+        );
+        const wrapper = await quoteOne();
+        expect(wrapper.find('[data-testid="trade-ticket-payout"]').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('offline');
+        expect(wrapper.get('.trade-ticket__submit').attributes('disabled')).toBeUndefined();
+        await wrapper.get('.trade-ticket__submit').trigger('click');
+        expect(mocks.api.polkamarkt.submitBuyTrade).toHaveBeenCalledOnce();
+      }
+    );
+
+    it('ignores an answer that belongs to an earlier amount', async () => {
+      let answer!: (value: unknown) => void;
+      mocks.api.polkamarkt.getMarketState.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      const wrapper = await quoteOne();
+      await wrapper.get('.trade-field input').setValue('');
+      answer(state);
+      await flushPromises();
+      expect(wrapper.find('[data-testid="trade-ticket-payout"]').exists()).toBe(false);
+    });
+  });
+
+  it('fills amounts from the shortcuts and uses the whole balance without rounding it', async () => {
+    mocks.walletStore.accountAssetsAddressTable[KUSD.address] = {
+      balance: { transferable: '12345678901234567890123' },
+    };
+    const wrapper = mount(TradeTicket, { props: { market }, global: { stubs: globalStubs } });
+    const input = wrapper.get('.trade-field input').element as HTMLInputElement;
+    await wrapper.findAll('.trade-ticket__quick button')[1].trigger('click');
+    expect(input.value).toBe('25');
+    await wrapper.get('[data-testid="trade-ticket-max"]').trigger('click');
+    expect(input.value).toBe('12345.678901234567890123');
+    expect(wrapper.find('[data-testid="trade-ticket-get-kusd"]').exists()).toBe(false);
+  });
+
+  it('points an account without KUSD to the swap page', async () => {
+    mocks.walletStore.accountAssetsAddressTable[KUSD.address] = { balance: { transferable: '0' } };
+    const wrapper = mount(TradeTicket, { props: { market }, global: { stubs: globalStubs } });
+    expect(wrapper.get('[data-testid="trade-ticket-get-kusd"]').attributes('href')).toBe(`#/swap/XOR/${KUSD.address}`);
+    expect(wrapper.find('[data-testid="trade-ticket-max"]').exists()).toBe(false);
+  });
+
+  it('opens a market from the board with the picked side ready, and starts the next one on YES', async () => {
+    const wrapper = mount(PolkamarktPage, {
+      global: {
+        stubs: {
+          's-button': sButtonStub,
+          's-icon': sIconStub,
+          MarketDetail: true,
+          TradeTicket: defineComponent({
+            props: ['market', 'side'],
+            emits: ['update:side'],
+            template: '<aside class="trade-ticket-stub" @click="$emit(\'update:side\', \'NO\')">{{ side }}</aside>',
+          }),
+          MyPositionsPanel: true,
+          CreateMarketDialog: true,
+        },
+      },
+    });
+    await vi.waitFor(() => expect(wrapper.find('.future-hero__question').exists()).toBe(true));
+
+    await wrapper.get('[data-testid="polkamarkt-hero-no"]').trigger('click');
+    expect(wrapper.get('.trade-ticket-stub').text()).toBe('NO');
+    // Inside the market the hero and the ticket share one choice, in both directions.
+    await wrapper.get('[data-testid="polkamarkt-hero-yes"]').trigger('click');
+    expect(wrapper.get('.trade-ticket-stub').text()).toBe('YES');
+    await wrapper.get('.trade-ticket-stub').trigger('click');
+    expect(wrapper.get('[data-testid="polkamarkt-hero-no"]').attributes('aria-pressed')).toBe('true');
+
+    await wrapper.get('.future-hero__back').trigger('click');
+    await wrapper.get('.future-hero__open').trigger('click');
+    expect(wrapper.get('.trade-ticket-stub').text()).toBe('YES');
   });
 
   it('does not estimate or submit early reports with malformed evidence hashes', async () => {
@@ -1647,10 +1851,7 @@ describe('polkamarkt components', () => {
         props: { market: { ...market, mechanism: 'DynamicPariMutuel' } },
         global: { stubs: globalStubs },
       });
-      const reportTab = wrapper
-        .findAll('.trade-ticket__tabs button')
-        .find((button) => button.text().includes('polkamarkt.modes.report'));
-      await reportTab?.trigger('click');
+      await wrapper.get('[data-testid="early-report-open"]').trigger('click');
       await wrapper.get('[data-testid="early-report-evidence-uri"]').setValue('https://openai.com/news');
       await wrapper.get('[data-testid="early-report-evidence-hash"]').setValue('0x1234');
       await vi.advanceTimersByTimeAsync(301);
@@ -2288,13 +2489,15 @@ describe('polkamarkt components', () => {
         positions: [{ id: 'p1', marketId: 1, marketTitle: market.title, yesShares: 2, noShares: 0 }],
         trades: [{ id: 't1', marketId: 1, marketTitle: market.title, side: 'buy' }],
         account: 'cnAccount',
-        isLoggedIn: true,
+        currentBlock: 100,
       },
       global: { stubs: globalStubs },
     });
 
     expect(wrapper.text()).toContain(market.title);
     expect(wrapper.text()).toContain('polkamarkt.my.createdMarkets');
+    expect(wrapper.get('.my-row [data-polkamarkt-outcome="YES"]').text()).toContain('2');
+    expect(wrapper.find('.my-row [data-polkamarkt-outcome="NO"]').exists()).toBe(false);
   });
 
   it.each(['runtime', 'api', 'indexer'] as const)(
@@ -2606,14 +2809,14 @@ describe('polkamarkt components', () => {
     expect(wrapper.find('.polkamarkt__market-discovery').exists()).toBe(false);
     expect(wrapper.find('.polkamarkt__workspace').exists()).toBe(true);
 
-    await wrapper.get('.polkamarkt__back').trigger('click');
+    await wrapper.get('.future-hero__back').trigger('click');
 
     expect(mocks.routerReplace).toHaveBeenCalledWith({ name: PageNames.Polkamarkt });
     expect(wrapper.find('.polkamarkt__market-discovery').exists()).toBe(true);
     expect(wrapper.find('.polkamarkt__workspace').exists()).toBe(false);
   });
 
-  it('collapses market workspace clutter when the active filter is empty', async () => {
+  it('keeps the board without a workspace when the active filter is empty', async () => {
     mocks.fetchMarkets.mockResolvedValueOnce([{ ...market, id: 'm-closed', chainId: 3, closeBlock: 99 }]);
 
     const wrapper = mount(PolkamarktPage, {
@@ -2635,7 +2838,9 @@ describe('polkamarkt components', () => {
     expect(wrapper.find('.polkamarkt__workspace').exists()).toBe(false);
     expect(wrapper.find('.market-detail-stub').exists()).toBe(false);
     expect(wrapper.find('.trade-ticket-stub').exists()).toBe(false);
-    expect(wrapper.find('.my-positions-stub').exists()).toBe(false);
+    // What the account already holds stays in reach.
+    await vi.waitFor(() => expect(wrapper.find('.my-positions-stub').exists()).toBe(true));
+    expect(wrapper.find('.polkamarkt__how').exists()).toBe(false);
   });
 
   it('keeps direct market routes selectable outside the active filter', async () => {

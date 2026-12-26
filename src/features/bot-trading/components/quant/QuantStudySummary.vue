@@ -172,6 +172,7 @@
         :class="[tone(run.returnPercent), 'hold-' + tone(run.priceChangePercent)]"
       />
     </div>
+    <QuantSelectionSummary :folds="market.folds" :inspection="inspection" :locale="locale" />
   </div>
 </template>
 
@@ -183,6 +184,7 @@ import { useTranslation } from '@/composables/useTranslation';
 import { QUANT_CAPITAL_XOR, type QuantMarketResult } from '@/features/bot-trading/quant-loop';
 import { FPNumber } from '@/lib/substrate/math';
 import QuantEquity from './QuantEquity.vue';
+import QuantSelectionSummary from './QuantSelectionSummary.vue';
 
 defineOptions({ name: 'QuantStudySummary' });
 

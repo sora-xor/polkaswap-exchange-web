@@ -51,20 +51,22 @@ describe('the highest value, from which the loss limit is measured', () => {
   });
 
   it.each([
-    ['once', 1, 'attention', (page: Page) => page.controller.startBot('bot-1', { continueRun: true })],
-    ['again, along with the fault', Infinity, 'running', (page: Page) => page.controller.continueRuns()],
-  ] as const)('is kept when the browser fails to store it %s', async (_name, failures, status, continueRun) => {
+    ['twice, including the retry', 2, 'attention'],
+    ['again, along with the fault', Infinity, 'running'],
+  ] as const)('is kept when the browser fails to store it %s', async (_name, failures, status) => {
     const page = await app.openPage();
     await page.controller.continueRuns();
     app.setPrice(PEAK);
     app.db.failWrites(failures);
     await page.controller.tick();
     app.db.failWrites(0);
-    // The session ended. Two failures leave a record that the page continues without asking.
+    // The session ended. A fault that could not be stored must still prevent an automatic restart.
     expect(page.controller.sessionActiveIds.value).toEqual([]);
     expect(app.bot()!.status).toBe(status);
     app.setPrice(BELOW_PEAK);
-    await continueRun(page);
+    expect(await page.controller.continueRuns()).toEqual([]);
+    expect(result(page)).toEqual({ status: 'attention', outcome: 'active', peak: '110', signed: 0 });
+    await page.controller.startBot('bot-1', { continueRun: true });
     expect(app.bot()!.status).toBe('running');
     app.setPrice(PAST_LIMIT);
     await page.controller.tick();
@@ -73,6 +75,25 @@ describe('the highest value, from which the loss limit is measured', () => {
 });
 
 describe('a new high that a refused start has seen', () => {
+  it('is visible to another window before the wallet answers and still limits its next start', async () => {
+    app = browser(drawdownBot({ status: 'paused' }));
+    const here = await app.openPage();
+    const there = await app.openPage();
+    app.setPrice(PEAK);
+    let observed: string | undefined;
+    here.next.wallet = async () => {
+      const [stored] = await there.storage.listBots();
+      observed = stored.goalState?.peakValue;
+      throw new Error('Cancelled');
+    };
+    await expect(here.controller.startBot('bot-1', { continueRun: true })).rejects.toThrow();
+    expect(observed).toBe('110');
+    app.setPrice(PAST_LIMIT);
+    await expect(there.controller.startBot('bot-1', { continueRun: true })).rejects.toThrow('bots.errors.goalComplete');
+    expect(result(there)).toEqual(endedAtPeakLimit);
+    expect(here.sign).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['the browser fails to store it', async () => app.db.failWrites(1)],
     [
@@ -183,6 +204,7 @@ describe('the activity', () => {
     await page.controller.stopBot('bot-1');
     await page.controller.resetGoal('bot-1');
     vi.setSystemTime(Date.now() + 60_000);
+    await page.controller.tick();
     await page.controller.startBot('bot-1');
     app.setPrice('1.5');
     vi.setSystemTime(Date.now() + 60_000);

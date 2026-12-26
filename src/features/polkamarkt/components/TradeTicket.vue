@@ -3,12 +3,12 @@
     <header class="trade-ticket__header">
       <h2>{{ t('polkamarkt.ticket.title') }}</h2>
       <p v-if="!market">{{ t('polkamarkt.ticket.selectMarket') }}</p>
-      <p v-else>{{ t('polkamarkt.ticket.dpmSubtitle') }}</p>
+      <p v-else-if="mode !== 'claim'">{{ t('polkamarkt.ticket.dpmSubtitle') }}</p>
     </header>
 
-    <div class="trade-ticket__tabs" role="group" :aria-label="t('polkamarkt.ticket.title')">
+    <div v-if="!isReportMode" class="trade-ticket__tabs" role="group" :aria-label="t('polkamarkt.ticket.title')">
       <button
-        v-for="item in modes"
+        v-for="item in tabs"
         :key="item"
         type="button"
         :aria-pressed="mode === item"
@@ -20,71 +20,79 @@
     </div>
 
     <template v-if="market">
+      <div v-if="isReportMode" class="trade-ticket__report-header">
+        <h3>{{ t('polkamarkt.actions.reportEarlyResolution') }}</h3>
+        <button type="button" class="trade-ticket__quiet" data-testid="early-report-back" @click="mode = 'buy'">
+          {{ t('backText') }}
+        </button>
+      </div>
+
       <div v-if="isTradeMode || isReportMode" class="trade-ticket__outcomes">
         <button
+          v-for="side in outcomeOptions"
+          :key="side.outcome"
           type="button"
-          :aria-pressed="outcome === 'YES'"
-          :class="{ active: outcome === 'YES' }"
-          data-polkamarkt-outcome="YES"
-          data-testid="trade-ticket-outcome-yes"
-          @click="outcome = 'YES'"
+          :aria-pressed="outcome === side.outcome"
+          :class="{ active: outcome === side.outcome }"
+          :data-polkamarkt-outcome="side.outcome"
+          :data-testid="`trade-ticket-outcome-${side.outcome.toLowerCase()}`"
+          @click="outcome = side.outcome"
         >
-          <strong>{{ t('polkamarkt.outcomes.yes') }}</strong>
-          <span>{{ yesPriceFormatted }}</span>
-          <small v-if="yesProbabilityFormatted !== '-'">
-            {{ t('polkamarkt.ticket.impliedProbabilityShort', { value: yesProbabilityFormatted }) }}
-          </small>
-        </button>
-        <button
-          type="button"
-          :aria-pressed="outcome === 'NO'"
-          :class="{ active: outcome === 'NO' }"
-          data-polkamarkt-outcome="NO"
-          data-testid="trade-ticket-outcome-no"
-          @click="outcome = 'NO'"
-        >
-          <strong>{{ t('polkamarkt.outcomes.no') }}</strong>
-          <span>{{ noPriceFormatted }}</span>
-          <small v-if="noProbabilityFormatted !== '-'">
-            {{ t('polkamarkt.ticket.impliedProbabilityShort', { value: noProbabilityFormatted }) }}
+          <strong>{{ outcomeText(side.outcome) }}</strong>
+          <span class="trade-ticket__chance"
+            ><bdi dir="ltr">{{ side.chance }}</bdi></span
+          >
+          <small v-if="isTradeMode && side.price">
+            {{ t('polkamarkt.ticket.pricePerShare', { price: side.price }) }}
           </small>
         </button>
       </div>
 
       <div v-if="isTradeMode" class="trade-ticket__form">
-        <label v-if="mode === 'buy'" class="trade-field">
-          <span>{{ t('polkamarkt.ticket.collateralIn', { symbol: collateralSymbol }) }}</span>
-          <input
-            v-model="collateralAmount"
-            class="polkamarkt-input"
-            inputmode="decimal"
-            autocomplete="off"
-            :placeholder="t('polkamarkt.ticket.amountPlaceholder')"
-          />
-        </label>
-        <label v-else class="trade-field">
-          <span>{{ t('polkamarkt.ticket.sharesToSell') }}</span>
-          <input
-            v-model="shares"
-            class="polkamarkt-input"
-            inputmode="decimal"
-            autocomplete="off"
-            :placeholder="t('polkamarkt.ticket.amountPlaceholder')"
-          />
-        </label>
-        <details class="trade-ticket__settings" data-testid="trade-settings">
-          <summary>{{ t('polkamarkt.ticket.settings') }}</summary>
-          <label class="trade-field">
-            <span>{{ t('polkamarkt.ticket.slippage') }}</span>
+        <div class="trade-ticket__amount">
+          <label v-if="mode === 'buy'" class="trade-field">
+            <span>{{ t('polkamarkt.ticket.collateralIn', { symbol: collateralSymbol }) }}</span>
             <input
-              v-model="slippage"
+              v-model="collateralAmount"
               class="polkamarkt-input"
               inputmode="decimal"
               autocomplete="off"
-              :aria-invalid="!isSlippageValid"
+              :placeholder="t('polkamarkt.ticket.amountPlaceholder')"
             />
           </label>
-        </details>
+          <label v-else class="trade-field">
+            <span>{{ t('polkamarkt.ticket.sharesToSell') }}</span>
+            <input
+              v-model="shares"
+              class="polkamarkt-input"
+              inputmode="decimal"
+              autocomplete="off"
+              :placeholder="t('polkamarkt.ticket.amountPlaceholder')"
+            />
+          </label>
+          <div class="trade-ticket__quick">
+            <template v-if="mode === 'buy'">
+              <button v-for="value in QUICK_AMOUNTS" :key="value" type="button" @click="collateralAmount = value">
+                {{ value }}
+              </button>
+            </template>
+            <button
+              v-if="isPositiveCodec(availableAmount)"
+              type="button"
+              data-testid="trade-ticket-max"
+              @click="fillAvailableAmount"
+            >
+              {{ t('buttons.max') }}
+            </button>
+            <span v-if="availableAmount !== null" class="trade-ticket__available" data-testid="trade-ticket-available">
+              {{ availableLabel }}
+            </span>
+          </div>
+          <a v-if="isShortOfKusd" class="trade-ticket__link" :href="GET_KUSD_HREF" data-testid="trade-ticket-get-kusd">
+            {{ t('polkamarkt.ticket.getKusd', { symbol: collateralSymbol }) }}
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
 
       <div v-if="isReportMode" class="trade-ticket__form">
@@ -108,6 +116,16 @@
             data-testid="early-report-evidence-hash"
           />
         </label>
+      </div>
+
+      <div
+        v-if="winningPayout"
+        :class="['trade-ticket__payout', { 'trade-ticket__payout--loss': isPayoutBelowStake }]"
+        data-testid="trade-ticket-payout"
+      >
+        <span>{{ t('polkamarkt.ticket.ifRight', { outcome: outcomeText(outcome) }) }}</span>
+        <strong>{{ winningPayoutLabel }}</strong>
+        <small>{{ t('polkamarkt.ticket.ifRightNote') }}</small>
       </div>
 
       <div class="trade-ticket__quote">
@@ -203,20 +221,19 @@
         {{ submitLabel }}
       </s-button>
 
-      <div v-if="isDpm" class="trade-ticket__curve-helper" data-testid="pricing-curve-ticket-helper">
-        <pricing-curve-position-chart :market="market" compact />
-        <details class="trade-ticket__curve-panel">
-          <summary>{{ t('polkamarkt.curve.howPricesMove') }}</summary>
-          <section class="trade-ticket__curve-explainer">
-            <ol>
-              <li v-for="(step, index) in pricingCurveSteps" :key="step">
-                <span>{{ index + 1 }}</span>
-                <p>{{ step }}</p>
-              </li>
-            </ol>
-          </section>
-        </details>
-      </div>
+      <details v-if="isTradeMode" class="trade-ticket__settings" data-testid="trade-settings">
+        <summary>{{ t('polkamarkt.ticket.settings') }}</summary>
+        <label class="trade-field">
+          <span>{{ t('polkamarkt.ticket.slippage') }}</span>
+          <input
+            v-model="slippage"
+            class="polkamarkt-input"
+            inputmode="decimal"
+            autocomplete="off"
+            :aria-invalid="!isSlippageValid"
+          />
+        </label>
+      </details>
 
       <details class="trade-ticket__holdings" :open="mode === 'sell' || mode === 'claim'">
         <summary>{{ t('polkamarkt.ticket.yourShares') }}</summary>
@@ -235,6 +252,16 @@
           </p>
         </div>
       </details>
+
+      <button
+        v-if="isTradeMode && canReport"
+        type="button"
+        class="trade-ticket__quiet"
+        data-testid="early-report-open"
+        @click="mode = 'report'"
+      >
+        {{ t('polkamarkt.ticket.reportInstead') }}
+      </button>
     </template>
   </aside>
 </template>
@@ -248,24 +275,28 @@ import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { transactionOutcome } from '@/lib/soraneo-wallet/src/composables/transactionHistory';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { Operation } from '@/lib/substrate/sdk/types';
 import { useWalletStore } from '@/stores/wallet';
+import { useMarketLabels } from '../composables/useMarketLabels';
 import {
   applySlippageMinimum,
+  codecToAmountInput,
   formatPolkamarktCodec,
   isPositiveCodec,
   isValidPolkamarktSlippage,
   parsePolkamarktAmount,
 } from '../lib/amounts';
 import {
-  getMarketDisplayStatus,
+  formatMarketProbability,
+  isActiveMarket,
   isClaimableMarketStatus,
   isFinalizedMarket,
   yesNoPricesFromProbability,
 } from '../lib/markets';
-import { isDpmMarket } from '../lib/pricingCurve';
-import PricingCurvePositionChart from './PricingCurvePositionChart.vue';
+import { estimateWinningPayout } from '../lib/payout';
+import { getPricingCurvePosition, isDpmMarket } from '../lib/pricingCurve';
 import '../outcomes.css';
 
 import type { CodecString } from '@/lib/substrate/sdk';
@@ -277,13 +308,17 @@ const props = defineProps<{
   market?: PolkamarktMarket;
   accountPosition?: AccountPosition;
   currentBlock?: number;
+  /** YES or NO as chosen outside the ticket, for example on a market card. */
+  side?: TicketOutcome;
 }>();
 
 const emit = defineEmits<{
   (event: 'submitted'): void;
+  (event: 'update:side', side: TicketOutcome): void;
 }>();
 
 const { t } = useTranslation();
+const { statusLabel } = useMarketLabels();
 const walletStore = useWalletStore();
 const { isLoggedIn, soraAddress, connectSoraWallet } = useInternalConnect();
 const { loading, withNotifications } = useTransaction();
@@ -310,9 +345,12 @@ type TicketReceipt = {
 const ZERO_CODEC = '0';
 const EMPTY_ESTIMATE = '—';
 const EARLY_REPORT_BOND_CODEC = parsePolkamarktAmount('100');
+const ONE_KUSD_CODEC = parsePolkamarktAmount('1');
 const dpmBaseModes: TradeMode[] = ['buy', 'sell', 'report'];
+const QUICK_AMOUNTS = ['5', '25', '100'];
+const GET_KUSD_HREF = `#/swap/XOR/${KUSD.address}`;
 const mode = ref<TradeMode>('buy');
-const outcome = ref<TicketOutcome>('YES');
+const outcome = ref<TicketOutcome>(props.side ?? 'YES');
 const shares = ref('');
 const collateralAmount = ref('');
 const slippage = ref('0.5');
@@ -322,6 +360,8 @@ const quoteLoading = ref(false);
 const error = ref('');
 const dpmQuote = ref<BuyQuote | SellQuote | null>(null);
 const dpmQuoteKey = ref<string | null>(null);
+/** What the quoted purchase would pay if its side wins. Shown only; it never decides whether a trade is allowed. */
+const winningPayout = ref<CodecString | null>(null);
 const claimable = ref<ClaimableInfo | null>(null);
 const claimableLoading = ref(false);
 const claimableError = ref('');
@@ -362,22 +402,28 @@ const marketId = computed(() => props.market?.chainId);
 const runtimeOutcome = computed<PolkamarktOutcome>(() => (outcome.value === 'YES' ? 'Yes' : 'No'));
 const isTradeMode = computed(() => mode.value === 'buy' || mode.value === 'sell');
 const isReportMode = computed(() => mode.value === 'report');
-const isDpm = computed(() => isDpmMarket(props.market));
-const prices = computed(() => yesNoPricesFromProbability(props.market?.probability));
-const marketStatus = computed(() => {
-  const status = getMarketDisplayStatus(props.market, props.currentBlock);
-  if (status?.toLowerCase() === 'closed') return t('polkamarkt.status.closed');
-  if (status?.toLowerCase() === 'early report locked') return t('polkamarkt.status.earlyReportLocked');
-  return status || t('polkamarkt.status.active');
+const marketStatus = computed(() => statusLabel(props.market, props.currentBlock));
+/**
+ * Prices per share. A pari-mutuel curve charges more per share than the outcome's chance, so the chance must not stand
+ * in for the price; it does only for old markets without a curve.
+ */
+const prices = computed(() => {
+  if (!isDpmMarket(props.market)) return yesNoPricesFromProbability(props.market?.probability);
+  const { yesQuote, noQuote } = getPricingCurvePosition(props.market);
+  return { yes: yesQuote, no: noQuote };
 });
-const yesPriceFormatted = computed(() =>
-  formatOutcomePrice(dpmSharePrice(props.market?.marginalYesPriceBps) ?? prices.value.yes)
-);
-const noPriceFormatted = computed(() =>
-  formatOutcomePrice(dpmSharePrice(props.market?.marginalNoPriceBps) ?? prices.value.no)
-);
-const yesProbabilityFormatted = computed(() => formatProbabilityBps(props.market?.impliedYesProbabilityBps));
-const noProbabilityFormatted = computed(() => formatProbabilityBps(props.market?.impliedNoProbabilityBps));
+const outcomeOptions = computed(() => [
+  {
+    outcome: 'YES' as const,
+    chance: formatMarketProbability(props.market?.probability),
+    price: formatOutcomePrice(prices.value.yes),
+  },
+  {
+    outcome: 'NO' as const,
+    chance: formatMarketProbability(props.market?.probability, true),
+    price: formatOutcomePrice(prices.value.no),
+  },
+]);
 const accountKusd = computed(() => walletStore.accountAssetsAddressTable?.[KUSD.address]);
 const accountXor = computed(() => walletStore.accountAssetsAddressTable?.[XOR.address]);
 const sharesCodec = computed(() => parseAmount(shares.value));
@@ -400,6 +446,11 @@ const isClaimModeAvailable = computed(
     isClaimableMarketStatus(claimable.value?.status)
 );
 const modes = computed<TradeMode[]>(() => (isClaimModeAvailable.value ? ['claim'] : [...dpmBaseModes]));
+/** Reporting needs a bond and evidence, so it is a separate step rather than a third way to trade. */
+const tabs = computed(() => modes.value.filter((item) => item !== 'report'));
+const canReport = computed(
+  () => modes.value.includes('report') && Boolean(props.market && isActiveMarket(props.market, props.currentBlock))
+);
 const isTradingFinalized = computed(() =>
   props.market ? isFinalizedMarket(props.market, props.currentBlock) && !isClaimModeAvailable.value : false
 );
@@ -441,6 +492,36 @@ const hasEnoughShares = computed(() => {
   const available = selectedShares.value;
   return BigInt(available || '0') >= BigInt(sharesCodec.value || '0');
 });
+/** What can be spent here: KUSD when buying, shares of the chosen side when selling. Null while it is unknown. */
+const availableAmount = computed<CodecString | null>(() => {
+  if (!isConnected.value) return null;
+  if (mode.value === 'sell') {
+    return claimable.value && !claimableLoading.value && !claimableError.value ? selectedShares.value : null;
+  }
+  return accountKusd.value?.balance?.transferable ?? null;
+});
+const availableLabel = computed(() => {
+  const amount = formatCodec(availableAmount.value ?? ZERO_CODEC);
+  return mode.value === 'sell'
+    ? `${t('polkamarkt.ticket.yourShares')}: ${amount}`
+    : `${t('balanceText')}: ${amount} ${collateralSymbol}`;
+});
+const isShortOfKusd = computed(
+  () => mode.value === 'buy' && isConnected.value && (!hasEnoughKusd.value || availableAmount.value === ZERO_CODEC)
+);
+const winningPayoutLabel = computed(() => {
+  const payout = winningPayout.value;
+  if (!payout) return '';
+  // Two decimals are enough for an estimate, except for amounts below one KUSD.
+  const precision = BigInt(payout) >= BigInt(ONE_KUSD_CODEC) ? 2 : 4;
+  return `≈ ${formatPolkamarktCodec(payout, KUSD.decimals, precision)} ${collateralSymbol}`;
+});
+/** Close to a sure outcome the fee and the curve can cost more than winning returns; the colour says so. */
+const isPayoutBelowStake = computed(() => {
+  const quote = activeDpmQuote.value;
+  if (!winningPayout.value || !quote || !('collateralIn' in quote)) return false;
+  return BigInt(winningPayout.value) < BigInt(quote.collateralIn);
+});
 /** Distinguishes an unavailable estimate from an exact, known XOR shortfall. */
 function getNetworkFeeReason(fee: CodecString | null): string {
   if (!isPositiveCodec(fee)) return unavailableValue(t('networkFeeText'));
@@ -453,12 +534,6 @@ function getNetworkFeeReason(fee: CodecString | null): string {
 }
 const networkFeeReason = computed(() => getNetworkFeeReason(networkFee.value));
 const creatorClaimNetworkFeeReason = computed(() => getNetworkFeeReason(creatorClaimNetworkFee.value));
-const pricingCurveSteps = computed(() => [
-  t('polkamarkt.curve.steps.buy'),
-  t('polkamarkt.curve.steps.moveQuote'),
-  t('polkamarkt.curve.steps.sellBack'),
-  t('polkamarkt.curve.steps.claim'),
-]);
 const receiptStatusLabel = computed(() =>
   receipt.value ? t(`polkamarkt.ticket.txStatus.${receipt.value.status}`) : ''
 );
@@ -658,6 +733,7 @@ function invalidateDpmQuote(): void {
   quoteLoading.value = false;
   dpmQuote.value = null;
   dpmQuoteKey.value = null;
+  winningPayout.value = null;
   networkFee.value = null;
   creatorClaimNetworkFee.value = null;
   error.value = '';
@@ -675,17 +751,19 @@ function formatCodec(value?: CodecString): string {
   return formatPolkamarktCodec(value || '0');
 }
 
+/** An unknown price is left out instead of being shown as zero. */
 function formatOutcomePrice(value?: number): string {
-  return Number.isFinite(value) ? `${(value ?? 0).toFixed(2)} ${collateralSymbol}` : t('polkamarkt.notIndexed');
+  if (value === undefined || !Number.isFinite(value)) return '';
+  return `${value.toFixed(2).replace('.', FPNumber.DELIMITERS_CONFIG.decimal)} ${collateralSymbol}`;
 }
 
-function dpmSharePrice(value?: number): number | undefined {
-  return Number.isFinite(value) ? Math.max(0, Number(value) / 10_000) : undefined;
-}
-
-function formatProbabilityBps(value?: number): string {
-  if (Number.isFinite(value)) return `${(Number(value) / 100).toFixed(2)}%`;
-  return '-';
+/** Fills the amount with everything available, without rounding. */
+function fillAvailableAmount(): void {
+  const amount = availableAmount.value;
+  if (!isPositiveCodec(amount)) return;
+  const natural = codecToAmountInput(amount!);
+  if (mode.value === 'sell') shares.value = natural;
+  else collateralAmount.value = natural;
 }
 
 function unavailableValue(name: string): string {
@@ -925,10 +1003,21 @@ async function refreshClaimable(estimateNetworkFee = false): Promise<void> {
   }
 }
 
+/** Works out the payout beside the quote. A failed read only leaves the estimate out. */
+async function refreshWinningPayout(requestId: number, quote: BuyQuote): Promise<void> {
+  try {
+    const state = await api.polkamarkt.getMarketState(quote.marketId);
+    if (requestId === refreshRequestId) winningPayout.value = estimateWinningPayout(state, quote);
+  } catch {
+    if (requestId === refreshRequestId) winningPayout.value = null;
+  }
+}
+
 async function refreshQuote(): Promise<void> {
   const requestId = ++refreshRequestId;
   dpmQuote.value = null;
   dpmQuoteKey.value = null;
+  winningPayout.value = null;
   networkFee.value = null;
   creatorClaimNetworkFee.value = null;
   error.value = '';
@@ -987,6 +1076,7 @@ async function refreshQuote(): Promise<void> {
         if (requestId !== refreshRequestId || !matchesTradeQuote(nextQuote, amount)) return;
         dpmQuote.value = nextQuote;
         dpmQuoteKey.value = quoteKey;
+        void refreshWinningPayout(requestId, nextQuote);
 
         const fee = await api.polkamarkt.estimateBuyTradeNetworkFee({
           marketId: marketId.value,
@@ -1183,6 +1273,16 @@ watch(
   { immediate: true }
 );
 
+// Synchronous both ways, so a submitted trade always carries the side that is on screen.
+watch(
+  () => props.side,
+  (side) => {
+    if (side) outcome.value = side;
+  },
+  { flush: 'sync' }
+);
+watch(outcome, (side) => emit('update:side', side), { flush: 'sync' });
+
 // Invalidate the owner before debounced reads can reuse or publish another account's funds.
 watch(
   [accountAddress, marketId, isConnected, soraNetwork],
@@ -1252,9 +1352,9 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: $inner-spacing-medium;
   border: 1px solid var(--s-color-base-border-secondary);
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--s-color-utility-surface);
-  padding: $inner-spacing-medium;
+  padding: 20px;
 
   &__header {
     h2 {
@@ -1273,29 +1373,28 @@ onBeforeUnmount(() => {
   &__tabs {
     display: flex;
     min-width: 0;
-    overflow-x: auto;
     border: 1px solid var(--s-color-base-border-secondary);
-    border-radius: var(--s-border-radius-mini);
+    border-radius: 24px;
     background: var(--s-color-utility-body);
-    padding: 2px;
+    padding: 4px;
 
     button {
-      flex: 1 0 auto;
-      min-height: 32px;
-      min-width: 56px;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 40px;
       border: 0;
-      border-radius: var(--s-border-radius-mini);
+      border-radius: 20px;
       background: transparent;
       color: var(--s-color-base-content-secondary);
       cursor: pointer;
       font: inherit;
-      font-size: var(--s-font-size-small);
+      font-size: 15px;
       font-weight: 600;
       padding: 0 $inner-spacing-mini;
 
       &.active {
-        background: var(--s-color-theme-accent);
-        color: var(--s-color-base-on-accent);
+        background: var(--s-color-base-content-primary);
+        color: var(--s-color-utility-surface);
       }
 
       &:focus-visible {
@@ -1313,12 +1412,14 @@ onBeforeUnmount(() => {
     button {
       display: grid;
       gap: 2px;
+      align-content: start;
       min-width: 0;
       border: 1px solid var(--s-color-base-border-secondary);
-      border-radius: var(--s-border-radius-mini);
+      border-radius: 16px;
       background: var(--s-color-utility-surface);
+      font: inherit;
       cursor: pointer;
-      padding: $inner-spacing-small;
+      padding: 12px 14px;
       text-align: start;
       transition:
         border-color 160ms ease,
@@ -1328,10 +1429,14 @@ onBeforeUnmount(() => {
         transition: none;
       }
 
+      &:hover {
+        border-color: currentColor;
+      }
+
       &.active {
         border-color: currentColor;
         box-shadow: inset 0 0 0 1px currentColor;
-        background: color-mix(in srgb, currentColor 8%, var(--s-color-utility-surface));
+        background: color-mix(in srgb, currentColor 10%, var(--s-color-utility-surface));
       }
 
       &:focus-visible {
@@ -1339,28 +1444,148 @@ onBeforeUnmount(() => {
         outline-offset: 2px;
       }
 
+      strong {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
       small {
-        color: inherit;
+        color: var(--s-color-base-content-secondary);
         font-size: var(--s-font-size-mini);
-        line-height: var(--s-line-height-mini);
+        line-height: 1.4;
       }
     }
   }
 
-  &__form {
+  &__chance {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__form,
+  &__amount {
     display: grid;
     gap: $inner-spacing-small;
+    min-width: 0;
+  }
+
+  &__quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    button {
+      min-width: 48px;
+      min-height: 36px;
+      border: 1px solid var(--s-color-base-border-secondary);
+      border-radius: 18px;
+      background: var(--s-color-utility-body);
+      color: var(--s-color-base-content-primary);
+      padding: 0 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--s-color-theme-accent);
+      }
+    }
+  }
+
+  &__available {
+    margin-inline-start: auto;
+    color: var(--s-color-base-content-secondary);
+    font-size: var(--s-font-size-mini);
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  &__link {
+    width: fit-content;
+    color: var(--s-color-theme-accent);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // The one figure people come for: what being right is worth.
+  &__payout {
+    display: grid;
+    gap: 2px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--s-color-status-success-text) 9%, var(--s-color-utility-surface));
+    padding: 14px 16px;
+
+    span,
+    small {
+      color: var(--s-color-base-content-secondary);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    strong {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    &--loss {
+      background: color-mix(in srgb, var(--s-color-status-warning) 14%, var(--s-color-utility-surface));
+    }
+  }
+
+  &__report-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $inner-spacing-small;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+
+  &__quiet {
+    width: fit-content;
+    min-height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--s-color-base-content-secondary);
+    padding: 0;
+    font: inherit;
+    font-size: 13px;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--s-color-theme-accent);
+    }
   }
 
   &__settings,
-  &__holdings,
-  &__curve-panel {
+  &__holdings {
+    margin-block: -6px;
     color: var(--s-color-base-content-secondary);
     font-size: var(--s-font-size-small);
 
     summary {
       cursor: pointer;
-      min-height: 44px;
+      min-height: 40px;
       align-content: center;
 
       &:focus-visible {
@@ -1482,79 +1707,13 @@ onBeforeUnmount(() => {
     }
   }
 
-  &__curve-helper {
-    display: grid;
-    gap: $inner-spacing-small;
-    min-width: 0;
-    border-top: 1px solid var(--s-color-base-border-secondary);
-    padding-top: $inner-spacing-mini;
-  }
-
-  &__curve-panel {
-    min-width: 0;
-  }
-
-  &__curve-explainer {
-    display: grid;
-    gap: $inner-spacing-small;
-    min-width: 0;
-
-    h3 {
-      margin: 0;
-      color: var(--s-color-base-content-secondary);
-      font-size: var(--s-font-size-mini);
-      line-height: var(--s-line-height-mini);
-      text-transform: uppercase;
-    }
-
-    ol {
-      display: grid;
-      gap: $inner-spacing-tiny;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    li {
-      display: flex;
-      gap: $inner-spacing-small;
-      min-width: 0;
-      border: 1px solid var(--s-color-base-border-secondary);
-      border-radius: var(--s-border-radius-mini);
-      background: var(--s-color-utility-surface);
-      padding: $inner-spacing-small;
-      color: var(--s-color-base-content-secondary);
-      font-size: var(--s-font-size-small);
-      line-height: var(--s-line-height-small);
-
-      span {
-        display: inline-flex;
-        flex: 0 0 22px;
-        width: 22px;
-        height: 22px;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid var(--s-color-theme-accent);
-        border-radius: 50%;
-        color: var(--s-color-theme-accent);
-        font-size: var(--s-font-size-mini);
-        font-weight: 700;
-      }
-
-      p {
-        margin: 0;
-        min-width: 0;
-      }
-    }
-  }
-
   &__claim-grid {
     display: grid;
     gap: $inner-spacing-mini;
-    grid-template-columns: 1fr 1fr;
 
-    @include tablet(true) {
-      grid-template-columns: 1fr;
+    // One below the other: the two labels are too long for half a ticket in most languages.
+    :deep(button) {
+      width: 100%;
     }
   }
 
@@ -1584,13 +1743,15 @@ onBeforeUnmount(() => {
 }
 
 .polkamarkt-input {
-  min-height: 48px;
+  min-height: 52px;
   border: 1px solid var(--s-color-base-border-secondary);
-  border-radius: var(--s-border-radius-mini);
+  border-radius: 14px;
   background: var(--s-color-utility-surface);
   color: var(--s-color-base-content-primary);
-  padding: 0 $inner-spacing-small;
+  padding: 0 16px;
   width: 100%;
   box-sizing: border-box;
+  font: inherit;
+  font-size: 18px;
 }
 </style>

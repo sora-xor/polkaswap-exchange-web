@@ -5,14 +5,6 @@
     </div>
 
     <template v-else>
-      <header class="market-detail__header">
-        <div class="market-detail__context">
-          <span>{{ market.category }}</span>
-          <span>{{ marketStatus }}</span>
-        </div>
-        <h1>{{ getMarketQuestion(market.title) }}</h1>
-      </header>
-
       <details class="market-detail__rules" data-testid="market-rules">
         <summary>{{ t('polkamarkt.details.rules') }}</summary>
         <div class="market-detail__rules-content">
@@ -21,7 +13,21 @@
         </div>
       </details>
 
-      <pricing-curve-position-chart v-if="isDpm" :market="market" />
+      <market-outcome-chart :market="market" :points="history" :loading="historyLoading" :closes-at="closesAt">
+        <template #actions>
+          <market-share-widget compact :market="market" :history="history" :current-block="currentBlock" />
+        </template>
+      </market-outcome-chart>
+
+      <div v-if="isDpm" class="market-detail__curve" data-testid="market-curve">
+        <pricing-curve-position-chart :market="market" />
+        <details class="market-detail__steps">
+          <summary>{{ t('polkamarkt.curve.howPricesMove') }}</summary>
+          <ol>
+            <li v-for="step in pricingCurveSteps" :key="step">{{ step }}</li>
+          </ol>
+        </details>
+      </div>
 
       <dl class="market-detail__metrics">
         <div class="market-detail__metric">
@@ -35,17 +41,11 @@
         <div class="market-detail__metric">
           <dt>{{ t('polkamarkt.metrics.closeBlock') }}</dt>
           <dd>
-            {{ market.closeBlock ? Number(market.closeBlock).toLocaleString() : t('polkamarkt.notIndexed') }}
+            {{ market.closeBlock ? Number(market.closeBlock).toLocaleString('en-US') : t('polkamarkt.notIndexed') }}
             <small v-if="closeDate">{{ closeDate }}</small>
           </dd>
         </div>
       </dl>
-
-      <market-outcome-chart :market="market" :points="history" :loading="historyLoading">
-        <template #actions>
-          <market-share-widget compact :market="market" :history="history" :current-block="currentBlock" />
-        </template>
-      </market-outcome-chart>
 
       <div class="market-detail__sections">
         <details class="market-detail__section">
@@ -161,14 +161,18 @@
 </template>
 
 <script setup lang="ts">
-/** Keeps the market question scannable while exposing the complete on-chain rules before trading. */
+/**
+ * Everything behind a market's question: the complete on-chain rules, how its chance moved, how its price is set, and
+ * the raw chain facts. The question itself is the heading of the page's hero.
+ */
 import { computed } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
+import { useMarketLabels } from '../composables/useMarketLabels';
 import { POLKAMARKT_COLLATERAL_ASSET } from '../consts';
-import { calculateApproximateCloseDate, formatApproximateCloseDate, getMarketDisplayStatus } from '../lib/markets';
+import { formatMarketTime } from '../lib/marketDates';
+import { isActiveMarket } from '../lib/markets';
 import { isDpmMarket } from '../lib/pricingCurve';
-import { getMarketQuestion } from '../lib/marketQuestion';
 import MarketOutcomeChart from './MarketOutcomeChart.vue';
 import MarketShareWidget from './MarketShareWidget.vue';
 import PricingCurvePositionChart from './PricingCurvePositionChart.vue';
@@ -183,19 +187,22 @@ const props = defineProps<{
 }>();
 
 const { t } = useTranslation();
+const { closeDate: expectedClose, language } = useMarketLabels();
 const collateralSymbol = POLKAMARKT_COLLATERAL_ASSET.symbol;
 
 const isDpm = computed(() => isDpmMarket(props.market));
-const marketStatus = computed(() => {
-  const status = getMarketDisplayStatus(props.market, props.currentBlock);
-  if (status?.toLowerCase() === 'closed') return t('polkamarkt.status.closed');
-  if (status?.toLowerCase() === 'early report locked') return t('polkamarkt.status.earlyReportLocked');
-  return status || t('polkamarkt.status.active');
-});
-const closeDate = computed(() => {
-  const date = calculateApproximateCloseDate(props.currentBlock ?? 0, props.market?.closeBlock);
-  return date ? formatApproximateCloseDate(date) : '';
-});
+const approximateClose = computed(() => expectedClose(props.market, props.currentBlock));
+const closeDate = computed(() => formatMarketTime(approximateClose.value, language.value));
+/** The chart draws the time left only while the result is still open and the chain's current block is known. */
+const closesAt = computed(() =>
+  props.market && isActiveMarket(props.market, props.currentBlock) ? approximateClose.value?.getTime() : undefined
+);
+const pricingCurveSteps = computed(() => [
+  t('polkamarkt.curve.steps.buy'),
+  t('polkamarkt.curve.steps.moveQuote'),
+  t('polkamarkt.curve.steps.sellBack'),
+  t('polkamarkt.curve.steps.claim'),
+]);
 const isUrl = (value?: string): boolean => /^https?:\/\//i.test(value ?? '');
 
 const formatUsd = (value: number): string =>
@@ -212,6 +219,9 @@ const formatStateAmount = (value?: number, unit = ''): string =>
 
 <style lang="scss" scoped>
 .market-detail {
+  display: grid;
+  grid-template-columns: #{'minmax(0, 1fr)'};
+  gap: 20px;
   min-width: 0;
 
   &__empty {
@@ -225,42 +235,23 @@ const formatStateAmount = (value?: number, unit = ''): string =>
     padding: $inner-spacing-big;
   }
 
-  &__header {
-    display: flex;
-    flex-direction: column;
-    gap: $inner-spacing-mini;
-    margin-bottom: $inner-spacing-small;
-
-    h1 {
-      margin: 0;
-      font-size: var(--s-heading3-font-size);
-      line-height: 1.35;
-      letter-spacing: 0;
-      overflow-wrap: anywhere;
-    }
-  }
-
-  &__context {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: $inner-spacing-small;
-    color: var(--s-color-base-content-secondary);
-    font-size: var(--s-font-size-mini);
-
-    span + span::before {
-      content: '\00b7';
-      margin-inline-end: $inner-spacing-small;
-    }
+  &__rules,
+  &__curve {
+    border: 1px solid var(--s-color-base-border-secondary);
+    border-radius: 20px;
+    background: var(--s-color-utility-surface);
+    padding: 20px;
   }
 
   &__rules {
-    margin-bottom: $inner-spacing-big;
+    padding-block: 8px;
+  }
 
+  &__rules,
+  &__steps {
     summary {
-      width: fit-content;
-      min-height: 36px;
-      padding-block: $inner-spacing-mini;
+      min-height: 44px;
+      align-content: center;
       color: var(--s-color-theme-accent);
       font-weight: 600;
       cursor: pointer;
@@ -268,16 +259,28 @@ const formatStateAmount = (value?: number, unit = ''): string =>
 
       &:focus-visible {
         outline: 2px solid var(--s-color-theme-accent);
-        outline-offset: 4px;
+        outline-offset: 2px;
       }
+    }
+  }
+
+  &__steps {
+    margin-top: $inner-spacing-small;
+
+    ol {
+      display: grid;
+      gap: $inner-spacing-mini;
+      margin: 0;
+      padding-inline-start: 20px;
+      color: var(--s-color-base-content-secondary);
+      font-size: var(--s-font-size-small);
+      line-height: 1.6;
     }
   }
 
   &__rules-content {
     max-width: 78ch;
-    margin-top: $inner-spacing-mini;
-    padding-inline-start: $inner-spacing-medium;
-    border-inline-start: 2px solid var(--s-color-base-border-secondary);
+    padding-bottom: $inner-spacing-small;
     color: var(--s-color-base-content-secondary);
     line-height: 1.7;
     overflow-wrap: anywhere;
@@ -296,8 +299,8 @@ const formatStateAmount = (value?: number, unit = ''): string =>
     display: flex;
     flex-wrap: wrap;
     gap: $inner-spacing-medium $inner-spacing-big;
-    margin: $inner-spacing-medium 0 $inner-spacing-big;
-    padding-bottom: $inner-spacing-small;
+    margin: 0;
+    padding-inline: 4px;
   }
 
   &__metric {

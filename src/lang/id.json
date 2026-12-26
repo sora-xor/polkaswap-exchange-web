@@ -682,7 +682,8 @@
             "trainingCandidate": "Hasil pelatihan",
             "unlockResume": "Buka kunci kampanye",
             "walletPassword": "Kata sandi dompet",
-            "walletRequired": "Hubungkan dompet SORA bawaan untuk menyetujui perdagangan langsung."
+            "walletRequired": "Hubungkan dompet SORA bawaan untuk menyetujui perdagangan langsung.",
+            "memberNote": "Bot ini berjalan dalam kampanye. Jeda atau tutup kampanye itu di “Temukan”."
         },
         "drawdown": "Penurunan maksimum",
         "durationMinutes": "Durasi sesi (menit)",
@@ -731,7 +732,8 @@
             "transaction": "Transaksi gagal. Biaya jaringan yang dikenakan tercatat dalam buku transaksi.",
             "wallet": "Hubungkan dompet yang sesuai dan buka akun yang ada untuk memulai.",
             "elsewhere": "Bot ini sedang berjalan di tab Polkaswap lain. Gunakan tab itu atau tutup dulu.",
-            "runEnded": "Sesi ini sudah berakhir. Mulai sesi baru sebagai gantinya."
+            "runEnded": "Sesi ini sudah berakhir. Mulai sesi baru sebagai gantinya.",
+            "noProgress": "Bot di tab ini tidak mengalami kemajuan selama 3 menit. Perdagangan dan penjualan yang menutup posisi mungkin terlambat. Periksa apakah ada permintaan terbuka di dompet Anda dan periksa koneksi Anda. Jika pesan ini tidak hilang, muat ulang tab dan periksa apakah ada pesanan yang belum selesai sebelum Anda berdagang lagi."
         },
         "events": {
             "aiRequired": "Menunggu usulan AI",
@@ -747,6 +749,8 @@
             "noAllocation": "Tidak ada token yang dialokasikan untuk transaksi ini",
             "noData": "Menunggu data pasar",
             "noSignal": "Tidak ada sinyal perdagangan",
+            "orderExpired": "Pesanan kedaluwarsa sebelum masuk ke blok. Tidak ada penukaran atau biaya.",
+            "orderPending": "Pesanan terkirim. Menunggu jaringan memfinalisasinya.",
             "paused": "Perdagangan dijeda",
             "quoteSkipped": "Penawaran tidak mencapai target. Tidak ada penukaran atau biaya.",
             "scheduled": "Pembelian terjadwal",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "Perubahan harga {window} jam di bawah {value}%",
                 "sell": "Jual saat"
             },
+            "selection": {
+                "activity": "Kurang dari {min} transaksi",
+                "consistency": "Untung di kurang dari {min} dari {total} periode pelatihan",
+                "explanation": "Setiap strategi yang ditolak dihitung satu kali pada pemeriksaan pertama yang gagal dilaluinya berdasarkan data sebelumnya.",
+                "profit": "Tidak ada laba setelah dipotong biaya",
+                "title": "Alasan penolakan strategi"
+            },
             "session": {
                 "label": "Jalankan selama",
                 "option": "{count} hari",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "Berdasarkan harga tersimpan · {time}",
             "signalLive": "Diperiksa {time}",
+            "smartSimulation": {
+                "carry": "Dampak berkelanjutan",
+                "cash": "Rata-rata imbal hasil setelah biaya",
+                "cost": "Rata-rata biaya",
+                "cycles": "Siklus beli dan jual yang selesai",
+                "delay": "Penundaan eksekusi dari {min} detik hingga {max} menit",
+                "failures": "Pertukaran gagal yang dikenai biaya",
+                "idle": "Sesi tanpa transaksi",
+                "liquidity": "Simulasi pertama mengatur ulang pool setiap kali ada pengamatan. Simulasi kedua mempertahankan dampak transaksi hingga cadangan berubah.",
+                "open": "Posisi yang belum dijual",
+                "ordinary": "Pool diatur ulang",
+                "sample": "{sessions} sesi dompet, masing-masing berlangsung {days} hari dengan saldo awal {capital} XOR. Sesi tanpa transaksi dihitung dari {approved} sesi yang disetujui.",
+                "scope": "{scenarios} skenario dengan {starts} tanggal mulai. Imbal hasil tidak mencakup DAI yang belum dijual.",
+                "through": "Data hingga {date}",
+                "title": "Simulasi Smart (versi sebelumnya)"
+            },
             "status": {
                 "error": "Tidak dapat memuat hasil uji.",
                 "fees": "Memeriksa biaya jaringan saat ini…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "Cerdas menggabungkan empat strategi dan menyesuaikan ukuran pesanan dengan kondisi pasar dan biaya.",
-                    "name": "Cerdas"
+                    "name": "Cerdas (versi sebelumnya)"
                 },
                 "swing-premium": {
                     "idea": "Memakai kuartil atas harga terkini. Saat rentang harian mencapai 12%, hanya data 24 jam terakhir yang dipakai. Saat rentang mencapai 50%, dibutuhkan diskon lebih besar.",
@@ -2063,6 +2090,14 @@
             "risk": "Menjelang akhir sesi, Cerdas dapat menjual dengan kerugian hingga 25% dari nilai pesanan. Anda mungkin masih memegang DAI yang belum terjual dan bisa rugi lebih besar.",
             "splitRisk": "Smart dapat menjual pembelian pertama dalam dua tahap dan membayar biaya jaringan tambahan.",
             "start": "Mulai perdagangan otomatis"
+        },
+        "smartPair": {
+            "buys": "Cerdas memeriksa pasar sekali per jam dan hanya memegang satu posisi dalam satu waktu. Cerdas hanya membeli jika kembalinya harga ke rata-rata 48 jam akan menutup nilai pesanan, semua biaya, dan tambahan 3%. Pesanan sebesar 1 hingga 8 XOR, tergantung penurunan harga dan ukuran pool. Pembelian berhenti 2 hari sebelum sesi berakhir. Penurunan tajam jarang terjadi, jadi sesi bisa berakhir tanpa transaksi.",
+            "choose": "Token yang ditukar dengan XOR",
+            "intro": "Cerdas membeli {symbol} dengan XOR setelah harga turun tajam dan menjualnya saat harga kembali ke rata-rata 48 jam.",
+            "name": "Cerdas",
+            "risk": "Tidak ada stop-loss. Jika harga tidak pulih sebelum sesi berakhir, token tetap Anda pegang dan Anda bisa kehilangan sebagian besar nilainya.",
+            "sells": "Cerdas menjual seluruh posisi sekaligus saat harga kembali ke rata-rata 48 jam dan penjualan menutup nilai pesanan, semua biaya, dan tambahan 3%. Penjualan yang akan menggerakkan harga lebih dari 14% harus menunggu. Biaya pembelian yang gagal tidak dihitung."
         },
         "start": "Mulai",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "Pasar {count} cocok dengan filter saat ini",
             "title": "Pasar",
             "trending": "Volume",
-            "viewMarket": "Lihat pasar"
+            "viewMarket": "Lihat pasar",
+            "all": "Semua pasar",
+            "onlyOpen": "Ini satu-satunya pasar yang buka saat ini.",
+            "closesAround": "Ditutup sekitar {date}",
+            "closed": "Pasar yang ditutup"
         },
         "metrics": {
             "closeBlock": "Tutup blok",
@@ -4153,7 +4192,7 @@
         },
         "status": {
             "active": "Aktif",
-            "closed": "Closed",
+            "closed": "Ditutup",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Bagian Anda"
+            "yourShares": "Bagian Anda",
+            "pricePerShare": "{price} per bagian",
+            "ifRight": "Anda dapat jika {outcome} menang",
+            "ifRightNote": "Perkiraan. Transaksi berikutnya mengubahnya.",
+            "getKusd": "Dapatkan {symbol}",
+            "reportInstead": "Hasilnya sudah diketahui? Laporkan"
         },
         "units": {
             "bytes": "byte",
             "shares": "saham"
+        },
+        "how": {
+            "choose": "Pilih pertanyaan tentang masa depan.",
+            "pick": "Pilih {yes} atau {no} dan bayar dengan {symbol}. Anda bisa menjual lagi sebelum pasar ditutup.",
+            "paid": "Jika Anda benar, Anda berbagi {symbol} di pasar dengan semua orang lain yang benar.",
+            "title": "Cara kerjanya"
+        },
+        "future": {
+            "caption": "Setiap garis adalah satu kemungkinan masa depan. {count} dari 100 berakhir di {outcome}.",
+            "unknown": "Peluang untuk pasar ini belum tersedia.",
+            "pick": "Pilih {outcome}"
+        },
+        "history": {
+            "title": "Peluang dari waktu ke waktu"
         }
     },
     "pool": {

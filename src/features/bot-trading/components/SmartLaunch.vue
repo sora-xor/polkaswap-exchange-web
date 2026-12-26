@@ -5,13 +5,33 @@
         <div class="launch-pair">
           <span class="coins" aria-hidden="true">
             <img :src="xorLogo" width="40" height="40" alt="" />
-            <img :src="daiLogo" width="40" height="40" alt="" />
+            <img v-if="token.symbol === DAI.symbol" :src="daiLogo" width="40" height="40" alt="" />
+            <TokenLogo v-else :key="token.address" class="coin" :token="token as never" />
           </span>
-          <h2 :id="title" dir="ltr">XOR / DAI</h2>
-          <span v-if="smart" class="launch-impact">{{ t('bots.quant.consent.impact', { value: impactCeiling }) }}</span>
+          <h2 :id="title" dir="ltr">XOR / {{ token.symbol }}</h2>
+          <span v-if="smart" class="launch-impact">{{
+            t('bots.quant.consent.impact', { value: PAIR_IMPACT_PERCENT })
+          }}</span>
         </div>
+        <fieldset v-if="smart" class="launch-tokens" data-testid="smart-pair" :disabled="busy || preparing">
+          <legend>{{ t('bots.smartPair.choose') }}</legend>
+          <label
+            v-for="asset in PAIR_ASSETS"
+            :key="asset.address"
+            :class="{ selected: asset === pair, unavailable: unavailable.includes(asset.address) }"
+          >
+            <input
+              v-model="pair"
+              type="radio"
+              :name="group"
+              :value="asset"
+              :disabled="unavailable.includes(asset.address)"
+            />
+            <span dir="ltr">{{ asset.symbol }}</span>
+          </label>
+        </fieldset>
         <p :id="description" aria-live="polite">
-          {{ t(smart ? 'bots.smartLaunch.intro' : `bots.studio.recipes.${recipe}.idea`) }}
+          {{ smart ? t('bots.smartPair.intro', { symbol: token.symbol }) : t(`bots.studio.recipes.${recipe}.idea`) }}
         </p>
         <dl>
           <div>
@@ -37,7 +57,7 @@
             </dd>
           </div>
         </dl>
-        <form class="launch-actions" @submit.prevent="!busy && !preparing && emit('review', recipe)">
+        <form class="launch-actions" @submit.prevent="!busy && !preparing && !blocked && emit('review', recipe, token)">
           <label>
             <span>{{ t('bots.strategy') }}</span>
             <select
@@ -47,17 +67,20 @@
               :disabled="busy || preparing"
             >
               <option v-for="{ id } in LIVE_PRESETS" :key="id" :value="id">
-                {{ t(`bots.studio.recipes.${id}.name`) }}
+                {{ t(launchNameKey(id)) }}
               </option>
             </select>
           </label>
-          <button type="submit" class="primary" data-testid="smart-start" :disabled="busy || preparing">
+          <button type="submit" class="primary" data-testid="smart-start" :disabled="busy || preparing || blocked">
             {{ t(preparing ? 'bots.quant.preparing' : 'bots.smartLaunch.start') }}
           </button>
           <button v-if="preparing" type="button" data-testid="smart-cancel" @click="emit('cancel')">
             {{ t('bots.startFlow.cancel') }}
           </button>
         </form>
+        <p v-if="blocked" role="status" data-testid="smart-unavailable">
+          {{ t('bots.playground.historyUnavailable') }}
+        </p>
         <slot name="feedback" />
       </div>
       <QuantGlassArt class="launch-art" :active="preparing" />
@@ -65,47 +88,56 @@
     <div class="launch-notes">
       <div>
         <p>{{ t('bots.liveNote') }} {{ t('bots.quant.steps.live.text') }}</p>
-        <p v-if="smart">{{ t('bots.smartLaunch.risk') }} {{ t('bots.smartLaunch.depthRisk') }}</p>
+        <p v-if="smart">{{ t('bots.smartPair.risk') }}</p>
       </div>
       <details v-if="smart" class="launch-terms">
         <summary>{{ t('bots.tradingLimits') }}</summary>
-        <p
-          v-for="(term, index) in t('bots.studio.smartTwentyTwoTarget').split('\n\n')"
-          :key="index"
-          data-testid="smart-launch-term"
-        >
-          {{ term }}
-        </p>
-        <p>{{ t('bots.studio.smartTenLiquidity') }} {{ t('bots.studio.smartElevenRisk') }}</p>
+        <p v-for="term in quoteTermKeys(PAIR_POLICY)" :key="term" data-testid="smart-launch-term">{{ t(term) }}</p>
       </details>
     </div>
   </section>
 </template>
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, ref, shallowRef, useId } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 import xorLogo from '@/lib/soramitsu-ui/icons/icomoon/finance-XOR-16.svg?url';
 import daiLogo from '@/assets/img/dai-coin.svg?url';
+import { DAI } from '@/lib/substrate/sdk/assets/consts';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import QuantGlassArt from './quant/QuantGlassArt.vue';
 import { QUANT_CAPITAL_XOR, QUANT_FEE_BUDGET_XOR } from '../quant-loop';
-import { LIVE_BASE, LIVE_PRESETS, launchDays } from '../smart-launch';
-import { fromCodec } from '../amounts';
-import { SMART_SALE_LIMIT_BPS } from '../quote-target';
+import { LIVE_BASE, LIVE_PRESETS, launchDays, launchNameKey } from '../smart-launch';
+import { PAIR_ASSETS, PAIR_IMPACT_PERCENT, PAIR_MAX_ORDER_XOR, PAIR_POLICY } from '../pair-policy';
+import { quoteTermKeys } from '../quote-target';
 import { STUDIO_SMART_RECIPE, normalizeStudioState, studioCandidate, type StudioRecipeId } from '../quant-studio';
+import type { BotAsset } from '../types';
 
-/** Choose an XOR / DAI preset and request a review. The coin artwork is independent of wallet and study data. */
-defineProps<{ busy: boolean; preparing: boolean }>();
-const emit = defineEmits<{ review: [id: StudioRecipeId]; cancel: [] }>();
+/** Choose a pair and a strategy, then request a review. Smart trades every listed token, the standard rules only DAI. */
+const props = withDefaults(
+  defineProps<{
+    busy: boolean;
+    preparing: boolean;
+    /** Addresses of listed tokens that have no usable pool on this network now. */
+    unavailable?: string[];
+  }>(),
+  { unavailable: () => [] }
+);
+const emit = defineEmits<{ review: [id: StudioRecipeId, token: BotAsset]; cancel: [] }>();
 const { t } = useTranslation();
 const title = useId();
 const description = useId();
+const group = useId();
+// Shallow, so that the choice stays the listed token itself: it is compared above and saved with the bot.
+const pair = shallowRef<BotAsset>(PAIR_ASSETS[0]);
 const recipe = ref<StudioRecipeId>(STUDIO_SMART_RECIPE);
 const smart = computed(() => recipe.value === STUDIO_SMART_RECIPE);
-// The pre-quote card shows the outer ceiling. The wallet review also shows the actual buy limit.
-const impactCeiling = fromCodec(SMART_SALE_LIMIT_BPS.toString(), 2);
+const token = computed(() => (smart.value ? pair.value : PAIR_ASSETS[0]));
+const blocked = computed(() => props.unavailable.includes(token.value.address));
 const days = computed(() => launchDays(recipe.value));
-const amount = computed(
-  () => studioCandidate(normalizeStudioState({ recipe: recipe.value, values: { amount: LIVE_BASE } })).amount
+const amount = computed(() =>
+  smart.value
+    ? PAIR_MAX_ORDER_XOR
+    : studioCandidate(normalizeStudioState({ recipe: recipe.value, values: { amount: LIVE_BASE } })).amount
 );
 </script>
 <style scoped lang="scss">
@@ -150,8 +182,74 @@ const amount = computed(
     background: var(--bot-surface);
     box-shadow: 0 0 0 2px var(--bot-surface);
   }
-  .coins img + img {
+  .coins .coin {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bot-surface);
+    box-shadow: 0 0 0 2px var(--bot-surface);
+    :deep(.asset-logo) {
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .coins > * + * {
     margin-inline-start: -8px;
+  }
+  .launch-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    legend {
+      padding: 0;
+      margin-bottom: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--bot-muted);
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      min-height: 44px;
+      padding-inline: 16px;
+      border: 1px solid var(--bot-border);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    label::after {
+      content: none;
+    }
+    label span {
+      font-size: 15px;
+      font-weight: 600;
+      color: inherit;
+    }
+    label.selected {
+      border-color: var(--bot-accent);
+      background: var(--bot-recess);
+      box-shadow: inset 0 0 0 1px var(--bot-accent);
+    }
+    label:focus-within {
+      outline: 2px solid var(--bot-accent);
+      outline-offset: 3px;
+    }
+    input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+  }
+  .launch-tokens:disabled label,
+  .launch-tokens label.unavailable {
+    cursor: default;
+    opacity: 0.55;
   }
   h2 {
     font-size: clamp(24px, 3cqi, 32px);
@@ -330,7 +428,8 @@ const amount = computed(
     .launch-pair {
       gap: 6px 10px;
     }
-    .coins img {
+    .coins img,
+    .coins .coin {
       width: 32px;
       height: 32px;
     }

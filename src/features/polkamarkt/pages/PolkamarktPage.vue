@@ -1,82 +1,93 @@
 <template>
-  <main class="polkamarkt">
-    <section class="polkamarkt__top">
+  <main ref="pageTop" class="polkamarkt">
+    <section v-if="shouldShowMarketBoard" class="polkamarkt__top">
       <div>
         <h1>{{ t('pageTitle.Polkamarkt') }}</h1>
         <p>{{ t('polkamarkt.pageSubtitle') }}</p>
       </div>
-      <div class="polkamarkt__actions">
-        <s-button type="secondary" size="small" @click="createDialogVisible = true">
-          {{ t('polkamarkt.actions.createMarket') }}
-        </s-button>
-      </div>
+      <s-button type="secondary" size="small" @click="createDialogVisible = true">
+        {{ t('polkamarkt.actions.createMarket') }}
+      </s-button>
     </section>
 
-    <section v-if="shouldShowMarketBoard" class="polkamarkt__market-discovery">
-      <market-list
-        v-model:search="search"
-        v-model:category="category"
-        v-model:status="status"
-        v-model:mine-only="mineOnly"
+    <future-sight-hero
+      :market="heroMarket"
+      :current-block="currentBlock"
+      :loading="marketsLoading"
+      :detail="!shouldShowMarketBoard"
+      :side="ticketSide"
+      :pulse="futurePulse"
+      @back="returnToMarketBoard"
+      @open="selectMarket($event)"
+      @pick="pickSide"
+    />
+
+    <template v-if="shouldShowMarketBoard">
+      <ol v-if="!hasAccountActivity" class="polkamarkt__how" :aria-label="t('polkamarkt.how.title')">
+        <li>{{ t('polkamarkt.how.choose') }}</li>
+        <li>{{ t('polkamarkt.how.pick', howParams) }}</li>
+        <li>{{ t('polkamarkt.how.paid', howParams) }}</li>
+      </ol>
+      <my-positions-panel
+        v-else
         :markets="markets"
-        :selected-id="selectedMarket?.id"
+        :positions="positions"
+        :trades="trades"
         :account="accountAddress"
         :current-block="currentBlock"
-        :loading="marketsLoading"
-        @select="selectMarket"
-        @refresh="refreshMarkets"
+        @select="selectMarket($event)"
+        @open-position="selectPositionMarket"
       />
-    </section>
 
-    <section v-else class="polkamarkt__detail">
-      <s-button
-        class="polkamarkt__back"
-        type="action"
-        size="small"
-        alternative
-        :tooltip="t('backText')"
-        :aria-label="t('backText')"
-        @click="returnToMarketBoard"
-      >
-        <s-icon name="arrows-chevron-left-rounded-24" size="24"></s-icon>
-      </s-button>
-
-      <p v-if="marketsLoading && !selectedMarket" class="polkamarkt__detail-state">
-        {{ t('polkamarkt.loadingMarkets') }}
-      </p>
-      <p v-else-if="!selectedMarket" class="polkamarkt__detail-state">
-        {{ t('polkamarkt.noMarkets') }}
-      </p>
-
-      <section v-else class="polkamarkt__workspace">
-        <market-detail
-          :market="selectedMarket"
-          :history="marketHistory"
-          :history-loading="marketHistoryLoading"
+      <section class="polkamarkt__market-discovery">
+        <market-list
+          v-model:search="search"
+          v-model:category="category"
+          v-model:status="status"
+          v-model:mine-only="mineOnly"
+          :markets="markets"
+          :selected-id="selectedMarket?.id"
+          :featured-id="heroMarket?.id"
+          :account="accountAddress"
           :current-block="currentBlock"
+          :loading="marketsLoading"
+          @select="selectMarket($event)"
+          @pick="pickSide"
+          @refresh="refreshMarkets"
         />
+      </section>
+    </template>
+
+    <template v-else-if="selectedMarket">
+      <section class="polkamarkt__workspace">
+        <!-- First in reading order and on narrow screens: people open a market to trade it. -->
         <trade-ticket
+          v-model:side="ticketSide"
+          class="polkamarkt__ticket"
           :market="selectedMarket"
           :account-position="selectedPosition"
           :current-block="currentBlock"
           @submitted="handleTransactionSubmitted"
         />
+        <market-detail
+          class="polkamarkt__market"
+          :market="selectedMarket"
+          :history="marketHistory"
+          :history-loading="marketHistoryLoading"
+          :current-block="currentBlock"
+        />
       </section>
-    </section>
-
-    <my-positions-panel
-      v-if="shouldShowAccountActivity"
-      :markets="markets"
-      :positions="positions"
-      :trades="trades"
-      :account="accountAddress"
-      :current-block="currentBlock"
-      :is-logged-in="isConnected"
-      :loading="activityLoading"
-      @connect="connectSoraWallet"
-      @select="selectMarket"
-      @open-position="selectPositionMarket"
-    />
+      <my-positions-panel
+        v-if="hasAccountActivity"
+        :markets="markets"
+        :positions="positions"
+        :trades="trades"
+        :account="accountAddress"
+        :current-block="currentBlock"
+        @select="selectMarket($event)"
+        @open-position="selectPositionMarket"
+      />
+    </template>
 
     <p v-if="marketsError" class="polkamarkt__error">{{ marketsError }}</p>
     <p v-if="activityError" class="polkamarkt__error">{{ activityError }}</p>
@@ -98,7 +109,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useInternalConnect } from '@/composables/useInternalConnect';
@@ -106,15 +117,18 @@ import { useTranslation } from '@/composables/useTranslation';
 import { IndexerType, PageNames } from '@/consts';
 import { useSettingsStore } from '@/stores/settings';
 import CreateMarketDialog from '../components/CreateMarketDialog.vue';
+import FutureSightHero from '../components/FutureSightHero.vue';
 import MarketDetail from '../components/MarketDetail.vue';
 import MarketList from '../components/MarketList.vue';
 import MyPositionsPanel from '../components/MyPositionsPanel.vue';
 import TradeTicket from '../components/TradeTicket.vue';
+import { POLKAMARKT_COLLATERAL_ASSET } from '../consts';
 import { fetchPolkamarktAccountActivity } from '../services/accountActivity';
 import { fetchPolkamarktMarketHistory } from '../services/marketHistory';
 import { fetchPolkamarktMarkets } from '../services/markets';
+import { rankHotPolkamarktMarkets } from '../lib/markets';
 
-import type { AccountPosition, AccountTrade, MarketHistoryPoint, PolkamarktMarket } from '../types';
+import type { AccountPosition, AccountTrade, MarketHistoryPoint, PolkamarktMarket, TicketOutcome } from '../types';
 import type { MarketCategory, MarketStatusFilter } from '../consts';
 import type { ApiPromise } from '@polkadot/api';
 
@@ -126,13 +140,12 @@ const { t } = useTranslation();
 const router = useRouter();
 const route = useRoute();
 const settingsStore = useSettingsStore();
-const { isLoggedIn, soraAddress, connectSoraWallet } = useInternalConnect();
+const { isLoggedIn, soraAddress } = useInternalConnect();
 const POLKAMARKT_RUNTIME_ENDPOINT_FALLBACK = 'wss://ws.mof.sora.org';
 
 const markets = ref<PolkamarktMarket[]>([]);
 const marketsLoading = ref(false);
 const marketsError = ref('');
-const activityLoading = ref(false);
 const activityError = ref('');
 const positions = ref<AccountPosition[]>([]);
 const trades = ref<AccountTrade[]>([]);
@@ -144,6 +157,11 @@ const category = ref<MarketCategory | 'all'>('all');
 const status = ref<MarketStatusFilter>('active');
 const mineOnly = ref(false);
 const createDialogVisible = ref(false);
+const pageTop = ref<HTMLElement | null>(null);
+/** The side chosen in the hero, on a card or in the ticket; all three show the same choice. */
+const ticketSide = ref<TicketOutcome>('YES');
+/** Counts the moments that send a wave of light through the futures: opening a market and a confirmed trade. */
+const futurePulse = ref(0);
 
 type MaybeValue<T> = T | { value: T };
 
@@ -180,8 +198,25 @@ const selectedMarket = computed(() => {
   return undefined;
 });
 const shouldShowMarketBoard = computed(() => !selectedMarketId.value);
-const shouldShowMarketWorkspace = computed(() => Boolean(selectedMarket.value));
-const shouldShowAccountActivity = computed(() => shouldShowMarketWorkspace.value || status.value !== 'active');
+const howParams = computed(() => ({
+  yes: t('polkamarkt.outcomes.yes'),
+  no: t('polkamarkt.outcomes.no'),
+  symbol: POLKAMARKT_COLLATERAL_ASSET.symbol,
+}));
+/** Inside a market the hero is its heading; on the board it features the most active open market. */
+const heroMarket = computed(() =>
+  shouldShowMarketBoard.value ? rankHotPolkamarktMarkets(markets.value, currentBlock.value)[0] : selectedMarket.value
+);
+/** The account panel appears once there is something of the user's to show, instead of asking them to connect. */
+const hasAccountActivity = computed(() => {
+  const account = accountAddress.value.toLowerCase();
+  if (!isConnected.value || !account) return false;
+  return Boolean(
+    positions.value.length ||
+    trades.value.length ||
+    markets.value.some((market) => market.creator?.toLowerCase() === account)
+  );
+});
 
 const selectedPosition = computed(() => {
   const marketId = selectedMarket.value?.chainId;
@@ -238,11 +273,9 @@ async function refreshActivity(): Promise<void> {
     positions.value = [];
     trades.value = [];
     activityError.value = '';
-    activityLoading.value = false;
     return;
   }
 
-  activityLoading.value = true;
   activityError.value = '';
   try {
     const activity = await fetchPolkamarktAccountActivity(requestedAccount);
@@ -259,10 +292,6 @@ async function refreshActivity(): Promise<void> {
       positions.value = [];
       trades.value = [];
       activityError.value = err instanceof Error ? err.message : t('polkamarkt.errors.loadActivity');
-    }
-  } finally {
-    if (requestId === activityRequestId) {
-      activityLoading.value = false;
     }
   }
 }
@@ -289,10 +318,27 @@ async function refreshMarketHistory(market = selectedMarket.value): Promise<void
   }
 }
 
-function selectMarket(market: PolkamarktMarket): void {
+/** Opens a market with a side ready in its ticket; YES unless the user already said otherwise. */
+function selectMarket(market: PolkamarktMarket, side: TicketOutcome = 'YES'): void {
   const id = String(market.chainId ?? market.id);
   selectedMarketId.value = id;
+  ticketSide.value = side;
+  futurePulse.value += 1;
   router.push({ name: PageNames.Polkamarkt, params: { marketId: id } });
+  void showPageTop();
+}
+
+/** Chooses YES or NO; from the board this also opens the market. */
+function pickSide(market: PolkamarktMarket, side: TicketOutcome): void {
+  if (shouldShowMarketBoard.value) selectMarket(market, side);
+  else ticketSide.value = side;
+}
+
+/** The board and a market share one page, so a market opened from further down must start at its heading. */
+async function showPageTop(): Promise<void> {
+  await nextTick();
+  const top = pageTop.value;
+  if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView?.({ block: 'start' });
 }
 
 function returnToMarketBoard(): void {
@@ -302,12 +348,12 @@ function returnToMarketBoard(): void {
 
 function selectPositionMarket(position: AccountPosition): void {
   const market = markets.value.find((item) => item.chainId === position.marketId);
-  if (market) {
-    selectMarket(market);
-  }
+  // Someone who holds only NO shares most likely comes back to trade those.
+  if (market) selectMarket(market, position.noShares && !position.yesShares ? 'NO' : 'YES');
 }
 
 async function handleTransactionSubmitted(): Promise<void> {
+  futurePulse.value += 1;
   await Promise.allSettled([refreshMarkets(), refreshActivity(), refreshMarketHistory()]);
 }
 
@@ -318,6 +364,11 @@ async function handleMarketCreated(marketId?: number): Promise<void> {
     if (market) selectMarket(market);
   }
 }
+
+// Browser Back also returns here; the next market must not inherit the last one's side.
+watch(shouldShowMarketBoard, (isBoard) => {
+  if (isBoard) ticketSide.value = 'YES';
+});
 
 watch(
   () => route.params.marketId,
@@ -391,6 +442,11 @@ defineExpose({
   margin: 0 $inner-spacing-big $inner-spacing-big 0;
   padding-bottom: calc(#{$inner-spacing-big} + 56px);
 
+  // The app capitalizes every word of an h3, which is wrong in most languages.
+  :deep(h3) {
+    text-transform: none;
+  }
+
   @include tablet(true) {
     margin: 0 $inner-spacing-mini $inner-spacing-big;
   }
@@ -448,37 +504,47 @@ defineExpose({
     line-height: 1.6;
   }
 
-  &__actions {
-    display: flex;
-    gap: $inner-spacing-mini;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+  // Three short steps for people who have not traded here yet.
+  &__how {
+    display: grid;
+    grid-template-columns: repeat(3, #{'minmax(0, 1fr)'});
+    gap: 12px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      color: var(--s-color-base-content-secondary);
+      font-size: 14px;
+      line-height: 1.55;
+      counter-increment: step;
+
+      &::before {
+        content: counter(step);
+        display: grid;
+        flex: 0 0 28px;
+        height: 28px;
+        place-items: center;
+        margin-top: -3px;
+        border-radius: 50%;
+        background: var(--s-color-utility-surface);
+        color: var(--s-color-theme-accent);
+        font-weight: 700;
+      }
+    }
+
+    @media (max-width: 860px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__market-discovery {
     min-width: 0;
-  }
-
-  &__detail {
-    display: grid;
-    gap: $inner-spacing-medium;
-    min-width: 0;
-  }
-
-  &__back {
-    justify-self: flex-start;
-  }
-
-  &__detail-state {
-    display: grid;
-    min-height: 220px;
-    place-items: center;
-    border: 1px dashed var(--s-color-base-border-secondary);
-    border-radius: var(--s-border-radius-small);
-    color: var(--s-color-base-content-secondary);
-    margin: 0;
-    padding: $inner-spacing-big;
-    text-align: center;
+    margin-top: $inner-spacing-mini;
   }
 
   &__workspace {
@@ -486,9 +552,27 @@ defineExpose({
     grid-template-columns: #{'minmax(0, 1fr)'} #{'minmax(280px, 380px)'};
     gap: $inner-spacing-big;
     align-items: flex-start;
+  }
 
-    @media (max-width: 1100px) {
-      grid-template-columns: 1fr;
+  &__ticket {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  &__market {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  @media (max-width: 1100px) {
+    &__workspace {
+      grid-template-columns: #{'minmax(0, 1fr)'};
+    }
+
+    &__ticket,
+    &__market {
+      grid-column: 1;
+      grid-row: auto;
     }
   }
 

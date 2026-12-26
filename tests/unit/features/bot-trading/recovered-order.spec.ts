@@ -60,6 +60,8 @@ describe('an order that is confirmed while the bot starts', () => {
     const page = await app.openPage();
     await page.controller.pauseBot('bot-1');
     vi.setSystemTime(Date.now() + MINUTE);
+    // The page is awake during recovery. A two-minute silence would trigger the sleep guard.
+    await page.controller.tick();
     await page.controller.startBot('bot-1', { continueRun: true });
     const log = () => app.bot()!.activity.map((entry) => [entry.kind, entry.message]);
     const kept = [

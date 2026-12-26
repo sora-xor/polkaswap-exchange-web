@@ -3,6 +3,7 @@ import { createBotTradingController } from '@/features/bot-trading/controller';
 import { createGoalStorage, type GoalStorageLedger } from '@/features/bot-trading/goal-storage';
 import type { GoalExecutionBot } from '@/features/bot-trading/goal-execution-types';
 import type { BotDefinition } from '@/features/bot-trading/types';
+import { botFixture } from './fixtures';
 import { GOAL_TEST_START, goalStorageBot } from './goal-storage-fixtures';
 import { GOAL_APPLICATION_RELEASES } from '@/features/bot-trading/goal-config';
 import type {
@@ -370,6 +371,35 @@ describe('controller explicit finalized-goal routing', () => {
       expect(f.live.reconcile).not.toHaveBeenCalled();
     }
   );
+  it.each(['pauseBot', 'stopBot'] as const)(
+    '%s of a goal that the page had not read yet leaves nothing for the automatic check to store',
+    async (method) => {
+      const f = setup();
+      const pause = vi.fn();
+      Object.assign(f.storage, { pauseBot: pause });
+      await f.controller[method](f.bot.id);
+      expect(f.read().bots[0].status).toBe('paused');
+      await f.controller.initialize();
+      expect(await f.controller.continueRuns()).toEqual([]);
+      expect(pause).not.toHaveBeenCalled();
+      expect(f.storage.saveBot).not.toHaveBeenCalled();
+    }
+  );
+  it.each(['pauseBot', 'stopBot'] as const)(
+    '%s of a goal that its runtime could not store is left to that runtime',
+    async (method) => {
+      const f = setup();
+      const pause = vi.fn();
+      Object.assign(f.storage, { pauseBot: pause });
+      await f.controller.initialize();
+      await f.controller.startBot(f.bot.id);
+      f.runtime.stop.mockRejectedValueOnce(Error('bots.errors.storage'));
+      await expect(f.controller[method](f.bot.id)).rejects.toThrow('bots.errors.storage');
+      expect(await f.controller.continueRuns()).toEqual([]);
+      expect(pause).not.toHaveBeenCalled();
+      expect(f.storage.saveBot).not.toHaveBeenCalled();
+    }
+  );
   it('tracks a pending runtime Start so Stop wins its late completion', async () => {
     const f = setup(),
       ready = deferred<void>();
@@ -425,6 +455,49 @@ describe('controller explicit finalized-goal routing', () => {
     expect(f.controller.sessionActiveIds.value).toEqual([]);
     expect(f.deps.market).not.toHaveBeenCalled();
     expect(f.storage.saveBot).not.toHaveBeenCalled();
+  });
+  it('leaves an exact goal to its own runtime when more than a minute passed between two ticks', async () => {
+    const f = setup();
+    await f.controller.initialize();
+    await f.controller.startBot(f.bot.id);
+    // The controller takes such a gap for sleep and pauses the other bots of the tab, but not an exact goal.
+    f.deps.now = () => GOAL_TEST_START + 60_001;
+    await f.controller.tick(101);
+    expect(f.runtime.stop).not.toHaveBeenCalled();
+    expect(f.controller.sessionActiveIds.value).toEqual([f.bot.id]);
+    expect(f.read().bots[0].status).toBe('running');
+  });
+  it('leaves an exact goal running when a sleep is noticed in the middle of a tick of the other bots', async () => {
+    const f = setup();
+    let now = GOAL_TEST_START;
+    f.deps.now = () => now;
+    const others = new Map<string, BotDefinition>();
+    for (const mode of ['live', 'paper'] as const)
+      others.set(mode, { ...botFixture(), id: mode, mode, account: f.bot.account, network: f.bot.network });
+    const goals = f.storage.listBots.getMockImplementation()!;
+    const copy = (bot: BotDefinition) => JSON.parse(JSON.stringify(bot)) as BotDefinition;
+    f.storage.listBots.mockImplementation(async () => [...(await goals()), ...[...others.values()].map(copy)] as never);
+    Object.assign(f.storage, { listOrders: vi.fn(async () => []) });
+    f.storage.saveBot.mockImplementation((async (bot: BotDefinition) => void others.set(bot.id, copy(bot))) as never);
+    f.live.authorize.mockImplementation(
+      async (bot: BotDefinition) =>
+        void others.set(bot.id, { ...copy(bot), status: 'running', sessionExpiresAt: now + 3_600_000 })
+    );
+    let asleep = false;
+    // The live bot's price read outlasts a sleep. No timer or block notices it before the tick does.
+    f.deps.market.mockImplementation((async () => {
+      if (asleep) now += 60_001;
+      return { timestamp: now, close: '2' };
+    }) as never);
+    await f.controller.initialize();
+    for (const id of [f.bot.id, 'live', 'paper']) await f.controller.startBot(id);
+    asleep = true;
+    await f.controller.tick(101);
+    await vi.waitFor(() => expect([...others.values()].map((bot) => bot.status)).toEqual(['paused', 'paused']));
+    expect(f.live.execute).not.toHaveBeenCalled();
+    expect(f.runtime.stop).not.toHaveBeenCalled();
+    expect(f.controller.sessionActiveIds.value).toEqual([f.bot.id]);
+    expect(f.read().bots[0].status).toBe('running');
   });
   it.each(['offline', 'pagehide'])('%s revokes the goal runtime and observes durable pause', async (event) => {
     const f = setup();
@@ -487,5 +560,126 @@ describe('controller explicit finalized-goal routing', () => {
     expect(f.live.authorize).not.toHaveBeenCalled();
     expect(f.deps.market).not.toHaveBeenCalled();
     expect(f.storage.saveBot).not.toHaveBeenCalled();
+  });
+});
+
+describe('an exact goal, the other bots and a sleep that a start meets', () => {
+  /** The goal beside a live and a paper bot, on a clock that the test moves. */
+  async function beside() {
+    const f = setup();
+    let now = GOAL_TEST_START;
+    f.deps.now = () => now;
+    const others = new Map<string, BotDefinition>();
+    for (const mode of ['live', 'paper'] as const)
+      others.set(mode, { ...botFixture(), id: mode, mode, account: f.bot.account, network: f.bot.network });
+    const goals = f.storage.listBots.getMockImplementation()!;
+    f.storage.listBots.mockImplementation(
+      async () => [...(await goals()), ...[...others.values()].map(clone)] as never
+    );
+    Object.assign(f.storage, { listOrders: vi.fn(async () => []) });
+    f.storage.saveBot.mockImplementation((async (bot: BotDefinition) => void others.set(bot.id, clone(bot))) as never);
+    f.live.authorize.mockImplementation(
+      async (bot: BotDefinition) =>
+        void others.set(bot.id, { ...clone(bot), status: 'running', sessionExpiresAt: now + 3_600_000 })
+    );
+    f.deps.market.mockImplementation((async () => ({ timestamp: now, close: '2' })) as never);
+    return {
+      ...f,
+      status: (id: string) => others.get(id)!.status,
+      advance: (ms: number) => {
+        now += ms;
+      },
+    };
+  }
+  afterEach(() => vi.useRealTimers());
+
+  it('keeps an established goal when the start of another bot finds the sleep, and pauses the others', async () => {
+    const f = await beside();
+    await f.controller.initialize();
+    await f.controller.startBot(f.bot.id);
+    await f.controller.startBot('live');
+    f.advance(60_001);
+    await expect(f.controller.startBot('paper')).rejects.toThrow('bots.errors.session');
+    expect(f.runtime.stop).not.toHaveBeenCalled();
+    expect(f.controller.sessionActiveIds.value).toEqual([f.bot.id]);
+    expect(f.read().bots[0].status).toBe('running');
+    await vi.waitFor(() => expect(f.status('live')).toBe('paused'));
+    expect(f.status('paper')).toBe('idle');
+    // The start did not record the silence. It is refused until a tick or a block does.
+    await expect(f.controller.startBot('paper')).rejects.toThrow('bots.errors.session');
+    await f.controller.tick(102);
+    await f.controller.startBot('paper');
+    expect(f.controller.sessionActiveIds.value).toEqual(['paper', f.bot.id]);
+  });
+
+  it.each([
+    ['the start itself', false, async () => undefined],
+    ['a block', true, async (deliver: (height: number) => void) => deliver(102)],
+    ['the timer', false, async () => void (await vi.advanceTimersByTimeAsync(1_000))],
+    ['the timer beside a block subscription', true, async () => void (await vi.advanceTimersByTimeAsync(1_000))],
+  ])('refuses the start of a goal across a sleep that %s notices first', async (_name, blocks, notice) => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const f = await beside();
+    let deliver!: (height: number) => void;
+    if (blocks)
+      Object.assign(f.deps, {
+        subscribeBlocks: vi.fn(async (callback: (height: number) => void) => {
+          deliver = callback;
+          return vi.fn();
+        }),
+      });
+    await f.controller.initialize();
+    const unlock = f.runtime.start.getMockImplementation()!;
+    f.runtime.start.mockImplementationOnce(async (...args) => {
+      f.advance(60_001);
+      await notice(deliver);
+      await unlock(...args);
+    });
+    await expect(f.controller.startBot(f.bot.id)).rejects.toThrow('bots.errors.session');
+    expect(f.runtime.stop).toHaveBeenCalledOnce();
+    expect(f.controller.sessionActiveIds.value).toEqual([]);
+    expect(f.read().bots[0].status).toBe('paused');
+  });
+
+  it.each([
+    ['still hides nothing 61 seconds after the last sign of life', 6_000, 0],
+    ['goes on after exactly 60 seconds', 5_000, 1],
+  ])('the start of a goal 55 seconds into a silence is no sign of life: an order %s', async (_name, rest, orders) => {
+    const f = await beside();
+    await f.controller.startBot('live');
+    f.deps.market.mockImplementationOnce((async () => {
+      f.advance(55_000);
+      await f.controller.startBot(f.bot.id);
+      f.advance(rest);
+      return { timestamp: f.deps.now(), close: '2' };
+    }) as never);
+    await f.controller.tick(101);
+    expect(f.live.execute).toHaveBeenCalledTimes(orders);
+    expect(f.controller.sessionActiveIds.value).toEqual(orders ? ['live', f.bot.id] : [f.bot.id]);
+    expect(f.runtime.stop).not.toHaveBeenCalled();
+  });
+
+  it('refuses a second start of a goal that runs here without touching its runtime', async () => {
+    const f = await beside();
+    await f.controller.startBot(f.bot.id);
+    await expect(f.controller.startBot(f.bot.id)).rejects.toThrow('bots.errors.busy');
+    expect(f.runtime.start).toHaveBeenCalledOnce();
+    expect(f.runtime.stop).not.toHaveBeenCalled();
+    expect(f.controller.sessionActiveIds.value).toEqual([f.bot.id]);
+    // A runtime that ended by itself does not block the next start.
+    f.setActive(false);
+    await f.controller.startBot(f.bot.id);
+    expect(f.runtime.start).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['offline', 'pagehide', 'disposal'])('%s still ends the goal and the other bots', async (end) => {
+    const f = await beside();
+    await f.controller.initialize();
+    for (const id of [f.bot.id, 'live', 'paper']) await f.controller.startBot(id);
+    if (end === 'disposal') f.controller.dispose();
+    else window.dispatchEvent(new Event(end));
+    expect(f.runtime.stop).toHaveBeenCalledOnce();
+    expect(f.controller.sessionActiveIds.value).toEqual([]);
+    await vi.waitFor(() => expect([f.status('live'), f.status('paper')]).toEqual(['paused', 'paused']));
   });
 });

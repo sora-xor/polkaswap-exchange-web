@@ -37,6 +37,8 @@ export interface BotRunItem {
   account: string;
   /** A live bot of the built-in wallet: resuming it asks for the wallet password. */
   needsPassword: boolean;
+  /** Belongs to a Discovery campaign: it is paused, resumed and closed with that campaign, never on its own. */
+  campaign: boolean;
 }
 
 type Trading = Pick<
@@ -110,6 +112,7 @@ export function createBotRuns(trading: Trading, options: BotRunsOptions = {}) {
         returnPercent: runReturnPercent(bot),
         account: bot.mode === 'live' ? bot.account : '',
         needsPassword: bot.mode === 'live' && !trading.externalWallet.value,
+        campaign: Boolean(bot.discoveryCampaignId),
       }))
   );
 
@@ -176,8 +179,9 @@ export function createBotRuns(trading: Trading, options: BotRunsOptions = {}) {
     return check();
   });
 
-  /** Run a user action; a failure is kept for the row that caused it. */
+  /** Run a user action; a failure is kept for the row that caused it. A campaign's bot is left alone. */
   async function act(id: string, action: () => Promise<void>): Promise<boolean> {
+    if (trading.bots.value.find((bot) => bot.id === id)?.discoveryCampaignId) return false;
     failure.value = null;
     try {
       await action();

@@ -1,5 +1,27 @@
 <template>
   <section class="polkamarkt-list">
+    <header class="polkamarkt-list__header">
+      <h2>
+        {{ headingLabel }}
+        <span v-if="!isFirstLoad">{{ filteredMarkets.length }}</span>
+      </h2>
+      <div class="polkamarkt-status-toggle" role="group" :aria-label="t('polkamarkt.metrics.status')">
+        <button
+          v-for="option in statusOptions"
+          :key="option.value"
+          type="button"
+          :class="[
+            'polkamarkt-status-toggle__option',
+            { 'polkamarkt-status-toggle__option--active': statusValue === option.value },
+          ]"
+          :aria-pressed="statusValue === option.value"
+          @click="statusValue = option.value"
+        >
+          {{ option.label }}
+        </button>
+      </div>
+    </header>
+
     <div class="polkamarkt-list__toolbar">
       <label class="polkamarkt-search">
         <s-icon name="basic-search-24" size="20" aria-hidden="true" />
@@ -11,36 +33,24 @@
           :placeholder="t('polkamarkt.markets.search')"
         />
       </label>
-      <details class="polkamarkt-filters">
-        <DropdownChip kind="disclosure">
-          {{ t('polkamarkt.filters.more') }}
-          <span v-if="secondaryFilterCount" class="polkamarkt-filters__count">{{ secondaryFilterCount }}</span>
-        </DropdownChip>
-        <div class="polkamarkt-filters__panel">
-          <div class="polkamarkt-status-toggle" role="group" :aria-label="t('polkamarkt.metrics.status')">
-            <button
-              v-for="option in statusOptions"
-              :key="option.value"
-              type="button"
-              :class="[
-                'polkamarkt-status-toggle__option',
-                { 'polkamarkt-status-toggle__option--active': statusValue === option.value },
-              ]"
-              :aria-pressed="statusValue === option.value"
-              @click="statusValue = option.value"
-            >
-              {{ option.label }}
-            </button>
-          </div>
-          <label class="polkamarkt-check">
-            <input v-model="mineOnlyValue" type="checkbox" :disabled="!account" />
-            <span>{{ t('polkamarkt.filters.mine') }}</span>
-          </label>
-        </div>
-      </details>
+      <label v-if="account" class="polkamarkt-check">
+        <input v-model="mineOnlyValue" type="checkbox" />
+        <span>{{ t('polkamarkt.filters.mine') }}</span>
+      </label>
+      <button v-if="hasFilters" type="button" class="polkamarkt-text-action" @click="clearFilters">
+        {{ t('polkamarkt.filters.clear') }}
+      </button>
+      <button type="button" class="polkamarkt-text-action" :disabled="loading" @click="$emit('refresh')">
+        {{ t('connection.action.refresh') }}
+      </button>
     </div>
 
-    <div class="polkamarkt-categories" role="group" :aria-label="t('polkamarkt.create.category')">
+    <div
+      v-if="categoryOptions.length > 2"
+      class="polkamarkt-categories"
+      role="group"
+      :aria-label="t('polkamarkt.create.category')"
+    >
       <button
         v-for="option in categoryOptions"
         :key="option.value"
@@ -56,26 +66,13 @@
       </button>
     </div>
 
-    <header class="polkamarkt-list__header">
-      <h2>
-        {{ headingLabel }}
-        <span v-if="!loading">{{ filteredMarkets.length }}</span>
-      </h2>
-      <div class="polkamarkt-list__actions">
-        <button v-if="hasFilters" type="button" class="polkamarkt-text-action" @click="clearFilters">
-          {{ t('polkamarkt.filters.clear') }}
-        </button>
-        <button type="button" class="polkamarkt-text-action" :disabled="loading" @click="$emit('refresh')">
-          {{ t('connection.action.refresh') }}
-        </button>
-      </div>
-    </header>
-
-    <div v-if="loading" class="polkamarkt-empty" role="status">{{ t('polkamarkt.loadingMarkets') }}</div>
-    <div v-else-if="!filteredMarkets.length" class="polkamarkt-empty" role="status">
-      <span>{{ t('polkamarkt.noMarkets') }}</span>
+    <div v-if="isFirstLoad" class="polkamarkt-list__cards" role="status" :aria-label="t('polkamarkt.loadingMarkets')">
+      <span v-for="index in 3" :key="index" class="polkamarkt-placeholder" aria-hidden="true"></span>
+    </div>
+    <div v-else-if="!displayMarkets.length" class="polkamarkt-empty" role="status">
+      <span>{{ filteredMarkets.length ? t('polkamarkt.markets.onlyOpen') : t('polkamarkt.noMarkets') }}</span>
       <s-button
-        v-if="showClosedMarketShortcut"
+        v-if="status === 'active'"
         class="polkamarkt-empty__action"
         type="secondary"
         size="small"
@@ -86,32 +83,16 @@
     </div>
 
     <div v-else class="polkamarkt-list__cards" data-testid="polkamarkt-market-grid">
-      <button
+      <market-card
         v-for="market in displayMarkets"
         :key="market.id"
-        type="button"
-        :class="['market-card', { 'market-card--selected': market.id === selectedId }]"
-        @click="$emit('select', market)"
-      >
-        <span v-if="status !== 'active'" class="market-card__status">{{ marketStatusLabel(market) }}</span>
-        <strong class="market-card__question">{{ getMarketQuestion(market.title) }}</strong>
-        <span class="market-card__outcomes">
-          <span class="market-card__outcome" data-polkamarkt-outcome="YES">
-            <span>{{ t('polkamarkt.outcomes.yes') }}</span>
-            <strong>{{ formatProbability(market.probability) }}</strong>
-          </span>
-          <span class="market-card__outcome" data-polkamarkt-outcome="NO">
-            <span>{{ t('polkamarkt.outcomes.no') }}</span>
-            <strong>{{ formatProbability(market.probability, true) }}</strong>
-          </span>
-        </span>
-        <span class="market-card__footer">
-          <span>{{ market.category }} · {{ formatUsd(market.volume) }} {{ t('polkamarkt.metrics.volume') }}</span>
-          <span class="market-card__action">
-            {{ t('polkamarkt.markets.viewMarket') }} <span aria-hidden="true">→</span>
-          </span>
-        </span>
-      </button>
+        :market="market"
+        :current-block="currentBlock"
+        :selected="market.id === selectedId"
+        :show-status="status !== 'active'"
+        @select="$emit('select', $event)"
+        @pick="(picked, side) => $emit('pick', picked, side)"
+      />
     </div>
   </section>
 </template>
@@ -119,19 +100,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import DropdownChip from '@/components/shared/Input/DropdownChip.vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { MARKET_CATEGORIES, type MarketCategory, type MarketStatusFilter } from '../consts';
-import { getMarketQuestion } from '../lib/marketQuestion';
-import {
-  filterMarkets,
-  formatMarketProbability,
-  getMarketDisplayStatus,
-  rankHotPolkamarktMarkets,
-} from '../lib/markets';
-import '../outcomes.css';
+import { filterMarkets, rankHotPolkamarktMarkets } from '../lib/markets';
+import MarketCard from './MarketCard.vue';
 
-import type { PolkamarktMarket } from '../types';
+import type { PolkamarktMarket, TicketOutcome } from '../types';
 import type { SelectOption } from '@/lib/soramitsu-ui/components/Select/types';
 
 const props = withDefaults(
@@ -145,6 +119,8 @@ const props = withDefaults(
     mineOnly?: boolean;
     currentBlock?: number;
     loading?: boolean;
+    /** The market already shown above the list; it is left out until a search or filter is used. */
+    featuredId?: string;
   }>(),
   {
     selectedId: '',
@@ -155,6 +131,7 @@ const props = withDefaults(
     mineOnly: false,
     currentBlock: 0,
     loading: false,
+    featuredId: '',
   }
 );
 
@@ -164,6 +141,7 @@ const emit = defineEmits<{
   (event: 'update:status', value: MarketStatusFilter): void;
   (event: 'update:mineOnly', value: boolean): void;
   (event: 'select', market: PolkamarktMarket): void;
+  (event: 'pick', market: PolkamarktMarket, side: TicketOutcome): void;
   (event: 'refresh'): void;
 }>();
 
@@ -196,8 +174,11 @@ const mineOnlyValue = computed({
   get: () => props.mineOnly,
   set: (value) => emit('update:mineOnly', value),
 });
-const secondaryFilterCount = computed(() => Number(props.status !== 'active') + Number(props.mineOnly));
-const hasFilters = computed(() => Boolean(props.search || props.category !== 'all' || secondaryFilterCount.value));
+const hasFilters = computed(() =>
+  Boolean(props.search || props.category !== 'all' || props.status !== 'active' || props.mineOnly)
+);
+/** A refresh keeps the current cards; placeholders are only for the first read. */
+const isFirstLoad = computed(() => props.loading && !props.markets.length);
 const filteredMarkets = computed(() =>
   filterMarkets(props.markets, {
     search: props.search,
@@ -208,13 +189,14 @@ const filteredMarkets = computed(() =>
     currentBlock: props.currentBlock,
   })
 );
-const displayMarkets = computed(() =>
-  props.status === 'active'
-    ? rankHotPolkamarktMarkets(filteredMarkets.value, props.currentBlock)
-    : filteredMarkets.value
-);
-const showClosedMarketShortcut = computed(() => props.status === 'active' && !filteredMarkets.value.length);
-const closedMarketsLabel = computed(() => `${t('polkamarkt.status.closed')} ${t('polkamarkt.markets.title')}`);
+const displayMarkets = computed(() => {
+  const markets =
+    props.status === 'active'
+      ? rankHotPolkamarktMarkets(filteredMarkets.value, props.currentBlock)
+      : filteredMarkets.value;
+  return props.featuredId && !hasFilters.value ? markets.filter(({ id }) => id !== props.featuredId) : markets;
+});
+const closedMarketsLabel = computed(() => t('polkamarkt.markets.closed'));
 const headingLabel = computed(() =>
   props.status === 'finalized' ? closedMarketsLabel.value : t('polkamarkt.markets.title')
 );
@@ -231,44 +213,28 @@ function clearFilters(): void {
 function browseClosedMarkets(): void {
   emit('update:status', 'finalized');
 }
-
-/** Presents trading status using the same block-aware status as the detail view. */
-function marketStatusLabel(market: PolkamarktMarket): string {
-  const status = getMarketDisplayStatus(market, props.currentBlock);
-  if (status?.toLowerCase() === 'closed') return t('polkamarkt.status.closed');
-  if (status?.toLowerCase() === 'early report locked') return t('polkamarkt.status.earlyReportLocked');
-  return status || t('polkamarkt.status.active');
-}
-
-/** Formats display odds only; invalid or missing probabilities must never imply a quote. */
-function formatProbability(value?: number, no = false): string {
-  return formatMarketProbability(value, no);
-}
-
-/** Formats the existing USD volume display; no token amounts are calculated here. */
-const formatUsd = (value: number): string =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value || 0);
 </script>
 
 <style lang="scss" scoped>
 .polkamarkt-list {
   display: grid;
-  gap: 20px;
+  gap: 16px;
   min-width: 0;
 
   &__toolbar {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
     min-width: 0;
   }
 
-  &__header,
-  &__actions {
+  &__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px 16px;
   }
 
   &__header h2 {
@@ -292,19 +258,19 @@ const formatUsd = (value: number): string =>
     gap: 16px;
     min-width: 0;
 
-    @media (max-width: 1200px) {
+    @media (max-width: 1360px) {
       grid-template-columns: repeat(2, #{'minmax(0, 1fr)'});
     }
 
-    @media (max-width: 600px) {
-      grid-template-columns: 1fr;
+    @media (max-width: 860px) {
+      grid-template-columns: #{'minmax(0, 1fr)'};
     }
   }
 }
 
 .polkamarkt-search {
   display: flex;
-  flex: 1;
+  flex: 1 1 260px;
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -312,7 +278,7 @@ const formatUsd = (value: number): string =>
   padding: 0 14px;
   background: var(--s-color-utility-surface);
   border: 1px solid var(--s-color-base-border-secondary);
-  border-radius: 12px;
+  border-radius: 24px;
   color: var(--s-color-base-content-secondary);
   transition: border-color 160ms ease;
 
@@ -333,51 +299,35 @@ const formatUsd = (value: number): string =>
   font: inherit;
 }
 
-.polkamarkt-filters {
-  position: relative;
-  flex: 0 0 auto;
-
-  &__count {
-    color: var(--s-color-theme-accent);
-    font-weight: 700;
-  }
-
-  &__panel {
-    position: absolute;
-    inset-inline-end: 0;
-    top: calc(100% + 8px);
-    z-index: 2;
-    display: grid;
-    gap: 16px;
-    width: 300px;
-    max-width: calc(100vw - 48px);
-    padding: 16px;
-    border: 1px solid var(--s-color-base-border-secondary);
-    border-radius: 12px;
-    background: var(--s-color-utility-surface);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
-  }
-}
-
 .polkamarkt-status-toggle {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--s-color-base-border-secondary);
+  border-radius: 24px;
+  background: var(--s-color-utility-surface);
 
   &__option {
     flex: 1 0 auto;
-    min-height: 40px;
-    padding: 0 10px;
+    min-height: 36px;
+    padding: 0 16px;
     border: 0;
-    border-radius: 8px;
-    background: var(--s-color-utility-body);
+    border-radius: 18px;
+    background: transparent;
     color: var(--s-color-base-content-secondary);
     cursor: pointer;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 600;
 
-    &--active {
-      background: var(--s-color-theme-accent);
+    &:hover {
+      color: var(--s-color-base-content-primary);
+    }
+
+    &--active,
+    &--active:hover {
+      background: var(--s-color-base-content-primary);
       color: var(--s-color-utility-surface);
     }
   }
@@ -387,9 +337,10 @@ const formatUsd = (value: number): string =>
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
+  min-height: 40px;
   color: var(--s-color-base-content-secondary);
   font-size: 14px;
+  cursor: pointer;
 }
 
 .polkamarkt-categories {
@@ -432,7 +383,7 @@ const formatUsd = (value: number): string =>
   background: transparent;
   color: var(--s-color-base-content-secondary);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 
   &:hover {
@@ -446,123 +397,49 @@ const formatUsd = (value: number): string =>
 }
 
 .polkamarkt-empty {
-  display: grid;
-  gap: 16px;
-  justify-items: center;
-  padding: 48px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+  padding: 28px 20px;
+  border: 1px dashed var(--s-color-base-border-secondary);
+  border-radius: 20px;
   color: var(--s-color-base-content-secondary);
   text-align: center;
 }
 
-.market-card {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  width: 100%;
-  min-width: 0;
-  padding: 22px;
-  border: 1px solid var(--s-color-base-border-secondary);
-  border-radius: 16px;
+.polkamarkt-placeholder {
+  height: 268px;
+  border-radius: 20px;
   background: var(--s-color-utility-surface);
-  color: var(--s-color-base-content-primary);
-  text-align: start;
-  font: inherit;
-  cursor: pointer;
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease;
+  animation: polkamarkt-breathe 1.6s ease-in-out infinite alternate;
+}
 
-  &:hover,
-  &--selected {
-    border-color: var(--s-color-theme-accent);
+@keyframes polkamarkt-breathe {
+  from {
+    opacity: 0.45;
   }
 
-  &:hover {
-    transform: translateY(-2px);
-  }
-
-  &__question {
-    display: -webkit-box;
-    min-height: 72px;
-    overflow: hidden;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 24px;
-    overflow-wrap: anywhere;
-  }
-
-  &__outcomes {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: auto;
-  }
-
-  &__outcome {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 12px;
-    border-radius: 10px;
-    background: color-mix(in srgb, currentColor 8%, var(--s-color-utility-surface));
-    font-size: 12px;
-
-    strong {
-      font-size: 23px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-  }
-
-  &__status,
-  &__footer {
-    color: var(--s-color-base-content-secondary);
-    font-size: 12px;
-  }
-
-  &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  &__action {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--s-color-base-content-primary);
-    font-weight: 600;
-
-    span {
-      transition: transform 160ms ease;
-    }
-  }
-
-  &:hover &__action span {
-    transform: translateX(3px);
+  to {
+    opacity: 0.9;
   }
 }
 
-button:focus-visible,
-summary:focus-visible {
+// These sit inside rounded or scrolling containers, where an outer ring would be cut off.
+button:focus-visible {
   outline: 2px solid var(--s-color-theme-accent);
-  outline-offset: 3px;
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .market-card,
-  .market-card:hover,
-  .market-card__action span,
-  .market-card:hover .market-card__action span,
   .polkamarkt-categories__option,
   .polkamarkt-search {
     transition: none;
-    transform: none;
+  }
+
+  .polkamarkt-placeholder {
+    animation: none;
   }
 }
 </style>

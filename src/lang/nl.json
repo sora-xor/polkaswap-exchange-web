@@ -682,7 +682,8 @@
             "trainingCandidate": "Resultaat van de training",
             "unlockResume": "Ontgrendel campagne",
             "walletPassword": "Wallet-wachtwoord",
-            "walletRequired": "Sluit de ingebouwde SORA-portemonnee aan om live handelen goed te keuren."
+            "walletRequired": "Sluit de ingebouwde SORA-portemonnee aan om live handelen goed te keuren.",
+            "memberNote": "Deze bot draait in een campagne. Onderbreek of sluit de campagne in “Ontdek”."
         },
         "drawdown": "Maximale waardedaling",
         "durationMinutes": "Sessieduur (minuten)",
@@ -731,7 +732,8 @@
             "transaction": "De transactie mislukte. Eventueel berekende netwerkkosten zijn geboekt.",
             "wallet": "Verbind de bijbehorende wallet en ontgrendel het bestaande account.",
             "elsewhere": "Deze bot draait in een ander Polkaswap-tabblad. Gebruik dat tabblad of sluit het eerst.",
-            "runEnded": "Deze sessie is afgelopen. Start in plaats daarvan een nieuwe sessie."
+            "runEnded": "Deze sessie is afgelopen. Start in plaats daarvan een nieuwe sessie.",
+            "noProgress": "De bots in dit tabblad zijn al 3 minuten niet verder gekomen. Trades en verkopen die een positie sluiten, kunnen te laat komen. Controleer of er een verzoek openstaat in je wallet en controleer je verbinding. Blijft deze melding staan, herlaad dan het tabblad en controleer of er onafgeronde orders zijn voordat je weer handelt."
         },
         "events": {
             "aiRequired": "Wachten op AI-voorstel",
@@ -747,6 +749,8 @@
             "noAllocation": "Geen toegewezen tokens voor deze transactie",
             "noData": "Wachten op marktgegevens",
             "noSignal": "Geen handelssignaal",
+            "orderExpired": "De order verliep voordat die in een blok kwam. Er vond geen ruil plaats en er zijn geen kosten in rekening gebracht.",
+            "orderPending": "Order verzonden. Wachten tot het netwerk de order definitief maakt.",
             "paused": "Handel gepauzeerd",
             "quoteSkipped": "De koers haalde het doel niet. Er vond geen ruil plaats en er zijn geen kosten in rekening gebracht.",
             "scheduled": "Geplande aankoop",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "Koersverandering in {window} uur onder {value}%",
                 "sell": "Verkoop wanneer"
             },
+            "selection": {
+                "activity": "Minder dan {min} transacties",
+                "consistency": "Winst in minder dan {min} van de {total} trainingsperioden",
+                "explanation": "Elke afgewezen strategie telt één keer mee, bij de eerste controle met eerdere gegevens waarvoor de strategie niet slaagde.",
+                "profit": "Geen winst na aftrek van kosten",
+                "title": "Waarom strategieën zijn afgewezen"
+            },
             "session": {
                 "label": "Looptijd",
                 "option": "{count} d",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "Op basis van opgeslagen koersen · {time}",
             "signalLive": "Gecontroleerd op {time}",
+            "smartSimulation": {
+                "carry": "Blijvend prijseffect",
+                "cash": "Gemiddeld rendement na kosten",
+                "cost": "Gemiddelde kosten",
+                "cycles": "Voltooide aan- en verkoopcycli",
+                "delay": "Uitvoeringsvertraging van {min} sec. tot {max} min.",
+                "failures": "Mislukte swaps met kosten",
+                "idle": "Inactieve sessies",
+                "liquidity": "De eerste simulatie zet de pool bij elke waarneming terug. De tweede behoudt het effect van transacties totdat de reserves veranderen.",
+                "open": "Onverkochte posities",
+                "ordinary": "Pool wordt teruggezet",
+                "sample": "{sessions} walletsessies van elk {days} dagen met een startkapitaal van {capital} XOR per sessie. Alleen de {approved} goedgekeurde sessies tellen mee bij het bepalen van het aantal inactieve sessies.",
+                "scope": "{scenarios} scenario’s met {starts} startdatums. Onverkochte DAI tellen niet mee voor het rendement.",
+                "through": "Gegevens tot en met {date}",
+                "title": "Simulatie van Smart (eerdere versie)"
+            },
             "status": {
                 "error": "Testresultaten konden niet worden geladen.",
                 "fees": "Huidige netwerkkosten controleren…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "Slim combineert vier strategieën en past de ordergrootte aan de marktomstandigheden en kosten aan.",
-                    "name": "Slim"
+                    "name": "Slim (eerdere versie)"
                 },
                 "swing-premium": {
                     "idea": "Gebruikt het bovenste kwartiel van recente koersen. Zodra de dagelijkse bandbreedte 12% bereikt, tellen alleen de laatste 24 uur mee. Vanaf 50% is een grotere korting nodig.",
@@ -2063,6 +2090,14 @@
             "risk": "Vlak voor het einde kan Slim verkopen met een verlies van maximaal 25% van het orderbedrag. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
             "splitRisk": "Smart kan de eerste aankoop in twee delen verkopen en extra netwerkkosten betalen.",
             "start": "Automatisch handelen starten"
+        },
+        "smartPair": {
+            "buys": "Slim kijkt één keer per uur en heeft maar één positie tegelijk. Het koopt alleen als een terugkeer naar het 48-uursgemiddelde de order, alle kosten en 3% extra zou terugbetalen. Orders zijn 1 tot 8 XOR, afhankelijk van de daling en de grootte van de pool. Vanaf 2 dagen voor het einde koopt het niet meer. Sterke dalingen zijn zeldzaam, dus een sessie kan zonder transactie eindigen.",
+            "choose": "Token om tegen XOR te verhandelen",
+            "intro": "Slim koopt {symbol} met XOR na een sterke daling en verkoopt als de prijs weer op het 48-uursgemiddelde staat.",
+            "name": "Slim",
+            "risk": "Er is geen stop-loss. Herstelt de prijs niet voor het einde van de sessie, dan houdt u de token en kunt u het grootste deel van de waarde verliezen.",
+            "sells": "Slim verkoopt de hele positie in één keer, als de prijs weer op het 48-uursgemiddelde staat en de verkoop de order, alle kosten en 3% extra dekt. Een verkoop die de prijs meer dan 14% zou bewegen, moet wachten. Kosten van mislukte aankopen tellen niet mee."
         },
         "start": "Starten",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "{count} markten komen overeen met de huidige filters",
             "title": "Markten",
             "trending": "Volume",
-            "viewMarket": "Markt bekijken"
+            "viewMarket": "Markt bekijken",
+            "all": "Alle markten",
+            "onlyOpen": "Dit is nu de enige open markt.",
+            "closesAround": "Sluit rond {date}",
+            "closed": "Gesloten markten"
         },
         "metrics": {
             "closeBlock": "Sluit blok",
@@ -4153,7 +4192,7 @@
         },
         "status": {
             "active": "Actief",
-            "closed": "Closed",
+            "closed": "Gesloten",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Jouw aandelen"
+            "yourShares": "Jouw aandelen",
+            "pricePerShare": "{price} per aandeel",
+            "ifRight": "Je krijgt als {outcome} wint",
+            "ifRightNote": "Schatting. Latere transacties veranderen dit.",
+            "getKusd": "{symbol} kopen",
+            "reportInstead": "Is de uitslag al bekend? Meld het"
         },
         "units": {
             "bytes": "bytes",
             "shares": "aandelen"
+        },
+        "how": {
+            "choose": "Kies een vraag over de toekomst.",
+            "pick": "Kies {yes} of {no} en betaal met {symbol}. Je kunt weer verkopen voordat de markt sluit.",
+            "paid": "Als je gelijk hebt, deel je de {symbol} van de markt met iedereen die ook gelijk had.",
+            "title": "Zo werkt het"
+        },
+        "future": {
+            "caption": "Elke lijn is één mogelijke toekomst. {count} van de 100 eindigen in {outcome}.",
+            "unknown": "De kansen voor deze markt zijn nog niet beschikbaar.",
+            "pick": "Kies {outcome}"
+        },
+        "history": {
+            "title": "Kans in de tijd"
         }
     },
     "pool": {

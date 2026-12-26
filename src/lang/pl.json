@@ -682,7 +682,8 @@
             "trainingCandidate": "Wynik treningu",
             "unlockResume": "Odblokuj kampanię",
             "walletPassword": "Hasło do portfela",
-            "walletRequired": "Podłącz wbudowany portfel SORA, aby zatwierdzić handel na żywo."
+            "walletRequired": "Podłącz wbudowany portfel SORA, aby zatwierdzić handel na żywo.",
+            "memberNote": "Ten bot działa w kampanii. Wstrzymaj lub zamknij kampanię w sekcji „Odkryj”."
         },
         "drawdown": "Obsunięcie kapitału",
         "durationMinutes": "Długość sesji (minuty)",
@@ -731,7 +732,8 @@
             "transaction": "Transakcja nie powiodła się. Naliczone opłaty sieciowe są zapisane w rejestrze.",
             "wallet": "Połącz właściwy portfel i odblokuj istniejące konto.",
             "elsewhere": "Ten bot działa w innej karcie Polkaswap. Użyj tamtej karty albo najpierw ją zamknij.",
-            "runEnded": "Ta sesja się zakończyła. Zamiast tego rozpocznij nową sesję."
+            "runEnded": "Ta sesja się zakończyła. Zamiast tego rozpocznij nową sesję.",
+            "noProgress": "Boty w tej karcie od 3 minut nie robią postępów. Transakcje i sprzedaże zamykające pozycje mogą się opóźnić. Sprawdź, czy w portfelu jest otwarte żądanie, i sprawdź połączenie. Jeśli ten komunikat nie zniknie, odśwież kartę i przed dalszym handlem sprawdź, czy są niedokończone zlecenia."
         },
         "events": {
             "aiRequired": "Oczekiwanie na propozycję AI",
@@ -747,6 +749,8 @@
             "noAllocation": "Brak przydzielonych tokenów na tę transakcję",
             "noData": "Oczekiwanie na dane rynkowe",
             "noSignal": "Brak sygnału transakcji",
+            "orderExpired": "Zlecenie wygasło, zanim trafiło do bloku. Nie wykonano wymiany ani nie pobrano opłaty.",
+            "orderPending": "Zlecenie wysłane. Oczekiwanie na finalizację przez sieć.",
             "paused": "Handel wstrzymany",
             "quoteSkipped": "Wycena nie osiągnęła celu. Nie wykonano wymiany ani nie pobrano opłaty.",
             "scheduled": "Zaplanowany zakup",
@@ -1300,6 +1304,13 @@
                 "momentumBelow": "{window}-godzinna zmiana ceny poniżej {value}%",
                 "sell": "Sprzedaj, gdy"
             },
+            "selection": {
+                "activity": "Mniej niż {min} transakcji",
+                "consistency": "Zysk w mniej niż {min} z {total} okresów treningowych",
+                "explanation": "Każdą odrzuconą strategię liczymy tylko raz, przy pierwszym warunku, którego nie spełniła na wcześniejszych danych.",
+                "profit": "Brak zysku po odliczeniu opłat",
+                "title": "Dlaczego odrzucono strategie"
+            },
             "session": {
                 "label": "Czas działania",
                 "option": "{count} d",
@@ -1315,6 +1326,22 @@
             },
             "signalArchive": "Na podstawie zapisanych cen · {time}",
             "signalLive": "Sprawdzono {time}",
+            "smartSimulation": {
+                "carry": "Utrzymujący się wpływ transakcji",
+                "cash": "Średnia stopa zwrotu po odliczeniu opłat",
+                "cost": "Średnie opłaty",
+                "cycles": "Zakończone cykle kupna i sprzedaży",
+                "delay": "Opóźnienie realizacji od {min} s do {max} min",
+                "failures": "Nieudane wymiany z pobraną opłatą",
+                "idle": "Sesje bez transakcji",
+                "liquidity": "Pierwsza symulacja przy każdym odczycie przywraca zarejestrowany stan puli. Druga zachowuje wpływ transakcji do czasu zmiany rezerw.",
+                "open": "Niesprzedane pozycje",
+                "ordinary": "Przywracanie stanu puli",
+                "sample": "Łącznie {sessions} sesji portfeli, każda po {days} dni z saldem początkowym {capital} XOR. Sesje bez transakcji liczymy wśród {approved} zatwierdzonych sesji.",
+                "scope": "Liczba scenariuszy wynosi {scenarios}, a liczba dat rozpoczęcia {starts}. Stopa zwrotu nie uwzględnia niesprzedanych DAI.",
+                "through": "Dane do {date} włącznie",
+                "title": "Symulacja Smart (poprzednia wersja)"
+            },
             "status": {
                 "error": "Nie udało się wczytać wyników testów.",
                 "fees": "Sprawdzanie bieżących opłat sieciowych…",
@@ -1604,7 +1631,7 @@
                 },
                 "super-smart-flex": {
                     "idea": "Inteligentny łączy cztery strategie i dostosowuje wielkość zleceń do warunków rynkowych i opłat.",
-                    "name": "Inteligentny"
+                    "name": "Inteligentny (poprzednia wersja)"
                 },
                 "swing-premium": {
                     "idea": "Używa górnego kwartyla ostatnich cen. Gdy dzienny zakres wahań sięga 12%, uwzględnia tylko ostatnie 24 godziny. Od 50% wymaga większego dyskonta.",
@@ -2063,6 +2090,14 @@
             "risk": "Pod koniec sesji Inteligentny może sprzedać ze stratą do 25% kwoty zlecenia. Możesz zostać z niesprzedanymi DAI i stracić więcej.",
             "splitRisk": "Smart może sprzedać pierwszy zakup w dwóch częściach i ponieść dodatkową opłatę sieciową.",
             "start": "Rozpocznij handel automatyczny"
+        },
+        "smartPair": {
+            "buys": "Inteligentny sprawdza rynek raz na godzinę i ma tylko jedną pozycję naraz. Kupuje tylko wtedy, gdy powrót do średniej z 48 godzin zwróciłby kwotę zlecenia, wszystkie opłaty i 3% więcej. Zlecenia mają od 1 do 8 XOR, zależnie od spadku i wielkości puli. Na 2 dni przed końcem przestaje kupować. Duże spadki są rzadkie, więc sesja może zakończyć się bez transakcji.",
+            "choose": "Token wymieniany na XOR",
+            "intro": "Inteligentny kupuje {symbol} za XOR po dużym spadku i sprzedaje, gdy cena wróci do średniej z 48 godzin.",
+            "name": "Inteligentny",
+            "risk": "Nie ma stop-lossa. Jeśli cena nie odbije przed końcem sesji, token zostaje u Ciebie i możesz stracić większość jego wartości.",
+            "sells": "Inteligentny sprzedaje całą pozycję naraz, gdy cena wróci do średniej z 48 godzin, a sprzedaż pokryje kwotę zlecenia, wszystkie opłaty i 3% więcej. Sprzedaż, która zmieniłaby cenę o więcej niż 14%, musi poczekać. Opłaty za nieudane zakupy nie są wliczane."
         },
         "start": "Uruchom",
         "startFlow": {
@@ -4092,7 +4127,11 @@
             "subtitle": "{count} rynki odpowiadają bieżącym filtrom",
             "title": "Rynki",
             "trending": "Objętość",
-            "viewMarket": "Zobacz rynek"
+            "viewMarket": "Zobacz rynek",
+            "all": "Wszystkie rynki",
+            "onlyOpen": "To jedyny otwarty teraz rynek.",
+            "closesAround": "Zamyka się około {date}",
+            "closed": "Zamknięte rynki"
         },
         "metrics": {
             "closeBlock": "Zamknij blok",
@@ -4153,7 +4192,7 @@
         },
         "status": {
             "active": "Aktywny",
-            "closed": "Closed",
+            "closed": "Zamknięte",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -4215,11 +4254,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Twoje udziały"
+            "yourShares": "Twoje udziały",
+            "pricePerShare": "{price} za udział",
+            "ifRight": "Dostaniesz, jeśli wygra {outcome}",
+            "ifRightNote": "Szacunek. Późniejsze transakcje go zmienią.",
+            "getKusd": "Zdobądź {symbol}",
+            "reportInstead": "Wynik jest już znany? Zgłoś go"
         },
         "units": {
             "bytes": "bajty",
             "shares": "akcje"
+        },
+        "how": {
+            "choose": "Wybierz pytanie o przyszłość.",
+            "pick": "Wybierz {yes} lub {no} i zapłać w {symbol}. Możesz sprzedać z powrotem, zanim rynek się zamknie.",
+            "paid": "Jeśli masz rację, dzielisz się {symbol} z rynku ze wszystkimi, którzy też mieli rację.",
+            "title": "Jak to działa"
+        },
+        "future": {
+            "caption": "Każda linia to jedna możliwa przyszłość. {count} na 100 kończy się na {outcome}.",
+            "unknown": "Szanse dla tego rynku nie są jeszcze dostępne.",
+            "pick": "Wybierz {outcome}"
+        },
+        "history": {
+            "title": "Szansa w czasie"
         }
     },
     "pool": {

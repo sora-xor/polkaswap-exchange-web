@@ -394,9 +394,15 @@ describe('QuantCommandCenter', () => {
     const wrapper = render({ assets: [XOR, PSWAP, canonicalDai] });
     const active = (symbol: string) => wrapper.get(`[data-testid="quant-tab-${symbol}"]`).attributes('aria-selected');
     expect(active('DAI')).toBe('true');
+    expect(wrapper.get('[data-testid="quant-smart-simulation"]').text()).toContain('Smart Requote');
+    expect(wrapper.get('[data-testid="quant-study-return"]').text()).toBe('0.0%');
     expect(wrapper.find('[data-testid="quant-live-DAI"]').exists()).toBe(false);
     await wrapper.get('[data-testid="quant-tab-PSWAP"]').trigger('click');
     expect(active('PSWAP')).toBe('true');
+    expect(wrapper.find('[data-testid="quant-smart-simulation"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
+    expect(wrapper.get('[data-testid="quant-smart-simulation"]').find('button').exists()).toBe(false);
+    wrapper.unmount();
   });
 
   it('orders ready markets first and lists the others with a plain reason', () => {
@@ -618,6 +624,8 @@ describe('QuantCommandCenter', () => {
     setLoop({ result: shallowRef({ ...RESULT, markets: [dai, market(PSWAP, 'deploy')] }) });
     const wrapper = render();
     await wrapper.get('[data-testid="quant-tab-DAI"]').trigger('click');
+    // Matching the DAI symbol alone must not attach the verified Smart results.
+    expect(wrapper.find('[data-testid="quant-smart-simulation"]').exists()).toBe(false);
     expect(wrapper.getComponent({ name: 'QuantLattice' }).props('outcomes')).toEqual([9]);
     expect(wrapper.get('.quant-distribution').text()).toContain('bots.studio.outcomes.second');
     expect(wrapper.get('.quant-distribution').text()).not.toContain('bots.quant.lattice.caption');

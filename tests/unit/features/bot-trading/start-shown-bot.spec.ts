@@ -128,24 +128,25 @@ describe('a bot that differs from the page only in what a run fills in by itself
   };
 
   it.each([
-    ['starts at the second press', {}],
-    ['continues', CONTINUED],
-  ] as const)('%s after a start of a live goal that failed once it was stored', async (_name, options) => {
+    ['Start', {}],
+    ['Continue', CONTINUED],
+  ] as const)('refuses a second %s while the live goal runs despite a failed list refresh', async (_name, options) => {
     app = browser({ ...unopenedGoal(), account: 'paper', network: 'paper' });
     const here = await app.openPage();
     const restore = loseList(here);
-    await expect(here.controller.startBot('bot-1')).rejects.toThrow();
+    await here.controller.startBot('bot-1');
     restore();
+    expect(here.controller.sessionActiveIds.value).toEqual(['bot-1']);
     // The start is stored with its account, its network and the opening of its goal; the page shows none of them.
     expect(app.bot()!).toMatchObject({ status: 'running', network: '0xgenesis', goalState: { baselineValue: '100' } });
     expect(here.controller.bots.value[0]).toMatchObject({ status: 'idle', network: 'paper' });
     expect(here.controller.bots.value[0].goalState).toBeUndefined();
-    await here.controller.startBot('bot-1', options);
+    await expect(here.controller.startBot('bot-1', options)).rejects.toThrow('bots.errors.busy');
     await here.controller.tick();
     expect(app.bot()!).toMatchObject({ status: 'running', portfolio: { trades: 1 } });
   });
 
-  it('starts after another window ran its goal for the first time and stopped it', async () => {
+  it('requires confirmation of a new opening value after another window started and stopped the goal', async () => {
     app = browser(unopenedGoal());
     const here = await app.openPage();
     const there = await app.openPage();
@@ -153,6 +154,9 @@ describe('a bot that differs from the page only in what a run fills in by itself
     await there.controller.stopBot('bot-1');
     expect(app.bot()!.goalState).toBeDefined();
     expect(here.controller.bots.value[0].goalState).toBeUndefined();
+    await expect(here.controller.startBot('bot-1')).rejects.toThrow('bots.errors.session');
+    expect(here.controller.bots.value[0].goalState).toEqual(app.bot()!.goalState);
+    expect(here.sign).not.toHaveBeenCalled();
     await here.controller.startBot('bot-1');
     expect(app.bot()!.status).toBe('running');
   });

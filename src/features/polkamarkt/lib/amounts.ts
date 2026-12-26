@@ -71,6 +71,17 @@ export function applySlippageMinimum(value: CodecString, slippagePercent: string
 }
 
 /**
+ * Writes a codec amount as plain digits for an amount field: every decimal kept, no grouping and no exponent.
+ */
+export function codecToAmountInput(value: CodecString, decimals = POLKAMARKT_COLLATERAL_ASSET.decimals): string {
+  const digits = BigInt(value || ZERO_CODEC)
+    .toString()
+    .padStart(decimals + 1, '0');
+  const fraction = digits.slice(-decimals).replace(/0+$/, '');
+  return `${digits.slice(0, -decimals)}${fraction && `.${fraction}`}`;
+}
+
+/**
  * Converts a codec amount to a natural string used in transaction history metadata.
  */
 export function codecToNaturalString(value: CodecString, decimals = POLKAMARKT_COLLATERAL_ASSET.decimals): string {

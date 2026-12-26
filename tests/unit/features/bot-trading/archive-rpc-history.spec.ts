@@ -6,7 +6,8 @@ import { botFixture } from './fixtures';
 
 // Storage-key fixtures exercise the real chain hash functions rather than the wallet test stub.
 vi.unmock('@polkadot/util-crypto');
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
   KUSD: { address: '0x02000c0000000000000000000000000000000000000000000000000000000000', symbol: 'KUSD', decimals: 18 },
 }));

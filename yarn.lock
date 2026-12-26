@@ -2223,6 +2223,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@polkadot/rpc-core@patch:@polkadot/rpc-core@npm:16.5.6#./.yarn/patches/@polkadot-rpc-core-npm-16.5.6-failed-registries.patch::locator=polkaswap-exchange-web%40workspace%3A.":
+  version: 16.5.6
+  resolution: "@polkadot/rpc-core@patch:@polkadot/rpc-core@npm%3A16.5.6#./.yarn/patches/@polkadot-rpc-core-npm-16.5.6-failed-registries.patch::version=16.5.6&hash=56c4c2&locator=polkaswap-exchange-web%40workspace%3A."
+  dependencies:
+    "@polkadot/rpc-augment": "npm:16.5.6"
+    "@polkadot/rpc-provider": "npm:16.5.6"
+    "@polkadot/types": "npm:16.5.6"
+    "@polkadot/util": "npm:^14.0.3"
+    rxjs: "npm:^7.8.1"
+    tslib: "npm:^2.8.1"
+  checksum: 10c0/9c7e46d12b055b8879bf7fae05fa3b36b3c08bf701df3b286e9f955c8b32d1b8b2b67eadcafd8a5812cca2b9af2475a1cce05e0d0f2e5860eecf3e9516b96aa2
+  languageName: node
+  linkType: hard
+
 "@polkadot/rpc-provider@npm:16.5.6":
   version: 16.5.6
   resolution: "@polkadot/rpc-provider@npm:16.5.6"
@@ -2247,9 +2261,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@polkadot/rpc-provider@patch:@polkadot/rpc-provider@npm:16.5.6#./.yarn/patches/@polkadot-rpc-provider-npm-16.5.6-subscription-bounds.patch::locator=polkaswap-exchange-web%40workspace%3A.":
+"@polkadot/rpc-provider@patch:@polkadot/rpc-provider@npm:16.5.6#./.yarn/patches/@polkadot-rpc-provider-npm-16.5.6-subscriptions-failed-calls.patch::locator=polkaswap-exchange-web%40workspace%3A.":
   version: 16.5.6
-  resolution: "@polkadot/rpc-provider@patch:@polkadot/rpc-provider@npm%3A16.5.6#./.yarn/patches/@polkadot-rpc-provider-npm-16.5.6-subscription-bounds.patch::version=16.5.6&hash=45159e&locator=polkaswap-exchange-web%40workspace%3A."
+  resolution: "@polkadot/rpc-provider@patch:@polkadot/rpc-provider@npm%3A16.5.6#./.yarn/patches/@polkadot-rpc-provider-npm-16.5.6-subscriptions-failed-calls.patch::version=16.5.6&hash=68aeca&locator=polkaswap-exchange-web%40workspace%3A."
   dependencies:
     "@polkadot/keyring": "npm:^14.0.3"
     "@polkadot/types": "npm:16.5.6"
@@ -2267,7 +2281,7 @@ __metadata:
   dependenciesMeta:
     "@substrate/connect":
       optional: true
-  checksum: 10c0/71c721d4de1d12c4617a663be7d124b0538d73824aae5191ec7bfa5efdcadda432b113131ea75f5644de923a0fbd76065ca463bdeabd8f366d1fdeb046d7af76
+  checksum: 10c0/6ba50beb00ebcabc55d89cb2d083eb7899541ca611e04cbb6188e8a20fa53613f97c92e5ccc8d8aca9a33bbed8071c116fe90d6d5525cb17624608bef5ed7014
   languageName: node
   linkType: hard
 
@@ -10924,7 +10938,7 @@ __metadata:
     "@polkadot/api": "npm:16.5.6"
     "@polkadot/keyring": "npm:14.0.3"
     "@polkadot/networks": "npm:14.0.3"
-    "@polkadot/rpc-provider": "patch:@polkadot/rpc-provider@npm:16.5.6#./.yarn/patches/@polkadot-rpc-provider-npm-16.5.6-subscription-bounds.patch"
+    "@polkadot/rpc-provider": "patch:@polkadot/rpc-provider@npm:16.5.6#./.yarn/patches/@polkadot-rpc-provider-npm-16.5.6-subscriptions-failed-calls.patch"
     "@polkadot/ui-keyring": "npm:3.16.7"
     "@polkadot/ui-settings": "npm:3.16.7"
     "@polkadot/ui-shared": "npm:3.16.7"

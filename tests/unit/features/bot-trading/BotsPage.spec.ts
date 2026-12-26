@@ -1,13 +1,13 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { botTradingRoutes } from '@/features/bot-trading/routes';
 import messages from '@/lang/en.json';
 
 import type { BotAiClient } from '@/features/bot-trading/ai';
 import type { BotAiModel } from '@/features/bot-trading/ai-models';
-import type { BotDefinition, BotOrder, BotResearchSnapshot } from '@/features/bot-trading/types';
+import type { BotAsset, BotDefinition, BotOrder, BotResearchSnapshot } from '@/features/bot-trading/types';
 import BotsPage from '@/features/bot-trading/pages/BotsPage.vue';
 import { AUTOPILOT_IMPACT_PREFLIGHT_MESSAGE, isAutopilotErrorKey } from '@/features/bot-trading/autopilot-diagnostics';
 import * as autopilotExposure from '@/features/bot-trading/autopilot-exposure';
@@ -15,6 +15,14 @@ import * as launch from '@/features/bot-trading/smart-launch';
 import { quantResearchSettings, quantStrategy, type QuantDeployPayload } from '@/features/bot-trading/quant-deploy';
 import { normalizeStudioState, studioCandidate, STUDIO_SMART_RECIPE } from '@/features/bot-trading/quant-studio';
 import { createResearchBot } from '@/features/bot-trading/research';
+import {
+  PAIR_ASSETS,
+  PAIR_IMPACT_PERCENT,
+  PAIR_LAST_ENTRY_MS,
+  PAIR_MAX_ORDER_XOR,
+  pairStrategy,
+} from '@/features/bot-trading/pair-policy';
+import { PAIR_MARGIN_BPS, PAIR_MIN_ORDER, PAIR_WINDOW } from '@/features/bot-trading/pair-rule';
 import { goalStorageBot, goalStorageOrder, GOAL_TEST_START } from './goal-storage-fixtures';
 import { smartExecutionBot } from './smart-execution-fixtures';
 import { DAI, KUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
@@ -1271,6 +1279,107 @@ describe('BotsPage', () => {
     wrapper.unmount();
   });
 
+  it('asks for the consent again when the limits under review change while the dialog is open', async () => {
+    state.bots.value = [bot('live')];
+    state.selectedId.value = 'bot-1';
+    const wrapper = render();
+    await wrapper.get('[data-testid="start"]').trigger('click');
+    await wrapper.get('[data-testid="wallet-password"]').setValue('session-secret');
+    await wrapper.get('[data-testid="consent-checkbox"]').setValue(true);
+    // The list is read again, and another window has raised an order limit meanwhile.
+    const raised = bot('live');
+    raised.policy.maxTradeCodec.xor = '9000000000000000000';
+    state.bots.value = [raised];
+    await flushPromises();
+    expect(wrapper.get<HTMLInputElement>('[data-testid="consent-checkbox"]').element.checked).toBe(false);
+    await wrapper.get('[data-testid="consent-form"]').trigger('submit');
+    await flushPromises();
+    expect(state.startBot).not.toHaveBeenCalled();
+    await wrapper.get('[data-testid="consent-checkbox"]').setValue(true);
+    await wrapper.get('[data-testid="consent-form"]').trigger('submit');
+    await flushPromises();
+    expect(state.startBot).toHaveBeenCalledWith('bot-1', { password: 'session-secret' });
+    wrapper.unmount();
+  });
+
+  it.each([
+    ['20 hours later', 20],
+    ['2 hours earlier', -2],
+  ] as const)('asks for the consent again when the run that a Continue shows ends %s', async (_name, hours) => {
+    const shown = { ...bot('live'), status: 'running' as const, sessionExpiresAt: Date.now() + 3 * 3_600_000 };
+    state.bots.value = [shown];
+    state.selectedId.value = 'bot-1';
+    const wrapper = render();
+    await wrapper.get('[data-testid="start"]').trigger('click');
+    const before = wrapper.get('[data-testid="consent-runs-until"]').text();
+    await wrapper.get('[data-testid="wallet-password"]').setValue('session-secret');
+    await wrapper.get('[data-testid="consent-checkbox"]').setValue(true);
+    // Another window has stopped the bot and started it again: the same limits, and a run with another end.
+    state.bots.value = [{ ...shown, sessionExpiresAt: shown.sessionExpiresAt + hours * 3_600_000 }];
+    await flushPromises();
+    expect(wrapper.get('[data-testid="consent-runs-until"]').text()).not.toBe(before);
+    expect(wrapper.get<HTMLInputElement>('[data-testid="consent-checkbox"]').element.checked).toBe(false);
+    await wrapper.get('[data-testid="consent-form"]').trigger('submit');
+    await flushPromises();
+    expect(state.startBot).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('asks for the consent to a Continue again when a limit under review changes', async () => {
+    const shown = { ...bot('live'), status: 'running' as const, sessionExpiresAt: Date.now() + 3 * 3_600_000 };
+    state.bots.value = [shown];
+    state.selectedId.value = 'bot-1';
+    const wrapper = render();
+    await wrapper.get('[data-testid="start"]').trigger('click');
+    await wrapper.get('[data-testid="wallet-password"]').setValue('session-secret');
+    await wrapper.get('[data-testid="consent-checkbox"]').setValue(true);
+    const raised = structuredClone(shown);
+    raised.policy.maxTradeCodec.xor = '9000000000000000000';
+    state.bots.value = [raised];
+    await flushPromises();
+    expect(wrapper.get<HTMLInputElement>('[data-testid="consent-checkbox"]').element.checked).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('keeps the consent to a Continue when the list is read again and the end of the run is the same', async () => {
+    const shown = { ...bot('live'), status: 'running' as const, sessionExpiresAt: Date.now() + 3 * 3_600_000 };
+    state.bots.value = [shown];
+    state.selectedId.value = 'bot-1';
+    const wrapper = render();
+    await wrapper.get('[data-testid="start"]').trigger('click');
+    await wrapper.get('[data-testid="wallet-password"]').setValue('session-secret');
+    await wrapper.get('[data-testid="consent-checkbox"]').setValue(true);
+    state.bots.value = [{ ...structuredClone(shown), name: 'Renamed elsewhere' }];
+    await flushPromises();
+    expect(wrapper.get<HTMLInputElement>('[data-testid="consent-checkbox"]').element.checked).toBe(true);
+    await wrapper.get('[data-testid="consent-form"]').trigger('submit');
+    await flushPromises();
+    expect(state.startBot).toHaveBeenCalledWith('bot-1', { password: 'session-secret', continueRun: true });
+    wrapper.unmount();
+  });
+
+  it('keeps the consent when the list is read again and only the name and the log of the bot differ', async () => {
+    state.bots.value = [bot('live')];
+    state.selectedId.value = 'bot-1';
+    const wrapper = render();
+    await wrapper.get('[data-testid="start"]').trigger('click');
+    await wrapper.get('[data-testid="wallet-password"]').setValue('session-secret');
+    await wrapper.get('[data-testid="consent-checkbox"]').setValue(true);
+    state.bots.value = [
+      {
+        ...bot('live'),
+        name: 'Renamed elsewhere',
+        activity: [{ id: 'note', timestamp: 1, kind: 'status', message: 'bots.events.sessionPaused' }],
+      },
+    ];
+    await flushPromises();
+    expect(wrapper.get<HTMLInputElement>('[data-testid="consent-checkbox"]').element.checked).toBe(true);
+    await wrapper.get('[data-testid="consent-form"]').trigger('submit');
+    await flushPromises();
+    expect(state.startBot).toHaveBeenCalledWith('bot-1', { password: 'session-secret' });
+    wrapper.unmount();
+  });
+
   it('shows a running session only when this tab holds active authority', async () => {
     const running = { ...bot(), status: 'running' as const, sessionExpiresAt: Date.now() + 3_600_000 };
     state.bots.value = [running];
@@ -2182,6 +2291,372 @@ describe('BotsPage', () => {
     }
   });
 
+  describe('notice that a bot check makes no progress', () => {
+    const alerts = (wrapper: ReturnType<typeof render>) =>
+      wrapper.findAll('[role="alert"]').map((alert) => alert.text());
+
+    it('shows in the error line, gives way to the controller error and goes away with the state', async () => {
+      const noProgress = ref(false);
+      Object.assign(state, { noProgress });
+      const wrapper = render();
+      expect(alerts(wrapper)).toEqual([]);
+      noProgress.value = true;
+      await flushPromises();
+      expect(alerts(wrapper)).toEqual(['bots.errors.noProgress']);
+      expect(wrapper.get('[role="alert"]').classes()).toEqual(['bots-error']);
+      state.error.value = 'bots.errors.history';
+      await flushPromises();
+      expect(alerts(wrapper)).toEqual(['bots.errors.history']);
+      state.error.value = '';
+      await flushPromises();
+      expect(alerts(wrapper)).toEqual(['bots.errors.noProgress']);
+      noProgress.value = false;
+      await flushPromises();
+      expect(alerts(wrapper)).toEqual([]);
+      wrapper.unmount();
+    });
+
+    it('gives way to the error of an action on the page', async () => {
+      Object.assign(state, { noProgress: ref(true) });
+      state.bots.value = [bot()];
+      state.selectedId.value = 'bot-1';
+      state.startBot.mockRejectedValue(new Error('bots.errors.balance'));
+      const wrapper = render();
+      await wrapper.get('[data-testid="start"]').trigger('click');
+      await flushPromises();
+      expect(alerts(wrapper)).toEqual(['bots.errors.balance']);
+      wrapper.unmount();
+    });
+
+    it('gives way to the set-up error that shows beside the launch card', async () => {
+      Object.assign(state, { noProgress: ref(true) });
+      await router.push('/bots');
+      state.assets.value = [XOR, DAI];
+      vi.spyOn(launch, 'prepareLaunch').mockRejectedValue(new Error('bots.errors.history'));
+      const wrapper = render();
+      expect(alerts(wrapper)).toEqual(['bots.errors.noProgress']);
+      await wrapper.get('[data-testid="smart-launch"] form').trigger('submit');
+      await flushPromises();
+      expect(alerts(wrapper)).toEqual(['bots.errors.history']);
+      wrapper.unmount();
+    });
+
+    it('shows nothing for a controller without the field', async () => {
+      expect(state).not.toHaveProperty('noProgress');
+      const wrapper = render();
+      await flushPromises();
+      expect(alerts(wrapper)).toEqual([]);
+      wrapper.unmount();
+    });
+  });
+
+  describe('bot of a Discovery campaign', () => {
+    const NOTE = 'bots.discovery.memberNote';
+    /** A saved campaign bot; its record differs from an ordinary live bot only by the campaign it names. */
+    const member = (changes: Partial<BotDefinition> = {}): BotDefinition => ({
+      ...bot('live'),
+      id: 'member',
+      name: 'Campaign bot',
+      status: 'paused',
+      discoveryCampaignId: 'campaign-1',
+      ...changes,
+    });
+    /** Count the elements that show the campaign note and nothing else. */
+    const notes = (root: { findAll: (selector: string) => { text: () => string }[] }) =>
+      root.findAll('p, span').filter((element) => element.text() === NOTE).length;
+
+    it.each(['idle', 'paused', 'running', 'attention', 'stopped'] as const)(
+      'offers no controls of its own while %s and says once per panel what controls it',
+      async (status) => {
+        state.bots.value = [member({ status, sessionExpiresAt: Date.now() + 3_600_000 })];
+        state.selectedId.value = 'member';
+        if (status === 'running') state.sessionActiveIds.value = ['member'];
+        const wrapper = render();
+        const main = wrapper.get('.bot-main');
+        for (const id of ['start', 'pause', 'stop']) expect(main.find(`[data-testid="${id}"]`).exists()).toBe(false);
+        expect(main.find('.bot-toolbar button').exists()).toBe(false);
+        expect(notes(main)).toBe(1);
+        const settings = wrapper.get('.bot-inspector');
+        expect(settings.find('[data-testid="save-settings"]').exists()).toBe(false);
+        expect(settings.find('.delete-button').exists()).toBe(false);
+        expect(settings.get('fieldset').attributes('disabled')).toBeDefined();
+        expect(settings.text()).not.toContain('bots.stopToEdit');
+        expect(notes(settings)).toBe(1);
+        const row = wrapper.find('.playground-sessions');
+        expect(row.exists()).toBe(!['idle', 'stopped'].includes(status));
+        if (row.exists()) {
+          expect(row.find('button').exists()).toBe(false);
+          expect(notes(row)).toBe(1);
+        }
+        wrapper.unmount();
+      }
+    );
+
+    it('keeps every control and no note for an ordinary bot', async () => {
+      state.bots.value = [{ ...bot('live'), status: 'running' }];
+      state.selectedId.value = 'bot-1';
+      state.sessionActiveIds.value = ['bot-1'];
+      const wrapper = render();
+      expect(wrapper.findAll('.playground-sessions button')).toHaveLength(2);
+      expect(wrapper.findAll('.bot-toolbar button').map((button) => button.attributes('data-testid'))).toEqual([
+        'pause',
+        'stop',
+      ]);
+      expect(wrapper.find('[data-testid="save-settings"]').exists()).toBe(true);
+      expect(wrapper.find('.delete-button').exists()).toBe(true);
+      expect(wrapper.get('.bot-inspector').text()).toContain('bots.stopToEdit');
+      expect(wrapper.text()).not.toContain(NOTE);
+      state.sessionActiveIds.value = [];
+      state.bots.value = [bot('live')];
+      await flushPromises();
+      expect(wrapper.findAll('.bot-toolbar button').map((button) => button.attributes('data-testid'))).toEqual([
+        'start',
+        'stop',
+      ]);
+      expect(wrapper.get('.bot-inspector fieldset').attributes('disabled')).toBeUndefined();
+      expect(wrapper.text()).not.toContain(NOTE);
+      wrapper.unmount();
+    });
+
+    it('offers no stop or new run for a finished goal, unlike an ordinary bot', async () => {
+      const finished: Partial<BotDefinition> = {
+        status: 'stopped',
+        goal: { title: 'Goal', targetReturnPercent: '5', maxLossPercent: '5', durationMs: 86_400_000 },
+        goalState: { startedAt: 1, baselineValue: '100', lastValue: '105', returnPercent: '5', outcome: 'target' },
+      };
+      state.bots.value = [member(finished), { ...bot('live'), ...finished }];
+      state.selectedId.value = 'member';
+      const wrapper = render();
+      expect(wrapper.find('[data-testid="goal-next-action"]').exists()).toBe(false);
+      state.selectedId.value = 'bot-1';
+      await flushPromises();
+      expect(wrapper.get('[data-testid="goal-next-action"]').find('[data-testid="goal-reset"]').exists()).toBe(true);
+      wrapper.unmount();
+    });
+
+    /** The status strip of the selected bot, and the lines of the active bots above the workspace. */
+    const strip = (wrapper: ReturnType<typeof render>) => wrapper.get('[data-testid="bot-runtime-status"]');
+    const lines = (wrapper: ReturnType<typeof render>) =>
+      wrapper.findAll('.playground-sessions > div').map((line) => line.get('span').text());
+
+    it.each(['continuing', 'password', 'wallet', 'open', 'paused', 'ended'] as const)(
+      'asks for no action in its status while its run is %s; an ordinary bot keeps the text',
+      async (run) => {
+        const paused = { status: 'paused' as const, sessionExpiresAt: Date.now() + 3_600_000 };
+        state.bots.value = [member(paused), { ...bot('live'), ...paused }];
+        state.selectedId.value = 'member';
+        const wrapper = render();
+        vi.spyOn(mocks.runs, 'stateOf').mockReturnValue(run);
+        state.bots.value = [...state.bots.value];
+        await flushPromises();
+        expect(strip(wrapper).text()).toBe('bots.status.paused');
+        expect(strip(wrapper).find('details').exists()).toBe(false);
+        expect(notes(wrapper.get('.bot-main'))).toBe(1);
+        expect(lines(wrapper)).toEqual(['bots.status.paused', `bots.status.paused · bots.runs.detail.${run}`]);
+        expect(notes(wrapper.findAll('.playground-sessions > div')[0])).toBe(1);
+        state.selectedId.value = 'bot-1';
+        await flushPromises();
+        expect(strip(wrapper).get('details p').text()).toBe(`bots.runs.detail.${run}`);
+        expect(wrapper.get('.bot-main').text()).not.toContain(NOTE);
+        wrapper.unmount();
+      }
+    );
+
+    it.each([
+      ['idle', 'live', 'liveReady'],
+      ['idle', 'paper', 'paperReady'],
+      ['stopped', 'live', 'stopped'],
+    ] as const)('is not asked to start while %s (%s); an ordinary bot is', async (status, mode, detail) => {
+      state.bots.value = [member({ status, mode }), { ...bot(mode), status }];
+      state.selectedId.value = 'member';
+      const wrapper = render();
+      expect(strip(wrapper).text()).toBe(`bots.status.${status}`);
+      expect(notes(wrapper.get('.bot-main'))).toBe(1);
+      state.selectedId.value = 'bot-1';
+      await flushPromises();
+      expect(strip(wrapper).get('details p').text()).toBe(`bots.uxWorkspace.${detail}`);
+      expect(wrapper.get('.bot-main').text()).not.toContain(NOTE);
+      wrapper.unmount();
+    });
+
+    it('is not asked to resume while the browser is offline or after it reconnects; an ordinary bot is', async () => {
+      const running = { status: 'running' as const, sessionExpiresAt: Date.now() + 3_600_000 };
+      state.bots.value = [member(running), { ...bot('live'), ...running }];
+      state.selectedId.value = 'member';
+      state.sessionActiveIds.value = ['member', 'bot-1'];
+      const wrapper = render();
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+      window.dispatchEvent(new Event('offline'));
+      state.sessionActiveIds.value = [];
+      await flushPromises();
+      expect(strip(wrapper).text()).toBe('bots.status.paused');
+      expect(notes(wrapper.get('.bot-main'))).toBe(1);
+      expect(lines(wrapper)).toEqual(['bots.status.paused', 'bots.status.paused · bots.uxWorkspace.offline']);
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+      window.dispatchEvent(new Event('online'));
+      await flushPromises();
+      expect(strip(wrapper).text()).toBe('bots.status.paused');
+      expect(notes(wrapper.get('.bot-main'))).toBe(1);
+      expect(lines(wrapper)).toEqual(['bots.status.paused', 'bots.status.paused · bots.uxWorkspace.offlineResume']);
+      wrapper.unmount();
+    });
+
+    it('keeps the facts in its status: runs here, runs in another tab, needs attention', async () => {
+      const running = member({ status: 'running', sessionExpiresAt: Date.now() + 3_600_000 });
+      state.bots.value = [running];
+      state.selectedId.value = 'member';
+      state.sessionActiveIds.value = ['member'];
+      const wrapper = render();
+      expect(strip(wrapper).get('details p').text()).toBe('bots.uxWorkspace.liveRunning');
+      vi.spyOn(mocks.runs, 'stateOf').mockReturnValue('elsewhere');
+      state.sessionActiveIds.value = [];
+      await flushPromises();
+      expect(strip(wrapper).get('details p').text()).toBe('bots.runs.state.elsewhere');
+      expect(lines(wrapper)).toEqual(['bots.status.running · bots.runs.state.elsewhere']);
+      state.bots.value = [{ ...running, status: 'attention' }];
+      await flushPromises();
+      expect(strip(wrapper).get('details p').text()).toBe('bots.uxWorkspace.attention');
+      wrapper.unmount();
+    });
+
+    it('still opens to show its log, settings, history test and export', async () => {
+      const activity = [{ id: 'entry', kind: 'error' as const, timestamp: 1, message: 'bots.errors.transaction' }];
+      state.bots.value = [bot('live'), member({ activity })];
+      state.selectedId.value = 'bot-1';
+      await router.push('/bots/my-bots');
+      const wrapper = render();
+      await wrapper.findAll('.bot-row')[1].trigger('click');
+      await flushPromises();
+      expect(router.currentRoute.value.query.bot).toBe('member');
+      expect(wrapper.get('.bot-toolbar h2').text()).toBe('Campaign bot');
+      expect(wrapper.get('.activity-list').text()).toContain('bots.errors.transaction');
+      expect(wrapper.get<HTMLInputElement>('.bot-inspector input[maxlength="64"]').element.value).toBe('Campaign bot');
+      expect(wrapper.find('[data-testid="backtest"]').exists()).toBe(true);
+      await wrapper.get('.activity-section button').trigger('click');
+      expect(state.exportBot).toHaveBeenCalledWith('member');
+      wrapper.unmount();
+    });
+
+    it('offers no Stop in a dialog while the controller is busy', async () => {
+      state.bots.value = [member(), bot('live')];
+      state.selectedId.value = 'member';
+      const wrapper = render();
+      await wrapper.get('[data-testid="backtest"]').trigger('click');
+      state.busy.value = true;
+      await flushPromises();
+      expect(wrapper.find('[data-testid="backtest-form"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="stop-pending"]').exists()).toBe(false);
+      state.selectedId.value = 'bot-1';
+      await flushPromises();
+      const stop = wrapper.get<HTMLButtonElement>('[data-testid="stop-pending"]').element;
+      state.selectedId.value = 'member';
+      await flushPromises();
+      stop.click();
+      await flushPromises();
+      expect(state.stopBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it('ignores a start or resume that arrives after the selection moved to it', async () => {
+      const paused: Partial<BotDefinition> = { status: 'paused', sessionExpiresAt: Date.now() + 3_600_000 };
+      paused.activity = [{ id: 'pause', kind: 'status', timestamp: 1, message: 'bots.events.paused' }];
+      state.externalWallet.value = true;
+      state.bots.value = [bot('live'), { ...bot('live'), id: 'bot-2', ...paused }, member(paused)];
+      state.selectedId.value = 'bot-1';
+      const wrapper = render();
+      const start = wrapper.get<HTMLButtonElement>('[data-testid="start"]').element;
+      state.selectedId.value = 'bot-2';
+      await flushPromises();
+      const resume = wrapper.get<HTMLButtonElement>('[data-testid="start"]').element;
+      expect(resume.textContent).toContain('bots.resume');
+      expect(resume).not.toBe(start);
+      state.selectedId.value = 'member';
+      await flushPromises();
+      start.click();
+      await flushPromises();
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+      resume.click();
+      await flushPromises();
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+      expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it('does not start, change or delete it from a dialog that was opened for another bot', async () => {
+      state.bots.value = [bot('live'), member()];
+      state.selectedId.value = 'bot-1';
+      const wrapper = render();
+      await wrapper.get('[data-testid="start"]').trigger('click');
+      await wrapper.get('[data-testid="wallet-password"]').setValue('secret');
+      await wrapper.get('[data-testid="consent-checkbox"]').setValue(true);
+      state.selectedId.value = 'member';
+      await flushPromises();
+      await wrapper.get('[data-testid="consent-form"]').trigger('submit');
+      await flushPromises();
+      expect(state.startBot).not.toHaveBeenCalled();
+      await wrapper.get('.modal-heading button').trigger('click');
+      state.selectedId.value = 'bot-1';
+      await flushPromises();
+      await wrapper.get('.delete-button').trigger('click');
+      state.selectedId.value = 'member';
+      await flushPromises();
+      await wrapper.get('[role="dialog"] .primary').trigger('click');
+      await flushPromises();
+      expect(state.deleteBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it('does not change its settings, strategy or AI connection', async () => {
+      const ai = bot();
+      ai.strategy.kind = 'ai';
+      state.bots.value = [ai, member()];
+      state.selectedId.value = 'member';
+      state.providerConnectedIds.value = [ai.id];
+      const wrapper = render();
+      await wrapper.get('.bot-inspector form').trigger('submit');
+      await flushPromises();
+      state.selectedId.value = ai.id;
+      await flushPromises();
+      await wrapper.get('[data-testid="suggest-strategy"]').trigger('click');
+      await flushPromises();
+      state.selectedId.value = 'member';
+      await flushPromises();
+      await wrapper.get('[role="dialog"] .primary').trigger('click');
+      await flushPromises();
+      expect(state.updateBot).not.toHaveBeenCalled();
+      await wrapper.get('.modal-heading button').trigger('click');
+      state.selectedId.value = ai.id;
+      await flushPromises();
+      await wrapper.get('.provider-section button').trigger('click');
+      state.selectedId.value = 'member';
+      await flushPromises();
+      await wrapper.get('[data-testid="provider-key"]').setValue('private-provider-key');
+      await wrapper.get('[data-testid="provider-form"]').trigger('submit');
+      await flushPromises();
+      expect(mocks.createAi).not.toHaveBeenCalled();
+      expect(state.connectProviderClient).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it('is left alone by pause, stop and resume from the assistant, which still act on an ordinary bot', async () => {
+      await router.push('/bots');
+      state.bots.value = [bot('live'), member()];
+      const wrapper = render();
+      const assistant = wrapper.getComponent({ name: 'BotAutopilot' });
+      for (const action of ['pause', 'stop', 'resume']) assistant.vm.$emit(action, 'member');
+      await flushPromises();
+      expect(state.pauseBot).not.toHaveBeenCalled();
+      expect(state.stopBot).not.toHaveBeenCalled();
+      expect(assistant.props('reviewBot')).toBeNull();
+      for (const action of ['pause', 'stop', 'resume']) assistant.vm.$emit(action, 'bot-1');
+      await flushPromises();
+      expect(state.pauseBot).toHaveBeenCalledExactlyOnceWith('bot-1');
+      expect(state.stopBot).toHaveBeenCalledExactlyOnceWith('bot-1');
+      expect(assistant.props('reviewBot')).toMatchObject({ id: 'bot-1' });
+      wrapper.unmount();
+    });
+  });
+
   describe('XOR / DAI launch', () => {
     beforeEach(async () => {
       await router.push('/bots');
@@ -2191,13 +2666,19 @@ describe('BotsPage', () => {
       );
     });
 
-    /** Build the unsigned template locally without reading the archive or requesting a quote. */
-    function launchPayload(recipe: typeof STUDIO_SMART_RECIPE | 'dip' = STUDIO_SMART_RECIPE): QuantDeployPayload {
+    /** Build the unsigned template locally without reading any history or requesting a quote. */
+    function launchPayload(
+      recipe: typeof STUDIO_SMART_RECIPE | 'dip' = STUDIO_SMART_RECIPE,
+      token: BotAsset = DAI
+    ): QuantDeployPayload {
+      const pair = recipe === STUDIO_SMART_RECIPE;
       const candidate = studioCandidate(normalizeStudioState({ recipe, values: { amount: launch.LIVE_BASE } }));
-      const settings = quantResearchSettings({ asset: DAI });
-      const template = createResearchBot(settings, [XOR, DAI], Date.now(), quantStrategy(candidate));
-      template.name = `bots.studio.recipes.${recipe}.name`;
+      const settings = quantResearchSettings({ asset: token });
+      const strategy = pair ? pairStrategy() : quantStrategy(candidate);
+      const template = createResearchBot(settings, [XOR, token], Date.now(), strategy);
+      template.name = `bots.studio.recipes.${recipe}.name${pair ? ` · XOR/${token.symbol}` : ''}`;
       template.policy.sessionDurationMs = launch.launchDays(recipe) * 86_400_000;
+      if (pair) template.policy.maxPriceImpactPercent = PAIR_IMPACT_PERCENT;
       return {
         bot: template,
         settings,
@@ -2220,155 +2701,128 @@ describe('BotsPage', () => {
       expect(warnings.every((warning) => warning.isVisible())).toBe(true);
       expect(warnings.map((warning) => warning.text())).toEqual([
         'bots.liveNote bots.quant.steps.live.text',
-        'bots.smartLaunch.risk bots.smartLaunch.depthRisk',
+        'bots.smartPair.risk',
       ]);
       await limits.get('summary').trigger('click');
       expect(term.isVisible()).toBe(true);
       await form.get('[data-testid="live-strategy"]').setValue('dip');
       expect(form.find('details').exists()).toBe(false);
-      expect(form.text()).not.toContain('bots.smartLaunch.risk');
+      expect(form.text()).not.toContain('bots.smartPair.risk');
       expect(form.text()).toContain('bots.liveNote');
       expect(state.prepareLiveBot).not.toHaveBeenCalled();
       wrapper.unmount();
     });
 
-    it('shows the current cash and fee limits on the launch card and consent form', async () => {
-      const terms = new Map(
-        Object.entries(messages.bots.studio).map(([name, value]) => [`bots.studio.${name}`, value])
+    it('shows the same plain rules on the launch card and in the consent form', async () => {
+      const texts = new Map(
+        Object.entries(messages.bots.smartPair).map(([name, value]) => [`bots.smartPair.${name}`, value])
       );
-      mocks.translate.mockImplementation((key: string) => {
-        const term = terms.get(key);
-        return typeof term === 'string' ? term : key;
-      });
+      mocks.translate.mockImplementation((key: string) => texts.get(key) ?? key);
       vi.spyOn(launch, 'prepareLaunch').mockResolvedValue(launchPayload());
       const wrapper = render();
       const form = wrapper.get('[data-testid="smart-launch"]');
       await form.get('form').trigger('submit');
       await flushPromises();
       const review = wrapper.get('[data-testid="smart-review"]');
-      expect(form.findAll('[data-testid="smart-launch-term"]').map((term) => term.text())).toEqual(
-        messages.bots.studio.smartTwentyTwoTarget.split('\n\n')
-      );
-      for (const panel of [form, review]) {
-        expect(panel.text()).toContain('1/25600 of that amount');
-        expect(panel.text()).not.toContain('1/1600 of that amount');
-        expect(panel.text()).toContain('1/160 if the largest order would exceed the normal impact limit');
-        expect(panel.text()).toContain('two-hour downside is at least 16%');
-        expect(panel.text()).toContain('repeat buys use steps of 1/80.');
-        expect(panel.text()).toContain('87.2% of peak equity');
-        expect(panel.text()).toContain('twice the portion of estimated delay risk above 2.5%');
-        expect(panel.text()).toContain('capped at 5% of the order');
-        expect(panel.text()).toContain('At 3.5% delay risk, it keeps an extra 2% of the order in XOR.');
-        expect(panel.text()).toContain('With over 96 hours left, a trend within ±5% and quartiles within 1%');
-        expect(panel.text()).toContain('gains covering 2/3 of a repeat plus the full downside');
-        expect(panel.text()).toContain('up to 1/3 of those gains at the lower quartile and lower sustained high');
-        expect(panel.text()).toContain('Limits on impact, downside and delay are 4%, 10% and 1.5%.');
-        expect(panel.text()).toContain('With over 60 hours left at the two-day low in a decline');
-        expect(panel.text()).toContain('gains must cover delay risk and reach 1/4 of total fees');
-        expect(panel.text()).toContain(
-          'both quartiles and both sustained highs after half. Limits are 4.5%, 20% and 4%.'
-        );
-        expect(panel.text()).not.toContain('87.1% of peak equity');
-        expect(panel.text()).toContain('20% of the purchase');
-        expect(panel.text()).toContain('a two-hour shock must stay within 4.78% of peak equity');
-        expect(panel.text()).toContain('35% net gain in the first 6 hours after any purchase, including a repeat');
-        expect(panel.text()).toContain('up to 12 hours on repeats and up to 24 hours on the first buy');
-        expect(panel.text()).toContain('both network fees total under 18% of that buy');
-        expect(panel.text()).toContain('both network fees total at least 18% of the first buy');
-        expect(panel.text()).toContain('the first 9 hours after that buy even during a steady recovery');
-        expect(panel.text()).toContain(
-          'Under those conditions, the net gain target is 2.5% from hour 9 to just before hour 12, then 2% from hour 12 to just before hour 18.'
-        );
-        expect(panel.text()).toContain(
-          'Otherwise, from hour 6 until just before hour 18, the first buy can target a 3% net gain.'
-        );
-        expect(panel.text()).toContain('can target break-even from hour 12');
-        expect(panel.text()).toContain('5% net from 24 to under 48 hours');
-        expect(panel.text()).toContain('less than 10% of a repeat and more than 36 hours remain');
-        expect(panel.text()).toContain('instead target 4% net from 24 to under 48 hours');
-        expect(panel.text()).toContain('This target falls to 2.5% if both network fees together reach 16%');
-        expect(panel.text()).toContain('a daily range above 22% rules out a steady recovery');
-        expect(panel.text()).toContain('the first buy can target 10% from 18 to under 36 hours');
-        expect(panel.text()).toContain('a 35% repeat target drops to 30% if gains cover at least 25%');
-        expect(panel.text()).toContain('gains cover 1/3 to less than 1/2 and over 72 hours remain');
-        expect(panel.text()).toContain('up to 5% from hour 60 to just before hour 96');
-        expect(panel.text()).toContain('a full first sale from 6 to under 24 hours');
-        expect(panel.text()).toContain('at least 240 hours left, no steady recovery and fees from 16% through 18%');
-        expect(panel.text()).toContain('twice both fees combined as net profit');
-        expect(panel.text()).toContain('the 48-hour high is at least 1.5 times the low and over 1.05 times the close');
-        expect(panel.text()).toContain('a steady repeat from 12 to under 24 hours with over 72 hours left');
-        expect(panel.text()).toContain('fees of at least 1/6 of the buy, Smart can target 5% net');
-        expect(panel.text()).toContain('Near a two-day low or after a pullback');
-        expect(panel.text()).toContain('over 120 hours left, Smart can count up to 1/8 of prior gains');
-        expect(panel.text()).toContain('both sustained highs cover costs and the quartiles differ by at most 1%');
-        expect(panel.text()).toContain('maximum order impact no higher than 3.5%');
-        expect(panel.text()).toContain('two-hour downside no higher than 17.5% and delay risk no higher than 4%');
-        expect(panel.text()).toContain('at least 1/3 of the order and 10–15% downside');
-        expect(panel.text()).toContain('1/3 of prior gains against the lower quartile');
-        expect(panel.text()).toContain('At the two-day low in a decline with over 96 hours left');
-        expect(panel.text()).toContain('up to 1/4 at the lower quartile and 1/8 at the lower sustained high');
-        expect(panel.text()).toContain('The weekly high must cover costs after half the downside');
-        expect(panel.text()).toContain('4.5%, 15% and 3% respectively');
-        expect(panel.text()).toContain('over 72 hours left if gains cover at least 25% of the order');
-        expect(panel.text()).toContain('At the 48-hour low, gains must cover the downside and half the fees');
-        expect(panel.text()).toContain('maximum order impact, downside and delay risk capped at 4%, 5% and 1.5%');
-        expect(panel.text()).toContain(
-          'both quartiles and the higher sustained high must cover costs after the full downside'
-        );
-        expect(panel.text()).toContain('With limits of 3.5%, 17.5% and 4%, up to 1/8 of that credit');
-        expect(panel.text()).toContain('gains cover twice the delay risk but fall below 1/4 of the order');
-        expect(panel.text()).toContain('a full first sale from 6 to under 18 hours');
-        expect(panel.text()).toContain('3 times the combined fees if at least 72 hours remain');
-        expect(panel.text()).toContain('fees reach 18% of the buy and the 24-hour high is at least 1.5 times the low');
-        expect(panel.text()).toContain('This extra target does not apply above 19% combined fees.');
-        expect(panel.text()).toContain(
-          'a full first sale from 36 to under 96 hours targets 10% net with at least 96 hours left'
-        );
-        expect(panel.text()).toContain('weekly and 48-hour highs');
-        expect(panel.text()).toContain('Gains covering both fees and at least 20% of a repeat');
-        expect(panel.text()).toContain('both upper-quartile cost checks if over 7 days remain');
-        expect(panel.text()).toContain('maximum order impact is at most 2.5% and two-hour downside is at most 10%');
-        expect(panel.text()).toContain('the loss limit for a repeat is 20% if prior net gains cover at least 20%');
-        expect(panel.text()).not.toContain('at break-even from hour 6.');
-        expect(panel.text()).not.toContain('86% of peak equity');
-        expect(panel.text()).not.toContain('82.5%');
-      }
-      expect(review.text()).toContain('Smart aims to sell 55% first');
-      expect(review.text()).toContain('Above 6% full-sale impact, Smart first sells up to 60%');
-      expect(review.text()).toContain('up to 55% if a 5% reduction in estimated capacity would prevent selling 60%');
-      expect(review.text()).toContain(
-        'if selling all remaining DAI would move the price by more than 5% but at most 8%'
-      );
-      expect(review.text()).toContain('sell (1 − i)/(2 + i) of the remainder next');
-      expect(review.text()).toContain('Both parts must fit the limit');
-      expect(review.text()).toContain('Before hour 24, Smart may require up to 2.5% net on a first sale below half');
-      expect(review.text()).toContain('the buy fee exceeds 8.25% but is at most 8.5%');
-      expect(review.text()).toContain('one buy fee if the portion’s cost covers 5 buy fees');
-      expect(review.text()).toContain(
-        '5% at hour 24 to 14% at hour 32, stays there until hour 40, then falls to 5% by hour 48'
-      );
-      expect(review.text()).not.toContain('half the remainder reduced by that impact');
-      expect(review.text()).not.toContain('two thirds');
-      expect(review.text()).toContain('the buy fee was at most 8.25% and the first sale covers less than half the DAI');
-      expect(review.text()).toContain('one buy fee or 15% of the portion’s cost, whichever is less');
-      expect(review.text()).toContain('5% on the first sale, 10% on an intermediate sale and 15% on the last sale');
-      expect(review.text()).toContain('The 15% target for the last sale applies only from 72 hours after purchase');
-      expect(review.text()).toContain('at least 50% but less than 55% of the opening and the buy fee exceeded 8.25%');
-      expect(review.text()).toContain('a cumulative loss of up to 5% on the share sold, including fees');
-      expect(review.text()).toContain('60 hours after purchase for the first sale and 168 hours for the last');
-      expect(review.text()).toContain('repeat sales with 4–5% impact rounded up to basis points');
-      expect(review.text()).toContain(
-        'cap the required net gain at 20% times the cube of the unused share of that interval'
-      );
-      expect(review.text()).toContain('At 4.5% impact this means 2.5% net. Settlement rules still apply.');
-      expect(review.text()).toContain('In the final 6 hours, settlement can override these targets');
+      const { buys, sells, risk } = messages.bots.smartPair;
+      expect(form.findAll('[data-testid="smart-launch-term"]').map((term) => term.text())).toEqual([buys, sells]);
+      for (const panel of [form, review]) for (const text of [buys, sells, risk]) expect(panel.text()).toContain(text);
+      // The texts state the limits that the code enforces.
+      expect(buys).toContain(`Orders are ${PAIR_MIN_ORDER / 10n ** 18n} to ${PAIR_MAX_ORDER_XOR} XOR`);
+      expect(buys).toContain(`${PAIR_WINDOW}-hour average`);
+      expect(buys).toContain(`${PAIR_MARGIN_BPS / 100n}% more`);
+      expect(buys).toContain(`${PAIR_LAST_ENTRY_MS / 86_400_000} days before the end`);
+      expect(sells).toContain(`${PAIR_MARGIN_BPS / 100n}% more`);
+      expect(sells).toContain(`by more than ${PAIR_IMPACT_PERCENT}%`);
+      expect(review.text()).not.toContain('bots.smartLaunch.risk');
       expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it.each(PAIR_ASSETS)('starts the review of XOR/$symbol when that token is chosen', async (token) => {
+      const payload = launchPayload(STUDIO_SMART_RECIPE, token);
+      const prepare = vi.spyOn(launch, 'prepareLaunch').mockResolvedValue(payload);
+      state.assets.value = [XOR, ...PAIR_ASSETS];
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      const choices = form.findAll<HTMLInputElement>('[data-testid="smart-pair"] input');
+      expect(form.findAll('[data-testid="smart-pair"] label').map((label) => label.text())).toEqual([
+        'DAI',
+        'KUSD',
+        'VAL',
+        'ETH',
+      ]);
+      expect(choices.map(({ element }) => element.checked)).toEqual([true, false, false, false]);
+      await choices[PAIR_ASSETS.indexOf(token)].setValue();
+      const marked = form.findAll('[data-testid="smart-pair"] label.selected');
+      expect(marked.map((label) => label.text())).toEqual([token.symbol]);
+      expect(form.get('h2').text()).toBe(`XOR / ${token.symbol}`);
+      expect(form.text()).toContain(`bots.smartPair.intro {"symbol":"${token.symbol}"}`);
+      await form.get('form').trigger('submit');
+      await flushPromises();
+      expect(prepare).toHaveBeenCalledExactlyOnceWith(
+        STUDIO_SMART_RECIPE,
+        `bots.smartPair.name · XOR/${token.symbol}`,
+        expect.objectContaining({ closes: expect.any(Function), fees: expect.any(Function) }),
+        token
+      );
+      expect(state.prepareLiveBot).toHaveBeenCalledWith(payload.bot, payload.research, payload.denomination, {
+        sessionDurationMs: 14 * 86_400_000,
+      });
+      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.smartPair.risk');
+      expect(state.startBot).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it('returns to DAI for a standard rule and offers the tokens only with Smart', async () => {
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      await form.findAll('[data-testid="smart-pair"] input')[2].setValue();
+      expect(form.get('h2').text()).toBe('XOR / VAL');
+      await form.get('[data-testid="live-strategy"]').setValue('dip');
+      expect(form.find('[data-testid="smart-pair"]').exists()).toBe(false);
+      expect(form.get('h2').text()).toBe('XOR / DAI');
+      wrapper.unmount();
+    });
+
+    it('offers no token without a usable pool, and says why the chosen one cannot start', async () => {
+      const prepare = vi.spyOn(launch, 'prepareLaunch');
+      const loaded = ref(false);
+      Object.assign(state, { assetsLoaded: loaded });
+      state.assets.value = [XOR, KUSD];
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      const choices = form.findAll<HTMLInputElement>('[data-testid="smart-pair"] input');
+      const start = form.get<HTMLButtonElement>('[data-testid="smart-start"]');
+      expect(choices.map(({ element }) => element.disabled)).toEqual([false, false, false, false]);
+      loaded.value = true;
+      await nextTick();
+      expect(choices.map(({ element }) => element.disabled)).toEqual([true, false, true, true]);
+      expect(form.get('[data-testid="smart-unavailable"]').text()).toBe('bots.playground.historyUnavailable');
+      expect(start.element.disabled).toBe(true);
+      await form.get('form').trigger('submit');
+      expect(prepare).not.toHaveBeenCalled();
+      await choices[1].setValue();
+      expect(form.find('[data-testid="smart-unavailable"]').exists()).toBe(false);
+      expect(start.element.disabled).toBe(false);
+      wrapper.unmount();
+    });
+
+    it('refuses a token that the app does not list as eligible', async () => {
+      const prepare = vi.spyOn(launch, 'prepareLaunch');
+      state.assets.value = [XOR, DAI];
+      const wrapper = render();
+      const form = wrapper.get('[data-testid="smart-launch"]');
+      await form.findAll('[data-testid="smart-pair"] input')[1].setValue();
+      await form.get('form').trigger('submit');
+      await flushPromises();
+      expect(prepare).not.toHaveBeenCalled();
+      expect(form.get('[role="alert"]').text()).not.toBe('');
       wrapper.unmount();
     });
 
     it('defaults to one Smart option, shows its limits and requires approval before saving and starting', async () => {
       const payload = launchPayload();
-      payload.bot.policy.maxPriceImpactPercent = '4';
       const prepare = vi.spyOn(launch, 'prepareLaunch').mockResolvedValue(payload);
       const wrapper = render();
       const form = wrapper.get('[data-testid="smart-launch"]');
@@ -2378,29 +2832,16 @@ describe('BotsPage', () => {
       expect(choices.filter((id) => id.includes('smart'))).toEqual([STUDIO_SMART_RECIPE]);
       expect(choices).toEqual(expect.arrayContaining(['dip', 'trend']));
       expect(form.get('[data-testid="smart-start"]').text()).toBe('bots.smartLaunch.start');
-      expect(form.text()).toContain('bots.smartLaunch.intro');
-      expect(form.text()).toContain('bots.smartLaunch.risk');
-      expect(form.text()).toContain('bots.smartLaunch.depthRisk');
-      expect(form.text()).toContain('bots.studio.smartTwentyTwoTarget');
-      expect(form.text()).not.toContain('bots.studio.smartTwentyOneTarget');
-      expect(form.text()).not.toContain('bots.studio.smartTwentyTarget');
-      expect(form.text()).not.toContain('bots.studio.smartNineteenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartEighteenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartSeventeenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartSixteenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartFifteenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartTwelveTarget');
-      expect(form.text()).not.toContain('bots.studio.smartElevenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartNineTarget');
-      expect(form.text()).not.toContain('bots.studio.smartNineOpeningTarget');
-      expect(form.text()).toContain('bots.studio.smartTenLiquidity');
-      expect(form.text()).toContain('bots.studio.smartElevenRisk');
-      expect(form.text()).not.toContain('bots.studio.smartEightTarget');
-      expect(form.get('.launch-impact').text()).toBe('bots.quant.consent.impact {"value":"5"}');
+      expect(form.text()).toContain('bots.smartPair.intro {"symbol":"DAI"}');
+      expect(form.text()).toContain('bots.smartPair.risk');
+      expect(form.text()).toContain('bots.smartPair.buys');
+      expect(form.text()).toContain('bots.smartPair.sells');
+      expect(form.text()).not.toMatch(/bots\.studio\.smart|bots\.smartLaunch\.(risk|depthRisk|intro)/);
+      expect(form.get('.launch-impact').text()).toBe('bots.quant.consent.impact {"value":"14"}');
       expect(form.findAll('dd').map((dd) => dd.text())).toEqual([
         '10 XOR',
         '2 XOR',
-        '3 XOR',
+        '8 XOR',
         'bots.quant.consent.sessionDays {"count":14}',
       ]);
       expect(prepare).not.toHaveBeenCalled();
@@ -2408,33 +2849,21 @@ describe('BotsPage', () => {
       await flushPromises();
       expect(prepare).toHaveBeenCalledWith(
         STUDIO_SMART_RECIPE,
-        payload.bot.name,
+        'bots.smartPair.name · XOR/DAI',
         expect.objectContaining({
           assets: [XOR, DAI],
-        })
+        }),
+        PAIR_ASSETS[0]
       );
       expect(state.prepareLiveBot).toHaveBeenCalledWith(payload.bot, payload.research, payload.denomination, {
         sessionDurationMs: 14 * 86_400_000,
       });
-      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.smartLaunch.risk');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTwentyTwoSales');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTimingTarget');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTwentyTwoTarget');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartFifteen');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTenLiquidity');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartElevenRisk');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartEightTarget');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartEightOpeningTarget');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).toContain('bots.studio.smartTwelveRisk');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartNineTarget');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartNineOpeningTarget');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.orbitTarget');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.smartRiskTarget');
-      expect(wrapper.get('[data-testid="smart-review"]').text()).not.toContain('bots.studio.orbitRisk');
-      const limits = 'bots.smartLaunch.impact {"normal":"4","sale":"5"}';
+      const terms = wrapper.get('[data-testid="smart-review"]').text();
+      for (const key of ['risk', 'buys', 'sells']) expect(terms).toContain(`bots.smartPair.${key}`);
+      expect(terms).not.toMatch(/bots\.studio\.|bots\.smartLaunch\./);
+      const limits = 'bots.quant.consent.impact {"value":"14"}';
       expect(wrapper.get('[data-testid="quant-consent"]').text()).toContain(limits);
-      expect(wrapper.get('[data-testid="review-limits"]').text()).toContain(limits);
-      expect(wrapper.get('[data-testid="quant-consent"]').text()).not.toContain('bots.quant.consent.impact');
+      expect(wrapper.get('[data-testid="review-limits"]').text()).toContain('14%');
       expect(wrapper.get('[data-testid="review-funding"]').text()).toContain('bots.startFlow.fundingReady');
       expect(wrapper.get('[data-testid="authorize-start"]').attributes('disabled')).toBeDefined();
       await wrapper.get('[data-testid="wallet-password"]').setValue('test-password');
@@ -2468,20 +2897,9 @@ describe('BotsPage', () => {
       const form = wrapper.get('[data-testid="smart-launch"]');
       await form.get('[data-testid="live-strategy"]').setValue('dip');
       expect(form.text()).toContain('bots.studio.recipes.dip.idea');
-      expect(form.text()).not.toContain('bots.smartLaunch.risk');
-      expect(form.text()).not.toContain('bots.smartLaunch.depthRisk');
-      expect(form.text()).not.toContain('bots.studio.smartNineTarget');
-      expect(form.text()).not.toContain('bots.studio.smartTwentyTwoTarget');
-      expect(form.text()).not.toContain('bots.studio.smartTwentyOneTarget');
-      expect(form.text()).not.toContain('bots.studio.smartTwentyTarget');
-      expect(form.text()).not.toContain('bots.studio.smartNineteenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartEighteenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartSeventeenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartSixteenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartFifteenTarget');
-      expect(form.text()).not.toContain('bots.studio.smartTwelveTarget');
-      expect(form.text()).not.toContain('bots.studio.smartTenLiquidity');
-      expect(form.text()).not.toContain('bots.studio.smartElevenRisk');
+      expect(form.text()).not.toMatch(
+        /bots\.smartPair\.(?!name)|bots\.studio\.smart|bots\.smartLaunch\.(risk|depthRisk)/
+      );
       expect(form.find('.launch-impact').exists()).toBe(false);
       expect(
         form
@@ -2499,7 +2917,7 @@ describe('BotsPage', () => {
       expect(prepare).not.toHaveBeenCalled();
       connection.isSoraAccountDialogVisible.value = false;
       await flushPromises();
-      expect(prepare).toHaveBeenCalledExactlyOnceWith('dip', payload.bot.name, expect.any(Object));
+      expect(prepare).toHaveBeenCalledExactlyOnceWith('dip', payload.bot.name, expect.any(Object), PAIR_ASSETS[0]);
       expect(state.prepareLiveBot).toHaveBeenCalledWith(payload.bot, payload.research, payload.denomination, {
         sessionDurationMs: 86_400_000,
       });
