@@ -5,12 +5,6 @@ import { usePassiveModel } from '@/composables/passive-model'
 const props = withDefaults(
   defineProps<{
     /**
-     * Selected item value
-     *
-     * @default ''
-     */
-    modelValue?: string
-    /**
      * Sets collapsed state, which makes menu narrow if true
      *
      * @default false
@@ -18,11 +12,11 @@ const props = withDefaults(
     collapsed?: boolean
   }>(),
   {
-    modelValue: '',
     collapsed: false,
   },
 )
 
+/** Selected item value. */
 const rawModel = defineModel<string>('modelValue', { default: '' })
 const model = usePassiveModel(rawModel)
 
@@ -53,7 +47,10 @@ provide(NAVIGATION_MENU_API_KEY, api)
       <slot name="header" />
     </div>
 
-    <ul class="flex-grow" role="tree">
+    <ul
+      class="flex-grow"
+      role="tree"
+    >
       <slot />
     </ul>
 

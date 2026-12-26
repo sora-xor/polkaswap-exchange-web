@@ -3,7 +3,7 @@ import path from 'node:path';
 import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 import { createLocalSignerAccount, installLocalSignerProvider, LOCAL_SIGNER_SOURCE } from './support/local-signer';
-import { ensureAppLoaded, filterKnownWalletConsoleNoise, ipfsBasePath, trackConsole } from './support/ipfs';
+import { ensureAppLoaded, expectHash, filterKnownWalletConsoleNoise, ipfsBasePath, trackConsole } from './support/ipfs';
 
 const signerSource = process.env.PS_AGENT_SIGNER_SOURCE || 'polkadot-js';
 const signerAddress = process.env.PS_AGENT_SIGNER_ADDRESS || '';
@@ -17,6 +17,7 @@ const localSignerMaxFee = process.env.PS_AGENT_SIGNER_MAX_FEE_XOR || '0.15';
 const localSignerTransferRecipient = process.env.PS_AGENT_SIGNER_TRANSFER_RECIPIENT || '';
 const liveTransferAmount = '0.000000000000000001';
 const xorAssetAddress = '0x0200000000000000000000000000000000000000000000000000000000000000';
+const valAssetAddress = '0x0200040000000000000000000000000000000000000000000000000000000000';
 const shouldExecuteSwap = process.env.PS_AGENT_SIGNER_EXECUTE_SWAP === '1';
 const assetInSymbol = process.env.PS_AGENT_SIGNER_ASSET_IN || 'XOR';
 const assetOutSymbol = process.env.PS_AGENT_SIGNER_ASSET_OUT || 'VAL';
@@ -229,7 +230,7 @@ async function openPrefilledWalletSend(page: Page, asset: WalletAssetSnapshot, a
 
   await expect(page.locator('.wallet-send')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Send' })).toBeVisible();
-  await expect(page.getByRole('textbox', { name: '0.0' })).toHaveValue(liveTransferAmount);
+  await expect(page.locator('.wallet-send-input input')).toHaveValue(liveTransferAmount);
 }
 
 async function submitPrefilledWalletSend(page: Page): Promise<void> {
@@ -239,22 +240,10 @@ async function submitPrefilledWalletSend(page: Page): Promise<void> {
     .last();
   await expect(actionButton).toBeEnabled({ timeout: 20_000 });
   await actionButton.scrollIntoViewIfNeeded();
-  await actionButton.click({ force: true });
-
+  // One click per live transaction, including on slow nodes.
+  await actionButton.click();
   if (!(await waitForWalletSendSubmitStart(page))) {
-    const clicked = await page.evaluate(() => {
-      const button = Array.from(document.querySelectorAll<HTMLElement>('.wallet-send-action')).find(
-        (entry) => entry.textContent?.trim() === 'Send'
-      );
-
-      button?.click();
-
-      return Boolean(button);
-    });
-
-    if (!clicked || !(await waitForWalletSendSubmitStart(page))) {
-      throw new Error(`Wallet send action did not start: ${JSON.stringify(await readLiveTransferDebugSnapshot(page))}`);
-    }
+    throw new Error('Wallet send did not start. Check transaction history before another attempt.');
   }
 
   const feeWarningConfirm = page.getByRole('button', { name: 'Yes, I understand the risk' });
@@ -500,16 +489,15 @@ test.describe('agent trading signer profile', () => {
       );
       expect(readyStatus.wallet.connected).toBe(true);
 
-      const quote = await page.evaluate(
-        async ({ assetInSymbol, assetOutSymbol, amount }) =>
-          window.PolkaswapAgent.quoteSwap({
-            assetIn: { symbol: assetInSymbol },
-            assetOut: { symbol: assetOutSymbol },
-            amount,
-            quoteTimeoutMs: 20_000,
-          }),
-        { assetInSymbol, assetOutSymbol, amount: swapAmount }
-      );
+      // Pin the default pair to native assets because token symbols are not unique on chain.
+      const quote = await page.evaluate(async (request) => window.PolkaswapAgent.quoteSwap(request), {
+        assetIn: assetInSymbol === 'XOR' ? { address: xorAssetAddress } : { symbol: assetInSymbol },
+        assetOut: assetOutSymbol === 'VAL' ? { address: valAssetAddress } : { symbol: assetOutSymbol },
+        amount: swapAmount,
+        quoteTimeoutMs: 20_000,
+      });
+      if (assetInSymbol === 'XOR') expect(quote.assetIn.address).toBe(xorAssetAddress);
+      if (assetOutSymbol === 'VAL') expect(quote.assetOut.address).toBe(valAssetAddress);
       expect(quote.amountOut).not.toBe('0');
 
       if (!shouldExecuteSwap) return;
@@ -561,7 +549,10 @@ test.describe('agent trading local signer live transfer', () => {
       mnemonicFile: localSignerMnemonicFile,
       expectedAddress: localSignerExpectedAddress || undefined,
     });
-    const recipientAddress = localSignerTransferRecipient || account.address;
+    const recipientAddress = localSignerTransferRecipient.trim();
+    if (!recipientAddress || recipientAddress === account.address) {
+      throw new Error('Set PS_AGENT_SIGNER_TRANSFER_RECIPIENT to a distinct, approved SORA v2 address.');
+    }
     const consoleErrors = trackConsole(page, { mode: 'live' });
 
     await page.addInitScript(() => {
@@ -579,8 +570,14 @@ test.describe('agent trading local signer live transfer', () => {
     expect(prepared.canExecute, JSON.stringify(prepared.warnings)).toBe(true);
     assertFeeWithinCap(prepared.fees?.[0], localSignerMaxFee);
 
-    await page.goto(`${baseURL}${ipfsBasePath}/#/wallet`, { waitUntil: 'domcontentloaded' });
-    await ensureAppLoaded(page);
+    // Preserve the connected extension registry and agent session while switching routes.
+    await page.evaluate(() => {
+      window.location.hash = '#/wallet';
+    });
+    await expectHash(page, '#/wallet');
+    await expect(page.locator('.wallet-page .container--wallet')).toBeVisible({ timeout: 30_000 });
+    const ready = await page.evaluate(() => window.PolkaswapAgent.ready({ requireWallet: true, timeoutMs: 20_000 }));
+    expect(ready.wallet.address).toBe(account.address);
 
     await openPrefilledWalletSend(page, xorAsset, recipientAddress);
 
@@ -594,8 +591,5 @@ test.describe('agent trading local signer live transfer', () => {
     expect([indexed.id, indexed.txId]).toContain(txId);
     await expect(page.locator('.wallet-send-action')).toHaveCount(0);
     expect(filterKnownWalletConsoleNoise(consoleErrors)).toEqual([]);
-    console.info(
-      `[agent-signer-live] finalized transfer txId=${txId} to=${recipientAddress} amount=${liveTransferAmount}`
-    );
   });
 });

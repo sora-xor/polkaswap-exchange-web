@@ -41,7 +41,7 @@
     "esbuild": "^0.25.10",
     "esbuild-jest": "^0.5.0",
     "eslint": "9.37.0",
-    "eslint-config-alloy": "patch:eslint-config-alloy@npm:5.1.2#./.yarn/patches/eslint-config-alloy-npm-5.1.2-4eac6a6850.patch",
+    "eslint-config-alloy": "5.1.2",
     "eslint-plugin-cypress": "^5.2.0",
     "eslint-plugin-vue": "^10.5.0",
     "eslint-plugin-vuejs-accessibility": "^2.4.1",

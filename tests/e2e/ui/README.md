@@ -39,15 +39,16 @@
   - Uses strict browser console/page-error assertions; only known external infrastructure errors are ignored (`net::ERR_CERT_COMMON_NAME_INVALID`, transient websocket handshake failures such as `ERR_CONNECTION_RESET` + follow-up error events, CoinGecko CORS + related exchange-rate fetch failures) to avoid non-app noise.
   - This spec is skipped unless `PS_E2E_LIVE_NETWORK` is enabled.
 
-- Live signed minimum transfer: `PS_AGENT_SIGNER_E2E=1 PS_AGENT_SIGNER_USE_LOCAL_KEY=1 PS_AGENT_SIGNER_MNEMONIC_FILE=../sora-key.txt PS_AGENT_SIGNER_EXPECTED_ADDRESS=<cn...> PS_AGENT_SIGNER_MAX_FEE_XOR=0.15 yarn test:e2e tests/e2e/ui/agent-trading-signer.spec.ts --grep "local signer live transfer" --workers=1`
+- Both real transactions use a dedicated test signer. Each page can sign once from its main frame. Set `PS_AGENT_SIGNER_EXPECTED_ORIGIN` to the preview origin, `PS_AGENT_SIGNER_EXPECTED_CALL` to the independently reviewed SCALE call hex, and `PS_AGENT_SIGNER_EXPECTED_GENESIS` to the network genesis hash to bind a run to those values. Run with one worker, no retries and tracing off.
+- Live signed minimum transfer: `PS_AGENT_SIGNER_E2E=1 PS_AGENT_SIGNER_USE_LOCAL_KEY=1 PS_AGENT_SIGNER_MNEMONIC_FILE=../sora-key.txt PS_AGENT_SIGNER_EXPECTED_ADDRESS=<cn...> PS_AGENT_SIGNER_MAX_FEE_XOR=0.15 PS_AGENT_SIGNER_TRANSFER_RECIPIENT=<recipient> yarn test:e2e tests/e2e/ui/agent-trading-signer.spec.ts --grep "local signer live transfer" --workers=1`
   - Installs a Playwright-only Polkadot extension-compatible signer named `polkaswap-e2e-signer`.
-  - The mnemonic is read in Node memory only; the browser receives signing callbacks, not the mnemonic.
-  - Submits `0.000000000000000001` XOR through the wallet send UI back to the same derived SORA address; override with `PS_AGENT_SIGNER_TRANSFER_RECIPIENT=<cn...>` when needed.
+  - The mnemonic stays in Node memory. The provider accepts one raw transaction request from the main frame. Set `PS_AGENT_SIGNER_EXPECTED_ORIGIN`, `PS_AGENT_SIGNER_EXPECTED_CALL` and `PS_AGENT_SIGNER_EXPECTED_GENESIS` to constrain signing to the reviewed site, encoded call and network.
+  - Submits `0.000000000000000001` XOR through the wallet send UI to an explicitly approved recipient. SORA v2 wallet transfers require a different account. The test submits once and checks finalization and the indexer. Check the transaction history before retrying any interrupted test.
   - Aborts before signing when the derived address does not match `PS_AGENT_SIGNER_EXPECTED_ADDRESS`, the transfer cannot execute, the fee estimate is unavailable, or the estimated fee exceeds `PS_AGENT_SIGNER_MAX_FEE_XOR`.
 
-- Live Polkamarkt guarded buy: `PS_POLKAMARKT_LIVE=1 PS_POLKAMARKT_MARKET_ID=<id> PS_POLKAMARKT_OUTCOME=YES PS_POLKAMARKT_AMOUNT=<amount> PS_POLKAMARKT_MAX_FEE_XOR=<fee-cap> PS_POLKAMARKT_MAX_COLLATERAL_XOR=<amount-cap> PS_AGENT_SIGNER_MNEMONIC_FILE=../sora-key.txt PS_AGENT_SIGNER_EXPECTED_ADDRESS=<cn...> yarn test:e2e tests/e2e/ui/polkamarkt-live.spec.ts --workers=1`
+- Live Polkamarkt guarded buy: `PS_POLKAMARKT_LIVE=1 PS_POLKAMARKT_MARKET_ID=<id> PS_POLKAMARKT_OUTCOME=YES PS_POLKAMARKT_AMOUNT=<amount> PS_POLKAMARKT_MAX_FEE_XOR=<fee-cap> PS_POLKAMARKT_MAX_COLLATERAL_KUSD=<amount-cap> PS_AGENT_SIGNER_MNEMONIC_FILE=../sora-key.txt PS_AGENT_SIGNER_EXPECTED_ADDRESS=<cn...> yarn test:e2e tests/e2e/ui/polkamarkt-live.spec.ts --workers=1`
   - Skipped by default and intended only for explicit mainnet validation.
-  - Enforces the collateral cap before rendering, parses the ticket network fee and enforces the fee cap before submit, then confirms a finalized `PolkamarktBuy` history item for the requested market/outcome.
+  - The buy amount and maximum collateral are in KUSD. Set the network fee limit separately in XOR. The test requires the KUSD limit explicitly and checks only a new finalized purchase with the requested amount, market and outcome.
 
 - Root-prefix smoke: `yarn test:e2e:root`
   - Runs app/navigation/stability plus bridge-moonpay, wallet/bridge/footer overlay regression suites, and route-rendering matrix checks with `PS_IPFS_TEST_PREFIX=''`.
@@ -119,7 +120,7 @@ yarn playwright test tests/e2e/ui/bots.spec.ts tests/e2e/ui/bot-storage-browser.
 
 `bots-playground.spec.ts` checks the built workspace in Chromium and WebKit, desktop/mobile, and root/IPFS hosting with unavailable chain services. It asserts no generated results, no CSV/sample controls, the March 1, 2026 UTC start, read-only fees, token selection, and disabled creation when proof is missing.
 
-`bots-real-history-live.spec.ts` is an explicit read-only network check against the real bundled archive and live SORA fees. It verifies every candidate, synchronized profit/fee replay, chronological validation, and creation/reload of an idle paper bot in an isolated browser context. It performs no wallet connection, signing, model call, or swap submission.
+`bots-real-history-live.spec.ts` is an explicit read-only network check against the real bundled archive and live SORA v2 fees. The test checks hourly decisions and directional fees against the complete study totals. The replay cursor changes the visualization only. Both live Bots suites account for 142 missing hourly closes from October 25 at 15:00 through October 31 at 12:00 UTC in 2026. Any additional gap or interpolated close fails verification. The history suite also checks chronological validation and reloads an idle paper bot in an isolated context. It performs no wallet connection, signing, model call, or swap submission.
 
 ```sh
 PS_PLAYWRIGHT_REUSE_SERVER=1 yarn exec playwright test tests/e2e/ui/bots-playground.spec.ts --workers=2

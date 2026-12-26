@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Keyring } from '@polkadot/keyring';
 import { TypeRegistry } from '@polkadot/types';
 import { hexToU8a, isHex, u8aToHex } from '@polkadot/util';
-import { cryptoWaitReady, encodeAddress, mnemonicValidate } from '@polkadot/util-crypto';
+import { cryptoWaitReady, decodeAddress, encodeAddress, mnemonicValidate } from '@polkadot/util-crypto';
 
 import type { Page } from '@playwright/test';
 import type { KeyringPair } from '@polkadot/keyring/types';
@@ -99,49 +99,84 @@ export async function createLocalSignerAccount(options: LocalSignerOptions = {})
 
 /** Installs a Polkadot extension-compatible provider before the app initializes. */
 export async function installLocalSignerProvider(page: Page, account: LocalSignerAccount): Promise<void> {
-  await page.exposeFunction('__psE2eSignRaw', (payload: { data: string }) => account.signRaw(payload));
+  const expectedCall = process.env.PS_AGENT_SIGNER_EXPECTED_CALL;
+  const expectedGenesis = process.env.PS_AGENT_SIGNER_EXPECTED_GENESIS;
+  const origin = process.env.PS_AGENT_SIGNER_EXPECTED_ORIGIN;
+  let signed = false;
 
-  await page.addInitScript(({ address, name, source }) => {
-    const injectedWindow = window as typeof window & {
-      __psE2eSignRaw?: (payload: { data: string }) => Promise<SignerResult>;
-      injectedWeb3?: Record<string, unknown>;
-    };
-    const injectedAccount = {
-      address,
-      name,
-      source,
-      type: 'sr25519',
-      genesisHash: null,
-    };
-    const subscribers = new Set<(accounts: (typeof injectedAccount)[]) => void>();
-    const accounts = {
-      get: async () => [injectedAccount],
-      subscribe: async (callback: (accounts: (typeof injectedAccount)[]) => void) => {
-        subscribers.add(callback);
-        callback([injectedAccount]);
+  // A live case submits one reviewed call. Never approve a second request after a slow response.
+  await page.exposeBinding('__psE2eSignRaw', ({ frame }, payload: { address: string; data: string; type: string }) => {
+    if (frame !== page.mainFrame() || (origin && new URL(frame.url()).origin !== origin)) {
+      throw new Error('Unexpected signer frame or origin.');
+    }
+    if (
+      payload.type !== 'payload' ||
+      encodeAddress(decodeAddress(payload.address), SORA_SS58_FORMAT) !== account.address ||
+      !isHex(payload.data)
+    ) {
+      throw new Error('Unexpected signer or payload type.');
+    }
+    if (
+      expectedCall !== undefined &&
+      (!isHex(expectedCall) || expectedCall.length < 6 || !payload.data.startsWith(expectedCall))
+    ) {
+      throw new Error('The submitted call differs from the reviewed call.');
+    }
+    if (
+      expectedGenesis !== undefined &&
+      (!isHex(expectedGenesis, 256) || !payload.data.includes(expectedGenesis.slice(2)))
+    ) {
+      throw new Error('The expected network genesis is absent.');
+    }
+    if (signed) throw new Error('This test already signed a transaction.');
+    signed = true;
+    return account.signRaw(payload);
+  });
 
-        return () => {
-          subscribers.delete(callback);
-        };
-      },
-    };
-    // Let the app's chain-aware registry create the raw signing bytes. Re-encoding
-    // SignerPayloadJSON here can miss SORA-specific signed extension types.
-    const signer = {
-      signRaw: async (payload: { data: string }) => injectedWindow.__psE2eSignRaw?.(payload),
-    };
+  await page.addInitScript(
+    ({ address, name, source }) => {
+      const injectedWindow = window as typeof window & {
+        __psE2eSignRaw?: (payload: { data: string }) => Promise<SignerResult>;
+        injectedWeb3?: Record<string, unknown>;
+      };
+      const injectedAccount = {
+        address,
+        name,
+        source,
+        type: 'sr25519',
+        genesisHash: null,
+      };
+      const subscribers = new Set<(accounts: (typeof injectedAccount)[]) => void>();
+      const accounts = {
+        get: async () => [injectedAccount],
+        subscribe: async (callback: (accounts: (typeof injectedAccount)[]) => void) => {
+          subscribers.add(callback);
+          callback([injectedAccount]);
 
-    injectedWindow.injectedWeb3 = injectedWindow.injectedWeb3 || {};
-    injectedWindow.injectedWeb3[source] = {
-      version: 'e2e',
-      enable: async () => ({
-        name: source,
+          return () => {
+            subscribers.delete(callback);
+          };
+        },
+      };
+      // Let the app's chain-aware registry create the raw signing bytes. Re-encoding
+      // SignerPayloadJSON here can miss SORA-specific signed extension types.
+      const signer = {
+        signRaw: async (payload: { data: string }) => injectedWindow.__psE2eSignRaw?.(payload),
+      };
+
+      injectedWindow.injectedWeb3 = injectedWindow.injectedWeb3 || {};
+      injectedWindow.injectedWeb3[source] = {
         version: 'e2e',
-        accounts,
-        metadata: undefined,
-        provider: undefined,
-        signer,
-      }),
-    };
-  }, account);
+        enable: async () => ({
+          name: source,
+          version: 'e2e',
+          accounts,
+          metadata: undefined,
+          provider: undefined,
+          signer,
+        }),
+      };
+    },
+    { address: account.address, name: account.name, source: account.source }
+  );
 }
