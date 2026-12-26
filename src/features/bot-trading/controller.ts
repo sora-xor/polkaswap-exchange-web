@@ -1790,7 +1790,9 @@ export function createBotTradingController(deps: ControllerDependencies) {
       if (options.continueRun) {
         // Exact goals resume through their own runtime; a run with no time left needs a new start.
         if (isGoalId(id) || hasGoalExecutionMarker(bot)) throw new Error('bots.errors.policy');
-        if (!runHasTimeLeft(bot, deps.now())) throw new Error('bots.errors.runEnded');
+        // Older mode changes left the previous deadline on idle records. Only an open run can continue.
+        if (!['running', 'paused', 'attention'].includes(bot.status) || !runHasTimeLeft(bot, deps.now()))
+          throw new Error('bots.errors.runEnded');
       }
       if (isGoalId(id) || hasGoalExecutionMarker(bot)) {
         assertStarting();
@@ -2551,6 +2553,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
           next.equity = [];
           next.activity = [];
           next.status = 'idle';
+          next.sessionExpiresAt = 0;
           delete next.goalState;
           // Runs longer than a day come only from a reviewed start in that mode.
           delete next.extendedSession;

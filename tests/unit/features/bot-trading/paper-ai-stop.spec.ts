@@ -98,6 +98,40 @@ describe.each(controls)('%s in another window', (_name, status, press) => {
 });
 
 describe('an edit in another window', () => {
+  it('ends the paused run when the other window switches to live and back to paper', async () => {
+    const bot = paperAiBot(paused);
+    const { here, there } = await connect(bot);
+    await there.controller.updateBot({ ...app.bot()!, mode: 'live' });
+    expect(app.bot()).toMatchObject({ mode: 'live', ...neverRan });
+    await there.controller.updateBot({ ...app.bot()!, mode: 'paper' });
+    expect(app.bot()).toMatchObject({ mode: 'paper', ...neverRan });
+    expect(here.controller.bots.value[0]).toMatchObject({ ...paused, sessionExpiresAt: bot.sessionExpiresAt });
+
+    await expect(here.controller.startBot('bot-1', { continueRun: true })).rejects.toThrow('bots.errors.runEnded');
+    vi.setSystemTime(Date.now() + MINUTE);
+    await here.controller.tick();
+    expect(app.bot()).toMatchObject(neverRan);
+    expect(here.controller.sessionActiveIds.value).toEqual([]);
+    expect(here.propose).not.toHaveBeenCalled();
+    expect(here.sign).not.toHaveBeenCalled();
+
+    await here.controller.startBot('bot-1');
+    expect(app.bot()).toMatchObject({ status: 'running', sessionExpiresAt: Date.now() + bot.policy.sessionDurationMs });
+    await here.controller.tick();
+    expect(here.propose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['idle', 'stopped'] as const)('refuses Continue on an older %s record with time left', async (status) => {
+    const bot = paperAiBot({ status });
+    const { here } = await connect(bot);
+    expect(bot.sessionExpiresAt).toBeGreaterThan(Date.now());
+    await expect(here.controller.startBot('bot-1', { continueRun: true })).rejects.toThrow('bots.errors.runEnded');
+    await here.controller.tick();
+    expect(app.bot()).toEqual(bot);
+    expect(here.controller.sessionActiveIds.value).toEqual([]);
+    expect(here.propose).not.toHaveBeenCalled();
+  });
+
   it('is kept while a new start waits for the node, and the old provider is not asked', async () => {
     const { here, there } = await connect(paperAiBot(neverRan));
     const edit = { provider: 'custom', model: 'new-model', endpoint: 'https://new.example/decide' } as const;
