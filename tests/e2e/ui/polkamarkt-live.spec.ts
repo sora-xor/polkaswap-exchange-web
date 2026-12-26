@@ -10,7 +10,7 @@ const requiredPolkamarktEnv = [
   'PS_POLKAMARKT_OUTCOME',
   'PS_POLKAMARKT_AMOUNT',
   'PS_POLKAMARKT_MAX_FEE_XOR',
-  'PS_POLKAMARKT_MAX_COLLATERAL_XOR',
+  'PS_POLKAMARKT_MAX_COLLATERAL_KUSD',
 ] as const;
 
 type RequiredPolkamarktEnv = (typeof requiredPolkamarktEnv)[number];
@@ -19,6 +19,9 @@ type PolkamarktBuyHistory = {
   id: string;
   txId?: string;
   status?: string;
+  startTime?: number;
+  amount?: string;
+  symbol?: string;
   type?: string;
   payload?: {
     marketId?: number;
@@ -60,6 +63,7 @@ function decimalToComparable(value: string): bigint {
 }
 
 function assertAmountWithinCap(amount: string, cap: string, label: string): void {
+  if (decimalToComparable(amount) <= 0n) throw new Error(`${label} must be positive.`);
   if (decimalToComparable(amount) > decimalToComparable(cap)) {
     throw new Error(`${label} ${amount} exceeds cap ${cap}.`);
   }
@@ -110,10 +114,12 @@ async function readTicketNetworkFee(page: Page): Promise<string> {
 async function readPolkamarktBuyHistory(
   page: Page,
   marketId: number,
-  outcome: 'YES' | 'NO'
+  outcome: 'YES' | 'NO',
+  submittedAfter: number,
+  amount: string
 ): Promise<PolkamarktBuyHistory | null> {
   return page.evaluate(
-    ({ marketId, outcome }) => {
+    ({ marketId, outcome, submittedAfter, amount }) => {
       const pinia = (window as Record<string, any>).__PS_ACTIVE_PINIA__;
       const walletStore = pinia?._s?.get('wallet');
 
@@ -125,6 +131,9 @@ async function readPolkamarktBuyHistory(
           const payload = item.payload ?? {};
           return (
             item.type === 'PolkamarktBuy' &&
+            Number(item.startTime ?? 0) >= submittedAfter &&
+            item.symbol === 'KUSD' &&
+            item.amount === amount &&
             Number(payload.marketId) === marketId &&
             String(payload.outcome ?? '').toUpperCase() === (outcome === 'YES' ? 'YES' : 'NO')
           );
@@ -137,20 +146,22 @@ async function readPolkamarktBuyHistory(
 
       return matching ?? null;
     },
-    { marketId, outcome }
+    { marketId, outcome, submittedAfter, amount }
   );
 }
 
 async function waitForPolkamarktBuyHistory(
   page: Page,
   marketId: number,
-  outcome: 'YES' | 'NO'
+  outcome: 'YES' | 'NO',
+  submittedAfter: number,
+  amount: string
 ): Promise<PolkamarktBuyHistory> {
   const startedAt = Date.now();
   let lastHistory: PolkamarktBuyHistory | null = null;
 
   while (Date.now() - startedAt < liveTxTimeoutMs) {
-    lastHistory = await readPolkamarktBuyHistory(page, marketId, outcome);
+    lastHistory = await readPolkamarktBuyHistory(page, marketId, outcome, submittedAfter, amount);
 
     if (lastHistory?.status === 'error') {
       throw new Error(`Polkamarkt buy failed: ${JSON.stringify(lastHistory)}`);
@@ -177,13 +188,13 @@ test.describe('Polkamarkt live guarded buy', () => {
     const outcome = normalizeOutcome(env.PS_POLKAMARKT_OUTCOME);
     const amount = env.PS_POLKAMARKT_AMOUNT;
     const maxFee = env.PS_POLKAMARKT_MAX_FEE_XOR;
-    const maxCollateral = env.PS_POLKAMARKT_MAX_COLLATERAL_XOR;
+    const maxCollateral = env.PS_POLKAMARKT_MAX_COLLATERAL_KUSD;
 
     if (!Number.isSafeInteger(marketId) || marketId < 0) {
       throw new Error('PS_POLKAMARKT_MARKET_ID must be a non-negative integer.');
     }
 
-    assertAmountWithinCap(amount, maxCollateral, 'Polkamarkt amount');
+    assertAmountWithinCap(amount, maxCollateral, 'Polkamarkt KUSD amount');
 
     const account = await createLocalSignerAccount({
       mnemonicFile: process.env.PS_AGENT_SIGNER_MNEMONIC_FILE || '../sora-key.txt',
@@ -209,13 +220,20 @@ test.describe('Polkamarkt live guarded buy', () => {
     const submitButton = page.locator('.trade-ticket__submit').first();
     await expect(submitButton).toBeEnabled({ timeout: 60_000 });
 
+    await expect(page.locator('.trade-ticket .trade-field input').first()).toHaveValue(amount);
+    await expect(page.getByTestId(`trade-ticket-outcome-${outcome.toLowerCase()}`)).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     const feeAmount = await readTicketNetworkFee(page);
     assertAmountWithinCap(feeAmount, maxFee, 'Polkamarkt network fee');
 
+    const submittedAfter = Date.now();
     await submitButton.click();
     await expect(page.getByTestId('polkamarkt-ticket-receipt')).toBeVisible({ timeout: 20_000 });
 
-    const history = await waitForPolkamarktBuyHistory(page, marketId, outcome);
+    const normalizedAmount = amount.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    const history = await waitForPolkamarktBuyHistory(page, marketId, outcome, submittedAfter, normalizedAmount);
 
     expect(history.type).toBe('PolkamarktBuy');
     expect(history.payload).toMatchObject({ marketId, outcome: outcome === 'YES' ? 'Yes' : 'No' });

@@ -130,8 +130,8 @@ function onEnter() {
   api.popper?.update()
 }
 
-const wrapper = templateRef('wrapper')
-const content = templateRef('content')
+const wrapper = templateRef<HTMLDivElement | null>('wrapper')
+const content = templateRef<HTMLSpanElement | null>('content')
 const wrapperNormalized = eagerComputed(() => unrefElement(wrapper) as null | HTMLDivElement)
 const contentNormalized = eagerComputed(() => unrefElement(content) as null | HTMLElement)
 watch(wrapperNormalized, (el, oldEl) => {
@@ -235,7 +235,12 @@ watch([contentNormalized, transitionActiveClass, contentShow], () => {
 </script>
 
 <template>
-  <div v-if="wrapperIf" v-show="wrapperShow" ref="wrapper" v-bind="mergeProps(forwardedAttrs, wrapperAttrs)">
+  <div
+    v-if="wrapperIf"
+    v-show="wrapperShow"
+    ref="wrapper"
+    v-bind="mergeProps(forwardedAttrs, wrapperAttrs)"
+  >
     <Transition
       :name="transitionName"
       v-bind="mergeProps(transitionAttrs, transitionStateProps)"
@@ -252,7 +257,12 @@ watch([contentNormalized, transitionActiveClass, contentShow], () => {
       @after-appear="handleAfterAppear"
       @appear-cancelled="handleAppearCancelled"
     >
-      <span v-if="contentIf" v-show="contentShow" ref="content" v-bind="innerWrapperAttrs">
+      <span
+        v-if="contentIf"
+        v-show="contentShow"
+        ref="content"
+        v-bind="innerWrapperAttrs"
+      >
         <slot />
       </span>
     </Transition>

@@ -3,9 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { hexToU8a, u8aToHex } from '@polkadot/util';
 import { cryptoWaitReady, mnemonicGenerate, signatureVerify } from '@polkadot/util-crypto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createLocalSignerAccount, LOCAL_SIGNER_SOURCE } from '../../../e2e/ui/support/local-signer';
+import type { Page } from '@playwright/test';
+
+import {
+  createLocalSignerAccount,
+  installLocalSignerProvider,
+  LOCAL_SIGNER_SOURCE,
+} from '../../../e2e/ui/support/local-signer';
 
 describe('local e2e signer support', () => {
   let tempDir = '';
@@ -19,6 +25,7 @@ describe('local e2e signer support', () => {
   });
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 
@@ -42,5 +49,30 @@ describe('local e2e signer support', () => {
         expectedAddress: 'cnRuw2R6EVgQW3e4h8XeiFym2iU17fNsms15zRGcg9YEJndAs',
       })
     ).rejects.toThrow(/address mismatch/i);
+  });
+
+  it('restricts a reviewed live call to the expected network, signer, frame and one signature', async () => {
+    const account = await createLocalSignerAccount({ mnemonicFile });
+    const expectedGenesis = '0x' + 'ab'.repeat(32);
+    vi.stubEnv('PS_AGENT_SIGNER_EXPECTED_ORIGIN', 'http://127.0.0.1:38990');
+    vi.stubEnv('PS_AGENT_SIGNER_EXPECTED_CALL', '0x1201');
+    vi.stubEnv('PS_AGENT_SIGNER_EXPECTED_GENESIS', expectedGenesis);
+    const frame = { url: () => 'http://127.0.0.1:38990/#/wallet' };
+    const exposeBinding = vi.fn();
+    const addInitScript = vi.fn();
+    await installLocalSignerProvider(
+      { mainFrame: () => frame, exposeBinding, addInitScript } as unknown as Page,
+      account
+    );
+    const sign = exposeBinding.mock.calls[0][1];
+    const payload = { address: account.address, type: 'payload', data: '0x1201' + expectedGenesis.slice(2) };
+    expect(Object.keys(addInitScript.mock.calls[0][1]).sort()).toEqual(['address', 'name', 'source']);
+    expect(() => sign({ frame: { ...frame } }, payload)).toThrow(/frame/);
+    expect(() => sign({ frame }, { ...payload, address: account.recipientAddress })).toThrow(/signer/);
+    expect(() => sign({ frame }, { ...payload, type: 'bytes' })).toThrow(/payload type/);
+    expect(() => sign({ frame }, { ...payload, data: '0x1202' + expectedGenesis.slice(2) })).toThrow(/reviewed call/);
+    expect(() => sign({ frame }, { ...payload, data: '0x1201' })).toThrow(/genesis/);
+    expect(sign({ frame }, payload).signature).toMatch(/^0x01/);
+    expect(() => sign({ frame }, payload)).toThrow(/already signed/);
   });
 });

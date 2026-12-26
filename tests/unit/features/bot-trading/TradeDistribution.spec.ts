@@ -145,6 +145,16 @@ describe('TradeDistribution historical histogram', () => {
     wrapper.unmount();
   });
 
+  it('clips the bin table in a separate box without hiding native table semantics from assistive technology', () => {
+    const wrapper = mount(TradeDistribution, { props: { trades } });
+    const table = wrapper.get('div.sr-only > table[data-testid="distribution-bin-data"]');
+    expect(table.element.closest('[hidden], [aria-hidden="true"], [inert]')).toBeNull();
+    expect(table.get('caption').text()).toBe('bots.insights.title');
+    expect(table.findAll('tbody tr').length).toBeGreaterThan(0);
+    expect(table.get('tbody tr').findAll('td')).toHaveLength(3);
+    wrapper.unmount();
+  });
+
   it('conserves dense data in signed bin counts and keeps individual candidates keyboard reachable', async () => {
     const input = Array.from({ length: 5000 }, (_, index) =>
       trade(`candidate-${index}`, ((index % 17) - 8).toString(), index % 5 === 0)

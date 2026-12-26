@@ -395,28 +395,31 @@
     <p :id="instructionsId" class="distribution-instructions" :class="{ 'sr-only': compact }">
       {{ t('bots.insights.binHint') }}
     </p>
-    <table class="sr-only" data-testid="distribution-bin-data">
-      <caption>
-        {{
-          t('bots.insights.title')
-        }}
-      </caption>
-      <tbody>
-        <tr
-          v-for="bin in insights.bins"
-          :key="bin.index"
-          :data-bin="bin.index"
-          :data-count="bin.count"
-          :data-selected-count="bin.selectedCount"
-          :data-excluded-count="bin.excludedCount"
-        >
-          <th>{{ binRange(bin) }}</th>
-          <td>{{ bin.count }}</td>
-          <td>{{ bin.selectedCount }}</td>
-          <td>{{ bin.excludedCount }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- A native table's intrinsic width can exceed 1px. Clip its wrapper so the table stays accessible. -->
+    <div class="sr-only">
+      <table data-testid="distribution-bin-data">
+        <caption>
+          {{
+            t('bots.insights.title')
+          }}
+        </caption>
+        <tbody>
+          <tr
+            v-for="bin in insights.bins"
+            :key="bin.index"
+            :data-bin="bin.index"
+            :data-count="bin.count"
+            :data-selected-count="bin.selectedCount"
+            :data-excluded-count="bin.excludedCount"
+          >
+            <th>{{ binRange(bin) }}</th>
+            <td>{{ bin.count }}</td>
+            <td>{{ bin.selectedCount }}</td>
+            <td>{{ bin.excludedCount }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <span class="sr-only" role="status" aria-live="polite">{{ description }}</span>
   </section>
 </template>

@@ -143,17 +143,31 @@ watch(
   () => props.options,
   () => {
     if (!editor.value) throw new Error('editor is null')
-    if (props.options?.mode && editor) editor.value.setMode(props.options.mode)
+    if (props.options?.mode) editor.value.setMode(props.options.mode)
   },
   { deep: true },
 )
 </script>
 
 <template>
-  <div class="s-json-input" :style="{ height: computedHeight }">
-    <div ref="jsoneditor" class="s-json-input__editor" />
-    <div class="s-json-input__stretch" @mousedown="handleStretchMousedown">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <div
+    class="s-json-input"
+    :style="{ 'height': computedHeight }"
+  >
+    <div
+      ref="jsoneditor"
+      class="s-json-input__editor"
+    />
+    <div
+      class="s-json-input__stretch"
+      @mousedown="handleStretchMousedown"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 16 16"
+        width="16"
+        height="16"
+      >
         <path d="M4.29 12.07l-.35-.35 7.78-7.78.35.35-7.78 7.78zm7.78-3.54l-.35-.35-3.54 3.54.35.35 3.54-3.54z" />
       </svg>
     </div>

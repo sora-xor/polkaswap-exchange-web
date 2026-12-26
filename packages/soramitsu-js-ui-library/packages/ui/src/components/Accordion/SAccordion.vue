@@ -7,11 +7,9 @@ import { usePassiveModel } from '@/composables/passive-model'
 
 const props = withDefaults(
   defineProps<{
-    modelValue?: string[]
     multiple?: boolean
   }>(),
   {
-    modelValue: () => [],
     multiple: false,
   },
 )

@@ -4,8 +4,6 @@ import { useRadiosSelector, useRadiosRegistration } from './util'
 import { usePassiveModel } from '@/composables/passive-model'
 
 interface Props {
-  modelValue?: null | symbol | string | number | object
-
   /**
    * @default '[role=radio]'
    */
@@ -16,7 +14,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: null,
   radioSelector: '[role=radio]',
   labelledBy: '',
   describedBy: '',
@@ -26,7 +23,7 @@ const rawModel = defineModel<null | symbol | string | number | object>('modelVal
 const model = usePassiveModel(rawModel)
 
 const { elems: radioElements, update: updateRadioElements } = useRadiosSelector<HTMLElement>(
-  templateRef('root'),
+  templateRef<HTMLDivElement | null>('root'),
   computed(() => props.radioSelector),
 )
 

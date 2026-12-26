@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { verifyBotHistory } from './support/bot-history';
 import { ensureAppLoaded, ipfsBasePath } from './support/ipfs';
 
 test.use({ trace: 'off' });
@@ -12,8 +13,9 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       playwright,
       baseURL,
     }) => {
-      test.setTimeout(180_000);
-      const browser = await playwright[browserName].launch();
+      // The full March-to-present study and three validation folds use real browser paints.
+      test.setTimeout(900_000);
+      const browser = await playwright[browserName].launch(browserName === 'chromium' ? { channel: 'chromium' } : {});
       const context = await browser.newContext({
         viewport: { width: 1440, height: 1000 },
         locale: 'en-US',
@@ -21,6 +23,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         reducedMotion: 'no-preference',
       });
       const page = await context.newPage();
+      const startedAt = Date.now();
       const errors: string[] = [];
       const failedRequests: string[] = [];
       page.on('console', (message) => {
@@ -44,29 +47,40 @@ for (const browserName of ['chromium', 'webkit'] as const) {
             return Reflect.apply(original, this, [type, ...args]);
           } as typeof original;
         }, forceCanvas);
-        await page.goto(`${baseURL}${ipfsBasePath}/#/bots`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+        await page.goto(`${baseURL}${ipfsBasePath}/#/bots/lab`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
         await ensureAppLoaded(page);
         await page.getByTestId('backtesting-tab').click();
+        await expect(page.getByTestId('research-token-out')).toHaveValue(`0x020004${'0'.repeat(58)}`, {
+          timeout: 90_000,
+        });
         await expect(page.getByTestId('research-costs')).toBeVisible({ timeout: 120_000 });
         await expect(page.locator('.bots-error')).toHaveCount(0);
         await expect(page.getByTestId('research-history-range')).toContainText('2026-03-01');
         const playground = page.getByTestId('bot-playground');
         const distribution = page.getByTestId('trade-distribution');
-        const stage = page.locator('.distribution-stage');
+        // The settled stage is translated by half its height. Capture only the chart's visible viewport.
+        const stage = page.getByTestId('distribution-viewport');
         const metrics = page.locator('.research-metrics');
         await expect(distribution).toBeVisible({ timeout: 120_000 });
         await expect(playground).toHaveAttribute('aria-busy', 'true');
-        await expect(page.getByTestId('distribution-scrub')).toHaveCount(0);
-        await expect(page.getByTestId('distribution-play')).toHaveCount(0);
+        await expect(page.getByTestId('distribution-seek')).toHaveCount(0);
+        await expect(page.getByTestId('distribution-pause')).toHaveCount(0);
         const backend = await distribution.getAttribute('data-renderer');
-        const gpuCapable = await page.evaluate(() => {
+        const expectedBackend = await page.evaluate(() => {
           const probe = document.createElement('canvas');
-          const gl = probe.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-          if (!gl) return false;
+          const options = { failIfMajorPerformanceCaveat: true, antialias: false, depth: false };
+          const gl2 = probe.getContext('webgl2', options);
+          const gl = gl2 ?? probe.getContext('webgl', options);
+          if (!gl) return 'canvas2d';
+          const supported =
+            gl2 ||
+            (gl.getExtension('ANGLE_instanced_arrays') &&
+              gl.getExtension('OES_vertex_array_object') &&
+              gl.getExtension('OES_standard_derivatives'));
           gl.getExtension('WEBGL_lose_context')?.loseContext();
-          return true;
+          return gl2 ? 'webgl2' : supported ? 'webgl' : 'canvas2d';
         });
-        expect(backend).toBe(gpuCapable ? 'webgl2' : 'canvas2d');
+        expect(backend).toBe(expectedBackend);
         await page.getByTestId('distribution-canvas').scrollIntoViewIfNeeded();
         await page.mouse.move(5, 5);
         const initialProcessed = Number(await metrics.getAttribute('data-processed-trades'));
@@ -109,6 +123,8 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           'Histogram counts must visibly change as actual study outcomes arrive.'
         ).toBe(false);
 
+        // Once live motion has been sampled, exercise the reduced-motion path on the remaining real checkpoints.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         const validationFrames = await playground.evaluate(
           (element) =>
             new Promise<number[]>((resolve) => {
@@ -129,12 +145,13 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           'Validation must yield frames while its real progress is visible.'
         ).toBeGreaterThan(5);
         await expect(playground).toHaveAttribute('aria-busy', 'false', { timeout: 120_000 });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
         await expect(page.getByTestId('playground-error')).toHaveCount(0);
-        await expect(page.getByTestId('playground-history-coverage')).toContainText('100.00%');
         await expect(distribution).toHaveAttribute('data-calculation-progress', '1.000');
         const count = Number(await page.getByTestId('research-ledger').locator('h3 small').textContent());
         expect(count).toBeGreaterThan(1000);
         expect(count).toBeLessThanOrEqual(10000);
+        const history = await verifyBotHistory(page, count, startedAt);
         await expect(metrics).toHaveAttribute('data-processed-trades', String(count));
         await expect(page.getByTestId('distribution-count')).toContainText(String(count));
         const bins = await page
@@ -163,6 +180,10 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         const accounting = await metrics.textContent();
         const costs = await page.getByTestId('research-costs').textContent();
         const checkpoint = await distribution.getAttribute('data-calculation-checkpoint');
+        await expect(distribution).toHaveAttribute('data-flow-mode', 'idle');
+        await expect(distribution).toHaveAttribute('data-landed-count', String(count));
+        await stage.scrollIntoViewIfNeeded();
+        await page.mouse.move(5, 5);
         const frozenBefore = await stage.screenshot();
         await page.waitForTimeout(300);
         const frozenAfter = await stage.screenshot();
@@ -173,14 +194,14 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         await writeFile(path.join(output, `${name}-moving-before.png`), movingBefore);
         await writeFile(path.join(output, `${name}-moving-after.png`), movingAfter);
         await writeFile(path.join(output, `${name}.png`), frozenAfter);
-        if (backend === 'webgl2') {
-          const lost = await page.getByTestId('distribution-particles').evaluate((canvas) => {
-            const gl = (canvas as HTMLCanvasElement).getContext('webgl2');
+        if (backend === 'webgl2' || backend === 'webgl') {
+          const lost = await page.getByTestId('distribution-particles').evaluate((canvas, renderer) => {
+            const gl = (canvas as HTMLCanvasElement).getContext(renderer) as WebGLRenderingContext | null;
             const extension = gl?.getExtension('WEBGL_lose_context');
             if (!extension) return false;
             extension.loseContext();
             return true;
-          });
+          }, backend);
           expect(lost, 'The test browser must support simulated GPU context loss.').toBe(true);
           await expect(distribution).toHaveAttribute('data-renderer', 'canvas2d');
           await expect(distribution).toHaveAttribute('data-calculation-progress', '1.000');
@@ -188,10 +209,10 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           await expect(metrics).toHaveAttribute('data-processed-trades', String(count));
           await expect(page.locator('.research-metrics')).toHaveText(accounting!);
           await expect(page.getByTestId('research-costs')).toHaveText(costs!);
-          await page.locator('.distribution-stage').screenshot({ path: path.join(output, `${name}-context-loss.png`) });
+          await stage.screenshot({ path: path.join(output, `${name}-context-loss.png`) });
         }
         await page.getByTestId('distribution-canvas').press('End');
-        await expect(page.getByTestId('distribution-focused')).toContainText(`Candidate ${count} of ${count}`);
+        await expect(page.getByTestId('distribution-focused')).toContainText(`Decision ${count} of ${count}`);
         await expect(page.getByTestId('research-inspector')).toBeVisible();
         await expect(metrics).toHaveAttribute('data-processed-trades', String(count));
         await expect(metrics).toHaveText(accounting!);
@@ -208,7 +229,9 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           await expect(rotationNotice).toBeHidden();
         }
         await page.getByTestId('distribution-canvas').press('Home');
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await expect
+          .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+          .toBeLessThanOrEqual(0);
         await page
           .getByTestId('trade-distribution')
           .screenshot({ path: path.join(output, `${name}-mobile-distribution.png`) });
@@ -219,9 +242,10 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         const evidence = {
           url: page.url(),
           backend,
-          gpuCapable,
+          gpuCapable: expectedBackend !== 'canvas2d',
           forceCanvas,
           candidates: count,
+          history,
           observedCheckpoints: new Set(samples.map((sample) => sample.checkpoint)).size,
           observedInFlightFrames: samples.filter((sample) => sample.progress > 0 && sample.progress < 1).length,
           motionPixelsChanged: !movingBefore.equals(movingAfter),

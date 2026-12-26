@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ValidationsList } from '@/components/TextField/types'
 import { STATUS_ICONS_MAP_16, IconEye, IconEyeOff, IconStatusSuccess16 } from '../icons'
-import { computed } from 'vue'
+import { computed, useModel } from 'vue'
 import type { StyleValue } from 'vue'
 import type { Status } from '@/types'
 import type { MaybeElementRef } from '@vueuse/core'
@@ -43,6 +43,7 @@ interface Props {
    * v-model driven value
    */
   modelValue?: string
+  modelModifiers?: Record<string, true | undefined>
 
   /**
    * Will be used if `label` slot is omitted
@@ -139,7 +140,8 @@ const emit = defineEmits<Emits>()
 
 const slots = defineSlots<TextFieldSlots>()
 
-const model = defineModel<string | undefined>()
+// Strict sync needs the original prop as well as the locally editable model.
+const model = useModel(props, 'modelValue')
 
 const displayedValue = computed(() => (props.noModelValueStrictSync ? model.value : props.modelValue))
 
@@ -289,8 +291,15 @@ const shouldShowValidationsList = computed(
   >
     <!-- key events works with input element -->
     <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
-    <div class="s-text-field__input-wrapper" @click="handleInputWrapperClick" @mousedown="handleInputWrapperMouseDown">
-      <label :for="id" :class="labelTypographyClass">
+    <div
+      class="s-text-field__input-wrapper"
+      @click="handleInputWrapperClick"
+      @mousedown="handleInputWrapperMouseDown"
+    >
+      <label
+        :for="id"
+        :class="labelTypographyClass"
+      >
         <slot name="label">{{ label }}</slot>
       </label>
 
@@ -308,11 +317,19 @@ const shouldShowValidationsList = computed(
           @input="onInput"
           @focus="handleFocus"
           @blur="isFocused = false"
-        />
+        >
       </div>
 
-      <div v-if="shouldRenderAppend()" class="s-text-field__append" data-testid="append">
-        <div v-if="counterText" data-testid="counter" class="s-text-field__counter sora-tpg-p4">
+      <div
+        v-if="shouldRenderAppend()"
+        class="s-text-field__append"
+        data-testid="append"
+      >
+        <div
+          v-if="counterText"
+          data-testid="counter"
+          class="s-text-field__counter sora-tpg-p4"
+        >
           {{ counterText }}
         </div>
 
@@ -332,16 +349,35 @@ const shouldShowValidationsList = computed(
     </div>
 
     <Transition name="s-text-field__message-transition">
-      <div v-if="shouldRenderMessage()" data-testid="message" class="s-text-field__message sora-tpg-p4">
-        <component :is="messageIcon" v-if="messageIcon && !props.validationsList" class="s-text-field__message-icon" />
+      <div
+        v-if="shouldRenderMessage()"
+        data-testid="message"
+        class="s-text-field__message sora-tpg-p4"
+      >
+        <component
+          :is="messageIcon"
+          v-if="messageIcon && !props.validationsList"
+          class="s-text-field__message-icon"
+        />
 
         <div v-if="props.validationsList">
           <span>{{ props.validationsList.title }}</span>
 
-          <div v-for="item in props.validationsList.validations" :key="item.message">
+          <div
+            v-for="item in props.validationsList.validations"
+            :key="item.message"
+          >
             <div class="flex gap-4px">
-              <IconStatusSuccess16 v-if="item.isMatching" class="flex self-center w-16px" />
-              <div v-else class="w-16px">-</div>
+              <IconStatusSuccess16
+                v-if="item.isMatching"
+                class="flex self-center w-16px"
+              />
+              <div
+                v-else
+                class="w-16px"
+              >
+                -
+              </div>
 
               <div :class="{ 's-text-field__message-requirement_matched': item.isMatching }">
                 {{ item.message }}
