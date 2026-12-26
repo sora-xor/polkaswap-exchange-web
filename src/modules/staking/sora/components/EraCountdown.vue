@@ -1,88 +1,57 @@
 <template>
-  <span> {{ days }}D {{ hours }}H {{ minutes }}M {{ translationKey ? t(translationKey) : '' }} </span>
+  <span v-if="estimate">≈ {{ estimate }} {{ translationKey ? t(translationKey) : '' }}</span>
+  <span v-else>{{ t('soraStaking.info.unstaking') }}</span>
 </template>
 
-<script lang="ts">
-import { components } from '@soramitsu/soraneo-wallet-web';
-import { Component, Mixins, Prop } from 'vue-property-decorator';
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
-import { Components } from '@/consts';
-import { lazyComponent } from '@/router';
+import { useTranslation } from '@/composables/useTranslation';
+import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
+import { DAY_HOURS, ERA_HOURS } from '@/modules/staking/sora/consts';
 
-import { soraStakingLazyComponent } from '../../router';
-import { SoraStakingComponents } from '../consts';
-import StakingMixin from '../mixins/StakingMixin';
+const props = defineProps<{
+  translationKey?: string;
+  targetEra?: number;
+}>();
 
-@Component({
-  components: {
-    TokenInput: lazyComponent(Components.TokenInput),
-    ValidatorAvatar: soraStakingLazyComponent(SoraStakingComponents.ValidatorAvatar),
-    DialogBase: components.DialogBase,
-    InfoLine: components.InfoLine,
-    FormattedAmount: components.FormattedAmount,
-    TokenLogo: components.TokenLogo,
-    FormattedAmountWithFiatValue: components.FormattedAmountWithFiatValue,
-  },
-})
-export default class EraCountdown extends Mixins(StakingMixin) {
-  @Prop({ type: String }) readonly translationKey!: string;
-  @Prop({ type: Number }) readonly targetEra!: number;
+const { t, language } = useTranslation();
+const { activeEra, activeEraStart } = useSoraStaking();
+const now = ref(Date.now());
+let interval: ReturnType<typeof setInterval>;
 
-  interval: ReturnType<typeof setInterval> | null = null;
+/** The active era provides a time estimate. Only the ledger can make a withdrawal available. */
+const estimate = computed(() => {
+  if (!activeEraStart.value || activeEra.value == null || props.targetEra == null) return '';
+  const remainingEras = props.targetEra - activeEra.value;
+  const target = activeEraStart.value + remainingEras * ERA_HOURS * 3_600_000;
+  const minutes = Math.ceil((target - now.value) / 60_000);
+  if (!Number.isFinite(minutes) || remainingEras <= 0 || minutes <= 0) return '';
 
-  days = 0;
-  hours = 0;
-  minutes = 0;
+  const hours = Math.floor(minutes / 60);
+  const parts = [
+    ['day', Math.floor(hours / DAY_HOURS)],
+    ['hour', hours % DAY_HOURS],
+    ['minute', minutes % 60],
+  ] as const;
 
-  calcCountdown() {
-    if (!this.activeEraStart || !this.activeEra) return;
+  return parts
+    .filter(([, value]) => value > 0)
+    .slice(0, 2)
+    .map(([unit, value]) =>
+      new Intl.NumberFormat(language.value.replace('_', '-'), {
+        style: 'unit',
+        unit,
+        unitDisplay: 'short',
+      }).format(value)
+    )
+    .join(' ');
+});
 
-    // Calculate the number of eras until the target era
-    const erasToTarget = this.targetEra - this.activeEra;
-    if (erasToTarget <= 0) {
-      // If the target era is the current era or a past era, set countdown to 0
-      this.days = 0;
-      this.hours = 0;
-      this.minutes = 0;
-      return;
-    }
-
-    // Each era lasts for 6 hours, so calculate the total hours to target
-    const totalHoursToTarget = erasToTarget * 6;
-
-    // Calculate the target date and time by adding the total hours to the active era's start date
-    const start = new Date(this.activeEraStart);
-    const targetDateTime = new Date(start.getTime() + totalHoursToTarget * 3600000); // 3600000 ms in an hour
-
-    // Get the current date and time
-    const now = new Date();
-
-    // Calculate the difference in milliseconds between now and the target date/time
-    const diff = targetDateTime.getTime() - now.getTime();
-
-    // Ensure that the difference is not negative; if it is, set countdown to 0
-    if (diff <= 0) {
-      this.days = 0;
-      this.hours = 0;
-      this.minutes = 0;
-      return;
-    }
-
-    // Convert the difference from milliseconds to days, hours, and minutes
-    this.days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    this.hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    this.minutes = Math.floor((diff / (1000 * 60)) % 60);
-  }
-
-  mounted() {
-    this.calcCountdown();
-    this.interval = setInterval(this.calcCountdown, 10_000);
-  }
-
-  beforeUnmount() {
-    if (this.interval) {
-      clearInterval(this.interval);
-    }
-  }
-}
+onMounted(() => {
+  interval = setInterval(() => {
+    now.value = Date.now();
+  }, 10_000);
+});
+onBeforeUnmount(() => clearInterval(interval));
 </script>

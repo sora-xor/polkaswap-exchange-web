@@ -1,27 +1,26 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { getCurrentIndexer, WALLET_CONSTS } from '@soramitsu/soraneo-wallet-web';
-import { SubqueryIndexer, SubsquidIndexer } from '@soramitsu/soraneo-wallet-web/lib/services/indexer';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { gql } from '@urql/core';
+import { readMarketPrice } from '@/lib/soraneo-wallet/src/services/indexer/marketPrice';
+import { fetchByAssetIds, marketRequestOptions } from '@/indexer/queries/asset/batches';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
-import type { SubqueryPoolXYKEntity } from '@soramitsu/soraneo-wallet-web/lib/services/indexer/subquery/types';
-import type { SubsquidPoolXYKEntity } from '@soramitsu/soraneo-wallet-web/lib/services/indexer/subsquid/types';
-import type { ConnectionQueryResponse, PoolXYKEntity } from '@soramitsu/soraneo-wallet-web/lib/services/indexer/types';
-
-const { IndexerType } = WALLET_CONSTS;
+import type { CodecString } from '@/lib/substrate/sdk';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
+import type { PolkaswapPoolXYKEntity } from '@/lib/soraneo-wallet/src/services/indexer/polkaswap/types';
+import type { ConnectionQueryResponse, PoolXYKEntity } from '@/lib/soraneo-wallet/src/services/indexer/types';
 
 export type PoolData = {
   baseAssetId: string;
   targetAssetId: string;
   baseAssetReserves: CodecString;
   targetAssetReserves: CodecString;
-  priceUSD: FPNumber;
+  priceUSD: FPNumber | null;
+  tvlUSD: FPNumber | null;
   apy: FPNumber;
 };
 
-const SubqueryPoolsQuery = gql<ConnectionQueryResponse<SubqueryPoolXYKEntity>>`
-  query SubqueryPoolsQuery($after: Cursor, $filter: PoolXYKFilter) {
+const makePolkaswapPoolsQuery = (exact: boolean) => gql<ConnectionQueryResponse<PolkaswapPoolXYKEntity>>`
+  query PolkaswapPoolsQuery($after: Cursor, $filter: PoolXYKFilter) {
     data: poolXYKs(after: $after, filter: $filter) {
       pageInfo {
         hasNextPage
@@ -34,6 +33,7 @@ const SubqueryPoolsQuery = gql<ConnectionQueryResponse<SubqueryPoolXYKEntity>>`
           baseAssetReserves
           targetAssetReserves
           priceUSD
+          ${exact ? 'priceUSDExact liquidityUSDExact' : ''}
           liquidityUSD
           strategicBonusApy
         }
@@ -41,50 +41,26 @@ const SubqueryPoolsQuery = gql<ConnectionQueryResponse<SubqueryPoolXYKEntity>>`
     }
   }
 `;
-
-const SubsquidPoolsQuery = gql<ConnectionQueryResponse<SubsquidPoolXYKEntity>>`
-  query SubsquidPoolsQuery($after: String, $where: PoolXYKWhereInput) {
-    data: poolXyksConnection(orderBy: id_ASC, after: $after, where: $where) {
-      pageInfo {
-        hasNextPage
-        endCursor
-      }
-      edges {
-        node {
-          baseAsset {
-            id
-          }
-          targetAsset {
-            id
-          }
-          baseAssetReserves
-          targetAssetReserves
-          priceUSD
-          strategicBonusApy
-        }
-      }
-    }
-  }
-`;
+const PolkaswapPoolsQuery = makePolkaswapPoolsQuery(false);
+const ExactPolkaswapPoolsQuery = makePolkaswapPoolsQuery(true);
 
 const parse = (item: PoolXYKEntity): PoolData => {
   const apy = new FPNumber(item.strategicBonusApy ?? 0).mul(FPNumber.HUNDRED);
-  const priceUSD = new FPNumber(item.priceUSD ?? 0);
-
-  const baseAssetId = 'baseAssetId' in item ? item.baseAssetId : item.baseAsset.id;
-  const targetAssetId = 'targetAssetId' in item ? item.targetAssetId : item.targetAsset.id;
+  const priceUSD = readMarketPrice(item.priceUSDExact, item.priceUSD);
 
   return {
-    baseAssetId,
-    targetAssetId,
+    baseAssetId: item.baseAssetId,
+    targetAssetId: item.targetAssetId,
     baseAssetReserves: item.baseAssetReserves,
     targetAssetReserves: item.targetAssetReserves,
     priceUSD,
+    // A USD mark has 18 decimals; a raw reserve can have a u8 native precision.
+    tvlUSD: readMarketPrice(item.liquidityUSDExact, undefined, 18 + 255),
     apy,
   };
 };
 
-const subqueryPoolsFilter = (ids: string[]) => {
+const polkaswapPoolsFilter = (ids: string[]) => {
   const filter: any = {
     baseAssetReserves: { greaterThan: '0' },
     targetAssetReserves: { greaterThan: '0' },
@@ -97,41 +73,15 @@ const subqueryPoolsFilter = (ids: string[]) => {
   return filter;
 };
 
-const subsquidPoolsFilter = (ids: string[]) => {
-  const where: any = {
-    baseAssetReserves_gt: '0',
-    targetAssetReserves_gt: '0',
-  };
-
-  if (ids.length) {
-    where.targetAsset = { id_in: ids };
-  }
-
-  return where;
-};
-
 export async function fetchPoolsData(assets?: Asset[]): Promise<PoolData[]> {
   const ids = assets?.map((item) => item.address) ?? [];
-  const indexer = getCurrentIndexer();
-
-  let result: Nullable<PoolData[]>;
-
-  switch (indexer.type) {
-    case IndexerType.SUBQUERY: {
-      const filter = subqueryPoolsFilter(ids);
-      const variables = { filter };
-      const subqueryIndexer = indexer as SubqueryIndexer;
-      result = await subqueryIndexer.services.explorer.fetchAllEntities(SubqueryPoolsQuery, variables, parse);
-      break;
-    }
-    case IndexerType.SUBSQUID: {
-      const where = subsquidPoolsFilter(ids);
-      const variables = { where };
-      const subsquidIndexer = indexer as SubsquidIndexer;
-      result = await subsquidIndexer.services.explorer.fetchAllEntitiesConnection(SubsquidPoolsQuery, variables, parse);
-      break;
-    }
-  }
+  const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
+  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices()) ? ExactPolkaswapPoolsQuery : PolkaswapPoolsQuery;
+  const result = await fetchByAssetIds(ids, (batch) =>
+    polkaswapIndexer.services.explorer.fetchAllEntities(
+      query, { filter: polkaswapPoolsFilter(batch) }, parse, marketRequestOptions
+    )
+  );
 
   return result ?? [];
 }

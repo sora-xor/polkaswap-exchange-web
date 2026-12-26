@@ -1,0 +1,5 @@
+rate,days,sessions,unequalLimit,idleBoth,activated,newIdle,activeBoth,activatedProfitable,activatedZeroCash,activatedCashLoss,activatedTrips,activatedLosingTrips,activatedOpen,newIdlePriorTrips,newOpen,resolvedOpen,retainedOpen,newLossTrips,resolvedLossTrips,retainedLossTrips,newCashLoss,resolvedCashLoss,retainedCashLoss,better,tied,worse,lowerDD,sameDD,higherDD,distinctActivatedFirstBuys,distinctNewLossBuys,activatedCashXor,newIdlePriorCashXor,meanDeltaXor,meanDDDeltaPP
+ordinary,7,5212,5,200,51,0,4961,51,0,0,51,0,0,0,0,0,0,0,0,0,0,0,0,99,4819,294,320,4841,51,46,0,5.127302580383427941,0,0.000408925180594413,0.023369148119723714
+ordinary,14,4540,73,0,0,0,4540,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,248,3712,580,438,4077,25,0,0,0,0,0.003765128391656113,-0.010187224669603524
+higher,7,5212,0,1741,0,0,3471,0,0,0,0,0,0,0,0,0,0,0,0,72,0,0,64,69,5058,85,85,5058,69,0,0,0,0,0.002072586227755277,0.004178818112049117
+higher,14,4540,0,653,0,0,3887,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,74,4055,411,315,4061,164,0,0,0,0,0.000439147166326035,-0.00563215859030837

@@ -1,19 +1,19 @@
 <template>
-  <dialog-base :title="title" :visible.sync="isVisible" tooltip="COMING SOON...">
+  <DialogBase :title="title" v-model:visible="isVisible" tooltip="COMING SOON...">
     <div class="dashboard-mint">
-      <address-book-input
+      <AddressBookInput
         class="dashboard-mint__address"
         v-model="address"
         :is-valid="validAddress"
         :disabled="loading"
-      />
+      ></AddressBookInput>
       <p class="p3 dashboard-mint__text">
         ENTER THE AMOUNT YOU WANT TO MINT
         <s-tooltip slot="suffix" border-radius="mini" content="COMING SOON..." placement="top" tabindex="-1">
-          <s-icon name="info-16" size="14px" />
+          <s-icon name="info-16" size="14px"></s-icon>
         </s-tooltip>
       </p>
-      <token-input
+      <TokenInput
         ref="tokenInput"
         class="dashboard-mint__token-input"
         title="AMOUNT"
@@ -21,7 +21,7 @@
         :is-fiat-editable="editableFiat"
         :token="asset"
         :disabled="loading"
-      />
+      ></TokenInput>
       <s-button
         type="primary"
         class="s-typography-button--large action-button dashboard-mint__button"
@@ -42,121 +42,143 @@
         </template>
         <template v-else>{{ title }}</template>
       </s-button>
-      <info-line
+      <InfoLine
         :label="t('networkFeeText')"
         :label-tooltip="t('networkFeeTooltipText')"
         :value="networkFeeFormatted"
         :asset-symbol="xorSymbol"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
+        :fiat-value="networkFee === null ? undefined : getFiatAmountByCodecString(networkFee)"
         is-formatted
-      />
+        ><template v-if="networkFee === null">{{ t('noDataText') }}</template></InfoLine
+      >
     </div>
-  </dialog-base>
+  </DialogBase>
 </template>
 
-<script lang="ts">
-import { Operation } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { mixins, components, api } from '@soramitsu/soraneo-wallet-web';
-import { Component, Mixins, Watch, Ref, Prop } from 'vue-property-decorator';
+<script lang="ts" setup>
+import { useAssetSubmission } from '@/lib/soraneo-wallet/src/composables/useAssetSubmission';
+import { parseAssetAmount } from '@/lib/soraneo-wallet/src/util/assetAmount';
+import { Operation } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { api } from '@/lib/soraneo-wallet/src/api';
+import { computed, nextTick, ref, watch } from 'vue';
 
-import type TokenInput from '@/components/shared/Input/TokenInput.vue';
-import { Components, ZeroStringValue, ObjectInit } from '@/consts';
+import TokenInput from '@/components/shared/Input/TokenInput.vue';
+import { ObjectInit } from '@/consts';
+import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { useTransaction } from '@/composables/useTransaction';
+import { useTranslation } from '@/composables/useTranslation';
 import type { OwnedAsset } from '@/modules/dashboard/types';
-import { lazyComponent } from '@/router';
-import { getter, state } from '@/store/decorators';
 
-import type { CodecString, NetworkFeesObject } from '@sora-substrate/sdk';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
 
-@Component({
-  components: {
-    DialogBase: components.DialogBase,
-    InfoLine: components.InfoLine,
-    AddressBookInput: components.AddressBookInput,
-    TokenInput: lazyComponent(Components.TokenInput),
-  },
-})
-export default class MintDialog extends Mixins(
-  mixins.TransactionMixin,
-  mixins.DialogMixin,
-  mixins.FormattedAmountMixin
-) {
-  readonly xorSymbol = XOR.symbol;
+import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import WalletComponentAddressBookInput from '@/lib/soraneo-wallet/src/components/AddressBook/Input.vue';
 
-  @Ref('tokenInput') tokenInput!: Nullable<TokenInput>;
+const DialogBase = WalletComponentDialogBase;
+const InfoLine = WalletComponentInfoLine;
+const AddressBookInput = WalletComponentAddressBookInput;
 
-  @Prop({ default: false, type: Boolean }) readonly editableFiat!: boolean;
-  @Prop({ default: ObjectInit, type: Object }) readonly asset!: OwnedAsset;
-
-  @state.wallet.settings.networkFees private networkFees!: NetworkFeesObject;
-  @getter.assets.xor private accountXor!: Nullable<AccountAsset>;
-
-  value = '';
-  address = '';
-
-  @Watch('visible')
-  private async handleDialogVisibility(value: boolean): Promise<void> {
-    await this.$nextTick();
-    this.value = '';
-    this.address = '';
-    this.tokenInput?.focus();
+const props = withDefaults(
+  defineProps<{
+    editableFiat?: boolean;
+    asset?: OwnedAsset;
+  }>(),
+  {
+    editableFiat: false,
+    asset: () => ObjectInit as OwnedAsset,
   }
+);
 
-  private get xorBalance() {
-    return this.getFPNumberFromCodec(this.accountXor?.balance?.transferable ?? ZeroStringValue);
-  }
+const { t } = useTranslation();
+const { loading, withNotifications } = useTransaction();
+const { formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
 
-  get tokenSymbol(): string {
-    return this.asset.symbol;
-  }
+const isVisible = defineModel<boolean>('visible', { default: false });
+const value = ref('');
+const address = ref('');
+const tokenInput = ref<InstanceType<typeof TokenInputComponent> | null>(null);
 
-  get title(): string {
-    return `Mint ${this.tokenSymbol}`;
-  }
+const xorSymbol = XOR.symbol;
+const asset = computed(() => props.asset);
+const editableFiat = computed(() => props.editableFiat);
 
-  get networkFee(): CodecString {
-    return this.networkFees[Operation.Mint];
-  }
+const { networkFee, isInsufficientXorForFee, unavailable, submitting, submitAsset } = useAssetSubmission(
+  Operation.Mint,
+  () => [isVisible.value, asset.value?.address, asset.value?.decimals, value.value, address.value]
+);
 
-  private get fpNetworkFee() {
-    return this.getFPNumberFromCodec(this.networkFee);
-  }
+const tokenSymbol = computed(() => asset.value?.symbol ?? '');
+const title = computed(() => `Mint ${tokenSymbol.value}`);
+const networkFeeFormatted = computed(() =>
+  networkFee.value === null ? undefined : formatCodecNumber(networkFee.value)
+);
 
-  get networkFeeFormatted(): string {
-    return this.formatCodecNumber(this.networkFee);
-  }
+const trimmedAddress = computed(() => address.value.trim());
+const emptyAddress = computed(() => trimmedAddress.value.length === 0);
+const validAddress = computed(() => !emptyAddress.value && api.validateAddress(trimmedAddress.value));
+const amount = computed(() => (asset.value?.address ? parseAssetAmount(value.value, asset.value.decimals) : null));
+const emptyValue = computed(() => !amount.value);
+const disabled = computed(
+  () =>
+    loading.value ||
+    submitting.value ||
+    unavailable.value ||
+    emptyValue.value ||
+    !validAddress.value ||
+    asset.value?.isMintable === false
+);
 
-  get emptyValue(): boolean {
-    return !+this.value;
-  }
+/**
+ * Clears the dialog inputs before focusing the token input field.
+ */
+const resetForm = () => {
+  value.value = '';
+  address.value = '';
+};
 
-  get isInsufficientXorForFee(): boolean {
-    return this.xorBalance.sub(this.fpNetworkFee).isLtZero();
-  }
+/**
+ * Mints additional supply and closes the dialog only after transaction submission.
+ */
+const handleMint = async () => {
+  if (disabled.value || !asset.value) return;
 
-  get emptyAddress(): boolean {
-    return !this.address.trim();
-  }
-
-  get validAddress(): boolean {
-    return !this.emptyAddress && api.validateAddress(this.address);
-  }
-
-  get disabled(): boolean {
-    return this.loading || this.isInsufficientXorForFee || this.emptyValue || !this.validAddress;
-  }
-
-  async handleMint(): Promise<void> {
-    try {
-      await this.withNotifications(async () => {
-        await api.assets.mint(this.asset, this.value, this.address.trim());
-      });
-    } finally {
-      this.isVisible = false;
+  const submitted = await submitAsset(
+    withNotifications,
+    () => isVisible.value && !!amount.value && validAddress.value && asset.value.isMintable !== false,
+    async () => {
+      await api.assets.mint(asset.value, value.value, trimmedAddress.value);
     }
+  );
+
+  if (submitted) {
+    isVisible.value = false;
   }
-}
+};
+
+watch(
+  isVisible,
+  async (visible) => {
+    if (visible) {
+      resetForm();
+      await nextTick();
+      tokenInput.value?.focus?.();
+    }
+  },
+  { immediate: true }
+);
+
+defineExpose({
+  isVisible,
+  value,
+  address,
+  disabled,
+  validAddress,
+  emptyValue,
+  handleMint,
+  resetForm,
+});
 </script>
 
 <style lang="scss" scoped>

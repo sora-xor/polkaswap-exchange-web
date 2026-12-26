@@ -7,15 +7,14 @@
         :is-max-available="isFirstMaxButtonAvailable"
         :title="t('createPair.deposit')"
         :token="firstToken"
-        :value="firstTokenValue"
+        :model-value="firstTokenValue"
         :disabled="!areTokensSelected"
-        @input="handleTokenChange($event, setFirstTokenValue)"
-        @focus="setFocusedField(FocusedField.First)"
+        @update:model-value="handleTokenChange($event, setFirstTokenValue)"
         @max="handleAddLiquidityMaxValue($event, setFirstTokenValue)"
         @select="openSelectTokenDialog(true)"
-      />
+      ></token-input>
 
-      <s-icon class="icon-divider" name="plus-16" />
+      <s-icon class="icon-divider" name="plus-16"></s-icon>
 
       <token-input
         :balance="getTokenBalance(secondToken)"
@@ -23,20 +22,19 @@
         :is-max-available="isSecondMaxButtonAvailable"
         :title="t('createPair.deposit')"
         :token="secondToken"
-        :value="secondTokenValue"
+        :model-value="secondTokenValue"
         :disabled="!areTokensSelected"
-        @input="handleTokenChange($event, setSecondTokenValue)"
-        @focus="setFocusedField(FocusedField.Second)"
+        @update:model-value="handleTokenChange($event, setSecondTokenValue)"
         @max="handleAddLiquidityMaxValue($event, setSecondTokenValue)"
         @select="openSelectTokenDialog(false)"
-      />
+      ></token-input>
 
-      <slippage-tolerance class="slippage-tolerance-settings" />
+      <slippage-tolerance class="slippage-tolerance-settings"></slippage-tolerance>
 
       <s-button
         type="primary"
         class="action-button s-typography-button--large"
-        :disabled="!areTokensSelected || emptyAssets || isInsufficientBalance"
+        :disabled="!canSubmit || loading || isSelectAssetLoading"
         :loading="loading || isSelectAssetLoading"
         @click="handleAddLiquidity"
       >
@@ -45,6 +43,9 @@
         </template>
         <template v-else-if="emptyAssets">
           {{ t('buttons.enterAmount') }}
+        </template>
+        <template v-else-if="!hasNetworkFee || poolStore.addLiquidityMinted === '0'">
+          {{ t('polkamarkt.ticket.quoteUnavailable') }}
         </template>
         <template v-else-if="isInsufficientBalance">
           {{ t('insufficientBalanceText', { tokenSymbol: insufficientBalanceTokenSymbol }) }}
@@ -55,38 +56,42 @@
       </s-button>
 
       <template v-if="areTokensSelected">
-        <div v-if="!(isAvailable && isNotFirstLiquidityProvider) && emptyAssets" class="info-line-container">
+        <div
+          v-if="poolStore.addLiquidityReady && !isNotFirstLiquidityProvider && emptyAssets"
+          class="info-line-container"
+        >
           <p class="info-line-container__title">{{ t('createPair.firstLiquidityProvider') }}</p>
           <info-line>
             <template #info-line-prefix>
-              <p class="info-line--first-liquidity" v-html="t('createPair.firstLiquidityProviderInfo')" />
+              <p class="info-line--first-liquidity" v-html="firstLiquidityProviderInfo"></p>
             </template>
           </info-line>
         </div>
 
         <add-liquidity-transaction-details
-          v-if="!emptyAssets || (liquidityInfo || {}).balance"
+          v-if="poolStore.addLiquidityReady && (!emptyAssets || liquidityInfo?.balance)"
           :info-only="false"
           class="info-line-container"
-        />
+        ></add-liquidity-transaction-details>
       </template>
     </s-form>
 
-    <select-token
+    <SelectToken
       is-add-liquidity
       append-to-body
-      :visible.sync="showSelectTokenDialog"
+      v-model:visible="showSelectTokenDialog"
       :connected="isLoggedIn"
       :asset="isFirstTokenSelected ? secondToken : firstToken"
       :is-first-token-selected="isFirstTokenSelected"
       :disabled-custom="isFirstTokenSelected"
-      @select="selectToken"
-    />
+      @select="handleSelectToken"
+    ></SelectToken>
 
     <add-liquidity-confirm
-      :visible.sync="confirmDialogVisibility"
-      :parent-loading="parentLoading || loading"
+      v-model:visible="confirmDialogVisible"
+      :parent-loading="loading"
       :share-of-pool="shareOfPool"
+      :formatted-fee="nextOperationFormattedFee"
       :first-token="firstToken"
       :second-token="secondToken"
       :first-token-value="firstTokenValue"
@@ -96,196 +101,323 @@
       :slippage-tolerance="slippageToleranceValue"
       :insufficient-balance-token-symbol="insufficientBalanceTokenSymbol"
       @confirm="depositLiquidity"
-    />
+    ></add-liquidity-confirm>
 
     <network-fee-warning-dialog
-      :visible.sync="showWarningFeeDialog"
-      :fee="removeLiquidityFormattedFee"
+      v-model:visible="showWarningFeeDialog"
+      :fee="nextOperationFormattedFee"
       @confirm="confirmNetworkFeeWariningDialog"
-    />
+    ></network-fee-warning-dialog>
   </div>
 </template>
 
-<script lang="ts">
-import { Operation } from '@sora-substrate/sdk';
-import { XOR, XSTUSD } from '@sora-substrate/sdk/build/assets/consts';
-import { components, mixins, WALLET_CONSTS } from '@soramitsu/soraneo-wallet-web';
-import { Component, Mixins, Watch } from 'vue-property-decorator';
+<script setup lang="ts">
+import { Operation } from '@/lib/substrate/sdk';
+import { XOR, XSTUSD } from '@/lib/substrate/sdk/assets/consts';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
-import ConfirmDialogMixin from '@/components/mixins/ConfirmDialogMixin';
-import NetworkFeeDialogMixin from '@/components/mixins/NetworkFeeDialogMixin';
-import TokenSelectMixin from '@/components/mixins/TokenSelectMixin';
-import { Components } from '@/consts';
-import { PoolComponents } from '@/modules/pool/consts';
-import BaseTokenPairMixin from '@/modules/pool/mixins/BaseTokenPair';
-import { poolLazyComponent } from '@/modules/pool/router';
-import { lazyComponent } from '@/router';
-import { FocusedField } from '@/store/addLiquidity/types';
-import { getter, action, mutation, state } from '@/store/decorators';
-import { getMaxValue, isMaxButtonAvailable, hasInsufficientBalance, getAssetBalance } from '@/utils';
+import NetworkFeeWarningDialog from '@/components/shared/Dialog/NetworkFeeWarning.vue';
+import TokenInput from '@/components/shared/Input/TokenInput.vue';
+import SelectToken from '@/components/shared/SelectAsset/SelectToken.vue';
+import SlippageTolerance from '@/components/shared/Settings/SlippageTolerance.vue';
+import { useTransaction } from '@/composables/useTransaction';
+import { useNetworkFeeWarning } from '@/composables/useNetworkFeeWarning';
+import { useNetworkFeeDialog } from '@/composables/useNetworkFeeDialog';
+import { useTokenSelect } from '@/composables/useTokenSelect';
+import type { NetworkFeeWarningOptions } from '@/consts';
+import { usePoolTokenPair } from '@/modules/pool/composables/usePoolTokenPair';
+import AddLiquidityConfirm from '@/modules/pool/components/AddLiquidity/Confirm.vue';
+import AddLiquidityTransactionDetails from '@/modules/pool/components/AddLiquidity/TransactionDetails.vue';
+import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { useTranslation } from '@/composables/useTranslation';
+import { useAssetsStore } from '@/stores/assets';
+import { usePoolStore } from '@/stores/pool';
+import { useSettingsStore } from '@/stores/settings';
+import { useWalletStore } from '@/stores/wallet';
+import {
+  getMaxValue,
+  isMaxButtonAvailable,
+  hasInsufficientBalance,
+  hasInsufficientXorForFee,
+  getAssetBalance,
+} from '@/utils';
+import { sanitizeHtml } from '@/utils/sanitize';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { CodecString } from '@/lib/substrate/sdk';
+import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
+import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
-type SetValue = (v: string) => Promise<void>;
+const emit = defineEmits<{ (event: 'back'): void }>();
 
-@Component({
-  components: {
-    AddLiquidityConfirm: poolLazyComponent(PoolComponents.AddLiquidityConfirm),
-    AddLiquidityTransactionDetails: poolLazyComponent(PoolComponents.AddLiquidityTransactionDetails),
-    SelectToken: lazyComponent(Components.SelectToken),
-    SlippageTolerance: lazyComponent(Components.SlippageTolerance),
-    NetworkFeeWarningDialog: lazyComponent(Components.NetworkFeeWarningDialog),
-    TokenInput: lazyComponent(Components.TokenInput),
-    InfoLine: components.InfoLine,
-    DialogBase: components.DialogBase,
+const { t } = useTranslation();
+const poolTokenPair = usePoolTokenPair();
+const { getFPNumber } = useFormattedAmount();
+const { isSelectAssetLoading, withSelectAssetLoading } = useTokenSelect();
+const { allowFeePopup, isXorSufficientForNextTx } = useNetworkFeeWarning();
+const {
+  showWarningFeeDialog,
+  isWarningFeeDialogConfirmed,
+  openWarningFeeDialog,
+  closeWarningFeeDialog,
+  confirmNetworkFeeWariningDialog,
+  waitOnFeeWarningConfirmation,
+} = useNetworkFeeDialog();
+const { loading, withNotifications } = useTransaction();
+const assetsStore = useAssetsStore();
+const poolStore = usePoolStore();
+const settingsStore = useSettingsStore();
+const walletStore = useWalletStore();
+
+const shareOfPool = computed(() => poolStore.addLiquidityShareOfPool);
+const liquidityInfo = computed(() => poolStore.addLiquidityLiquidityInfo as Nullable<AccountLiquidity>);
+const isNotFirstLiquidityProvider = computed(() => poolStore.addLiquidityIsNotFirstLiquidityProvider);
+const isLoggedIn = computed(() => walletStore.isLoggedIn);
+const xor = computed(() => assetsStore.xor as AccountAsset);
+const slippageToleranceValue = computed(() => settingsStore.slippageTolerance as string);
+const isConfirmTxDisabled = computed(() => walletStore.isConfirmTxDialogDisabled as boolean);
+const nodeIsConnected = computed(() => settingsStore.nodeIsConnected as boolean);
+
+const showSelectTokenDialog = ref(false);
+const isFirstTokenSelected = ref(false);
+const confirmDialogVisible = ref(false);
+
+const InfoLine = WalletComponentInfoLine;
+
+const firstToken = poolTokenPair.firstToken;
+const secondToken = poolTokenPair.secondToken;
+const firstTokenValue = poolTokenPair.firstTokenValue;
+const secondTokenValue = poolTokenPair.secondTokenValue;
+const networkFee = poolTokenPair.networkFee;
+const hasNetworkFee = poolTokenPair.hasNetworkFee;
+const emptyAssets = poolTokenPair.emptyAssets;
+const isAvailable = poolTokenPair.isAvailable;
+const price = poolTokenPair.price;
+const priceReversed = poolTokenPair.priceReversed;
+
+const areTokensSelected = computed(() => Boolean(firstToken.value && secondToken.value));
+
+const nextOperationFormattedFee = poolTokenPair.formattedFee;
+
+const isXorSufficientForNextOperation = () => {
+  const params: NetworkFeeWarningOptions = {
+    type: isAvailable.value ? Operation.AddLiquidity : Operation.CreatePair,
+  };
+
+  if (firstToken.value?.address === XOR.address || secondToken.value?.address === XOR.address) {
+    params.amount = getFPNumber(
+      firstToken.value?.address === XOR.address ? firstTokenValue.value : secondTokenValue.value
+    );
+    params.isXor = true;
+  }
+
+  return isXorSufficientForNextTx(params);
+};
+
+const isFirstMaxButtonAvailable = computed(() => {
+  const token = firstToken.value;
+  if (!(token && isLoggedIn.value && hasNetworkFee.value)) return false;
+
+  return isMaxButtonAvailable(token, firstTokenValue.value, networkFee.value, xor.value);
+});
+
+const isSecondMaxButtonAvailable = computed(() => {
+  const token = secondToken.value;
+  if (!(token && isLoggedIn.value && hasNetworkFee.value)) return false;
+
+  return isMaxButtonAvailable(token, secondTokenValue.value, networkFee.value, xor.value);
+});
+
+const insufficientBalanceTokenSymbol = computed(() => {
+  if (!isLoggedIn.value || !hasNetworkFee.value || emptyAssets.value) return '';
+  if (firstToken.value && hasInsufficientBalance(firstToken.value, firstTokenValue.value, networkFee.value))
+    return firstToken.value.symbol;
+  if (secondToken.value && hasInsufficientBalance(secondToken.value, secondTokenValue.value, networkFee.value))
+    return secondToken.value.symbol;
+  return hasInsufficientXorForFee(xor.value, networkFee.value) ? XOR.symbol : '';
+});
+const isInsufficientBalance = computed(() => Boolean(insufficientBalanceTokenSymbol.value));
+const canSubmit = computed(() =>
+  Boolean(
+    nodeIsConnected.value &&
+    isLoggedIn.value &&
+    walletStore.address &&
+    hasNetworkFee.value &&
+    !emptyAssets.value &&
+    !isInsufficientBalance.value &&
+    poolStore.addLiquidityMinted !== '0'
+  )
+);
+
+const firstLiquidityProviderInfo = computed(() =>
+  sanitizeHtml(t('createPair.firstLiquidityProviderInfo'), {
+    allowedTags: ['strong', 'em', 'span', 'p', 'br'],
+    allowedAttributes: {
+      '*': ['class'],
+    },
+  })
+);
+
+const setFirstTokenAddress = (address: string) => poolStore.setAddLiquidityFirstTokenAddress(address);
+const setSecondTokenAddress = (address: string) => poolStore.setAddLiquiditySecondTokenAddress(address);
+const setFirstTokenValue = (value: string) => poolStore.setAddLiquidityFirstTokenValue(value);
+const setSecondTokenValue = (value: string) => poolStore.setAddLiquiditySecondTokenValue(value);
+const addLiquidity = () => poolStore.submitAddLiquidity();
+const updateSubscriptions = () => poolStore.updateAddLiquiditySubscriptions();
+const resetSubscriptions = () => poolStore.resetAddLiquiditySubscriptions();
+let reviewing = false;
+let submitting = false;
+let reviewed = false;
+
+/** Even a temporary change during wallet preparation revokes approval of the original quote. */
+const invalidateReview = () => {
+  reviewed = false;
+  confirmDialogVisible.value = false;
+  isWarningFeeDialogConfirmed.value = false;
+  closeWarningFeeDialog();
+};
+watch(
+  [
+    canSubmit,
+    firstTokenValue,
+    secondTokenValue,
+    networkFee,
+    isAvailable,
+    slippageToleranceValue,
+    () => firstToken.value?.address,
+    () => secondToken.value?.address,
+    () => firstToken.value?.decimals,
+    () => secondToken.value?.decimals,
+    () => poolStore.addLiquidityReserveA,
+    () => poolStore.addLiquidityReserveB,
+    () => poolStore.addLiquidityTotalSupply,
+    () => poolStore.addLiquidityMinted,
+    shareOfPool,
+  ],
+  invalidateReview,
+  { flush: 'sync' }
+);
+watch(
+  confirmDialogVisible,
+  (visible) => {
+    if (!visible) reviewed = false;
   },
-})
-export default class AddLiquidityForm extends Mixins(
-  mixins.TransactionMixin,
-  mixins.NetworkFeeWarningMixin,
-  BaseTokenPairMixin,
-  NetworkFeeDialogMixin,
-  ConfirmDialogMixin,
-  TokenSelectMixin
-) {
-  readonly FocusedField = FocusedField;
+  { flush: 'sync' }
+);
 
-  @state.settings.slippageTolerance slippageToleranceValue!: string;
+// Reset account-owned balances before the new identity can render or reuse a confirmation.
+watch(
+  [
+    nodeIsConnected,
+    isLoggedIn,
+    () => walletStore.accountSource,
+    () => walletStore.address,
+    () => walletStore.soraNetwork,
+  ],
+  ([connected]) => {
+    void resetSubscriptions();
+    invalidateReview();
+    if (connected) void updateSubscriptions();
+  },
+  { immediate: true, flush: 'sync' }
+);
 
-  @getter.assets.xor private xor!: AccountAsset;
-  @getter.wallet.account.isLoggedIn isLoggedIn!: boolean;
-  @getter.addLiquidity.shareOfPool shareOfPool!: string;
-  @getter.addLiquidity.liquidityInfo liquidityInfo!: Nullable<AccountLiquidity>;
-  @getter.addLiquidity.isNotFirstLiquidityProvider isNotFirstLiquidityProvider!: boolean;
+onBeforeUnmount(() => {
+  invalidateReview();
+  resetSubscriptions();
+});
 
-  @action.addLiquidity.setFirstTokenAddress private setFirstTokenAddress!: (address: string) => Promise<void>;
-  @action.addLiquidity.setSecondTokenAddress private setSecondTokenAddress!: (address: string) => Promise<void>;
-  @action.addLiquidity.addLiquidity private addLiquidity!: AsyncFnWithoutArgs;
-  @action.addLiquidity.updateSubscriptions private updateSubscriptions!: AsyncFnWithoutArgs;
-  @action.addLiquidity.resetSubscriptions private resetSubscriptions!: AsyncFnWithoutArgs;
-  @action.addLiquidity.setFirstTokenValue setFirstTokenValue!: (address: string) => Promise<void>;
-  @action.addLiquidity.setSecondTokenValue setSecondTokenValue!: (address: string) => Promise<void>;
+const handleTokenChange = async (value: string, setter: (val: string) => Promise<void>) => {
+  await setter(value);
+};
 
-  @mutation.addLiquidity.setFocusedField setFocusedField!: (value: FocusedField) => void;
+const handleAddLiquidityMaxValue = async (token: Nullable<AccountAsset>, setter: (val: string) => Promise<void>) => {
+  if (!token || !hasNetworkFee.value) return;
+  await handleTokenChange(getMaxValue(token, networkFee.value), setter);
+};
 
-  showSelectTokenDialog = false;
-  isFirstTokenSelected = false;
-  insufficientBalanceTokenSymbol = '';
+/** Bind the optional fee warning and confirmation to one valid deposit. */
+const handleAddLiquidity = async () => {
+  if (
+    reviewing ||
+    submitting ||
+    confirmDialogVisible.value ||
+    loading.value ||
+    isSelectAssetLoading.value ||
+    !canSubmit.value
+  )
+    return;
+  reviewing = true;
+  reviewed = true;
+  try {
+    if (allowFeePopup.value && !isXorSufficientForNextOperation()) {
+      isWarningFeeDialogConfirmed.value = false;
+      openWarningFeeDialog();
+      await waitOnFeeWarningConfirmation();
+      const approved = isWarningFeeDialogConfirmed.value;
+      isWarningFeeDialogConfirmed.value = false;
+      closeWarningFeeDialog();
+      if (!approved) reviewed = false;
+    }
+    if (!reviewed || !canSubmit.value) return;
+    if (isConfirmTxDisabled.value) await depositLiquidity();
+    else confirmDialogVisible.value = true;
+  } finally {
+    reviewing = false;
+  }
+};
 
-  @Watch('nodeIsConnected')
-  private updateConnectionSubsriptions(nodeConnected: boolean) {
-    if (nodeConnected) {
-      this.updateSubscriptions();
+const getTokenBalance = (token: Nullable<AccountAsset>): CodecString => getAssetBalance(token);
+
+const openSelectTokenDialog = (isFirst: boolean) => {
+  isFirstTokenSelected.value = isFirst;
+  showSelectTokenDialog.value = true;
+};
+
+const handleSelectToken = async (token: AccountAsset) => {
+  const address = token?.address;
+  if (!address) return;
+
+  await withSelectAssetLoading(async () => {
+    if (isFirstTokenSelected.value) {
+      await setFirstTokenAddress(address);
     } else {
-      this.resetSubscriptions();
-    }
-  }
-
-  get areTokensSelected(): boolean {
-    return !!(this.firstToken && this.secondToken);
-  }
-
-  get removeLiquidityFormattedFee(): string {
-    return this.formatCodecNumber(this.networkFees[Operation.RemoveLiquidity]);
-  }
-
-  get isXorSufficientForNextOperation(): boolean {
-    const params: WALLET_CONSTS.NetworkFeeWarningOptions = {
-      type: this.isAvailable ? Operation.AddLiquidity : Operation.CreatePair,
-    };
-
-    if (this.firstToken?.address === XOR.address) {
-      params.amount = this.getFPNumber(this.firstTokenValue);
-      params.isXor = true;
-    }
-    return this.isXorSufficientForNextTx(params);
-  }
-
-  get isFirstMaxButtonAvailable(): boolean {
-    if (!(this.firstToken && this.isLoggedIn)) return false;
-
-    return isMaxButtonAvailable(this.firstToken, this.firstTokenValue, this.networkFee, this.xor);
-  }
-
-  get isSecondMaxButtonAvailable(): boolean {
-    if (!(this.secondToken && this.isLoggedIn)) return false;
-
-    return isMaxButtonAvailable(this.secondToken, this.secondTokenValue, this.networkFee, this.xor);
-  }
-
-  get isInsufficientBalance(): boolean {
-    if (this.isLoggedIn && this.areTokensSelected) {
-      if (hasInsufficientBalance(this.firstToken as AccountAsset, this.firstTokenValue, this.networkFee)) {
-        this.insufficientBalanceTokenSymbol = (this.firstToken as AccountAsset).symbol;
-        return true;
-      }
-      if (hasInsufficientBalance(this.secondToken as AccountAsset, this.secondTokenValue, this.networkFee)) {
-        this.insufficientBalanceTokenSymbol = (this.secondToken as AccountAsset).symbol;
-        return true;
-      }
-    }
-    this.insufficientBalanceTokenSymbol = '';
-    return false;
-  }
-
-  async handleAddLiquidityMaxValue(token: Nullable<AccountAsset>, setValue: SetValue): Promise<void> {
-    if (!token) return;
-    await this.handleTokenChange(getMaxValue(token, this.networkFee), setValue);
-  }
-
-  async handleAddLiquidity(): Promise<void> {
-    if (this.allowFeePopup && !this.isXorSufficientForNextOperation) {
-      this.openWarningFeeDialog();
-      await this.waitOnFeeWarningConfirmation();
-      if (!this.isWarningFeeDialogConfirmed) {
-        return;
-      }
-      this.isWarningFeeDialogConfirmed = false;
+      await setSecondTokenAddress(address);
     }
 
-    this.confirmOrExecute(this.depositLiquidity);
-  }
-
-  async handleTokenChange(value: string, setValue: SetValue): Promise<void> {
-    await setValue(value);
-  }
-
-  getTokenBalance(token: any): CodecString {
-    return getAssetBalance(token);
-  }
-
-  openSelectTokenDialog(isFirstToken: boolean): void {
-    this.isFirstTokenSelected = isFirstToken;
-    this.showSelectTokenDialog = true;
-  }
-
-  async selectToken(token: AccountAsset): Promise<void> {
-    const address = token?.address;
-    if (address) {
-      await this.withSelectAssetLoading(async () => {
-        if (this.isFirstTokenSelected) {
-          await this.setFirstTokenAddress(address);
-        } else {
-          await this.setSecondTokenAddress(address);
-        }
-        if (this.firstToken?.address === XSTUSD.address && this.secondToken?.address === XOR.address) {
-          await this.setFirstTokenAddress(XOR.address);
-          await this.setSecondTokenAddress(XSTUSD.address);
-        }
-      });
+    if (firstToken.value?.address === XSTUSD.address && secondToken.value?.address === XOR.address) {
+      await setFirstTokenAddress(XOR.address);
+      await setSecondTokenAddress(XSTUSD.address);
     }
-  }
+  });
+};
 
-  async depositLiquidity(): Promise<void> {
-    await this.withNotifications(async () => {
-      await this.addLiquidity();
-      // to close dialog that contains form
-      this.$emit('back');
+/** Recheck after wallet preparation. Cancellation leaves a still-current review available to retry. */
+const depositLiquidity = async () => {
+  if (submitting || !reviewed || !canSubmit.value || showWarningFeeDialog.value) return;
+  submitting = true;
+  try {
+    const result = await withNotifications(async () => {
+      if (!reviewed || !canSubmit.value) throw new Error('Liquidity review changed');
+      await addLiquidity();
     });
+
+    if (result.submitted) {
+      confirmDialogVisible.value = false;
+      reviewed = false;
+      emit('back');
+    }
+  } finally {
+    submitting = false;
   }
-}
+};
+
+defineExpose({
+  handleAddLiquidity,
+  confirmDialogVisible,
+  showWarningFeeDialog,
+  depositLiquidity,
+});
 </script>
 
 <style lang="scss" scoped>

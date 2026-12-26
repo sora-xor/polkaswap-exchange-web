@@ -1,8 +1,8 @@
 <template>
-  <base-widget v-bind="$attrs">
+  <base-widget v-bind="$attrs" class="price-chart-widget">
     <template #title>
       <slot name="title">
-        <tokens-row border :assets="tokens" size="medium" />
+        <tokens-row border :assets="tokens" size="medium"></tokens-row>
         <div v-if="tokenA" class="token-title">
           <span>{{ tokenA.symbol }}</span>
           <span v-if="tokenB">/{{ tokenB.symbol }}</span>
@@ -15,8 +15,9 @@
           type="action"
           alternative
           icon="arrows-swap-90-24"
+          :aria-label="t('exchange.Swap')"
           @click="revertChart"
-        />
+        ></s-button>
       </slot>
     </template>
 
@@ -24,23 +25,24 @@
       <stats-filter
         is-dropdown
         :filters="filters"
-        :value="selectedFilter"
+        :model-value="selectedFilter"
         :disabled="chartIsLoading"
-        @input="changeFilter"
-      />
+        @update:model-value="changeFilter"
+      ></stats-filter>
       <svg-icon-button
         v-for="{ type, icon, active } in chartTypeButtons"
         :key="type"
         :icon="icon"
         :active="active"
         :disabled="chartIsLoading"
+        :aria-label="t('priceChartText')"
         size="small"
         @click="selectChartType(type)"
-      />
+      ></svg-icon-button>
     </template>
 
     <template #types>
-      <slot name="types" />
+      <slot name="types"></slot>
     </template>
 
     <chart-skeleton
@@ -49,15 +51,56 @@
       :is-error="isFetchingError"
       @retry="updatePrices"
     >
-      <formatted-amount
-        class="charts-price"
-        :value="currentPriceFormatted"
-        :font-weight-rate="FontWeightRate.MEDIUM"
-        :font-size-rate="FontWeightRate.MEDIUM"
-        :asset-symbol="symbol"
-        symbol-as-decimal
-      />
-      <price-change v-if="!isFetchingError" :value="priceChange" />
+      <div class="price-chart-quote">
+        <span v-if="bookQuoteUnavailable" class="charts-price">— {{ symbol }}</span>
+        <formatted-amount
+          v-else
+          class="charts-price"
+          :value="currentPriceFormatted"
+          :font-weight-rate="FontWeightRate.MEDIUM"
+          :font-size-rate="FontWeightRate.MEDIUM"
+          :asset-symbol="symbol"
+          symbol-as-decimal
+        ></formatted-amount>
+        <PriceChange v-if="!bookQuoteUnavailable" :value="priceChange" />
+        <div v-if="history" class="price-chart-swaps">
+          <button type="button" :aria-pressed="showTrades" @click="showTrades = !showTrades">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path d="M1 10 Q10 -3 19 10 Q10 23 1 10Z" />
+              <circle cx="10" cy="10" r="2.6" />
+              <path v-if="!showTrades" d="M2 2L18 18" />
+            </svg>
+            {{ t('tradeChart.mySwaps') }}
+          </button>
+          <s-tooltip trigger="click" :content="t('tradeChart.scope')">
+            <button type="button" :aria-label="t('tradeChart.scope')">
+              <s-icon name="info-16" size="14px" />
+            </button>
+          </s-tooltip>
+        </div>
+      </div>
+      <div v-if="levels.length" class="price-chart-levels">
+        <button
+          v-for="level in levels"
+          :key="level.key"
+          type="button"
+          :aria-pressed="!hiddenLevels.has(level.key)"
+          :title="level.key === 'avgClose' ? t('tradeChart.closeHint') : t('tradeChart.scope')"
+          :style="{ '--level-color': level.color }"
+          @click="toggleLevel(level.key)"
+        >
+          <span>{{ level.label }}</span>
+          <bdi dir="ltr">{{ level.formatted }}</bdi>
+        </button>
+      </div>
       <v-chart
         ref="chart"
         class="chart"
@@ -66,50 +109,67 @@
         autoresize
         @zr:mousewheel="handleZoom"
         @datazoom="changeZoomLevel"
-      />
+      ></v-chart>
     </chart-skeleton>
   </base-widget>
 </template>
 
-<script lang="ts">
-import { FPNumber } from '@sora-substrate/sdk';
-import { components, mixins, WALLET_CONSTS, SUBQUERY_TYPES, getCurrentIndexer } from '@soramitsu/soraneo-wallet-web';
+<script setup lang="ts">
+import { FPNumber } from '@/lib/substrate/sdk';
 import { graphic } from 'echarts';
+import escape from 'lodash/escape';
 import isEqual from 'lodash/fp/isEqual';
-import last from 'lodash/fp/last';
 import pick from 'lodash/fp/pick';
-import { Component, Mixins, Watch, Prop } from 'vue-property-decorator';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
-import ChartSpecMixin from '@/components/mixins/ChartSpecMixin';
+import VChart from '@/lib/echarts/component';
+import SvgIconButton from '@/components/shared/Button/SvgIconButton/SvgIconButton.vue';
+import ChartSkeleton from '@/components/shared/Chart/ChartSkeleton.vue';
+import StatsFilter from '@/components/shared/Stats/StatsFilter.vue';
+import TokensRow from '@/components/shared/TokensRow.vue';
+import BaseWidget from '@/components/shared/Widget/Base.vue';
 import { SvgIcons } from '@/components/shared/Button/SvgIconButton/icons';
-import { Components } from '@/consts';
+import PriceChange from '@/components/shared/PriceChange.vue';
+import { useChartSpec } from '@/composables/useChartSpec';
+import { useLoading } from '@/composables/useLoading';
+import { createThemePalette, useThemePalette } from '@/composables/useThemePalette';
+import { useTradeChartHistory } from '@/composables/useTradeChartHistory';
+import { useTranslation } from '@/composables/useTranslation';
+import { FontWeightRate } from '@/consts';
 import { SECONDS_IN_TYPE } from '@/consts/snapshots';
+import {
+  aggregateSnapshotsByInterval,
+  getPrecision,
+  mergeSnapshots,
+} from '@/components/shared/Widget/priceChart.utils';
+import { averageClose, bucketTrades, visiblePrices, type ChartDataItem } from '@/components/shared/Widget/tradeChart';
 import { fetchAssetPriceData } from '@/indexer/queries/asset/price';
-import { lazyComponent } from '@/router';
-import { state, getter } from '@/store/decorators';
-import type { OCLH, SnapshotItem, RequestMethod, RequestSubscription } from '@/types/chart';
+import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
+import * as POLKASWAP_TYPES from '@/lib/soraneo-wallet/src/services/indexer/polkaswap/types';
+import { useSettingsStore } from '@/stores/settings';
+import {
+  calcPriceChange,
+  debouncedInputHandler,
+  formatAmountWithSuffix,
+  formatDecimalPlaces,
+  getCurrency,
+  getTextWidth,
+} from '@/utils';
+import { createCoalescedAsyncTask } from '@/utils/asyncTask';
+import { CHART_PRICE_PRECISION } from '@/utils/fp';
+
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { PageInfo } from '@/lib/soraneo-wallet/src/services/indexer/types';
+import type { Currency, CurrencyFields } from '@/lib/soraneo-wallet/src/types/currency';
+import type { RequestMethod, RequestSubscription, SnapshotItem } from '@/types/chart';
 import { Timeframes } from '@/types/filters';
 import type { SnapshotFilter } from '@/types/filters';
-import {
-  debouncedInputHandler,
-  getTextWidth,
-  calcPriceChange,
-  formatDecimalPlaces,
-  formatAmountWithSuffix,
-  getCurrency,
-} from '@/utils';
-
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { PageInfo } from '@soramitsu/soraneo-wallet-web/lib/services/indexer/types';
-import type { Currency, CurrencyFields } from '@soramitsu/soraneo-wallet-web/lib/types/currency';
+import type { FnWithoutArgs, Nullable } from '@/types/common';
 
 const USD_SYMBOL = 'USD';
 
-/** "timestamp", "open", "close", "low", "high", "volume" data */
-type ChartDataItem = [number, ...OCLH, number];
-
+type LevelKey = 'avgClose' | 'entry' | 'avgBuy' | 'avgSell';
 type LastUpdates = Record<string, SnapshotItem>;
-
 type Snapshot = {
   nodes: SnapshotItem[];
   hasNextPage: boolean;
@@ -119,7 +179,6 @@ type Snapshot = {
 enum CHART_TYPES {
   LINE = 'line',
   CANDLE = 'candlestick',
-  BAR = 'bar',
 }
 
 const CHART_TYPE_ICONS = {
@@ -127,58 +186,35 @@ const CHART_TYPE_ICONS = {
   [CHART_TYPES.CANDLE]: SvgIcons.CandleIcon,
 };
 
+const SNAPSHOT_TYPES = (POLKASWAP_TYPES?.SnapshotTypes ??
+  ({
+    DEFAULT: 'default',
+    HOUR: 'hour',
+    DAY: 'day',
+    MONTH: 'month',
+  } as const)) as Record<'DEFAULT' | 'HOUR' | 'DAY' | 'MONTH', SnapshotFilter['type']>;
+
 const LINE_CHART_FILTERS: SnapshotFilter[] = [
-  {
-    name: Timeframes.FIVE_MINUTES,
-    label: '5m',
-    type: SUBQUERY_TYPES.SnapshotTypes.DEFAULT,
-    count: 48, // 5 mins in 4 hours
-  },
+  { name: Timeframes.FIVE_MINUTES, label: '5M', type: SNAPSHOT_TYPES.DEFAULT, count: 48 },
   {
     name: Timeframes.FIFTEEN_MINUTES,
-    label: '15m',
-    type: SUBQUERY_TYPES.SnapshotTypes.DEFAULT,
-    count: 48 * 3, // 5 mins in 12 hours,
-    group: 3, // 5 min in 15 min
+    label: '15M',
+    type: SNAPSHOT_TYPES.DEFAULT,
+    count: 48 * 3,
+    group: 3,
   },
   {
     name: Timeframes.THIRTY_MINUTES,
-    label: '30m',
-    type: SUBQUERY_TYPES.SnapshotTypes.DEFAULT,
-    count: 48 * 6, // 5 mins in 24 hours,
-    group: 6, // 5 min in 30 min
+    label: '30M',
+    type: SNAPSHOT_TYPES.DEFAULT,
+    count: 48 * 6,
+    group: 6,
   },
-  {
-    name: Timeframes.HOUR,
-    label: '1H',
-    type: SUBQUERY_TYPES.SnapshotTypes.HOUR,
-    count: 48, // hours in 2 days,
-  },
-  {
-    name: Timeframes.FOUR_HOURS,
-    label: '4H',
-    type: SUBQUERY_TYPES.SnapshotTypes.HOUR,
-    count: 48 * 4, // hours in 4 days,
-    group: 4, // 1 hour in 4 hours
-  },
-  {
-    name: Timeframes.DAY,
-    label: '1D',
-    type: SUBQUERY_TYPES.SnapshotTypes.DAY,
-    count: 90, // days in 1 month
-  },
-  {
-    name: Timeframes.YEAR,
-    label: '1Y',
-    type: SUBQUERY_TYPES.SnapshotTypes.DAY,
-    count: 365, // days in year
-  },
-  {
-    name: Timeframes.ALL,
-    label: 'ALL',
-    type: SUBQUERY_TYPES.SnapshotTypes.DAY,
-    count: Infinity,
-  },
+  { name: Timeframes.HOUR, label: '1H', type: SNAPSHOT_TYPES.HOUR, count: 48 },
+  { name: Timeframes.FOUR_HOURS, label: '4H', type: SNAPSHOT_TYPES.HOUR, count: 48 * 4, group: 4 },
+  { name: Timeframes.DAY, label: '1D', type: SNAPSHOT_TYPES.DAY, count: 90 },
+  { name: Timeframes.YEAR, label: '1Y', type: SNAPSHOT_TYPES.DAY, count: 365 },
+  { name: Timeframes.ALL, label: 'ALL', type: SNAPSHOT_TYPES.DAY, count: Infinity },
 ];
 
 const LABEL_PADDING = 4;
@@ -187,870 +223,961 @@ const AXIS_LABEL_CSS = {
   fontFamily: 'Sora',
   fontSize: 10,
   fontWeight: 300,
-  lineHeigth: 1.5,
+  lineHeight: 1.5,
 };
 
 const SYNC_INTERVAL = 6 * 1000;
-
 const ZOOM_ID = 'chartZoom';
 
-const requestSubscription = (callback: VoidFunction): VoidFunction => {
+const defaultRequestSubscription = (callback: VoidFunction): VoidFunction => {
   const sub = setInterval(callback, SYNC_INTERVAL * 5);
   const unsub = () => clearInterval(sub);
-
   return unsub;
 };
 
 const signific =
   (value: FPNumber) =>
-  (positive: string, negative: string, zero: string): string => {
-    if (FPNumber.gt(value, FPNumber.ZERO)) return positive;
-
-    return FPNumber.lt(value, FPNumber.ZERO) ? negative : zero;
-  };
+  (positive: string, negative: string, zero: string): string =>
+    FPNumber.gt(value, FPNumber.ZERO) ? positive : FPNumber.lt(value, FPNumber.ZERO) ? negative : zero;
 
 const formatChange = (value: FPNumber): string => {
   const sign = signific(value)('+', '', '');
   const priceChange = formatDecimalPlaces(value, true);
-
   return `${sign}${priceChange}`;
 };
 
+/** Keep extremely small or large ratios readable in the narrow axis gutter and the price legend. */
 const formatAmount = (value: FPNumber, precision: number) => {
+  const exponent = value.value.e ?? 0;
+  if (exponent < -10 || exponent >= 12) {
+    return value.value.toExponential(4).replace('.', FPNumber.DELIMITERS_CONFIG.decimal);
+  }
   return value.toLocaleString(precision);
 };
+const formatPrice = (value: FPNumber, precision: number, symbol: string) =>
+  `${formatAmount(value, precision)} ${symbol}`;
 
-const formatPrice = (value: FPNumber, precision: number, symbol: string) => {
-  return `${formatAmount(value, precision)} ${symbol}`;
-};
+defineOptions({
+  name: 'PriceChartWidget',
+});
 
-const dividePrice = (priceA: number, priceB: number): number => {
-  return priceB !== 0 ? priceA / priceB : 0;
-};
+const props = defineProps<{
+  baseAsset?: Nullable<AccountAsset>;
+  quoteAsset?: Nullable<AccountAsset>;
+  requestEntityId?: Nullable<string>;
+  requestMethod?: RequestMethod;
+  requestSubscription?: RequestSubscription;
+  isAvailable?: boolean;
+  parentLoading?: boolean;
+}>();
 
-const dividePrices = (priceA: OCLH, priceB: OCLH): OCLH => {
-  return priceA.map((price, index) => dividePrice(price, priceB[index])) as OCLH;
-};
+const parentLoading = computed(() => props.parentLoading ?? false);
+const { loading, withApi } = useLoading({ parentLoading });
+const { t } = useTranslation();
+const { theme } = useThemePalette();
+const settingsStore = useSettingsStore();
+const palette = computed(() => theme.value ?? createThemePalette());
+const { gridSpec, xAxisSpec, yAxisSpec, tooltipSpec, lineSeriesSpec, barSeriesSpec, candlestickSeriesSpec } =
+  useChartSpec();
 
-const mergeSnapshots = (a: Nullable<SnapshotItem>, b: Nullable<SnapshotItem>): SnapshotItem => {
-  const timestamp = (a?.timestamp ?? b?.timestamp) as number;
-  const price = b?.price && a?.price ? dividePrices(a.price, b.price) : (a?.price ?? [0, 0, 0, 0]);
-  const volume = b?.volume && a?.volume ? Math.min(b.volume, a.volume) : (a?.volume ?? 0);
+const currency = computed<Nullable<Currency>>(() => settingsStore.currency);
+const currencies = computed<CurrencyFields[]>(() => settingsStore.currencies ?? []);
+const exchangeRate = computed(() => settingsStore.exchangeRate ?? 1);
+const currencySymbol = computed(() => settingsStore.currencySymbol ?? USD_SYMBOL);
+const indexerEndpoint = computed(() => {
+  const type = settingsStore.indexerType;
 
-  return { timestamp, price, volume };
-};
+  return type ? (settingsStore.indexers?.[type]?.endpoint ?? '') : '';
+});
 
-const normalizeSnapshots = (
-  collection: readonly SnapshotItem[],
-  difference: number,
-  lastTimestamp: number
-): SnapshotItem[] => {
-  const sample: SnapshotItem[] = [];
-  for (const item of collection) {
-    const buffer: SnapshotItem[] = [];
-    const prevTimestamp = last(sample)?.timestamp ?? lastTimestamp;
+const chart = ref<any>(null);
+const isFetchingError = ref(false);
+const dataset = ref<readonly SnapshotItem[]>(Object.freeze([]));
+const lastMissingBookQuote = ref<number | null>(null);
+const zoomStart = ref(0);
+const zoomEnd = ref(100);
+const precision = ref(2);
+const limits = reactive({ min: Infinity, max: 0 });
+const chartType = ref<CHART_TYPES>(CHART_TYPES.LINE);
+const selectedFilter = ref<SnapshotFilter>(LINE_CHART_FILTERS[0]);
+const isReversedChart = ref(false);
 
-    let currentTimestamp = item.timestamp;
-    while ((currentTimestamp += difference) < prevTimestamp) {
-      buffer.push({
-        timestamp: currentTimestamp,
-        price: [item.price[1], item.price[1], item.price[1], item.price[1]],
-        volume: 0,
-      });
-    }
+let snapshotBuffer: Record<string, readonly SnapshotItem[]> = {};
+let pageInfos: Record<string, Partial<PageInfo>> = {};
+const priceUpdateRequestId = ref(0);
+let priceUpdateSubscription: Nullable<FnWithoutArgs> = null;
+let priceUpdateSubscriptionGeneration = 0;
 
-    sample.push(...buffer.reverse(), item);
-  }
+const baseAsset = computed(() => props.baseAsset ?? null);
+const quoteAsset = computed(() => props.quoteAsset ?? null);
 
-  return sample;
-};
+const inputTokensAddresses = computed(() => {
+  const filtered = [baseAsset.value, quoteAsset.value].filter((token): token is AccountAsset => Boolean(token));
+  return filtered.map((token) => token.address);
+});
 
-const getPrecision = (value: number): number => {
-  let precision = 2;
+const tokenA = computed(() => (isReversedChart.value ? quoteAsset.value : baseAsset.value));
+const tokenB = computed(() => (isReversedChart.value ? baseAsset.value : quoteAsset.value));
+const tokens = computed(() => [tokenA.value, tokenB.value].filter((token): token is AccountAsset => Boolean(token)));
+const tokensAddresses = computed(() => tokens.value.map((token) => token.address));
+const isTokensPair = computed(() => tokensAddresses.value.length === 2);
+const chartRequestAvailable = computed(() => !isTokensPair.value || (props.isAvailable ?? false));
+const history = useTradeChartHistory(tokenA, tokenB, chartRequestAvailable);
+const showTrades = ref(true);
+const hiddenLevels = reactive(new Set<LevelKey>());
+const reversible = computed(() => isTokensPair.value && !props.requestEntityId);
+const entities = computed(() => (props.requestEntityId ? [props.requestEntityId] : tokensAddresses.value));
 
-  if (value === 0 || !Number.isFinite(value)) return precision;
+const fallbackFiatSymbol = computed(
+  () => getCurrency(currency.value as Currency, currencies.value)?.key.toUpperCase() ?? USD_SYMBOL
+);
+const symbol = computed(() => tokenB.value?.symbol ?? fallbackFiatSymbol.value);
 
-  let abs = Math.abs(value);
+const chartTypeButtons = computed(() =>
+  [CHART_TYPES.LINE, CHART_TYPES.CANDLE].map((type) => ({
+    type,
+    icon: CHART_TYPE_ICONS[type],
+    active: chartType.value === type,
+  }))
+);
 
-  while (Math.floor(abs) <= 0) {
-    abs = abs * 10;
-    precision++;
-  }
+const filters = LINE_CHART_FILTERS;
+const chartIsLoading = computed(() => parentLoading.value || loading.value);
+const currentPrice = computed(() => new FPNumber(chartData.value.at(-1)?.[2] ?? 0, CHART_PRICE_PRECISION));
+const bookQuoteUnavailable = computed(
+  () =>
+    !!props.requestEntityId &&
+    lastMissingBookQuote.value !== null &&
+    lastMissingBookQuote.value >= (dataset.value[0]?.timestamp ?? 0)
+);
+const currentPriceFormatted = computed(() => toAmount(currentPrice.value, precision.value));
 
-  return precision;
-};
+const timeDifference = computed(() => SECONDS_IN_TYPE[selectedFilter.value.type] * 1000);
 
-@Component({
-  components: {
-    TokenLogo: components.TokenLogo,
-    FormattedAmount: components.FormattedAmount,
-    BaseWidget: lazyComponent(Components.BaseWidget),
-    SvgIconButton: lazyComponent(Components.SvgIconButton),
-    TokensRow: lazyComponent(Components.TokensRow),
-    PriceChange: lazyComponent(Components.PriceChange),
-    StatsFilter: lazyComponent(Components.StatsFilter),
-    ChartSkeleton: lazyComponent(Components.ChartSkeleton),
-  },
-})
-export default class PriceChartWidget extends Mixins(
-  ChartSpecMixin,
-  mixins.LoadingMixin,
-  mixins.NumberFormatterMixin,
-  mixins.FormattedAmountMixin
-) {
-  @state.wallet.settings.currency private currency!: Currency;
-  @state.wallet.settings.currencies private currencies!: Array<CurrencyFields>;
-  @getter.wallet.settings.exchangeRate private exchangeRate!: number;
-  @getter.wallet.settings.currencySymbol private currencySymbol!: string;
+const chartData = computed<readonly ChartDataItem[]>(() => {
+  const ordered = dataset.value.slice().sort((a, b) => a.timestamp - b.timestamp);
+  const group = selectedFilter.value.group;
+  const items = group ? aggregateSnapshotsByInterval(ordered, timeDifference.value * group) : ordered;
+  const chartItems = items.map<ChartDataItem>((item) => [item.timestamp, ...item.price, item.volume]);
 
-  @Prop({ default: () => null, type: Object }) readonly baseAsset!: Nullable<AccountAsset>;
-  @Prop({ default: () => null, type: Object }) readonly quoteAsset!: Nullable<AccountAsset>;
-  @Prop({ default: () => null, type: String }) readonly requestEntityId!: Nullable<string>;
-  @Prop({ default: fetchAssetPriceData, type: Function }) readonly requestMethod!: RequestMethod;
-  @Prop({ default: requestSubscription, type: Function }) readonly requestSubscription!: RequestSubscription;
-  @Prop({ default: false, type: Boolean }) readonly isAvailable!: boolean;
+  return Object.freeze(chartItems);
+});
 
-  @Watch('inputTokensAddresses')
-  private handleTokensChange(current: string[], prev: string[]): void {
-    if (!isEqual(current)(prev)) {
-      const currentChartPair = this.isReversedChart ? [...prev].reverse() : prev;
+const chartKey = computed(() =>
+  isTokensPair.value ? undefined : `price-chart-${symbol.value}-rate-${exchangeRate.value}`
+);
 
-      this.isReversedChart = false;
+const visibleItems = computed(() => visiblePrices(chartData.value, zoomStart.value, zoomEnd.value));
+const marketAverage = computed(() => averageClose(visibleItems.value));
+const bucketMs = computed(() => timeDifference.value * (selectedFilter.value.group ?? 1));
+const tradesByBucket = computed(() =>
+  bucketTrades(showTrades.value ? (history.value?.trades ?? []) : [], bucketMs.value)
+);
 
-      if (!isEqual(current)(currentChartPair)) {
-        this.forceUpdatePrices();
-      }
-    }
-  }
+/** Toggle just the guide while keeping the number readable outside the current price range. */
+function toggleLevel(key: LevelKey) {
+  if (hiddenLevels.has(key)) hiddenLevels.delete(key);
+  else hiddenLevels.add(key);
+}
 
-  isFetchingError = false;
-  readonly FontWeightRate = WALLET_CONSTS.FontWeightRate;
+/** Keep tiny positive prices intact through formatting and the final ECharts conversion. */
+function levelPrecision(price: FPNumber): number {
+  return Math.min(price.precision, Math.max(precision.value, getPrecision(price.value.toNumber()) + 2));
+}
 
-  // ordered by timestamp DESC
-  private snapshotBuffer: Record<string, readonly SnapshotItem[]> = {};
-  private pageInfos: Record<string, Partial<PageInfo>> = {};
-  private dataset: readonly SnapshotItem[] = [];
-  private zoomStart = 0; // percentage of zoom start position
-  private zoomEnd = 100; // percentage of zoom end position
-  private precision = 2;
-  private limits = {
-    min: Infinity,
-    max: 0,
+const levels = computed(() => {
+  const swaps = showTrades.value ? history.value : null;
+  const { base, status } = palette.value.color;
+  const values: [LevelKey, FPNumber | null | undefined, string][] = [
+    ['avgClose', marketAverage.value, base.content.secondary],
+    ['entry', swaps?.entry, status.info],
+    ['avgBuy', swaps?.avgBuy, status.success],
+    ['avgSell', swaps?.avgSell, status.error],
+  ];
+  return values.flatMap(([key, price, color]) =>
+    price
+      ? [
+          {
+            key,
+            color,
+            label: t(`tradeChart.${key}`),
+            formatted: toAmount(price, levelPrecision(price)),
+            yAxis: price.value.toNumber(),
+          },
+        ]
+      : []
+  );
+});
+
+const priceChange = computed(() => {
+  const rangeStartPrice = new FPNumber(visibleItems.value[0]?.[2] ?? 0, CHART_PRICE_PRECISION);
+  const rangeClosePrice = new FPNumber(visibleItems.value.at(-1)?.[2] ?? 0, CHART_PRICE_PRECISION);
+  return calcPriceChange(rangeClosePrice, rangeStartPrice);
+});
+
+const gridLeftOffset = computed(() => {
+  const maxLabel = limits.max * 10;
+  const axisLabelWidth = getTextWidth(
+    toAmount(maxLabel, precision.value),
+    AXIS_LABEL_CSS.fontFamily,
+    AXIS_LABEL_CSS.fontSize
+  );
+
+  return AXIS_OFFSET + 2 * LABEL_PADDING + axisLabelWidth;
+});
+
+const chartSpec = computed(() => {
+  const withVolume = entities.value.length === 1;
+  const priceGrid = gridSpec({ top: 12, left: gridLeftOffset.value, right: 6, ...(withVolume && { bottom: 88 }) });
+  const volumeGrid = gridSpec({ height: 40, left: gridLeftOffset.value, right: 6 });
+
+  const priceXAxis = xAxisSpec({
+    boundaryGap: chartType.value === CHART_TYPES.LINE ? false : [0.005, 0.005],
+    axisLabel: { show: !withVolume },
+    axisLine: {
+      show: true,
+      lineStyle: { color: palette.value.color.base.content.tertiary },
+    },
+    axisPointer: { label: { show: !withVolume } },
+  });
+
+  const volumeXAxis = xAxisSpec({
+    gridIndex: 1,
+    boundaryGap: false,
+    axisLabel: { show: true },
+    axisPointer: { type: 'none' },
+  });
+
+  const priceYAxis = yAxisSpec({
+    axisLabel: {
+      formatter: (value: number) => toAmount(value, precision.value),
+      showMaxLabel: false,
+      showMinLabel: false,
+    },
+    axisPointer: {
+      label: {
+        precision: precision.value,
+        formatter: ({ value }: { value: number }) => toAmount(value, precision.value),
+      },
+    },
+    boundaryGap: tradesByBucket.value.size ? ['14%', '14%'] : ['3%', '3%'],
+  });
+
+  const volumeYAxis = yAxisSpec({
+    gridIndex: 1,
+    splitNumber: 2,
+    axisLabel: {
+      formatter: (value: number) => {
+        const val = new FPNumber(value).mul(exchangeRate.value);
+        const { amount, suffix } = formatAmountWithSuffix(val);
+        return `${amount} ${suffix}`;
+      },
+      showMaxLabel: true,
+    },
+  });
+
+  const dataZoom = {
+    id: ZOOM_ID,
+    type: 'inside',
+    xAxisIndex: withVolume ? [0, 1] : [0],
+    start: zoomStart.value,
+    end: zoomEnd.value,
+    minValueSpan: timeDifference.value * 11,
   };
 
-  updatePrices = debouncedInputHandler(this.getHistoricalPrices, 250, { leading: false });
-  private forceUpdatePrices = debouncedInputHandler(this.resetAndUpdatePrices, 250, { leading: false });
-  private priceUpdateRequestId = 0;
-  private priceUpdateSubscription: Nullable<FnWithoutArgs> = null;
-  private priceUpdateTimestampSync: Nullable<NodeJS.Timer | number> = null;
+  const tooltip = tooltipSpec({
+    confine: true,
+    axisPointer: { type: 'cross' },
+    formatter: (params: any[]) => {
+      if (!params[0]?.data) return '';
+      const { data, seriesType } = params[0];
+      const [timestamp, open, close, low, high, volume] = data;
+      const rows: Array<{ title: string; data: string; color?: string }> = [];
+      const closeFp = new FPNumber(close, CHART_PRICE_PRECISION);
 
-  chartType: CHART_TYPES = CHART_TYPES.LINE;
-  selectedFilter: SnapshotFilter = LINE_CHART_FILTERS[0];
-  isReversedChart = false;
+      if (seriesType === CHART_TYPES.CANDLE) {
+        const openFp = new FPNumber(open, CHART_PRICE_PRECISION);
+        const change = calcPriceChange(closeFp, openFp);
+        const changeColor = signific(change)(
+          palette.value.color.status.success,
+          palette.value.color.status.error,
+          palette.value.color.base.content.primary
+        );
 
-  /**
-   * Works the same like `formatAmount` if `isTokensPair === true`.
-   * Otherwise, it converts amount to fiat amount according to the selected fiat + `formatAmount`.
-   */
-  private toAmount(amount: FPNumber | number, precision: number): string {
-    const fp = amount instanceof FPNumber ? amount : new FPNumber(amount);
-    const value = this.isTokensPair ? fp : fp.mul(this.exchangeRate);
-    return formatAmount(value, precision);
-  }
-
-  /**
-   * Works the same like `formatPrice` if `isTokensPair === true`.
-   * Otherwise, it converts amount to fiat amount according to the selected fiat + `formatPrice`.
-   */
-  private toPrice(price: FPNumber | number, precision: number): string {
-    const fp = price instanceof FPNumber ? price : new FPNumber(price);
-    const value = this.isTokensPair ? fp : fp.mul(this.exchangeRate);
-    return formatPrice(value, precision, this.symbol);
-  }
-
-  get chartKey(): string | undefined {
-    if (this.isTokensPair) return undefined;
-    return `price-chart-${this.symbol}-rate-${this.exchangeRate}`;
-  }
-
-  get isLineChart(): boolean {
-    return this.chartType === CHART_TYPES.LINE;
-  }
-
-  get inputTokensAddresses(): string[] {
-    const filtered = [this.baseAsset, this.quoteAsset].filter((token) => !!token) as AccountAsset[];
-
-    return filtered.map((token) => token.address);
-  }
-
-  get tokenA() {
-    return this.isReversedChart ? this.quoteAsset : this.baseAsset;
-  }
-
-  get tokenB() {
-    return this.isReversedChart ? this.baseAsset : this.quoteAsset;
-  }
-
-  get tokens(): AccountAsset[] {
-    return [this.tokenA, this.tokenB].filter((token) => !!token) as AccountAsset[];
-  }
-
-  get tokensAddresses(): string[] {
-    return this.tokens.map((token) => token.address);
-  }
-
-  get isTokensPair(): boolean {
-    return this.tokensAddresses.length === 2;
-  }
-
-  get reversible(): boolean {
-    return this.isTokensPair && !this.requestEntityId;
-  }
-
-  get entities(): string[] {
-    return this.requestEntityId ? [this.requestEntityId] : this.tokensAddresses;
-  }
-
-  get chartTypeButtons(): { type: CHART_TYPES; icon: any; active: boolean }[] {
-    return [CHART_TYPES.LINE, CHART_TYPES.CANDLE].map((type) => ({
-      type,
-      icon: CHART_TYPE_ICONS[type],
-      active: this.chartType === type,
-    }));
-  }
-
-  get filters(): SnapshotFilter[] {
-    return LINE_CHART_FILTERS;
-  }
-
-  get chartIsLoading(): boolean {
-    return this.parentLoading || this.loading;
-  }
-
-  get symbol(): string {
-    return this.tokenB?.symbol ?? (getCurrency(this.currency, this.currencies)?.key.toUpperCase() || USD_SYMBOL);
-  }
-
-  get currentPrice(): FPNumber {
-    return new FPNumber(this.dataset[0]?.price[1] ?? 0); // "close" price
-  }
-
-  get currentPriceFormatted(): string {
-    return this.toAmount(this.currentPrice, this.precision);
-  }
-
-  get isAllHistoricalPricesFetched(): boolean {
-    return Object.entries(this.pageInfos).some(([address, pageInfo]) => {
-      const bufferIsFilled = this.snapshotBuffer[address]?.length === this.dataset.length;
-      return !pageInfo.hasNextPage && bufferIsFilled;
-    });
-  }
-
-  get timeDifference(): number {
-    return SECONDS_IN_TYPE[this.selectedFilter.type] * 1000;
-  }
-
-  get visibleChartItemsRange(): [number, number] {
-    const itemsCount = this.chartData.length;
-    const startIndex = Math.floor((itemsCount * this.zoomStart) / 100);
-    const endIndex = Math.ceil((itemsCount * this.zoomEnd) / 100) - 1;
-
-    return [startIndex, endIndex];
-  }
-
-  /**
-   * Price change in visible range
-   */
-  get priceChange(): FPNumber {
-    const [startIndex, endIndex] = this.visibleChartItemsRange;
-    const rangeStartPrice = new FPNumber(this.chartData[startIndex]?.[2] ?? 0); // "close" price
-    const rangeClosePrice = new FPNumber(this.chartData[endIndex]?.[2] ?? 0); // "close" price
-
-    return calcPriceChange(rangeClosePrice, rangeStartPrice);
-  }
-
-  get gridLeftOffset(): number {
-    const maxLabel = this.limits.max * 10;
-    const axisLabelWidth = getTextWidth(
-      new FPNumber(maxLabel).toLocaleString(this.precision),
-      AXIS_LABEL_CSS.fontFamily,
-      AXIS_LABEL_CSS.fontSize
-    );
-
-    return AXIS_OFFSET + 2 * LABEL_PADDING + axisLabelWidth;
-  }
-
-  get chartData(): readonly ChartDataItem[] {
-    const groups: ChartDataItem[] = [];
-    const {
-      dataset,
-      selectedFilter: { group },
-    } = this;
-    // ordered by timestamp ASC
-    const ordered = dataset.slice().reverse();
-
-    for (let i = 0; i < ordered.length; i++) {
-      if (!group || i % group === 0) {
-        groups.push([ordered[i].timestamp, ...ordered[i].price, ordered[i].volume]);
+        rows.push(
+          { title: 'Open', data: toPrice(openFp, precision.value) },
+          { title: 'High', data: toPrice(high, precision.value) },
+          { title: 'Low', data: toPrice(low, precision.value) },
+          { title: 'Close', data: toPrice(closeFp, precision.value) },
+          { title: 'Change', data: formatChange(change), color: changeColor }
+        );
       } else {
-        const lastGroup = last(groups);
-
-        if (lastGroup) {
-          lastGroup[2] = ordered[i].price[1]; // close
-          lastGroup[3] = Math.min(lastGroup[3], ordered[i].price[2]); // low
-          lastGroup[4] = Math.max(lastGroup[4], ordered[i].price[3]); // high
-          lastGroup[5] = lastGroup[5] + (ordered[i].volume ?? 0); // volume
-        }
+        rows.push({ title: 'Price', data: toPrice(closeFp, precision.value) });
       }
-    }
 
-    return Object.freeze(groups);
-  }
+      if (withVolume) {
+        rows.push({ title: 'Volume', data: `${currencySymbol.value} ${toAmount(volume, 2)}` });
+      }
 
-  get chartSpec() {
-    // [TODO]: until we haven't two tokens volume
-    const withVolume = this.entities.length === 1;
+      for (const { side, count, amount, price } of tradesByBucket.value.get(Math.floor(timestamp / bucketMs.value)) ??
+        []) {
+        rows.push({
+          title: t(`tradeChart.${side}`) + (count > 1 ? ` ×${count}` : ''),
+          data: `${amount.toLocaleString()} ${tokenA.value?.symbol} @ ${toPrice(price, levelPrecision(price))}`,
+          color: side === 'buy' ? palette.value.color.status.success : palette.value.color.status.error,
+        });
+      }
 
-    const priceGrid = this.gridSpec({
-      top: 20,
-      left: this.gridLeftOffset,
-    });
+      return `
+        <table class="price-chart-tooltip">
+          ${rows
+            .map(
+              (row) => `
+            <tr>
+              <td align="right" style="color:${palette.value.color.base.content.secondary}">${escape(row.title)}</td>
+              <td style="color:${row.color ?? palette.value.color.base.content.primary}">${escape(row.data)}</td>
+            </tr>
+          `
+            )
+            .join('')}
+        </table>
+      `;
+    },
+  });
 
-    const volumeGrid = this.gridSpec({
-      height: 72,
-      left: this.gridLeftOffset,
-    });
-
-    const priceXAxis = this.xAxisSpec({
-      boundaryGap: this.isLineChart ? false : [0.005, 0.005],
-      axisLabel: {
-        show: true,
-      },
-      axisLine: {
-        show: true,
-        lineStyle: {
-          color: this.theme.color.base.content.tertiary,
-        },
-      },
-      axisPointer: {
-        label: {
-          show: true,
-        },
-      },
-    });
-
-    const volumeXAxis = this.xAxisSpec({
-      gridIndex: 1,
-      boundaryGap: false,
-      axisLabel: {
-        show: true,
-      },
-      axisPointer: {
-        type: 'none',
-      },
-    });
-
-    const priceYAxis = this.yAxisSpec({
-      axisLabel: {
-        formatter: (value: number) => {
-          return this.toAmount(value, this.precision);
-        },
-        showMaxLabel: false,
-        showMinLabel: false,
-      },
-      axisPointer: {
-        label: {
-          precision: this.precision,
-          formatter: ({ value }) => {
-            return this.toAmount(value, this.precision);
-          },
-        },
-      },
-      min: 'dataMin',
-      max: 'dataMax',
-    });
-
-    const volumeYAxis = this.yAxisSpec({
-      gridIndex: 1,
-      splitNumber: 2,
-      axisLabel: {
-        formatter: (value) => {
-          const val = new FPNumber(value).mul(this.exchangeRate);
-          const { amount, suffix } = formatAmountWithSuffix(val);
-          return `${amount} ${suffix}`;
-        },
-        showMaxLabel: true,
-      },
-    });
-
-    const dataZoom = {
-      id: ZOOM_ID,
-      type: 'inside',
-      xAxisIndex: [0, 1],
-      start: 0,
-      end: 100,
-      minValueSpan: this.timeDifference * 11, // minimum 11 elements like on skeleton
-    };
-
-    const tooltip = this.tooltipSpec({
-      axisPointer: {
-        type: 'cross',
-      },
-      formatter: (params) => {
-        const { data, seriesType } = params[0];
-        const [, open, close, low, high, volume] = data; // [timestamp, open, close, low, high, volume]
-        const rows: any[] = [];
-
-        const closeFp = new FPNumber(close);
-        if (seriesType === CHART_TYPES.CANDLE) {
-          const openFp = new FPNumber(open);
-          const change = calcPriceChange(closeFp, openFp);
-          const changeColor = signific(change)(
-            this.theme.color.status.success,
-            this.theme.color.status.error,
-            this.theme.color.base.content.primary
-          );
-
-          rows.push(
-            { title: 'Open', data: this.toPrice(openFp, this.precision) },
-            { title: 'High', data: this.toPrice(high, this.precision) },
-            { title: 'Low', data: this.toPrice(low, this.precision) },
-            { title: 'Close', data: this.toPrice(closeFp, this.precision) },
-            { title: 'Change', data: formatChange(change), color: changeColor }
-          );
-        } else {
-          rows.push({
-            title: 'Price',
-            data: this.toPrice(closeFp, this.precision),
-          });
-        }
-
-        if (withVolume) {
-          // `volume` is in $ value here
-          rows.push({ title: 'Volume', data: `${this.currencySymbol} ${this.toAmount(volume, 2)}` });
-        }
-
-        return `
-          <table>
-            ${rows
-              .map(
-                (row) => `
-              <tr>
-                <td align="right" style="color:${this.theme.color.base.content.secondary}">${row.title}</td>
-                <td style="color:${row.color ?? this.theme.color.base.content.primary}">${row.data}</td>
-              </tr>
-            `
-              )
-              .join('')}
-          </table>
-        `;
-      },
-    });
-
-    const priceSeria = this.isLineChart
-      ? this.lineSeriesSpec({
+  const priceStyle =
+    chartType.value === CHART_TYPES.LINE
+      ? lineSeriesSpec({
           encode: { y: 'close' },
           areaStyle: {
             opacity: 0.8,
             color: new graphic.LinearGradient(0, 0, 0, 1, [
-              {
-                offset: 0,
-                color: 'rgba(248, 8, 123, 0.25)',
-              },
-              {
-                offset: 1,
-                color: 'rgba(255, 49, 148, 0.03)',
-              },
+              { offset: 0, color: 'rgba(248, 8, 123, 0.25)' },
+              { offset: 1, color: 'rgba(255, 49, 148, 0.03)' },
             ]),
           },
         })
-      : this.candlestickSeriesSpec();
+      : candlestickSeriesSpec();
 
-    const volumeSeria = {
-      type: 'bar',
-      barMaxWidth: 10,
-      xAxisIndex: 1,
-      yAxisIndex: 1,
-      itemStyle: {
-        color: ({ data }) => {
-          const [_timestamp, open, close] = data;
-          if (open > close) return this.theme.color.status.error;
-          if (open < close) return this.theme.color.status.success;
-          return this.theme.color.base.content.secondary;
-        },
-        opacity: 0.7,
+  const priceSeries = {
+    ...priceStyle,
+    markLine: {
+      silent: true,
+      symbol: 'none',
+      precision: -1,
+      label: { show: false },
+      data: levels.value
+        .filter(({ key }) => !hiddenLevels.has(key))
+        .map(({ key, color, label, yAxis }) => ({
+          name: label,
+          yAxis,
+          lineStyle: { color, width: 1.25, type: key === 'avgClose' ? 'dotted' : 'dashed' },
+        })),
+    },
+    markPoint: {
+      silent: true,
+      symbol: 'triangle',
+      symbolSize: 11,
+      label: { show: false },
+      data: tradesByBucket.value.size
+        ? chartData.value.flatMap(([timestamp, , close, low, high]) => {
+            const markers = tradesByBucket.value.get(Math.floor(timestamp / bucketMs.value)) ?? [];
+            return markers.map(({ side }) => {
+              const buy = side === 'buy';
+              return {
+                name: t(`tradeChart.${side}`),
+                coord: [timestamp, chartType.value === CHART_TYPES.LINE ? close : buy ? low : high],
+                symbolOffset: [0, buy ? 10 : -10],
+                symbolRotate: buy ? 0 : 180,
+                itemStyle: {
+                  color: buy ? palette.value.color.status.success : palette.value.color.status.error,
+                  borderColor: palette.value.color.utility.body,
+                  borderWidth: 1,
+                },
+              };
+            });
+          })
+        : [],
+    },
+  };
+
+  const volumeSeries = {
+    ...barSeriesSpec({}),
+    barMaxWidth: 10,
+    xAxisIndex: 1,
+    yAxisIndex: 1,
+    itemStyle: {
+      color: ({ data }: { data: [number, number, number] }) => {
+        const [, open, close] = data;
+        if (open > close) return palette.value.color.status.error;
+        if (open < close) return palette.value.color.status.success;
+        return palette.value.color.base.content.secondary;
       },
-      encode: { y: 'volume' },
-    };
+      opacity: 0.7,
+    },
+    encode: { y: 'volume' },
+  };
 
-    const spec = {
-      animation: false,
-      axisPointer: {
-        link: [
-          {
-            xAxisIndex: 'all',
-          },
-        ],
-      },
-      color: [this.theme.color.theme.accent, this.theme.color.status.success],
-      dataset: {
-        source: this.chartData,
-        dimensions: ['timestamp', 'open', 'close', 'low', 'high', 'volume'],
-      },
-      dataZoom: [dataZoom],
-      grid: [priceGrid],
-      xAxis: [priceXAxis],
-      yAxis: [priceYAxis],
-      tooltip,
-      series: [priceSeria],
-    };
+  return {
+    animation: false,
+    axisPointer: { link: [{ xAxisIndex: 'all' }] },
+    color: [palette.value.color.theme.accent, palette.value.color.status.success],
+    dataset: {
+      source: chartData.value,
+      dimensions: ['timestamp', 'open', 'close', 'low', 'high', 'volume'],
+    },
+    dataZoom: [dataZoom],
+    grid: withVolume ? [priceGrid, volumeGrid] : [priceGrid],
+    xAxis: withVolume ? [priceXAxis, volumeXAxis] : [priceXAxis],
+    yAxis: withVolume ? [priceYAxis, volumeYAxis] : [priceYAxis],
+    tooltip,
+    series: withVolume ? [priceSeries, volumeSeries] : [priceSeries],
+  };
+});
 
-    if (withVolume) {
-      priceGrid.bottom = 120;
-      priceXAxis.axisLabel.show = false;
-      priceXAxis.axisPointer.label.show = false;
+const toAmount = (amount: FPNumber | number, digits: number): string => {
+  const fp = amount instanceof FPNumber ? amount : new FPNumber(amount, CHART_PRICE_PRECISION);
+  const value = isTokensPair.value ? fp : fp.mul(exchangeRate.value);
+  return formatAmount(value, digits);
+};
 
-      spec.grid.push(volumeGrid);
-      spec.xAxis.push(volumeXAxis);
-      spec.yAxis.push(volumeYAxis);
-      spec.series.push(volumeSeria);
+const toPrice = (price: FPNumber | number, digits: number): string => {
+  const fp = price instanceof FPNumber ? price : new FPNumber(price, CHART_PRICE_PRECISION);
+  const value = isTokensPair.value ? fp : fp.mul(exchangeRate.value);
+  return formatPrice(value, digits, symbol.value);
+};
+
+const isAllHistoricalPricesFetched = () => {
+  return Object.entries(pageInfos).some(([address, pageInfo]) => {
+    const bufferIsFilled = (snapshotBuffer[address] ?? []).length === dataset.value.length;
+    return !pageInfo.hasNextPage && bufferIsFilled;
+  });
+};
+
+const requestIsAllowed = (entitiesSnapshot: string[]): boolean => {
+  if (!chartRequestAvailable.value) return false;
+  return isEqual(entitiesSnapshot)(entities.value);
+};
+
+const fillSnapshotBuffer = (entityId: string, normalized: SnapshotItem[]): void => {
+  const existingNodes = snapshotBuffer[entityId] ?? [];
+  snapshotBuffer = {
+    ...snapshotBuffer,
+    [entityId]: Object.freeze([...existingNodes, ...normalized]),
+  };
+};
+
+const updateDataset = (items: SnapshotItem[]): void => {
+  dataset.value = Object.freeze(items);
+};
+
+const filterSnapshotsBySelectedWindow = (items: readonly SnapshotItem[]): SnapshotItem[] => {
+  const { count } = selectedFilter.value;
+  const interval = timeDifference.value;
+
+  if (!Number.isFinite(count) || !Number.isFinite(interval) || interval <= 0) {
+    return [...items];
+  }
+
+  const latestTimestamp = Math.max(...items.map((item) => item.timestamp).filter(Number.isFinite));
+  if (!Number.isFinite(latestTimestamp)) return [];
+
+  const windowStart = latestTimestamp - interval * Math.max(count - 1, 0);
+  return items.filter((item) => item.timestamp >= windowStart);
+};
+
+const clearData = (saveReversedState = false, clearBuffer = false): void => {
+  priceUpdateRequestId.value += 1;
+  snapshotBuffer = clearBuffer ? {} : (pick(entities.value, snapshotBuffer) as typeof snapshotBuffer);
+  pageInfos = clearBuffer ? {} : (pick(entities.value, pageInfos) as typeof pageInfos);
+
+  dataset.value = Object.freeze([]);
+  lastMissingBookQuote.value = null;
+  zoomStart.value = 0;
+  zoomEnd.value = 100;
+  limits.min = Infinity;
+  limits.max = 0;
+  precision.value = 2;
+
+  if (!saveReversedState) {
+    isReversedChart.value = false;
+  }
+};
+
+const requestData = async (
+  entityId: string,
+  type: SnapshotFilter['type'],
+  count: number,
+  hasNextPage = true,
+  endCursor?: string
+): Promise<Snapshot> => {
+  const nodes: SnapshotItem[] = [];
+  let cursor = endCursor;
+  let remaining = count;
+  let nextPage = hasNextPage;
+
+  do {
+    const first = Math.min(remaining, 100);
+    const requestMethod = props.requestMethod ?? fetchAssetPriceData;
+    const previousCursor = cursor;
+    const response = await requestMethod(entityId, type, first, cursor);
+
+    if (!response) {
+      return { nodes, hasNextPage: false, endCursor: cursor };
     }
 
-    return spec;
-  }
+    nextPage = response.pageInfo.hasNextPage;
+    cursor = response.pageInfo.endCursor;
+    const cursorDidNotAdvance = nextPage && !!previousCursor && cursor === previousCursor;
+    const edges = response.edges;
+    nodes.push(...edges.map((edge) => edge.node));
+    remaining -= edges.length;
 
-  created(): void {
-    this.forceUpdatePrices();
-  }
-
-  beforeDestroy(): void {
-    this.unsubscribeFromPriceUpdates();
-  }
-
-  private async requestData(
-    entityId: string,
-    type: SUBQUERY_TYPES.SnapshotTypes,
-    count: number,
-    hasNextPage = true,
-    endCursor?: string
-  ): Promise<Snapshot> {
-    const nodes: SnapshotItem[] = [];
-
-    do {
-      // We use 1000 for subsquid because it works faster
-      const maxCount = getCurrentIndexer().type === WALLET_CONSTS.IndexerType.SUBSQUID ? 1000 : 100;
-      const first = Math.min(count, maxCount); // how many items should be fetched by request
-
-      const response = await this.requestMethod(entityId, type, first, endCursor);
-
-      if (!response) throw new Error('Chart data fetch error');
-
-      hasNextPage = response.pageInfo.hasNextPage;
-      endCursor = response.pageInfo.endCursor;
-      nodes.push(...response.edges.map((edge) => edge.node));
-      count -= response.edges.length;
-    } while (hasNextPage && count > 0);
-
-    return { nodes, hasNextPage, endCursor };
-  }
-
-  // ordered ty timestamp DESC
-  private async fetchData(entityId: string): Promise<SnapshotItem[]> {
-    const { type, count } = this.selectedFilter;
-
-    const pageInfoBuffer = this.pageInfos[entityId];
-    const hasNextPage = pageInfoBuffer?.hasNextPage ?? true;
-    const endCursor = pageInfoBuffer?.endCursor ?? undefined;
-
-    const snapshotsBuffer = this.snapshotBuffer[entityId] ?? [];
-    const snapshotsUsedCount = this.dataset.length;
-    const snapshotsUnused = snapshotsBuffer.slice(snapshotsUsedCount);
-
-    if (snapshotsUnused.length >= count || !hasNextPage) {
-      return snapshotsUnused;
+    if (!edges.length || (nextPage && !cursor) || cursorDidNotAdvance) {
+      nextPage = false;
     }
+  } while (nextPage && remaining > 0);
 
-    const { nodes, ...pageInfo } = await this.requestData(entityId, type, count, hasNextPage, endCursor);
-    const lastTimestamp = last(snapshotsUnused)?.timestamp ?? last(this.dataset)?.timestamp ?? Date.now();
-    const snapshotsNormalized = normalizeSnapshots(nodes, this.timeDifference, lastTimestamp);
+  return { nodes, hasNextPage: nextPage, endCursor: cursor };
+};
 
-    this.fillSnapshotBuffer(entityId, snapshotsNormalized);
-    this.pageInfos[entityId] = pageInfo;
+const fetchData = async (entityId: string): Promise<SnapshotItem[]> => {
+  const { type, count } = selectedFilter.value;
 
-    return [...snapshotsUnused, ...snapshotsNormalized];
+  const pageInfoBuffer = pageInfos[entityId];
+  const hasNextPage = pageInfoBuffer?.hasNextPage ?? true;
+  const endCursor = pageInfoBuffer?.endCursor;
+  const snapshotsBuffer = snapshotBuffer[entityId] ?? [];
+  const snapshotsUsedCount = dataset.value.length;
+  const snapshotsUnused = snapshotsBuffer.slice(snapshotsUsedCount);
+
+  if (snapshotsUnused.length >= count || !hasNextPage) {
+    return snapshotsUnused;
   }
 
-  private async fetchDataLastUpdates(entities: string[]): Promise<Nullable<LastUpdates>> {
-    const lastUpdates: LastUpdates = {};
-    await Promise.all(
-      entities.map(async (entityId) => {
-        try {
-          const update = await this.requestData(entityId, this.selectedFilter.type, 1);
-          const snapshot = update.nodes[0];
+  const requestedLimit = Math.max(count - snapshotsUsedCount - snapshotsUnused.length, 0);
+  if (requestedLimit <= 0) return snapshotsUnused;
 
-          lastUpdates[entityId] = snapshot;
-        } catch {
-          return null;
-        }
-      })
-    );
+  const { nodes, ...pageInfo } = await requestData(entityId, type, requestedLimit, hasNextPage, endCursor);
+  const snapshots = nodes.slice(0, requestedLimit);
 
-    return lastUpdates;
-  }
+  fillSnapshotBuffer(entityId, snapshots);
+  pageInfos = { ...pageInfos, [entityId]: pageInfo };
 
-  private getUpdatedPrecision(min: number, max: number): number {
-    const boundaries = [max, min, max - min].map((v) => getPrecision(v));
-    return Math.max(...boundaries);
-  }
+  return filterSnapshotsBySelectedWindow([...snapshotsUnused, ...snapshots]);
+};
 
-  private async getHistoricalPrices(): Promise<void> {
-    if (this.loading || this.isAllHistoricalPricesFetched) {
-      return;
-    }
-
-    const addresses = [...this.entities];
-    const requestId = Date.now();
-
-    this.priceUpdateRequestId = requestId;
-    await this.withApi(async () => {
+const fetchDataLastUpdates = async (entitiesSnapshot: string[]): Promise<Nullable<LastUpdates>> => {
+  const lastUpdates: LastUpdates = {};
+  await Promise.all(
+    entitiesSnapshot.map(async (entityId) => {
       try {
-        const snapshots = await Promise.all(addresses.map((address) => this.fetchData(address)));
-
-        if (!(this.requestIsAllowed(addresses) && isEqual(requestId)(this.priceUpdateRequestId))) return;
-
-        const dataset: SnapshotItem[] = [];
-        const size = Math.min(
-          snapshots[0]?.length ?? Infinity,
-          snapshots[1]?.length ?? Infinity,
-          this.selectedFilter.count
-        );
-
-        let { min, max } = this.limits;
-
-        for (let i = 0; i < size; i++) {
-          const a = snapshots[0]?.[i];
-          const b = snapshots[1]?.[i];
-
-          const { timestamp, price, volume } = mergeSnapshots(a, b);
-          // skip item, if one of the prices is incorrect
-          if (price.some((part) => !Number.isFinite(part))) continue;
-          // if "open" & "close" prices are zero, we are going to time, where pool is not created
-          if (price[0] === 0 && price[1] === 0) break;
-
-          dataset.push({ timestamp, price, volume });
-
-          min = Math.min(min, ...price);
-          max = Math.max(max, ...price);
-        }
-
-        this.limits = { min, max };
-        this.precision = this.getUpdatedPrecision(min, max);
-        this.updateDataset([...this.dataset, ...dataset]);
-        this.isFetchingError = false;
-      } catch (error) {
-        this.isFetchingError = true;
-        console.error(error);
+        const update = await requestData(entityId, selectedFilter.value.type, 1);
+        const snapshot = update.nodes[0];
+        lastUpdates[entityId] = snapshot;
+      } catch {
+        return null;
       }
-    });
+    })
+  );
+
+  return entitiesSnapshot.every((entityId) => !!lastUpdates[entityId]) ? lastUpdates : null;
+};
+
+const getUpdatedPrecision = (min: number, max: number): number => {
+  const boundaries = [max, min, max - min].map((value) => getPrecision(value));
+  return Math.max(...boundaries);
+};
+
+const getHistoricalPrices = async (): Promise<void> => {
+  if (loading.value || !chartRequestAvailable.value || isAllHistoricalPricesFetched()) {
+    return;
   }
 
-  private fillSnapshotBuffer(entityId: string, normalized: SnapshotItem[]): void {
-    const existingNodes = this.snapshotBuffer[entityId] ?? [];
-    this.snapshotBuffer[entityId] = Object.freeze([...existingNodes, ...normalized]);
-  }
+  const addresses = [...entities.value];
+  const requestId = ++priceUpdateRequestId.value;
+  await withApi(async () => {
+    try {
+      const snapshots = await Promise.all(addresses.map((address) => fetchData(address)));
 
-  // common
-  private async subscribeToPriceUpdates(): Promise<void> {
-    this.unsubscribeFromPriceUpdates();
+      if (!(requestIsAllowed(addresses) && priceUpdateRequestId.value === requestId)) return;
 
-    if (!this.entities.length) return;
+      const datasetChunk: SnapshotItem[] = [];
+      const size = Math.min(
+        snapshots[0]?.length ?? Infinity,
+        snapshots[1]?.length ?? Infinity,
+        selectedFilter.value.count
+      );
+      let { min, max } = limits;
 
-    const entities = [...this.entities];
+      for (let i = 0; i < size; i++) {
+        const a = snapshots[0]?.[i];
+        const b = snapshots[1]?.[i];
+        if (a && b && a.timestamp !== b.timestamp) continue;
 
-    this.priceUpdateSubscription = await this.getPriceUpdatesSubscription(entities);
-    this.priceUpdateTimestampSync = setInterval(() => this.handlePriceTimestampSync(entities), SYNC_INTERVAL);
-  }
+        const { timestamp, price, volume } = mergeSnapshots(a, b);
 
-  // common
-  private unsubscribeFromPriceUpdates(): void {
-    if (this.priceUpdateSubscription) {
-      this.priceUpdateSubscription();
+        if (!Number.isFinite(timestamp)) continue;
+        if (isMissingBookQuote(timestamp, price)) continue;
+        if (price.some((part) => !Number.isFinite(part))) continue;
+        if (price[0] === 0 && price[1] === 0) continue;
+        if (b && price.some((value) => value <= 0)) continue;
+
+        datasetChunk.push({ timestamp, price, volume });
+        min = Math.min(min, ...price);
+        max = Math.max(max, ...price);
+      }
+
+      limits.min = min;
+      limits.max = max;
+      precision.value = getUpdatedPrecision(min, max);
+      updateDataset([...dataset.value, ...datasetChunk]);
+      isFetchingError.value = false;
+    } catch (error) {
+      if (!(requestIsAllowed(addresses) && priceUpdateRequestId.value === requestId)) return;
+
+      isFetchingError.value = true;
+      console.error(error);
     }
-    if (this.priceUpdateTimestampSync) {
-      clearInterval(this.priceUpdateTimestampSync as number);
-    }
-    this.priceUpdateSubscription = null;
-    this.priceUpdateTimestampSync = null;
-  }
+  });
+};
 
-  private async getPriceUpdatesSubscription(entities: string[]): Promise<Nullable<FnWithoutArgs>> {
-    const callback = () => this.fetchAndHandleUpdate(entities);
-    const subscription = await this.requestSubscription(callback);
-
-    return subscription;
-  }
-
-  private getCurrentSnapshotTimestamp(): number {
-    const now = Math.floor(Date.now() / 1000);
-    const seconds = this.timeDifference / 1000;
-    const index = Math.floor(now / seconds);
-    const timestamp = seconds * index * 1000;
-
-    return timestamp;
-  }
-
-  /**
-   * Creates new price item snapshot
-   */
-  private handlePriceTimestampSync(entities: string[]): void {
-    if (!this.requestIsAllowed(entities)) return;
-
-    const timestamp = this.getCurrentSnapshotTimestamp();
-    const lastItem = this.dataset[0];
-
-    if (!lastItem || timestamp === lastItem.timestamp) return;
-
-    const close = lastItem.price[1];
-    const price: OCLH = [close, close, close, close];
-    const volume = 0; // we don't know volume
-    const item: SnapshotItem = { timestamp, price, volume };
-
-    this.updateDataset([item, ...this.dataset]);
-  }
-
-  private async fetchAndHandleUpdate(entities: string[]): Promise<void> {
-    if (!this.requestIsAllowed(entities)) return;
-
-    const lastUpdates = await this.fetchDataLastUpdates(entities);
-
-    if (!lastUpdates) return;
-
-    const dataset = [...this.dataset];
-    const lastItem = dataset[0];
-    const [a, b] = entities.map((entityId) => lastUpdates[entityId]);
-    const item = mergeSnapshots(a, b);
-    // skip item, if one of the prices is incorrect
-    if (item.price.some((part) => !Number.isFinite(part))) return;
-    // skip item, if snapshot is outdated
-    if (lastItem?.timestamp > item.timestamp) return;
-
-    if (lastItem?.timestamp === item.timestamp) {
-      dataset.shift();
-    }
-
-    dataset.unshift(item);
-
-    const min = Math.min(this.limits.min, ...item.price);
-    const max = Math.max(this.limits.max, ...item.price);
-
-    this.precision = this.getUpdatedPrecision(min, max);
-    this.limits = { min, max };
-    this.updateDataset(dataset);
-  }
-
-  private requestIsAllowed(entities: string[]): boolean {
-    if (this.isTokensPair && !this.isAvailable) return false;
-
-    return isEqual(entities)(this.entities);
-  }
-
-  private clearData(saveReversedState = false, clearBuffer = false): void {
-    this.snapshotBuffer = clearBuffer ? {} : pick(this.entities, this.snapshotBuffer);
-    this.pageInfos = clearBuffer ? {} : pick(this.entities, this.pageInfos);
-
-    this.dataset = [];
-    this.zoomStart = 0;
-    this.zoomEnd = 100;
-    this.limits = {
-      min: Infinity,
-      max: 0,
-    };
-    this.precision = 2;
-
-    if (!saveReversedState) {
-      this.isReversedChart = false;
-    }
-  }
-
-  private updateDataset(items: SnapshotItem[]): void {
-    this.dataset = Object.freeze(items);
-  }
-
-  async changeFilter(filter: SnapshotFilter): Promise<void> {
-    const prevType = this.selectedFilter.type;
-    const { count, type } = filter;
-
-    this.selectedFilter = filter;
-
-    if (prevType !== type) {
-      await this.forceUpdatePrices(true, true);
-    } else if (this.dataset.length < count) {
-      await this.updatePrices();
-    } else {
-      await this.resetChartTypeZoom();
-    }
-  }
-
-  private async resetChartTypeZoom(): Promise<void> {
-    const { count, group } = this.selectedFilter;
-    const items = this.chartData.length;
-    const visible = count / (group ?? 1);
-    const start = items > visible ? ((items - visible) * 100) / items : 0;
-    const end = 100;
-
-    await this.setChartZoomLevel(start, end);
-  }
-
-  private async resetAndUpdatePrices(saveReversedState = false, clearBuffer = false): Promise<void> {
-    this.clearData(saveReversedState, clearBuffer);
-    await this.updatePrices();
-    await this.subscribeToPriceUpdates();
-  }
-
-  async selectChartType(type: CHART_TYPES): Promise<void> {
-    this.chartType = type;
-
-    await this.setChartZoomLevel(this.zoomStart, this.zoomEnd);
-  }
-
-  handleZoom(event: any): void {
-    event?.stop?.();
-    if (event?.wheelDelta < 0 && this.zoomStart === 0 && this.zoomEnd === 100) {
-      this.updatePrices();
-    }
-  }
-
-  changeZoomLevel(event: any): void {
-    const data = event?.batch?.[0];
-    this.zoomStart = data?.start ?? 0;
-    this.zoomEnd = data?.end ?? 0;
-  }
-
-  private async setChartZoomLevel(start: number, end: number): Promise<void> {
-    await this.$nextTick();
-
-    const chart = this.$refs.chart as any;
-
-    chart.dispatchAction({
-      type: 'dataZoom',
-      batch: [
-        {
-          dataZoomId: ZOOM_ID,
-          start,
-          end,
-        },
-      ],
-    });
-  }
-
-  revertChart(): void {
-    this.isReversedChart = !this.isReversedChart;
-    this.forceUpdatePrices(true, false);
-  }
+/** A book can lose its last bid or ask mid-candle. Do not interpret missing quotes as a price drop. */
+function isMissingBookQuote(timestamp: number, price: readonly number[]): boolean {
+  if (!props.requestEntityId || price.every((value) => Number.isFinite(value) && value > 0)) return false;
+  lastMissingBookQuote.value = Math.max(lastMissingBookQuote.value ?? timestamp, timestamp);
+  return true;
 }
+
+const fetchAndHandleUpdate = async (entitiesSnapshot: string[]): Promise<void> => {
+  if (!requestIsAllowed(entitiesSnapshot)) return;
+
+  const lastUpdates = await fetchDataLastUpdates(entitiesSnapshot);
+  if (!lastUpdates || !requestIsAllowed(entitiesSnapshot)) return;
+
+  const datasetClone = [...dataset.value];
+  const lastItem = datasetClone[0];
+  const [a, b] = entitiesSnapshot.map((entityId) => lastUpdates[entityId]);
+  if (a && b && a.timestamp !== b.timestamp) return;
+
+  const item = mergeSnapshots(a, b);
+
+  if (!Number.isFinite(item.timestamp)) return;
+  if (isMissingBookQuote(item.timestamp, item.price)) return;
+  if (item.price.some((part) => !Number.isFinite(part))) return;
+  if (item.price[0] === 0 && item.price[1] === 0) return;
+  if (b && item.price.some((value) => value <= 0)) return;
+  if (lastItem?.timestamp > item.timestamp) return;
+  if (lastMissingBookQuote.value !== null) {
+    if (item.timestamp < lastMissingBookQuote.value) return;
+    lastMissingBookQuote.value = null;
+  }
+
+  // The indexer updates the timestamp to the latest block within the same candle.
+  if (
+    lastItem &&
+    Math.floor(lastItem.timestamp / timeDifference.value) === Math.floor(item.timestamp / timeDifference.value)
+  ) {
+    datasetClone.shift();
+  }
+
+  datasetClone.unshift(item);
+
+  const min = Math.min(limits.min, ...item.price);
+  const max = Math.max(limits.max, ...item.price);
+
+  precision.value = getUpdatedPrecision(min, max);
+  limits.min = min;
+  limits.max = max;
+  updateDataset(datasetClone);
+};
+
+const getPriceUpdatesSubscription = async (entitiesSnapshot: string[]): Promise<Nullable<FnWithoutArgs>> => {
+  const callback = () => fetchAndHandleUpdate(entitiesSnapshot);
+  const requestSubscription = props.requestSubscription ?? defaultRequestSubscription;
+  return await requestSubscription(callback);
+};
+
+const subscribeToPriceUpdates = async (): Promise<void> => {
+  unsubscribeFromPriceUpdates();
+  if (!entities.value.length || !chartRequestAvailable.value) return;
+
+  const entitiesSnapshot = [...entities.value];
+  const generation = priceUpdateSubscriptionGeneration;
+  const subscription = await getPriceUpdatesSubscription(entitiesSnapshot);
+
+  if (generation !== priceUpdateSubscriptionGeneration || !requestIsAllowed(entitiesSnapshot)) {
+    subscription?.();
+    return;
+  }
+
+  priceUpdateSubscription = subscription;
+};
+
+const unsubscribeFromPriceUpdates = (): void => {
+  priceUpdateSubscriptionGeneration += 1;
+
+  if (priceUpdateSubscription) {
+    priceUpdateSubscription();
+  }
+  priceUpdateSubscription = null;
+};
+
+const runHistoricalPrices = createCoalescedAsyncTask(getHistoricalPrices);
+const updatePrices = debouncedInputHandler(runHistoricalPrices, 250, { leading: false });
+const resetAndUpdatePrices = async (saveReversedState = false, clearBuffer = false): Promise<void> => {
+  clearData(saveReversedState, clearBuffer);
+  await updatePrices();
+  await subscribeToPriceUpdates();
+};
+const forceUpdatePrices = debouncedInputHandler(resetAndUpdatePrices, 250, { leading: false });
+
+const changeFilter = async (filter: SnapshotFilter): Promise<void> => {
+  const prevType = selectedFilter.value.type;
+  const { count, type } = filter;
+  selectedFilter.value = filter;
+
+  if (prevType !== type) {
+    await forceUpdatePrices(true, true);
+  } else if (dataset.value.length < count) {
+    await updatePrices();
+  } else {
+    await resetChartTypeZoom();
+  }
+};
+
+const resetChartTypeZoom = async (): Promise<void> => {
+  const { count, group } = selectedFilter.value;
+  const items = chartData.value.length;
+  const visible = count / (group ?? 1);
+  const start = items > visible ? ((items - visible) * 100) / items : 0;
+  await setChartZoomLevel(start, 100);
+};
+
+const selectChartType = async (type: CHART_TYPES): Promise<void> => {
+  chartType.value = type;
+  await setChartZoomLevel(zoomStart.value, zoomEnd.value);
+};
+
+const handleZoom = (event: any): void => {
+  event?.stop?.();
+  if (event?.wheelDelta < 0 && zoomStart.value === 0 && zoomEnd.value === 100) {
+    updatePrices();
+  }
+};
+
+const changeZoomLevel = (event: any): void => {
+  const data = event?.batch?.[0] ?? event;
+  zoomStart.value = data?.start ?? 0;
+  zoomEnd.value = data?.end ?? 0;
+};
+
+const setChartZoomLevel = async (start: number, end: number): Promise<void> => {
+  await nextTick();
+  const chartInstance: any = chart.value;
+  chartInstance?.dispatchAction?.({
+    type: 'dataZoom',
+    batch: [
+      {
+        dataZoomId: ZOOM_ID,
+        start,
+        end,
+      },
+    ],
+  });
+};
+
+const revertChart = (): void => {
+  isReversedChart.value = !isReversedChart.value;
+  void resetAndUpdatePrices(true, true);
+};
+
+watch(inputTokensAddresses, (current, prev) => {
+  if (!prev) return;
+  if (!isEqual(current)(prev)) {
+    const currentChartPair = isReversedChart.value ? [...prev].reverse() : prev;
+    isReversedChart.value = false;
+    if (!isEqual(current)(currentChartPair)) {
+      void resetAndUpdatePrices();
+    }
+  }
+});
+
+watch(chartRequestAvailable, (available, previous) => {
+  if (available === previous) return;
+
+  if (!available) {
+    clearData(true, false);
+    unsubscribeFromPriceUpdates();
+    return;
+  }
+
+  forceUpdatePrices(true, false);
+});
+
+watch(indexerEndpoint, (endpoint, previousEndpoint) => {
+  if (!endpoint || endpoint === previousEndpoint) return;
+
+  forceUpdatePrices(true, true);
+});
+
+onMounted(() => {
+  forceUpdatePrices();
+});
+
+onBeforeUnmount(() => {
+  unsubscribeFromPriceUpdates();
+});
 </script>
 
 <style lang="scss">
+.price-chart-tooltip td + td {
+  padding-inline-start: 8px;
+  max-width: min(55vw, 250px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-chart-widget {
+  container: price-chart / inline-size;
+
+  // WebKit needs a definite height for the inner canvas when the card sizes itself to its content.
+  &:not(.full) .charts-container .chart {
+    height: 260px;
+    flex: none;
+  }
+
+  &.full .charts-container .chart {
+    min-height: 148px;
+  }
+
+  .price-chart-quote,
+  .price-chart-swaps,
+  .price-chart-levels {
+    display: flex;
+    align-items: center;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+  }
+
+  .price-chart-quote .charts-price {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .price-chart-levels button,
+  .price-chart-swaps button {
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--s-color-base-content-secondary);
+    font: inherit;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    text-align: start;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--s-color-base-content-primary);
+    }
+  }
+
+  .price-chart-swaps {
+    margin-inline-start: auto;
+    gap: 0;
+    button[aria-label] {
+      justify-content: center;
+      width: 26px;
+    }
+  }
+
+  .price-chart-levels {
+    margin-top: 8px;
+    column-gap: clamp(10px, 4cqi, 32px);
+    font-variant-numeric: tabular-nums;
+
+    button {
+      flex-flow: column;
+      align-items: flex-start;
+      gap: 2px;
+      line-height: 16px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      transition: opacity 0.15s;
+
+      &:only-child {
+        flex-flow: row wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      span::before {
+        content: '';
+        display: inline-block;
+        width: 12px;
+        border-top: 2px dashed var(--level-color);
+        vertical-align: middle;
+        margin-inline-end: 5px;
+      }
+
+      &:first-child span::before {
+        border-top-style: dotted;
+      }
+
+      bdi {
+        color: var(--s-color-base-content-primary);
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      &[aria-pressed='false'] {
+        opacity: 0.65;
+        span::before {
+          border-color: var(--s-color-base-content-tertiary);
+        }
+      }
+    }
+  }
+
+  @container price-chart (max-width: 440px) {
+    .base-widget-content,
+    .base-widget-header {
+      padding-inline: 14px;
+    }
+    .price-chart-levels {
+      column-gap: 10px;
+      button {
+        font-size: 11px;
+        bdi {
+          font-size: 12px;
+        }
+      }
+    }
+    .price-chart-quote {
+      column-gap: 8px;
+      .charts-price {
+        font-size: 18px;
+      }
+    }
+  }
+  @container price-chart (max-width: 395px) {
+    .base-widget-title .tokens-row {
+      display: none;
+    }
+    .base-widget-header {
+      gap: 4px;
+    }
+    .base-widget-title {
+      font-size: 14px;
+    }
+  }
+}
+
 .charts {
   &-price {
     display: flex;

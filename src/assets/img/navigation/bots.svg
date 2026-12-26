@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+  <circle cx="12" cy="2.8" r="1.85" />
+  <path d="M11 4h2v3h-2z" />
+  <path fill-rule="evenodd" d="
+    M12 5.75c5.6 0 8.6 2.15 9.4 6.75l.45 2.75C22.5 19.8 19.15 21 12 21
+    S1.5 19.8 2.15 15.25l.45-2.75C3.4 7.9 6.4 5.75 12 5.75Z
+    M9 9.75a4 4 0 0 0 0 8h6a4 4 0 0 0 0-8Z" />
+  <path d="M9 12.5V15m6-2.5V15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+</svg>

@@ -1,8 +1,8 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { getCurrentIndexer, WALLET_CONSTS } from '@soramitsu/soraneo-wallet-web';
-import { SubqueryIndexer, SubsquidIndexer } from '@soramitsu/soraneo-wallet-web/lib/services/indexer';
+import { requireEntitlements, EntitlementsUnavailableError } from './capabilities';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { gql } from '@urql/core';
 
+import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { AccountPointSystems, AccountPointsVersioned, AccountPointsCalculation } from '@/types/pointSystem';
 
 import type {
@@ -11,9 +11,7 @@ import type {
   HistoryElement,
   HistoryElementEthBridgeIncoming,
   HistoryElementEthBridgeOutgoing,
-} from '@soramitsu/soraneo-wallet-web/lib/services/indexer/types';
-
-const { IndexerType } = WALLET_CONSTS;
+} from '@/lib/soraneo-wallet/src/services/indexer/types';
 
 type BridgeHistoryElement = HistoryElementEthBridgeIncoming | HistoryElementEthBridgeOutgoing;
 type CountResponse = {
@@ -32,7 +30,7 @@ export enum CountType {
   PoolWithdraw = 'poolWithdraw',
 }
 
-const SubqueryBridgeQuery = gql<ConnectionQueryResponse<HistoryElement>>`
+const PolkaswapBridgeQuery = gql<ConnectionQueryResponse<HistoryElement>>`
   query BridgeQuery($start: Int = 0, $end: Int = 0, $account: String = "", $after: Cursor = "", $first: Int = 100) {
     data: historyElements(
       first: $first
@@ -75,44 +73,6 @@ const SubqueryBridgeQuery = gql<ConnectionQueryResponse<HistoryElement>>`
   }
 `;
 
-const SubsquidBridgeQuery = gql<ConnectionQueryResponse<HistoryElement>>`
-  query BridgeQuery($start: Int = 0, $end: Int = 0, $account: String = "", $after: String = null, $first: Int = 100) {
-    data: historyElementsConnection(
-      orderBy: id_ASC
-      first: $first
-      after: $after
-      where: {
-        AND: [
-          { blockHeight_gte: $start }
-          { blockHeight_lte: $end }
-          {
-            OR: [
-              {
-                AND: [
-                  { data_jsonContains: { to: $account } }
-                  { module_eq: "bridgeMultisig" }
-                  { method_eq: "asMulti" }
-                ]
-              }
-              { AND: [{ address_eq: $account }, { module_eq: "ethBridge" }, { method_eq: "transferToSidechain" }] }
-            ]
-          }
-        ]
-      }
-    ) {
-      pageInfo {
-        hasNextPage
-        endCursor
-      }
-      edges {
-        node {
-          data
-        }
-      }
-    }
-  }
-`;
-
 const parseBridgeData = (item: HistoryElement): BridgeData => {
   const data = item.data as BridgeHistoryElement;
 
@@ -123,35 +83,25 @@ const parseBridgeData = (item: HistoryElement): BridgeData => {
   };
 };
 
-export async function fetchBridgeData(start: number, end: number, account: string): Promise<BridgeData[]> {
-  const indexer = getCurrentIndexer();
+export async function fetchBridgeData(
+  start: number,
+  end: number,
+  account: string,
+  indexer?: PolkaswapIndexer
+): Promise<BridgeData[]> {
   const variables = { start, end, account };
+  const { indexer: polkaswapIndexer, capabilities } = await requireEntitlements(indexer ?? getCurrentIndexer());
+  if (capabilities.mode !== 'legacy') throw new EntitlementsUnavailableError();
+  const items = await polkaswapIndexer.services.explorer.fetchAllEntities(
+    PolkaswapBridgeQuery,
+    variables,
+    parseBridgeData
+  );
 
-  switch (indexer.type) {
-    case IndexerType.SUBQUERY: {
-      const subqueryIndexer = indexer as SubqueryIndexer;
-      const items = await subqueryIndexer.services.explorer.fetchAllEntities(
-        SubqueryBridgeQuery,
-        variables,
-        parseBridgeData
-      );
-      return items ?? [];
-    }
-    case IndexerType.SUBSQUID: {
-      const subsquidIndexer = indexer as SubsquidIndexer;
-      const items = await subsquidIndexer.services.explorer.fetchAllEntitiesConnection(
-        SubsquidBridgeQuery,
-        variables,
-        parseBridgeData
-      );
-      return items ?? [];
-    }
-  }
-
-  return [];
+  return items ?? [];
 }
 
-const getSubqueryCountQuery = (filter: string) => gql<ConnectionQueryResponse<CountResponse>>`
+const getPolkaswapCountQuery = (filter: string) => gql<ConnectionQueryResponse<CountResponse>>`
   query CountQuery($start: Int = 0, $end: Int = 0, $account: String = "", $after: Cursor = "", $first: Int = 100) {
     data: historyElements(
       first: $first
@@ -170,61 +120,26 @@ const getSubqueryCountQuery = (filter: string) => gql<ConnectionQueryResponse<Co
   }
 `;
 
-const getSubsquidCountQuery = (filter: string) => gql<ConnectionQueryResponse<CountResponse>>`
-  query CountQuery($start: Int = 0, $end: Int = 0, $account: String = "", $after: String = null, $first: Int = 100) {
-    data: historyElementsConnection(
-      orderBy: id_ASC
-      first: $first
-      after: $after
-      where: {
-        AND: [
-          { blockHeight_gte: $start }
-          { blockHeight_lte: $end }
-          { address_eq: $account }
-          ${filter}
-        ]
-      }
-    ) {
-      totalCount
-    }
-  }
-`;
-
-const CountFilers = {
-  [IndexerType.SUBQUERY]: {
-    [CountType.Swap]: `{ module: { equalTo: "liquidityProxy" } } { method: { equalTo: "swap" } }`,
-    [CountType.PoolDeposit]: `{ module: { equalTo: "poolXYK" } } { method: { equalTo: "depositLiquidity" } }`,
-    [CountType.PoolWithdraw]: `{ module: { equalTo: "poolXYK" } } { method: { equalTo: "withdrawLiquidity" } }`,
-  },
-  [IndexerType.SUBSQUID]: {
-    [CountType.Swap]: `{ module_eq: "liquidityProxy" } { method_eq: "swap" }`,
-    [CountType.PoolDeposit]: `{ module_eq: "poolXYK" } { method_eq: "depositLiquidity" }`,
-    [CountType.PoolWithdraw]: `{ module_eq: "poolXYK" } { method_eq: "withdrawLiquidity" }`,
-  },
+const CountFilters = {
+  [CountType.Swap]: `{ module: { equalTo: "liquidityProxy" } } { method: { equalTo: "swap" } }`,
+  [CountType.PoolDeposit]: `{ module: { equalTo: "poolXYK" } } { method: { equalTo: "depositLiquidity" } }`,
+  [CountType.PoolWithdraw]: `{ module: { equalTo: "poolXYK" } } { method: { equalTo: "withdrawLiquidity" } }`,
 };
 
-export async function fetchCount(start: number, end: number, account: string, type: CountType): Promise<number> {
-  const indexer = getCurrentIndexer();
+export async function fetchCount(
+  start: number,
+  end: number,
+  account: string,
+  type: CountType,
+  indexer?: PolkaswapIndexer
+): Promise<number> {
   const variables = { start, end, account };
-  const filter = CountFilers[indexer.type]?.[type];
+  const filter = CountFilters[type];
+  const { indexer: polkaswapIndexer, capabilities } = await requireEntitlements(indexer ?? getCurrentIndexer());
+  if (capabilities.mode !== 'legacy') throw new EntitlementsUnavailableError();
+  const response = await polkaswapIndexer.services.explorer.fetchEntities(getPolkaswapCountQuery(filter), variables);
 
-  switch (indexer.type) {
-    case IndexerType.SUBQUERY: {
-      const subqueryIndexer = indexer as SubqueryIndexer;
-      const response = await subqueryIndexer.services.explorer.fetchEntities(getSubqueryCountQuery(filter), variables);
-      return response?.totalCount ?? 0;
-    }
-    case IndexerType.SUBSQUID: {
-      const subsquidIndexer = indexer as SubsquidIndexer;
-      const response = await subsquidIndexer.services.explorer.fetchEntitiesConnection(
-        getSubsquidCountQuery(filter),
-        variables
-      );
-      return response?.totalCount ?? 0;
-    }
-  }
-
-  return 0;
+  return response?.totalCount ?? 0;
 }
 
 type AccountMetaAssetVolume = {
@@ -252,6 +167,7 @@ type AccountMetaDeposit = {
 type AccountMetaEntity = {
   id: string;
   accountId: string;
+  recoveryPolicyHash: string | null;
   createdAtTimestamp: number;
   createdAtBlock: number;
   xorFees: AccountMetaAssetVolume;
@@ -278,9 +194,11 @@ type AccountPointSystemEntity = {
   deposit: AccountMetaDeposit;
 };
 
-const SubqueryAccountMetaQuery = gql<QueryData<AccountMetaEntity>>`
+const PolkaswapAccountMetaQuery = gql<QueryData<AccountMetaEntity | null>>`
   query AccountMetaQuery($id: String = "") {
     data: accountMeta(id: $id) {
+      accountId
+      recoveryPolicyHash
       createdAtTimestamp
       createdAtBlock
       xorFees
@@ -294,7 +212,7 @@ const SubqueryAccountMetaQuery = gql<QueryData<AccountMetaEntity>>`
   }
 `;
 
-const SubqueryAccountPointSystemsQuery = gql<ConnectionQueryResponse<AccountPointSystemEntity>>`
+const PolkaswapAccountPointSystemsQuery = gql<ConnectionQueryResponse<AccountPointSystemEntity>>`
   query AccountPointSystemsQuery($id: String = "", $after: Cursor) {
     data: accountPointSystems(orderBy: ID_ASC, after: $after, filter: { accountId: { equalTo: $id } }) {
       pageInfo {
@@ -360,6 +278,8 @@ const parseAccountMeta = (item: AccountMetaEntity): AccountPointSystems => {
   const startedAtBlock = Number(createdAtBlock);
 
   return {
+    accountId: item.accountId,
+    recoveryPolicyHash: item.recoveryPolicyHash,
     createdAt: {
       block: startedAtBlock,
       timestamp: Number(createdAtTimestamp) * 1000,
@@ -384,60 +304,63 @@ const parseAccountPointSystem = (item: AccountPointSystemEntity): AccountPointsV
   };
 };
 
-export async function fetchAccountMeta(accountAddress: string): Promise<AccountPointSystems | null> {
-  const indexer = getCurrentIndexer();
+/** Retain a caller-selected explorer when joining metadata to its ownership admission. */
+export async function fetchAccountMeta(
+  accountAddress: string,
+  indexer?: PolkaswapIndexer
+): Promise<AccountPointSystems | null> {
   const variables = { id: accountAddress };
 
   try {
-    if (indexer.type === IndexerType.SUBQUERY) {
-      const subqueryIndexer = indexer as SubqueryIndexer;
-      const response = await subqueryIndexer.services.explorer.request(SubqueryAccountMetaQuery, variables);
+    const session = await requireEntitlements(indexer ?? getCurrentIndexer());
+    const response = await session.indexer.services.explorer.request(PolkaswapAccountMetaQuery, variables);
 
-      if (!response) return null;
+    if (!response?.data) return null;
 
-      return parseAccountMeta(response.data);
-    }
-
-    return null;
+    await requireEntitlements(session.indexer);
+    return parseAccountMeta(response.data);
   } catch (error) {
-    console.error(error);
+    if (!(error instanceof EntitlementsUnavailableError)) console.error(error);
     return null;
   }
 }
 
-export async function fetchAccountPointSystems(accountAddress: string): Promise<AccountPointsVersioned[] | null> {
-  const indexer = getCurrentIndexer();
+export async function fetchAccountPointSystems(
+  accountAddress: string,
+  indexer?: PolkaswapIndexer
+): Promise<AccountPointsVersioned[] | null> {
   const variables = { id: accountAddress };
 
   try {
-    if (indexer.type === IndexerType.SUBQUERY) {
-      const subqueryIndexer = indexer as SubqueryIndexer;
-      const response = await subqueryIndexer.services.explorer.fetchAllEntities(
-        SubqueryAccountPointSystemsQuery,
-        variables,
-        parseAccountPointSystem
-      );
+    const { indexer: polkaswapIndexer } = await requireEntitlements(indexer ?? getCurrentIndexer());
+    const response = await polkaswapIndexer.services.explorer.fetchAllEntities(
+      PolkaswapAccountPointSystemsQuery,
+      variables,
+      parseAccountPointSystem
+    );
 
-      if (!response) return null;
+    if (!response) return null;
 
-      return response;
-    }
-
-    return null;
+    await requireEntitlements(polkaswapIndexer);
+    return response;
   } catch (error) {
-    console.error(error);
+    if (!(error instanceof EntitlementsUnavailableError)) console.error(error);
     return null;
   }
 }
 
 export async function fetchAccountPoints(accountAddress: string): Promise<AccountPointSystems | null> {
-  const meta = await fetchAccountMeta(accountAddress);
-  const points = await fetchAccountPointSystems(accountAddress);
+  const session = await requireEntitlements();
+  const meta = await fetchAccountMeta(accountAddress, session.indexer);
+  const points = await fetchAccountPointSystems(accountAddress, session.indexer);
 
-  if (!meta) return null;
+  if (!meta || !Array.isArray(points)) return null;
+  await requireEntitlements(session.indexer);
 
   return {
+    accountId: meta.accountId,
+    recoveryPolicyHash: meta.recoveryPolicyHash,
     createdAt: meta.createdAt,
-    points: Array.isArray(points) ? points : meta.points,
+    points,
   };
 }
