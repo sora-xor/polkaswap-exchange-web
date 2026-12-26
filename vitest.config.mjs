@@ -1,8 +1,11 @@
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import { mergeConfig, defineConfig, configDefaults } from 'vitest/config';
 
 import viteConfig from './vite.config.mjs';
+
+const require = createRequire(import.meta.url);
 
 export default mergeConfig(
   viteConfig,
@@ -31,6 +34,14 @@ export default mergeConfig(
           extends: true,
           test: {
             name: 'unit-scripts',
+            // Keep imports (including SDK subpaths) on the same entry points as the CommonJS runtime tools.
+            alias: [
+              {
+                find: /^@polkadot\//,
+                replacement: '@polkadot/',
+                customResolver: (id) => require.resolve(id),
+              },
+            ],
             include: ['tests/unit/scripts/**/*.spec.ts'],
             environment: 'node',
           },

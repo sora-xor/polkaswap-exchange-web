@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Metadata, TypeRegistry } from '@polkadot/types';
+import { createFixtureLookup } from './fixtures/v14-lookup';
 import { xxhashAsU8a, blake2AsU8a } from '@polkadot/util-crypto';
 import {
   createHistoricalExecutionPoolCodec,
@@ -151,7 +152,7 @@ function fixture(
     magicNumber: 0x6174656d,
     metadata: {
       V14: {
-        lookup: { types: definitions.map((type, id) => ({ id, type: { path: [], params: [], docs: [], ...type } })) },
+        lookup: createFixtureLookup(definitions),
         pallets: [
           {
             name: 'LiquidityProxy',

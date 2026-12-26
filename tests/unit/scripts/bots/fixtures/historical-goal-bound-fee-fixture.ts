@@ -1,5 +1,6 @@
 /** Synthetic metadata and observations shared by offline fee/replay tests; no operational data. */
 import { Metadata, TypeRegistry } from '@polkadot/types';
+import { createFixtureLookup } from './v14-lookup';
 import { createHistoricalGoalFeeCodec } from '../../../../../scripts/bots/historical-goal-fee-codec';
 import { prepareHistoricalGoalFill } from '../../../../../scripts/bots/historical-goal-quote';
 import { planHistoricalExecutionClock } from '../../../../../scripts/bots/historical-execution-clock';
@@ -160,7 +161,7 @@ export function createHistoricalFeeMetadataFixture(
     magicNumber: 0x6174656d,
     metadata: {
       V14: {
-        lookup: { types: definitions.map((type, id) => ({ id, type: { path: [], params: [], docs: [], ...type } })) },
+        lookup: createFixtureLookup(definitions),
         pallets: [
           {
             name: 'LiquidityProxy',

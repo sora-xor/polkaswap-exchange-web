@@ -6,6 +6,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { TypeRegistry } from '@polkadot/types';
+import { GenericExtrinsicV4 } from '@polkadot/types/extrinsic/v4/Extrinsic';
 import { types } from '@/lib/substrate/type-definitions';
 const require = createRequire(import.meta.url);
 const host = require('../../../fixtures/bots/runtime-tools/goal-runtime-wasm-offline-20260921/runtime-host.cjs');
@@ -18,6 +19,11 @@ afterEach(async () => {
 });
 
 describe('strict offline runtime readiness', () => {
+  it('shares the same SDK constructors with the CommonJS runtime host', () => {
+    expect(TypeRegistry).toBe(require('@polkadot/types').TypeRegistry);
+    expect(GenericExtrinsicV4).toBe(require('@polkadot/types/extrinsic/v4/Extrinsic').GenericExtrinsicV4);
+  });
+
   it.skipIf(!hasMacOsNetworkSandbox)(
     'executes both Core_version exports only after OS connect denial, then traps instead of inventing fixture state',
     async () => {
