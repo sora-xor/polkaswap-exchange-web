@@ -742,7 +742,7 @@ export class SwapModule<T> {
           if (Object.keys(results).length === 0) {
             return {
               dexId: DexId.XOR,
-              result: emptySwapResult as SwapResult,
+              result: { ...emptySwapResult, amount: '0', amountWithoutImpact: '0' } satisfies SwapResult,
             };
           }
 

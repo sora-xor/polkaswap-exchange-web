@@ -132,7 +132,7 @@ import {
 } from './types';
 
 import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
-import type { Asset } from '@/lib/substrate/sdk/assets/types';
+import type { AccountAsset, Asset } from '@/lib/substrate/sdk/assets/types';
 import type { SwapQuoteData } from '@/lib/substrate/sdk/swap/types';
 import type { HistoryItem } from '@/lib/substrate/sdk/types';
 import type { PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
@@ -327,7 +327,7 @@ const getDexIdsForBestQuote = (api: WalletApi): number[] => {
 };
 
 const getSelectedSources = (liquiditySource?: LiquiditySourceTypes): LiquiditySourceTypes[] => {
-  if (!liquiditySource || liquiditySource === LiquiditySourceTypes.Default) return [];
+  if (!liquiditySource) return [];
   return [liquiditySource];
 };
 
@@ -1057,7 +1057,7 @@ export function createPolkaswapAgentApi(
     const fromAssetsStore =
       context.assetsStore.assetDataByAddress(normalizedAddress) ??
       context.assetsStore.assetDataByAddress(asset.address);
-    const fromWalletAssets = context.walletStore.assets?.find((accountAsset) =>
+    const fromWalletAssets: Partial<AccountAsset> | undefined = context.walletStore.assets?.find((accountAsset) =>
       matchesAssetAddress(accountAsset.address)
     );
     const fromWalletStore =
@@ -1368,7 +1368,7 @@ export function createPolkaswapAgentApi(
       throw agentError('INTENT_INTEGRITY_FAILED', 'The quote changed before intent preparation.');
     }
 
-    const canonicalCall = {
+    const canonicalCall: Omit<AgentPreparedCall, 'encodedCall'> = {
       operation: preview.operation,
       sdkCall: preview.sdkCall,
       encoding: 'polkaswap-sdk-call-v1',
@@ -1740,7 +1740,12 @@ export function createPolkaswapAgentApi(
 
     return (
       deps.api.historyList.find((item) =>
-        [item.id, item.txId, (item as Record<string, unknown>).hash, (item as Record<string, unknown>).externalHash]
+        [
+          item.id,
+          item.txId,
+          'hash' in item ? item.hash : undefined,
+          'externalHash' in item ? item.externalHash : undefined,
+        ]
           .filter(Boolean)
           .some((value) => `${value}` === id)
       ) ?? null
@@ -2263,10 +2268,18 @@ export function createPolkaswapAgentApi(
       resolveAssetRef(context, { address: position.firstAddress }, 'assetA'),
       resolveAssetRef(context, { address: position.secondAddress }, 'assetB'),
     ]);
+    // Never infer a precision for a balance that was returned without one.
+    if (position.decimals === undefined) {
+      throw agentError('INVALID_AMOUNT', 'Codec amounts must be integers with a valid asset precision.');
+    }
+    const labels =
+      position.symbol === undefined || position.name === undefined
+        ? deps.api.poolXyk.getInfoByPoolAccount(position.address)
+        : { symbol: position.symbol, name: position.name };
     const poolToken: Asset = {
       address: position.address,
-      symbol: position.symbol,
-      name: position.name,
+      symbol: position.symbol ?? labels.symbol,
+      name: position.name ?? labels.name,
       decimals: position.decimals,
       isMintable: true,
     };

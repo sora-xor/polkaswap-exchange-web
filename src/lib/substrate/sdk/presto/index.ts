@@ -187,7 +187,7 @@ export class PrestoModule<T> {
     if (isInvestor) return Role.Investor;
 
     const managerData = await this.root.api.query.presto.managers();
-    let managers = [];
+    const managers: string[] = [];
 
     for (const chunk of managerData.entries()) {
       managers.push(chunk[1].toString());

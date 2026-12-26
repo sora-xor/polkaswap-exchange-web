@@ -103,7 +103,7 @@ type AssetIdLike = {
 type OnChainBurnEventData = {
   address: string;
   amount: string;
-  extrinsicIndex: Nullable<number>;
+  extrinsicIndex: number | null;
 };
 
 type AccountOnChainBurnCache = {
@@ -475,7 +475,7 @@ const parse = (item: HistoryElement): Nullable<XorBurn> => {
   const data = burn?.data;
   const assetId = data ? getBurnAssetId(data) : '';
 
-  if (!data?.amount || assetId !== XOR.address) return null;
+  if (!burn || !data?.amount || assetId !== XOR.address) return null;
 
   return {
     address: item.address,
@@ -580,7 +580,7 @@ const isAccountBurn = (item: XorBurn, accountId?: string): boolean => {
   return !accountId || isSameAddress(item.claimOwner ?? item.address, accountId);
 };
 
-const getEventExtrinsicIndex = (eventRecord: ApiEventRecord): Nullable<number> => {
+const getEventExtrinsicIndex = (eventRecord: ApiEventRecord): number | null => {
   const { phase } = eventRecord;
   if (!phase?.isApplyExtrinsic || phase.asApplyExtrinsic === undefined) return null;
 
@@ -999,7 +999,11 @@ async function scanAccountOnChainRange(
     const chunk = blocks.slice(index, index + ON_CHAIN_SCAN_CHUNK_SIZE);
     const blockHashes = await Promise.all(chunk.map((blockHeight) => chainApi.rpc.chain.getBlockHash(blockHeight)));
     const eventsByBlock = await Promise.all(blockHashes.map((blockHash) => chainApi.query.system.events.at(blockHash)));
-    const burnsWithHashLookup: Array<{ blockHash: unknown; blockHeight: number; burn: OnChainBurnEventData }> = [];
+    const burnsWithHashLookup: Array<{
+      blockHash: (typeof blockHashes)[number];
+      blockHeight: number;
+      burn: OnChainBurnEventData;
+    }> = [];
 
     eventsByBlock.forEach((events, eventIndex) => {
       const blockHeight = chunk[eventIndex] ?? 0;

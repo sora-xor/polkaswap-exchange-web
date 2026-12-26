@@ -29,7 +29,7 @@ const parseSide = (isBuy: boolean): PriceVariant => {
 const MAX_SAFE_UNIX_TIMESTAMP = Math.floor(Number.MAX_SAFE_INTEGER / 1000);
 
 /** Converts indexer seconds to safe milliseconds or rejects invalid timestamps. */
-const parseTimestamp = (unixTimestamp: unknown): Nullable<number> =>
+const parseTimestamp = (unixTimestamp: unknown): number | null =>
   typeof unixTimestamp === 'number' &&
   Number.isSafeInteger(unixTimestamp) &&
   unixTimestamp >= 0 &&

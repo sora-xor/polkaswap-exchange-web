@@ -1,7 +1,7 @@
+import { h, mergeProps } from 'vue';
 import './SRadioBody.scss';
 
 import type { FunctionalComponent, PropType } from 'vue';
-import { mergeProps } from 'vue';
 import type { RadioType, RadioSize } from './types';
 import { TYPOGRAPHY } from './const';
 

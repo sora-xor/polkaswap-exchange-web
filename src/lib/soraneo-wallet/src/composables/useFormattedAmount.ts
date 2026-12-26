@@ -53,7 +53,7 @@ export function useFormattedAmount() {
     }
     const { decimals } = asset;
     const amountParam = isCodecString ? (amount === '' ? '0' : normalizeCodecBalanceValue(amount)) : amount || '0';
-    if (amountParam === null) {
+    if (amountParam == null) {
       return null;
     }
     return (isCodecString ? getFPNumberFromCodec(amountParam, decimals) : getFPNumber(amountParam, decimals))

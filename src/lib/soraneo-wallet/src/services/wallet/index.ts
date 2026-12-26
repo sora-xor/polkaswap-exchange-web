@@ -180,7 +180,7 @@ export const getAppWallets = (isDesktop = false): Wallet[] => {
  * Loads the wallet metadata, ensures the extension is installed, requests
  * access and validates that a signer interface is available.
  */
-export const getWallet = async (extension = AppWallet.PolkadotJS): Promise<Wallet> => {
+export const getWallet = async (extension: string = AppWallet.PolkadotJS): Promise<Wallet> => {
   const wallet = checkWallet(extension);
 
   if (!wallet.installed) {

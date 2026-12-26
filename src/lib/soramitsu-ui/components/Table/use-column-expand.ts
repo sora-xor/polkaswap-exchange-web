@@ -1,3 +1,4 @@
+import { shallowReactive } from 'vue';
 import type { TableRow } from '@soramitsu-ui/ui/components/Table/types';
 
 export function useColumnExpand<T extends TableRow>() {

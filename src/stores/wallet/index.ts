@@ -4,9 +4,9 @@ import debounce from 'lodash/debounce';
 import { FPNumber } from '@/lib/substrate/math';
 import { Operation, type HistoryItem, type NetworkFeesObject } from '@/lib/substrate/sdk/types';
 
-import { DefaultPassphraseTimeout } from '@/consts';
+import { DefaultPassphraseTimeout, WalletFilteringOptions } from '@/consts';
 import type { EditableAlertObject, WalletAssetFilters } from '@/consts';
-import type { Theme } from '@/consts/theme';
+import { Theme } from '@/consts/theme';
 import { excludePoolXYKAssets } from '@/lib/substrate/sdk/assets';
 import { api as walletApi } from '@/lib/soraneo-wallet/src/api';
 import {
@@ -15,6 +15,7 @@ import {
   MAX_ALERTS_NUMBER,
   RouteNames,
   SoraNetwork,
+  Theme as WalletTheme,
 } from '@/lib/soraneo-wallet/src/consts';
 import { getCurrenciesState } from '@/lib/soraneo-wallet/src/consts/currencies';
 import { checkWallet, getAppWallets } from '@/lib/soraneo-wallet/src/services/wallet';
@@ -77,7 +78,8 @@ import { sanitizeNftBlacklistPayload, sanitizeWhitelistPayload } from '@/lib/sor
 import type { ExternalHistoryParams } from '@/lib/soraneo-wallet/src/types/history';
 import { resolvePreferredIndexer } from '@/stores/wallet/utils/indexers';
 import { StatsCoreNotReadyError } from '@/lib/soraneo-wallet/src/services/indexer/coreRefresh';
-import type { Book, Nullable } from '@/types/common';
+import { ConnectionStatus } from '@/lib/soraneo-wallet/src/types/common';
+import type { Nullable } from '@/types/common';
 import type { AppWallet } from '@/lib/soraneo-wallet/src/consts';
 import type { TransactionSignVisibilityController } from '@/lib/soraneo-wallet/src/util';
 import { resolveVersionedStaticAssetUrl } from '@/utils/staticAssets';
@@ -87,6 +89,7 @@ import { waitForAccountPair } from '@/utils/walletReady';
 
 import type {
   Alert,
+  Book,
   FilterOptions,
   IndexerState,
   PolkadotJsAccount,
@@ -236,7 +239,7 @@ const getCurrentIndexerService = async (): Promise<CurrentIndexer> => {
 };
 
 const defaultFilters: WalletAssetFilters = {
-  option: 'All',
+  option: WalletFilteringOptions.All,
   verifiedOnly: false,
   zeroBalance: false,
 };
@@ -315,8 +318,8 @@ export const useWalletStore = defineStore('wallet', () => {
   const apiKeys = computed(() => ({ ...(settingsState.value.apiKeys ?? {}) }) as Record<string, string>);
   const moonpayApiKey = computed(() => settingsState.value.apiKeys?.moonpay ?? '');
   const currency = computed(() => settingsState.value.currency);
-  const theme = computed(() => (settingsState.value.theme as Nullable<Theme>) ?? null);
-  const libraryTheme = computed(() => normalizeTheme(settingsState.value.theme as Theme));
+  const libraryTheme = computed(() => normalizeTheme(settingsState.value.theme));
+  const theme = computed(() => (libraryTheme.value === WalletTheme.Dark ? Theme.DARK : Theme.LIGHT));
   const currencySymbol = computed(() =>
     resolveCurrencySymbol(settingsState.value.currency, settingsState.value.currencies)
   );
@@ -362,7 +365,7 @@ export const useWalletStore = defineStore('wallet', () => {
   );
   const isMstWarningVisible = computed(() => Boolean(settingsState.value.isMSTAvailable));
   const isMSTAvailable = computed(() => Boolean(settingsState.value.isMSTAvailable));
-  const soraNetwork = computed(() => (settingsState.value.soraNetwork as Nullable<string>) ?? null);
+  const soraNetwork = computed(() => settingsState.value.soraNetwork ?? null);
   const { hiddenAssetAddresses, setAssetHidden } = useWalletAssetVisibility(address, soraNetwork);
   const formatWalletAddress = (nextAddress: string, isFormatted?: boolean): string =>
     walletApi.formatAddress(nextAddress, isFormatted);
@@ -443,7 +446,7 @@ export const useWalletStore = defineStore('wallet', () => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
       const allAssets = await Promise.race([
-        walletApi.assets.getAssets(true, whitelist.value, blacklist.value),
+        walletApi.assets.getAssets(true, whitelist.value, [...blacklist.value]),
         new Promise<null>((resolve, reject) => {
           cancelAssetsRead = () => resolve(null);
           timeout = setTimeout(() => reject(new Error('Request Timeout')), UPDATE_ASSETS_TIMEOUT);
@@ -494,8 +497,9 @@ export const useWalletStore = defineStore('wallet', () => {
   };
 
   const syncAccountAssetsFromApi = (): void => {
+    const blacklistSnapshot = [...blacklist.value];
     setAccountAssets(
-      walletApi.assets.accountAssets.filter((asset) => !walletApi.assets.isNftBlacklisted(asset, blacklist.value))
+      walletApi.assets.accountAssets.filter((asset) => !walletApi.assets.isNftBlacklisted(asset, blacklistSnapshot))
     );
   };
 
@@ -669,7 +673,7 @@ export const useWalletStore = defineStore('wallet', () => {
 
           const id = typeof historyItem?.id === 'string' ? historyItem.id.trim() : '';
 
-          if (!id) {
+          if (!historyItem || !id) {
             return;
           }
 
@@ -779,7 +783,7 @@ export const useWalletStore = defineStore('wallet', () => {
 
         const historyItemId = typeof historyItem?.id === 'string' ? historyItem.id.trim() : '';
 
-        if (!historyItemId || historyItemId !== id) {
+        if (!historyItem || !historyItemId || historyItemId !== id) {
           continue;
         }
 
@@ -1096,13 +1100,13 @@ export const useWalletStore = defineStore('wallet', () => {
   const setIndexerEndpoint = (payload: { indexer: string; endpoint: string }): void => {
     const current = settingsState.value.indexers[payload.indexer] ?? {
       endpoint: null,
-      status: (payload.endpoint ? 'available' : 'unavailable') as IndexerState['status'],
+      status: payload.endpoint ? ConnectionStatus.Available : ConnectionStatus.Unavailable,
     };
 
     settingsState.value.indexers[payload.indexer] = {
       ...current,
       endpoint: payload.endpoint,
-      status: (!payload.endpoint ? 'unavailable' : current.status) as IndexerState['status'],
+      status: payload.endpoint ? current.status : ConnectionStatus.Unavailable,
     };
   };
 
@@ -1327,9 +1331,8 @@ export const useWalletStore = defineStore('wallet', () => {
     ucan,
   }: { marketplaceDid?: string; ucan?: string } = {}): Promise<void> => {
     settingsState.value.nftStorage = null;
-    settingsState.value.nftStorage = await createNftStorage(
-      resolveNftStorageOptions(settingsState.value.apiKeys, { marketplaceDid, ucan })
-    );
+    const options = resolveNftStorageOptions(settingsState.value.apiKeys, { marketplaceDid, ucan });
+    settingsState.value.nftStorage = await createNftStorage({ ...options, token: options.token ?? '' });
   };
 
   /** Rejects unavailable upload credentials so callers show the existing translated error notification. */
@@ -1475,7 +1478,7 @@ export const useWalletStore = defineStore('wallet', () => {
       await activateIndexerSubscriptions();
     } catch (error) {
       console.error(error);
-      await setIndexerStatus({ indexer: nextIndexer, status: 'unavailable' });
+      await setIndexerStatus({ indexer: nextIndexer, status: ConnectionStatus.Unavailable });
     }
   };
 
@@ -1766,7 +1769,7 @@ export const useWalletStore = defineStore('wallet', () => {
   };
 
   const toggleTheme = async (): Promise<void> => {
-    const nextTheme = settingsState.value.theme === Theme.LIGHT ? Theme.DARK : Theme.LIGHT;
+    const nextTheme = theme.value === Theme.LIGHT ? Theme.DARK : Theme.LIGHT;
 
     await setTheme(nextTheme);
   };

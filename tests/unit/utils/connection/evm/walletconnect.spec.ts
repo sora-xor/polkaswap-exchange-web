@@ -294,6 +294,13 @@ describe('walletconnect utils', () => {
     expect(signer.disconnect).toHaveBeenCalledTimes(1);
   });
 
+  it('awaits a signer thenable without a catch method', async () => {
+    const { safeDisconnectSigner } = await import('@/utils/connection/evm/walletconnect');
+    const then = vi.fn((resolve: () => void) => resolve());
+    await expect(safeDisconnectSigner({ disconnect: () => ({ then }) })).resolves.toBeUndefined();
+    expect(then).toHaveBeenCalledOnce();
+  });
+
   it('safeDisconnectSigner swallows rejected disconnect promises', async () => {
     const { safeDisconnectSigner } = await import('@/utils/connection/evm/walletconnect');
     const signer = {

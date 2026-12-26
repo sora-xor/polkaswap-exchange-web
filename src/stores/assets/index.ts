@@ -305,7 +305,7 @@ export const useAssetsStore = defineStore('assets', {
         if (!address) return undefined;
 
         const walletStore = useWalletStore();
-        const accountAsset = walletStore.accountAssetsAddressTable?.[address] as Nullable<RegisteredAccountAsset>;
+        const accountAsset = walletStore.accountAssetsAddressTable?.[address];
         const asset =
           walletStore.assetsDataTable?.[address] ??
           (walletStore.assets?.find((item) => item.address === address) as Nullable<Asset>) ??
@@ -315,11 +315,10 @@ export const useAssetsStore = defineStore('assets', {
         if (!asset) return null;
 
         const registered = state.registeredAssets?.[asset.address] || {};
-        const { balance } = accountAsset || {};
 
         return {
           ...asset,
-          balance,
+          balance: accountAsset?.balance,
           externalAddress: registered.address,
           externalBalance: ZeroStringValue,
           externalDecimals: registered.decimals,

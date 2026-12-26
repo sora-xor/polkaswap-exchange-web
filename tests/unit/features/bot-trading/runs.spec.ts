@@ -63,8 +63,8 @@ describe('bot run host', () => {
       id: 'running',
       status: 'running',
       equity: [
-        { timestamp: 1, value: '10' },
-        { timestamp: 2, value: '10.5' },
+        { timestamp: 1, value: '10', benchmark: '10' },
+        { timestamp: 2, value: '10.5', benchmark: '10' },
       ],
     });
     const state = trading([
@@ -94,16 +94,16 @@ describe('bot run host', () => {
     expect(
       runReturnPercent({
         equity: [
-          { timestamp: 1, value: '0' },
-          { timestamp: 2, value: '1' },
+          { timestamp: 1, value: '0', benchmark: '0' },
+          { timestamp: 2, value: '1', benchmark: '0' },
         ],
       })
     ).toBeNull();
     expect(
       runReturnPercent({
         equity: [
-          { timestamp: 1, value: '3' },
-          { timestamp: 2, value: '2.9' },
+          { timestamp: 1, value: '3', benchmark: '3' },
+          { timestamp: 2, value: '2.9', benchmark: '3' },
         ],
       })
       // Rounded like the bot page's net return, so both places show the same number.

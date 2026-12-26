@@ -13,7 +13,10 @@ import type { RealtimeProfile } from '@/services/realtime';
 
 export type BridgeRealtimeStoreLike = BridgeStateStoreLike &
   Pick<BridgeState, 'connector'> & {
-    $subscribe: (callback: (mutation: unknown, state: BridgeState) => void, options?: unknown) => () => void;
+    $subscribe: (
+      callback: (mutation: unknown, state: BridgeState) => void,
+      options?: { detached?: boolean; flush?: 'pre' | 'post' | 'sync' }
+    ) => () => void;
     setSignTxDialogVisibility: (visible: boolean) => void;
     updateExternalBalance: () => Promise<void>;
     updateExternalMinBalance: () => Promise<void>;

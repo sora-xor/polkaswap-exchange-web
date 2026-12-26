@@ -1128,12 +1128,10 @@ export class SubBridgeHistory extends SubNetworksConnector {
 
       for (const [extrinsicIndex, extrinsic] of extrinsics.entries()) {
         try {
-          if (
-            !(
-              extrinsic.method.section === 'xcmPallet' &&
-              ['reserveTransferAssets', 'limitedReserveTransferAssets'].includes(extrinsic.method.method)
-            )
-          )
+          if (!(
+            extrinsic.method.section === 'xcmPallet' &&
+            ['reserveTransferAssets', 'limitedReserveTransferAssets'].includes(extrinsic.method.method)
+          ))
             continue;
 
           const [dest, beneficiary] = extrinsic.args;
@@ -1149,6 +1147,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
           const signer = extrinsic.signer.toString();
           const extrinsicEvents = await getBlockEventsByTxIndex(blockId, extrinsicIndex, this.externalApi);
           const feeEvent = extrinsicEvents.find((e) => isTransactionFeePaid(e));
+          if (!feeEvent) continue;
 
           history.externalNetworkFee = feeEvent.event.data[1].toString();
           history.externalBlockId = blockId;
@@ -1185,14 +1184,19 @@ export class SubBridgeHistory extends SubNetworksConnector {
     const blocksRange = 10;
     const endSearch = isOutgoing ? startSearch + blocksRange : startSearch - blocksRange;
 
-    for (let relaychainBlockHeight = startSearch; relaychainBlockHeight !== endSearch; ) {
+    for (let relaychainBlockHeight = startSearch; relaychainBlockHeight !== endSearch;) {
       const blockId = await api.system.getBlockHash(relaychainBlockHeight, relaychainApi);
       const events = await api.system.getBlockEvents(blockId, relaychainApi);
 
       for (const e of events) {
         if (!isParaInclusion(e)) continue;
 
-        const { descriptor } = e.event.data[0];
+        const receipt = e.event.data[0];
+        if (!isRecord(receipt) || !isRecord(receipt.descriptor)) throw new Error('Missing candidate descriptor');
+        const { descriptor } = receipt;
+        if (!isRecord(descriptor.paraId) || typeof descriptor.paraId.toNumber !== 'function' || !descriptor.paraHead) {
+          throw new Error('Invalid candidate descriptor');
+        }
 
         const descriptorParaId = descriptor.paraId.toNumber();
         const paraId = network.getParachainId();
@@ -1237,6 +1241,7 @@ export class SubBridgeHistory extends SubNetworksConnector {
         const parachainBlockHeight = await api.system.getBlockNumber(parachainBlockId, externalApi);
         const signer = extrinsic.signer.toString();
         const feeEvent = extrinsicEvents.find((e) => isTransactionFeePaid(e));
+        if (!feeEvent) continue;
 
         history.externalNetworkFee = feeEvent.event.data[1].toString();
         history.externalBlockId = parachainBlockId;

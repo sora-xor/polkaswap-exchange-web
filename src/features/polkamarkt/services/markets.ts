@@ -32,6 +32,7 @@ type FetchPolkamarktMarketsOptions = {
   api?: ApiPromise | null;
   endpoint?: string;
   limit?: number;
+  signal?: AbortSignal;
 };
 
 const MarketsQuery = gql<MarketsResponse>`
@@ -216,8 +217,13 @@ async function requestMarkets(query: typeof MarketsQuery, limit: number): Promis
 export async function fetchPolkamarktMarkets(
   options: FetchPolkamarktMarketsOptions | number = 48
 ): Promise<PolkamarktMarket[]> {
-  const { api, endpoint, limit } =
-    typeof options === 'number' ? { api: undefined, endpoint: undefined, limit: options } : { limit: 48, ...options };
+  const {
+    api,
+    endpoint,
+    limit = 48,
+    signal,
+  }: FetchPolkamarktMarketsOptions = typeof options === 'number' ? { limit: options } : options;
+  if (signal?.aborted) return [];
   let indexedMarkets: PolkamarktMarket[] = [];
   let indexerError: unknown;
 
@@ -229,6 +235,7 @@ export async function fetchPolkamarktMarkets(
       latestQueryError = error;
     }
 
+    if (signal?.aborted) return [];
     if (latestQueryError || !indexedMarkets.length) {
       try {
         indexedMarkets = await requestMarkets(LegacyMarketsQuery, limit);
@@ -240,25 +247,30 @@ export async function fetchPolkamarktMarkets(
     indexerError = error;
   }
 
-  let runtimeMarkets: PolkamarktMarket[] = [];
+  if (signal?.aborted) return [];
+  // An empty storage response is authoritative. Only a missing or failed read needs a second provider.
+  let runtimeMarkets: PolkamarktMarket[] | undefined;
   if (api) {
     try {
       runtimeMarkets = await fetchRuntimePolkamarktMarkets(api);
     } catch (error) {
+      if (signal?.aborted) return [];
       console.warn('Polkamarkt runtime markets are unavailable.', error);
     }
   }
-  if (!runtimeMarkets.length && endpoint) {
+  if (runtimeMarkets === undefined && endpoint) {
     try {
-      runtimeMarkets = await fetchReadOnlyRuntimePolkamarktMarkets(endpoint);
+      runtimeMarkets = await fetchReadOnlyRuntimePolkamarktMarkets(endpoint, signal);
     } catch (error) {
+      if (signal?.aborted) return [];
       console.warn('Read-only Polkamarkt runtime markets are unavailable.', error);
     }
   }
 
-  if (indexerError && !indexedMarkets.length && !runtimeMarkets.length) {
+  if (signal?.aborted) return [];
+  if (indexerError && !indexedMarkets.length && !runtimeMarkets?.length) {
     throw indexerError;
   }
 
-  return mergePolkamarktMarkets(indexedMarkets, runtimeMarkets);
+  return mergePolkamarktMarkets(indexedMarkets, runtimeMarkets ?? []);
 }

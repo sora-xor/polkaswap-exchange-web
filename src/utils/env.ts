@@ -9,12 +9,12 @@
  */
 export function shouldRenderOfflineShell(): boolean {
   if (typeof window !== 'undefined') {
-    if ((window as Record<string, unknown>).__PS_FORCE_ONLINE__ === true) {
+    if (window.__PS_FORCE_ONLINE__ === true) {
       return false;
     }
 
     try {
-      if ((window as Window).__PS_IPFS_CHECK__) {
+      if (window.__PS_IPFS_CHECK__) {
         return true;
       }
 

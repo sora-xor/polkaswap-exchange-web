@@ -66,6 +66,18 @@ A resolved market sends every thread to its result.
   date. They are possibilities, not a forecast, and have no prices or probabilities
   of their own.
 
+### Market connection lifecycle
+
+The board reads the indexer immediately and reuses the selected SORA v2 connection
+for runtime data. An empty successful runtime response completes the read. Allow
+eight seconds for the app to connect before opening a temporary reader. A failed
+or unsupported runtime query can also use that reader. It closes after the read,
+after 15 seconds, on a node change or when leaving the board. The shared connection
+belongs to the app and stays open.
+
+Run `yarn typecheck:app` for TypeScript and TSX in `src`, including SDK declarations.
+Use the production build and browser checks for the Vue pages.
+
 ### Probability data contract
 
 Both Polkaswap and the standalone Polkamarkt app treat `probability` as a

@@ -182,7 +182,7 @@ export const useSwapStore = defineStore('swap', () => {
     );
   });
 
-  const resolveStore = (): ReturnType<typeof createStoreApi> => useSwapStore();
+  const resolveStore = () => useSwapStore();
   let store: ReturnType<typeof createStoreApi>;
 
   function updateTokenSubscription(direction: 'from' | 'to') {

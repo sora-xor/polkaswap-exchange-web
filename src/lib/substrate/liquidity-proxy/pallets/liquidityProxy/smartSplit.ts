@@ -335,7 +335,7 @@ export const newSmartSplit = (
 
   const aggregationResult = aggregator.aggregateLiquidity(amount);
 
-  const rewards = [];
+  const rewards: LPRewardsInfo[] = [];
 
   for (const [source, [income, outcome]] of aggregationResult.swapInfo.entries()) {
     const sourceRewards = LiquidityRegistry.checkRewards(source)(

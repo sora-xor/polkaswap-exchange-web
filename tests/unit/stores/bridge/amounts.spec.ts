@@ -175,6 +175,19 @@ describe('bridge amount helpers', () => {
     ).toBe('');
   });
 
+  it('preserves the exact FPNumber denominator supplied by the Web3 store', () => {
+    expect(
+      calculateBridgeReceivedAmount({
+        value: '2',
+        externalTransferFee: '0',
+        externalDecimals: 18,
+        isEthDenominatedAsset: true,
+        isSoraToEvm: true,
+        denominator: new FPNumber('1.000000000000000001'),
+      })
+    ).toBe('2.000000000000000002');
+  });
+
   it('applies ETH bridge denomination when deriving counter amounts', () => {
     const fee = FPNumber.fromNatural(1).toCodecString();
 

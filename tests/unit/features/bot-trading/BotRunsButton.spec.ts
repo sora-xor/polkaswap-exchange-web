@@ -69,7 +69,12 @@ beforeEach(async () => {
   mocks.connect.mockReset();
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/swap', component: {} }, ...botTradingRoutes.map((route) => ({ ...route, component: {} }))],
+    routes: [
+      { path: '/swap', component: {} },
+      ...botTradingRoutes.map((route) =>
+        route.redirect ? route : { path: route.path, name: route.name, component: {} }
+      ),
+    ],
   });
   await router.push('/swap');
   await router.isReady();

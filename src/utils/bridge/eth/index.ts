@@ -58,10 +58,8 @@ const ethBridge: EthBridge = new Bridge({
   beforeTransactionSign: (signerApi, mode) => resolveBridgeStore().beforeTransactionSign(signerApi, mode),
   // custom
   getBridgeHistoryInstance: () => resolveBridgeStore().getEthBridgeHistoryInstance() as Promise<EthBridgeHistory>,
-  signExternalOutgoing: (id, recordSubmission) =>
-    resolveBridgeStore().signEthBridgeOutgoingEvm(id, recordSubmission) as Promise<unknown>,
-  signExternalIncoming: (id, recordSubmission) =>
-    resolveBridgeStore().signEthBridgeIncomingEvm(id, recordSubmission) as Promise<unknown>,
+  signExternalOutgoing: (id, recordSubmission) => resolveBridgeStore().signEthBridgeOutgoingEvm(id, recordSubmission),
+  signExternalIncoming: (id, recordSubmission) => resolveBridgeStore().signEthBridgeIncomingEvm(id, recordSubmission),
 });
 
 export default ethBridge;

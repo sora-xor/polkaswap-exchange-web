@@ -14,13 +14,14 @@ const getWalletStore = async () => {
   return useWalletStore();
 };
 
-const buildInitialState = (): RouterState => ({
-  current: null,
-  currentParams: {},
-  prev: null,
-  prevParams: {},
-  loading: false,
-});
+const buildInitialState = () =>
+  ({
+    current: null,
+    currentParams: {},
+    prev: null,
+    prevParams: {},
+    loading: false,
+  }) satisfies RouterState;
 
 const normalizeRouteName = (value?: Nullable<string>): Nullable<string> =>
   typeof value === 'string' && value.length > 0 ? value : null;

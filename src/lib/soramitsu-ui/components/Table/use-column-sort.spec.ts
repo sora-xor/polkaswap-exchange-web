@@ -1,5 +1,6 @@
+import { ref, shallowReactive, toRaw } from 'vue';
 import { describe, test, expect, beforeEach } from 'vitest';
-import { useColumnSort } from '@soramitsu-ui/ui/components/Table/use-column-sort';
+import { useColumnSort } from './use-column-sort';
 import type { TableColumnApi, TableRow } from '@soramitsu-ui/ui/components';
 import type { Ref } from 'vue';
 

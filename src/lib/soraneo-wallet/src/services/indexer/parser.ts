@@ -239,7 +239,7 @@ const getTransactionBlockHeight = (tx: HistoryElement): number => {
 
 const getTransactionBlockId = (tx: HistoryElement): string => getStringField(tx.blockHash);
 
-const isModuleMethod = (item: HistoryElementBatchCall, module: string, method: string) =>
+const isModuleMethod = (item: HistoryElementBatchCall | HistoryElement, module: string, method: string) =>
   isNonEmptyString(item.module) &&
   isNonEmptyString(item.method) &&
   insensitive(item.module) === insensitive(module) &&
@@ -270,11 +270,7 @@ const getTransactionOperationType = (tx: HistoryElement): Nullable<Operation> =>
   }
 
   const operationGetter = getOr(ObjectInit, [insensitive(module), insensitive(method)], OperationsMap);
-  const operationData = isModuleMethod(
-    tx as HistoryElementBatchCall,
-    ModuleNames.Utility,
-    ModuleMethods.UtilityBatchAll
-  )
+  const operationData = isModuleMethod(tx, ModuleNames.Utility, ModuleMethods.UtilityBatchAll)
     ? calls
     : (data as any) || calls;
 
@@ -491,8 +487,7 @@ const normalizeSubNetwork = (value: unknown): SubNetwork | undefined => {
     : firstString({ value }, ['value']);
 
   return Object.values(SubNetworkId).find((item) => item.toLowerCase() === network.toLowerCase()) as
-    | SubNetwork
-    | undefined;
+    SubNetwork | undefined;
 };
 
 const isSubBridgeProxyData = (data: unknown): boolean => {
@@ -563,7 +558,7 @@ type MintOrBurnData = {
 };
 
 const getBatchMintOrBurnData = (transaction: HistoryElement, method: string): Nullable<MintOrBurnData> => {
-  if (!isModuleMethod(transaction as HistoryElementBatchCall, ModuleNames.Utility, ModuleMethods.UtilityBatchAll)) {
+  if (!isModuleMethod(transaction, ModuleNames.Utility, ModuleMethods.UtilityBatchAll)) {
     return null;
   }
 

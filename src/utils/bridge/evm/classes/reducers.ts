@@ -91,7 +91,7 @@ export class EvmBridgeOutgoingReducer extends EvmBridgeReducer {
 
     if (tx.txId) return;
     // transaction not signed
-    await this.beforeSign(id);
+    await this.beforeSign(id, evmBridgeApi);
     const asset = this.getAssetByAddress(tx.assetAddress as string) as RegisteredAccountAsset;
     await evmBridgeApi.transfer(asset, tx.to as string, tx.amount as string, tx.externalNetwork as EvmNetwork, id);
     // update history to change tx status in ui
@@ -109,6 +109,7 @@ export class EvmBridgeOutgoingReducer extends EvmBridgeReducer {
     const requestEvent = transactionEvents.find((e) =>
       evmBridgeApi.api.events.bridgeProxy.RequestStatusUpdate.is(e.event)
     );
+    if (!requestEvent) throw new Error('Unable to find "bridgeProxy.RequestStatusUpdate" event');
     const hash = requestEvent.event.data[0].toString();
 
     this.updateTransactionParams(id, { hash });

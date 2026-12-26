@@ -10,8 +10,8 @@ export type ExplorerRequestOptions = { requestPolicy?: 'network-only'; retryPend
 
 export type ExplorerClient = Client & { supportsSubscriptions?: boolean };
 export type CreateExplorerClientFn = (url: string) => ExplorerClient;
-export type GetStatusFn = () => ConnectionStatus;
-export type SetStatusFn = (status: ConnectionStatus) => Promise<void>;
+export type GetStatusFn = () => ConnectionStatus | undefined;
+export type SetStatusFn = (status: ConnectionStatus) => Promise<void> | undefined;
 export type GetEndpointFn = () => Nullable<string>;
 
 const REQUEST_RETRY_LIMIT = 2;
@@ -91,8 +91,12 @@ export default class BaseExplorer {
       const isNetworkError = !!payload.error?.networkError;
       const isLastAttempt = attempt === REQUEST_RETRY_LIMIT;
       const errors = payload.error?.graphQLErrors;
-      if (retryPendingCore && !isNetworkError && errors?.length &&
-          errors.every((error) => error.extensions?.code === 'STATS_CORE_NOT_READY')) {
+      if (
+        retryPendingCore &&
+        !isNetworkError &&
+        errors?.length &&
+        errors.every((error) => error.extensions?.code === 'STATS_CORE_NOT_READY')
+      ) {
         this.handlePayloadStatus(payload);
         if (isLastAttempt) throw new StatsCoreNotReadyError('Current indexer prices are being refreshed');
         await new Promise((resolve) => setTimeout(resolve, 1_000 * (attempt + 1)));

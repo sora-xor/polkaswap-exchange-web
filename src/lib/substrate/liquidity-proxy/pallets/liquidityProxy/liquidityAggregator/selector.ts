@@ -83,8 +83,8 @@ export class Selector {
    * If the source has the precision limit and `amount` is less than precision - this source is used only if there are no other candidates even if it has the best price.
    */
   public selectChunk(amount: FPNumber, aggregation: Aggregation): [LiquiditySourceTypes, SwapChunk] {
-    let candidates = [];
-    let delayed = null;
+    let candidates: LiquiditySourceTypes[] = [];
+    let delayed: LiquiditySourceTypes | null = null;
     let max = FPNumber.ZERO;
 
     for (const [source, discreteQuotation] of this.liquidityQuotations.entries()) {

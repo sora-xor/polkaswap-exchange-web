@@ -30,11 +30,11 @@ const extractBalance = (
   asset: AssetWithBalance,
   balanceType: BalanceType = BalanceType.Transferable
 ): Nullable<CodecString> => {
-  const balance = (asset as AccountAsset)?.balance;
+  const balance = asset?.balance;
   if (!balance) return null;
 
   if (balanceType === BalanceType.Transferable) return balance.transferable ?? null;
-  return (balance as Record<string, CodecString | undefined>)[balanceType] ?? null;
+  return balance[balanceType] ?? null;
 };
 
 /**

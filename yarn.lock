@@ -1409,6 +1409,26 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@maxim_mazurok/gapi.client.discovery-v1@npm:latest":
+  version: 0.7.20200806
+  resolution: "@maxim_mazurok/gapi.client.discovery-v1@npm:0.7.20200806"
+  dependencies:
+    "@types/gapi.client": "npm:*"
+    "@types/gapi.client.discovery-v1": "npm:*"
+  checksum: 10c0/b901dc2bcaeeb5c9761411412148efdf9f3e48d1901e3dcdf9a46eb07c330cc3c8adbf7a912475f518ebfbec8d8b4ca7c0a446aa46d8fb7a447e693ba03bbd7d
+  languageName: node
+  linkType: hard
+
+"@maxim_mazurok/gapi.client.drive-v3@npm:latest":
+  version: 0.5.20261215
+  resolution: "@maxim_mazurok/gapi.client.drive-v3@npm:0.5.20261215"
+  dependencies:
+    "@types/gapi.client": "npm:*"
+    "@types/gapi.client.discovery-v1": "npm:*"
+  checksum: 10c0/604e24e0a0402db3a19b536cac74143bf47ec54366a65821864b48d67556dbbe05e7ecd9dd41bbb4bbc447767fdc9862337a394b4ddb7b6db29b4b1ca48148d5
+  languageName: node
+  linkType: hard
+
 "@metamask/object-multiplex@npm:^1.1.0":
   version: 1.3.0
   resolution: "@metamask/object-multiplex@npm:1.3.0"
@@ -2094,7 +2114,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@polkadot/api@npm:16.5.6":
+"@polkadot/api@npm:16.5.6, @polkadot/api@npm:^16.5.3":
   version: 16.5.6
   resolution: "@polkadot/api@npm:16.5.6"
   dependencies:
@@ -2116,6 +2136,24 @@ __metadata:
     rxjs: "npm:^7.8.1"
     tslib: "npm:^2.8.1"
   checksum: 10c0/d3a78f6a6f37e9541fdf65d5f3bc3a2c57f23237771d533a2bf139a1de8d4f7259c5fb37aa8d25b81a3140386e4626acc21180de66664f8070339fa301bd19c2
+  languageName: node
+  linkType: hard
+
+"@polkadot/extension-inject@npm:^0.62.6":
+  version: 0.62.6
+  resolution: "@polkadot/extension-inject@npm:0.62.6"
+  dependencies:
+    "@polkadot/api": "npm:^16.5.3"
+    "@polkadot/rpc-provider": "npm:^16.5.3"
+    "@polkadot/types": "npm:^16.5.3"
+    "@polkadot/util": "npm:^13.5.9"
+    "@polkadot/util-crypto": "npm:^13.5.9"
+    "@polkadot/x-global": "npm:^13.5.9"
+    tslib: "npm:^2.8.1"
+  peerDependencies:
+    "@polkadot/api": "*"
+    "@polkadot/util": "*"
+  checksum: 10c0/616ff37e7a556c1825c2230d5d36eeea24858cb6f5539c2c871e6e1c79f0eeb62c9bbe032761b3068d8813ed77f7872ea1607ade96a1885a67fee2b6c0176d80
   languageName: node
   linkType: hard
 
@@ -2407,7 +2445,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@polkadot/types@npm:16.5.6":
+"@polkadot/types@npm:16.5.6, @polkadot/types@npm:^16.5.3":
   version: 16.5.6
   resolution: "@polkadot/types@npm:16.5.6"
   dependencies:
@@ -2634,6 +2672,15 @@ __metadata:
   dependencies:
     tslib: "npm:^2.8.0"
   checksum: 10c0/323d966ca45de68bd12cd53c39579d4df9fa5faa50c93f7f988b9e3526362400935e8cb40f37201b896795661f4c52cba7e7f5937bf1c6d972c25ab5eee8cfd5
+  languageName: node
+  linkType: hard
+
+"@polkadot/x-global@npm:^13.5.9":
+  version: 13.5.9
+  resolution: "@polkadot/x-global@npm:13.5.9"
+  dependencies:
+    tslib: "npm:^2.8.0"
+  checksum: 10c0/46c2aca9897c645f3016057f7309008dc0cb3ec087311bc3180e937ea81fdfb56fe0c43385db2c4236edfabc410499e9eb73b5da8db1057741614734cac253fd
   languageName: node
   linkType: hard
 
@@ -4199,6 +4246,45 @@ __metadata:
   version: 0.0.33
   resolution: "@types/filewriter@npm:0.0.33"
   checksum: 10c0/363ef9a658a961ceae04f52934562e4ebdcdc3a2564dd8544f593d77113c16574938b6ba4fea0bee418c37bda0668c1e03dfedb6adf00d55853f51fb3a59247b
+  languageName: node
+  linkType: hard
+
+"@types/gapi.client.discovery-v1@npm:*":
+  version: 0.0.4
+  resolution: "@types/gapi.client.discovery-v1@npm:0.0.4"
+  dependencies:
+    "@maxim_mazurok/gapi.client.discovery-v1": "npm:latest"
+  checksum: 10c0/52df0216b67cd40b97de9334fbcca4be5eae47ec8fd8159d5e2a9e0bc3ad4ea365ffde60f6ce9095e7082f68a884cade0e9c627e66284123e383d93ce8a2651d
+  languageName: node
+  linkType: hard
+
+"@types/gapi.client.drive-v3@npm:0.0.5":
+  version: 0.0.5
+  resolution: "@types/gapi.client.drive-v3@npm:0.0.5"
+  dependencies:
+    "@maxim_mazurok/gapi.client.drive-v3": "npm:latest"
+  checksum: 10c0/5a4fa955a8769c60c84cf6395635e2f82d9d8072799960d924a3aeb5d5cf8241bc825cd46372c4bd9c1f48573412feb47a4d485ea5ee34844e2abbd5e71d020a
+  languageName: node
+  linkType: hard
+
+"@types/gapi.client@npm:*":
+  version: 1.0.8
+  resolution: "@types/gapi.client@npm:1.0.8"
+  checksum: 10c0/5b9a26ad4ae7d915c7711ee0084dddcc9d143c9f8ff4b7aba8811f8e94af0140639e9093ada17f8146c3a07f9a189c72fb9ae29d4c8108e330a65de3319a32f8
+  languageName: node
+  linkType: hard
+
+"@types/gapi@npm:0.0.47":
+  version: 0.0.47
+  resolution: "@types/gapi@npm:0.0.47"
+  checksum: 10c0/014d7326b6182d260c33ae5b7317d7c0271263dde83b9d24fccd78481dce8877f0ec7a110467a626bf9e1c0b73f2b1935c31f5ef66f71f1328ae0926f6e8b0fe
+  languageName: node
+  linkType: hard
+
+"@types/google.accounts@npm:0.0.18":
+  version: 0.0.18
+  resolution: "@types/google.accounts@npm:0.0.18"
+  checksum: 10c0/c8769e1061e6809ad6fcd613f8c08b22a428bab7b3385002151fba6fea4444aaee30aee3d033bb5c75ea5dccbd3af5e38d04811f8737a77c2997566dabc21a49
   languageName: node
   linkType: hard
 
@@ -10936,6 +11022,7 @@ __metadata:
     "@open-web3/orml-type-definitions": "npm:1.1.4"
     "@playwright/test": "npm:^1.65.1"
     "@polkadot/api": "npm:16.5.6"
+    "@polkadot/extension-inject": "npm:0.62.6"
     "@polkadot/keyring": "npm:14.0.3"
     "@polkadot/networks": "npm:14.0.3"
     "@polkadot/rpc-provider": "patch:@polkadot/rpc-provider@npm:16.5.6#./.yarn/patches/@polkadot-rpc-provider-npm-16.5.6-subscriptions-failed-calls.patch"
@@ -10947,6 +11034,9 @@ __metadata:
     "@rollup/plugin-inject": "npm:5.0.5"
     "@sora/sora-pay": "file:./vendor/sora-pay/sora-pay-0.2.2.tgz"
     "@tonconnect/ui": "npm:2.4.4"
+    "@types/gapi": "npm:0.0.47"
+    "@types/gapi.client.drive-v3": "npm:0.0.5"
+    "@types/google.accounts": "npm:0.0.18"
     "@types/jsdom": "npm:^27.0.0"
     "@types/lodash": "npm:^4.17.27"
     "@types/node": "npm:26.6.6"

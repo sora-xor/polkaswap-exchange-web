@@ -14,7 +14,7 @@ declare global {
   }
 
   interface WindowEventMap {
-    'eip6963:announceProvider': CustomEvent;
+    'eip6963:announceProvider': CustomEvent<EIP6963ProviderDetail>;
   }
 }
 

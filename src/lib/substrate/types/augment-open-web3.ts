@@ -1,10 +1,2 @@
-import type { ObservableMap } from 'mobx';
-
-declare module '@open-web3/api-mobx' {
-  export type StorageDoubleMap<Key1, Key2, T> = {
-    (key1: Key1, key2: Key2): T | null;
-    entries: () => ObservableMap<string, T>;
-  };
-}
-
-export {};
+/** The installed api-mobx version supplies its own double-map declaration. */
+export type { StorageDoubleMap } from '@open-web3/api-mobx';

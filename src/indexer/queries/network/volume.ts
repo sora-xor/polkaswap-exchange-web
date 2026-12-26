@@ -1,5 +1,5 @@
 import { FPNumber } from '@/lib/substrate/math';
-import { gql, type TypedDocumentNode } from '@urql/core';
+import { gql } from '@urql/core';
 import { Kind, print, visit } from 'graphql';
 
 import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
@@ -123,7 +123,7 @@ const blocksQuery = gql<ConnectionQueryResponse<Block>>`
 `;
 
 /** Select the creation field only for the mainnet counter read; fees, volume and other networks keep their schema. */
-function withAccountCreations<T>(query: TypedDocumentNode<T>): TypedDocumentNode<T> {
+function withAccountCreations<T>(query: ReturnType<typeof gql<T>>) {
   return gql<T>(
     print(
       visit(query, {
@@ -209,7 +209,7 @@ function amount(row: Block, fees: boolean): FPNumber {
 
 /** Read only complete connections. Reject cyclic cursors, failed pages and work beyond the range budget. */
 async function pages<T>(
-  fetchPage: (cursor: string | null) => Promise<ConnectionQueryResponse<T>['data'] | null>,
+  fetchPage: (cursor: string | null) => Promise<Nullable<ConnectionQueryResponse<T>['data']>>,
   permit: () => boolean
 ): Promise<T[]> {
   const result: T[] = [];

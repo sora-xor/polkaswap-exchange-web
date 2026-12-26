@@ -195,7 +195,7 @@ ${content}
     expectedId?: string
   ): Promise<string> {
     try {
-      const request = gapi.client.request<{ id?: string; error?: unknown }>({
+      const request = gapi.client.request({
         path,
         method,
         params: { uploadType: 'multipart', fields: 'id' },
@@ -204,9 +204,10 @@ ${content}
         },
         body,
       });
-      const response = await request;
+      const response: { status?: number; result?: { id?: unknown; error?: unknown } } = await request;
       const id = response.result?.id;
       if (
+        typeof response.status !== 'number' ||
         response.status < 200 ||
         response.status >= 300 ||
         !Number.isInteger(response.status) ||

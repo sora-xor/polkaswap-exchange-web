@@ -41,7 +41,7 @@ export const monthsShort = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'Au
 export const daysNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 export const TIME_POINTS: string[] = (() => {
-  const res = [];
+  const res: string[] = [];
 
   for (let i = 0; i < 24; i++) {
     const hour = i < 10 ? `0${i}` : i;

@@ -196,7 +196,7 @@ describe('QuantStudySummary', () => {
     expect(headline.text()).toBe('-0.01%');
     expect(headline.classes()).toContain('down');
     expect(headline.get('g').findAll('circle')).toHaveLength(5);
-    expect(wrapper.getComponent(QuantEquity).exists()).toBe(true);
+    expect(wrapper.findComponent(QuantEquity).exists()).toBe(true);
     await wrapper.setProps({ market: market('0.05'), paused: false });
     expect(headline.text()).toBe('+0.1%');
     expect(headline.classes()).toContain('up');
