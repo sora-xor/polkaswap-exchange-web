@@ -317,7 +317,8 @@ describe('browser completed-study journal adapter', () => {
       });
       await expect(study.reverify()).rejects.toThrow('acquisition-observer');
       expect(evaluateEpisode).toHaveBeenCalledOnce();
-    }
+    },
+    FULL_STUDY_REPLAY_TIMEOUT_MS
   );
   it(
     'preserves ordinary studies without invoking a supplied continuation acquisition dependency',

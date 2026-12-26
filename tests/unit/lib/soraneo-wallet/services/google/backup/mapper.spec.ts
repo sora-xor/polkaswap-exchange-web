@@ -54,7 +54,8 @@ function backup(overrides: Partial<DecryptedBackupAccount> = {}): DecryptedBacku
   };
 }
 
-describe('BackupAccountMapper', () => {
+// Keep real key derivation and encrypted JSON round trips on the same budget as mnemonic recovery.
+describe('BackupAccountMapper', { timeout: 120_000 }, () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -69,7 +70,7 @@ describe('BackupAccountMapper', () => {
       recovered.decodePkcs8(password);
       expect(recovered.address).toBe(expected.address);
     }
-  }, 120_000);
+  });
 
   it('accepts the selected account in another SS58 prefix', () => {
     const expected = keyring.createFromUri(DEV_PHRASE);

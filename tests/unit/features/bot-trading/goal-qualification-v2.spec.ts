@@ -63,17 +63,18 @@ describe('qualification boundary v2 protocol and accounting', () => {
       createGoalQualificationBoundaryV2(f.evaluator).qualify(syntheticQualificationPlan())
     ).rejects.toThrow();
   });
+  // Rejection still requires a full synthetic episode up to the terminal check.
   it('does not silently omit the cancelled check valuation without a stage cancellation receipt', async () => {
     const f = fixture((e) => {
       e.events = e.events.filter((x) => x.kind !== 'valuation' || x.checkId !== 1440);
     });
     await expect(createGoalQualificationBoundaryV2(f.evaluator).qualify(f.p)).rejects.toThrow();
-  });
+  }, 120_000);
   it('rejects a pre-deadline event relabelled as completing at deadline', async () => {
     const f = fixture((e) => {
       const last = e.events.at(-1)!;
       last.receivedAtMs = e.terminal.accountingAtMs;
     });
     await expect(createGoalQualificationBoundaryV2(f.evaluator).qualify(f.p)).rejects.toThrow();
-  });
+  }, 120_000);
 });

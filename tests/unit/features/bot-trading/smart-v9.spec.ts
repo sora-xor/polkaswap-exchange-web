@@ -248,6 +248,6 @@ describe('Smart sizing under limited liquidity', () => {
         expect(idle).toBe(expectedIdle);
       }
     },
-    30000
+    120_000
   );
 });

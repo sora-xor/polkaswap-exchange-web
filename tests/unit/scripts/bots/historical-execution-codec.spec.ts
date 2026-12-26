@@ -49,7 +49,7 @@ function fixture(
   methodIndex = 3,
   custom = false,
   extraExtension?: string,
-  extensionOverrides: Record<number, { identifier?: string; type?: number; additionalSigned?: number }> = {}
+  extensionOverrides: Partial<Record<number, { identifier?: string; type?: number; additionalSigned?: number }>> = {}
 ) {
   const registry = new TypeRegistry(BLOCK);
   const definitions: Array<Record<string, unknown>> = [

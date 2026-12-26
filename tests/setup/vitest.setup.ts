@@ -14,17 +14,17 @@ const ensureWalletRuntime = (module: Record<string, unknown>) => {
   const walletRuntime = mockWalletRuntime(module as Parameters<typeof mockWalletRuntime>[0]);
 
   if (walletRuntime.en == null) {
-    walletRuntime.en = {};
+    Object.assign(walletRuntime, { en: {} });
   }
 
   if (walletRuntime.WALLET_CONSTS == null) {
-    walletRuntime.WALLET_CONSTS = fallbackWalletConsts;
+    Object.assign(walletRuntime, { WALLET_CONSTS: fallbackWalletConsts });
   }
 
   return walletRuntime;
 };
 
-const walletOverrideCache = new WeakMap<Function, Promise<Record<string, unknown>>>();
+const walletOverrideCache = new WeakMap<Function, Promise<ReturnType<typeof ensureWalletRuntime>>>();
 
 enableAutoUnmount(afterEach);
 
@@ -125,6 +125,7 @@ const g = globalThis as typeof globalThis & {
   Notification?: typeof Notification;
   localStorage?: Storage;
   sessionStorage?: Storage;
+  Telegram?: unknown;
 };
 
 // Prevent Lit from printing dev-mode warnings during tests.
@@ -152,7 +153,7 @@ const clearIntervalMock = vi.fn();
 
 g.window.setInterval = intervalMock;
 g.window.clearInterval = clearIntervalMock;
-g.setInterval = intervalMock;
+Object.assign(g, { setInterval: intervalMock });
 g.clearInterval = clearIntervalMock;
 
 function installEventFactory(name: string, domEventType: string): void {
@@ -180,7 +181,7 @@ function installEventFactory(name: string, domEventType: string): void {
       }
     }
 
-    const fallback: Event = {
+    const fallback = {
       type,
       bubbles: params.bubbles ?? false,
       cancelable: params.cancelable ?? false,
@@ -191,10 +192,10 @@ function installEventFactory(name: string, domEventType: string): void {
       },
       stopPropagation() {},
       stopImmediatePropagation() {},
-    } as Event;
+    };
     Object.assign(fallback, params);
-    return fallback;
-  } as unknown as EventConstructor;
+    return fallback as Event;
+  };
 
   (g.window as Record<string, unknown>)[name] = factory;
   if (typeof (g as Record<string, unknown>)[name] !== 'function') {
@@ -450,7 +451,7 @@ if (!g.window.location) {
     pathname: '/',
   } as Location;
 }
-if (!('location' in g)) {
+if (!Reflect.has(g, 'location')) {
   Object.defineProperty(g, 'location', {
     configurable: true,
     get() {

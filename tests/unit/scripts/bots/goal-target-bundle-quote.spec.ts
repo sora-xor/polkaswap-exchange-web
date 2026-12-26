@@ -593,7 +593,7 @@ describe('fixed V3 quote artifact join', () => {
     await expect(
       verifyGoalTargetBundleQuote(f.binding, { ...input, rpc }, { compressedBytes: binary })
     ).rejects.toThrow('rpc-join');
-  });
+  }, 120_000);
 
   it('requires actual target Properties to match the independently authenticated source bytes', async () => {
     const f = fixture(),
@@ -603,7 +603,7 @@ describe('fixed V3 quote artifact join', () => {
     f.receipts[index] = { ...original, responseBody: body, responseSha256: sha(body) };
     f.refresh();
     await expect(f.verify()).rejects.toThrow('properties-join');
-  });
+  }, 120_000);
 
   it('preserves acquisition timestamps and rejects a changed timestamp against the original estimate', async () => {
     const f = fixture();

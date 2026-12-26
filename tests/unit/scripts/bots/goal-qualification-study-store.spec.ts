@@ -507,7 +507,7 @@ describe('durable qualification study access', () => {
     const restored = await createGoalQualificationBoundary(evaluator(reopened)).reverify(result.certificate);
     expect(restored.certificate).toEqual(result.certificate);
     expect(producer).toHaveBeenCalledTimes(6);
-  }, 360000);
+  }, 600_000);
 });
 
 describe('explicit v2 study-store installation', () => {

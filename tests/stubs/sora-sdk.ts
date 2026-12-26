@@ -48,7 +48,7 @@ class StorageNamespace<Key = string> {
 }
 
 export class Storage<Key = string> {
-  private static namespaces = new Map<string, StorageNamespace>();
+  private static namespaces = new Map<string, StorageNamespace<unknown>>();
   private namespace: StorageNamespace<Key>;
 
   constructor(private name = 'sora') {

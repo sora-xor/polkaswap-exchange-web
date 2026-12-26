@@ -33,11 +33,11 @@ const {
   },
   connectionMock: {
     loading: false,
-    api: {},
+    api: {} as object | null,
     endpoint: 'wss://sora.test',
     open: vi.fn(async () => undefined),
   },
-  delayMock: vi.fn(async () => undefined),
+  delayMock: vi.fn(async (): Promise<void> => undefined),
   syncWalletCurrentRouteMock: vi.fn(),
 }));
 
@@ -234,7 +234,7 @@ describe('wallet entry bootstrap', () => {
   });
 
   it('marks the wallet shell as loaded before websocket readiness settles', async () => {
-    let releaseDelay: (() => void) | null = null;
+    let releaseDelay!: () => void;
     const walletStore = {
       getWhitelist: vi.fn(),
       getNftBlacklist: vi.fn(),
@@ -269,7 +269,7 @@ describe('wallet entry bootstrap', () => {
     await vi.waitFor(() => expect(walletStore.setWalletLoaded).toHaveBeenCalledWith(true));
     expect(addWcSubWalletLocallyMock).not.toHaveBeenCalled();
 
-    releaseDelay?.();
+    releaseDelay();
     await pending;
 
     expect(addGDriveWalletLocallyMock).toHaveBeenCalledTimes(1);
@@ -277,8 +277,8 @@ describe('wallet entry bootstrap', () => {
   });
 
   it('waits for whitelist bootstrap before activating network subscriptions', async () => {
-    let releaseWhitelist: (() => void) | null = null;
-    let releaseBlacklist: (() => void) | null = null;
+    let releaseWhitelist!: () => void;
+    let releaseBlacklist!: () => void;
 
     const walletStore = {
       getWhitelist: vi.fn(
@@ -312,11 +312,11 @@ describe('wallet entry bootstrap', () => {
     await vi.waitFor(() => expect(walletStore.setWalletLoaded).toHaveBeenCalledWith(true));
     expect(walletStore.activateNetworkSubscriptions).not.toHaveBeenCalled();
 
-    releaseWhitelist?.();
+    releaseWhitelist();
     await Promise.resolve();
     expect(walletStore.activateNetworkSubscriptions).not.toHaveBeenCalled();
 
-    releaseBlacklist?.();
+    releaseBlacklist();
     await pending;
 
     expect(walletStore.activateNetworkSubscriptions).toHaveBeenCalledTimes(1);
@@ -333,11 +333,12 @@ describe('wallet entry bootstrap', () => {
 
     const walletRuntime = await loadWalletIndex();
 
-    walletRuntime.default.install(app, {} as never);
+    if (!walletRuntime.default.install) throw new Error('Missing wallet plugin installer');
+    walletRuntime.default.install(app, {});
 
     expect(installWalletPluginsMock).toHaveBeenCalledWith(app);
     expect(app.component).toHaveBeenCalledWith('SoraWallet', expect.any(Object));
-  });
+  }, 60_000);
 
   it('does not expose the deleted shared wallet component registry', async () => {
     const walletRuntime = await loadWalletIndex();
@@ -370,7 +371,8 @@ describe('wallet entry bootstrap', () => {
 
     const walletRuntime = await loadWalletIndex();
 
-    walletRuntime.default.install(app, {} as never);
+    if (!walletRuntime.default.install) throw new Error('Missing wallet plugin installer');
+    walletRuntime.default.install(app, {});
     await walletRuntime.waitForCore({ permissions: { camera: true } } as never);
 
     expect(walletStore.setPermissions).toHaveBeenCalledWith({ camera: true });

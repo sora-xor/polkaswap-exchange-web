@@ -208,7 +208,8 @@ async function gapFixture() {
   return data;
 }
 
-describe('causal calibration artifact report', () => {
+// Each case writes and verifies a full 84-episode store before checking its own scenario.
+describe('causal calibration artifact report', { timeout: 120_000 }, () => {
   it('reports gap accounting independently of timely windows, stale skips and expired pending orders', async () => {
     const data = await gapFixture();
     const report = await reportCausalGoalCalibration(data.directory);
@@ -239,7 +240,7 @@ describe('causal calibration artifact report', () => {
     data.registration.sha256 = digest(data.registration.body);
     await data.seal();
     expect((await reportCausalGoalCalibration(data.directory)).coverage.invalid).toBe(84);
-  }, 120_000);
+  });
 
   it('rejects rehashed false timing counts and stale signals relabeled as evaluated', async () => {
     const data = await gapFixture(),
@@ -252,7 +253,7 @@ describe('causal calibration artifact report', () => {
     result.events.find((item) => item.kind === 'signal' && item.signalIndex === 3)!.reason = 'rules';
     await data.seal();
     expect((await reportCausalGoalCalibration(data.directory)).status).toBe('incomplete');
-  }, 120_000);
+  });
 
   it('rejects expiry after the control, at the eligible tie, or attributed to another signal', async () => {
     const data = await gapFixture(),
@@ -277,7 +278,7 @@ describe('causal calibration artifact report', () => {
     timing.timelyPotentialExecutions++;
     await data.seal();
     expect((await reportCausalGoalCalibration(data.directory)).status).toBe('incomplete');
-  }, 120_000);
+  });
 
   it('rejects hypothetical fills after the unchanged 12-second admission limit', async () => {
     const data = await gapFixture(),
@@ -308,7 +309,7 @@ describe('causal calibration artifact report', () => {
     expect(report.status).toBe('incomplete');
     expect(report.diagnostics).toContain('candidate-shared-evidence-mismatch');
     expect(report.candidates).toBeUndefined();
-  }, 120_000);
+  });
 
   it('rejects candidate-specific unchanged-holdings values that fabricate positive excess', async () => {
     const data = await gapFixture(),
@@ -321,7 +322,7 @@ describe('causal calibration artifact report', () => {
     expect(report.coverage.complete).toBe(84);
     expect(report.diagnostics).toContain('candidate-shared-evidence-mismatch');
     expect(report.candidates).toBeUndefined();
-  }, 120_000);
+  });
 
   it('rejects an opening baseline disconnected from its closing state and overlapping hour brackets', async () => {
     const data = await gapFixture(),
@@ -365,7 +366,7 @@ describe('causal calibration artifact report', () => {
     }
     expect(formatCausalCalibrationReport(report)).toContain('independently funded');
     expect(report.qualificationAuthority).toBe(false);
-  }, 120_000);
+  });
 
   it('retains failure and incomplete-prefix diagnostics without producing any aggregate', async () => {
     const { directory, write, results, registration } = await fixture();
@@ -440,7 +441,7 @@ describe('causal calibration artifact report', () => {
     await data.seal();
     await data.write('episodes/0/momentum-breakout.json', data.results[0][1]);
     expect((await reportCausalGoalCalibration(data.directory)).status).toBe('incomplete');
-  }, 120_000);
+  });
 
   it('does not turn positive zero-fill idle revaluation into positive excess or a traded episode', async () => {
     const data = await fixture(),
@@ -490,7 +491,7 @@ describe('causal calibration artifact report', () => {
     result.controlEquity[2].observedAtMs = START;
     await data.seal();
     expect((await reportCausalGoalCalibration(data.directory)).status).toBe('incomplete');
-  }, 120_000);
+  });
 
   it('accepts a target triggered by its first fill only with strict idle outperformance, and rejects fills after a stop', async () => {
     const data = await fixture(),
@@ -514,7 +515,7 @@ describe('causal calibration artifact report', () => {
     result.stoppedAtMs = START;
     result.events.at(-1)!.reason = 'loss';
     expect((await finish()).status).toBe('incomplete');
-  }, 120_000);
+  });
 
   it('keeps post-stop valuation drawdown distinct from the first 10% loss crossing', async () => {
     const data = await fixture(),

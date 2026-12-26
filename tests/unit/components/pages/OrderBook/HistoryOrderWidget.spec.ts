@@ -96,7 +96,7 @@ const orderBookUserOrdersMocks = vi.hoisted(() => ({
   ordersToBeCancelled: { value: [] as LimitOrder[] },
   nodeIsConnected: { value: true },
   currentOrderBook: { value: null as OrderBook | null },
-  subscribeToUserLimitOrders: vi.fn(async () => undefined),
+  subscribeToUserLimitOrders: vi.fn(async (): Promise<void> => undefined),
   unsubscribeFromUserLimitOrders: vi.fn(async () => undefined),
   setOrdersToBeCancelled: vi.fn((orders: LimitOrder[]) => {
     orderBookUserOrdersMocks.ordersToBeCancelled.value = orders;
@@ -120,10 +120,11 @@ vi.mock('@/composables/useOrderBookUserOrders', () => ({
   }),
 }));
 
-const mountWidget = async () => {
-  const module = await import('@/features/misc/components/order-book/HistoryOrderWidget.vue');
+// Resolve the page after its mocks are initialized and before any per-test subscriptions begin.
+const { default: HistoryOrderWidget } = await import('@/features/misc/components/order-book/HistoryOrderWidget.vue');
 
-  return mount(module.default, {
+const mountWidget = () => {
+  return mount(HistoryOrderWidget, {
     global: {
       stubs: {
         'base-widget': { template: '<div class="base-widget"><slot name="title" /><slot /></div>' },
@@ -182,7 +183,7 @@ describe('HistoryOrderWidget.vue', () => {
   it('registers telemetry metadata', async () => {
     usePiniaTelemetryMock.mockClear();
 
-    const wrapper = await mountWidget();
+    const wrapper = mountWidget();
     await flushPromises();
 
     expect(usePiniaTelemetryMock).toHaveBeenCalledTimes(1);
@@ -200,7 +201,7 @@ describe('HistoryOrderWidget.vue', () => {
   });
 
   it('subscribes and unsubscribes from user limit orders on lifecycle events', async () => {
-    const wrapper = await mountWidget();
+    const wrapper = mountWidget();
     await flushPromises();
 
     expect(orderBookUserOrdersMocks.unsubscribeFromUserLimitOrders).toHaveBeenCalledTimes(1);
@@ -216,7 +217,7 @@ describe('HistoryOrderWidget.vue', () => {
     orderBookUserOrdersMocks.subscribeToUserLimitOrders
       .mockReturnValueOnce(new Promise<void>((resolve) => (resolvePrevious = resolve)))
       .mockReturnValueOnce(new Promise<void>((resolve) => (resolveCurrent = resolve)));
-    const wrapper = await mountWidget();
+    const wrapper = mountWidget();
     await flushPromises();
     const vm = wrapper.vm as unknown as { openOrdersLoading: boolean };
     expect(vm.openOrdersLoading).toBe(true);
@@ -237,7 +238,7 @@ describe('HistoryOrderWidget.vue', () => {
     orderBookUserOrdersMocks.subscribeToUserLimitOrders.mockRejectedValueOnce(new Error('subscription failed'));
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    const wrapper = await mountWidget();
+    const wrapper = mountWidget();
     await flushPromises();
 
     const vm = wrapper.vm as unknown as { openOrdersLoading: boolean };
@@ -250,7 +251,7 @@ describe('HistoryOrderWidget.vue', () => {
   it('shows a dedicated connect CTA without clipping class regressions when user is logged out', async () => {
     isLoggedInRef.value = false;
 
-    const wrapper = await mountWidget();
+    const wrapper = mountWidget();
     await flushPromises();
 
     const connectButton = wrapper.find('button.order-book-connect-btn');
@@ -266,7 +267,7 @@ describe('HistoryOrderWidget.vue', () => {
     orderBookUserOrdersMocks.userLimitOrders.value = orders;
     orderBookUserOrdersMocks.ordersToBeCancelled.value = orders;
 
-    const wrapper = await mountWidget();
+    const wrapper = mountWidget();
     await flushPromises();
 
     await (wrapper.vm as unknown as { cancelOrders: (mode: Cancel) => Promise<void> }).cancelOrders(Cancel.multiple);
@@ -282,7 +283,7 @@ describe('HistoryOrderWidget.vue', () => {
     orderBookUserOrdersMocks.userLimitOrders.value = [order];
     orderBookUserOrdersMocks.ordersToBeCancelled.value = [];
 
-    const wrapper = await mountWidget();
+    const wrapper = mountWidget();
     await flushPromises();
 
     await (wrapper.vm as unknown as { cancelOrders: () => Promise<void> }).cancelOrders();
@@ -295,7 +296,7 @@ describe('HistoryOrderWidget.vue', () => {
     const order = createLimitOrder(5);
     orderBookUserOrdersMocks.userLimitOrders.value = [order];
 
-    const wrapper = await mountWidget();
+    const wrapper = mountWidget();
     await flushPromises();
 
     await (wrapper.vm as unknown as { openConfirmCancelDialog: () => Promise<void> }).openConfirmCancelDialog();

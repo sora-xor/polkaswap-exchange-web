@@ -20,6 +20,15 @@ export default mergeConfig(
       testTimeout: 15000,
       hookTimeout: 30000,
       exclude: [...configDefaults.exclude, 'e2e/**'],
+      // Keep imports (including SDK subpaths) on the same entry points as the CommonJS runtime tools.
+      alias: [
+        {
+          // Leave Vite's vendored UI components and WASM initializer in place.
+          find: /^@polkadot\/(?!(?:ui-shared|vue-identicon)(?:\/|$)|wasm-crypto-init$)/,
+          replacement: '@polkadot/',
+          customResolver: (id) => require.resolve(id),
+        },
+      ],
       projects: [
         {
           extends: true,
@@ -34,14 +43,6 @@ export default mergeConfig(
           extends: true,
           test: {
             name: 'unit-scripts',
-            // Keep imports (including SDK subpaths) on the same entry points as the CommonJS runtime tools.
-            alias: [
-              {
-                find: /^@polkadot\//,
-                replacement: '@polkadot/',
-                customResolver: (id) => require.resolve(id),
-              },
-            ],
             include: ['tests/unit/scripts/**/*.spec.ts'],
             environment: 'node',
           },

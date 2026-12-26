@@ -77,10 +77,13 @@ function codecs() {
     registry = new TypeRegistry();
   const decoded = new Metadata(registry, fixture.identity.metadataHex as `0x${string}`);
   const body = decoded.asV14.toJSON() as unknown as { lookup: { types: unknown[] }; pallets: unknown[] };
+  const key = body.lookup.types.length;
+  const properties = key + 1;
+  const reserves = key + 2;
   for (const [id, tuple] of [
-    [33, [4, 4]],
-    [34, [11, 11]],
-    [35, [2, 2]],
+    [key, [4, 4]],
+    [properties, [11, 11]],
+    [reserves, [2, 2]],
   ] as const)
     body.lookup.types.push({ id, type: { path: [], params: [], docs: [], def: { tuple } } });
   body.pallets.push({
@@ -96,14 +99,14 @@ function codecs() {
         {
           name: 'Properties',
           modifier: 'Optional',
-          type: { map: { hashers: ['Blake2_128Concat', 'Blake2_128Concat'], key: 33, value: 34 } },
+          type: { map: { hashers: ['Blake2_128Concat', 'Blake2_128Concat'], key, value: properties } },
           fallback: '0x00',
           docs: [],
         },
         {
           name: 'Reserves',
           modifier: 'Default',
-          type: { map: { hashers: ['Blake2_128Concat', 'Blake2_128Concat'], key: 33, value: 35 } },
+          type: { map: { hashers: ['Blake2_128Concat', 'Blake2_128Concat'], key, value: reserves } },
           fallback: `0x${'00'.repeat(32)}`,
           docs: [],
         },

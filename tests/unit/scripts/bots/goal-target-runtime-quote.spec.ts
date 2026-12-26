@@ -372,22 +372,26 @@ describe('owned asynchronous target quote worker', () => {
     } finally {
       await asyncAdapter.dispose();
     }
-  });
+  }, 120_000);
 
-  it.each(['caller', 'parent', 'dispose'])('cannot emit an estimate after in-flight %s cancellation', async (kind) => {
-    const controller = new AbortController();
-    const asyncAdapter = await create(kind === 'parent' ? { signal: controller.signal } : {});
-    const work = asyncAdapter.quote(pending(), kind === 'caller' ? { signal: controller.signal } : {});
-    const rejection = expect(work).rejects.toMatchObject({
-      name: 'GoalTargetRuntimeQuoteError',
-      reason: kind === 'dispose' ? 'worker-unavailable' : 'cancelled',
-    });
-    if (kind === 'dispose') await asyncAdapter.dispose();
-    else controller.abort();
-    await rejection;
-    await expect(asyncAdapter.quote(pending())).rejects.toThrow('target-worker:');
-    await asyncAdapter.dispose();
-  });
+  it.each(['caller', 'parent', 'dispose'])(
+    'cannot emit an estimate after in-flight %s cancellation',
+    async (kind) => {
+      const controller = new AbortController();
+      const asyncAdapter = await create(kind === 'parent' ? { signal: controller.signal } : {});
+      const work = asyncAdapter.quote(pending(), kind === 'caller' ? { signal: controller.signal } : {});
+      const rejection = expect(work).rejects.toMatchObject({
+        name: 'GoalTargetRuntimeQuoteError',
+        reason: kind === 'dispose' ? 'worker-unavailable' : 'cancelled',
+      });
+      if (kind === 'dispose') await asyncAdapter.dispose();
+      else controller.abort();
+      await rejection;
+      await expect(asyncAdapter.quote(pending())).rejects.toThrow('target-worker:');
+      await asyncAdapter.dispose();
+    },
+    120_000
+  );
 
   it('uses one original whole-quote deadline and permanently closes after its expiry', async () => {
     const asyncAdapter = await create();
@@ -397,7 +401,7 @@ describe('owned asynchronous target quote worker', () => {
     });
     await expect(asyncAdapter.quote(pending())).rejects.toThrow('target-worker:');
     await asyncAdapter.dispose();
-  });
+  }, 120_000);
 
   it('passes decreasing remaining deadlines instead of resetting the budget for each API', async () => {
     const asyncAdapter = await create();

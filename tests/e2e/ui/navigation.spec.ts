@@ -97,6 +97,8 @@ const waitForNextPaint = async (page: Page): Promise<void> => {
 
 const openSwap = async (page: Page): Promise<void> => {
   await page.goto(`${ipfsEntryUrl}#/swap`);
+  // The static shell can finish loading before Vue mounts the lazy Swap route.
+  await expect(page.locator('.swap-form').first()).toBeVisible({ timeout: longTimeout });
   await ensureAppLoaded(page);
   await expectHash(page, '#/swap');
 };
