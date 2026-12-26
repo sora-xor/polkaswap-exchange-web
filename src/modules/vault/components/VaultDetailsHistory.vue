@@ -5,7 +5,7 @@
     </template>
     <template v-if="hasItems">
       <div class="details-history__items s-flex-column" v-loading="loadingState">
-        <div v-for="(item, index) in items" :key="index" class="history-item s-flex-column">
+        <div v-for="item in items" :key="item.id" class="history-item s-flex-column">
           <div class="history-item-info s-flex">
             <div class="history-item-operation ch3" :data-type="item.type">{{ getTitle(item.type) }}</div>
             <div class="history-item-title p4">{{ getOperationMessage(item) }}</div>
@@ -20,146 +20,221 @@
         :total="total"
         :last-page="lastPage"
         @pagination-click="handlePaginationClick"
-      />
+      ></history-pagination>
     </template>
     <div v-else v-loading="loadingState" class="details-history__empty p4">{{ t('noDataText') }}</div>
   </s-card>
 </template>
 
-<script lang="ts">
-import { components, WALLET_CONSTS } from '@soramitsu/soraneo-wallet-web';
-import { Component, Mixins, Prop, Watch } from 'vue-property-decorator';
+<script lang="ts" setup>
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 
-import IndexerDataFetchMixin from '@/components/mixins/IndexerDataFetchMixin';
-import TranslationMixin from '@/components/mixins/TranslationMixin';
-import { ObjectInit } from '@/consts';
+import { useLoading } from '@/composables/useLoading';
+import { useTablePagination } from '@/composables/useTablePagination';
+import { useTranslation } from '@/composables/useTranslation';
+import { HiddenValue, ObjectInit } from '@/consts';
 import { fetchVaultEvents } from '@/indexer/queries/vault/events';
 import { VaultEventTypes } from '@/modules/vault/consts';
 import type { VaultEvent, VaultEventType } from '@/modules/vault/types';
-import { state } from '@/store/decorators';
-import { type FetchVariables } from '@/types/indexers';
+import { useWalletStore } from '@/stores/wallet';
 
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
 
-@Component({
-  components: {
-    HistoryPagination: components.HistoryPagination,
-  },
-})
-export default class VaultDetailsHistory extends Mixins(TranslationMixin, IndexerDataFetchMixin) {
-  private readonly HiddenValue = WALLET_CONSTS.HiddenValue;
-  /** Date format without seconds */
-  readonly DateFormat = 'll LT';
+const HistoryPagination = WalletComponentHistoryPagination;
 
-  @Prop({ default: undefined, type: Number }) readonly id!: number;
-  @Prop({ default: ObjectInit, type: Object }) readonly lockedAsset!: Nullable<RegisteredAccountAsset>;
-  @Prop({ default: ObjectInit, type: Object }) readonly debtAsset!: Nullable<RegisteredAccountAsset>;
-
-  @state.wallet.settings.shouldBalanceBeHidden private shouldBalanceBeHidden!: boolean;
-
-  @Watch('id', { immediate: true })
-  private async updateHistory(curr: number, prev: number) {
-    this.checkTriggerUpdate(curr, prev);
+const props = withDefaults(
+  defineProps<{
+    id?: number;
+    lockedAsset?: Nullable<RegisteredAccountAsset>;
+    debtAsset?: Nullable<RegisteredAccountAsset>;
+  }>(),
+  {
+    id: undefined,
+    lockedAsset: ObjectInit,
+    debtAsset: ObjectInit,
   }
+);
 
-  pageAmount = 5; // override PaginationSearchMixin
+const updateInterval = 24_000;
+const DateFormat = 'll LT';
 
-  get lockedAssetSymbol(): string {
-    return this.lockedAsset?.symbol ?? '';
+const total = ref(0);
+const { currentPage, pageAmount, lastPage, startIndex, handlePaginationClick } = useTablePagination(total, 5);
+const rawItems = shallowRef<readonly VaultEvent[]>([]);
+const intervalId = ref<Nullable<ReturnType<typeof setInterval>>>(null);
+let requestGeneration = 0;
+let activePollGeneration: Nullable<number> = null;
+let isUnmounted = false;
+
+const { t, formatDate } = useTranslation();
+const { loading, withLoading } = useLoading();
+const walletStore = useWalletStore();
+
+const loadingState = computed(() => loading.value);
+const shouldBalanceBeHidden = computed(() => walletStore.shouldBalanceBeHidden);
+const lockedAssetSymbol = computed(() => props.lockedAsset?.symbol ?? '');
+const debtAssetSymbol = computed(() => props.debtAsset?.symbol ?? '');
+
+const hasItems = computed(() => total.value > 0);
+const items = computed(() => rawItems.value.slice(0, pageAmount.value));
+
+function resetDataSubscription(): void {
+  if (intervalId.value) {
+    clearInterval(intervalId.value);
   }
+  intervalId.value = null;
+}
 
-  get debtAssetSymbol(): string {
-    return this.debtAsset?.symbol ?? '';
-  }
+function resetData(): void {
+  requestGeneration += 1;
+  activePollGeneration = null;
+  rawItems.value = [];
+  total.value = 0;
+  resetDataSubscription();
+}
 
-  // override IndexerDataFetchMixin
-  get dataVariables(): FetchVariables {
-    return {
-      id: this.id,
-      first: this.pageAmount,
-      offset: this.pageAmount * (this.currentPage - 1),
-    };
-  }
+/** Returns whether an async response still belongs to the mounted component's active data request. */
+const isCurrentRequest = (generation: number): boolean => !isUnmounted && generation === requestGeneration;
 
-  // override IndexerDataFetchMixin
-  get updateVariables(): FetchVariables {
-    return {
-      id: this.id,
-      fromTimestamp: this.intervalTimestamp,
-    };
-  }
+/**
+ * Both manual page changes and first-page polls replace the displayed snapshot.
+ * Discard responses that belong to a previous vault, page or component instance.
+ */
+async function loadPage(generation: number, offset: number): Promise<void> {
+  const { items, totalCount } = await fetchVaultEvents({ id: props.id, first: pageAmount.value, offset });
+  if (!isCurrentRequest(generation)) return;
 
-  // override IndexerDataFetchMixin
-  getItemTimestamp(item: Nullable<VaultEvent>): number {
-    return item?.timestamp ?? 0;
-  }
+  rawItems.value = Object.freeze(items);
+  total.value = totalCount;
+}
 
-  // override IndexerDataFetchMixin
-  async requestData(variables: FetchVariables): Promise<{ items: VaultEvent[]; totalCount: number }> {
-    return await fetchVaultEvents(variables);
-  }
+/**
+ * Refreshes the first page from an authoritative snapshot while preventing overlapping polls.
+ * A full first-page refresh avoids timestamp cursor gaps and keeps the indexer's total count authoritative.
+ */
+async function applyPollingData(generation: number): Promise<void> {
+  if (!isCurrentRequest(generation) || activePollGeneration === generation) return;
 
-  getTitle(type: VaultEventType): string {
-    switch (type) {
-      case VaultEventTypes.Created:
-        return this.t('operations.CreateVault');
-      case VaultEventTypes.Closed:
-        return this.t('operations.CloseVault');
-      case VaultEventTypes.DebtIncreased:
-        return this.t('operations.BorrowVaultDebt');
-      case VaultEventTypes.CollateralDeposit:
-        return this.t('operations.DepositCollateral');
-      case VaultEventTypes.DebtPayment:
-        return this.t('operations.RepayVaultDebt');
-      case VaultEventTypes.Liquidated:
-        return this.t('kensetsu.liquidated');
-      default:
-        return '';
-    }
-  }
+  activePollGeneration = generation;
 
-  private getAmount(hidden: boolean, item: VaultEvent): string {
-    return hidden ? this.HiddenValue : (item.amount?.toLocaleString() ?? '');
-  }
-
-  getOperationMessage(item: VaultEvent): string {
-    const hidden = this.shouldBalanceBeHidden;
-    switch (item.type) {
-      case VaultEventTypes.Created:
-        return this.t('operations.finalized.CreateVault', {
-          symbol: this.debtAssetSymbol,
-          symbol2: this.lockedAssetSymbol,
-        });
-      case VaultEventTypes.Closed:
-        return this.t('operations.finalized.CloseVault', {
-          symbol: this.debtAssetSymbol,
-          symbol2: this.lockedAssetSymbol,
-        });
-      case VaultEventTypes.DebtIncreased:
-        return this.t('operations.finalized.BorrowVaultDebt', {
-          symbol: this.debtAssetSymbol,
-          amount: this.getAmount(hidden, item),
-        });
-      case VaultEventTypes.CollateralDeposit:
-        return this.t('operations.finalized.DepositCollateral', {
-          symbol: this.lockedAssetSymbol,
-          amount: this.getAmount(hidden, item),
-        });
-      case VaultEventTypes.DebtPayment:
-        return this.t('operations.finalized.RepayVaultDebt', {
-          symbol: this.debtAssetSymbol,
-          amount: this.getAmount(hidden, item),
-        });
-      case VaultEventTypes.Liquidated:
-        return this.t('kensetsu.liquidatedMessage', {
-          symbol: this.lockedAssetSymbol,
-          amount: this.getAmount(hidden, item),
-        });
-      default:
-        return '';
+  try {
+    await loadPage(generation, 0);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    if (activePollGeneration === generation) {
+      activePollGeneration = null;
     }
   }
 }
+
+async function applyPageData(): Promise<void> {
+  resetDataSubscription();
+  activePollGeneration = null;
+  const generation = ++requestGeneration;
+
+  if (!props.id) {
+    rawItems.value = [];
+    total.value = 0;
+    return;
+  }
+
+  await withLoading(() => loadPage(generation, startIndex.value));
+
+  if (!isCurrentRequest(generation)) return;
+
+  if (currentPage.value === 1 && hasItems.value) {
+    intervalId.value = setInterval(() => {
+      void applyPollingData(generation);
+    }, updateInterval);
+  }
+}
+
+watch(
+  () => props.id,
+  (current, previous) => {
+    if (current === previous) return;
+    currentPage.value = 1;
+    resetData();
+    applyPageData().catch((error) => console.error(error));
+  },
+  { immediate: true }
+);
+
+watch(currentPage, (current, previous) => {
+  if (current === previous) return;
+  applyPageData().catch((error) => console.error(error));
+});
+
+onBeforeUnmount(() => {
+  isUnmounted = true;
+  requestGeneration += 1;
+  activePollGeneration = null;
+  resetDataSubscription();
+});
+
+const getTitle = (type: VaultEventType): string => {
+  switch (type) {
+    case VaultEventTypes.Created:
+      return t('operations.CreateVault');
+    case VaultEventTypes.Closed:
+      return t('operations.CloseVault');
+    case VaultEventTypes.DebtIncreased:
+      return t('operations.BorrowVaultDebt');
+    case VaultEventTypes.CollateralDeposit:
+      return t('operations.DepositCollateral');
+    case VaultEventTypes.DebtPayment:
+      return t('operations.RepayVaultDebt');
+    case VaultEventTypes.Liquidated:
+      return t('kensetsu.liquidated');
+    default:
+      return '';
+  }
+};
+
+const getAmount = (hidden: boolean, item: VaultEvent): string => {
+  return hidden ? HiddenValue : (item.amount?.toLocaleString() ?? '');
+};
+
+const getOperationMessage = (item: VaultEvent): string => {
+  const hidden = shouldBalanceBeHidden.value;
+
+  switch (item.type) {
+    case VaultEventTypes.Created:
+      return t('operations.finalized.CreateVault', {
+        symbol: debtAssetSymbol.value,
+        symbol2: lockedAssetSymbol.value,
+      });
+    case VaultEventTypes.Closed:
+      return t('operations.finalized.CloseVault', {
+        symbol: debtAssetSymbol.value,
+        symbol2: lockedAssetSymbol.value,
+      });
+    case VaultEventTypes.DebtIncreased:
+      return t('operations.finalized.BorrowVaultDebt', {
+        symbol: debtAssetSymbol.value,
+        amount: getAmount(hidden, item),
+      });
+    case VaultEventTypes.CollateralDeposit:
+      return t('operations.finalized.DepositCollateral', {
+        symbol: lockedAssetSymbol.value,
+        amount: getAmount(hidden, item),
+      });
+    case VaultEventTypes.DebtPayment:
+      return t('operations.finalized.RepayVaultDebt', {
+        symbol: debtAssetSymbol.value,
+        amount: getAmount(hidden, item),
+      });
+    case VaultEventTypes.Liquidated:
+      return t('kensetsu.liquidatedMessage', {
+        symbol: lockedAssetSymbol.value,
+        amount: getAmount(hidden, item),
+      });
+    default:
+      return '';
+  }
+};
 </script>
 
 <style lang="scss">

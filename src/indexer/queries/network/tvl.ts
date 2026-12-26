@@ -1,21 +1,23 @@
-import { getCurrentIndexer, WALLET_CONSTS } from '@soramitsu/soraneo-wallet-web';
-import { SubqueryIndexer, SubsquidIndexer } from '@soramitsu/soraneo-wallet-web/lib/services/indexer';
+import type { FPNumber } from '@/lib/substrate/math';
+import { readMarketPrice } from '@/lib/soraneo-wallet/src/services/indexer/marketPrice';
+import { marketRequestOptions } from '@/indexer/queries/asset/batches';
+import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
+import { retryOnEmptyResult } from '@/indexer/queries/retry';
+import { resolveNetworkHistorySnapshotType } from '@/indexer/queries/network/snapshotType';
 import { gql } from '@urql/core';
 
 import type {
   SnapshotTypes,
   NetworkSnapshotEntity,
   ConnectionQueryResponse,
-} from '@soramitsu/soraneo-wallet-web/lib/services/indexer/types';
-
-const { IndexerType } = WALLET_CONSTS;
+} from '@/lib/soraneo-wallet/src/services/indexer/types';
 
 export type ChartData = {
   timestamp: number;
-  value: number;
+  value: FPNumber | null;
 };
 
-const SubqueryNetworkTvlQuery = gql<ConnectionQueryResponse<NetworkSnapshotEntity>>`
+const PolkaswapNetworkTvlQuery = gql<ConnectionQueryResponse<NetworkSnapshotEntity>>`
   query NetworkTvlQuery($after: Cursor, $type: SnapshotType, $from: Int, $to: Int) {
     data: networkSnapshots(
       after: $after
@@ -25,7 +27,6 @@ const SubqueryNetworkTvlQuery = gql<ConnectionQueryResponse<NetworkSnapshotEntit
           { type: { equalTo: $type } }
           { timestamp: { lessThanOrEqualTo: $from } }
           { timestamp: { greaterThanOrEqualTo: $to } }
-          { liquidityUSD: { greaterThan: "0" } }
         ]
       }
     ) {
@@ -43,59 +44,33 @@ const SubqueryNetworkTvlQuery = gql<ConnectionQueryResponse<NetworkSnapshotEntit
   }
 `;
 
-const SubsquidNetworkTvlQuery = gql<ConnectionQueryResponse<NetworkSnapshotEntity>>`
-  query NetworkTvlQuery($after: String, $type: SnapshotType, $from: Int, $to: Int) {
-    data: networkSnapshotsConnection(
-      after: $after
-      orderBy: timestamp_DESC
-      where: { AND: [{ type_eq: $type }, { timestamp_lte: $from }, { timestamp_gte: $to }, { liquidityUSD_gt: "0" }] }
-    ) {
-      pageInfo {
-        hasNextPage
-        endCursor
-      }
-      edges {
-        node {
-          timestamp
-          liquidityUSD
-        }
-      }
-    }
-  }
-`;
-
-const parse = (node: NetworkSnapshotEntity): ChartData => {
-  const value = +node.liquidityUSD;
-
-  return {
-    timestamp: +node.timestamp * 1000,
-    value: Number.isFinite(value) ? value : 0,
-  };
+/** Keep an explicit gap if the indexer has no valid positive liquidity reading for this time. */
+const parse = (node: NetworkSnapshotEntity): ChartData | null => {
+  if (
+    (typeof node?.timestamp !== 'string' && typeof node?.timestamp !== 'number') ||
+    !/^\d+$/.test(String(node.timestamp))
+  )
+    return null;
+  const timestamp = Number(node.timestamp) * 1000;
+  if (!Number.isSafeInteger(timestamp)) return null;
+  return { timestamp, value: readMarketPrice(undefined, node.liquidityUSD) };
 };
 
+/** A missing response is retryable, while a complete empty result has no observations. */
 export async function fetchData(from: number, to: number, type: SnapshotTypes): Promise<ChartData[]> {
-  const indexer = getCurrentIndexer();
-  let data: Nullable<ChartData[]>;
-  switch (indexer.type) {
-    case IndexerType.SUBQUERY: {
-      const subqueryIndexer = indexer as SubqueryIndexer;
-      data = await subqueryIndexer.services.explorer.fetchAllEntities(
-        SubqueryNetworkTvlQuery,
-        { from, to, type },
-        parse
-      );
-      break;
-    }
-    case IndexerType.SUBSQUID: {
-      const subsquidIndexer = indexer as SubsquidIndexer;
-      data = await subsquidIndexer.services.explorer.fetchAllEntitiesConnection(
-        SubsquidNetworkTvlQuery,
-        { from, to, type },
-        parse
-      );
-      break;
-    }
-  }
+  const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
+  const requestType = resolveNetworkHistorySnapshotType(type);
+  const data = await retryOnEmptyResult(
+    async () =>
+      polkaswapIndexer.services.explorer.fetchAllEntities(
+        PolkaswapNetworkTvlQuery,
+        { from, to, type: requestType },
+        parse,
+        marketRequestOptions
+      ),
+    (value) => !value
+  );
 
-  return data ?? [];
+  if (!data) throw new Error('TVL query failed');
+  return data.filter((item): item is ChartData => item !== null);
 }

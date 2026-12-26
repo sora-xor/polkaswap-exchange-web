@@ -1,0 +1,12 @@
+/* Keep each outcome independent of the brand accent and the selected trade. */
+[data-polkamarkt-outcome='YES'] {
+  color: var(--s-color-status-success-text);
+}
+
+[data-polkamarkt-outcome='NO'] {
+  color: #b4232d;
+}
+
+[data-theme='dark'] [data-polkamarkt-outcome='NO'] {
+  color: #ffaaa4;
+}

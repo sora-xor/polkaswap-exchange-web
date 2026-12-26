@@ -1,27 +1,24 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { getCurrentIndexer, WALLET_CONSTS } from '@soramitsu/soraneo-wallet-web';
-import { SubqueryIndexer, SubsquidIndexer } from '@soramitsu/soraneo-wallet-web/lib/services/indexer';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
+import { retryOnEmptyResult } from '@/indexer/queries/retry';
 import { gql } from '@urql/core';
+import { readMarketPrice, valueAtMarketPrice } from '@/lib/soraneo-wallet/src/services/indexer/marketPrice';
+import { fetchByAssetIds, marketRequestOptions } from '@/indexer/queries/asset/batches';
 
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
-import type {
-  AssetEntity,
-  ConnectionQueryResponse,
-} from '@soramitsu/soraneo-wallet-web/lib/services/indexer/subsquid/types';
-
-const { IndexerType } = WALLET_CONSTS;
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
+import type { AssetEntity, ConnectionQueryResponse } from '@/lib/soraneo-wallet/src/services/indexer/types';
 
 export type TokenData = {
-  priceUSD: FPNumber;
+  priceUSD: FPNumber | null;
   priceChangeDay: FPNumber;
   priceChangeWeek: FPNumber;
   volumeDayUSD: FPNumber;
   volumeWeekUSD: FPNumber;
-  tvlUSD: FPNumber;
+  tvlUSD: FPNumber | null;
   velocity: FPNumber;
 };
 
-const SubqueryAssetsQuery = gql<ConnectionQueryResponse<AssetEntity>>`
+const makePolkaswapAssetsQuery = (exact: boolean) => gql<ConnectionQueryResponse<AssetEntity>>`
   query AssetsQuery($after: Cursor, $filter: AssetFilter) {
     data: assets(orderBy: ID_ASC, after: $after, filter: $filter) {
       pageInfo {
@@ -32,6 +29,7 @@ const SubqueryAssetsQuery = gql<ConnectionQueryResponse<AssetEntity>>`
         node {
           id
           priceUSD
+          ${exact ? 'priceUSDExact' : ''}
           priceChangeDay
           priceChangeWeek
           volumeDayUSD
@@ -44,37 +42,16 @@ const SubqueryAssetsQuery = gql<ConnectionQueryResponse<AssetEntity>>`
     }
   }
 `;
+const PolkaswapAssetsQuery = makePolkaswapAssetsQuery(false);
+const ExactPolkaswapAssetsQuery = makePolkaswapAssetsQuery(true);
 
-const SubsquidAssetsQuery = gql<ConnectionQueryResponse<AssetEntity>>`
-  query AssetsConnectionQuery($after: String, $where: AssetWhereInput) {
-    data: assetsConnection(orderBy: id_ASC, after: $after, where: $where) {
-      pageInfo {
-        hasNextPage
-        endCursor
-      }
-      edges {
-        node {
-          id
-          priceUSD
-          priceChangeDay
-          priceChangeWeek
-          volumeDayUSD
-          volumeWeekUSD
-          liquidity
-          liquidityBooks
-          velocity
-        }
-      }
-    }
-  }
-`;
-
-const parse = (item: AssetEntity): Record<string, TokenData> => {
-  const priceUSD = new FPNumber(item.priceUSD ?? 0);
-  const liquidityPools = FPNumber.fromCodecValue(item.liquidity ?? 0);
-  const liquidityBooks = FPNumber.fromCodecValue((item as any).liquidityBooks ?? 0);
+/** Decode the two native reserve fields using this token's chain precision. */
+const parse = (item: AssetEntity, decimals: number): Record<string, TokenData> => {
+  const priceUSD = readMarketPrice(item.priceUSDExact, item.priceUSD);
+  const liquidityPools = FPNumber.fromCodecValue(item.liquidity ?? 0, decimals);
+  const liquidityBooks = FPNumber.fromCodecValue(item.liquidityBooks ?? 0, decimals);
   const liquidity = liquidityPools.add(liquidityBooks);
-  const tvlUSD = liquidity.mul(priceUSD);
+  const tvlUSD = valueAtMarketPrice(liquidity, priceUSD);
 
   return {
     [item.id]: {
@@ -89,7 +66,7 @@ const parse = (item: AssetEntity): Record<string, TokenData> => {
   };
 };
 
-const subqueryAssetsFilter = (ids: string[]) => {
+const polkaswapAssetsFilter = (ids: string[]) => {
   const filter: any = {
     or: [{ liquidity: { greaterThan: '0' } }, { liquidityBooks: { greaterThan: '0' } }],
   };
@@ -101,38 +78,21 @@ const subqueryAssetsFilter = (ids: string[]) => {
   return filter;
 };
 
-const subsquidAssetsFilter = (ids: string[]) => {
-  const where: any = {
-    OR: [{ liquidity_gt: '0' }, { liquidityBooks_gt: '0' }],
-  };
-
-  if (ids.length) {
-    where.id_in = ids;
-  }
-
-  return where;
-};
-
 export async function fetchTokensData(assets: Asset[]): Promise<Record<string, TokenData>> {
-  const ids = assets.map((item) => item.address);
-  const indexer = getCurrentIndexer();
-  let items: Nullable<Record<string, TokenData>[]>;
-  switch (indexer.type) {
-    case IndexerType.SUBQUERY: {
-      const filter = subqueryAssetsFilter(ids);
-      const variables = { filter };
-      const subqueryIndexer = indexer as SubqueryIndexer;
-      items = await subqueryIndexer.services.explorer.fetchAllEntities(SubqueryAssetsQuery, variables, parse);
-      break;
-    }
-    case IndexerType.SUBSQUID: {
-      const where = subsquidAssetsFilter(ids);
-      const variables = { where };
-      const subsquidIndexer = indexer as SubsquidIndexer;
-      items = await subsquidIndexer.services.explorer.fetchAllEntitiesConnection(SubsquidAssetsQuery, variables, parse);
-      break;
-    }
-  }
+  const decimals = new Map(assets.map((asset) => [asset.address, asset.decimals]));
+  const ids = [...decimals.keys()];
+  const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
+  const query = (await polkaswapIndexer.services.explorer.supportsExactPrices()) ? ExactPolkaswapAssetsQuery : PolkaswapAssetsQuery;
+  const items = await retryOnEmptyResult(
+    () =>
+      fetchByAssetIds(ids, (batch) =>
+        polkaswapIndexer.services.explorer.fetchAllEntities(
+          query, { filter: polkaswapAssetsFilter(batch) },
+          (row) => parse(row, decimals.get(row.id) ?? FPNumber.DEFAULT_PRECISION), marketRequestOptions
+        )
+      ),
+    (value) => !value?.length
+  );
 
   if (!items) return {};
 

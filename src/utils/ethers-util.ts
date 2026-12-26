@@ -1,23 +1,46 @@
 import { decodeAddress } from '@polkadot/util-crypto';
-import { FPNumber } from '@sora-substrate/sdk';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { ethers } from 'ethers';
 
 import { ZeroStringValue } from '@/consts';
 import { SmartContracts, SmartContractType } from '@/consts/evm';
 import type { NetworkData } from '@/types/bridge';
 import type { AppEIPProvider } from '@/types/evm/provider';
+import { parseEvmChainId } from '@/utils/connection/evm/chainId';
 import { PredefinedProvider } from '@/utils/connection/evm/providers';
 import { settingsStorage } from '@/utils/storage';
+import { parseStoredJson } from '@/utils/storageParsing';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import type { BridgeNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/types';
+import type { CodecString } from '@/lib/substrate/sdk';
+import type { BridgeNetworkId } from '@/lib/substrate/sdk/bridgeProxy/types';
 import type { ChainsProps } from '@walletconnect/ethereum-provider/dist/types/EthereumProvider';
 
 type ethersProvider = ethers.BrowserProvider;
 
 let ethereumProvider!: any;
 let ethersInstance: ethersProvider | null = null;
+
+// Cache for token decimals by token address (lowercased)
+const tokenDecimalsCache = new Map<string, number>();
+let gasPriceCache: { provider: ethersProvider; chainId: bigint; value: bigint; ts: number } | null = null;
+let gasPriceSession = 0;
+const GAS_PRICE_TTL_MS = 5000; // 5 seconds
+
+/** Drop pending quotes as well as stored prices, including switches away and back to the same chain. */
+function invalidateGasPrice(): void {
+  gasPriceCache = null;
+  gasPriceSession += 1;
+}
+
+type ContractFactory = (
+  contractAddress: string,
+  contractAbi: ethers.InterfaceAbi,
+  signer: ethers.JsonRpcSigner
+) => ethers.Contract;
+
+let contractFactory: ContractFactory = (contractAddress, contractAbi, signer) =>
+  new ethers.Contract(contractAddress, contractAbi, signer);
 
 export enum PROVIDER_ERROR {
   // 1013: Disconnected from chain. Attempting to connect
@@ -100,12 +123,22 @@ async function connectEvmProvider(appEvmProvider: AppEIPProvider, chainsProps: C
 }
 
 function disconnectEvmProvider(appEvmProvider?: Nullable<AppEIPProvider>): void {
+  invalidateGasPrice();
   // don't wait promise execution, that's for wallets lifecycle
   revokeWalletAccounts();
-  ethereumProvider?.disconnect?.();
+  try {
+    const result = ethereumProvider?.disconnect?.();
+
+    if (result && typeof result.then === 'function') {
+      void result.catch(() => undefined);
+    }
+  } catch {
+    // WalletConnect may throw when disconnect is called before session connect.
+  }
 }
 
 function createWeb3Instance(provider: any) {
+  invalidateGasPrice();
   ethereumProvider = provider;
   // 'any' - because ethers throws errors after network switch
   ethersInstance = new ethers.BrowserProvider(ethereumProvider, 'any');
@@ -119,6 +152,35 @@ function getEthersInstance(): ethersProvider {
     throw new Error('No ethers instance!');
   }
   return ethersInstance;
+}
+
+/**
+ * Test helper: allow unit tests to inject a mocked provider without going through browser flows.
+ * Should not be used in production code.
+ */
+export function __setTestEthersProvider(provider: ethersProvider | null, rawProvider: any = provider): void {
+  invalidateGasPrice();
+  ethereumProvider = rawProvider;
+  ethersInstance = provider;
+}
+
+export function __resetTestEthersProvider(): void {
+  invalidateGasPrice();
+  ethereumProvider = undefined as any;
+  ethersInstance = null;
+}
+
+export function __clearTokenDecimalsCache(): void {
+  tokenDecimalsCache.clear();
+  invalidateGasPrice();
+}
+
+export function __setContractFactory(factory: ContractFactory): void {
+  contractFactory = factory;
+}
+
+export function __resetContractFactory(): void {
+  contractFactory = (contractAddress, contractAbi, signer) => new ethers.Contract(contractAddress, contractAbi, signer);
 }
 
 async function getSigner(): Promise<ethers.JsonRpcSigner> {
@@ -137,15 +199,17 @@ async function getAccount(): Promise<string> {
 
 async function getContract(contractAddress: string, contractAbi: ethers.InterfaceAbi): Promise<ethers.Contract> {
   const signer = await getSigner();
-  const contract = new ethers.Contract(contractAddress, contractAbi, signer);
+  const contract = contractFactory(contractAddress, contractAbi, signer);
 
   return contract;
 }
 
+/**
+ * Bind each ERC20 request to the currently selected signer/provider. Contracts
+ * retain their signer, so caching them by token can reuse another account.
+ */
 async function getTokenContract(tokenAddress: string): Promise<ethers.Contract> {
-  const contract = await getContract(tokenAddress, SmartContracts[SmartContractType.ERC20]);
-
-  return contract;
+  return getContract(tokenAddress, SmartContracts[SmartContractType.ERC20]);
 }
 
 /**
@@ -177,13 +241,20 @@ async function getAccountTokenBalance(accountAddress: string, tokenAddress: stri
   }
 }
 
+/**
+ * Get token decimals with memoization. Native token defaults to DEFAULT_PRECISION.
+ */
 async function getTokenDecimals(tokenAddress: string): Promise<number> {
   if (!isNativeEvmTokenAddress(tokenAddress)) {
+    const key = tokenAddress?.toLowerCase?.() ?? tokenAddress;
+    const cached = tokenDecimalsCache.get(key);
+    if (typeof cached === 'number') return cached;
     try {
       const contract = await getTokenContract(tokenAddress);
       const result: bigint = await contract.decimals();
-
-      return Number(result);
+      const value = Number(result);
+      tokenDecimalsCache.set(key, value);
+      return value;
     } catch (error) {
       console.error(tokenAddress, error);
     }
@@ -236,13 +307,23 @@ async function watchEthereum(cb: {
   onDisconnect: (error: any) => void;
 }): Promise<FnWithoutArgs> {
   const provider = ethereumProvider;
+  /** Discard prices before the network callback can request a new estimate. */
+  const onNetworkChange = (networkId: string) => {
+    if (provider === ethereumProvider) invalidateGasPrice();
+    cb.onNetworkChange(networkId);
+  };
+  /** Even temporary disconnections invalidate a wallet's last quote. */
+  const onDisconnect = (error: unknown) => {
+    if (provider === ethereumProvider) invalidateGasPrice();
+    cb.onDisconnect(error);
+  };
 
   if (provider) {
     const enable = ['on', 'addListener'].find((prop) => prop in provider) as string;
 
     provider[enable]('accountsChanged', cb.onAccountChange);
-    provider[enable]('chainChanged', cb.onNetworkChange);
-    provider[enable]('disconnect', cb.onDisconnect);
+    provider[enable]('chainChanged', onNetworkChange);
+    provider[enable]('disconnect', onDisconnect);
   }
 
   return function disconnect() {
@@ -250,8 +331,8 @@ async function watchEthereum(cb: {
       const disable = ['off', 'removeListener'].find((prop) => prop in provider) as string;
 
       provider[disable]('accountsChanged', cb.onAccountChange);
-      provider[disable]('chainChanged', cb.onNetworkChange);
-      provider[disable]('disconnect', cb.onDisconnect);
+      provider[disable]('chainChanged', onNetworkChange);
+      provider[disable]('disconnect', onDisconnect);
     }
   };
 }
@@ -308,8 +389,14 @@ async function revokeWalletAccounts(): Promise<void> {
   } catch {}
 }
 
+/** Requests wallet asset tracking with IPFS logos resolved through the maintained gateway. */
 async function addToken(address: string, symbol: string, decimals: number, image?: string): Promise<void> {
   try {
+    let logo = image;
+    try {
+      const { toIpfsGatewayUrl } = await import('@/utils/ipfs');
+      logo = toIpfsGatewayUrl(image) ?? image;
+    } catch {}
     await ethereumProvider.request({
       method: 'wallet_watchAsset',
       params: {
@@ -318,7 +405,7 @@ async function addToken(address: string, symbol: string, decimals: number, image
           address, // The address that the token is at.
           symbol, // A ticker symbol or shorthand, up to 5 chars.
           decimals, // The number of decimals in the token
-          image, // A string url of the token logo
+          image: logo, // A string url of the token logo (normalized to the maintained gateway if IPFS)
         },
       },
     });
@@ -378,14 +465,42 @@ async function getEvmNetworkId(): Promise<number> {
   return Number(network.chainId);
 }
 
-async function getEvmGasPrice(): Promise<bigint> {
-  const ethersInstance = getEthersInstance();
-  const priorityFee = BigInt('1500000000'); // 1.5 GWEI
-  const baseFeeHex = await ethersInstance.send('eth_gasPrice', []); // hex
-  const baseFee = BigInt(parseInt(baseFeeHex, 16));
-  const baseFeeMarket = (baseFee * BigInt(1355)) / BigInt(1000); // market rate like in Metamask
-  const gasPrice = baseFeeMarket + priorityFee;
+/** Parse a positive JSON-RPC quantity without passing through JavaScript number arithmetic. */
+function positiveRpcQuantity(value: unknown): bigint {
+  if (typeof value !== 'string' || !/^0x[1-9a-fA-F][0-9a-fA-F]{0,63}$/.test(value)) {
+    throw new Error('Invalid EVM quantity');
+  }
+  return BigInt(value);
+}
 
+/** Bind the quote to the wallet's current chain, including during an asynchronous network switch. */
+async function getEvmGasPrice(expectedChainId?: number): Promise<bigint> {
+  const provider = getEthersInstance();
+  const session = gasPriceSession;
+  // BrowserProvider in "any" mode can return the preceding network on its first getNetwork after a switch.
+  const chainId = parseEvmChainId(await provider.send('eth_chainId', []));
+  if (expectedChainId !== undefined && chainId !== BigInt(expectedChainId)) {
+    throw new Error('EVM wallet is on a different network');
+  }
+  if (session !== gasPriceSession || provider !== ethersInstance) throw new Error('EVM provider changed');
+  const now = Date.now();
+  const cached = gasPriceCache;
+  if (
+    cached?.provider === provider &&
+    cached.chainId === chainId &&
+    now >= cached.ts &&
+    now - cached.ts < GAS_PRICE_TTL_MS
+  ) {
+    return cached.value;
+  }
+  const baseFee = positiveRpcQuantity(await provider.send('eth_gasPrice', []));
+  const gasPrice = (baseFee * 1355n) / 1000n + 1_500_000_000n;
+  if (gasPrice > ethers.MaxUint256) throw new Error('EVM gas price exceeds uint256');
+  const currentChain = parseEvmChainId(await provider.send('eth_chainId', []));
+  if (session !== gasPriceSession || provider !== ethersInstance || currentChain !== chainId) {
+    throw new Error('EVM provider or network changed');
+  }
+  gasPriceCache = { provider, chainId, value: gasPrice, ts: now };
   return gasPrice;
 }
 
@@ -455,7 +570,12 @@ function isNativeEvmTokenAddress(address: string): boolean {
 function getSelectedNetwork(): Nullable<BridgeNetworkId> {
   const network = settingsStorage.get('evmNetwork');
 
-  return network ? JSON.parse(network) : null;
+  return parseStoredJson(
+    network,
+    null as Nullable<BridgeNetworkId>,
+    (value): value is BridgeNetworkId =>
+      typeof value === 'string' || (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)
+  );
 }
 
 function storeSelectedNetwork(network: BridgeNetworkId) {
@@ -483,6 +603,119 @@ export default {
   getContract,
   getTokenContract,
   getTokenDecimals,
+  /**
+   * Batch fetch ERC20 balances using Multicall3 aggregate3 when available.
+   * Fallback to sequential calls if multicall is unavailable.
+   */
+  async getErc20BalancesBatch(
+    pairs: Array<{ token: string; account: string }>
+  ): Promise<Array<{ token: string; account: string; balance: string }>> {
+    const results: Array<{ token: string; account: string; balance: string }> = [];
+    try {
+      const provider = getEthersInstance();
+      const network = await provider.getNetwork();
+      const chainId = Number(network.chainId);
+      const multicall = getMulticallAddress(chainId);
+      if (!multicall) throw new Error('Multicall is not available');
+      const multicallAbi = [
+        'function aggregate3(tuple(address target, bool allowFailure, bytes callData)[] calls) public payable returns (tuple(bool success, bytes returnData)[] returnData)',
+      ];
+      const erc20Iface = new ethers.Interface(['function balanceOf(address) view returns (uint256)']);
+      const mc = new ethers.Contract(multicall, multicallAbi, provider);
+      const calls = pairs.map(({ token, account }) => ({
+        target: token,
+        allowFailure: true,
+        callData: erc20Iface.encodeFunctionData('balanceOf', [account]),
+      }));
+      const ret = await mc.aggregate3(calls);
+      ret.forEach((item: any, idx: number) => {
+        let bal = '0';
+        if (item?.success && item?.returnData) {
+          try {
+            const [val] = erc20Iface.decodeFunctionResult('balanceOf', item.returnData);
+            bal = (val as bigint).toString();
+          } catch {}
+        }
+        results.push({ token: pairs[idx].token, account: pairs[idx].account, balance: bal });
+      });
+      return results;
+    } catch (e) {
+      // Fallback to sequential calls
+      for (const p of pairs) {
+        const bal = await getAccountTokenBalance(p.account, p.token);
+        results.push({ token: p.token, account: p.account, balance: bal });
+      }
+      return results;
+    }
+  },
+  /**
+   * Batch fetch ERC20 allowances using Multicall3 aggregate3 when available.
+   * Returns normalized string values (natural units) using token decimals.
+   * Falls back to sequential calls if multicall is unavailable.
+   */
+  async getAllowancesBatch(
+    pairs: Array<{ owner: string; spender: string; token: string }>
+  ): Promise<Array<{ token: string; owner: string; spender: string; allowance: string }>> {
+    const out: Array<{ token: string; owner: string; spender: string; allowance: string }> = [];
+    try {
+      const provider = getEthersInstance();
+      const network = await provider.getNetwork();
+      const chainId = Number(network.chainId);
+      const multicall = getMulticallAddress(chainId);
+      if (!multicall) throw new Error('Multicall is not available');
+      const multicallAbi = [
+        'function aggregate3(tuple(address target, bool allowFailure, bytes callData)[] calls) public payable returns (tuple(bool success, bytes returnData)[] returnData)',
+      ];
+      const erc20Iface = new ethers.Interface([
+        'function allowance(address,address) view returns (uint256)',
+        'function decimals() view returns (uint8)',
+      ]);
+      const mc = new ethers.Contract(multicall, multicallAbi, provider);
+      const calls: any[] = [];
+      // Make paired calls per token: [allowance, decimals]
+      pairs.forEach(({ token, owner, spender }) => {
+        calls.push({
+          target: token,
+          allowFailure: true,
+          callData: erc20Iface.encodeFunctionData('allowance', [owner, spender]),
+        });
+        calls.push({
+          target: token,
+          allowFailure: true,
+          callData: erc20Iface.encodeFunctionData('decimals', []),
+        });
+      });
+      const ret = await mc.aggregate3(calls);
+      for (let i = 0; i < pairs.length; i++) {
+        const aIdx = 2 * i;
+        const dIdx = 2 * i + 1;
+        let raw = '0';
+        let dec = FPNumber.DEFAULT_PRECISION;
+        if (ret[aIdx]?.success) {
+          try {
+            const [val] = erc20Iface.decodeFunctionResult('allowance', ret[aIdx].returnData);
+            raw = (val as bigint).toString();
+          } catch {}
+        }
+        if (ret[dIdx]?.success) {
+          try {
+            const [val] = erc20Iface.decodeFunctionResult('decimals', ret[dIdx].returnData);
+            dec = Number(val);
+          } catch {}
+        }
+        const allowance = FPNumber.fromCodecValue(raw, dec).toString();
+        out.push({ token: pairs[i].token, owner: pairs[i].owner, spender: pairs[i].spender, allowance });
+      }
+      return out;
+    } catch (e) {
+      // Fallback to sequential calls
+      for (const p of pairs) {
+        const val = await getAllowance(p.owner, p.spender, p.token);
+        out.push({ token: p.token, owner: p.owner, spender: p.spender, allowance: val ?? '0' });
+      }
+      return out;
+    }
+  },
   getAllowance,
   checkAccountIsConnected,
   getEthersInstance,
@@ -507,4 +740,31 @@ export default {
   // bridge type
   getSelectedBridgeType,
   storeSelectedBridgeType,
+  __setTestEthersProvider,
+  __resetTestEthersProvider,
+  __clearTokenDecimalsCache,
+  __setContractFactory,
+  __resetContractFactory,
 };
+
+function getMulticallAddress(chainId: number): string | null {
+  // Multicall3 canonical address deployed on many chains
+  const CA11 = '0xcA11bde05977b3631167028862bE2a173976CA11';
+  const supported = new Set([
+    1, // Ethereum
+    11155111, // Sepolia
+    56,
+    97, // BSC
+    137,
+    80001, // Polygon
+    42161,
+    421614, // Arbitrum One, Arbitrum Sepolia
+    43114,
+    43113, // Avalanche
+    250,
+    4002, // Fantom
+    8217,
+    1001, // Klaytn
+  ]);
+  return supported.has(chainId) ? CA11 : null;
+}
