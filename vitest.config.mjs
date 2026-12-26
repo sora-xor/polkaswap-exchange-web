@@ -13,7 +13,11 @@ export default mergeConfig(
     root: fileURLToPath(new URL('./', import.meta.url)),
     test: {
       environment: 'jsdom',
-      pool: 'threads',
+      // Give each file its own child process so SDK and WASM cleanup cannot block a shared thread pool.
+      pool: 'forks',
+      isolate: true,
+      retry: 0,
+      teardownTimeout: 60_000,
       maxWorkers: 1,
       maxConcurrency: 1,
       fileParallelism: false,

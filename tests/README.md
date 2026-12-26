@@ -1,5 +1,17 @@
 ## Testing Conventions
 
+### Vitest workers
+
+Run `yarn test:unit` once to cover the application and script projects in sequence.
+Run `yarn test:translation` separately. All three use one forked worker at a time,
+a fresh process for each file and zero retries. The 60-second shutdown allowance
+applies to cleanup. Test and hook limits are unchanged.
+
+When partitioning a release run, assign each spec to a single batch and keep the
+worker pool configured in `vitest.config.mjs`. Each CLI invocation has its own
+worker limit. Avoid starting many of them at once, especially during full SDK
+and WebAssembly replays.
+
 ### Wallet runtime
 
 - Mock the wallet runtime through `createWalletMock` from `@tests/stubs/createWalletMock` or by overriding the concrete wallet modules your suite imports.
