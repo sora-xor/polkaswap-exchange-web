@@ -21,7 +21,7 @@ async function expectStrategyPicker(page: Page, columns: number): Promise<void> 
   await expect(page.locator('.lab-presets .lab-rule')).toHaveCount(0);
 }
 
-/** One selected illustration sits directly before the main Run action, with editing controls below. */
+/** One selected illustration precedes the limits, editing controls and Run action. */
 async function expectSelectedPreview(page: Page, kind: 'strategy-flow' | 'rule-flow'): Promise<void> {
   const preview = page.getByTestId('lab-strategy-preview');
   await expect(preview).toHaveCount(1);
@@ -33,15 +33,19 @@ async function expectSelectedPreview(page: Page, kind: 'strategy-flow' | 'rule-f
   expect(
     await preview.evaluate((element) => ({
       followsHistory: element.previousElementSibling?.classList.contains('lab-quick-options'),
-      immediatelyBeforeRun: element.nextElementSibling?.getAttribute('data-testid') === 'lab-launch',
+      nextSections: [
+        element.nextElementSibling,
+        element.nextElementSibling?.nextElementSibling,
+        element.nextElementSibling?.nextElementSibling?.nextElementSibling,
+      ].map((section) => section?.getAttribute('data-testid')),
     }))
-  ).toEqual({ followsHistory: true, immediatelyBeforeRun: true });
+  ).toEqual({ followsHistory: true, nextSections: ['lab-limit-summary', 'lab-advanced', 'lab-launch'] });
 }
 
 test.beforeAll(async () => {
   const common = {
     bundle: true,
-    write: false,
+    write: false as const,
     platform: 'browser' as const,
     alias: { '@': path.resolve('src') },
     logLevel: 'silent' as const,
@@ -91,14 +95,14 @@ for (const theme of ['light', 'dark'] as const) {
     });
     await page.addInitScript((selectedTheme) => localStorage.setItem('dexSettings.theme', selectedTheme), theme);
     const errors = trackConsole(page);
-    await page.goto(`${ipfsEntryUrl}#/bots`);
+    await page.goto(`${ipfsEntryUrl}#/bots/lab`);
     await ensureAppLoaded(page);
     await expect(page.getByTestId('strategy-lab-tab')).toHaveAttribute('aria-current', 'page');
     await expect(page.getByTestId('strategy-lab')).toBeVisible();
     await expect(page.getByTestId('lab-input-token')).toBeVisible();
     await expect(page.getByTestId('lab-output-token')).toBeVisible();
     const tokenOrder = await page.locator('.bots-page').evaluate((element) => {
-      const first = element.firstElementChild;
+      const market = element.querySelector('[data-testid="bots-market-entry"]')!;
       const input = element.querySelector('[data-testid="lab-input-token"]')!;
       const output = element.querySelector('[data-testid="lab-output-token"]')!;
       const title = element.querySelector('h1')!;
@@ -107,41 +111,46 @@ for (const theme of ['light', 'dark'] as const) {
       const history = element.querySelector('[data-testid="lab-history-range"]')!;
       const preview = element.querySelector('[data-testid="lab-strategy-preview"]')!;
       const action = element.querySelector('[data-testid="lab-run-batch"]')!;
-      const settings = element.querySelector('.lab-settings')!;
-      const secondaryAction = element.querySelector('[data-testid="lab-run-selected"]')!;
+      const settings = element.querySelector('[data-testid="lab-advanced"]')!;
+      const workspace = element.querySelector('.bots-view-tabs')!;
       return {
-        firstContainsPair: Boolean(first?.contains(input) && first.contains(output)),
-        aboveTitle:
-          Math.max(input.getBoundingClientRect().bottom, output.getBoundingClientRect().bottom) <=
-          title.getBoundingClientRect().top,
+        marketContainsPair: market.contains(input) && market.contains(output),
+        belowTitle:
+          Math.min(input.getBoundingClientRect().top, output.getBoundingClientRect().top) >=
+          title.getBoundingClientRect().bottom,
         actionAfterAmount: action.getBoundingClientRect().top >= amount.getBoundingClientRect().bottom,
         choicesAfterAmount: picker.getBoundingClientRect().top >= amount.getBoundingClientRect().bottom,
         actionAfterChoices: action.getBoundingClientRect().top >= picker.getBoundingClientRect().bottom,
         previewAfterHistory: preview.getBoundingClientRect().top >= history.getBoundingClientRect().bottom,
         actionAfterPreview: action.getBoundingClientRect().top >= preview.getBoundingClientRect().bottom,
-        secondaryActionAfterSettings:
-          secondaryAction.getBoundingClientRect().top >= settings.getBoundingClientRect().bottom,
-        actionBeforeTitle: action.getBoundingClientRect().bottom <= title.getBoundingClientRect().top,
-        prominentAction: action.getBoundingClientRect().height >= 56,
+        actionAfterSettings: action.getBoundingClientRect().top >= settings.getBoundingClientRect().bottom,
+        actionBeforeWorkspace: action.getBoundingClientRect().bottom <= workspace.getBoundingClientRect().top,
+        prominentAction: action.getBoundingClientRect().height >= 50,
       };
     });
     expect(tokenOrder).toEqual({
-      firstContainsPair: true,
-      aboveTitle: true,
+      marketContainsPair: true,
+      belowTitle: true,
       actionAfterAmount: true,
       choicesAfterAmount: true,
       actionAfterChoices: true,
       previewAfterHistory: true,
       actionAfterPreview: true,
-      secondaryActionAfterSettings: true,
-      actionBeforeTitle: true,
+      actionAfterSettings: true,
+      actionBeforeWorkspace: true,
       prominentAction: true,
     });
     await expect(page.getByTestId('lab-run-batch')).toHaveAccessibleName('Run results');
     await expectSelectedPreview(page, 'strategy-flow');
     await expectStrategyPicker(page, 4);
     await expect(page.getByTestId('lab-strategy-picker').locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(page.getByTestId('lab-quick-preset-sma')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('lab-quick-preset-dca').click();
     await expect(page.getByTestId('lab-quick-preset-dca')).toHaveAttribute('aria-pressed', 'true');
+    const comparison = page.getByTestId('lab-comparison-settings');
+    await expect(comparison).toHaveJSProperty('open', false);
+    await comparison.locator('summary').click();
+    await expect(comparison).toHaveJSProperty('open', true);
     await expect(page.locator('.lab-compare-presets input[type="checkbox"]')).toHaveCount(3);
     await expect(page.getByTestId('lab-preset-dca')).toBeChecked();
     await page.getByTestId('lab-preset-threshold').check();
@@ -173,7 +182,7 @@ for (const theme of ['light', 'dark'] as const) {
     expect(palette.channels).toHaveLength(3);
     const average = palette.channels.reduce((sum, channel) => sum + channel, 0) / 3;
     expect(theme === 'light' ? average > 180 : average < 90).toBe(true);
-    expect(palette.inputShadow).toContain('inset');
+    expect(palette.inputShadow).toBe('none');
     // Native themes are exact app token values, not merely "some light/dark color".
     const nativePalette = async () =>
       page.locator('.bots-page').evaluate((element) => {
@@ -220,9 +229,9 @@ for (const theme of ['light', 'dark'] as const) {
     await expectSelectedPreview(page, 'strategy-flow');
     await page.getByTestId('lab-run-batch').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('lab-run-batch')).toBeInViewport();
-    expect(
-      await page.getByTestId('strategy-lesson').evaluate((element) => element.getBoundingClientRect().height)
-    ).toBeGreaterThanOrEqual(160);
+    // The compact Strategy Lab preview overrides the standalone chart's 170px height.
+    await expect(page.getByTestId('strategy-lesson')).toHaveCSS('height', '130px');
+    await expect(page.getByTestId('strategy-lesson')).toBeVisible();
     await expect(page.getByTestId('lab-create-bot')).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath('lab-mobile.png'), fullPage: true });
     await page.getByTestId('rule-recipe-spring').click();
@@ -234,7 +243,23 @@ for (const theme of ['light', 'dark'] as const) {
     await expectSelectedPreview(page, 'rule-flow');
     await expect(page.getByTestId('rule-invalid')).toHaveCount(0);
     await expect(page.getByTestId('rule-kind-entry-0')).toHaveValue('restoring');
-    await expect(page.getByTestId('rule-kind-entry-0').locator('option')).toHaveCount(18);
+    expect(
+      await page
+        .getByTestId('rule-kind-entry-0')
+        .locator('option')
+        .evaluateAll((options) => options.map((option) => option.getAttribute('value')))
+    ).toEqual([
+      'trend',
+      'momentum',
+      'breakout',
+      'deviation',
+      'return-quantile',
+      'mad',
+      'restoring',
+      'efficiency',
+      'rsi',
+      'drawdown',
+    ]);
     await expect(page.getByTestId('rule-kind-entry-1')).toHaveValue('restoring');
     await expect(page.getByTestId('rule-threshold-entry-1')).toHaveValue('100');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -503,9 +528,8 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           },
         });
       });
-      await page.goto(`${ipfsEntryUrl}#/bots`);
+      await page.goto(`${ipfsEntryUrl}#/bots/lab`);
       await ensureAppLoaded(page);
-      await page.getByTestId('bots-advanced').click();
       await expect(page.getByTestId('strategy-lab-tab')).toHaveAttribute('aria-current', 'page');
       await expect(page.getByTestId('strategy-lab')).toBeVisible();
       await expect(page.getByTestId('lab-run-batch')).toContainText('Run results again');

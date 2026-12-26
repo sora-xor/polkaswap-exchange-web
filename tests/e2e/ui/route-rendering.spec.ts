@@ -69,6 +69,49 @@ test.describe('route rendering matrix', () => {
           await assertRouteRendering(page, route);
 
           if (snapshotRouteCaseIds.has(route.id)) {
+            // The route class can be present while the main controls are still loading.
+            if (route.expectedClassToken === 'app-main--swap') {
+              await expect(page.locator('.swap-form .token-input input')).toHaveCount(2, { timeout: 15_000 });
+            } else if (route.id === 'wallet') {
+              await expect(page.getByRole('heading', { name: /account/i }).first()).toBeVisible({ timeout: 15_000 });
+            } else if (route.expectedClassToken === 'app-main--staking') {
+              await expect(page.locator('.staking-sora-card .token-logo .asset-logo').first()).toHaveCSS(
+                'background-image',
+                /url\(/,
+                { timeout: 15_000 }
+              );
+            } else if (route.id === 'deposit-transfer-from-cex') {
+              // Document width alone misses a fixed-width widget clipped by its container.
+              const widget = page.locator('#cede-widget #cede-layout');
+              await expect(widget).toBeVisible({ timeout: 15_000 });
+              const widths = viewport.id === 'mobile' ? [320, 360, viewport.width] : [viewport.width];
+              for (const width of widths) {
+                await page.setViewportSize({ width, height: viewport.height });
+                const host = await page.locator('#cede-widget').evaluate((el) => {
+                  const { left, right } = el.getBoundingClientRect();
+                  return { left, right };
+                });
+                const layout = await widget.evaluate((el) => {
+                  const { left, right } = el.getBoundingClientRect();
+                  return { left, right };
+                });
+                expect(layout.left).toBeGreaterThanOrEqual(Math.max(0, host.left));
+                expect(layout.right).toBeLessThanOrEqual(Math.min(width, host.right));
+              }
+            } else if (route.expectedClassToken === 'app-main--vaults') {
+              const search = page.locator('.collaterals-search');
+              await expect(search.locator('input')).toBeVisible({ timeout: 15_000 });
+              const icon = await search.locator('.s-input__prefix').evaluate((el) => el.getBoundingClientRect().right);
+              const text = await search.locator('input').evaluate((el) => {
+                return el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft);
+              });
+              expect(text).toBeGreaterThan(icon);
+            }
+            if (['app-main--swap', 'app-main--wallet', 'app-main--vaults'].includes(route.expectedClassToken)) {
+              await expect(page.locator('.app-main .el-loading-mask:visible')).toHaveCount(0, { timeout: 15_000 });
+            }
+            // A visible full-screen menu would obscure both the page and its snapshot.
+            if (viewport.id === 'mobile') await expect(page.locator('.app-menu')).toBeHidden();
             await expect(page.locator('.app-main')).toHaveScreenshot(toScreenshotName(viewport.id, route), {
               animations: 'disabled',
               caret: 'hide',

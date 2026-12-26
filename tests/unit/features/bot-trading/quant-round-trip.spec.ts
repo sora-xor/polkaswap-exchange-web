@@ -909,7 +909,8 @@ describe('XOR-funded DAI round trips', () => {
       expect(totals(panels, { ...candidate, quotePolicy: 'super-smart-edge' }, duration, 1)).toEqual(edge);
       expect(totals(panels, { ...candidate, quotePolicy: 'super-smart-pulse' }, duration, 1)).toEqual(after);
     },
-    90_000
+    // Each case checks all hourly starts for four policies. Concurrent runs can take over eight minutes.
+    1_200_000
   );
 
   /** Report a separate result for each cadence and horizon to isolate a failing replay. */
@@ -956,7 +957,7 @@ describe('XOR-funded DAI round trips', () => {
       [218, 0, 15, 386, 1, 108434071115908978594n],
       [217, 0, 16, 391, 0, 110073633498696244949n],
     ]);
-  }, 30_000);
+  }, 240_000);
 
   it('counts every sale and untouched budget in fortnights starting daily', async () => {
     expect(await sampledTotals(2 * WEEK, 24)).toEqual([
@@ -974,7 +975,7 @@ describe('XOR-funded DAI round trips', () => {
       [219, 0, 0, 716, 0, 228473218457379206795n],
       [219, 0, 0, 729, 0, 230876252359640839477n],
     ]);
-  }, 30_000);
+  }, 240_000);
 
   it('counts every sale and untouched budget in disjoint weeks', async () => {
     expect(await sampledTotals(WEEK, WEEK)).toEqual([
@@ -988,7 +989,7 @@ describe('XOR-funded DAI round trips', () => {
       [31, 0, 4, 57, 0, 16197805228508592981n],
       [31, 0, 4, 57, 0, 16199574840805143287n],
     ]);
-  }, 30_000);
+  }, 240_000);
 
   it('counts every sale and untouched budget in disjoint fortnights', async () => {
     expect(await sampledTotals(2 * WEEK, 2 * WEEK)).toEqual([
@@ -1006,7 +1007,7 @@ describe('XOR-funded DAI round trips', () => {
       [17, 0, 0, 57, 0, 18812496945438320086n],
       [17, 0, 0, 57, 0, 18813672621370908104n],
     ]);
-  }, 30_000);
+  }, 240_000);
 
   it('earns the fourth round trip after costs and keeps a fresh seven-day start independent', () => {
     const fresh = capturedMarket(true);

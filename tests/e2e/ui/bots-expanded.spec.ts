@@ -1,10 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ensureAppLoaded, ipfsEntryUrl, preparePage, trackConsole } from './support/ipfs';
 
-/** Check disclosure removal through rendered controls, including after selecting a different strategy. */
+/** Strategy choices and trading controls remain visible while optional panels preserve their open state. */
 async function expectExpandedControls(page: Page): Promise<void> {
-  await expect(page.locator('.bots-page details, .bots-page summary')).toHaveCount(0);
-  await expect(page.locator('.bots-page button[aria-expanded]')).toHaveCount(0);
+  for (const id of ['lab-strategy-disclosure', 'lab-trading-settings']) {
+    const section = page.getByTestId(id);
+    await expect(section).toHaveJSProperty('tagName', 'SECTION');
+    await expect(section.locator('details, summary, button[aria-expanded]')).toHaveCount(0);
+  }
+  for (const id of ['lab-validation-settings', 'lab-comparison-settings']) {
+    await expect(page.getByTestId(id)).toHaveJSProperty('open', true);
+  }
   const choices = page.getByTestId('lab-strategy-picker').getByRole('button');
   await expect(choices).toHaveCount(12);
   for (const choice of await choices.all()) await expect(choice).toBeVisible();
@@ -27,7 +33,7 @@ async function expectExpandedControls(page: Page): Promise<void> {
 
 for (const browserName of ['chromium', 'webkit'] as const) {
   for (const theme of ['light', 'dark'] as const) {
-    test(`Bots ${browserName} ${theme}: choices and settings stay expanded on desktop and mobile`, async ({
+    test(`Bots ${browserName} ${theme}: choices and trading limits stay visible and optional settings stay open on desktop and mobile`, async ({
       playwright,
       baseURL,
     }, testInfo) => {
@@ -50,8 +56,14 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           });
         }, theme);
         const errors = trackConsole(page);
-        await page.goto(`${ipfsEntryUrl}#/bots`);
+        await page.goto(`${ipfsEntryUrl}#/bots/lab`);
         await ensureAppLoaded(page);
+        for (const id of ['lab-validation-settings', 'lab-comparison-settings']) {
+          const settings = page.getByTestId(id);
+          await expect(settings).toHaveJSProperty('open', false);
+          await settings.locator('summary').click();
+          await expect(settings).toHaveJSProperty('open', true);
+        }
         for (const viewport of [
           { width: 1440, height: 1000 },
           { width: 390, height: 844 },

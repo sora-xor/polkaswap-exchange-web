@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import type { PolkaswapAgentApi } from '@/features/agent-trading/types';
+import { mountBotFixture, prepareBotFixture } from './support/bot-app';
 import { ensureAppLoaded, ipfsBasePath, ipfsEntryUrl, preparePage, trackConsole } from './support/ipfs';
 
 test.describe.configure({ mode: 'parallel' });
@@ -131,6 +132,31 @@ async function verifyMetricColumns(page: Page, mobile: boolean): Promise<void> {
     .toBe(true);
 }
 
+test.beforeAll(async () => prepareBotFixture(test.info()));
+
+/** The unchanged production build cannot infer eligible tokens from unsigned quote data alone. */
+test('offline pool eligibility blocks both strategy testing and paper creation', async ({ page }) => {
+  await preparePage(page, { stubRuntimeEnv: true });
+  await mockUnsignedMarket(page);
+  const errors = trackConsole(page);
+  await page.goto(`${ipfsEntryUrl}#/bots/lab`);
+  await ensureAppLoaded(page);
+  await expect(page.getByTestId('lab-input-token')).toBeVisible();
+  await expect(page.getByTestId('lab-input-token').locator('option')).toHaveCount(0);
+  await expect(page.getByTestId('lab-run-batch')).toBeDisabled();
+  await page.getByTestId('backtesting-tab').click();
+  await expect(page.getByTestId('research-token-out')).toBeVisible();
+  await expect(page.getByTestId('research-token-out').locator('option')).toHaveCount(0);
+  await expect(page.getByTestId('playground-save')).toBeDisabled();
+  await page.getByTestId('your-bots-tab').click();
+  await page.getByTestId('new-bot').click();
+  await expect(page.getByTestId('asset-in').locator('option:enabled')).toHaveCount(0);
+  await expect(
+    page.getByTestId('create-form').getByRole('button', { name: 'Create paper bot', exact: true })
+  ).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
 for (const browserName of ['chromium', 'webkit'] as const) {
   for (const hosting of ['root', 'ipfs'] as const) {
     for (const mobile of [false, true]) {
@@ -148,16 +174,17 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         try {
           if (hosting === 'root') await mountRootAssets(page);
           await preparePage(page, { stubRuntimeEnv: true });
+          await mountBotFixture(page, test.info());
           await mockUnsignedMarket(page);
           await page.clock.setFixedTime(new Date('2026-09-14T12:30:00Z'));
           const errors = trackConsole(page);
-          await page.goto(`${hosting === 'root' ? '/?ipfs-check=1' : ipfsEntryUrl}#/bots`);
+          await page.goto(`${hosting === 'root' ? '/?ipfs-check=1' : ipfsEntryUrl}#/bots/lab`);
           await ensureAppLoaded(page);
           await page.getByTestId('backtesting-tab').click();
           const playground = page.getByTestId('bot-playground');
           await expect(playground).toBeVisible();
           await expect(playground).toHaveAttribute('aria-busy', 'false', { timeout: 35000 });
-          await expect(page.getByTestId('backtesting-tab')).toHaveText('Backtesting');
+          await expect(page.getByTestId('backtesting-tab')).toHaveText('Inspect a strategy');
           await expect(page.getByTestId('your-bots-tab')).toContainText('My Bots');
           await expect(playground).not.toContainText(/Quick test|Synthetic sample|Import CSV/);
           await expect(page.getByTestId('research-history-range')).toContainText('2026-03-01 00:00');

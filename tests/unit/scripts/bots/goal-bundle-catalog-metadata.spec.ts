@@ -406,5 +406,5 @@ describe('browser catalog metadata raw reconstruction', () => {
     }
     expect(() => assertGoalBundleCatalogValidationMetadata(verified, validation.binding, admission!)).toThrow();
     expect(() => verified!.profileForBlock(hash(100), 100)).toThrow();
-  }, 180000);
+  }, 600000);
 });

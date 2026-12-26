@@ -126,12 +126,13 @@ vi.mock('@/composables/useTranslation', () => ({
 let CedeStoreView: typeof import('@/features/deposit/pages/CedeStorePage.vue').default;
 const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-const mountComponent = async () => {
+const mountComponent = async (attachTo?: HTMLElement) => {
   if (!CedeStoreView) {
     ({ default: CedeStoreView } = await import('@/features/deposit/pages/CedeStorePage.vue'));
   }
 
   return mount(CedeStoreView, {
+    attachTo,
     props: {
       parentLoading: false,
     },
@@ -177,8 +178,26 @@ describe('CedeStore view', () => {
       theme: expect.objectContaining({
         mode: Theme.LIGHT,
         logoTheme: Theme.LIGHT,
+        width: '100%',
       }),
     });
+  }, 20_000);
+
+  it('allows the vendor shadow layout to shrink below the default 330px minimum', async () => {
+    const parent = document.createElement('div');
+    const layout = document.createElement('div');
+    layout.id = 'cede-layout';
+    layout.style.minWidth = '330px';
+    renderSendWidgetMock.mockImplementationOnce((selector: string) => {
+      const host = parent.querySelector(selector)?.appendChild(document.createElement('div'));
+      host?.attachShadow({ mode: 'open' }).appendChild(layout);
+    });
+
+    const wrapper = await mountComponent(parent);
+    await flushPromises();
+
+    expect(parseFloat(layout.style.minWidth)).toBe(0);
+    wrapper.unmount();
   }, 20_000);
 
   it('navigates back to deposit options through the feature router', async () => {

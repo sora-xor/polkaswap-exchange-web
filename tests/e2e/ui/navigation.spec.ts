@@ -778,7 +778,7 @@ test('restores swap control clickability immediately after closing select-token 
   expect(consoleErrors).toEqual([]);
 });
 
-test('navigates via header logo and Buy Tokens button', async ({ page }) => {
+test('navigates via header logo and Buy XOR button', async ({ page }) => {
   const consoleErrors = trackConsole(page);
 
   await page.goto(`${ipfsEntryUrl}#/bridge`);
@@ -788,8 +788,9 @@ test('navigates via header logo and Buy Tokens button', async ({ page }) => {
   await page.locator('.app-logo--header').click();
   await expectHash(page, '#/swap');
 
-  await page.getByRole('button', { name: /buy tokens/i }).click();
-  await expectHash(page, '#/deposit');
+  await page.getByRole('button', { name: 'Buy XOR', exact: true }).click();
+  await expectHash(page, '#/buy-xor?source=card&step=source');
+  await expect(page.locator('[data-test-name="buyXorPage"]')).toBeVisible();
 
   expect(consoleErrors).toEqual([]);
 });
@@ -1381,8 +1382,8 @@ test('keeps info and community popover colors aligned with production in noir mo
   expect(colors.borderColor).toBe('rgb(105, 61, 129)');
   expect(colors.color).toBe('rgb(240, 215, 220)');
   expect(colors.dividerBackgroundColor).toBe('rgb(105, 61, 129)');
-  expect(colors.iconColor).toBe('rgb(155, 111, 165)');
-  expect(colors.versionsColor).toBe('rgb(155, 111, 165)');
+  expect(colors.iconColor).toBe('rgb(204, 176, 204)');
+  expect(colors.versionsColor).toBe('rgb(204, 176, 204)');
   expect(colors.boxShadow).toContain('rgb(73, 32, 103) 2px 2px 15px');
   expect(consoleErrors).toEqual([]);
 });
@@ -2035,6 +2036,7 @@ test('keeps disclaimer overlay within viewport on desktop', async ({ page }) => 
   await expect(settingsOverlay).toHaveCount(0);
   await expect(disclaimer).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  await expect(page.locator('.disclaimer-modal__dialog')).not.toHaveClass(/transition-enter-active/);
   await expectLocatorWithinViewport(page, '.disclaimer');
 
   const swapFormTopAfter = await swapForm.evaluate((element) => element.getBoundingClientRect().top);
@@ -2175,6 +2177,7 @@ test('keeps disclaimer overlay within viewport on narrow mobile screens', async 
   await expect(settingsOverlay).toHaveCount(0);
   await expect(disclaimer).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  await expect(page.locator('.disclaimer-modal__dialog')).not.toHaveClass(/transition-enter-active/);
   await expectLocatorWithinViewport(page, '.disclaimer');
 
   expect(consoleErrors).toEqual([]);
@@ -2198,6 +2201,7 @@ test('keeps disclaimer overlay within viewport on extra narrow mobile screens', 
   await expect(settingsOverlay).toHaveCount(0);
   await expect(disclaimer).toBeVisible();
   await expectNoHorizontalOverflow(page);
+  await expect(page.locator('.disclaimer-modal__dialog')).not.toHaveClass(/transition-enter-active/);
   await expectLocatorWithinViewport(page, '.disclaimer');
 
   expect(consoleErrors).toEqual([]);

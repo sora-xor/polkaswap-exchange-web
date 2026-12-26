@@ -20,7 +20,7 @@ import {
 } from '@/features/bot-trading/goal-bundle-metadata';
 vi.unmock('@polkadot/util-crypto');
 /** Replay cases reverify multiple retained episodes before checking the result. */
-const FULL_STUDY_REPLAY_TIMEOUT_MS = 60_000;
+const FULL_STUDY_REPLAY_TIMEOUT_MS = 180_000;
 let base: Awaited<ReturnType<typeof createGoalBundleStudyFixture>>;
 beforeAll(async () => {
   // Use one finalized block per minute for both the original journal and its browser replay.

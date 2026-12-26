@@ -16,7 +16,8 @@ export const VISUAL_TEST_MASK_SELECTORS = [
   '.chart-container',
   '.echarts',
   '.skeleton',
-  '.app-menu',
+  // Playwright also masks hidden elements. The closed mobile menu spans the entire viewport.
+  '.app-menu:visible',
   // Rewards price card: its content comes from the indexer, so it differs between loading, empty and loaded.
   '.rw-market',
   // The Burn page logos draw a WebGL flame that never stops moving, so two captures can never match.
@@ -70,14 +71,18 @@ export const expectAppMainClassToken = async (
   expectedClassToken: string,
   additionalExpectedClassTokens: string[] = []
 ): Promise<void> => {
-  const appMainClasses = await page.evaluate(() => document.querySelector('.app-main')?.className ?? '');
-  const classTokens = appMainClasses.split(/\s+/);
   const expectedTokens = [expectedClassToken, ...additionalExpectedClassTokens];
 
-  expect(
-    expectedTokens.some((token) => classTokens.includes(token)),
-    `Expected one of [${expectedTokens.join(', ')}], got "${appMainClasses}"`
-  ).toBe(true);
+  // A hash can match while the lazy route or an authentication redirect is still resolving.
+  await expect
+    .poll(
+      async () => {
+        const classes = (await page.locator('.app-main').getAttribute('class')) ?? '';
+        return classes.split(/\s+/).find((token) => expectedTokens.includes(token));
+      },
+      { timeout: 15_000, message: `Expected one of [${expectedTokens.join(', ')}]` }
+    )
+    .toBeDefined();
 };
 
 export const assertRouteRendering = async (page: Page, route: RouteAuditCase): Promise<void> => {

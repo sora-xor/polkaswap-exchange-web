@@ -10,6 +10,8 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: [
+      // Quant Studio has its own wallet and market adapters. Keep those out of this isolated Discovery fixture.
+      { find: /^\.\/quant\/studio\/QuantStudio\.vue$/, replacement: stub },
       { find: /^@\/composables\/useTranslation$/, replacement: stub },
       { find: /^@\/lib\/substrate\/sdk\/assets\/consts$/, replacement: stub },
       { find: /^\.\.\/amounts$/, replacement: stub },

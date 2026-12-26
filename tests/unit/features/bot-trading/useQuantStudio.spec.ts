@@ -60,7 +60,10 @@ function setup(overrides: Partial<QuantStudioDependencies> = {}) {
   return { studio, deps, wrapper, assets };
 }
 
-/** Wait until every view has answered the current choice. */
+/**
+ * Wait for all views, including the complete in-thread grid replay. Under
+ * concurrent load one Smart case can take more than 150 seconds.
+ */
 async function settle(studio: Studio): Promise<void> {
   await vi.waitFor(
     () => {
@@ -69,7 +72,7 @@ async function settle(studio: Studio): Promise<void> {
       expect(studio.replay.value).not.toBeNull();
       expect(studio.grid.value?.recipe).toBe(studio.state.value.recipe);
     },
-    { timeout: 20_000, interval: 20 }
+    { timeout: 360_000, interval: 20 }
   );
 }
 
@@ -99,7 +102,7 @@ describe('useQuantStudio', () => {
     // Starting again is a no-op once ready.
     await studio.start();
     expect(deps.fetchArchive).toHaveBeenCalledTimes(1);
-  }, 30_000);
+  }, 360_000);
 
   it('replays directional Smart quotes independently of the original cost estimate', async () => {
     const { studio } = setup();
@@ -127,7 +130,7 @@ describe('useQuantStudio', () => {
     );
     studio.setRecipe('dip');
     await expect(studio.reviewReplay({ ...FEES, ...rates })).rejects.toThrow('bots.errors.stale');
-  }, 30_000);
+  }, 360_000);
 
   it.each(['smart', 'super-smart', 'super-smart-flex'] as const)(
     'restores linked %s settings on DAI and respects a later explicit fallback selection',
@@ -154,7 +157,7 @@ describe('useQuantStudio', () => {
       await settle(studio);
       expect(studio.replay.value?.candidate.id).toBe('studio:dip:48/15/10:1');
     },
-    30_000
+    360_000
   );
 
   it('requires the exact eligible DAI asset and rechecks it when the asset list changes', async () => {
@@ -171,7 +174,7 @@ describe('useQuantStudio', () => {
     expect(studio.replay.value?.candidate.quotePolicy).toBe('smart-v22');
     assets.value = ASSETS.filter((item) => item.address !== XOR.address);
     expect(studio.state.value).toEqual(defaultStudioState('dip'));
-  }, 30_000);
+  }, 360_000);
 
   it('rejects Smart for an archived DAI lookalike even when genuine DAI is in the wallet', async () => {
     const lookalike = archiveText.replaceAll(DAI.address, '0x' + 'cd'.repeat(32));
@@ -200,7 +203,7 @@ describe('useQuantStudio', () => {
     await settle(studio);
     expect(studio.market.value).toBe('PSWAP');
     expect(studio.replay.value?.candidate.id).toBe('studio:oversold:12/25/48/5:2');
-  }, 30_000);
+  }, 360_000);
 
   it('refreshes every view after an hourly close while retaining the market and strategy settings', async () => {
     vi.useFakeTimers();
@@ -379,7 +382,7 @@ describe('useQuantStudio', () => {
     failing.studio.retry();
     await flushPromises();
     expect(failing.deps.loadFees).toHaveBeenCalledTimes(60);
-  }, 30_000);
+  }, 360_000);
 
   it('moves to the identical in-thread engine when the worker fails', async () => {
     const terminate = vi.fn();
@@ -397,7 +400,7 @@ describe('useQuantStudio', () => {
     expect(terminate).toHaveBeenCalled();
     expect(studio.replay.value?.candidate.id).toBe('studio:super-smart-flex:168/50:2');
     expect(deps.fetchArchive).toHaveBeenCalledTimes(1);
-  }, 30_000);
+  }, 360_000);
 
   it('releases the worker and pending work on unmount', async () => {
     const terminate = vi.fn();

@@ -37,11 +37,11 @@ async function fixture(
   roots.push(baseDirectory);
   let wall = H + 2000;
   vi.spyOn(Date, 'now').mockImplementation(() => wall++);
-  if (mode === 'monotonic') {
-    let realElapsedNs = 0n;
-    // Each local interval is below its timeout, while the original context genuinely expires.
-    vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => (realElapsedNs += 100_000_000n));
-  }
+  // Advance both synthetic clocks independently of host load. Only the monotonic case expires
+  // the original context while every individual request stays within its own timeout.
+  const stepNs = mode === 'monotonic' ? 100_000_000n : 1_000_000n;
+  let elapsedNs = 0n;
+  vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => (elapsedNs += stepNs));
   const synthetic = createAccumulationEvidenceFixture(H + 1000);
   const identity = { ...synthetic.identity, blockHash: hash(100) };
   const keys = createHistoricalExecutionPoolCodec(identity).storageKeys();
@@ -205,6 +205,9 @@ describe('preregistered prospective capture orchestration', () => {
     expect(f.calls.filter((v) => v.method === 'state_call')).toHaveLength(18);
     expect(f.ambient).not.toHaveBeenCalled();
     const packet = JSON.parse(await fs.readFile(path.join(result.directory, 'packet.json'), 'utf8'));
+    const clocks = JSON.parse(await fs.readFile(path.join(result.directory, 'observation-clocks.json'), 'utf8'));
+    expect(BigInt(clocks.decisionElapsedNs)).toBeGreaterThan(0n);
+    expect(BigInt(clocks.decisionElapsedNs)).toBeLessThan(5_000_000_000n);
     expect(packet.contextRpc).toHaveLength(15);
     expect(packet.candidates).toHaveLength(9);
     expect(packet.contextRpc.at(-1).requestBody).toBe(f.calls.find((v) => v.method === 'state_queryStorageAt')?.body);

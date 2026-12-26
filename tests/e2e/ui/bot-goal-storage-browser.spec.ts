@@ -102,8 +102,10 @@ test('durable drawdown peaks survive stale cross-tab saves and reload', async ({
   await prepareStorage(first);
   await prepareStorage(second);
   const bot = drawdownBot('drawdown-bot');
+  // Running live bots can only be created through the ledger allocation path.
   await first.evaluate(
-    async (value) => (window as unknown as GoalStorageTestWindow).goalStorageUnderTest.saveBot(value),
+    async (value) =>
+      (window as unknown as GoalStorageTestWindow).goalStorageUnderTest.allocate(value, { xor: '110', val: '0' }),
     bot
   );
   const peak = { ...bot.goalState!, peakValue: '110', lastValue: '110', returnPercent: '10' };
@@ -156,10 +158,13 @@ test('durable drawdown peaks survive stale cross-tab saves and reload', async ({
       { id: bot.id, goal: bot.goal!, state: loss }
     )
   ).toBe(true);
-  await second.evaluate(
-    async (value) => (window as unknown as GoalStorageTestWindow).goalStorageUnderTest.saveBot(value),
-    { ...bot, goalState: peak }
-  );
+  // The stale tab cannot reactivate a goal after the other tab recorded a terminal loss.
+  await expect(
+    second.evaluate(async (value) => (window as unknown as GoalStorageTestWindow).goalStorageUnderTest.saveBot(value), {
+      ...bot,
+      goalState: peak,
+    })
+  ).rejects.toThrow('bots.errors.goal');
   expect(
     await second.evaluate(
       async () => (await (window as unknown as GoalStorageTestWindow).goalStorageUnderTest.listBots())[0]

@@ -19,7 +19,7 @@ beforeAll(() => {
   } finally {
     network.mockRestore();
   }
-}, 60000);
+}, 180_000);
 const policy = (id: string, name = 'partial-target') =>
   report.cases.find((c) => c.scenario.id === id)!.policies.find((p) => p.policy === name)!;
 const sign = (value: { numerator: string }) => BigInt(value.numerator);

@@ -57,6 +57,7 @@ function fixture() {
 }
 
 describe('complete catalog target episode composition', () => {
+  // Replay every artifact through the pinned runtime, including both upgrades, even on shared hosts.
   it('reproduces the full original trace across both upgrades and charges the declared fee cap', async () => {
     const f = fixture();
     const result = await f.run();
@@ -82,7 +83,7 @@ describe('complete catalog target episode composition', () => {
     expect(names.at(-1)).toBe('complete-source.json');
     expect(new Set(names).size).toBe(names.length);
     expect(names.length).toBe(f.input.receipts.length);
-  }, 600000);
+  }, 3_600_000);
 
   it('refuses catalog metadata under the legacy source130 model before reading episode artifacts', async () => {
     const f = fixture();

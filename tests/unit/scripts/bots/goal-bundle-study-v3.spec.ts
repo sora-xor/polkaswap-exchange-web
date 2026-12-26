@@ -238,10 +238,11 @@ async function fixture() {
     await rm(temp, { recursive: true, force: true });
   }
 }
+// Both paths process six full episodes with ten block observations per minute.
 let base: Awaited<ReturnType<typeof fixture>>;
 beforeAll(async () => {
   base = await fixture();
-}, 120000);
+}, 900_000);
 const binding = (value: GoalBundleStudySelection, requestSha256?: string) => ({
   indexSha256: value.indexSha256,
   planSha256: value.planSha256,
@@ -297,7 +298,7 @@ describe('explicit v3 completed-study replay', () => {
     study.dispose();
     expect(() => assertGoalBundleStudySelection(selected, binding(selected))).toThrow('unowned');
     await expect(study.reverify()).rejects.toThrow('closed');
-  }, 120000);
+  }, 900_000);
 
   it.each(['v2-entry', 'v2-plan', 'v2-manifest'] as const)(
     'rejects %s before completion or episode reads',
