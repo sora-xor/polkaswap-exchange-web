@@ -105,19 +105,18 @@
     <details v-if="isLoggedIn || evmAddress || ton.address.value || temporaryWalletOpen" class="claim-wallets__details">
       <summary>{{ t('getTs.walletAddresses') }}</summary>
       <div v-if="source === 'ton' && ton.address.value">
-        <strong>{{ t('getTs.tonWallet') }}</strong
-        ><code>{{ ton.address.value }}</code
+        <strong>{{ t('getTs.tonWallet') }}</strong><code>{{ ton.address.value }}</code
         ><button type="button" @click="connectTon">{{ t('getTs.changeWallet') }}</button>
       </div>
       <div v-if="(requiresEthereum || automaticEthereum) && evmAddress">
-        <strong>{{ t(temporaryWalletConnected ? 'temporaryWallet.active' : 'getTs.ethereumWallet') }}</strong
-        ><code>{{ evmAddress }}</code
+        <strong>{{ t(temporaryWalletConnected ? 'temporaryWallet.active' : 'getTs.ethereumWallet') }}</strong><code>{{
+          evmAddress
+        }}</code
         ><button type="button" @click="connectEthereum">{{ t('getTs.changeWallet') }}</button>
       </div>
       <temporary-wallet-panel v-if="temporaryWalletOpen && !(offerTemporaryWallet && current === 'ethereum')" />
       <div v-if="isLoggedIn">
-        <strong>{{ t('getTs.onboarding.soraWallet') }}</strong
-        ><code>{{ soraAddress }}</code
+        <strong>{{ t('getTs.onboarding.soraWallet') }}</strong><code>{{ soraAddress }}</code
         ><button type="button" @click="connectSora">{{ t('getTs.changeWallet') }}</button>
       </div>
     </details>

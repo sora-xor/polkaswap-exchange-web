@@ -42,9 +42,7 @@ const hex = (bytes: Uint8Array) => `0x${Buffer.from(bytes).toString('hex')}`;
 /** Complete host receipt is retained even when an allowed API traps or returns malformed bytes. */
 export interface GoalTargetRuntimeApiReceipt {
   readonly api:
-    | 'LiquidityProxyAPI_quote'
-    | 'TransactionPaymentApi_query_info'
-    | 'TransactionPaymentApi_query_fee_details';
+    'LiquidityProxyAPI_quote' | 'TransactionPaymentApi_query_info' | 'TransactionPaymentApi_query_fee_details';
   readonly inputHex: string;
   readonly hostReceipt: GoalTargetRuntimeWorkerResult;
 }

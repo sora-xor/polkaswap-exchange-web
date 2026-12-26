@@ -11,7 +11,7 @@ export function isAgentAutomationSession(locationSearch?: Pick<Location, 'search
   const search =
     typeof locationSearch === 'string'
       ? locationSearch
-      : locationSearch?.search ?? (typeof window !== 'undefined' ? window.location.search : '');
+      : (locationSearch?.search ?? (typeof window !== 'undefined' ? window.location.search : ''));
 
   const normalizedSearch = search.startsWith('?') ? search : `?${search}`;
   const value = new URLSearchParams(normalizedSearch).get(POLKASWAP_AGENT_QUERY_PARAM);

@@ -61,16 +61,23 @@ function select() {
     @keypress.space.prevent.enter="select"
   >
     <div class="p-8px grid grid-cols-[min-content_1fr] items-baseline">
-      <template v-for="(column, columnIndex) in visibleColumns" :key="column.id">
+      <template
+        v-for="(column, columnIndex) in visibleColumns"
+        :key="column.id"
+      >
         <!-- legacy event proxy -->
         <!-- eslint-disable-next-line vuejs-accessibility/mouse-events-have-key-events vuejs-accessibility/click-events-have-key-events -->
         <div
           class="s-table-card__label flex flex-col justify-center h-40px pl-32px pr-8px sora-tpg-ch3 whitespace-nowrap"
-          @click="emit('mouse-event:label', { column, event: $event })"
-          @contextmenu="emit('mouse-event:label', { column, event: $event })"
+          @click="emit('mouse-event:label', { column, 'event': $event })"
+          @contextmenu="emit('mouse-event:label', { column, 'event': $event })"
         >
           <template v-if="isDefaultColumn(column)">
-            <component :is="column.headerSlot" v-if="column.headerSlot" v-bind="{ column, columnIndex }" />
+            <component
+              :is="column.headerSlot"
+              v-if="column.headerSlot"
+              v-bind="{ column, columnIndex }"
+            />
             <template v-else>
               {{ column.label }}
             </template>
@@ -82,17 +89,20 @@ function select() {
         <div
           class="flex flex-col justify-center items-start px-16px h-40px sora-tpg-p3 min-w-0"
           :title="getCellTooltipContent(row.data, column)"
-          @mouseenter="emit('mouse-event:value', { row: row.data, column, event: $event })"
-          @mouseleave="emit('mouse-event:value', { row: row.data, column, event: $event })"
-          @click="emit('mouse-event:value', { row: row.data, column, event: $event })"
-          @dblclick="emit('mouse-event:value', { row: row.data, column, event: $event })"
-          @contextmenu="emit('mouse-event:value', { row: row.data, column, event: $event })"
+          @mouseenter="emit('mouse-event:value', { 'row': row.data, column, 'event': $event })"
+          @mouseleave="emit('mouse-event:value', { 'row': row.data, column, 'event': $event })"
+          @click="emit('mouse-event:value', { 'row': row.data, column, 'event': $event })"
+          @dblclick="emit('mouse-event:value', { 'row': row.data, column, 'event': $event })"
+          @contextmenu="emit('mouse-event:value', { 'row': row.data, column, 'event': $event })"
         >
-          <div v-if="isDefaultColumn(column)" :class="{ 'truncate w-full': getCellTooltipContent(row.data, column) }">
+          <div
+            v-if="isDefaultColumn(column)"
+            :class="{ 'truncate w-full': getCellTooltipContent(row.data, column) }"
+          >
             <component
               :is="column.cellSlot"
               v-if="column.cellSlot"
-              v-bind="{ row: row.data, column, rowIndex: row.index }"
+              v-bind="{ 'row': row.data, column, 'rowIndex': row.index }"
             />
             <template v-else>
               {{ getDefaultCellValue(row.data, column, row.index) }}
@@ -142,7 +152,7 @@ function select() {
       <component
         :is="activeExpandColumn.cellSlot"
         v-if="activeExpandColumn.cellSlot"
-        v-bind="{ row: row.data, column: activeExpandColumn, rowIndex: row.index }"
+        v-bind="{ 'row': row.data, 'column': activeExpandColumn, 'rowIndex': row.index }"
       />
     </div>
   </div>

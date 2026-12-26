@@ -193,9 +193,10 @@ function runtime(value: unknown) {
 }
 function swapRequest(value: unknown): ExecutionStateRequest {
   const request = record(snapshot(value), ['assetIn', 'assetOut', 'amountInCodec']);
-  if (
-    !((request.assetIn === KUSD && request.assetOut === XOR) || (request.assetIn === XOR && request.assetOut === KUSD))
-  )
+  if (!(
+    (request.assetIn === KUSD && request.assetOut === XOR) ||
+    (request.assetIn === XOR && request.assetOut === KUSD)
+  ))
     return fail('invalid-input');
   return Object.freeze({
     assetIn: String(request.assetIn),

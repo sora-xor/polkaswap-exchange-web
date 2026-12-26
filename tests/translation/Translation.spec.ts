@@ -185,9 +185,7 @@ const flattenTranslationValues = (
 };
 
 const extractRuntimeTokens = (value: string): Array<string> =>
-  [
-    ...value.matchAll(/\{[^}]+\}|@:\([^)]+\)|@:[A-Za-z0-9_.-]+|@\.\w+:[A-Za-z0-9_.-]+/g),
-  ]
+  [...value.matchAll(/\{[^}]+\}|@:\([^)]+\)|@:[A-Za-z0-9_.-]+|@\.\w+:[A-Za-z0-9_.-]+/g)]
     .map((match) => match[0])
     .sort();
 
@@ -240,8 +238,7 @@ test('Translation catalogs avoid excessive English fallback drift', () => {
 });
 
 test('Translation catalogs do not contain machine-translation placeholder artifacts', () => {
-  const artifactPattern =
-    /__[\p{L}\p{N}\s_-]*?(?:ph|PH|Ph|pH|P|РН|ПХ|РХ|ޕީއެޗް)[\p{L}\p{N}\s_-]*?__|__[0-9]+__/u;
+  const artifactPattern = /__[\p{L}\p{N}\s_-]*?(?:ph|PH|Ph|pH|P|РН|ПХ|РХ|ޕީއެޗް)[\p{L}\p{N}\s_-]*?__|__[0-9]+__/u;
   const offenders: Array<string> = [];
 
   localeCatalogEntries.forEach(({ file, data }) => {

@@ -57,7 +57,8 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount v-if="row.priceUSDFormatted != null"
+          <formatted-amount
+            v-if="row.priceUSDFormatted != null"
             is-fiat-value
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
@@ -134,7 +135,8 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount v-if="row.tvlFormatted != null"
+          <formatted-amount
+            v-if="row.tvlFormatted != null"
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
             fiat-default-rounding

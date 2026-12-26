@@ -32,13 +32,20 @@ export function summarizeDiscoveryLiveFeedback(
     const bot = bots.find((item) => item.id === botId);
     const progress = campaign.progress[botId];
     if (
-      !bot || !progress || !campaign.botIds.includes(botId) ||
-      progress.lastBlockNumber === undefined || progress.lastBlockNumber <= campaign.openingBlockNumber ||
-      !progress.lastBlockHash || !HASH.test(progress.lastBlockHash) ||
-      progress.lastTimestampMs === undefined || progress.lastTimestampMs <= campaign.openingTimestampMs ||
-      !Number.isSafeInteger(progress.activeMs) || progress.activeMs < 0 ||
+      !bot ||
+      !progress ||
+      !campaign.botIds.includes(botId) ||
+      progress.lastBlockNumber === undefined ||
+      progress.lastBlockNumber <= campaign.openingBlockNumber ||
+      !progress.lastBlockHash ||
+      !HASH.test(progress.lastBlockHash) ||
+      progress.lastTimestampMs === undefined ||
+      progress.lastTimestampMs <= campaign.openingTimestampMs ||
+      !Number.isSafeInteger(progress.activeMs) ||
+      progress.activeMs < 0 ||
       !Array.isArray(orders)
-    ) return null;
+    )
+      return null;
     const opened = codec(progress.openedOutputCodec);
     const latest = codec(progress.latestOutputCodec);
     const benchmark = codec(progress.benchmarkOutputCodec);
@@ -52,10 +59,15 @@ export function summarizeDiscoveryLiveFeedback(
     let successfulSwaps = 0;
     for (const order of settled) {
       if (
-        !sameBotAccount(order.account, campaign.account) || order.network !== campaign.network ||
-        order.createdAt < campaign.createdAt || order.feeAsset !== XOR.address ||
-        !['confirmed', 'failed'].includes(order.status) || !order.finalized ||
-        !order.txHash || !HASH.test(order.txHash) || order.actualFeeCodec === undefined ||
+        !sameBotAccount(order.account, campaign.account) ||
+        order.network !== campaign.network ||
+        order.createdAt < campaign.createdAt ||
+        order.feeAsset !== XOR.address ||
+        !['confirmed', 'failed'].includes(order.status) ||
+        !order.finalized ||
+        !order.txHash ||
+        !HASH.test(order.txHash) ||
+        order.actualFeeCodec === undefined ||
         !HASH.test(order.finalized.blockHash) ||
         !Number.isSafeInteger(order.finalized.blockNumber) ||
         !Number.isSafeInteger(order.finalized.extrinsicIndex) ||
@@ -63,7 +75,8 @@ export function summarizeDiscoveryLiveFeedback(
         order.finalized.blockNumber > progress.lastBlockNumber ||
         order.createdAt > progress.lastTimestampMs ||
         order.finalized.extrinsicIndex < 0
-      ) return null;
+      )
+        return null;
       const receipt = `${order.finalized.blockHash}:${order.finalized.extrinsicIndex}`;
       if (receipts.has(receipt) || hashes.has(order.txHash)) return null;
       receipts.add(receipt);
@@ -75,9 +88,12 @@ export function summarizeDiscoveryLiveFeedback(
       }
     }
     if (
-      successfulSwaps < 1 || successfulSwaps !== progress.successfulSwaps ||
-      successfulSwaps !== bot.portfolio.trades || paid !== codec(bot.portfolio.feesPaidCodec)
-    ) return null;
+      successfulSwaps < 1 ||
+      successfulSwaps !== progress.successfulSwaps ||
+      successfulSwaps !== bot.portfolio.trades ||
+      paid !== codec(bot.portfolio.feesPaidCodec)
+    )
+      return null;
     return {
       pairKey: `${bot.assetIn.address}>${bot.assetOut.address}`,
       activeHours: Math.floor(progress.activeMs / HOUR),

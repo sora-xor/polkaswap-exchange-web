@@ -10,8 +10,9 @@
       <li v-for="item in items" :key="item.id" :data-stage="item.id" :data-status="item.status">
         <span class="purchase-progress__marker" aria-hidden="true">{{ item.status === 'confirmed' ? '✓' : '·' }}</span>
         <div>
-          <strong>{{ t(`getTs.journey.stages.${item.id}`) }}</strong
-          ><span>{{ t(`getTs.journey.status.${item.status}`) }}</span>
+          <strong>{{ t(`getTs.journey.stages.${item.id}`) }}</strong><span>{{
+            t(`getTs.journey.status.${item.status}`)
+          }}</span>
         </div>
       </li>
     </ol>

@@ -122,41 +122,44 @@ afterEach(async () => {
 });
 
 describe('completed evidence retains full private admission and exact semantic bindings', () => {
-  it.each([1, 2] as const)('rereads equal, freshly frozen v%s evidence without changing bytes or invoking producers', async (version) => {
-    const caller = Object.assign(Object.create(null), {
-      nested: [-0, '雪\ud800'],
-      ...Object.fromEntries([['__proto__', { value: 'safe' }]]),
-    });
-    const context = await completed(version, caller);
-    const completeBytes = await readFile(context.completePath);
-    const rawBytes = await readFile(context.rawPath);
-    const originalDigest = independentSha(context.result);
-    caller.nested[1] = 'later';
-    await context.store.dispose();
-    const reopened = await context.factory(context.options);
-    stores.push(reopened);
-    await reopened.register(context.plan);
-    const producer = vi.fn();
-    const first = await reopened.evaluate(context.input, undefined, producer);
-    const second = await reopened.evaluate(context.input, undefined, producer);
-    expect(first).toEqual(context.result);
-    expect(second).toEqual(context.result);
-    expect(first).not.toBe(context.result);
-    expect(second).not.toBe(first);
-    expect(first.opening.mark).not.toBe(context.result.opening.mark);
-    expect(second.opening.mark).not.toBe(first.opening.mark);
-    expectFrozen(first);
-    expectFrozen(second);
-    expect(independentSha(first)).toBe(originalDigest);
-    expect(digest(first)).toBe(context.record.evidenceSha256);
-    expect(await readFile(context.completePath)).toEqual(completeBytes);
-    expect(await readFile(context.rawPath)).toEqual(rawBytes);
-    expect(Object.getPrototypeOf(caller)).toBeNull();
-    expect(Object.isFrozen(caller)).toBe(false);
-    expect(Object.is(caller.nested[0], -0)).toBe(true);
-    expect(({} as { value?: string }).value).toBeUndefined();
-    expect(producer).not.toHaveBeenCalled();
-  });
+  it.each([1, 2] as const)(
+    'rereads equal, freshly frozen v%s evidence without changing bytes or invoking producers',
+    async (version) => {
+      const caller = Object.assign(Object.create(null), {
+        nested: [-0, '雪\ud800'],
+        ...Object.fromEntries([['__proto__', { value: 'safe' }]]),
+      });
+      const context = await completed(version, caller);
+      const completeBytes = await readFile(context.completePath);
+      const rawBytes = await readFile(context.rawPath);
+      const originalDigest = independentSha(context.result);
+      caller.nested[1] = 'later';
+      await context.store.dispose();
+      const reopened = await context.factory(context.options);
+      stores.push(reopened);
+      await reopened.register(context.plan);
+      const producer = vi.fn();
+      const first = await reopened.evaluate(context.input, undefined, producer);
+      const second = await reopened.evaluate(context.input, undefined, producer);
+      expect(first).toEqual(context.result);
+      expect(second).toEqual(context.result);
+      expect(first).not.toBe(context.result);
+      expect(second).not.toBe(first);
+      expect(first.opening.mark).not.toBe(context.result.opening.mark);
+      expect(second.opening.mark).not.toBe(first.opening.mark);
+      expectFrozen(first);
+      expectFrozen(second);
+      expect(independentSha(first)).toBe(originalDigest);
+      expect(digest(first)).toBe(context.record.evidenceSha256);
+      expect(await readFile(context.completePath)).toEqual(completeBytes);
+      expect(await readFile(context.rawPath)).toEqual(rawBytes);
+      expect(Object.getPrototypeOf(caller)).toBeNull();
+      expect(Object.isFrozen(caller)).toBe(false);
+      expect(Object.is(caller.nested[0], -0)).toBe(true);
+      expect(({} as { value?: string }).value).toBeUndefined();
+      expect(producer).not.toHaveBeenCalled();
+    }
+  );
 
   it.each([
     ['extra field', 1, 'invalid-fields'],
@@ -169,25 +172,28 @@ describe('completed evidence retains full private admission and exact semantic b
     ['invalid data digest', 1, 'evidence-binding'],
     ['wrong opening window', 1, 'evidence-window'],
     ['wrong terminal window', 2, 'evidence-window'],
-  ] as const)('rejects independently rehashed %s before returning completed evidence', async (kind, version, reason) => {
-    const context = await completed(version);
-    const trace = context.record.evidence;
-    if (kind === 'extra field') Object.assign(trace, { alternate: true });
-    if (kind === 'missing field') Reflect.deleteProperty(trace, 'clock');
-    if (kind === 'v1 cancellation field') trace.deadlineCancellation = null;
-    if (kind === 'missing v2 cancellation') Reflect.deleteProperty(trace, 'deadlineCancellation');
-    if (kind === 'wrong protocol') trace.protocol = 'finalized-xyk-execution-validation-v2';
-    if (kind === 'wrong protocol version') trace.protocol = 'finalized-xyk-execution-validation-v1';
-    if (kind === 'wrong request digest') trace.requestSha256 = 'f'.repeat(64);
-    if (kind === 'invalid data digest') trace.dataSha256 = 'not-a-sha';
-    if (kind === 'wrong opening window') trace.opening.fundedAtMs++;
-    if (kind === 'wrong terminal window') trace.terminal.accountingAtMs--;
-    await rewrite(context);
-    expect(context.record.evidenceSha256).toBe(digest(trace));
-    const producer = vi.fn();
-    await expect(context.store.evaluate(context.input, undefined, producer)).rejects.toThrow(reason);
-    expect(producer).not.toHaveBeenCalled();
-  });
+  ] as const)(
+    'rejects independently rehashed %s before returning completed evidence',
+    async (kind, version, reason) => {
+      const context = await completed(version);
+      const trace = context.record.evidence;
+      if (kind === 'extra field') Object.assign(trace, { alternate: true });
+      if (kind === 'missing field') Reflect.deleteProperty(trace, 'clock');
+      if (kind === 'v1 cancellation field') trace.deadlineCancellation = null;
+      if (kind === 'missing v2 cancellation') Reflect.deleteProperty(trace, 'deadlineCancellation');
+      if (kind === 'wrong protocol') trace.protocol = 'finalized-xyk-execution-validation-v2';
+      if (kind === 'wrong protocol version') trace.protocol = 'finalized-xyk-execution-validation-v1';
+      if (kind === 'wrong request digest') trace.requestSha256 = 'f'.repeat(64);
+      if (kind === 'invalid data digest') trace.dataSha256 = 'not-a-sha';
+      if (kind === 'wrong opening window') trace.opening.fundedAtMs++;
+      if (kind === 'wrong terminal window') trace.terminal.accountingAtMs--;
+      await rewrite(context);
+      expect(context.record.evidenceSha256).toBe(digest(trace));
+      const producer = vi.fn();
+      await expect(context.store.evaluate(context.input, undefined, producer)).rejects.toThrow(reason);
+      expect(producer).not.toHaveBeenCalled();
+    }
+  );
 
   it('keeps completion hash, raw corruption, then semantic window failures in their original order', async () => {
     const context = await completed();
@@ -218,7 +224,8 @@ describe('completed evidence retains full private admission and exact semantic b
         context.record.rawEvidence[0].bytes++;
         context.record.rawManifestSha256 = independentSha(context.record.rawEvidence);
       }
-      if (kind === 'raw file count') await writeFile(join(context.study, `raw-${digest(context.input)}`, 'extra.json'), '{}\n');
+      if (kind === 'raw file count')
+        await writeFile(join(context.study, `raw-${digest(context.input)}`, 'extra.json'), '{}\n');
       await rewrite(context);
       const reason = {
         'access hash': 'completion-corrupt',
@@ -268,18 +275,21 @@ describe('completed evidence retains full private admission and exact semantic b
     ['exponent', 1000, '"mark":{"value":1000}', '"mark":{"value":1e3}'],
     ['Unicode escape', '雪', '"mark":{"value":"雪"}', '"mark":{"value":"\\u96ea"}'],
     ['duplicate key', 0, '"mark":{"value":0}', '"mark":{"value":0,"value":0}'],
-  ] as const)('keeps completed-file noncanonical %s rejection ahead of binding checks', async (_name, value, from, to) => {
-    const context = await completed();
-    context.record.evidence.opening.mark = { value } as never;
-    context.record.evidence.dataSha256 = 'invalid';
-    await rewrite(context);
-    const text = await readFile(context.completePath, 'utf8');
-    expect(text.split(from)).toHaveLength(2);
-    await writeFile(context.completePath, text.replace(from, to));
-    const producer = vi.fn();
-    await expect(context.store.evaluate(context.input, undefined, producer)).rejects.toThrow('noncanonical-record');
-    expect(producer).not.toHaveBeenCalled();
-  });
+  ] as const)(
+    'keeps completed-file noncanonical %s rejection ahead of binding checks',
+    async (_name, value, from, to) => {
+      const context = await completed();
+      context.record.evidence.opening.mark = { value } as never;
+      context.record.evidence.dataSha256 = 'invalid';
+      await rewrite(context);
+      const text = await readFile(context.completePath, 'utf8');
+      expect(text.split(from)).toHaveLength(2);
+      await writeFile(context.completePath, text.replace(from, to));
+      const producer = vi.fn();
+      await expect(context.store.evaluate(context.input, undefined, producer)).rejects.toThrow('noncanonical-record');
+      expect(producer).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe('ordinary producer snapshots remain separate from private completed bindings', () => {
@@ -292,7 +302,9 @@ describe('ordinary producer snapshots remain separate from private completed bin
     ).rejects.toThrow('evaluation-failed-no-retry');
     expect(getter).not.toHaveBeenCalled();
     const producer = vi.fn();
-    await expect(context.store.evaluate(context.input, undefined, producer)).rejects.toThrow('failed-evaluation-no-retry');
+    await expect(context.store.evaluate(context.input, undefined, producer)).rejects.toThrow(
+      'failed-evaluation-no-retry'
+    );
     expect((await readdir(context.study)).some((name) => name.startsWith('complete-'))).toBe(false);
     expect(producer).not.toHaveBeenCalled();
   });
@@ -329,12 +341,14 @@ describe('ordinary producer snapshots remain separate from private completed bin
         return Reflect.ownKeys(target);
       },
     });
-    await expect(
-      context.store.evaluate(context.input, undefined, async () => revocable.proxy)
-    ).rejects.toThrow('evaluation-failed-no-retry');
+    await expect(context.store.evaluate(context.input, undefined, async () => revocable.proxy)).rejects.toThrow(
+      'evaluation-failed-no-retry'
+    );
     expect(ownKeys).toBe(2);
     const producer = vi.fn();
-    await expect(context.store.evaluate(context.input, undefined, producer)).rejects.toThrow('failed-evaluation-no-retry');
+    await expect(context.store.evaluate(context.input, undefined, producer)).rejects.toThrow(
+      'failed-evaluation-no-retry'
+    );
     expect(producer).not.toHaveBeenCalled();
   });
 });

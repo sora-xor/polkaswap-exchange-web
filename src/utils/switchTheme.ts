@@ -14,10 +14,10 @@ const loadTelegramModule = (): Promise<TelegramModule> => {
   return telegramModulePromise;
 };
 
-const withTelegramModule = (callback: (module: TelegramModule) => void): void => {
+const withTelegramModule = (syncTheme: (module: TelegramModule) => void): void => {
   if (!shouldLoadTelegramMiniApp()) return;
   void loadTelegramModule()
-    .then(callback)
+    .then(syncTheme)
     .catch((error) => {
       console.warn('[TMA]: Telegram theme sync skipped', error);
     });

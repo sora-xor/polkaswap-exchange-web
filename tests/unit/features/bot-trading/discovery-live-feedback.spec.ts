@@ -16,17 +16,29 @@ function fixture() {
   bot.status = 'paused';
   bot.discoveryCampaignId = 'campaign-feedback';
   const mark: DiscoveryCampaignMark = {
-    network: NETWORK, blockHash: BLOCK_A, blockNumber: 100, timestampMs: 1_000_000,
+    network: NETWORK,
+    blockHash: BLOCK_A,
+    blockNumber: 100,
+    timestampMs: 1_000_000,
     denominator: '1000000000000000000',
-    values: { [bot.id]: {
-      currentOutputCodec: '10000000000000000000',
-      holdOutputCodec: '10000000000000000000',
-      capitalXorCodec: '11000000000000000000',
-    } },
+    values: {
+      [bot.id]: {
+        currentOutputCodec: '10000000000000000000',
+        holdOutputCodec: '10000000000000000000',
+        capitalXorCodec: '11000000000000000000',
+      },
+    },
   };
-  const campaign = createDiscoveryCampaign('campaign-feedback', [bot], mark, '12000000000000000000', {
-    [bot.id]: '5',
-  }, 1_000_001);
+  const campaign = createDiscoveryCampaign(
+    'campaign-feedback',
+    [bot],
+    mark,
+    '12000000000000000000',
+    {
+      [bot.id]: '5',
+    },
+    1_000_001
+  );
   const progress = campaign.progress[bot.id];
   progress.latestOutputCodec = '12000000000000000000';
   progress.benchmarkOutputCodec = '11000000000000000000';
@@ -39,9 +51,15 @@ function fixture() {
   bot.portfolio.trades = 1;
   bot.portfolio.feesPaidCodec = '125000000000000000';
   const order: BotOrder = {
-    ...executionOrder(), account: bot.account, network: NETWORK, createdAt: 1_006_000,
-    status: 'confirmed', feeAsset: XOR.address, outputCodec: '2000000000000000000',
-    actualFeeCodec: '125000000000000000', txHash: TX,
+    ...executionOrder(),
+    account: bot.account,
+    network: NETWORK,
+    createdAt: 1_006_000,
+    status: 'confirmed',
+    feeAsset: XOR.address,
+    outputCodec: '2000000000000000000',
+    actualFeeCodec: '125000000000000000',
+    txHash: TX,
     finalized: { blockHash: BLOCK_B, blockNumber: 101, extrinsicIndex: 0 },
   };
   return { bot, campaign, order };
@@ -66,8 +84,13 @@ describe('sanitized discovery live feedback', () => {
   it('includes finalized failed-swap fees without counting a failed swap', () => {
     const { bot, campaign, order } = fixture();
     const failed: BotOrder = {
-      ...order, id: 'failed-2', intentId: 'failed-2', status: 'failed', outputCodec: '0',
-      actualFeeCodec: '25000000000000000', txHash: `0x${'e'.repeat(64)}`,
+      ...order,
+      id: 'failed-2',
+      intentId: 'failed-2',
+      status: 'failed',
+      outputCodec: '0',
+      actualFeeCodec: '25000000000000000',
+      txHash: `0x${'e'.repeat(64)}`,
       finalized: { blockHash: BLOCK_B, blockNumber: 101, extrinsicIndex: 1 },
     };
     bot.portfolio.feesPaidCodec = '150000000000000000';

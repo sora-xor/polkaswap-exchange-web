@@ -114,8 +114,7 @@ export function createContinuationTransport(directory: string, fetcher: typeof f
     const parts: Uint8Array[] = [];
     let bytes = 0;
     let responseFacts:
-      | { httpStatus: number; url: string; redirected: boolean; headers: [string, string][] }
-      | undefined;
+      { httpStatus: number; url: string; redirected: boolean; headers: [string, string][] } | undefined;
     try {
       await writeContinuationReceipt(directory, `attempts/${name}/intent.json`, {
         sequence,

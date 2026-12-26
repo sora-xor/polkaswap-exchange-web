@@ -65,8 +65,7 @@ function unavailable(): Error {
 function modelContext(targetDocument?: Document): ModelContext | undefined {
   try {
     const target = (targetDocument ?? (typeof document === 'undefined' ? undefined : document)) as
-      | StrategyDocument
-      | undefined;
+      StrategyDocument | undefined;
     if (!target || (target.defaultView && target.defaultView.top !== target.defaultView)) return;
     const navigatorContext = (
       target.defaultView?.navigator as (Navigator & { modelContext?: Partial<ModelContext> }) | undefined

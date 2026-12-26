@@ -61,5 +61,8 @@ useConditionalScope(show, () => {
 </script>
 
 <template>
-  <span aria-hidden="true" hidden />
+  <span
+    aria-hidden="true"
+    hidden
+  />
 </template>

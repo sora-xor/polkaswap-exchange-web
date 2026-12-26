@@ -42,9 +42,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         await page.addScriptTag({ content: rendererBundle });
         const result = await page.evaluate(async (backend) => {
           const probe = document.createElement('canvas').getContext(backend, { failIfMajorPerformanceCaveat: true }) as
-            | WebGLRenderingContext
-            | WebGL2RenderingContext
-            | null;
+            WebGLRenderingContext | WebGL2RenderingContext | null;
           const capable =
             probe &&
             (backend === 'webgl2' ||

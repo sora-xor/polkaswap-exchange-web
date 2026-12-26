@@ -25,7 +25,10 @@ beforeEach(() => {
   // jsdom has no canvas; logging its "not implemented" error on every frame breaks the runner.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   // Frames are driven by hand; jsdom's timer-based frames would outlive each test.
-  vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+  vi.stubGlobal(
+    'requestAnimationFrame',
+    vi.fn(() => 1)
+  );
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
   for (const [name, value] of [
     ['clientWidth', () => sizes.width],

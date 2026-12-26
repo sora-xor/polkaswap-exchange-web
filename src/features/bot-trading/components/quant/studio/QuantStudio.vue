@@ -231,7 +231,9 @@
           <RouterLink v-if="labLink" class="studio-link" data-testid="studio-lab" :to="labLink"
             >{{ t('bots.studio.openLab') }} ↗</RouterLink
           >
-          <span v-else-if="!recipe.positionMode" class="studio-link" aria-disabled="true">{{ t('bots.studio.openLab') }}</span>
+          <span v-else-if="!recipe.positionMode" class="studio-link" aria-disabled="true">{{
+            t('bots.studio.openLab')
+          }}</span>
         </div>
         <p v-if="recipe.exitFloor === 'quote-target'" class="studio-note" data-testid="studio-paper-duration">
           {{ t('bots.quant.consent.sessionDays', { count: STUDIO_QUOTE_DAYS }) }}

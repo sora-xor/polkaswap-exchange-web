@@ -110,7 +110,11 @@ const tag = computed(() => props.tag || 'div')
 </script>
 
 <template>
-  <component :is="tag" class="s-col" :style="style">
+  <component
+    :is="tag"
+    class="s-col"
+    :style="style"
+  >
     <slot />
   </component>
 </template>

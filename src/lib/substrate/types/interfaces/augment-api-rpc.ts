@@ -213,8 +213,7 @@ declare module '@polkadot/rpc-core/types/jsonrpc' {
       removeExtrinsic: AugmentedRpc<
         (
           bytesOrHash:
-            | Vec<ExtrinsicOrHash>
-            | (ExtrinsicOrHash | { Hash: any } | { Extrinsic: any } | string | Uint8Array)[]
+            Vec<ExtrinsicOrHash> | (ExtrinsicOrHash | { Hash: any } | { Extrinsic: any } | string | Uint8Array)[]
         ) => Observable<Vec<Hash>>
       >;
       /**
@@ -422,10 +421,7 @@ declare module '@polkadot/rpc-core/types/jsonrpc' {
       uploadCode: AugmentedRpc<
         (
           uploadRequest:
-            | CodeUploadRequest
-            | { origin?: any; code?: any; storageDepositLimit?: any }
-            | string
-            | Uint8Array,
+            CodeUploadRequest | { origin?: any; code?: any; storageDepositLimit?: any } | string | Uint8Array,
           at?: BlockHash | string | Uint8Array
         ) => Observable<CodeUploadResult>
       >;
@@ -801,14 +797,7 @@ declare module '@polkadot/rpc-core/types/jsonrpc' {
         (
           accountId: AccountId | string | Uint8Array,
           statusFilter?:
-            | RequestStatus
-            | 'Pending'
-            | 'Frozen'
-            | 'ApprovalsReady'
-            | 'Failed'
-            | 'Done'
-            | number
-            | Uint8Array,
+            RequestStatus | 'Pending' | 'Frozen' | 'ApprovalsReady' | 'Failed' | 'Done' | number | Uint8Array,
           at?: BlockHash | string | Uint8Array
         ) => Observable<Result<Vec<ITuple<[BridgeNetworkId, H256]>>, DispatchError>>
       >;

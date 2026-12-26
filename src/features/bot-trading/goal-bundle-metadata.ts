@@ -126,8 +126,7 @@ export interface GoalBundleCatalogMetadataVerification extends Omit<GoalBundleMe
   readonly provenance: Readonly<
     Omit<GoalBundleMetadataVerification['provenance'], 'kind' | 'source' | 'schema'> & {
       kind:
-        | 'raw-verified-training-callback-metadata-catalog-v2'
-        | 'raw-verified-validation-callback-metadata-catalog-v2';
+        'raw-verified-training-callback-metadata-catalog-v2' | 'raw-verified-validation-callback-metadata-catalog-v2';
       source: GoalBundleCatalogMetadataSource;
       schema: GoalBundleCatalogMetadataSchema;
     }

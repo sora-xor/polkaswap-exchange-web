@@ -95,7 +95,10 @@ function handleClick(): void {
   padding: $inner-spacing-medium;
   position: relative;
   text-align: left;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 
   &:hover {
     border-color: var(--s-color-theme-accent);

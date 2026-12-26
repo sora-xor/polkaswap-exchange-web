@@ -82,10 +82,7 @@ describe('order book account orders query', () => {
       expect.any(Function)
     );
   });
-
-
-
-  });
+});
 
 const createIndexer = (type: unknown) => ({
   type,

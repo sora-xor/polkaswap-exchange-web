@@ -52,10 +52,7 @@ export interface PresetOption<T> {
 }
 type PresetOptionCustom = PresetOption<typeof CUSTOM_OPTION_VALUE>;
 export type PossiblePresetOption =
-  | PresetOption<DayModelValue>
-  | PresetOption<RangeModelValue>
-  | PresetOption<PickModelValue>
-  | PresetOptionCustom;
+  PresetOption<DayModelValue> | PresetOption<RangeModelValue> | PresetOption<PickModelValue> | PresetOptionCustom;
 
 export interface DatePickerOptionsProp {
   day?: PresetOption<DayModelValue>[];

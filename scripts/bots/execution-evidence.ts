@@ -189,12 +189,10 @@ function rawAsset(value: unknown): string {
 function validateRawQuote(quote: ExecutionRawQuote): void {
   object(quote);
   if (!HASH.test(quote.blockHash) || quote.assetInDecimals !== 18 || quote.assetOutDecimals !== 18) fail();
-  if (
-    !(
-      (quote.assetIn === EXECUTION_EVIDENCE_KUSD && quote.assetOut === EXECUTION_EVIDENCE_XOR) ||
-      (quote.assetIn === EXECUTION_EVIDENCE_XOR && quote.assetOut === EXECUTION_EVIDENCE_KUSD)
-    )
-  )
+  if (!(
+    (quote.assetIn === EXECUTION_EVIDENCE_KUSD && quote.assetOut === EXECUTION_EVIDENCE_XOR) ||
+    (quote.assetIn === EXECUTION_EVIDENCE_XOR && quote.assetOut === EXECUTION_EVIDENCE_KUSD)
+  ))
     fail();
   amount(quote.amountInCodec, true);
   amount(quote.amountOutCodec, true);

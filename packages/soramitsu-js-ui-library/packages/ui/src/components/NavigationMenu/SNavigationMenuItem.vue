@@ -44,7 +44,10 @@ if (submenuApi) {
       @click="handleClick"
     >
       <template #icon="iconProps">
-        <slot name="icon" v-bind="iconProps" />
+        <slot
+          name="icon"
+          v-bind="iconProps"
+        />
       </template>
 
       <slot />

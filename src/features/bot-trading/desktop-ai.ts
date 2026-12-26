@@ -454,8 +454,7 @@ export async function createDesktopAiClient(
   let connected = false;
   let cleanup: Promise<void> | undefined;
   let pending:
-    | { source: ReturnType<typeof prepare>; settle: (result?: DraftResult, reason?: 'expired') => void }
-    | undefined;
+    { source: ReturnType<typeof prepare>; settle: (result?: DraftResult, reason?: 'expired') => void } | undefined;
   /** A view callback cannot prevent revocation or turn an accepted draft into an unhandled rejection. */
   const notify = (value: boolean) => {
     try {

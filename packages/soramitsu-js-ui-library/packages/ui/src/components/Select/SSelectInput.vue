@@ -140,7 +140,10 @@ function handleChevronClick(event: MouseEvent) {
     @blur="api.menuToggle(false)"
   >
     <template #label>
-      <slot name="label" v-bind="api" />
+      <slot
+        name="label"
+        v-bind="api"
+      />
     </template>
 
     <template #prefix>
@@ -155,11 +158,20 @@ function handleChevronClick(event: MouseEvent) {
           @mousedown.prevent.stop
         />
       </template>
-      <FSelection v-else class="mr-8px" />
+      <FSelection
+        v-else
+        class="mr-8px"
+      />
     </template>
 
     <template #append>
-      <SSelectChevron :rotate="api.isMenuOpened" :variant="24" width="24" height="24" @click="handleChevronClick" />
+      <SSelectChevron
+        :rotate="api.isMenuOpened"
+        :variant="24"
+        width="24"
+        height="24"
+        @click="handleChevronClick"
+      />
     </template>
   </STextField>
 
@@ -197,7 +209,10 @@ function handleChevronClick(event: MouseEvent) {
           :width="SEARCH_ICON_SIZE[api.size]"
           :height="SEARCH_ICON_SIZE[api.size]"
         />
-        <FLabel v-if="shouldShowLabel" :class="{ 'mt-4px': shouldUseChips }" />
+        <FLabel
+          v-if="shouldShowLabel"
+          :class="{ 'mt-4px': shouldUseChips }"
+        />
 
         <template v-if="shouldUseChips">
           <SSelectChip
@@ -210,7 +225,10 @@ function handleChevronClick(event: MouseEvent) {
             @mousedown.prevent.stop
           />
         </template>
-        <FSelection v-else class="min-w-0 flex-grow-1 ml-4px mr-4px" />
+        <FSelection
+          v-else
+          class="min-w-0 flex-grow-1 ml-4px mr-4px"
+        />
 
         <input
           v-if="search"
@@ -220,12 +238,16 @@ function handleChevronClick(event: MouseEvent) {
           :class="[{ 'mt-4px': shouldUseChips }, typographySelection()]"
           @input="handleInput"
           @blur="handleInputBlur"
-        />
+        >
       </div>
     </template>
 
     <div>
-      <SSelectChevron :rotate="api.isMenuOpened" :variant="24" @click="handleChevronClick" />
+      <SSelectChevron
+        :rotate="api.isMenuOpened"
+        :variant="24"
+        @click="handleChevronClick"
+      />
     </div>
   </div>
 </template>

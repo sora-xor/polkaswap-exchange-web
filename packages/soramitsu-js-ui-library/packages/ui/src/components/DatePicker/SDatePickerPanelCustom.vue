@@ -126,7 +126,10 @@ const onDoneClick = () => {
 
 <template>
   <div class="s-date-picker-custom-panel flex items-center relative px-16px">
-    <div v-if="showInputs" class="flex justify-center items-center">
+    <div
+      v-if="showInputs"
+      class="flex justify-center items-center"
+    >
       <template v-if="state.type === 'range'">
         <input
           :maxlength="customInputLength"
@@ -135,8 +138,10 @@ const onDoneClick = () => {
           :value="customInputValueStartDate"
           @input="handleInput"
           @change="updateCustomInput($event, 'startDate')"
-        />
-        <div class="mx-2">-</div>
+        >
+        <div class="mx-2">
+          {{ '-' }}
+        </div>
         <input
           :maxlength="customInputLength"
           class="s-date-picker-custom-panel__input"
@@ -144,7 +149,7 @@ const onDoneClick = () => {
           :value="customInputValueEndDate"
           @input="handleInput"
           @change="updateCustomInput($event, 'endDate')"
-        />
+        >
       </template>
       <template v-if="state.type === 'day'">
         <input
@@ -154,7 +159,7 @@ const onDoneClick = () => {
           :value="customInputValueDay"
           @input="handleInput"
           @change="updateCustomInputDay($event)"
-        />
+        >
       </template>
       <template v-if="state.type === 'pick' && pickState.length > 0">
         <input
@@ -164,7 +169,7 @@ const onDoneClick = () => {
           :value="customInputValuePick"
           @input="handleInput"
           @change="updateCustomInputPick($event)"
-        />
+        >
       </template>
     </div>
     <button

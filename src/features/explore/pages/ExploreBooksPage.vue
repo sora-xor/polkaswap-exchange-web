@@ -57,7 +57,8 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount v-if="row.priceFormatted != null"
+          <formatted-amount
+            v-if="row.priceFormatted != null"
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
             :integer-only="isAmountValueIntegerOnly(row.priceFormatted)"
@@ -65,7 +66,8 @@
             class="explore-table-item-price"
           ></formatted-amount>
           <market-unavailable v-else />
-          <formatted-amount v-if="row.priceUSDFormatted != null"
+          <formatted-amount
+            v-if="row.priceUSDFormatted != null"
             is-fiat-value
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
@@ -117,7 +119,8 @@
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <formatted-amount v-if="row.tvlFormatted != null"
+          <formatted-amount
+            v-if="row.tvlFormatted != null"
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
             fiat-default-rounding
@@ -261,7 +264,10 @@ const prefilteredItems = computed<TableItem[]>(() => {
     const fpQuoteAssetReserves = FPNumber.fromCodecValue(quoteAssetReserves ?? 0, targetAsset.decimals);
     const baseValue = valueAtMarketPrice(fpBaseAssetReserves, fpBaseAssetPrice);
     const quoteValue = valueAtMarketPrice(fpQuoteAssetReserves, fpQuoteAssetPrice);
-    const fpTvl = baseValue && quoteValue ? new FPNumber(baseValue.toString(), Math.max(baseValue.precision, quoteValue.precision)).add(quoteValue) : null;
+    const fpTvl =
+      baseValue && quoteValue
+        ? new FPNumber(baseValue.toString(), Math.max(baseValue.precision, quoteValue.precision)).add(quoteValue)
+        : null;
     const fpPriceUSD = price && valueAtMarketPrice(price, fpQuoteAssetPrice);
 
     buffer.push({

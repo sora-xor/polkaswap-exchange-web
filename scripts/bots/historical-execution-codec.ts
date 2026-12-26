@@ -212,12 +212,10 @@ function createExecutionCodec(value: unknown, blockBound: boolean) {
     const request = record(value, ['assetIn', 'assetOut', 'amountInCodec', 'quotedAmountOutCodec']);
     const assetIn = hash(request.assetIn),
       assetOut = hash(request.assetOut);
-    if (
-      !(
-        (assetIn === HISTORICAL_EXECUTION_KUSD && assetOut === HISTORICAL_EXECUTION_XOR) ||
-        (assetIn === HISTORICAL_EXECUTION_XOR && assetOut === HISTORICAL_EXECUTION_KUSD)
-      )
-    )
+    if (!(
+      (assetIn === HISTORICAL_EXECUTION_KUSD && assetOut === HISTORICAL_EXECUTION_XOR) ||
+      (assetIn === HISTORICAL_EXECUTION_XOR && assetOut === HISTORICAL_EXECUTION_KUSD)
+    ))
       return fail();
     const amountInCodec = amount(request.amountInCodec, true).toString();
     const minimumCodec = historicalMinimumCodec(request.quotedAmountOutCodec);

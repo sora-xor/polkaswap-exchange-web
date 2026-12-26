@@ -416,8 +416,7 @@
 
     <div v-if="runs.length && (running || summaryRuns.length > 1)" class="lab-run-toolbar">
       <div>
-        <span class="lab-kicker">{{ t('bots.lab.parallelRuns') }}</span
-        ><strong
+        <span class="lab-kicker">{{ t('bots.lab.parallelRuns') }}</span><strong
           >{{ summaryCompletedCount }}<span> / {{ summaryRuns.length }}</span></strong
         ><span class="lab-muted">{{ t('bots.lab.complete') }}</span>
       </div>
@@ -524,8 +523,7 @@
                   />
                 </td>
                 <td>
-                  <button class="lab-run-name" @click="selectRun(run.id, true)">{{ run.name }}</button
-                  ><small
+                  <button class="lab-run-name" @click="selectRun(run.id, true)">{{ run.name }}</button><small
                     >{{ t(`bots.lab.status.${run.status}`)
                     }}<template v-if="run.result"> · {{ period(run) }}</template></small
                   >
@@ -567,8 +565,11 @@
                       :aria-label="t('bots.lab.pinRun', { name: run.name })"
                       @click="togglePin(run.id)"
                     >
-                      {{ t(pinnedIds.includes(run.id) ? 'bots.lab.pinned' : 'bots.lab.pin') }}</button
-                    ><button :disabled="running" @click="duplicateRun(run)">{{ t('bots.lab.duplicate') }}</button
+                      {{ t(pinnedIds.includes(run.id) ? 'bots.lab.pinned' : 'bots.lab.pin') }}</button><button
+                      :disabled="running"
+                      @click="duplicateRun(run)"
+                    >
+                      {{ t('bots.lab.duplicate') }}</button
                     ><button :disabled="!run.result || saving || promoting" @click="createFromRun(run)">
                       {{ t('bots.lab.createBot') }}
                     </button>

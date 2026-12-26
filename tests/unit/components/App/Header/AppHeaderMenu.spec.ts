@@ -443,22 +443,25 @@ describe('AppHeaderMenu', () => {
     expect(turnPhoneIndicator.attributes('data-icon')).toBe('arrows-chevron-right-rounded-24');
   });
 
-  it.each(['ar', 'he', 'ur', 'dv'])('mirrors the toolbar icon and drill-in indicators for RTL locale "%s"', (locale) => {
-    settingsStoreMock.language = locale;
-    const wrapper = mountComponent();
+  it.each(['ar', 'he', 'ur', 'dv'])(
+    'mirrors the toolbar icon and drill-in indicators for RTL locale "%s"',
+    (locale) => {
+      settingsStoreMock.language = locale;
+      const wrapper = mountComponent();
 
-    const trigger = wrapper.find('.header-menu__button[data-icon="grid-block-align-right-24"]');
-    const currencyIndicator = wrapper.find('[data-test-name="currency"] .icontype.s-icon-stub');
-    const languageIndicator = wrapper.find('[data-test-name="language"] .icontype.s-icon-stub');
-    const notificationIndicator = wrapper.find('[data-test-name="notification"] .icontype.s-icon-stub');
-    const disclaimerIndicator = wrapper.find('[data-test-name="disclaimer"] .icontype.s-icon-stub');
+      const trigger = wrapper.find('.header-menu__button[data-icon="grid-block-align-right-24"]');
+      const currencyIndicator = wrapper.find('[data-test-name="currency"] .icontype.s-icon-stub');
+      const languageIndicator = wrapper.find('[data-test-name="language"] .icontype.s-icon-stub');
+      const notificationIndicator = wrapper.find('[data-test-name="notification"] .icontype.s-icon-stub');
+      const disclaimerIndicator = wrapper.find('[data-test-name="disclaimer"] .icontype.s-icon-stub');
 
-    expect(trigger.exists()).toBe(true);
-    expect(currencyIndicator.attributes('data-icon')).toBe('arrows-chevron-left-rounded-24');
-    expect(languageIndicator.attributes('data-icon')).toBe('arrows-chevron-left-rounded-24');
-    expect(notificationIndicator.attributes('data-icon')).toBe('arrows-chevron-left-rounded-24');
-    expect(disclaimerIndicator.attributes('data-icon')).toBe('arrows-chevron-left-rounded-24');
-  });
+      expect(trigger.exists()).toBe(true);
+      expect(currencyIndicator.attributes('data-icon')).toBe('arrows-chevron-left-rounded-24');
+      expect(languageIndicator.attributes('data-icon')).toBe('arrows-chevron-left-rounded-24');
+      expect(notificationIndicator.attributes('data-icon')).toBe('arrows-chevron-left-rounded-24');
+      expect(disclaimerIndicator.attributes('data-icon')).toBe('arrows-chevron-left-rounded-24');
+    }
+  );
 
   it('mirrors region-qualified Divehi on the mobile turn-phone row', () => {
     settingsStoreMock.language = 'DV-MV';

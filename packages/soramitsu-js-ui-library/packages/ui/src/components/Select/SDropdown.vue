@@ -36,11 +36,23 @@ function isThereLabelSlot() {
 </script>
 
 <template>
-  <SSelectBase v-bind="{ ...$attrs, ...$props } as any" :same-width-popper="loading">
+  <SSelectBase
+    v-bind="{ ...$attrs, ...$props } as any"
+    :same-width-popper="loading"
+  >
     <template #control>
-      <SSelectButton data-testid="select-trigger" :type="buttonType">
-        <template v-if="isThereLabelSlot() || label" #label="binding">
-          <slot name="label" v-bind="binding">
+      <SSelectButton
+        data-testid="select-trigger"
+        :type="buttonType"
+      >
+        <template
+          v-if="isThereLabelSlot() || label"
+          #label="binding"
+        >
+          <slot
+            name="label"
+            v-bind="binding"
+          >
             {{ label }}
           </slot>
         </template>

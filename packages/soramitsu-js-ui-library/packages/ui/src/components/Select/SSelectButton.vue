@@ -60,14 +60,23 @@ const slots = defineSlots<{
     ]"
     @click="toggle"
   >
-    <span v-if="!!slots.label || api.label" class="s-select-btn__label">
-      <slot name="label" v-bind="api">
+    <span
+      v-if="!!slots.label || api.label"
+      class="s-select-btn__label"
+    >
+      <slot
+        name="label"
+        v-bind="api"
+      >
         {{ api.label }}
       </slot>
       <template v-if="api.isSomethingSelected">:</template>
     </span>
 
-    <span v-if="api.isSomethingSelected" class="s-select-btn__selection">
+    <span
+      v-if="api.isSomethingSelected"
+      class="s-select-btn__selection"
+    >
       {{ formattedSelectedValue }}
     </span>
 

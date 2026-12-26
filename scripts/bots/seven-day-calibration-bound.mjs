@@ -49,16 +49,32 @@ export function verifyRegistration(registration, sourceBytes) {
 
 /** Fetch exactly the 673 calibration closing marks, retaining response digests. */
 export async function fetchCalibrationRows(fetcher = globalThis.fetch) {
-  const query = 'query Calibration($filter:AssetSnapshotFilter!,$after:Cursor){assetSnapshots(first:100,after:$after,orderBy:[TIMESTAMP_ASC],filter:$filter){totalCount pageInfo{hasNextPage endCursor}edges{node{id assetId type timestamp denominator closeEvidence}}}}';
+  const query =
+    'query Calibration($filter:AssetSnapshotFilter!,$after:Cursor){assetSnapshots(first:100,after:$after,orderBy:[TIMESTAMP_ASC],filter:$filter){totalCount pageInfo{hasNextPage endCursor}edges{node{id assetId type timestamp denominator closeEvidence}}}}';
   const result = {};
   for (const [name, assetId] of Object.entries({ KUSD, XOR })) {
-    const rows = [], receipts = [];
+    const rows = [],
+      receipts = [];
     let after = null;
     for (let page = 0; page < 8; page++) {
-      const request = { query, variables: { filter: { assetId: { equalTo: assetId }, type: { equalTo: 'HOUR' }, timestamp: { greaterThanOrEqualTo: FIRST_CLOSE - HOUR, lessThan: LAST_CLOSE } }, after } };
+      const request = {
+        query,
+        variables: {
+          filter: {
+            assetId: { equalTo: assetId },
+            type: { equalTo: 'HOUR' },
+            timestamp: { greaterThanOrEqualTo: FIRST_CLOSE - HOUR, lessThan: LAST_CLOSE },
+          },
+          after,
+        },
+      };
       const response = await fetcher('https://pi.soramitsu.io/graphql', {
-        method: 'POST', headers: { 'content-type': 'application/json', 'cache-control': 'no-cache' },
-        body: JSON.stringify(request), redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(30_000),
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-cache' },
+        body: JSON.stringify(request),
+        redirect: 'error',
+        credentials: 'omit',
+        signal: AbortSignal.timeout(30_000),
       });
       const raw = await response.text();
       assert(response.status === 200 && !response.redirected && raw.length <= 2_097_152, 'response');
@@ -89,30 +105,63 @@ export function joinedCalibrationMarks(kusdRows, xorRows) {
     const xor = xorRows[index];
     const completedAt = FIRST_CLOSE + index * HOUR;
     const opening = completedAt - HOUR;
-    for (const [row, assetId, symbol] of [[kusd, KUSD, 'KUSD'], [xor, XOR, 'XOR']]) {
+    for (const [row, assetId, symbol] of [
+      [kusd, KUSD, 'KUSD'],
+      [xor, XOR, 'XOR'],
+    ]) {
       const proof = row?.closeEvidence;
       assert(row.assetId === assetId && row.type === 'HOUR' && row.denominator === DENOMINATOR, 'row-identity');
       assert(row.id === `asset-${assetId}-HOUR-${opening}`, 'row-id');
-      assert(Number.isSafeInteger(row.timestamp) && row.timestamp >= opening && row.timestamp < completedAt, 'row-time');
+      assert(
+        Number.isSafeInteger(row.timestamp) && row.timestamp >= opening && row.timestamp < completedAt,
+        'row-time'
+      );
       assert(proof?.kind === 'finalized-hour-close' && proof.genesisHash === GENESIS, 'finality');
       assert(proof.completedAt === completedAt && proof.timestamp === row.timestamp, 'boundary');
       assert(proof.symbol === symbol && proof.requestedSymbol === symbol && proof.decimals === 18, 'asset-metadata');
       assert(Number.isSafeInteger(proof.blockHeight) && proof.nextBlockHeight === proof.blockHeight + 1, 'height');
-      assert(HASH.test(proof.blockHash) && HASH.test(proof.nextBlockHash) && proof.blockHash !== proof.nextBlockHash, 'hash');
-      assert(Number.isSafeInteger(proof.nextTimestamp) && proof.nextTimestamp >= completedAt && proof.nextTimestamp < completedAt + HOUR, 'successor-time');
+      assert(
+        HASH.test(proof.blockHash) && HASH.test(proof.nextBlockHash) && proof.blockHash !== proof.nextBlockHash,
+        'hash'
+      );
+      assert(
+        Number.isSafeInteger(proof.nextTimestamp) &&
+          proof.nextTimestamp >= completedAt &&
+          proof.nextTimestamp < completedAt + HOUR,
+        'successor-time'
+      );
     }
-    const k = kusd.closeEvidence, x = xor.closeEvidence;
-    assert(JSON.stringify([k.blockHeight,k.blockHash,k.timestamp,k.nextBlockHeight,k.nextBlockHash,k.nextTimestamp]) === JSON.stringify([x.blockHeight,x.blockHash,x.timestamp,x.nextBlockHeight,x.nextBlockHash,x.nextTimestamp]), 'pair-boundary');
+    const k = kusd.closeEvidence,
+      x = xor.closeEvidence;
+    assert(
+      JSON.stringify([k.blockHeight, k.blockHash, k.timestamp, k.nextBlockHeight, k.nextBlockHash, k.nextTimestamp]) ===
+        JSON.stringify([x.blockHeight, x.blockHash, x.timestamp, x.nextBlockHeight, x.nextBlockHash, x.nextTimestamp]),
+      'pair-boundary'
+    );
     assert(x.xorPool === null, 'xor-pool');
     const pool = k.xorPool;
-    assert(pool?.baseAssetId === XOR && pool.targetAssetId === KUSD && pool.baseDecimals === 18 && pool.targetDecimals === 18, 'direct-pool');
+    assert(
+      pool?.baseAssetId === XOR &&
+        pool.targetAssetId === KUSD &&
+        pool.baseDecimals === 18 &&
+        pool.targetDecimals === 18,
+      'direct-pool'
+    );
     assert(/^[1-9]\d*$/.test(pool.baseAssetReserves) && /^[1-9]\d*$/.test(pool.targetAssetReserves), 'reserves');
-    return { completedAt, closingHeight: k.blockHeight, closingHash: k.blockHash, successorHeight: k.nextBlockHeight, successorHash: k.nextBlockHash, base: BigInt(pool.baseAssetReserves), target: BigInt(pool.targetAssetReserves) };
+    return {
+      completedAt,
+      closingHeight: k.blockHeight,
+      closingHash: k.blockHash,
+      successorHeight: k.nextBlockHeight,
+      successorHash: k.nextBlockHash,
+      base: BigInt(pool.baseAssetReserves),
+      target: BigInt(pool.targetAssetReserves),
+    };
   });
 }
 
 const percent = (numerator, denominator) => {
-  const scaled = numerator * 100_000_000n / denominator;
+  const scaled = (numerator * 100_000_000n) / denominator;
   return `${scaled / 1_000_000n}.${String(scaled % 1_000_000n).padStart(6, '0')}`;
 };
 const xorValue = (kusdCodec, mark) => (kusdCodec * mark.base) / mark.target;
@@ -125,20 +174,27 @@ const iso = (seconds) => new Date(seconds * 1000).toISOString();
  */
 export function optimisticOneBuyEpisode(marks, amountInCodec, feeCodec) {
   assert(marks.length === EPISODE_HOURS + 1, 'episode-length');
-  const amount = BigInt(amountInCodec), fee = BigInt(feeCodec);
+  const amount = BigInt(amountInCodec),
+    fee = BigInt(feeCodec);
   const allocation = 10n * UNIT;
   assert(amount > 0n && amount < allocation && fee > 0n && fee <= UNIT, 'amount-or-fee');
   const opening = UNIT + xorValue(allocation, marks[0]);
   const idleFinal = UNIT + xorValue(allocation, marks.at(-1));
-  let best = null, bestWithinDrawdown = null, satisfying = 0;
+  let best = null,
+    bestWithinDrawdown = null,
+    satisfying = 0;
   for (let buyIndex = 1; buyIndex < marks.length; buyIndex++) {
     const bought = xorValue(amount, marks[buyIndex]);
     const xorHeld = UNIT - fee + bought;
-    let peak = 0n, worstNumerator = 0n, worstDenominator = 1n, targetHit = false;
+    let peak = 0n,
+      worstNumerator = 0n,
+      worstDenominator = 1n,
+      targetHit = false;
     for (let index = 0; index < marks.length; index++) {
-      const value = index < buyIndex
-        ? UNIT + xorValue(allocation, marks[index])
-        : xorHeld + xorValue(allocation - amount, marks[index]);
+      const value =
+        index < buyIndex
+          ? UNIT + xorValue(allocation, marks[index])
+          : xorHeld + xorValue(allocation - amount, marks[index]);
       if (value > peak) peak = value;
       const decline = peak - value;
       if (decline * worstDenominator > worstNumerator * peak) {
@@ -151,23 +207,34 @@ export function optimisticOneBuyEpisode(marks, amountInCodec, feeCodec) {
     const withinDrawdown = worstNumerator * 10n <= worstDenominator;
     const result = {
       buyAt: iso(marks[buyIndex].completedAt),
-      openingXorCodec: opening.toString(), idleFinalXorCodec: idleFinal.toString(),
+      openingXorCodec: opening.toString(),
+      idleFinalXorCodec: idleFinal.toString(),
       finalXorCodec: final.toString(),
       returnPercent: percent(final - opening >= 0n ? final - opening : opening - final, opening),
       returnSign: final > opening ? '+' : final < opening ? '-' : '0',
       idleAdvantageXorCodec: (final - idleFinal).toString(),
       worstDrawdownPercent: percent(worstNumerator, worstDenominator),
-      withinDrawdown, targetHit,
+      withinDrawdown,
+      targetHit,
       meetsGainAndAdvantage: final * 100n >= opening * 105n && final > idleFinal && withinDrawdown,
     };
     if (!best || final > BigInt(best.finalXorCodec)) best = result;
-    if (withinDrawdown && (!bestWithinDrawdown || final > BigInt(bestWithinDrawdown.finalXorCodec))) bestWithinDrawdown = result;
+    if (withinDrawdown && (!bestWithinDrawdown || final > BigInt(bestWithinDrawdown.finalXorCodec)))
+      bestWithinDrawdown = result;
     if (result.meetsGainAndAdvantage) satisfying++;
   }
-  return { episodeStart: iso(marks[0].completedAt), episodeEnd: iso(marks.at(-1).completedAt),
-    amountInCodec, feeCodec, assessedBuyCloses: EPISODE_HOURS,
-    best, bestWithinDrawdown, satisfyingBuyCloses: satisfying,
-    idleOpeningXorCodec: opening.toString(), idleFinalXorCodec: idleFinal.toString() };
+  return {
+    episodeStart: iso(marks[0].completedAt),
+    episodeEnd: iso(marks.at(-1).completedAt),
+    amountInCodec,
+    feeCodec,
+    assessedBuyCloses: EPISODE_HOURS,
+    best,
+    bestWithinDrawdown,
+    satisfyingBuyCloses: satisfying,
+    idleOpeningXorCodec: opening.toString(),
+    idleFinalXorCodec: idleFinal.toString(),
+  };
 }
 
 /** Run only four fixed calibration episodes; adjacent episodes share a mark, never inventory. */
@@ -177,8 +244,12 @@ export function assessCalibration(marks, feeCodec) {
     { label: 'dated-impact-passing-3.90-kusd', codec: '3900000000000000000' },
     { label: 'below-budget-supremum-no-impact-claim', codec: '9999999999999999999' },
   ];
-  return sizes.map(({ label, codec }) => ({ label, episodes: Array.from({ length: EPISODE_COUNT }, (_, index) =>
-    optimisticOneBuyEpisode(marks.slice(index * EPISODE_HOURS, (index + 1) * EPISODE_HOURS + 1), codec, feeCodec)) }));
+  return sizes.map(({ label, codec }) => ({
+    label,
+    episodes: Array.from({ length: EPISODE_COUNT }, (_, index) =>
+      optimisticOneBuyEpisode(marks.slice(index * EPISODE_HOURS, (index + 1) * EPISODE_HOURS + 1), codec, feeCodec)
+    ),
+  }));
 }
 
 /** Read and verify an existing registration without making a network request. */

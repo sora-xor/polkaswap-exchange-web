@@ -82,7 +82,9 @@ const totalText = computed(() => {
 
 const disabledFirstPrev = computed(() => props.total === 0 || props.currentPage === 1 || Boolean(props.loading));
 
-const disabledNextLast = computed(() => props.total === 0 || props.currentPage >= props.lastPage || Boolean(props.loading));
+const disabledNextLast = computed(
+  () => props.total === 0 || props.currentPage >= props.lastPage || Boolean(props.loading)
+);
 
 const handlePaginationClick = (button: PaginationButton) => {
   emit('pagination-click', button);

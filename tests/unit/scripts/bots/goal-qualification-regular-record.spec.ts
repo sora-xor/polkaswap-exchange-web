@@ -216,7 +216,10 @@ describe('regular records through real public journal operations', () => {
     ['noninteger', '0.5\n'],
     ['infinity from exponent', '1e309\n'],
     ['long string', `${JSON.stringify({ value: 'x'.repeat(100001) })}\n`],
-    ['too many fields', `${JSON.stringify(Object.fromEntries(Array.from({ length: 65 }, (_, i) => [String(i), i])))}\n`],
+    [
+      'too many fields',
+      `${JSON.stringify(Object.fromEntries(Array.from({ length: 65 }, (_, i) => [String(i), i])))}\n`,
+    ],
     ['too many array elements', `${JSON.stringify(Array(30001).fill(0))}\n`],
     ['depth beyond 24', `${'{"next":'.repeat(25)}0${'}'.repeat(25)}\n`],
   ])('retains full qualification rejection for %s before format/schema checks', async (_name, text) => {
@@ -303,7 +306,7 @@ describe('regular records through real public journal operations', () => {
     input.candidate.maxTradeKusdCodec = '1';
     const result = await pending;
     expect(result.requestSha256).not.toBe(digest(input));
-    expect((await readFile(join(context.study, `access-${result.requestSha256}.json`), 'utf8'))).toContain(
+    expect(await readFile(join(context.study, `access-${result.requestSha256}.json`), 'utf8')).toContain(
       '2000000000000000000'
     );
   });

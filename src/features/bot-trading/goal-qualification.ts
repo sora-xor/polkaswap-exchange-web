@@ -148,9 +148,7 @@ export interface GoalQualificationBinding {
 }
 export interface GoalQualificationPlan {
   protocol:
-    | typeof GOAL_QUALIFICATION_PROTOCOL
-    | typeof GOAL_QUALIFICATION_PROTOCOL_V2
-    | typeof GOAL_QUALIFICATION_PROTOCOL_V3;
+    typeof GOAL_QUALIFICATION_PROTOCOL | typeof GOAL_QUALIFICATION_PROTOCOL_V2 | typeof GOAL_QUALIFICATION_PROTOCOL_V3;
   studyId: string;
   policy:
     | typeof GOAL_QUALIFICATION_POLICY
@@ -212,9 +210,7 @@ export interface GoalQualificationFill {
 /** Full bounded accounting trace from the trusted causal evaluator, not a supplied performance summary. */
 export interface GoalQualificationEpisodeEvidence {
   protocol:
-    | 'finalized-xyk-execution-validation-v1'
-    | typeof GOAL_EXECUTION_EVIDENCE_V2
-    | typeof GOAL_EXECUTION_EVIDENCE_V3;
+    'finalized-xyk-execution-validation-v1' | typeof GOAL_EXECUTION_EVIDENCE_V2 | typeof GOAL_EXECUTION_EVIDENCE_V3;
   requestSha256: string;
   dataSha256: string;
   opening: { fundedAtMs: number; receivedAtMs: number; mark: GoalExactMark; evidenceSha256: string };

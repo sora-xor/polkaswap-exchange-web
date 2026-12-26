@@ -51,8 +51,8 @@ describe('wallet matrix smoke runner source', () => {
   });
 
   it('removes Playwright default extension-disabling flags for persistent wallet launches', () => {
-    expect(walletMatrixSource).toContain(
-      "const PERSISTENT_CONTEXT_IGNORE_DEFAULT_ARGS = ['--disable-extensions', '--disable-component-extensions-with-background-pages'];"
+    expect(walletMatrixSource).toMatch(
+      /const PERSISTENT_CONTEXT_IGNORE_DEFAULT_ARGS = \[\s*'--disable-extensions',\s*'--disable-component-extensions-with-background-pages',?\s*\];/
     );
     expect(walletMatrixSource).toContain('ignoreDefaultArgs: PERSISTENT_CONTEXT_IGNORE_DEFAULT_ARGS');
   });

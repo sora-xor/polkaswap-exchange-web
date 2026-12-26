@@ -92,13 +92,7 @@ export interface HistoricalGoalQuoteUnavailable {
     | 'pool'
     | 'transport';
   readonly reason:
-    | 'unavailable'
-    | 'rpc-failed'
-    | 'timeout'
-    | 'aborted'
-    | 'response-limit'
-    | 'invalid-evidence'
-    | 'pool-unavailable';
+    'unavailable' | 'rpc-failed' | 'timeout' | 'aborted' | 'response-limit' | 'invalid-evidence' | 'pool-unavailable';
   readonly evidenceSha256: string;
 }
 
