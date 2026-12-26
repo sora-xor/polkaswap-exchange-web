@@ -1,4 +1,5 @@
-import { SNotificationBody, Status } from '@/lib'
+import { SNotificationBody } from '@/lib'
+import type { Status } from '@/types'
 
 const findCloseBtn = () => cy.get('[data-testid=close-btn]')
 
@@ -88,7 +89,7 @@ it('Different types', () => {
     components: { SNotificationBody },
     setup() {
       return {
-        statuses: Object.values(Status),
+        statuses: ['info', 'success', 'warning', 'error'] satisfies Status[],
       }
     },
     template: `
