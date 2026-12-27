@@ -16,9 +16,22 @@ function canStartBrowser(spawn = spawnSync) {
   return !probe.error && probe.status === 0
 }
 
+/**
+ * Electron uses background workers even when its main process starts quickly.
+ * Only the disposable probe runs with macOS background scheduling.
+ */
+function canScheduleElectron(spawn = spawnSync) {
+  return (
+    canStartBrowser(spawn) &&
+    canStartBrowser((node, args, options) =>
+      spawn('/usr/sbin/taskpolicy', ['-b', node, ...args], { ...options, timeout: 1_000, killSignal: 'SIGKILL' }),
+    )
+  )
+}
+
 /** A saturated host can starve Electron after the preceding file passed. Wait only before spawning. */
 function waitForBrowserCapacity({
-  ready = canStartBrowser,
+  ready = canScheduleElectron,
   cores = os.availableParallelism(),
   load = os.loadavg,
   now = () => performance.now(),
@@ -140,4 +153,4 @@ if (require.main === module) {
   process.exitCode = status ?? 1
 }
 
-module.exports = { canStartBrowser, runCypress, waitForBrowserCapacity }
+module.exports = { canScheduleElectron, canStartBrowser, runCypress, waitForBrowserCapacity }
