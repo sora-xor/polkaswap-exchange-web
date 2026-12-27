@@ -1,5 +1,6 @@
 import os from 'node:os';
 import path from 'node:path';
+import { isMainThread } from 'node:worker_threads';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 
 import { describe, expect, it } from 'vitest';
@@ -7,6 +8,11 @@ import { describe, expect, it } from 'vitest';
 import { buildVitestArgs, buildVitestRuns, resolveYarnEntry } from '../../../../scripts/testing/run-vitest-unit.mjs';
 
 describe('run-vitest-unit', () => {
+  it('runs in a forked process with a live parent channel', () => {
+    expect(isMainThread).toBe(true);
+    expect(process.connected).toBe(true);
+  });
+
   it('builds a deterministic app-unit Vitest command by default', () => {
     expect(buildVitestArgs([])).toEqual([
       'vitest',
