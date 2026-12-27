@@ -20,6 +20,7 @@ const baseURL = `http://${serverHost}:${serverPort}`;
 export default defineConfig({
   testDir: './tests/e2e/ui',
   fullyParallel: false,
+  updateSnapshots: 'none',
   timeout: 60_000,
   expect: {
     timeout: 5_000,
@@ -35,6 +36,8 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      // The root and IPFS projects share the same browser and platform baselines.
+      snapshotPathTemplate: '{snapshotDir}/{testFilePath}-snapshots/{arg}-chromium{-snapshotSuffix}{ext}',
       use: {
         ...devices['Desktop Chrome'],
         userAgent:

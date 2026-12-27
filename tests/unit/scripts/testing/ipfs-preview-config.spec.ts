@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   normalizePrefix,
@@ -6,6 +6,23 @@ import {
   shouldServeHealth,
   toBooleanFlag,
 } from '../../../../scripts/testing/ipfs-preview-config.mjs';
+
+describe('Playwright preview', () => {
+  it('keeps Chromium screenshot references stable across deployment targets', async () => {
+    vi.stubEnv('PS_IPFS_TEST_PREFIX', '/ipfs/preview');
+    try {
+      const { default: config } = await import('../../../../playwright.config');
+      const chromium = config.projects?.find((project) => project.name === 'chromium');
+
+      expect(config.updateSnapshots).toBe('none');
+      expect(chromium?.snapshotPathTemplate).toBe(
+        '{snapshotDir}/{testFilePath}-snapshots/{arg}-chromium{-snapshotSuffix}{ext}'
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
 
 describe('ipfs-preview-config', () => {
   describe('parseArgs', () => {
