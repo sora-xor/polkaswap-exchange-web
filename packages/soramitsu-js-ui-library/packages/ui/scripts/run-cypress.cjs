@@ -6,12 +6,8 @@ const { spawnSync } = require('node:child_process')
 // The synchronous dispatcher owns no live browser while it waits between files.
 const sleepBuffer = new Int32Array(new SharedArrayBuffer(4))
 
-/** Check scheduler pressure and a fresh Node startup before spending a browser connection window. */
-function canStartBrowser(cores = os.availableParallelism(), load = os.loadavg(), spawn = spawnSync) {
-  if (load[0] > 5 * cores || load[1] > 6.25 * cores) {
-    return false
-  }
-
+/** Measure a fresh Node startup before spending a browser connection window. */
+function canStartBrowser(spawn = spawnSync) {
   const probe = spawn(process.execPath, ['-e', 'void 0'], { stdio: 'ignore', timeout: 250 })
   if (probe.error && probe.error.code !== 'ETIMEDOUT') {
     throw probe.error
@@ -23,6 +19,8 @@ function canStartBrowser(cores = os.availableParallelism(), load = os.loadavg(),
 /** A saturated host can starve Electron after the preceding file passed. Wait only before spawning. */
 function waitForBrowserCapacity({
   ready = canStartBrowser,
+  cores = os.availableParallelism(),
+  load = os.loadavg,
   now = () => performance.now(),
   sleep = (ms) => Atomics.wait(sleepBuffer, 0, 0, ms),
 } = {}) {
@@ -32,7 +30,10 @@ function waitForBrowserCapacity({
   while (now() < deadline) {
     if (ready()) {
       stable += 1
-      if (stable === 3) return
+      // Load can stay high after startup latency recovers. Require a longer healthy streak then.
+      const [one, five] = load()
+      const samples = one > 5 * cores || five > 6.25 * cores ? 8 : 3
+      if (stable >= samples) return
     } else {
       stable = 0
       if (!waiting) {

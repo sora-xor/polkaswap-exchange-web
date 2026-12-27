@@ -18,31 +18,36 @@ describe('Cypress browser readiness', () => {
     vi.restoreAllMocks();
   });
 
-  it('avoids probing a saturated host and accepts a fast process at the load boundary', () => {
+  it('requires eight consecutive fast starts during one-minute or five-minute load spikes', () => {
     const spawn = vi.fn(() => ({ status: 0 }));
-    expect(canStartBrowser(16, [338, 95], spawn)).toBe(false);
-    expect(canStartBrowser(16, [48, 110], spawn)).toBe(false);
-    expect(spawn).not.toHaveBeenCalled();
-    expect(canStartBrowser(16, [80, 100], spawn)).toBe(true);
+    expect(canStartBrowser(spawn)).toBe(true);
     expect(spawn).toHaveBeenCalledExactlyOnceWith(process.execPath, ['-e', 'void 0'], {
       stdio: 'ignore',
       timeout: 250,
     });
+    for (const load of [
+      [338, 95],
+      [48, 110],
+    ]) {
+      const ready = vi.fn(() => true);
+      waitForBrowserCapacity({ ready, cores: 16, load: () => load, sleep: () => undefined });
+      expect(ready).toHaveBeenCalledTimes(8);
+    }
   });
 
   it('distinguishes slow startup from fatal process errors', () => {
     const slow = { status: null, error: { code: 'ETIMEDOUT' } };
-    expect(canStartBrowser(4, [1, 2], () => slow)).toBe(false);
-    expect(canStartBrowser(4, [1, 2], () => ({ status: 1 }))).toBe(false);
+    expect(canStartBrowser(() => slow)).toBe(false);
+    expect(canStartBrowser(() => ({ status: 1 }))).toBe(false);
     const error = Object.assign(new Error('Cannot execute Node'), { code: 'EACCES' });
-    expect(() => canStartBrowser(4, [1, 2], () => ({ error }))).toThrow(error);
+    expect(() => canStartBrowser(() => ({ error }))).toThrow(error);
   });
 
   it('requires three fresh healthy samples after a load spike', () => {
     const samples = [true, true, false, true, true, true];
     const ready = vi.fn(() => samples.shift());
     const sleep = vi.fn();
-    waitForBrowserCapacity({ ready, sleep, now: () => 0 });
+    waitForBrowserCapacity({ ready, cores: 16, load: () => [80, 100], sleep, now: () => 0 });
     expect(ready).toHaveBeenCalledTimes(6);
     expect(sleep.mock.calls.flat()).toEqual([500, 500, 5000, 500, 500]);
   });
@@ -58,6 +63,7 @@ describe('Cypress browser readiness', () => {
       const beforeBrowser = vi.fn(() =>
         waitForBrowserCapacity({
           ready: () => launch.mock.calls.length === 0,
+          load: () => [0, 0],
           now: () => time,
           sleep: (ms: number) => {
             time += ms;

@@ -26,10 +26,10 @@ and disables test retries. A failed launch or test stops the run. The last
 directly to Cypress. To use an existing binary cache, set `CYPRESS_CACHE_FOLDER`.
 
 On macOS the headless component runner checks capacity before each browser launch,
-including a filtered run. It waits for three consecutive Node startup probes within
-250 ms each, with one- and five-minute load averages at most 5 and 6.25 times the
-available CPU count. This keeps a busy host from using up the connection window
-before Electron is scheduled. After 30 minutes of insufficient capacity the
+including a filtered run. It requires three consecutive Node startups within
+250 ms each. If the one-minute load exceeds five times the available CPU count
+or the five-minute load exceeds 6.25 times that count, it requires eight fast
+starts. A slow start resets the count. After 30 minutes of insufficient capacity the
 command fails before launching the pending file. Interactive mode is unchanged.
 
 - Ensure Storybook or dev server is not already using the port Cypress expects.
