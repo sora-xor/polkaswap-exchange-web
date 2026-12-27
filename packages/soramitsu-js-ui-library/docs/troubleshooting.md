@@ -25,6 +25,13 @@ and disables test retries. A failed launch or test stops the run. The last
 `[cypress]` line identifies the affected file. An explicit `--spec` filter goes
 directly to Cypress. To use an existing binary cache, set `CYPRESS_CACHE_FOLDER`.
 
+On macOS the headless component runner checks capacity before each browser launch,
+including a filtered run. It waits for three consecutive Node startup probes within
+250 ms each, with one- and five-minute load averages at most 5 and 6.25 times the
+available CPU count. This keeps a busy host from using up the connection window
+before Electron is scheduled. After 30 minutes of insufficient capacity the
+command fails before launching the pending file. Interactive mode is unchanged.
+
 - Ensure Storybook or dev server is not already using the port Cypress expects.
 - Run in headed mode (`yarn --cwd packages/ui cy`) to observe interactions.
 - If tests hang on mount, clear Vite caches: `rm -rf packages/ui/node_modules/.vite`.
