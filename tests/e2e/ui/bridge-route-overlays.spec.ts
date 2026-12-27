@@ -37,6 +37,10 @@ const expectSwapSettingsClickable = async (page: Page): Promise<void> => {
   await swapSettingsTrigger.click({ trial: true, timeout: 2_000 });
   await swapSettingsTrigger.click();
   await expect(swapSettingsDialog).toBeVisible();
+  // The dialog is visible during its entry transition. Let it finish before requesting teardown.
+  const modal = page.getByRole('dialog').filter({ has: swapSettingsDialog });
+  await expect(modal).toBeVisible();
+  await expect(modal).not.toHaveClass(/transition-enter-active/);
 
   await page.keyboard.press('Escape');
   await expect(swapSettingsDialog).toHaveCount(0);
