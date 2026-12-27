@@ -12,6 +12,14 @@ worker pool configured in `vitest.config.mjs`. Each CLI invocation has its own
 worker limit. Avoid starting many of them at once, especially during full SDK
 and WebAssembly replays.
 
+### Playwright screenshots
+
+The Chromium project shares its platform-specific screenshot references across
+the site root and IPFS previews. Inherit the Chromium project settings when
+naming a project for a deployment target. Normal runs fail on a missing image
+without creating a new baseline. Use `--update-snapshots` only for an intentional
+visual change and review the image diff before committing.
+
 ### Wallet runtime
 
 - Mock the wallet runtime through `createWalletMock` from `@tests/stubs/createWalletMock` or by overriding the concrete wallet modules your suite imports.
