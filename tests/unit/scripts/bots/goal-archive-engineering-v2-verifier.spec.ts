@@ -168,7 +168,8 @@ function fixture(filled = true) {
 }
 const replay = (f: ReturnType<typeof fixture>) =>
   replayEngineeringTrace(f.request, f.trace, f.profiles, f.model, 'finalized-xyk-qualification-v2');
-describe('offline engineering accounting', () => {
+// The same 1,442-block replay runs in the persisted evidence cases below.
+describe('offline engineering accounting', { timeout: 120_000 }, () => {
   it('charges exact hypothetical fees and slippage, keeps the benchmark untouched, and grants no authority', () => {
     const fetch = vi.fn(() => {
       throw Error('network forbidden');

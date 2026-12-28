@@ -3,8 +3,65 @@ const path = require('node:path')
 const os = require('node:os')
 const { spawnSync } = require('node:child_process')
 
+// The synchronous dispatcher owns no live browser while it waits between files.
+const sleepBuffer = new Int32Array(new SharedArrayBuffer(4))
+
+/** Measure a fresh Node startup before spending a browser connection window. */
+function canStartBrowser(spawn = spawnSync) {
+  const probe = spawn(process.execPath, ['-e', 'void 0'], { stdio: 'ignore', timeout: 250 })
+  if (probe.error && probe.error.code !== 'ETIMEDOUT') {
+    throw probe.error
+  }
+
+  return !probe.error && probe.status === 0
+}
+
+/**
+ * Electron uses background workers even when its main process starts quickly.
+ * Only the disposable probe runs with macOS background scheduling.
+ */
+function canScheduleElectron(spawn = spawnSync) {
+  return (
+    canStartBrowser(spawn) &&
+    canStartBrowser((node, args, options) =>
+      spawn('/usr/sbin/taskpolicy', ['-b', node, ...args], { ...options, timeout: 1_000, killSignal: 'SIGKILL' }),
+    )
+  )
+}
+
+/** A saturated host can starve Electron after the preceding file passed. Wait only before spawning. */
+function waitForBrowserCapacity({
+  ready = canScheduleElectron,
+  cores = os.availableParallelism(),
+  load = os.loadavg,
+  now = () => performance.now(),
+  sleep = (ms) => Atomics.wait(sleepBuffer, 0, 0, ms),
+} = {}) {
+  const deadline = now() + 30 * 60_000
+  let stable = 0
+  let waiting = false
+  while (now() < deadline) {
+    if (ready()) {
+      stable += 1
+      // Load can stay high after startup latency recovers. Require a longer healthy streak then.
+      const [one, five] = load()
+      const samples = one > 5 * cores || five > 6.25 * cores ? 8 : 3
+      if (stable >= samples) return
+    } else {
+      stable = 0
+      if (!waiting) {
+        console.info('Waiting for macOS to have capacity for the next Cypress browser')
+        waiting = true
+      }
+    }
+    sleep(stable ? 500 : 5_000)
+  }
+
+  throw new Error('Browser startup remained blocked for 30 minutes. No Cypress process started for this file.')
+}
+
 /** Run each component spec in a fresh process so it never waits for the previous Electron tab. */
-function runCypress(args, { cwd, env, launch }) {
+function runCypress(args, { cwd, env, launch, beforeBrowser }) {
   if (args[0] !== 'run' || !args.includes('--component')) {
     return launch(args, env)
   }
@@ -15,6 +72,7 @@ function runCypress(args, { cwd, env, launch }) {
     CYPRESS_INTERNAL_BROWSER_CONNECT_TIMEOUT: env.CYPRESS_INTERNAL_BROWSER_CONNECT_TIMEOUT || '300000',
   }
   if (args.some((arg) => /^(?:-s|--spec)(?:=|$)/.test(arg))) {
+    beforeBrowser?.()
     return launch(args, browserEnv)
   }
 
@@ -25,6 +83,7 @@ function runCypress(args, { cwd, env, launch }) {
 
   const config = args.some((arg) => /^(?:-c|--config)(?:=|$)/.test(arg)) ? [] : ['--config', 'retries=0']
   for (const spec of specs) {
+    beforeBrowser?.()
     console.info(`[cypress] ${spec}`)
     const result = launch([...args, ...config, '--spec', spec], browserEnv)
     if (result.status !== 0 || result.signal) {
@@ -78,7 +137,12 @@ function main() {
     }
   }
 
-  return runCypress(process.argv.slice(2), { cwd, env, launch })
+  return runCypress(process.argv.slice(2), {
+    cwd,
+    env,
+    launch,
+    beforeBrowser: process.platform === 'darwin' ? waitForBrowserCapacity : undefined,
+  })
 }
 
 if (require.main === module) {
@@ -89,4 +153,4 @@ if (require.main === module) {
   process.exitCode = status ?? 1
 }
 
-module.exports = { runCypress }
+module.exports = { canScheduleElectron, canStartBrowser, runCypress, waitForBrowserCapacity }
