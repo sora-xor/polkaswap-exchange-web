@@ -2594,7 +2594,7 @@
             "intro": "Saisissez les 24 mots de cet outil de burn et le destinataire exact sauvegardé. Cette vérification s’exécute sur votre appareil sans téléverser ni sauvegarder vos mots. Elle vérifie uniquement l’adresse ; les soldes et les droits à réclamer sont distincts.",
             "legacy": "Cette adresse utilise l’ancienne méthode de Polkaswap. Polkaswap ne peut pas la restaurer, et une importation ordinaire des 24 mots dans un portefeuille produit un autre compte. Conservez les mots et cette adresse exacte. N’utilisez pas cette adresse pour de nouveaux burns tant qu’un portefeuille que vous avez testé ne peut pas l’ouvrir.",
             "matched": "Votre sauvegarde correspond à cette adresse SORA Nexus.",
-            "phraseLabel": "24 mots de récupération",
+            "phraseLabel": "24 mots de récupération (séparés par un espace)",
             "standard": "Cette adresse utilise la méthode standard de SORA Nexus Minamoto (BIP39 avec SLIP-0010). Polkaswap ne peut pas restaurer le compte et n’a pas confirmé qu’une version publiée d’un portefeuille le peut. Restaurez les mots dans votre portefeuille et comparez l’adresse complète avant de vous y fier.",
             "title": "Vérifier une adresse de burn sauvegardée"
         },

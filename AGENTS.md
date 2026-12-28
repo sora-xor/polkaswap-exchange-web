@@ -585,3 +585,12 @@ Smart pairs, Discovery and Quant updates, and the Polkamarkt redesign. Preserve
 the paired roots, the earlier user pause and mode safeguards, and the original
 Store and payment configuration. See [the release record](docs/reports/six-feature-release-2026-12-26.md)
 and the merged pull request for the public verification results.
+
+The December 29 SOLSWAP burn address check release uses production root
+`bafybeiay4xdfc75hhqfqts26zct3dws6i3l72x52dl2y4t3mcao4k4oeee` and testnet root
+`bafybeifvjpbuysxgnn52objekbblxuewx74bmxkeaj2laznwtsldgyprna`.
+It preserves the December 28 Smart v6 release and clarifies spacing in the 24-word
+recovery label. The full source is `febd5d5fc` plus
+`output/playwright/burn-spacing-20261229/release.patch`, tree
+`6be848cbb13efa0b80427f7bf8a69546e9b473b4`. See the
+[release record](docs/reports/burn-spacing-release-2026-12-29.md) for verification and rollback.

@@ -2594,7 +2594,7 @@
             "intro": "Voer de 24 woorden van deze burn-tool en het exact opgeslagen ontvangstadres in. De controle draait op je apparaat en uploadt of bewaart je woorden niet. Alleen het adres wordt gecontroleerd; saldi en claims staan daar los van.",
             "legacy": "Dit adres gebruikt de eerdere methode van Polkaswap. Polkaswap kan het niet herstellen, en een gewone wallet-import van de 24 woorden levert een ander account op. Bewaar de woorden en dit exacte adres. Gebruik dit adres niet voor nieuwe burns totdat een wallet die je hebt getest het kan openen.",
             "matched": "Je back-up komt overeen met dit SORA Nexus-adres.",
-            "phraseLabel": "24 herstelwoorden",
+            "phraseLabel": "24 herstelwoorden (één spatie tussen de woorden)",
             "standard": "Dit adres gebruikt de standaardmethode van SORA Nexus Minamoto (BIP39 met SLIP-0010). Polkaswap kan het account niet herstellen en heeft niet bevestigd dat een uitgebrachte walletversie dat kan. Herstel de woorden in je wallet en vergelijk het volledige adres voordat je erop vertrouwt.",
             "title": "Een opgeslagen burn-adres controleren"
         },

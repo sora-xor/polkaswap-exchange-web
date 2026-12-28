@@ -2594,7 +2594,7 @@
             "intro": "Nhập 24 từ từ công cụ đốt này và địa chỉ người nhận chính xác bạn đã lưu. Việc kiểm tra chạy trên thiết bị của bạn và không tải lên hoặc lưu các từ. Chỉ địa chỉ được kiểm tra; số dư và quyền nhận được xác minh riêng.",
             "legacy": "Địa chỉ này dùng phương thức cũ của Polkaswap. Polkaswap không thể khôi phục địa chỉ này, và việc nhập 24 từ vào ví theo cách thông thường sẽ tạo tài khoản khác. Hãy giữ các từ và đúng địa chỉ này. Đừng dùng địa chỉ này cho lần đốt mới cho đến khi một ví bạn đã tự kiểm tra mở được nó.",
             "matched": "Bản sao lưu của bạn khớp với địa chỉ SORA Nexus này.",
-            "phraseLabel": "24 từ khôi phục",
+            "phraseLabel": "24 từ khôi phục (một dấu cách giữa các từ)",
             "standard": "Địa chỉ này dùng phương thức tiêu chuẩn của SORA Nexus Minamoto (BIP39 với SLIP-0010). Polkaswap không thể khôi phục tài khoản và chưa xác nhận có phiên bản ví đã phát hành nào làm được. Hãy khôi phục các từ trong ví của bạn và so sánh toàn bộ địa chỉ trước khi tin dùng.",
             "title": "Kiểm tra địa chỉ đốt đã lưu"
         },

@@ -2594,7 +2594,7 @@
             "intro": "Gib die 24 Wörter aus diesem Burn-Werkzeug und die exakt gespeicherte Empfängeradresse ein. Die Prüfung läuft auf deinem Gerät und lädt deine Wörter weder hoch noch speichert sie. Sie prüft nur die Adresse; Guthaben und Ansprüche sind davon unabhängig.",
             "legacy": "Diese Adresse verwendet das frühere Polkaswap-Verfahren. Polkaswap kann sie nicht wiederherstellen, und ein normaler Wallet-Import der 24 Wörter erzeugt ein anderes Konto. Bewahre die Wörter und diese exakte Adresse auf. Verwende diese Adresse nicht für neue Burns, bis eine von dir getestete Wallet sie öffnen kann.",
             "matched": "Deine Sicherung passt zu dieser SORA Nexus-Adresse.",
-            "phraseLabel": "24 Wiederherstellungswörter",
+            "phraseLabel": "24 Wiederherstellungswörter (je ein Leerzeichen zwischen den Wörtern)",
             "standard": "Diese Adresse verwendet das standardmäßige SORA Nexus Minamoto-Verfahren (BIP39 mit SLIP-0010). Polkaswap kann das Konto nicht wiederherstellen und hat nicht bestätigt, dass eine veröffentlichte Wallet-Version das kann. Stelle die Wörter in deiner Wallet wieder her und vergleiche die vollständige Adresse, bevor du dich darauf verlässt.",
             "title": "Gespeicherte Burn-Adresse prüfen"
         },

@@ -117,6 +117,7 @@ describe('SORA Nexus account generator', () => {
     'rejects invalid words, checksum and incomplete phrases for %s',
     (derive) => {
       expect(() => derive('')).toThrow('24-word');
+      expect(() => derive(fixturePhrase.replaceAll(' ', ''))).toThrow('24-word');
       expect(() => derive(fixturePhrase.split(' ').slice(0, 23).join(' '))).toThrow('24-word');
       expect(() => derive(`${fixturePhrase} comic`)).toThrow('24-word');
       expect(() => derive(fixturePhrase.replace('comic', 'amount'))).toThrow('Invalid BIP39');

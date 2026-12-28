@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import SoraNexusAccountRecovery from '@/features/misc/components/burn/SoraNexusAccountRecovery.vue';
 import * as accounts from '@/features/misc/lib/nexusAccountGenerator';
+import en from '@/lang/en.json';
 
 vi.unmock('@polkadot/util-crypto');
 vi.mock('@/composables/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -36,6 +37,14 @@ async function enterBackup(wrapper: ReturnType<typeof mountRecovery>, address = 
 }
 
 describe('SORA Nexus burn backup verification', () => {
+  it('keeps spacing instructions on the recovery field label while typing', async () => {
+    const wrapper = mountRecovery();
+    await enterBackup(wrapper);
+    const field = wrapper.get('[data-testid="nexus-recovery-phrase"]');
+    expect(field.element.closest('label')?.textContent).toContain('burnPage.nexusRecovery.phraseLabel');
+    expect(en.burnPage.nexusRecovery.phraseLabel).toContain('one space between words');
+  });
+
   it('requires both backup inputs and conceals words while they are entered', async () => {
     const wrapper = mountRecovery();
     expect(wrapper.find('form').exists()).toBe(false);

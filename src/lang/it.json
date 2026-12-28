@@ -2594,7 +2594,7 @@
             "intro": "Inserisci le 24 parole di questo strumento di burn e il destinatario esatto che hai salvato. La verifica avviene sul tuo dispositivo e non carica né salva le tue parole. Verifica solo l’indirizzo; saldi e richieste di riscatto sono separati.",
             "legacy": "Questo indirizzo usa il precedente metodo di Polkaswap. Polkaswap non può ripristinarlo e una normale importazione delle 24 parole in un portafoglio produce un altro account. Conserva le parole e questo indirizzo esatto. Non usare questo indirizzo per nuovi burn finché un portafoglio che hai provato non riesce ad aprirlo.",
             "matched": "Il tuo backup corrisponde a questo indirizzo SORA Nexus.",
-            "phraseLabel": "24 parole di recupero",
+            "phraseLabel": "24 parole di recupero (uno spazio tra le parole)",
             "standard": "Questo indirizzo usa il metodo standard di SORA Nexus Minamoto (BIP39 con SLIP-0010). Polkaswap non può ripristinare l’account e non ha confermato che una versione pubblicata di un portafoglio possa farlo. Ripristina le parole nel tuo portafoglio e confronta l’indirizzo completo prima di farvi affidamento.",
             "title": "Verifica un indirizzo di burn salvato"
         },
