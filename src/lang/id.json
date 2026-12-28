@@ -2594,7 +2594,7 @@
             "intro": "Masukkan 24 kata dari alat burn ini dan alamat penerima persis yang Anda simpan. Pemeriksaan berjalan di perangkat Anda tanpa mengunggah atau menyimpan kata-kata tersebut. Pemeriksaan hanya memverifikasi alamat; saldo dan hak klaim diperiksa secara terpisah.",
             "legacy": "Alamat ini menggunakan metode Polkaswap sebelumnya. Polkaswap tidak dapat memulihkannya, dan impor 24 kata biasa ke dompet menghasilkan akun lain. Simpan kata-kata itu dan alamat persis ini. Jangan gunakan alamat ini untuk burn baru sampai dompet yang sudah Anda uji dapat membukanya.",
             "matched": "Cadangan Anda cocok dengan alamat SORA Nexus ini.",
-            "phraseLabel": "24 kata pemulihan",
+            "phraseLabel": "24 kata pemulihan (pisahkan dengan satu spasi)",
             "standard": "Alamat ini menggunakan metode standar SORA Nexus Minamoto (BIP39 dengan SLIP-0010). Polkaswap tidak dapat memulihkan akun ini dan belum memastikan bahwa ada versi rilis dompet yang dapat melakukannya. Pulihkan kata-kata itu di dompet Anda dan bandingkan alamat lengkapnya sebelum mengandalkannya.",
             "title": "Periksa alamat burn yang disimpan"
         },

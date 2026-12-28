@@ -2594,7 +2594,7 @@
             "intro": "Introduce las 24 palabras de esta herramienta de quema y el destinatario exacto que guardaste. La comprobación se ejecuta en tu dispositivo y no sube ni guarda tus palabras. Solo comprueba la dirección; los saldos y las reclamaciones son independientes.",
             "legacy": "Esta dirección usa el método anterior de Polkaswap. Polkaswap no puede restaurarla, y una importación normal de las 24 palabras en una cartera produce otra cuenta. Conserva las palabras y esta dirección exacta. No uses esta dirección para nuevas quemas hasta que una cartera que hayas probado pueda abrirla.",
             "matched": "Tu copia de seguridad coincide con esta dirección de SORA Nexus.",
-            "phraseLabel": "24 palabras de recuperación",
+            "phraseLabel": "24 palabras de recuperación (un espacio entre palabras)",
             "standard": "Esta dirección usa el método estándar de SORA Nexus Minamoto (BIP39 con SLIP-0010). Polkaswap no puede restaurar la cuenta y no ha confirmado que alguna versión publicada de una cartera pueda hacerlo. Restaura las palabras en tu cartera y compara la dirección completa antes de confiar en ella.",
             "title": "Comprobar una dirección de quema guardada"
         },

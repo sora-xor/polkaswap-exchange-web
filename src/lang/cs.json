@@ -2594,7 +2594,7 @@
             "intro": "Zadejte 24 slov z tohoto nástroje pro pálení a přesnou uloženou adresu příjemce. Ověření probíhá ve vašem zařízení a vaše slova neodesílá ani neukládá. Ověřuje pouze adresu; zůstatky a nároky se řeší samostatně.",
             "legacy": "Tato adresa používá dřívější metodu Polkaswap. Polkaswap ji nedokáže obnovit a běžný import 24 slov do peněženky vytvoří jiný účet. Uchovejte slova a tuto přesnou adresu. Nepoužívejte tuto adresu pro nová pálení, dokud ji neotevře peněženka, kterou jste sami vyzkoušeli.",
             "matched": "Vaše záloha odpovídá této adrese SORA Nexus.",
-            "phraseLabel": "24 slov pro obnovení",
+            "phraseLabel": "24 slov pro obnovení (mezi slovy jedna mezera)",
             "standard": "Tato adresa používá standardní metodu SORA Nexus Minamoto (BIP39 se SLIP-0010). Polkaswap nedokáže účet obnovit a nepotvrdil, že to umí některá vydaná verze peněženky. Obnovte slova ve své peněžence a porovnejte celou adresu, než se na ni spolehnete.",
             "title": "Ověřit uloženou adresu pro pálení"
         },

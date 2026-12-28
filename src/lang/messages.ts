@@ -517,7 +517,7 @@ export default {
       intro:
         'Enter the 24 words from this burn tool and the exact recipient you saved. This check runs on your device and does not upload or save your words. It checks the address only; balances and claims are separate.',
       addressLabel: 'Saved SORA Nexus recipient address',
-      phraseLabel: '24 recovery words',
+      phraseLabel: '24 recovery words (one space between words)',
       check: 'Check address',
       clear: 'Clear',
       failed: 'The words and saved address do not match, or the backup is invalid. Check both and try again.',

@@ -121,8 +121,9 @@ it.
 ## Check a saved burn address
 
 `SoraNexusAccountRecovery.vue` offers a local backup check on the burn page,
-including after the campaign has ended. It requires the 24 words and the exact
-saved SORA Nexus recipient. `recoverSoraNexusAccount(phrase, expectedAddress)`
+including after the campaign has ended. Enter the exact saved SORA Nexus
+recipient address and the 24 words from this burn tool in their original order,
+with one space between words. `recoverSoraNexusAccount(phrase, expectedAddress)`
 validates the mainnet address and compares both derivations. It returns only the
 matching public address and `bip39-slip10` or `polkaswap-entropy-v1`; invalid
 backups and mismatches fail without selecting a replacement account.
