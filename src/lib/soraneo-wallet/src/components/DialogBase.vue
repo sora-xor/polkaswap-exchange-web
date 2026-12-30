@@ -161,7 +161,7 @@ const handleBackClick = () => {
 
 <style lang="scss">
 .dialog-wrapper__root {
-  z-index: #{$app-above-loader-layer} + 1;
+  z-index: $app-dialog-layer;
 }
 
 .dialog-wrapper__modal {

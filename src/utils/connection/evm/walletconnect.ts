@@ -8,6 +8,8 @@ import type {
 import type { SessionTypes } from '@walletconnect/types';
 import type { AppKit } from '@reown/appkit';
 
+import { WALLET_CONNECT_Z_INDEX } from '@/lib/soraneo-wallet/src/services/walletconnect/config';
+
 import { ensureAppKit } from './appkit';
 import {
   getWalletConnectProjectId as resolveWalletConnectProjectId,
@@ -236,7 +238,7 @@ export const getWcEthereumProvider = async (
       showQrModal: true,
       qrModalOptions: {
         themeVariables: {
-          [Z_INDEX_VARIABLE]: '9999',
+          [Z_INDEX_VARIABLE]: String(WALLET_CONNECT_Z_INDEX),
         },
       },
       ...resolvedProps,

@@ -116,6 +116,44 @@ describe('wallet services/wallet', () => {
     expect(get).toHaveBeenCalledTimes(1);
   });
 
+  it('asks again after a declined request, then keeps the granted one', async () => {
+    const accounts = { get: vi.fn().mockResolvedValue([]), subscribe: vi.fn() };
+    // Google reports a granted request with a null signer, and a declined one with undefined.
+    const enable = vi
+      .fn()
+      .mockResolvedValueOnce({ accounts, signer: undefined })
+      .mockResolvedValue({ accounts, signer: null });
+    window.injectedWeb3[walletInfo.extensionName] = { version: '1.2.3', enable } as any;
+    const wallet = new BaseDotSamaWallet(walletInfo);
+
+    await wallet.enable();
+    expect(wallet.signer).toBeUndefined();
+
+    await wallet.enable();
+    expect(wallet.signer).toBeNull();
+
+    await wallet.enable();
+    expect(enable).toHaveBeenCalledTimes(2);
+  });
+
+  it('requests a new connection after a reset', async () => {
+    const accounts = { get: vi.fn().mockResolvedValue([]), subscribe: vi.fn() };
+    const enable = vi.fn().mockResolvedValue({ accounts, signer: {}, metadata: {}, provider: {} });
+    window.injectedWeb3[walletInfo.extensionName] = { version: '1.2.3', enable } as any;
+    const wallet = new BaseDotSamaWallet(walletInfo);
+
+    await wallet.enable();
+    wallet.reset();
+
+    expect(wallet.extension).toBeUndefined();
+    expect(wallet.signer).toBeUndefined();
+    expect(wallet.metadata).toBeUndefined();
+    expect(wallet.provider).toBeUndefined();
+
+    await wallet.enable();
+    expect(enable).toHaveBeenCalledTimes(2);
+  });
+
   it('returns null subscriptions and accounts when the extension cannot be enabled', async () => {
     const wallet = new BaseDotSamaWallet(walletInfo);
     const callback = vi.fn();

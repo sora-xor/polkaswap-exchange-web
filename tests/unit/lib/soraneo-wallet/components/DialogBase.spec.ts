@@ -1,9 +1,13 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
 import { mount } from '@vue/test-utils';
 import { defineComponent } from 'vue';
 import { describe, expect, it } from 'vitest';
 
 import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import dialogBaseSource from '@/lib/soraneo-wallet/src/components/DialogBase.vue?raw';
+import { WALLET_CONNECT_Z_INDEX } from '@/lib/soraneo-wallet/src/services/walletconnect/config';
 
 const serializeClass = (value: unknown): string => {
   if (Array.isArray(value)) {
@@ -83,6 +87,15 @@ const SModalStub = defineComponent({
 describe('DialogBase', () => {
   it('clips header and content painting to the rounded dialog surface', () => {
     expect(dialogBaseSource).toMatch(/\.dialog-card\s*\{[\s\S]*overflow:\s*hidden;/);
+  });
+
+  it('stays below the WalletConnect windows it opens', async () => {
+    const layoutSource = await readFile(path.resolve(__dirname, '../../../../../src/styles/_layout.scss'), 'utf8');
+    const dialogLayer = Number(layoutSource.match(/\$app-dialog-layer:\s*(\d+);/)?.[1]);
+
+    expect(dialogBaseSource).toMatch(/\.dialog-wrapper__root\s*\{\s*z-index:\s*\$app-dialog-layer;/);
+    expect(dialogLayer).toBeGreaterThan(0);
+    expect(WALLET_CONNECT_Z_INDEX).toBeGreaterThan(dialogLayer);
   });
 
   it('defines the shared compact modal header treatment', () => {

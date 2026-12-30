@@ -1,3 +1,7 @@
+import { setExternalOverlayOpen } from '@/lib/soramitsu-ui/composables/externalOverlay';
+
+import { WALLET_CONNECT_Z_INDEX } from './config';
+
 import type { ChainNamespace } from '@reown/appkit-common';
 import type { WalletConnectModal as WalletConnectLegacyModal } from '@walletconnect/modal';
 import type { ChainId } from './provider/base';
@@ -18,11 +22,13 @@ type EnsureModalConfig = {
 };
 
 const MODAL_THEME = {
-  '--wcm-z-index': '9999',
+  '--wcm-z-index': String(WALLET_CONNECT_Z_INDEX),
   '--wcm-font-family': 'var(--s-font-family, "Inter", sans-serif)',
   '--wcm-accent-color': 'var(--s-color-theme-accent, #ff931e)',
   '--wcm-accent-fill-color': 'var(--s-color-theme-accent, #ff931e)',
 } as const;
+
+const OVERLAY_ID = 'walletconnect';
 
 let modalInstance: WalletConnectLegacyModal | null = null;
 let cachedProjectId: string | null = null;
@@ -76,6 +82,7 @@ const ensureModalInstance = async (config: EnsureModalConfig): Promise<WalletCon
       themeMode: 'light',
       themeVariables: MODAL_THEME,
     });
+    modalInstance.subscribeModal((state) => setExternalOverlayOpen(OVERLAY_ID, Boolean(state?.open)));
   }
 
   return modalInstance;

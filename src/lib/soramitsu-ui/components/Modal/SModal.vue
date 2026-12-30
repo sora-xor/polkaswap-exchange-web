@@ -8,6 +8,7 @@ import type { FocusTrap, Options as FocusTrapOptions } from 'focus-trap';
 import { uniqueElementId } from '@soramitsu-ui/ui/util';
 import { useBodyScrollLockIfPossible } from '../BodyScrollLockProvider';
 import { templateRef } from '@vueuse/core';
+import { externalOverlayOpen } from '@/lib/soramitsu-ui/composables/externalOverlay';
 import { useResolvedOverlayTarget, type OverlayTarget } from '@/lib/soramitsu-ui/composables/overlayTarget';
 
 type ClassType = object | string | string[];
@@ -199,6 +200,7 @@ if (props.focusTrap) {
     (value) => {
       try {
         value?.activate();
+        if (externalOverlayOpen.value) value?.pause();
       } catch (err) {
         console.warn(
           '[SModal] focus-trap activation is failed. Does your modal contain any tabbable node?' +
@@ -211,6 +213,16 @@ if (props.focusTrap) {
       }
     },
     { immediate: true }
+  );
+
+  // Sync flush releases the trap before the external window moves focus into itself.
+  watch(
+    externalOverlayOpen,
+    (open) => {
+      if (open) trap.value?.pause();
+      else trap.value?.unpause();
+    },
+    { flush: 'sync' }
   );
 }
 
@@ -248,7 +260,7 @@ function onModalClick(event: MouseEvent) {
 }
 
 useCloseOnEsc(
-  computed(() => showModel.value && props.closeOnEsc),
+  computed(() => showModel.value && props.closeOnEsc && !externalOverlayOpen.value),
   close
 );
 </script>

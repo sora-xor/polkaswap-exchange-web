@@ -2,6 +2,8 @@ import { createAppKit } from '@reown/appkit/vue';
 
 import { app as appMeta } from '@/consts';
 import { EVM_NETWORKS } from '@/consts/evm';
+import { setExternalOverlayOpen } from '@/lib/soramitsu-ui/composables/externalOverlay';
+import { WALLET_CONNECT_Z_INDEX } from '@/lib/soraneo-wallet/src/services/walletconnect/config';
 import { resolveStaticAssetUrl } from '@/utils/staticAssets';
 
 import { getWalletConnectProjectId } from './walletconnectProject';
@@ -17,10 +19,11 @@ const APPKIT_THEME: NonNullable<AppKitOptions['themeVariables']> = {
   '--w3m-color-mix': 'var(--s-color-theme-accent)',
   '--w3m-color-mix-strength': 25,
   '--w3m-qr-color': 'var(--s-color-theme-accent)',
-  '--w3m-z-index': 9999,
+  '--w3m-z-index': WALLET_CONNECT_Z_INDEX,
 };
 
 const DEFAULT_ICON_PATH = 'favicon.ico';
+const OVERLAY_ID = 'appkit';
 
 let appKitPromise: Promise<AppKit> | null = null;
 let cachedProjectId: string | null = null;
@@ -132,7 +135,9 @@ const ensureAppKitInstance = async (chainProps: ChainsProps): Promise<AppKit> =>
       features,
       themeVariables: APPKIT_THEME,
     };
-    appKitPromise = Promise.resolve(createAppKit(options));
+    const createdAppKit = createAppKit(options);
+    createdAppKit.subscribeState((state) => setExternalOverlayOpen(OVERLAY_ID, Boolean(state?.open)));
+    appKitPromise = Promise.resolve(createdAppKit);
     networksInitialized = false;
   }
 

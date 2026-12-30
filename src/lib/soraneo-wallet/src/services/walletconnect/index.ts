@@ -5,7 +5,7 @@
  */
 import { api } from '../../api';
 import { AppWallet, TranslationConsts } from '../../consts';
-import { addWalletLocally, checkWallet } from '../../services/wallet';
+import { addWalletLocally, checkWallet, getWalletBySource } from '../../services/wallet';
 
 import { getWalletConnectProjectId } from './config';
 import { WcProvider } from './provider/base';
@@ -40,7 +40,10 @@ const addWcWalletLocally = (
   } catch {
     const provider = new Provider({
       chains: [chainId],
-      onDisconnect: () => onDisconnect(walletName),
+      onDisconnect: () => {
+        getWalletBySource(walletName)?.reset();
+        onDisconnect(walletName);
+      },
     });
     const wallet = new WcWallet(provider);
 
