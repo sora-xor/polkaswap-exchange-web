@@ -609,3 +609,12 @@ reviewed policy and pair. It preserves the December 29 deployment. The full
 source is `febd5d5fc` plus `output/playwright/smart-v28-release-20261230/release.patch`,
 tree `460028fcdd7bb349e0125cf566745e02fe387875`. See the
 [release record](docs/reports/smart-v28-release-2026-12-30.md) for checks and rollback.
+
+The later December 30 WalletConnect release uses production root
+`bafybeihmq325e3kvgendplexywcus565wjjvymkh7bffxp2yfkwxwnjczy` and testnet root
+`bafybeiboh6x52wsczyq4u5dkxqr5rt5gceq6ojfbebem2ovzkbmn7kikda`. It is commit
+`b04223bc2`, the direct child of `a31b872b4`, which built the combined release of the
+same day (production `bafybeiaqa4z2dwggvbhdz3ycmng6dxivrf4stnowmg37qbfwjoaknkpiam`,
+testnet `bafybeiaxf4gp3pfrfy75uwik5t2rcqn2p5hpcugehmuliostbqpcfxjc6i`). WalletConnect windows
+open above the dialog that started them. Keep `WALLET_CONNECT_Z_INDEX` above `$app-dialog-layer`.
+See the [release record](docs/reports/walletconnect-release-2026-12-30.md) for checks and rollback.
