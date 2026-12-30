@@ -6,7 +6,7 @@
       </template>
       <div class="points__main s-flex-column">
         <div v-if="!isLoggedIn" class="points__connect s-flex-column">
-          <span class="points__connect-title d2">{{ t('points.loginText') }}</span>
+          <span class="points__connect-title d2">{{ t('points.historyRequirement') }}</span>
           <s-button
             class="points__connect-action s-typography-button--medium"
             type="primary"
@@ -15,7 +15,10 @@
             {{ t('connectWalletText') }}
           </s-button>
         </div>
-        <div v-else v-loading="loading">
+        <p v-else-if="!stats" :data-testid="loading ? 'points-loading' : 'points-unavailable'" role="status">
+          {{ t(loading ? 'mst.loading' : 'points.personalUnavailable') }}
+        </p>
+        <div v-else>
           <div class="points__card points__card-bridge" :style="bridgeCardStyles">
             <div class="points__card-header s-flex-column">
               <span class="points__card-title">{{ t('points.bridgeVolume') }}</span>
@@ -27,67 +30,27 @@
                 :asset-symbol="totalBridgeVolume.suffix"
                 symbol-as-decimal
               >
-                <template #prefix>{{ currencySymbol }}</template>
+                <template #prefix>{{ walletStore.currencySymbol }}</template>
               </formatted-amount>
             </div>
           </div>
           <div class="points__card points__card-xor">
-            <div class="item s-flex">
-              <span class="item-title">{{ t('points.feesSpent') }}</span>
-              <div class="item-value s-flex">
-                <div class="s-flex-column">
-                  <formatted-amount class="item-value__tokens" :value="feesSpent.amount">
-                    <template #prefix>{{ xorSymbol }}</template>
-                    {{ feesSpent.suffix }}
-                  </formatted-amount>
-                  <formatted-amount
-                    class="item-value__fiat"
-                    is-fiat-value
-                    fiat-default-rounding
-                    value-can-be-hidden
-                    :font-size-rate="FontSizeRate.MEDIUM"
-                    :value="feesSpentFiat"
-                    is-formatted
-                  ></formatted-amount>
-                </div>
-                <token-logo class="item-value__icon" :token="xor" :size="LogoSize.SMALL"></token-logo>
-              </div>
-            </div>
+            <PointXorAmount :label="t('points.feesSpent')" :amount="totalFees" />
             <s-divider class="points__card-divider"></s-divider>
-            <div class="item s-flex">
-              <span class="item-title">{{ t('points.xorBurned') }}</span>
-              <div class="item-value s-flex">
-                <div class="s-flex-column">
-                  <formatted-amount class="item-value__tokens" :value="xorBurned.amount">
-                    <template #prefix>{{ xorSymbol }}</template>
-                    {{ xorBurned.suffix }}
-                  </formatted-amount>
-                  <formatted-amount
-                    class="item-value__fiat"
-                    is-fiat-value
-                    fiat-default-rounding
-                    value-can-be-hidden
-                    :font-size-rate="FontSizeRate.MEDIUM"
-                    :value="xorBurnedFiat"
-                    is-formatted
-                  ></formatted-amount>
-                </div>
-                <token-logo class="item-value__icon" :token="xor" :size="LogoSize.SMALL"></token-logo>
-              </div>
-            </div>
+            <PointXorAmount :label="t('points.xorBurned')" :amount="stats.burned" />
           </div>
           <div class="points__txs s-flex">
             <div class="points__block swap s-flex-column">
               <span class="points__block-header">SWAP TXNS</span>
-              <span class="points__block-value">{{ totalSwapTxs }}</span>
+              <span class="points__block-value">{{ stats.swaps }}</span>
             </div>
             <div class="points__block bridge s-flex-column">
               <span class="points__block-header">BRIDGE TXNS</span>
-              <span class="points__block-value">{{ totalBridgeTxs }}</span>
+              <span class="points__block-value">{{ stats.bridges.length }}</span>
             </div>
             <div class="points__block pool s-flex-column">
               <span class="points__block-header">POOL TXNS</span>
-              <span class="points__block-value">{{ totalPoolTxs }}</span>
+              <span class="points__block-value">{{ stats.deposits + stats.withdrawals }}</span>
             </div>
           </div>
           <div class="points__card points__card-referrals" :style="referralsCardStyles">
@@ -99,27 +62,7 @@
               </span>
             </div>
             <s-divider class="points__card-divider"></s-divider>
-            <div class="item s-flex">
-              <span class="item-title">{{ t('points.yourRewards') }}</span>
-              <div class="item-value s-flex">
-                <div class="s-flex-column">
-                  <formatted-amount class="item-value__tokens" :value="totalReferralRewards.amount">
-                    <template #prefix>{{ xorSymbol }}</template>
-                    {{ totalReferralRewards.suffix }}
-                  </formatted-amount>
-                  <formatted-amount
-                    class="item-value__fiat"
-                    is-fiat-value
-                    fiat-default-rounding
-                    value-can-be-hidden
-                    :font-size-rate="FontSizeRate.MEDIUM"
-                    :value="totalReferralRewardsFiat"
-                    is-formatted
-                  ></formatted-amount>
-                </div>
-                <token-logo class="item-value__icon" :token="xor" :size="LogoSize.SMALL"></token-logo>
-              </div>
-            </div>
+            <PointXorAmount :label="t('points.yourRewards')" :amount="referralRewards?.rewards ?? Zero" />
           </div>
         </div>
         <a
@@ -129,8 +72,8 @@
           href="https://t.me/soratopia_bot/app"
         >
           <div class="points__soratopia-container s-flex">
-            <button class="points__soratopia-action">{{ t('points.openTelegram') }}</button>
-            <span class="points__soratopia-text">{{ t('points.toEarnPoints') }}</span>
+            <span class="points__soratopia-action">{{ t('points.openTelegram') }}</span>
+            <span class="points__soratopia-text">Soratopia</span>
           </div>
         </a>
       </div>
@@ -139,77 +82,46 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, shallowRef } from 'vue';
 
-import { ZeroStringValue } from '@/consts';
+import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { useTranslation } from '@/composables/useTranslation';
 import { Theme } from '@/consts/theme';
+import PointXorAmount from '@/features/rewards/components/point-system/PointXorAmount.vue';
+import { useRewardAccount } from '@/features/rewards/composables/useRewardAccount';
 import { fetchData as fetchBurnXorData } from '@/indexer/queries/burnXor';
+import { requireEntitlements } from '@/indexer/queries/capabilities';
+import { canShowPoints, fetchPointOwnership } from '@/indexer/queries/pointOwnership';
 import { CountType, type BridgeData, fetchBridgeData, fetchCount } from '@/indexer/queries/pointSystem';
 import type { ReferrerRewards } from '@/indexer/queries/referrals';
-import { FontSizeRate, FontWeightRate, LogoSize } from '@/lib/soraneo-wallet/src/consts';
-import { useAssetsStore } from '@/stores/assets';
-import { usePoolStore } from '@/stores/pool';
+import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
+import { FontSizeRate, FontWeightRate } from '@/lib/soraneo-wallet/src/consts';
+import type { FPNumber } from '@/lib/substrate/sdk';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 import { useReferralsStore } from '@/stores/referrals';
 import { useSettingsStore } from '@/stores/settings';
-import { useWalletStore } from '@/stores/wallet';
 import type { Nullable } from '@/types/common';
-import type { AmountWithSuffix } from '@/types/formats';
 import { formatAmountWithSuffix } from '@/utils';
 import { resolveStaticAssetUrl } from '@/utils/staticAssets';
-import { useFormattedAmount } from '@/composables/useFormattedAmount';
-import { useInternalConnect } from '@/composables/useInternalConnect';
-import { useLoading } from '@/composables/useLoading';
-import { useTranslation } from '@/composables/useTranslation';
-
-import type { NetworkFeesObject } from '@sora-substrate/sdk';
-import type { AccountAsset, Asset } from '@sora-substrate/sdk/build/assets/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-
-type PolkadotJsAccount = {
-  address: string;
-};
-
-defineOptions({
-  components: {
-    FormattedAmount: WalletComponentFormattedAmount,
-    TokenLogo: WalletComponentTokenLogo,
-  },
-});
 
 const { t } = useTranslation();
-const { loading, withApi, withLoading } = useLoading();
-const { Zero, getFPNumberFromCodec, getFiatAmountByFPNumber, getFPNumberFiatAmountByFPNumber } = useFormattedAmount();
-const { connectSoraWallet, isLoggedIn } = useInternalConnect();
+const { Zero, getFPNumberFromCodec, getFPNumberFiatAmountByFPNumber } = useFormattedAmount();
 const settingsStore = useSettingsStore();
-const poolStore = usePoolStore();
 const referralsStore = useReferralsStore();
-const walletStore = useWalletStore();
-const assetsStore = useAssetsStore();
 
-const referralRewards = computed(() => referralsStore.referralRewards as Nullable<ReferrerRewards>);
-const blockNumber = computed(() => settingsStore.blockNumber);
-const networkFees = computed(() => settingsStore.networkFees as Nullable<NetworkFeesObject>);
-const libraryTheme = computed(() => (settingsStore.libraryTheme ?? Theme.LIGHT) as Theme);
-const account = computed(() => walletStore.account as Nullable<PolkadotJsAccount>);
-const accountIdentity = computed(() => `${walletStore.accountSource ?? ''}:${account.value?.address ?? ''}`);
-let dataGeneration = 0;
-const xor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
-const currencySymbol = computed(() => walletStore.currencySymbol);
-const accountAssets = computed(() => walletStore.accountAssets as Array<AccountAsset>);
-const accountLiquidity = computed(() => poolStore.accountLiquidity as Array<AccountLiquidity>);
-const getAsset = (address?: string) => assetsStore.assetDataByAddress(address) as Nullable<AccountAsset>;
+interface PointStats {
+  burned: FPNumber;
+  bridges: BridgeData[];
+  swaps: number;
+  deposits: number;
+  withdrawals: number;
+}
 
-const burnData = ref<Nullable<FPNumber>>(null);
-const bridgeData = ref<BridgeData[]>([]);
-const poolDepositCount = ref(0);
-const poolWithdrawCount = ref(0);
-const totalSwapTxs = ref(0);
-
-const xorSymbol = XOR.symbol;
+const stats = shallowRef<PointStats | null>(null);
+const referralRewards = computed(() =>
+  stats.value ? (referralsStore.referralRewards as Nullable<ReferrerRewards>) : null
+);
+const libraryTheme = computed(() => settingsStore.libraryTheme ?? Theme.LIGHT);
 
 const referralsCardStyles = computed(() => ({
   backgroundImage: `url('${resolveStaticAssetUrl(`points/${libraryTheme.value}/referrals.png`)}')`,
@@ -223,125 +135,77 @@ const totalReferrals = computed(() =>
   referralRewards.value ? Object.keys(referralRewards.value.invitedUserRewards).length : 0
 );
 
-const bridgeVolume = computed(() =>
-  bridgeData.value.reduce((acc, { amount, assetId }) => {
+const totalBridgeVolume = computed(() => {
+  const volume = stats.value?.bridges.reduce((sum, { amount, assetId }) => {
     const fiat = getFPNumberFiatAmountByFPNumber(amount, { address: assetId } as Asset);
-    return fiat ? acc.add(fiat) : acc;
-  }, Zero)
-);
-
-const totalBridgeVolume = computed<AmountWithSuffix>(() => formatAmountWithSuffix(bridgeVolume.value));
-
-const xorBurned = computed<AmountWithSuffix>(() => formatAmountWithSuffix(burnData.value ?? Zero));
-
-const xorBurnedFiat = computed(() =>
-  burnData.value ? getFiatAmountByFPNumber(burnData.value) || ZeroStringValue : ZeroStringValue
-);
-
-const totalBridgeTxs = computed(() => bridgeData.value.length);
-const totalPoolTxs = computed(() => poolDepositCount.value + poolWithdrawCount.value);
-const totalOutgoingBridgeTxs = computed(() => bridgeData.value.filter(({ type }) => type === 'outgoing').length);
+    return fiat ? sum.add(fiat) : sum;
+  }, Zero);
+  return formatAmountWithSuffix(volume ?? Zero);
+});
 
 const totalFees = computed(() => {
-  let fees = Zero;
-  const currentFees = networkFees.value;
-  if (!currentFees) return fees;
-
-  if (totalSwapTxs.value && currentFees.Swap) {
-    fees = fees.add(getFPNumberFromCodec(currentFees.Swap).mul(totalSwapTxs.value));
-  }
-  if (totalOutgoingBridgeTxs.value && currentFees.EthBridgeOutgoing) {
-    fees = fees.add(getFPNumberFromCodec(currentFees.EthBridgeOutgoing).mul(totalOutgoingBridgeTxs.value));
-  }
-  if (poolDepositCount.value && currentFees.AddLiquidity) {
-    fees = fees.add(getFPNumberFromCodec(currentFees.AddLiquidity).mul(poolDepositCount.value));
-  }
-  if (poolWithdrawCount.value && currentFees.RemoveLiquidity) {
-    fees = fees.add(getFPNumberFromCodec(currentFees.RemoveLiquidity).mul(poolWithdrawCount.value));
-  }
-  return fees;
+  const fees = settingsStore.networkFees;
+  if (!fees || !stats.value) return Zero;
+  const { bridges, swaps, deposits, withdrawals } = stats.value;
+  const charges = [
+    [fees.Swap, swaps],
+    [fees.EthBridgeOutgoing, bridges.filter(({ type }) => type === 'outgoing').length],
+    [fees.AddLiquidity, deposits],
+    [fees.RemoveLiquidity, withdrawals],
+  ] as const;
+  return charges.reduce(
+    (sum, [fee, count]) => (fee && count ? sum.add(getFPNumberFromCodec(fee).mul(count)) : sum),
+    Zero
+  );
 });
 
-const feesSpent = computed<AmountWithSuffix>(() => formatAmountWithSuffix(totalFees.value));
-
-const feesSpentFiat = computed(() => getFiatAmountByFPNumber(totalFees.value) || ZeroStringValue);
-
-const totalReferralRewards = computed<AmountWithSuffix>(() =>
-  formatAmountWithSuffix(referralRewards.value?.rewards ?? Zero)
-);
-
-const totalReferralRewardsFiat = computed(() => {
-  const rewards = referralRewards.value?.rewards;
-  return rewards ? getFiatAmountByFPNumber(rewards) || ZeroStringValue : ZeroStringValue;
-});
-
-const resetStats = () => {
-  burnData.value = null;
-  bridgeData.value = [];
-  poolDepositCount.value = 0;
-  poolWithdrawCount.value = 0;
-  totalSwapTxs.value = 0;
-};
-
-/**
- * Fetches the point system metrics for the connected wallet.
- */
-const initData = async () => {
-  const generation = ++dataGeneration;
-  const identity = accountIdentity.value;
-  const accountAddress = account.value?.address;
-  const endBlock = blockNumber.value;
-  const isCurrent = () => generation === dataGeneration && identity === accountIdentity.value && isLoggedIn.value;
-
-  resetStats();
-  if (!isLoggedIn.value || !accountAddress || !endBlock) return;
-
-  await referralsStore.getAccountReferralRewards();
-  if (!isCurrent()) return;
-
-  const [burnEntries, bridges, swaps, deposits, withdrawals] = await Promise.all([
-    fetchBurnXorData(0, endBlock, accountAddress),
-    fetchBridgeData(0, endBlock, accountAddress),
-    fetchCount(0, endBlock, accountAddress, CountType.Swap),
-    fetchCount(0, endBlock, accountAddress, CountType.PoolDeposit),
-    fetchCount(0, endBlock, accountAddress, CountType.PoolWithdraw),
-  ]);
-  if (!isCurrent()) return;
-
-  burnData.value = burnEntries.reduce((acc, { amount }) => acc.add(amount), Zero);
-  bridgeData.value = bridges;
-  totalSwapTxs.value = swaps;
-  poolDepositCount.value = deposits;
-  poolWithdrawCount.value = withdrawals;
-};
-
-onMounted(() => {
-  void withApi(initData);
-});
-
-watch(
-  [isLoggedIn, accountIdentity],
-  () => {
-    dataGeneration += 1;
-    resetStats();
-    if (isLoggedIn.value) void withLoading(initData);
+const { loading, isLoggedIn, connectSoraWallet, walletStore } = useRewardAccount({
+  /** Discard the entire previous snapshot on an account or indexer change. */
+  reset() {
+    stats.value = null;
   },
-  { flush: 'sync' }
-);
-
-onBeforeUnmount(() => {
-  dataGeneration += 1;
+  load: loadStats,
 });
-</script>
 
-<style lang="scss">
-.container .points .el-loading-mask {
-  border-radius: var(--s-border-radius-mini);
-  margin-left: -$inner-spacing-mini;
-  width: calc(100% + $inner-spacing-medium);
-  height: calc(100% - $inner-spacing-mini);
+/** Read legacy metrics only for an admitted account and one indexer. */
+async function loadStats(accountAddress: string, isCurrent: () => boolean) {
+  const endBlock = settingsStore.blockNumber;
+  if (!endBlock) return;
+
+  // V1 raw history/RPC reads are allowed only before recovery ownership is installed.
+  const session = await requireEntitlements().catch(() => null);
+  if (!session || !isCurrent()) return;
+  const ownership = await fetchPointOwnership(accountAddress, session.indexer);
+  if (!isCurrent() || !canShowPoints(ownership, 1)) return;
+
+  await referralsStore.getAccountReferralRewards(session.indexer);
+  if (!isCurrent()) return;
+
+  const data = await Promise.all([
+    fetchBurnXorData(0, endBlock, accountAddress, session.indexer),
+    fetchBridgeData(0, endBlock, accountAddress, session.indexer),
+    fetchCount(0, endBlock, accountAddress, CountType.Swap, session.indexer),
+    fetchCount(0, endBlock, accountAddress, CountType.PoolDeposit, session.indexer),
+    fetchCount(0, endBlock, accountAddress, CountType.PoolWithdraw, session.indexer),
+  ]).catch(() => null);
+  if (!data || !isCurrent()) return;
+  const [burnEntries, bridges, swaps, deposits, withdrawals] = data;
+  try {
+    await requireEntitlements(session.indexer);
+  } catch {
+    return;
+  }
+  if (!isCurrent()) return;
+
+  stats.value = {
+    burned: burnEntries.reduce((sum, { amount }) => sum.add(amount), Zero),
+    bridges,
+    swaps,
+    deposits,
+    withdrawals,
+  };
 }
-</style>
+</script>
 
 <style lang="scss" scoped>
 .points {
@@ -478,26 +342,6 @@ onBeforeUnmount(() => {
       &-action {
         font-size: var(--s-font-size-mini);
       }
-    }
-  }
-}
-.item {
-  align-items: center;
-  font-size: var(--s-font-size-small);
-  font-weight: 700;
-  &-title {
-    flex: 1;
-    margin-right: $inner-spacing-mini;
-    color: var(--s-color-base-content-secondary);
-    text-transform: uppercase;
-  }
-  &-value {
-    align-items: center;
-    & > div {
-      align-items: flex-end;
-    }
-    &__icon {
-      margin-left: $inner-spacing-mini;
     }
   }
 }

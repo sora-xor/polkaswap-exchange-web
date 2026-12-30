@@ -1,50 +1,19 @@
-import { resolveDialogVisibilityOnRouteChange } from './policies/resolveDialogVisibilityOnRouteChange';
-
-export type DialogVisibilitySetter = (visible: boolean) => void;
-
-export type DialogVisibilityBinding = {
-  readonly isVisible: boolean;
-  readonly setVisibility?: DialogVisibilitySetter;
-};
-
-const isDialogVisibilitySetter = (value: unknown): value is DialogVisibilitySetter => typeof value === 'function';
+type ShellLocation = readonly [fullPath: string | undefined, breakpoint: string | undefined];
 
 /**
- * Applies the app-shell route transition dialog policy and calls the setter only when state changes.
+ * Close route-scoped overlays on navigation. A breakpoint reset also invalidates
+ * dialogs, but the menu waits for a known destination layout.
  */
-export const syncRouteScopedDialogVisibility = (
-  { isVisible, setVisibility }: DialogVisibilityBinding,
-  previousFullPath: string | undefined,
-  nextFullPath: string | undefined
-): boolean => {
-  const nextVisibility = resolveDialogVisibilityOnRouteChange(isVisible, previousFullPath, nextFullPath);
+export function resolveOverlayTeardown([path, layout]: ShellLocation, [oldPath, oldLayout]: ShellLocation) {
+  const navigated = Boolean(path && path !== oldPath);
+  const resized = layout !== oldLayout;
+  return {
+    menu: navigated || (resized && Boolean(layout)),
+    dialogs: navigated || resized,
+  };
+}
 
-  if (nextVisibility === isVisible) {
-    return false;
-  }
-
-  if (!isDialogVisibilitySetter(setVisibility)) {
-    return false;
-  }
-
-  setVisibility(nextVisibility);
-
-  return true;
-};
-
-/**
- * Closes visible shell dialogs when the responsive layout crosses a breakpoint boundary.
- */
-export const closeVisibleDialog = ({ isVisible, setVisibility }: DialogVisibilityBinding): boolean => {
-  if (!isVisible) {
-    return false;
-  }
-
-  if (!isDialogVisibilitySetter(setVisibility)) {
-    return false;
-  }
-
-  setVisibility(false);
-
-  return true;
-};
+/** Skip hidden dialogs and optional store actions that are unavailable during teardown. */
+export function closeVisibleDialog(visible: boolean, setVisible?: (value: boolean) => void): void {
+  if (visible && typeof setVisible === 'function') setVisible(false);
+}

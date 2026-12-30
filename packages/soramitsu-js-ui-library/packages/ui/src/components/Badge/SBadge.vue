@@ -34,9 +34,19 @@ const showSpinner = computed(() => {
     ]"
   >
     <div class="flex items-center justify-start">
-      <div v-if="!showSpinner" class="marker" :class="!colorBackground ? `s-badge_color_${type}` : 'bg-white'" />
-      <SSpinner v-else class="spinner" />
-      <span v-if="!onlyMarker" class="title"><slot /></span>
+      <div
+        v-if="!showSpinner"
+        class="marker"
+        :class="!colorBackground ? `s-badge_color_${type}` : 'bg-white'"
+      />
+      <SSpinner
+        v-else
+        class="spinner"
+      />
+      <span
+        v-if="!onlyMarker"
+        class="title"
+      ><slot /></span>
     </div>
   </div>
 </template>

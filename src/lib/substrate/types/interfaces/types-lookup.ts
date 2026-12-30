@@ -420,11 +420,7 @@ declare module '@polkadot/types/lookup' {
     readonly isMultisigCancelled: boolean;
     readonly asMultisigCancelled: ITuple<[AccountId32, PalletMultisigBridgeTimepoint, AccountId32, U8aFixed]>;
     readonly type:
-      | 'MultisigAccountCreated'
-      | 'NewMultisig'
-      | 'MultisigApproval'
-      | 'MultisigExecuted'
-      | 'MultisigCancelled';
+      'MultisigAccountCreated' | 'NewMultisig' | 'MultisigApproval' | 'MultisigExecuted' | 'MultisigCancelled';
   }
 
   /** @name PalletMultisigBridgeTimepoint (39) */
@@ -865,11 +861,7 @@ declare module '@polkadot/types/lookup' {
     readonly isOrderBookLiquidityKeeper: boolean;
     readonly asOrderBookLiquidityKeeper: CommonPrimitivesTradingPairTechAssetId;
     readonly type:
-      | 'FeeCollector'
-      | 'FeeCollectorForPair'
-      | 'XykLiquidityKeeper'
-      | 'Identifier'
-      | 'OrderBookLiquidityKeeper';
+      'FeeCollector' | 'FeeCollectorForPair' | 'XykLiquidityKeeper' | 'Identifier' | 'OrderBookLiquidityKeeper';
   }
 
   /** @name CommonPrimitivesTradingPairTechAssetId (85) */
@@ -1217,12 +1209,7 @@ declare module '@polkadot/types/lookup' {
       readonly id: Option<U8aFixed>;
     } & Struct;
     readonly type:
-      | 'Scheduled'
-      | 'Canceled'
-      | 'Dispatched'
-      | 'CallUnavailable'
-      | 'PeriodicFailed'
-      | 'PermanentlyOverweight';
+      'Scheduled' | 'Canceled' | 'Dispatched' | 'CallUnavailable' | 'PeriodicFailed' | 'PermanentlyOverweight';
   }
 
   /** @name IrohaMigrationEvent (113) */
@@ -1329,11 +1316,7 @@ declare module '@polkadot/types/lookup' {
     readonly isDeprecatedMarketMakerVolume: boolean;
     readonly isCrowdloan: boolean;
     readonly type:
-      | 'Unspecified'
-      | 'BuyOnBondingCurve'
-      | 'LiquidityProvisionFarming'
-      | 'DeprecatedMarketMakerVolume'
-      | 'Crowdloan';
+      'Unspecified' | 'BuyOnBondingCurve' | 'LiquidityProvisionFarming' | 'DeprecatedMarketMakerVolume' | 'Crowdloan';
   }
 
   /** @name VestedRewardsVestingCurrenciesVestingScheduleVariant (121) */
@@ -1656,12 +1639,7 @@ declare module '@polkadot/types/lookup' {
       readonly round: u32;
     } & Struct;
     readonly type:
-      | 'SolutionStored'
-      | 'ElectionFinalized'
-      | 'ElectionFailed'
-      | 'Rewarded'
-      | 'Slashed'
-      | 'PhaseTransitioned';
+      'SolutionStored' | 'ElectionFinalized' | 'ElectionFailed' | 'Rewarded' | 'Slashed' | 'PhaseTransitioned';
   }
 
   /** @name PalletElectionProviderMultiPhaseElectionCompute (140) */
@@ -3257,10 +3235,7 @@ declare module '@polkadot/types/lookup' {
     readonly isDuplicateOffenceReport: boolean;
     readonly isInvalidConfiguration: boolean;
     readonly type:
-      | 'InvalidEquivocationProof'
-      | 'InvalidKeyOwnershipProof'
-      | 'DuplicateOffenceReport'
-      | 'InvalidConfiguration';
+      'InvalidEquivocationProof' | 'InvalidKeyOwnershipProof' | 'DuplicateOffenceReport' | 'InvalidConfiguration';
   }
 
   /** @name PalletTimestampCall (286) */
@@ -3340,11 +3315,7 @@ declare module '@polkadot/types/lookup' {
     readonly isForbidden: boolean;
     readonly isIncRefError: boolean;
     readonly type:
-      | 'PermissionNotFound'
-      | 'PermissionNotOwned'
-      | 'PermissionAlreadyExists'
-      | 'Forbidden'
-      | 'IncRefError';
+      'PermissionNotFound' | 'PermissionNotOwned' | 'PermissionAlreadyExists' | 'Forbidden' | 'IncRefError';
   }
 
   /** @name ReferralsCall (304) */
@@ -3399,11 +3370,7 @@ declare module '@polkadot/types/lookup' {
     readonly isSignatureVerificationFailed: boolean;
     readonly isIllegalCall: boolean;
     readonly type:
-      | 'NothingToClaim'
-      | 'AddressNotEligible'
-      | 'SignatureInvalid'
-      | 'SignatureVerificationFailed'
-      | 'IllegalCall';
+      'NothingToClaim' | 'AddressNotEligible' | 'SignatureInvalid' | 'SignatureVerificationFailed' | 'IllegalCall';
   }
 
   /** @name XorFeeAssetFee (312) */
@@ -4009,14 +3976,7 @@ declare module '@polkadot/types/lookup' {
       readonly newName: Option<Bytes>;
     } & Struct;
     readonly type:
-      | 'Register'
-      | 'Transfer'
-      | 'Mint'
-      | 'ForceMint'
-      | 'Burn'
-      | 'UpdateBalance'
-      | 'SetNonMintable'
-      | 'UpdateInfo';
+      'Register' | 'Transfer' | 'Mint' | 'ForceMint' | 'Burn' | 'UpdateBalance' | 'SetNonMintable' | 'UpdateInfo';
   }
 
   /** @name MulticollateralBondingCurvePoolCall (367) */
@@ -4044,11 +4004,7 @@ declare module '@polkadot/types/lookup' {
       readonly priceChangeStep: u128;
     } & Struct;
     readonly type:
-      | 'InitializePool'
-      | 'SetReferenceAsset'
-      | 'SetOptionalRewardMultiplier'
-      | 'SetPriceBias'
-      | 'SetPriceChangeConfig';
+      'InitializePool' | 'SetReferenceAsset' | 'SetOptionalRewardMultiplier' | 'SetPriceBias' | 'SetPriceChangeConfig';
   }
 
   /** @name TechnicalCall (368) */
@@ -4925,13 +4881,7 @@ declare module '@polkadot/types/lookup' {
     } & Struct;
     readonly isClearPrime: boolean;
     readonly type:
-      | 'AddMember'
-      | 'RemoveMember'
-      | 'SwapMember'
-      | 'ResetMembers'
-      | 'ChangeKey'
-      | 'SetPrime'
-      | 'ClearPrime';
+      'AddMember' | 'RemoveMember' | 'SwapMember' | 'ResetMembers' | 'ChangeKey' | 'SetPrime' | 'ClearPrime';
   }
 
   /** @name PalletElectionsPhragmenCall (427) */
@@ -4962,12 +4912,7 @@ declare module '@polkadot/types/lookup' {
       readonly numDefunct: u32;
     } & Struct;
     readonly type:
-      | 'Vote'
-      | 'RemoveVoter'
-      | 'SubmitCandidacy'
-      | 'RenounceCandidacy'
-      | 'RemoveMember'
-      | 'CleanDefunctVoters';
+      'Vote' | 'RemoveVoter' | 'SubmitCandidacy' | 'RenounceCandidacy' | 'RemoveMember' | 'CleanDefunctVoters';
   }
 
   /** @name PalletElectionsPhragmenRenouncing (428) */
@@ -5546,11 +5491,7 @@ declare module '@polkadot/types/lookup' {
       readonly maybeMaxTargets: Option<u32>;
     } & Struct;
     readonly type:
-      | 'SubmitUnsigned'
-      | 'SetMinimumUntrustedScore'
-      | 'SetEmergencyElectionResult'
-      | 'Submit'
-      | 'GovernanceFallback';
+      'SubmitUnsigned' | 'SetMinimumUntrustedScore' | 'SetEmergencyElectionResult' | 'Submit' | 'GovernanceFallback';
   }
 
   /** @name PalletElectionProviderMultiPhaseRawSolution (493) */
@@ -7012,11 +6953,7 @@ declare module '@polkadot/types/lookup' {
       readonly assetId: CommonPrimitivesAssetId32;
     } & Struct;
     readonly type:
-      | 'RegisterRegulatedAsset'
-      | 'IssueSbt'
-      | 'SetSbtExpiration'
-      | 'BindRegulatedAssetToSbt'
-      | 'RegulateAsset';
+      'RegisterRegulatedAsset' | 'IssueSbt' | 'SetSbtExpiration' | 'BindRegulatedAssetToSbt' | 'RegulateAsset';
   }
 
   /** @name SoratopiaCall (692) */
@@ -7448,16 +7385,7 @@ declare module '@polkadot/types/lookup' {
       ]
     >;
     readonly type:
-      | 'Arity0'
-      | 'Arity1'
-      | 'Arity2'
-      | 'Arity3'
-      | 'Arity4'
-      | 'Arity5'
-      | 'Arity6'
-      | 'Arity7'
-      | 'Arity8'
-      | 'Arity9';
+      'Arity0' | 'Arity1' | 'Arity2' | 'Arity3' | 'Arity4' | 'Arity5' | 'Arity6' | 'Arity7' | 'Arity8' | 'Arity9';
   }
 
   /** @name AssetsAssetRecordArg (760) */

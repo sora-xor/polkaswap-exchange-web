@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { pointer, stubStudioCanvas } from './studioCanvas';
 import QuantParallel from '@/features/bot-trading/components/quant/studio/QuantParallel.vue';
 import type { ParallelAxis } from '@/features/bot-trading/components/quant/studio/studio-types';
 
@@ -22,31 +23,11 @@ const AXES: ParallelAxis[] = [
   },
   { key: 'second', label: 'Second half', format: (value) => `${Math.round(value * 100)}%`, floor: -1 },
 ];
-const restore: (() => void)[] = [];
 
 const axisX = (index: number) => PAD.left + (index / (AXES.length - 1)) * (WIDTH - PAD.left - PAD.right);
 const plot = HEIGHT - PAD.top - PAD.bottom;
 
-beforeEach(() => {
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  vi.stubGlobal(
-    'requestAnimationFrame',
-    vi.fn(() => 1)
-  );
-  vi.stubGlobal('cancelAnimationFrame', vi.fn());
-  for (const [name, value] of [
-    ['clientWidth', WIDTH],
-    ['clientHeight', HEIGHT],
-  ] as const) {
-    Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => value });
-    restore.push(() => delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name]);
-  }
-});
-afterEach(() => {
-  restore.splice(0).forEach((undo) => undo());
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
+stubStudioCanvas(WIDTH, HEIGHT);
 
 function render(props: Record<string, unknown> = {}) {
   return mount(QuantParallel, {
@@ -66,10 +47,47 @@ function render(props: Record<string, unknown> = {}) {
     slots: { tooltip: '<span data-testid="row-tip">row</span>' },
   });
 }
-const fire = (target: Element, type: string, x: number, y: number) =>
-  target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+
+/** Brush the second-half results above roughly 0%. */
+async function brushSecondHalf(stage: Element) {
+  pointer(stage, 'pointerdown', axisX(2), PAD.top);
+  pointer(stage, 'pointermove', axisX(2), PAD.top + plot * 0.45);
+  pointer(stage, 'pointerup', axisX(2), PAD.top + plot * 0.45);
+  await flushPromises();
+}
 
 describe('QuantParallel', () => {
+  it('draws a single sharp frame for reduced motion and coalesces redraws until unmount', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.stubGlobal('devicePixelRatio', 3);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const clearRect = vi.fn();
+    const setTransform = vi.fn();
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue({
+      setTransform,
+      clearRect,
+      beginPath: vi.fn(),
+      lineTo: vi.fn(),
+      moveTo: vi.fn(),
+      stroke: vi.fn(),
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    const wrapper = render({ current: -1 });
+    const frames = vi.mocked(requestAnimationFrame);
+    frames.mock.calls[0][0](performance.now());
+    expect(frames).toHaveBeenCalledOnce();
+    expect(wrapper.get('canvas').element.width).toBe(WIDTH * 2);
+    expect(setTransform).toHaveBeenCalledWith(2, 0, 0, 2, 0, 0);
+    expect(clearRect).toHaveBeenCalledWith(0, 0, WIDTH, HEIGHT);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await wrapper.setProps({ current: 1 });
+    expect(frames).toHaveBeenCalledTimes(2);
+    wrapper.unmount();
+    expect(cancelAnimationFrame).toHaveBeenCalledOnce();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(frames).toHaveBeenCalledTimes(2);
+  });
+
   it('labels each axis with its floor, ceiling and direction applied', async () => {
     const wrapper = render();
     await flushPromises();
@@ -93,26 +111,17 @@ describe('QuantParallel', () => {
     const wrapper = render();
     await flushPromises();
     const stage = wrapper.get('.parallel-stage').element;
-    // Brush the top of the second-half axis: results above roughly 0%.
-    fire(stage, 'pointerdown', axisX(2), PAD.top);
-    fire(stage, 'pointermove', axisX(2), PAD.top + plot * 0.45);
-    fire(stage, 'pointerup', axisX(2), PAD.top + plot * 0.45);
-    await flushPromises();
+    await brushSecondHalf(stage);
     expect(wrapper.get('[data-testid="studio-parallel-count"]').text()).toBe('2 of 4 shown');
     await wrapper.get('[data-testid="studio-parallel-clear"]').trigger('click');
     expect(wrapper.get('[data-testid="studio-parallel-count"]').text()).toBe('4 of 4 shown');
     // Escape also clears, and a click on an axis without dragging removes its range.
-    fire(stage, 'pointerdown', axisX(2), PAD.top);
-    fire(stage, 'pointermove', axisX(2), PAD.top + plot * 0.45);
-    fire(stage, 'pointerup', axisX(2), PAD.top + plot * 0.45);
-    await flushPromises();
+    await brushSecondHalf(stage);
     await wrapper.get('.parallel-stage').trigger('keydown', { key: 'Escape' });
     expect(wrapper.get('[data-testid="studio-parallel-count"]').text()).toBe('4 of 4 shown');
-    fire(stage, 'pointerdown', axisX(2), PAD.top);
-    fire(stage, 'pointermove', axisX(2), PAD.top + plot * 0.45);
-    fire(stage, 'pointerup', axisX(2), PAD.top + plot * 0.45);
-    fire(stage, 'pointerdown', axisX(2), PAD.top + 10);
-    fire(stage, 'pointerup', axisX(2), PAD.top + 10);
+    await brushSecondHalf(stage);
+    pointer(stage, 'pointerdown', axisX(2), PAD.top + 10);
+    pointer(stage, 'pointerup', axisX(2), PAD.top + 10);
     await flushPromises();
     expect(wrapper.get('[data-testid="studio-parallel-count"]').text()).toBe('4 of 4 shown');
   });
@@ -128,14 +137,14 @@ describe('QuantParallel', () => {
     const y1 = PAD.top + ((dropTop - 0.2) / (dropTop - dropBottom)) * plot;
     const x = axisX(0) + (axisX(1) - axisX(0)) * 0.8;
     const y = y0 + (y1 - y0) * 0.8;
-    fire(stage, 'pointermove', x, y);
+    pointer(stage, 'pointermove', x, y);
     await flushPromises();
     expect(wrapper.emitted('hover')?.at(-1)).toEqual([1]);
     expect(wrapper.find('[data-testid="row-tip"]').exists()).toBe(true);
-    fire(stage, 'pointerdown', x, y);
-    fire(stage, 'pointerup', x, y);
+    pointer(stage, 'pointerdown', x, y);
+    pointer(stage, 'pointerup', x, y);
     expect(wrapper.emitted('select')?.[0]).toEqual([1]);
-    fire(stage, 'pointerleave', x, y);
+    pointer(stage, 'pointerleave', x, y);
     await flushPromises();
     expect(wrapper.emitted('hover')?.at(-1)).toEqual([null]);
   });
@@ -144,10 +153,7 @@ describe('QuantParallel', () => {
     const wrapper = render();
     await flushPromises();
     const stage = wrapper.get('.parallel-stage').element;
-    fire(stage, 'pointerdown', axisX(2), PAD.top);
-    fire(stage, 'pointermove', axisX(2), PAD.top + plot * 0.45);
-    fire(stage, 'pointerup', axisX(2), PAD.top + plot * 0.45);
-    await flushPromises();
+    await brushSecondHalf(stage);
     await wrapper.setProps({ axes: AXES.slice(0, 2), columns: COLUMNS, data: DATA.slice() });
     expect(wrapper.get('[data-testid="studio-parallel-count"]').text()).toBe('4 of 4 shown');
     expect(wrapper.find('[data-testid="studio-parallel-clear"]').exists()).toBe(false);

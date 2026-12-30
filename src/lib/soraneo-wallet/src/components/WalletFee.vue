@@ -13,8 +13,8 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { computed } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
@@ -36,7 +36,7 @@ const formatValue = (value: FPNumber): string => {
   return value.isFinity() ? value.toLocaleString() : value.toString();
 };
 
-const formattedValue = computed(() => formatValue(props.value));
+const formattedValue = computed(() => props.value.toLocaleString(XOR.decimals));
 
 const formattedFiatValue = computed(() => {
   const value = getFPNumberFiatAmountByFPNumber(props.value);

@@ -1,0 +1,23 @@
+--- a/smart-cohort-book.ts
++++ b/smart-cohort-book.ts
+@@ -155,7 +155,11 @@
+     if (index !== bucket && at <= last) {
+       assert(index > bucket && books[index]?.x > 0n && books[index].t > 0n, 'Missing historical book');
+-      pool = books[index];
+-      bucket = index;
+-      sequence = 0;
++      // Keep the current book and its fill sequence until the historical
++      // reserves move. Include observations crossed while no wallet acted.
++      if (bucket < 0 || books.slice(bucket + 1, index + 1).some(b => b.x !== books[bucket].x || b.t !== books[bucket].t)) {
++        pool = books[index];
++        bucket = index;
++        sequence = 0;
++      }
+     }
+     for (const s of dueAt(at)) settle(s);
+@@ -169,4 +173,5 @@
+       }
+       const order = Object.freeze({ ...decision.value });
++      assert.equal(order.sold, 0n, 'Cannot apply private split depletion to carried impact');
+       assert(
+         order.at === at && priceCohortOrder(pool, order, { ...tape, haircut: 50 }).output === order.minimum,

@@ -1,7 +1,8 @@
 <template>
   <base-widget v-bind="$attrs" :title="t('swap.route')">
-    <template v-if="swapPaths.length">
-      <ul class="distribution">
+    <!-- BaseWidget observes this element for size changes as quotes arrive and clear. -->
+    <ul class="distribution">
+      <template v-if="swapPaths.length">
         <li v-for="{ input, output, amount, sources } in swapPaths" :key="input.address" class="distribution-step">
           <div class="distribution-asset">
             <token-logo :token="input" size="small" class="distribution-asset-logo"></token-logo>
@@ -15,64 +16,70 @@
                 :key="source"
                 class="distribution-path-source"
               >
-                <div class="flex-cell">
-                  <span class="distribution-path-source-name">{{ source }}:</span>
-                  <value-status-wrapper :value="fiatDifference" class="distribution-path-source-change">
-                    <formatted-amount :value="formatStringValue(fiatDifference)">%</formatted-amount>
-                  </value-status-wrapper>
-                </div>
+                <span class="distribution-path-source-name">{{ source }}</span>
                 <div class="flex-cell">
                   <div class="flex-cell"><token-logo :token="input" size="mini"></token-logo>{{ income }}</div>
                   &rarr;
                   <div class="flex-cell"><token-logo :token="output" size="mini"></token-logo>{{ outcome }}</div>
                 </div>
+                <div class="flex-cell distribution-path-source-fiat">
+                  <span>{{ t('swap.fiatValueChange') }}</span>
+                  <value-status-wrapper
+                    v-if="fiatDifference != null"
+                    :value="fiatDifference"
+                    class="distribution-path-source-change"
+                  >
+                    <formatted-amount :value="formatStringValue(fiatDifference)">%</formatted-amount>
+                  </value-status-wrapper>
+                  <span v-else>—</span>
+                </div>
               </div>
             </div>
           </div>
         </li>
-      </ul>
-    </template>
-    <div v-else class="distribution">
-      <div class="distribution-step">
-        <div class="distribution-asset">
-          <template v-if="tokenFrom">
-            <token-logo :token="tokenFrom" size="small" class="distribution-asset-logo"></token-logo>
-            <span class="distribution-asset-amount">{{ fromValue }} {{ tokenFrom.symbol }}</span>
-          </template>
-        </div>
-        <div class="distribution-path">
-          <span class="distribution-path-line"></span>
-          <div class="distribution-path-sources">
-            <div class="distribution-path-source">
-              <div class="flex-cell">
-                <div class="distribution-path-source-name el-skeleton__item el-skeleton__rect"></div>
-                <div class="distribution-path-source-change el-skeleton__item el-skeleton__rect"></div>
-              </div>
-              <div class="flex-cell">
-                <div class="el-skeleton__item el-skeleton__circle"></div>
-                <div class="el-skeleton__item el-skeleton__rect"></div>
-                <div class="el-skeleton__item el-skeleton__circle"></div>
-                <div class="el-skeleton__item el-skeleton__rect"></div>
+      </template>
+      <template v-else>
+        <li class="distribution-step">
+          <div class="distribution-asset">
+            <template v-if="tokenFrom">
+              <token-logo :token="tokenFrom" size="small" class="distribution-asset-logo"></token-logo>
+              <span class="distribution-asset-amount">{{ fromValue }} {{ tokenFrom.symbol }}</span>
+            </template>
+          </div>
+          <div class="distribution-path">
+            <span class="distribution-path-line"></span>
+            <div class="distribution-path-sources">
+              <div class="distribution-path-source">
+                <div class="flex-cell">
+                  <div class="distribution-path-source-name el-skeleton__item el-skeleton__rect"></div>
+                  <div class="distribution-path-source-change el-skeleton__item el-skeleton__rect"></div>
+                </div>
+                <div class="flex-cell">
+                  <div class="el-skeleton__item el-skeleton__circle"></div>
+                  <div class="el-skeleton__item el-skeleton__rect"></div>
+                  <div class="el-skeleton__item el-skeleton__circle"></div>
+                  <div class="el-skeleton__item el-skeleton__rect"></div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="distribution-step">
-        <div class="distribution-asset">
-          <template v-if="tokenTo">
-            <token-logo :token="tokenTo" size="small" class="distribution-asset-logo"></token-logo>
-            <span class="distribution-asset-amount">{{ toValue }} {{ tokenTo.symbol }}</span>
-          </template>
-        </div>
-      </div>
-    </div>
+        </li>
+        <li class="distribution-step">
+          <div class="distribution-asset">
+            <template v-if="tokenTo">
+              <token-logo :token="tokenTo" size="small" class="distribution-asset-logo"></token-logo>
+              <span class="distribution-asset-amount">{{ toValue }} {{ tokenTo.symbol }}</span>
+            </template>
+          </div>
+        </li>
+      </template>
+    </ul>
   </base-widget>
 </template>
 
 <script setup lang="ts">
-import { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
-import { FPNumber } from '@sora-substrate/sdk';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { computed } from 'vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
@@ -83,8 +90,8 @@ import { createAsyncComponent } from '@/shared/ui/async';
 import { useAssetsStore } from '@/stores/assets';
 import { calcFiatDifference } from '@/utils/swap';
 
-import type { Distribution } from '@sora-substrate/liquidity-proxy/build/types';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { Distribution } from '@/lib/substrate/liquidity-proxy/types';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 
@@ -113,17 +120,26 @@ const assetsStore = useAssetsStore();
 const distribution = computed(() => swapStore.distribution as Distribution[][]);
 const getAsset = (address?: string) => assetsStore.assetDataByAddress(address) as AccountAsset;
 
+/** Preserve both the amount and price decimals so small positive fiat values cannot truncate to zero. */
+const routeFiatValue = (amount: FPNumber, asset: AccountAsset) => {
+  if (!amount.isGtZero()) return null;
+  const preciseAmount = new FPNumber(amount.value, amount.precision + FPNumber.DEFAULT_PRECISION);
+  return getFPNumberFiatAmountByFPNumber(preciseAmount, asset);
+};
+
+type RouteSource = {
+  income: string;
+  outcome: string;
+  source: string;
+  fiatDifference?: string;
+};
+
 const swapPaths = computed(() => {
   const paths: Array<{
     input: AccountAsset;
     output?: AccountAsset;
     amount: string;
-    sources: Array<{
-      income: string;
-      outcome: string;
-      source: string;
-      fiatDifference: string;
-    }>;
+    sources: RouteSource[];
   }> = [];
 
   distribution.value.forEach((step, index, list) => {
@@ -135,14 +151,14 @@ const swapPaths = computed(() => {
 
     let income = FPNumber.ZERO;
     let outcome = FPNumber.ZERO;
-    const sources: Array<{ income: string; outcome: string; source: string; fiatDifference: string }> = [];
+    const sources: RouteSource[] = [];
 
     step.forEach((path) => {
       const amountIn = path.income;
       const amountOut = path.outcome;
-      const amountInFiat = getFPNumberFiatAmountByFPNumber(amountIn, input) ?? FPNumber.ZERO;
-      const amountOutFiat = getFPNumberFiatAmountByFPNumber(amountOut, output) ?? FPNumber.ZERO;
-      const fiatDifference = calcFiatDifference(amountInFiat, amountOutFiat).toFixed(2);
+      const amountInFiat = routeFiatValue(amountIn, input);
+      const amountOutFiat = routeFiatValue(amountOut, output);
+      const fiatDifference = calcFiatDifference(amountInFiat, amountOutFiat)?.toFixed(2);
 
       income = income.add(amountIn);
       outcome = outcome.add(amountOut);
@@ -222,6 +238,7 @@ $path-color: var(--s-color-base-content-tertiary);
       display: flex;
       flex-flow: row wrap;
       flex-grow: 1;
+      align-items: center;
       justify-content: space-between;
       position: relative;
       gap: $inner-spacing-mini;
@@ -246,6 +263,16 @@ $path-color: var(--s-color-base-content-tertiary);
         &.el-skeleton__item {
           height: 16px;
           width: 64px;
+        }
+      }
+
+      &-fiat {
+        flex-basis: 100%;
+        justify-content: space-between;
+        font-size: var(--s-font-size-small);
+
+        > span:first-child {
+          color: var(--s-color-base-content-secondary);
         }
       }
     }

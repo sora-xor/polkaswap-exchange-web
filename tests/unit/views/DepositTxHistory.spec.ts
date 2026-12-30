@@ -56,6 +56,8 @@ const buildWrapper = () =>
           name: 'MoonpayHistoryStub',
           template: '<div class="moonpay-history-stub" />',
         },
+        MoonpayConfirmation: { template: '<div class="confirmation" />' },
+        MoonpayNotification: { template: '<div class="notification" />' },
         's-button': {
           name: 'SButtonStub',
           template: '<button class="s-button" @click="$emit(\'click\')"><slot /></button>',
@@ -94,9 +96,19 @@ describe('DepositTxHistory.vue', () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain('connectWalletText');
+    expect(wrapper.find('.moonpay-history-stub').exists()).toBe(false);
 
     await (wrapper.vm as any).connectSoraWallet();
     expect(connectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('mounts both confirmation and error dialogs on the authenticated history route', async () => {
+    loginState.value = true;
+    const wrapper = buildWrapper();
+    await flushPromises();
+    expect(wrapper.find('.moonpay-history-stub').exists()).toBe(true);
+    expect(wrapper.find('.confirmation').exists()).toBe(true);
+    expect(wrapper.find('.notification').exists()).toBe(true);
   });
 
   it('navigates back to deposit options via header back action', async () => {

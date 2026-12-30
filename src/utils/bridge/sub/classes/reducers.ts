@@ -1,5 +1,5 @@
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
+import { BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { combineLatest, firstValueFrom, from, timeout, TimeoutError } from 'rxjs';
 
@@ -25,6 +25,7 @@ import { SubTransferType } from '@/utils/bridge/sub/types';
 import ethersUtil from '@/utils/ethers-util';
 import {
   getBridgeProxyHash,
+  getChannelTransferAmount,
   getDepositedBalance,
   getMessageAcceptedNonces,
   getSoraBridgeProviderHash,
@@ -41,9 +42,9 @@ import {
 } from '@/utils/bridge/sub/utils';
 
 import type { ApiPromise, ApiRx } from '@polkadot/api';
-import type { IBridgeTransaction } from '@sora-substrate/sdk';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { SubNetwork, SubHistory } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
+import type { IBridgeTransaction } from '@/lib/substrate/sdk';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { SubNetwork, SubHistory } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
 import type { Subscription } from 'rxjs';
 import type { Nullable } from '@/types/common';
 
@@ -291,12 +292,13 @@ export class SubBridgeIncomingReducer extends SubBridgeReducer {
 
     switch (transaction.transactionState) {
       case BridgeTxStatus.Pending: {
-        const existingProcess = this.pendingProcesses.get(transaction.id);
+        const { id } = transaction;
+        const existingProcess = this.pendingProcesses.get(id);
 
         if (existingProcess) return await existingProcess;
 
         const runProcess = () =>
-          this.handleState(transaction.id, {
+          this.handleState(id, {
             nextState: BridgeTxStatus.Done,
             rejectState: BridgeTxStatus.Failed,
             handler: async (id: string) => {
@@ -325,13 +327,13 @@ export class SubBridgeIncomingReducer extends SubBridgeReducer {
 
         this.pendingProcessQueue = process.catch(() => undefined);
 
-        this.pendingProcesses.set(transaction.id, process);
+        this.pendingProcesses.set(id, process);
 
         try {
           return await process;
         } finally {
-          if (this.pendingProcesses.get(transaction.id) === process) {
-            this.pendingProcesses.delete(transaction.id);
+          if (this.pendingProcesses.get(id) === process) {
+            this.pendingProcesses.delete(id);
           }
         }
       }
@@ -447,7 +449,8 @@ export class SubBridgeIncomingReducer extends SubBridgeReducer {
     if (this.transferType === SubTransferType.Relaychain) {
       const xcmEvent = transactionEvents.find((e) => isXcmPalletAttempted(e));
 
-      if (!xcmEvent?.event?.data?.[0]?.isComplete) {
+      const outcome = xcmEvent?.event?.data?.[0];
+      if (!outcome || !('isComplete' in outcome) || !outcome.isComplete) {
         throw new Error(`[${this.constructor.name}]: Transaction is not completed`);
       }
     }
@@ -565,10 +568,7 @@ export class SubBridgeIncomingReducer extends SubBridgeReducer {
                 );
 
                 if (assetSendEventIndex !== -1) {
-                  const amountCodec = events[assetSendEventIndex].event.data[0].asTransfer.amount;
-                  recipientAmount = amountCodec.isSubstrate
-                    ? amountCodec.asSubstrate.toString()
-                    : amountCodec.toString();
+                  recipientAmount = getChannelTransferAmount(events[assetSendEventIndex].event.data[0]);
                 }
               } else {
                 assetSendEventIndex = events.findIndex((e) =>
@@ -793,7 +793,7 @@ export class SubBridgeIncomingReducer extends SubBridgeReducer {
 
     const blockHeight = reconciliation.endBlock;
 
-    if (blockHeight === null || !Number.isSafeInteger(blockHeight) || blockHeight <= 0) {
+    if (blockHeight == null || !Number.isSafeInteger(blockHeight) || blockHeight <= 0) {
       throw new Error(SubBridgeReconciliationErrorCode.InvalidEndBlock);
     }
 

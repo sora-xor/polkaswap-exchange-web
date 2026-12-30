@@ -14,9 +14,23 @@ import {
   assertGoalRuntimeCatalog,
   lookupGoalRuntimeCatalogEntry,
   type GoalRuntimeCatalog,
+  type GoalRuntimeCatalogEntry,
 } from '../../src/features/bot-trading/execution-codecs/runtime-catalog';
 
 type Adapter = Awaited<ReturnType<typeof createGoalTargetRuntimeAsyncQuoteAdapter>>;
+type StateCodec = ReturnType<
+  typeof createGoalTargetRuntimeStateCodec | typeof createGoalCatalogTargetRuntimeStateCodec
+>;
+
+/**
+ * Reuse just the verified SCALE layouts for the fixed source130 profile or an original frozen catalog entry.
+ * Both metadata strings must still match exactly. No worker, block, receipt, verified state or result is retained.
+ */
+const layouts = new WeakMap<
+  GoalRuntimeCatalogEntry | typeof GOAL_TARGET_STATE_PROFILES.source,
+  { sourceMetadataHex: string; targetMetadataHex: string; codec: StateCodec }
+>();
+
 export type GoalTargetRuntimeReplayedEstimate = Awaited<ReturnType<Adapter['quote']>>;
 export interface GoalTargetRuntimeEstimateReplayInput {
   readonly compressedBytes: Uint8Array;
@@ -248,10 +262,14 @@ async function replayTargetRuntimeEstimate(
       'source metadata'
     );
     const sourceMetadataHex = input.sourceMetadataHex;
+    let sourceEntry: GoalRuntimeCatalogEntry | undefined;
     if (catalogMode) {
       assertGoalRuntimeCatalog(catalog);
-      const entry = lookupGoalRuntimeCatalogEntry(catalog, input.sourceCodeHash as string);
-      check(entry.role === 'historical-source' && entry.metadataHex === sourceMetadataHex, 'source catalog pin');
+      sourceEntry = lookupGoalRuntimeCatalogEntry(catalog, input.sourceCodeHash);
+      check(
+        sourceEntry.role === 'historical-source' && sourceEntry.metadataHex === sourceMetadataHex,
+        'source catalog pin'
+      );
     } else
       check(
         sha(Buffer.from(sourceMetadataHex.slice(2), 'hex')) === GOAL_TARGET_STATE_PROFILES.source.metadataSha256,
@@ -267,13 +285,17 @@ async function replayTargetRuntimeEstimate(
     current();
     if (catalogMode)
       check((catalog as GoalRuntimeCatalog).target.metadataHex === adapter.metadataHex, 'target catalog pin');
-    const codec = catalogMode
-      ? createGoalCatalogTargetRuntimeStateCodec({
-          catalog: catalog as GoalRuntimeCatalog,
-          sourceCodeHash: input.sourceCodeHash as string,
-        })
-      : createGoalTargetRuntimeStateCodec({ sourceMetadataHex, targetMetadataHex: adapter.metadataHex });
-    const state = codec.verify({ sourceBlock, receipts });
+    const owner = sourceEntry ?? GOAL_TARGET_STATE_PROFILES.source;
+    const targetMetadataHex = adapter.metadataHex;
+    let layout = layouts.get(owner);
+    if (layout?.sourceMetadataHex !== sourceMetadataHex || layout.targetMetadataHex !== targetMetadataHex) {
+      const codec = sourceEntry
+        ? createGoalCatalogTargetRuntimeStateCodec({ catalog, sourceCodeHash: input.sourceCodeHash })
+        : createGoalTargetRuntimeStateCodec({ sourceMetadataHex, targetMetadataHex });
+      layout = { sourceMetadataHex, targetMetadataHex, codec };
+      layouts.set(owner, layout);
+    }
+    const state = layout.codec.verify({ sourceBlock, receipts });
     current();
     const recomputed = await adapter.quote(
       { state, ...request },

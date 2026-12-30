@@ -1,7 +1,7 @@
+import { h, mergeProps } from 'vue';
 import './SRadioBody.scss';
 
 import type { FunctionalComponent, PropType } from 'vue';
-import { mergeProps } from 'vue';
 import type { RadioType, RadioSize } from './types';
 import { TYPOGRAPHY } from './const';
 
@@ -28,7 +28,7 @@ const SRadioBody: FunctionalComponent<Props> = (props, { attrs, slots }) => {
       attrs
     ),
     [
-      h('div', { class: 'flex space-x-2 items-center' }, [
+      h('div', { class: 'flex gap-2 items-center' }, [
         ...(slots.atom?.() ?? []),
         h(
           'label',

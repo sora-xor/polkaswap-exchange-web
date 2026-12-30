@@ -76,12 +76,24 @@ const font = computed(() => {
       :width="SPINNER_WIDTH[definitelySize]"
     />
 
-    <span class="s-button__icon" data-testid="icon">
-      <i v-if="icon" :class="icon" />
-      <slot v-else-if="$slots.icon" name="icon" />
+    <span
+      class="s-button__icon"
+      data-testid="icon"
+    >
+      <i
+        v-if="icon"
+        :class="icon"
+      />
+      <slot
+        v-else-if="$slots.icon"
+        name="icon"
+      />
       <slot v-else-if="isAction" />
     </span>
-    <span class="s-button__text" data-testid="text">
+    <span
+      class="s-button__text"
+      data-testid="text"
+    >
       <slot v-if="!isAction" />
     </span>
   </button>

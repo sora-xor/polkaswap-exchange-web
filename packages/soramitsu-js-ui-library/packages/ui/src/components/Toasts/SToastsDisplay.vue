@@ -49,7 +49,10 @@ function leave(element: HTMLElement) {
 </script>
 
 <template>
-  <Teleport :to="to" :disabled="!to">
+  <Teleport
+    :to="to"
+    :disabled="!to"
+  >
     <div
       class="s-toasts-display"
       data-testid="root"
@@ -57,9 +60,19 @@ function leave(element: HTMLElement) {
       :data-placement-h="horizontal"
       :data-absolute="absolute"
     >
-      <div class="s-toasts-display__stack" data-testid="list">
-        <TransitionGroup name="s-toasts-display__grow-transition" @leave="leave as any">
-          <div v-for="[key, toast] in api.toasts" :key="key" class="s-toasts-display__item">
+      <div
+        class="s-toasts-display__stack"
+        data-testid="list"
+      >
+        <TransitionGroup
+          name="s-toasts-display__grow-transition"
+          @leave="leave as any"
+        >
+          <div
+            v-for="[key, toast] in api.toasts"
+            :key="key"
+            class="s-toasts-display__item"
+          >
             <div class="s-toasts-display__item-spacer" />
             <component :is="toast.slot" />
           </div>

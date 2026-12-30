@@ -1,5 +1,5 @@
-import { Operation, TransactionStatus } from '@sora-substrate/sdk';
-import { BalanceType } from '@sora-substrate/sdk/build/assets/consts';
+import { Operation, TransactionStatus } from '@/lib/substrate/sdk';
+import { BalanceType } from '@/lib/substrate/sdk/assets/consts';
 
 const BalanceKeys = BalanceType ?? {
   Free: 'Free',
@@ -213,18 +213,18 @@ export default {
     list: {
       integrated: 'Built-in wallets',
       extensions: 'Browser and mobile wallets',
-      integratedDescription: "Create or import a SORA account directly in Polkaswap.",
-      extensionsDescription: "Connect an account from a wallet you already use.",
+      integratedDescription: 'Create or import a SORA account directly in Polkaswap.',
+      extensionsDescription: 'Connect an account from a wallet you already use.',
     },
     action: {
       learnMore: 'Learn more about wallet connection',
       refresh: 'Refresh',
     },
     wallet: {
-      googleDescription: "Create or import a SORA account with encrypted wallet data stored in your Google Drive.",
-      localDescription: "Create or import a SORA account stored in this browser.",
-      extensionDescription: "Choose an account from your browser wallet and approve the connection there.",
-      walletConnectDescription: "Pair a supported mobile or desktop wallet using a QR code or app link.",
+      googleDescription: 'Create or import a SORA account with encrypted wallet data stored in your Google Drive.',
+      localDescription: 'Create or import a SORA account stored in this browser.',
+      extensionDescription: 'Choose an account from your browser wallet and approve the connection there.',
+      walletConnectDescription: 'Pair a supported mobile or desktop wallet using a QR code or app link.',
       connected: 'Connected',
       install: 'Install',
       recommended: 'Recommended',
@@ -322,6 +322,8 @@ export default {
     },
   },
   asset: {
+    hidden: 'Hidden assets',
+    hide: 'Hide asset',
     remove: 'Remove asset',
     select: 'Select an asset',
     receive: 'Receive {symbol}',

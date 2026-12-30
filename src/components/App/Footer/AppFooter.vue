@@ -59,12 +59,7 @@
         <span>{{ internetConnectionDesc }}</span>
       </template>
     </footer-popper>
-    <div
-      class="app-status__item indexer-block s-flex"
-      :class="indexerBlockStatus"
-      :aria-label="indexerBlockText"
-      :title="indexerBlockText"
-    >
+    <div class="app-status__item indexer-block s-flex" :class="indexerBlockStatus" :aria-label="indexerBlockText">
       <span v-if="isIndexerBlockInitialLoading" class="indexer-block__loading"></span>
       <s-icon v-else name="software-cloud-24" size="16"></s-icon>
       <span class="indexer-block__text">{{ indexerBlockText }}</span>
@@ -89,7 +84,7 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { Status } from '@soramitsu-ui/ui/types';
@@ -102,6 +97,7 @@ import { createAsyncComponent } from '@/shared/ui/async';
 import { connection } from '@/lib/soraneo-wallet/src/api';
 import { getExplorerLinks } from '@/lib/soraneo-wallet/src/util';
 import { ConnectionStatus, type IndexerState } from '@/lib/soraneo-wallet/src/types/common';
+import { createCachedImport } from '@/shared/asyncImport';
 import { useSettingsStore } from '@/stores/settings';
 import type { Node } from '@/types/nodes';
 import { NodesConnection } from '@/utils/connection';
@@ -113,18 +109,9 @@ import { resolveIndexerStatus } from '@/components/App/Footer/utils/resolveIndex
 import FooterPopper from './FooterPopper.vue';
 
 const NoInternetDialog = createAsyncComponent(() => import('./NoInternetDialog.vue'));
-type LatestIndexedBlockModule = typeof import('@/indexer/queries/latestIndexedBlock');
 
-let latestIndexedBlockModulePromise: Promise<LatestIndexedBlockModule> | null = null;
-
-/**
- * Defers Polkaswap indexer query code until the footer refreshes indexer
- * status, keeping GraphQL out of the shell startup path.
- */
-const loadLatestIndexedBlockModule = (): Promise<LatestIndexedBlockModule> => {
-  latestIndexedBlockModulePromise ??= import('@/indexer/queries/latestIndexedBlock');
-  return latestIndexedBlockModulePromise;
-};
+// Keep GraphQL out of the initial shell until the footer checks indexer status.
+const loadLatestIndexedBlockModule = createCachedImport(() => import('@/indexer/queries/latestIndexedBlock'));
 
 /** Max limit provided by navigator.connection.downlink */
 const MAX_INTERNET_CONNECTION_LIMIT = 10;
@@ -254,9 +241,7 @@ const indexerBlockStatus = computed(() => {
   }
 });
 
-const isIndexerBlockInitialLoading = computed(
-  () => isIndexerBlockLoading.value && latestIndexedBlock.value === null
-);
+const isIndexerBlockInitialLoading = computed(() => isIndexerBlockLoading.value && latestIndexedBlock.value === null);
 const latestIndexedBlockFormatted = computed(() => {
   if (latestIndexedBlock.value === null) return '-';
   return new FPNumber(latestIndexedBlock.value).toLocaleString();
@@ -389,8 +374,24 @@ $sora-logo-width: 115px;
   }
 }
 
+.node-extras {
+  // Keep the secondary button's resting and pressed shadows off the latency text.
+  --s-shadow-element-pressed: none;
+  --s-shadow-element: none;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $inner-spacing-mini;
+}
+
+.node-dev {
+  flex-wrap: wrap;
+  gap: inherit;
+}
+
 .indexer-block {
-  @include app-status-item;
+  @include app-status-item($interactive: false);
   cursor: default;
 
   &.error :deep(i) {

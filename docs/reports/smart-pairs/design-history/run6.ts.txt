@@ -1,0 +1,19 @@
+import { writeFileSync } from 'node:fs';
+import { loadRows, buildSeries, runSession, summarize, RULE, HOUR } from './pairs-study';
+// Autumn before the recovery: 19 September to 25 October, one state every ten minutes plus the exact trade blocks.
+const rows = loadRows(['development-before', 'development-late', 'development-follow', 'development-autumn']) as any[];
+const from = Date.UTC(2026, 8, 19);
+const seen = rows.filter((r) => r.timestamp >= from);
+const have = new Set(rows.map((r) => r.height)); const need = new Set<number>();
+const times = seen.map((r) => r.timestamp);
+for (const p of ['XOR/DAI', 'XOR/KUSD', 'XOR/VAL', 'XOR/ETH', 'XOR/PSWAP']) {
+  const s = buildSeries(seen, p);
+  const run = (step: number) => { const out = []; for (let i = 24; i + 336 <= s.hours.length; i += step) out.push(runSession(s, i, RULE)); return out; };
+  const a = run(336), b = run(12), q = summarize(a), d = summarize(b);
+  const hours = new Set(b.flatMap((x) => [...x.late, ...x.trades.map((t) => t.hour)]));
+  for (const i of hours) { const at = s.start + i * HOUR; const k = seen.findLastIndex((r) => r.timestamp <= at + 15000); const base = seen[k].height + Math.round((at - times[k]) / 6000); for (const j of [0, 10, 20, 30, 40]) if (!have.has(base + j)) need.add(base + j); }
+  const line = (l: string, m: any, xs: any[]) => `${l} n ${m.sessions} mean ${m.mean.toFixed(3)} med ${m.median.toFixed(2)} worst ${m.worst.toFixed(2)} up/idle/down ${m.up}/${m.idle}/${m.down} buys ${m.buys} fail ${m.failures} open ${m.open} dd ${m.worstDrawdownPercent} late ${xs.reduce((n, x) => n + x.late.length, 0)}`;
+  const depth = s.hours.filter(Boolean).map((h) => Number(h!.xor) / 1e18).sort((x, y) => x - y);
+  console.log(p.padEnd(10), line('separate', q, a), '|', line('12h starts', d, b), '| hours', s.hours.length, 'missing', s.hours.filter((h) => !h).length, 'depth', depth[0]?.toFixed(0), depth[depth.length >> 1]?.toFixed(0), depth.at(-1)?.toFixed(0));
+}
+writeFileSync('<scratch>/pairs/need6.json', JSON.stringify([...need].filter((h) => h <= 28_191_800).sort((x, y) => x - y))); console.log('blocks still needed', need.size);

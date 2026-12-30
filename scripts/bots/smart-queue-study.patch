@@ -1,0 +1,15 @@
+--- a/smart-cohort-ledger.ts
++++ b/smart-cohort-ledger.ts
+@@ -62,5 +62,5 @@
+ /** Apply the verified replay layers only to private files. The queue
+  * changes execution, while the existing policy still admits each signature. */
+-export function withCohortLedger<T>(work: (run: WalletLedger) => T) {
++export function withCohortLedger<T>(work: (run: WalletLedger) => T, pins: Record<string, string>) {
+   const files = cohortSources();
+   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'smart-cohort-')));
+@@ -119,4 +119,5 @@
+       applyStudyPatch(dir, study, files);
+     }
++    applyStudyPatch(dir, 'queue-ledger', pins);
+     const run: WalletLedger = createRequire(import.meta.url)(join(dir, 'quant-loop.ts')).cohortWallet;
+     assert.equal(typeof run, 'function');

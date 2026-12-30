@@ -1,5 +1,10 @@
 # Dedicated Polkaswap IPFS origin
 
+> Current operator target: the approved OVH host `141.94.30.127` replaced the
+> macOS host on 6 November 2026. Use [the current OVH runbook](ipfs-origin-ovh.md)
+> for service paths and replication; the former service instructions below are
+> retained migration history. Public origin URLs and release checks are unchanged.
+
 The approved static backing host is the MOF macOS machine `207.254.29.218`. Bunny's
 production Origin URL is `https://pi.soramitsu.io/ipfs/<production-cidv1>` and
 its Host header is `pi.soramitsu.io`. Keep origin TLS verification enabled.
@@ -17,6 +22,20 @@ its cache was purged, and the official WebKit checks passed Swap, Bots, Store,
 Buy XOR and Get TS with zero failed requests and zero console errors.
 The September 28 recovery on the disconnected `208.83.1.62` is historical;
 do not use that host or its old service paths for new publications.
+
+The subsequent October 9 code release uses production root
+`bafybeib5oztka2usnzaupedcsywwgrlo7onjrib5hsm62uur5b2gifbuiy` and paired testnet root
+`bafybeibabo7o2wqp7t7t3hcpywui75ynhurqyqobx3n2x4mbh6pg7vacbm`.
+See the [release report](reports/deployment-2026-10-09.md) for source provenance,
+separate retained CARs, and delivery verification.
+
+The October 10 code release uses production root
+`bafybeiadarzvjgpyrs2dl5irgaevsogf5gszbaiwvaz7mgriap3bhx4l3i` and paired testnet root
+`bafybeihrbwmcavfmrqwi2q3ceidypfzhkjl4b3qvliflrwgr46i45i7nxe`.
+Both DAGs were separately imported and passed full pin integrity. Bunny's
+production origin was saved and purged; all five public WebKit routes passed.
+See the [release report](reports/deployment-2026-10-10.md) for complete evidence
+and the unit-validation status.
 
 The October 22 remove-liquidity layout release uses production root
 `bafybeicjwe24zlmugkwtmtue6ynybsyqfcnzfjyeipdbonsinv7gt2ig7i` and paired testnet root
@@ -47,6 +66,76 @@ Bunny was updated and purged, 419 complete public body checks passed, and all
 five candidate/live WebKit routes passed with zero failed requests and zero raw
 console errors. See the [release report](reports/deployment-2026-10-25.md) for
 source provenance and encrypted-wallet compatibility checks.
+
+The October 27 Migration release uses production root
+`bafybeiaxyb5r5qddy7vbgt3cnizz4ynmvpxip27xsdvmdmd3gda7t2tkwe` and paired testnet root
+`bafybeif3gktu74srilnfn6b3l5mlb564wsuj27eyj4qbjpuzfjq6pj5sre`.
+Both DAGs were imported separately and passed full pin integrity. The release
+preserves the October 25 assembly and adds dual-signature migration intake.
+Bunny was updated and purged; 216 public complete-body checks and all six
+candidate/live WebKit routes passed with zero failed requests and console
+errors. The private migration relay runs separately on loopback port 5193;
+IPFS ports and data are unchanged. See the
+[release report](reports/deployment-2026-10-27.md) and
+[migration operations](account-migration.md).
+
+The later October 27 Migration review-signals release uses production root
+`bafybeibgcbjgo3fpglk33g5pt6u7d2t253l4ygc6qqtv6owe5tet7ijdum` and paired testnet root
+`bafybeifjkiqq2dhh7gjxd67pn7oj46hp52xsm64megx5h3jwsi43gpxduy`.
+Both were imported separately and passed full pin integrity. The exact deployed
+assembly and signed protocol are preserved; private browser/network references
+and approximate latency accompany Telegram submissions for human review.
+Bunny was saved and purged; 1,698 origin body checks, 373 public body checks and
+all six candidate/live WebKit routes passed. See the
+[release evidence](reports/deployment-2026-10-27-migration-review.md).
+
+The latest October 27 Migration wording release uses production root
+`bafybeibk6f4426cbgv3gvc7vpzd5rdjfxh75hd7udlir5kbvlvztidwbwe` and paired testnet root
+`bafybeifmove7norx3bribwy4xicrsbt3fzlfj6ddqe3uebmiatqnn6yotm`.
+It preserves the complete review-signals assembly and simplifies the page with
+Chrome/Fearless update guidance. Both DAGs were imported separately and passed
+full pin integrity. Bunny was saved and purged; 14 required origin body checks,
+373 public body checks and all six candidate/live WebKit routes passed. The
+private relay is unchanged. See the
+[release evidence](reports/deployment-2026-10-27-migration-copy.md).
+
+The latest October 27 old-account-signature release uses production root
+`bafybeicmmk7m4i2e7nn4rxgs4dx6zwj6vlw6jqnp5pidc5azpu3ydnzpni` and paired testnet root
+`bafybeic7sacvgutvn7dwog5xoe2joyp37ncxli4loulgwiqfg27o7hwijy`.
+New v2 requests need only the old account's signature; the compatible private
+relay still verifies retained v1 dual proofs. Both DAGs passed full pin integrity;
+14 origin bodies, 373 public bodies, all six candidate/live routes and both
+one-wallet browser flows passed. Bunny was saved and purged. Preserve the
+dual-version relay when rolling back a frontend after v2 requests are accepted.
+See the [release evidence](reports/deployment-2026-10-27-migration-old-only.md).
+
+The latest October 27 Chrome update-guidance release uses production root
+`bafybeiekp2dowy7vqr47hx66qvt3xfk5dhf6gvvz27szwxjgp2nngbmomm` and paired testnet root
+`bafybeibqhdw6u4nlfptkchtsmvhuqcsmmvof6dcewajsomjyr653ebt5pe`.
+The main Migration reminder now names Help → About Google Chrome for update
+checks. The old-account-only flow and private relay are unchanged. Both DAGs
+passed full pin integrity; 14 origin bodies, 373 public bodies and all six
+candidate/live routes passed. Bunny was saved and purged. See the
+[release evidence](reports/deployment-2026-10-27-migration-chrome-about.md).
+
+The October 29 Migration deadline release uses production root
+`bafybeigxwtbobqufsx7gal2zsmjou2s5jdhfilae24a6jjfxo53eqc25aq` and paired testnet root
+`bafybeic6qmakqglplllfa4fmqhl4ylca77wmpjjj5wgke3krrnsfum64om`.
+The page displays a countdown to Friday, 30 October 2026 at 09:00 Tokyo (UTC+9).
+It is informational: signing and submission remain available after the deadline,
+and the private country-enabled relay is unchanged. Both DAGs passed full pin
+integrity. Bunny was saved and purged; 14 origin bodies, 373 public bodies,
+all six candidate/live routes and desktop/mobile countdown checks passed.
+See the [release evidence](reports/deployment-2026-10-29-migration-deadline.md).
+
+The October 31 retirement release is production root
+`bafybeidl5t63m33xxxpaxeaovsidxvxykh74iuxh75bqyggenawqloso2q`, with testnet root
+`bafybeifmdx2m3o33bjh4g24x62q6w63mtstd2zvdpg75t3clsl4izoibsi`.
+Both are separately pinned and passed full integrity. Bunny was saved and purged;
+373 public bodies matched. Migration is absent and old bookmarks open Swap.
+The five active routes mount, but their usual error-free browser gate still fails
+on the pre-existing hard-fork RPC error. See the
+[retirement report](reports/deployment-2026-10-31-migration-removal.md).
 
 ## Service
 
@@ -136,6 +225,12 @@ fails; preserve prior release pins during deployment.
 
 ## Replicate future production and testnet releases
 
+Root `env.json` is the production configuration source: `ipfs:publish` copies
+it over `dist/env.json` after building. Keep `public/env.json` aligned with it;
+changing only the public copy does not update a published release. Both
+production configs use `https://pi.soramitsu.io/graphql` for recent transactions
+and retain `wss://ws.mof.sora.org` as the production chain RPC.
+
 The publisher still has its previous gateway default. Always supply the Pi
 override and record the production and testnet roots separately:
 
@@ -185,6 +280,10 @@ verify the origin's recursive root pin, and repeat the CAR import if needed.
 Then warm the raw CID, the path under the production root, and the corresponding
 `https://polkaswap.io/assets/<chunk>` sequentially. Identify the failed asset
 before warming the entire build or rebuilding.
+
+For Bunny UI operations, use the existing authenticated Safari session when an
+API key is unavailable. A logged-out Chrome tab does not establish that Bunny
+access is unavailable.
 
 After validated origin settings are saved, perform the already authorized Bunny
 zone `5860217` purge, complete public asset transfers, and the WebKit checks in

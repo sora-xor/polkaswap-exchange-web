@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 
 import { isAssetAddress, safeQuoteResult, safeDivide } from '../../utils';
 import { LiquiditySourceTypes, Errors, PriceVariant, SwapVariant, DexIdByBaseAsset } from '../../consts';
@@ -526,12 +526,10 @@ export const quote = (
 
     const baseAmount = dealInfo.baseAmount;
 
-    if (
-      !(
-        FPNumber.isLessThanOrEqualTo(book.minLotSize, baseAmount) &&
-        FPNumber.isLessThanOrEqualTo(baseAmount, book.maxLotSize)
-      )
-    )
+    if (!(
+      FPNumber.isLessThanOrEqualTo(book.minLotSize, baseAmount) &&
+      FPNumber.isLessThanOrEqualTo(baseAmount, book.maxLotSize)
+    ))
       throw new Error(Errors.InvalidOrderAmount);
 
     // order-book doesn't take fee
@@ -635,12 +633,10 @@ export const quoteWithoutImpact = (
       throw new Error(Errors.InvalidOrderAmount);
     }
 
-    if (
-      !(
-        FPNumber.isLessThanOrEqualTo(book.minLotSize, baseAmount) &&
-        FPNumber.isLessThanOrEqualTo(baseAmount, book.maxLotSize)
-      )
-    ) {
+    if (!(
+      FPNumber.isLessThanOrEqualTo(book.minLotSize, baseAmount) &&
+      FPNumber.isLessThanOrEqualTo(baseAmount, book.maxLotSize)
+    )) {
       throw new Error(Errors.InvalidOrderAmount);
     }
 

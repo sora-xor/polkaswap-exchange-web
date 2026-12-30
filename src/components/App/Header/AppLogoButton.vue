@@ -63,7 +63,6 @@ $logo-full-width: 172px;
 $logo-full-height: 46px;
 
 .app-logo {
-  background-size: cover;
   width: $logo-full-width;
   height: $logo-full-height;
   border-radius: 0;
@@ -76,12 +75,20 @@ $logo-full-height: 46px;
   }
 
   &.responsive {
-    background-image: url('@/assets/img/pswap.svg');
     width: var(--s-size-medium);
     height: var(--s-size-medium);
 
+    @include desktop(true) {
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('@/assets/img/pswap.svg') center / cover no-repeat;
+        pointer-events: none;
+      }
+    }
+
     @include desktop {
-      background-image: none;
       width: $logo-full-width;
       height: $logo-full-height;
     }
@@ -91,6 +98,28 @@ $logo-full-height: 46px;
 
       @include desktop {
         visibility: visible;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    // Rotate only the flower, keeping the wordmark and hit target still.
+    &.responsive::before,
+    :deep(.polkaswap-logo__flower) {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: rotate(var(--flower-turn, 0deg));
+      transition: transform 480ms cubic-bezier(0.22, 1.45, 0.48, 1);
+    }
+
+    &:focus-visible,
+    &:active {
+      --flower-turn: 90deg;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        --flower-turn: 90deg;
       }
     }
   }

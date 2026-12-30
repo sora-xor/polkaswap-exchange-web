@@ -482,8 +482,8 @@ watch(
             v-bind="{
               disabled,
               updateShow,
-              isPopperShown: showPopper,
-              label: headTitle,
+              'isPopperShown': showPopper,
+              'label': headTitle,
             }"
           >
             <div
@@ -493,7 +493,10 @@ watch(
               @click="updateShow"
             >
               {{ headTitle || 'Date' }}
-              <div class="arrow" :class="arrowState">
+              <div
+                class="arrow"
+                :class="arrowState"
+              >
                 <IconArrowsChevronBottom24 />
               </div>
             </div>
@@ -501,11 +504,14 @@ watch(
         </div>
       </template>
       <template #popper>
-        <SPopoverWrappedTransition name="s-select-dropdown-transition" eager>
+        <SPopoverWrappedTransition
+          name="s-select-dropdown-transition"
+          eager
+        >
           <div
             class="s-date-picker__panels sora-tpg-p4"
             data-testid="date-picker"
-            :class="[`${gridType}`, { narrow: showStateView }]"
+            :class="[`${gridType}`, { 'narrow': showStateView }]"
           >
             <OptionsPanel
               v-if="shortcuts && type !== 'pick'"

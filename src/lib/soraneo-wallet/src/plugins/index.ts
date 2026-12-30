@@ -1,7 +1,5 @@
-import { install as installMaska } from './maska';
+import installWalletRuntime from './runtime';
 import { install as installSoramitsuUI } from './soramitsuUI';
-import { install as installVirtualScroller } from './virtualScroller';
-import './days-js-duration';
 
 import type { App } from 'vue';
 
@@ -14,9 +12,9 @@ const hasSoramitsuUiPlugin = (app: App): boolean => {
   );
 };
 
+/** Standalone wallet hosts may need the full UI plugin in addition to the shared runtime. */
 export default function installWalletPlugins(app: App): void {
-  installMaska(app);
-  installVirtualScroller(app);
+  installWalletRuntime(app);
   if (!hasSoramitsuUiPlugin(app)) {
     installSoramitsuUI(app);
   }

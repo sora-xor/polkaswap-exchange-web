@@ -1,0 +1,245 @@
+### prefix
+f546d9f72776f1724917f576ff8f8070915e813eed4905973677fba900838d84 ('### Amendment 1', -2) 8575 78 +nl
+f546d9f72776f1724917f576ff8f8070915e813eed4905973677fba900838d84 ('### Amendment 1', -1) 8576 79 
+c754d6ba1970f20b5cfbb88485fd460f0338efaa965026fe35ed90bcdea1cce9 ('### Amendment 2', -2) 10900 97 +nl
+c754d6ba1970f20b5cfbb88485fd460f0338efaa965026fe35ed90bcdea1cce9 ('### Amendment 2', -1) 10901 98 
+6d504bc87c8b426760cc33a4d97fcb8f89c94b7d417e28c8a305ba55653ad71a ('### Amendment 3', -2) 12950 112 +nl
+6d504bc87c8b426760cc33a4d97fcb8f89c94b7d417e28c8a305ba55653ad71a ('### Amendment 3', -1) 12951 113 
+345cb9b4ad2bf2d6135c445b8a9b31573616a66df1df5132979663075125ed39 ('### Amendment 4', -2) 13678 116 +nl
+345cb9b4ad2bf2d6135c445b8a9b31573616a66df1df5132979663075125ed39 ('### Amendment 4', -1) 13679 117 
+bee83d7df88264cd7e8ad6e6c14080e0b646aecebee45195751a9992ffd56382 ('whole', 0) 15699 129 
+### brute
+exit problems 240 policies tried 19754 largest difference in base units 2.09375
+cycle problems 160 values 491 largest difference in base units 4.252188205718994 with a purchase 134
+{'sd24': 0.05, 'update': 0.3, 'hours': 24, 'unsold': 'zero', 'points': 29, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 1.765254609153999e-14, 'edgeDrift': 1.002033629910934}
+{'sd24': 0.05, 'update': 0.3, 'hours': 24, 'unsold': 'marked', 'points': 29, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 1.765254609153999e-14, 'edgeDrift': 1.002033629910934}
+{'sd24': 0.05, 'update': 0.3, 'hours': 200, 'unsold': 'zero', 'points': 79, 'lowestEntryPoint': 78, 'start': '15891838', 'driftAwayFromEdge': 1.7763568394002505e-14, 'edgeDrift': 1.002033629910934}
+{'sd24': 0.05, 'update': 0.3, 'hours': 200, 'unsold': 'marked', 'points': 79, 'lowestEntryPoint': 78, 'start': '19010224', 'driftAwayFromEdge': 1.7763568394002505e-14, 'edgeDrift': 1.002033629910934}
+{'sd24': 0.05, 'update': 0.6, 'hours': 24, 'unsold': 'zero', 'points': 39, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 2.930988785010413e-14, 'edgeDrift': 1.0028760035316837}
+{'sd24': 0.05, 'update': 0.6, 'hours': 24, 'unsold': 'marked', 'points': 39, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 2.930988785010413e-14, 'edgeDrift': 1.0028760035316837}
+{'sd24': 0.05, 'update': 0.6, 'hours': 200, 'unsold': 'zero', 'points': 111, 'lowestEntryPoint': 110, 'start': '9342783', 'driftAwayFromEdge': 2.9531932455029164e-14, 'edgeDrift': 1.0028760035316837}
+{'sd24': 0.05, 'update': 0.6, 'hours': 200, 'unsold': 'marked', 'points': 111, 'lowestEntryPoint': 110, 'start': '12169455', 'driftAwayFromEdge': 2.9531932455029164e-14, 'edgeDrift': 1.0028760035316837}
+{'sd24': 0.05, 'update': 1, 'hours': 24, 'unsold': 'zero', 'points': 51, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 2.220446049250313e-15, 'edgeDrift': 1.00371291313045}
+{'sd24': 0.05, 'update': 1, 'hours': 24, 'unsold': 'marked', 'points': 51, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 2.220446049250313e-15, 'edgeDrift': 1.00371291313045}
+{'sd24': 0.05, 'update': 1, 'hours': 200, 'unsold': 'zero', 'points': 143, 'lowestEntryPoint': 142, 'start': '7390187', 'driftAwayFromEdge': 2.4424906541753444e-15, 'edgeDrift': 1.0037129131304499}
+{'sd24': 0.05, 'update': 1, 'hours': 200, 'unsold': 'marked', 'points': 143, 'lowestEntryPoint': 142, 'start': '9855787', 'driftAwayFromEdge': 2.4424906541753444e-15, 'edgeDrift': 1.0037129131304499}
+{'sd24': 0.12, 'update': 0.3, 'hours': 24, 'unsold': 'zero', 'points': 29, 'lowestEntryPoint': 28, 'start': '3238', 'driftAwayFromEdge': 1.5432100042289676e-13, 'edgeDrift': 1.0048804447291428}
+{'sd24': 0.12, 'update': 0.3, 'hours': 24, 'unsold': 'marked', 'points': 29, 'lowestEntryPoint': 28, 'start': '47362', 'driftAwayFromEdge': 1.5432100042289676e-13, 'edgeDrift': 1.0048804447291428}
+{'sd24': 0.12, 'update': 0.3, 'hours': 200, 'unsold': 'zero', 'points': 79, 'lowestEntryPoint': 78, 'start': '5296994081', 'driftAwayFromEdge': 1.5432100042289676e-13, 'edgeDrift': 1.0048804447291428}
+{'sd24': 0.12, 'update': 0.3, 'hours': 200, 'unsold': 'marked', 'points': 79, 'lowestEntryPoint': 78, 'start': '5839712388', 'driftAwayFromEdge': 1.5432100042289676e-13, 'edgeDrift': 1.0048804447291428}
+{'sd24': 0.12, 'update': 0.6, 'hours': 24, 'unsold': 'zero', 'points': 39, 'lowestEntryPoint': 38, 'start': '904', 'driftAwayFromEdge': 3.452793606584237e-14, 'edgeDrift': 1.006902219632035}
+{'sd24': 0.12, 'update': 0.6, 'hours': 24, 'unsold': 'marked', 'points': 39, 'lowestEntryPoint': 38, 'start': '18108', 'driftAwayFromEdge': 3.452793606584237e-14, 'edgeDrift': 1.006902219632035}
+{'sd24': 0.12, 'update': 0.6, 'hours': 200, 'unsold': 'zero', 'points': 111, 'lowestEntryPoint': 110, 'start': '3714845535', 'driftAwayFromEdge': 3.4638958368304884e-14, 'edgeDrift': 1.006902219632035}
+{'sd24': 0.12, 'update': 0.6, 'hours': 200, 'unsold': 'marked', 'points': 111, 'lowestEntryPoint': 110, 'start': '4260837236', 'driftAwayFromEdge': 3.4638958368304884e-14, 'edgeDrift': 1.006902219632035}
+{'sd24': 0.12, 'update': 1, 'hours': 24, 'unsold': 'zero', 'points': 51, 'lowestEntryPoint': 50, 'start': '0', 'driftAwayFromEdge': 4.3520742565306136e-14, 'edgeDrift': 1.0089108452332334}
+{'sd24': 0.12, 'update': 1, 'hours': 24, 'unsold': 'marked', 'points': 51, 'lowestEntryPoint': 50, 'start': '121', 'driftAwayFromEdge': 4.3520742565306136e-14, 'edgeDrift': 1.0089108452332334}
+{'sd24': 0.12, 'update': 1, 'hours': 200, 'unsold': 'zero', 'points': 143, 'lowestEntryPoint': 142, 'start': '3057045987', 'driftAwayFromEdge': 4.3520742565306136e-14, 'edgeDrift': 1.0089108452332334}
+{'sd24': 0.12, 'update': 1, 'hours': 200, 'unsold': 'marked', 'points': 143, 'lowestEntryPoint': 142, 'start': '3664549921', 'driftAwayFromEdge': 4.3520742565306136e-14, 'edgeDrift': 1.0089108452332334}
+{'sd24': 0.25, 'update': 0.3, 'hours': 24, 'unsold': 'zero', 'points': 29, 'lowestEntryPoint': 28, 'start': '1071641685', 'driftAwayFromEdge': 3.220756994437579e-13, 'edgeDrift': 1.0101653448359158}
+{'sd24': 0.25, 'update': 0.3, 'hours': 24, 'unsold': 'marked', 'points': 29, 'lowestEntryPoint': 28, 'start': '2167579909', 'driftAwayFromEdge': 3.220756994437579e-13, 'edgeDrift': 1.0101653448359158}
+{'sd24': 0.25, 'update': 0.3, 'hours': 200, 'unsold': 'zero', 'points': 79, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 3.220756994437579e-13, 'edgeDrift': 1.0101653448359158}
+{'sd24': 0.25, 'update': 0.3, 'hours': 200, 'unsold': 'marked', 'points': 79, 'lowestEntryPoint': 78, 'start': '26304416963', 'driftAwayFromEdge': 3.220756994437579e-13, 'edgeDrift': 1.0101653448359158}
+{'sd24': 0.25, 'update': 0.6, 'hours': 24, 'unsold': 'zero', 'points': 39, 'lowestEntryPoint': 38, 'start': '270245139', 'driftAwayFromEdge': 2.4202861936828413e-13, 'edgeDrift': 1.0143780341817412}
+{'sd24': 0.25, 'update': 0.6, 'hours': 24, 'unsold': 'marked', 'points': 39, 'lowestEntryPoint': 38, 'start': '772274239', 'driftAwayFromEdge': 2.4202861936828413e-13, 'edgeDrift': 1.0143780341817412}
+{'sd24': 0.25, 'update': 0.6, 'hours': 200, 'unsold': 'zero', 'points': 111, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 2.4202861936828413e-13, 'edgeDrift': 1.0143780341817412}
+{'sd24': 0.25, 'update': 0.6, 'hours': 200, 'unsold': 'marked', 'points': 111, 'lowestEntryPoint': 110, 'start': '19650239242', 'driftAwayFromEdge': 2.4202861936828413e-13, 'edgeDrift': 1.0143780341817412}
+{'sd24': 0.25, 'update': 1, 'hours': 24, 'unsold': 'zero', 'points': 51, 'lowestEntryPoint': 50, 'start': '7197126', 'driftAwayFromEdge': 3.107514245925813e-13, 'edgeDrift': 1.0185630291829957}
+{'sd24': 0.25, 'update': 1, 'hours': 24, 'unsold': 'marked', 'points': 51, 'lowestEntryPoint': 50, 'start': '49295426', 'driftAwayFromEdge': 3.107514245925813e-13, 'edgeDrift': 1.0185630291829957}
+{'sd24': 0.25, 'update': 1, 'hours': 200, 'unsold': 'zero', 'points': 143, 'lowestEntryPoint': None, 'start': '0', 'driftAwayFromEdge': 3.1086244689504383e-13, 'edgeDrift': 1.0185630291829957}
+{'sd24': 0.25, 'update': 1, 'hours': 200, 'unsold': 'marked', 'points': 143, 'lowestEntryPoint': 142, 'start': '17041418779', 'driftAwayFromEdge': 3.1086244689504383e-13, 'edgeDrift': 1.0185630291829957}
+7h 0 chance 0.9284 states that wait at a covering offer: []
+7h 0.0167 chance 0.926 states that wait at a covering offer: []
+7h 0.115 chance 0.9116 states that wait at a covering offer: []
+7h 1 chance 0.7522 states that wait at a covering offer: [(96, 0, '1/14')]
+163h 0 chance 0.3463 states that wait at a covering offer: []
+163h 0.0167 chance 0.3456 states that wait at a covering offer: [(6, 0, '34/67'), (6, 1, '37/62'), (6, 2, '41/58'), (6, 3, '45/54'), (24, 0, '35/67'), (24, 1, '38/62'), (24, 2, '42/58'), (24, 3, '46/54'), (96, 0, '36/67'), (96, 1, '39/62'), (96, 2, '42/58'), (96, 3, '46/54')]
+163h 0.115 chance 0.3416 states that wait at a covering offer: [(6, 0, '36/67'), (6, 1, '39/62'), (6, 2, '42/58'), (6, 3, '46/54'), (24, 0, '37/67'), (24, 1, '40/62'), (24, 2, '43/58'), (24, 3, '47/54'), (96, 0, '38/67'), (96, 1, '41/62'), (96, 2, '44/58'), (96, 3, '47/54')]
+163h 1 chance 0.3018 states that wait at a covering offer: [(6, 0, '38/67'), (6, 1, '41/62'), (6, 2, '44/58'), (6, 3, '47/54'), (24, 0, '40/67'), (24, 1, '42/62'), (24, 2, '45/58'), (24, 3, '48/54'), (96, 0, '41/67'), (96, 1, '43/62'), (96, 2, '46/58'), (96, 3, '49/54')]
+walk 0 chance 0.2552 states that wait at a covering offer: []
+walk 0.0167 chance 0.2547 states that wait at a covering offer: [(6, 1, '30/63'), (6, 3, '45/55'), (24, 1, '32/63'), (24, 3, '45/55'), (96, 1, '32/63'), (96, 3, '45/55')]
+walk 0.115 chance 0.2517 states that wait at a covering offer: [(6, 0, '27/68'), (6, 2, '34/59'), (6, 3, '45/55'), (24, 0, '28/68'), (24, 2, '34/59'), (24, 3, '45/55'), (96, 0, '29/68'), (96, 2, '34/59'), (96, 3, '45/55')]
+walk 1 chance 0.2226 states that wait at a covering offer: [(6, 2, '35/59'), (24, 2, '35/59'), (96, 2, '35/59')]
+### thresholds
+fitted 2 minute zero grid 43 held value 1.2964 (study 1.29431) shipped 1.2363, lost 0.0602
+    held, mine, study: [(1, 1.438, 1.4355), (6, 1.4366, 1.4339), (12, 1.4346, 1.4316), (48, 1.4147, 1.4137), (172, 1.3111, 1.3104), (190, 1.2478, 1.2474), (194, 1.1828, 1.1828), (195, 0.0, 0)] 0.1 s
+fitted 2 minute marked grid 43 held value 1.2969 (study 1.29479) shipped 1.2364, lost 0.0605
+    held, mine, study: [(1, 1.4384, 1.4359), (6, 1.437, 1.4343), (12, 1.435, 1.4321), (48, 1.4153, 1.4139), (172, 1.3127, 1.3121), (190, 1.2543, 1.2537), (194, 1.2289, 1.2285), (195, 1.2218, 1.2216)] 0.2 s
+fitted 2 limit zero grid 43 held value 1.2923 (study 1.29015) shipped 1.2340, lost 0.0582
+    held, mine, study: [(1, 1.4365, 1.4338), (6, 1.4349, 1.432), (12, 1.4327, 1.4295), (48, 1.414, 1.413), (172, 1.3094, 1.3086), (190, 1.2436, 1.2433), (194, 1.064, 1.0647), (195, 0.0, 0)] 0.3 s
+fitted 2 limit marked grid 43 held value 1.2930 (study 1.29090) shipped 1.2353, lost 0.0577
+    held, mine, study: [(1, 1.4371, 1.4345), (6, 1.4355, 1.4327), (12, 1.4335, 1.4304), (48, 1.4144, 1.4134), (172, 1.3121, 1.3115), (190, 1.2543, 1.2538), (194, 1.2364, 1.2362), (195, 1.2491, 1.2489)] 0.3 s
+fitted 4 minute zero grid 84 held value 1.2949 (study 1.29431) shipped 1.2295, lost 0.0654
+    held, mine, study: [(1, 1.4308, 1.4355), (6, 1.4299, 1.4339), (12, 1.4287, 1.4316), (48, 1.4141, 1.4137), (172, 1.3094, 1.3104), (190, 1.2463, 1.2474), (194, 1.1786, 1.1828), (195, 0.0, 0)] 0.3 s
+fitted 4 minute marked grid 84 held value 1.2954 (study 1.29479) shipped 1.2296, lost 0.0658
+    held, mine, study: [(1, 1.431, 1.4359), (6, 1.4302, 1.4343), (12, 1.429, 1.4321), (48, 1.4144, 1.4139), (172, 1.3119, 1.3121), (190, 1.2539, 1.2537), (194, 1.2287, 1.2285), (195, 1.2221, 1.2216)] 0.6 s
+fitted 4 limit zero grid 84 held value 1.2905 (study 1.29015) shipped 1.2275, lost 0.0630
+    held, mine, study: [(1, 1.4299, 1.4338), (6, 1.4288, 1.432), (12, 1.4274, 1.4295), (48, 1.4132, 1.413), (172, 1.3065, 1.3086), (190, 1.241, 1.2433), (194, 1.0492, 1.0647), (195, 0.0, 0)] 0.9 s
+fitted 4 limit marked grid 84 held value 1.2913 (study 1.29090) shipped 1.2286, lost 0.0627
+    held, mine, study: [(1, 1.4302, 1.4345), (6, 1.4293, 1.4327), (12, 1.428, 1.4304), (48, 1.4137, 1.4134), (172, 1.3111, 1.3115), (190, 1.2542, 1.2538), (194, 1.2376, 1.2362), (195, 1.2527, 1.2489)] 1.1 s
+long 3 minute zero grid 249 held value 1.0766 (study 1.07615) shipped 0.8768, lost 0.1998
+    held, mine, study: [(1, 1.5386, 1.5353), (6, 1.5348, 1.5339), (12, 1.5325, 1.5318), (48, 1.5049, 1.5059), (172, 1.3633, 1.3632), (190, 1.3117, 1.312), (194, 0.694, 0.7249), (195, 0.0, 0)] 0.8 s
+long 3 minute marked grid 249 held value 1.0780 (study 1.07758) shipped 1.0657, lost 0.0123
+    held, mine, study: [(1, 1.5412, 1.5372), (6, 1.5358, 1.5346), (12, 1.5335, 1.5327), (48, 1.5079, 1.507), (172, 1.3697, 1.3666), (190, 1.3273, 1.3267), (194, 1.339, 1.335), (195, 1.3817, 1.3744)] 1.7 s
+long 3 limit zero grid 249 held value 1.0741 (study 1.07394) shipped 0.8713, lost 0.2029
+    held, mine, study: [(1, 1.5363, 1.5348), (6, 1.5342, 1.5333), (12, 1.5316, 1.531), (48, 1.5027, 1.505), (172, 1.3598, 1.3616), (190, 1.3059, 1.3052), (194, 0.28, 0.3206), (195, 0.0, 0)] 2.6 s
+long 3 limit marked grid 249 held value 1.0771 (study 1.07677) shipped 1.0644, lost 0.0128
+    held, mine, study: [(1, 1.542, 1.5379), (6, 1.5365, 1.5348), (12, 1.5339, 1.5329), (48, 1.5092, 1.5074), (172, 1.3809, 1.3805), (190, 1.4028, 1.3947), (194, 1.6017, 1.5789), (195, 1.9116, 1.8702)] 4.1 s
+walk 3 minute zero grid 316 held value 0.9265 (study 0.92665) shipped 0.6122, lost 0.3144
+    held, mine, study: [(1, 0.6, 0.5394), (6, 0.5933, 0.5315), (12, 0.5853, 0.5276), (48, 0.5337, 0.4811), (172, 0.3169, 0.2932), (190, 0.26, 0.2425), (194, 0.2042, 0.2053), (195, 0.0, 0)] 2.0 s
+walk 3 minute marked grid 316 held value 0.9265 (study 0.92665) shipped 0.9264, lost 0.0002
+    held, mine, study: [(1, 0.9278, 0.5634), (6, 0.9379, 0.5579), (12, 0.95, 0.5497), (48, 1.046, 0.5419), (172, 2.7456, 1.6828), (190, -1, 4.3029), (194, -1, None), (195, -1, None)] 3.9 s
+walk 3 limit zero grid 316 held value 0.9243 (study 0.92509) shipped 0.6076, lost 0.3167
+    held, mine, study: [(1, 0.6002, 0.5405), (6, 0.5935, 0.5317), (12, 0.5856, 0.5281), (48, 0.5343, 0.4813), (172, 0.3172, 0.2937), (190, 0.2574, 0.2438), (194, 0.1982, 0.2003), (195, 0.0, 0)] 5.5 s
+walk 3 limit marked grid 316 held value 0.9264 (study 0.92587) shipped 0.9252, lost 0.0012
+    held, mine, study: [(1, 2.6379, 1.5993), (6, 2.6719, 1.6175), (12, 2.7176, 1.6586), (48, 3.0404, 1.8986), (172, -1, None), (190, -1, None), (194, -1, None), (195, -1, None)] 6.6 s
+### goal
+chance to cover all costs within 96 h: best program / take the first covering offer / worst single state gap
+7h 0 0.95862 0.95862 difference 0.00000, largest one-state advantage of waiting 0.00000
+7h 0.0167 0.95628 0.95626 difference 0.00003, largest one-state advantage of waiting 0.00000
+7h 0.115 0.94206 0.94187 difference 0.00019, largest one-state advantage of waiting 0.00000
+7h 0.5 0.87915 0.87802 difference 0.00112, largest one-state advantage of waiting 0.00017
+7h 1 0.77935 0.77626 difference 0.00309, largest one-state advantage of waiting 0.00540
+163h 0 0.34257 0.34257 difference 0.00000, largest one-state advantage of waiting 0.00000
+163h 0.0167 0.34187 0.34182 difference 0.00005, largest one-state advantage of waiting 0.00037
+163h 0.115 0.33771 0.33733 difference 0.00038, largest one-state advantage of waiting 0.00256
+163h 0.5 0.32060 0.31885 difference 0.00174, largest one-state advantage of waiting 0.01120
+163h 1 0.29627 0.29247 difference 0.00381, largest one-state advantage of waiting 0.02244
+walk 0 0.25289 0.25289 difference 0.00000, largest one-state advantage of waiting 0.00000
+walk 0.0167 0.25237 0.25234 difference 0.00004, largest one-state advantage of waiting 0.00000
+walk 0.115 0.24930 0.24904 difference 0.00026, largest one-state advantage of waiting 0.00000
+walk 0.5 0.23668 0.23548 difference 0.00120, largest one-state advantage of waiting 0.00000
+walk 1 0.21876 0.21613 difference 0.00263, largest one-state advantage of waiting 0.00000
+### hold
+model: share sold by hour 24 0.047, 48 0.155, 103 0.495; median 105 h
+### exitcheck
+floor sold 77 below the model minimum by >0.02: 19 >0.1: 15 above by >0.02 at sale 58 min dev -0.182 median 0.09
+   sold below its own break-even 45 of 77
+   same hour as the receipt threshold 52 threshold met earlier but not sold 6 threshold met only later 19 threshold never met 0
+   hours to sale median 103 mean 108.67532467532467
+     2026-05-31 [(127, 127, 1.627, 1.593), (108, 108, 1.572, 1.523), (103, 103, 1.582, 1.521), (76, 76, 1.625, 1.535), (76, 76, 1.658, 1.567), (59, 59, 1.66, 1.553)] 16
+     2026-06-14 [(17, 17, 2.149, 2.044), (120, 17, 2.025, 2.001), (120, 120, 2.067, 2.038), (43, 43, 1.384, 1.353), (43, 43, 1.385, 1.355), (42, 42, 1.385, 1.355)] 7
+     2026-06-28 [(218, 219, 1.007, 1.146), (218, 219, 1.007, 1.146), (218, 219, 1.007, 1.146), (218, 219, 1.007, 1.146), (218, 219, 1.007, 1.147), (218, 219, 1.008, 1.147)] 18
+     2026-07-12 [(87, 88, 1.372, 1.553)] 1
+     2026-07-26 [(121, 72, 1.439, 1.319), (120, 71, 1.322, 1.211), (120, 71, 1.337, 1.225)] 3
+     2026-08-23 [(19, 19, 1.756, 1.735)] 1
+     2026-09-06 [(60, 52, 1.454, 1.334), (33, 25, 1.542, 1.449), (174, 174, 1.106, 0), (174, 174, 1.107, 0), (174, 174, 1.108, 0), (174, 174, 1.109, 0)] 15
+     2026-12-02 [(2, 2, 1.822, 1.448), (53, 53, 1.615, 1.485), (53, 53, 1.69, 1.554), (53, 53, 1.691, 1.555), (53, 53, 1.694, 1.558), (53, 53, 1.695, 1.559)] 16
+limit sold 77 below the model minimum by >0.02: 31 >0.1: 14 above by >0.02 at sale 46 min dev -0.173 median 0.034
+   sold below its own break-even 45 of 77
+   same hour as the receipt threshold 40 threshold met earlier but not sold 6 threshold met only later 31 threshold never met 0
+   hours to sale median 103 mean 107.1038961038961
+     2026-05-31 [(127, 127, 1.627, 1.589), (108, 108, 1.572, 1.521), (103, 103, 1.582, 1.519), (76, 76, 1.625, 1.532), (76, 76, 1.658, 1.563), (59, 59, 1.66, 1.552)] 16
+     2026-06-14 [(17, 17, 2.149, 2.041), (120, 17, 2.025, 1.996), (120, 120, 2.067, 2.036), (43, 43, 1.384, 1.35), (43, 43, 1.385, 1.351), (42, 42, 1.385, 1.351)] 7
+     2026-06-28 [(212, 218, 1.027, 1.181), (212, 218, 1.027, 1.181), (212, 218, 1.028, 1.182), (212, 218, 1.028, 1.182), (212, 218, 1.028, 1.182), (212, 218, 1.028, 1.182)] 18
+     2026-07-12 [(87, 87, 1.372, 1.348)] 1
+     2026-07-26 [(121, 71, 1.439, 1.31), (120, 70, 1.322, 1.203), (120, 70, 1.337, 1.217)] 3
+     2026-08-23 [(19, 19, 1.756, 1.731)] 1
+     2026-09-06 [(60, 52, 1.454, 1.331), (33, 25, 1.542, 1.448), (173, 174, 1.106, 1.174), (173, 174, 1.107, 1.175), (173, 174, 1.108, 1.176), (173, 174, 1.109, 1.176)] 15
+     2026-12-02 [(2, 2, 1.822, 1.447), (53, 53, 1.615, 1.485), (53, 53, 1.69, 1.553), (53, 53, 1.691, 1.555), (53, 53, 1.694, 1.557), (53, 53, 1.695, 1.559)] 16
+6 77 plain != real 3 {0.0: 74, -0.13: 3}
+12 77 plain != real 17 {0.37: 12, 0.0: 60, 0.57: 1, -0.41: 4}
+18 77 plain != real 22 {0.37: 13, 0.0: 55, 0.58: 1, None: 1, -0.41: 7}
+24 77 plain != real 27 {0.0: 50, -0.32: 7, -0.3: 4, 0.11: 2, 0.1: 1, -0.29: 1, 0.4: 11, 0.12: 1}
+48 77 plain != real 14 {0.0: 63, 0.11: 5, 0.12: 5, 0.13: 4}
+72 76 plain != real 16 {0.0: 60, 0.11: 1, 0.12: 3, 0.1: 12}
+96 74 plain != real 28 {0.0: 46, 0.12: 12, 0.1: 9, 0.11: 3, 0.13: 4}
+### inside
+minute zero mine: starts 0.1655 pooled 0.1655 study: 0.1650 pooled 0.1650 [(16, 0.205), (7, 0.414), (18, 0.086), (1, 0.164), (3, 0.018), (1, 0.14), (15, 0.078), (16, 0.218)]
+minute marked mine: starts 0.1176 pooled 0.1054 study: 0.1168 pooled 0.1045 [(16, 0.134), (7, 0.242), (18, 0.086), (1, 0.166), (3, 0.017), (1, 0.144), (15, 0.078), (16, 0.074)]
+limit zero mine: starts 0.1658 pooled 0.1664 study: 0.1654 pooled 0.1660 [(16, 0.206), (7, 0.42), (18, 0.083), (1, 0.16), (3, 0.021), (1, 0.136), (15, 0.075), (16, 0.225)]
+limit marked mine: starts 0.1153 pooled 0.1029 study: 0.1145 pooled 0.1020 [(16, 0.131), (7, 0.24), (18, 0.082), (1, 0.162), (3, 0.017), (1, 0.141), (15, 0.075), (16, 0.074)]
+### band
+fitted 330 mine 0.160 in 10 starts study 0.159 in 10
+fitted 168 mine 0.161 in 10 starts study 0.161 in 10
+fitted 48 mine 0.221 in 10 starts study 0.221 in 10
+fitted 24 mine 0.299 in 10 starts study 0.299 in 10
+short 330 mine 0.180 in 10 starts study 0.179 in 10
+short 168 mine 0.201 in 10 starts study 0.201 in 10
+short 48 mine 0.308 in 10 starts study 0.308 in 10
+short 24 mine 0.473 in 9 starts study 0.473 in 9
+base mine 0.1278 study [0.1224736547822083] grid 33
+fee × 0 mine 0.6565 study [0.6460587397653692] grid 33
+fee × 0.25 mine 0.4556 study [0.4463930312014436] grid 33
+depth × 2 mine 0.1736 study [0.16710792344188688] grid 33
+depth × 0.5 mine 0.0000 study [0.0] grid 33
+depth × 1000000 mine 0.2247 study [0.21698269456672678] grid 33
+half-life 2 h mine 0.3600 study [0.34454909733474176] grid 21
+half-life 60 h mine 0.0375 study [0.03596769702925458] grid 87
+exposure 1 mine 0.0334 study [0.0306568465650887] grid 33
+exposure 0 mine 0.1412 study [0.13557714896819775] grid 33
+['base', 'fee × 0', 'fee × 0.25', 'fee × 0.5', 'fee × 2', 'depth × 0.5', 'depth × 2', 'depth × 4', 'depth × 1000000', 'order 0.5', 'order low', 'order high', 'order 2', 'order 3', 'exposure 0', 'exposure 0.5', 'exposure 1', 'half-life 2 h', 'half-life 4 h', 'half-life 30 h', 'half-life 60 h', 'expiry 0.2, continues', 'expiry 0.2, blocked']
+### enter
+floor net p 0.9221 g 0.1256 L 1.0055 need 0.8889 value +0.1008 [-0.0590,+0.2605] hours -0.5049 same8 -0.5184 r 0.834 0.837
+floor marked p 0.9221 g 0.1256 L 0.3405 need 0.7304 value +0.1320 [+0.0028,+0.2611] hours -0.1884 same8 -0.1939 r 0.588 0.595
+minute net p 0.9104 g 0.1258 L 0.9471 need 0.8827 value +0.0937 [-0.0640,+0.2513] hours -0.5060 same8 -0.5189 r 0.844 0.847
+   without 2026-05-31 lots 16 mean +0.0379 -> +0.1016 [-0.0854,+0.2887] r 0.842
+   without 2026-06-14 lots 7 mean +0.3772 -> +0.0532 [-0.0965,+0.2028] r 0.913
+   without 2026-06-28 lots 18 mean +0.0349 -> +0.1021 [-0.0848,+0.2890] r 0.826
+   without 2026-07-12 lots 1 mean +0.0259 -> +0.1034 [-0.0830,+0.2897] r 0.816
+   without 2026-07-26 lots 3 mean +0.0349 -> +0.1021 [-0.0848,+0.2890] r 0.840
+   without 2026-08-23 lots 1 mean +0.3650 -> +0.0549 [-0.0984,+0.2082] r 0.908
+   without 2026-09-06 lots 15 mean +0.0613 -> +0.0983 [-0.0896,+0.2862] r 0.820
+   without 2026-12-02 lots 16 mean -0.1878 -> +0.1339 [-0.0164,+0.2842] r 0.779
+   bootstrap r 2.5%/50%/97.5%: 0.605 0.846 9.000, share with no solution 0.065
+minute marked p 0.9104 g 0.1258 L 0.3209 need 0.7184 value +0.1273 [+0.0010,+0.2536] hours -0.1892 same8 -0.1946 r 0.598 0.605
+   without 2026-05-31 lots 16 mean +0.0433 -> +0.1393 [-0.0078,+0.2864] r 0.595
+   without 2026-06-14 lots 7 mean +0.3772 -> +0.0916 [-0.0207,+0.2038] r 0.704
+   without 2026-06-28 lots 18 mean +0.0455 -> +0.1390 [-0.0083,+0.2862] r 0.566
+   without 2026-07-12 lots 1 mean +0.0259 -> +0.1418 [-0.0035,+0.2870] r 0.551
+   without 2026-07-26 lots 3 mean +0.0349 -> +0.1405 [-0.0058,+0.2867] r 0.575
+   without 2026-08-23 lots 1 mean +0.3650 -> +0.0933 [-0.0232,+0.2098] r 0.672
+   without 2026-09-06 lots 15 mean +0.0647 -> +0.1362 [-0.0126,+0.2850] r 0.557
+   without 2026-12-02 lots 16 mean +0.0616 -> +0.1367 [-0.0119,+0.2852] r 0.568
+   bootstrap r 2.5%/50%/97.5%: 0.343 0.607 0.844, share with no solution 0.000
+limit net p 0.8423 g 0.1267 L 0.7757 need 0.8596 value +0.0528 [-0.0942,+0.1997] hours -0.5114 same8 -0.5206 r 0.906 0.908
+limit marked p 0.8423 g 0.1267 L 0.2638 need 0.6756 value +0.1004 [-0.0094,+0.2101] hours -0.1929 same8 -0.1973 r 0.658 0.663
+ceiling net p 0.2857 g 0.1558 L 0.5284 need 0.7723 value -0.2461 [-0.4725,-0.0197] hours -0.5750 same8 -0.5266 r None None
+ceiling marked p 0.2857 g 0.1558 L 0.1917 need 0.5517 value -0.1098 [-0.1886,-0.0310] hours -0.2318 same8 -0.2168 r None None
+### user
+Counter({'primary': 48, 'normal': 4, 'slow': 4, 'hour': 4, 'rolling': 4})
+hourly archived schedules 24  sessions 1800
+   spendable +0.0361 [-0.0259,+0.0981] marked +0.0514 [+0.0004,+0.1024] worst5 -0.3380 behind XOR 0.0172 DAI 0.6550 both 0.0022 ahead both 0.1067 purchases 633 unsold lots 27 worth marked 27.5 {'orders': 1256, 'slow': 421, 'status filled': 1239, 'status pending': 8, 'status failed': 9}
+   forced sale {'pending': 8, 'pending quote hour 334': 8, 'free': 19} {'pending': 7.873, 'mk pending': -0.747, 'free': 17.89, 'mk free': -0.985} schedule-starts 19 most wallets together 2 wallets sharing 16
+hourly fast schedules 2 {(10, 'normal', 50, 50), (5, 'normal', 50, 50)} sessions 150
+   spendable +0.0393 [-0.0392,+0.1178] marked +0.0588 [-0.0067,+0.1243] worst5 -0.4303 behind XOR 0.0267 DAI 0.6733 both 0.0000 ahead both 0.1133 purchases 64 unsold lots 3 worth marked 2.92 {'orders': 125, 'slow': 0, 'status filled': 125}
+   distinct purchase hours 27 starts 7
+hourly life414 schedules 24  sessions 1800
+   spendable +0.0229 [-0.0359,+0.0817] marked +0.0389 [+0.0011,+0.0767] worst5 -0.3786 behind XOR 0.0161 DAI 0.6589 both 0.0000 ahead both 0.1089 purchases 534 unsold lots 26 worth marked 28.75 {'orders': 1042, 'slow': 193, 'status filled': 1042}
+hourly stopped schedules 24  sessions 1800
+   spendable -0.0550 [-0.1058,-0.0042] marked +0.0254 [-0.0081,+0.0590] worst5 -1.2623 behind XOR 0.0661 DAI 0.6733 both 0.0428 ahead both 0.0739 purchases 412 unsold lots 119 worth marked 144.72 {'orders': 705, 'slow': 120, 'status filled': 705}
+   unsold {'stopped after a slow purchase': 69, 'stopped otherwise': 50}
+persistent archived schedules 24  sessions 1800
+   spendable +0.0373 [-0.0149,+0.0894] marked +0.0477 [-0.0001,+0.0955] worst5 -0.2232 behind XOR 0.0106 DAI 0.6550 both 0.0000 ahead both 0.0922 purchases 524 unsold lots 19 worth marked 18.72 {'orders': 1034, 'slow': 348, 'status filled': 1029, 'status failed': 5}
+   forced sale {'free': 19} {'free': 17.75, 'mk free': -0.973} schedule-starts 19 most wallets together 1 wallets sharing 0
+persistent fast schedules 2 {(10, 'normal', 50, 50), (5, 'normal', 50, 50)} sessions 150
+   spendable +0.0360 [-0.0413,+0.1132] marked +0.0555 [-0.0110,+0.1219] worst5 -0.3983 behind XOR 0.0200 DAI 0.6733 both 0.0000 ahead both 0.0733 purchases 50 unsold lots 3 worth marked 2.92 {'orders': 97, 'slow': 0, 'status filled': 97}
+   distinct purchase hours 20 starts 7
+persistent life414 schedules 24  sessions 1800
+   spendable +0.0230 [-0.0285,+0.0745] marked +0.0360 [+0.0005,+0.0716] worst5 -0.3058 behind XOR 0.0122 DAI 0.6594 both 0.0000 ahead both 0.0856 purchases 424 unsold lots 22 worth marked 23.45 {'orders': 826, 'slow': 162, 'status filled': 826}
+persistent stopped schedules 24  sessions 1800
+   spendable -0.0453 [-0.0854,-0.0051] marked +0.0261 [-0.0092,+0.0614] worst5 -1.2447 behind XOR 0.0578 DAI 0.6744 both 0.0367 ahead both 0.0528 purchases 339 unsold lots 104 worth marked 128.51 {'orders': 574, 'slow': 101, 'status filled': 574}
+   unsold {'stopped after a slow purchase': 60, 'stopped otherwise': 44}
+archived receipts by delay (s) {'<=90': 835, '<3600': 235, '<=414': 157, '3600': 29} {'mixed'}
+staying out behind DAI 7 of 10
+### cells
+Counter({'primary': 48, 'normal': 4, 'slow': 4, 'hour': 4, 'rolling': 4})
+hourly
+   fast depth 50 haircut 50 schedules 2 sessions 150 spendable +0.0393 [-0.0392,+0.1178] marked +0.0588 [-0.0067,+0.1243]
+   archived depth 50 haircut 50 schedules 6 sessions 450 spendable +0.0256 [-0.0385,+0.0897] marked +0.0460 [-0.0019,+0.0938]
+   archived depth 100 haircut 50 schedules 6 sessions 450 spendable +0.0439 [-0.0164,+0.1042] marked +0.0528 [+0.0006,+0.1049]
+   archived depth 50 haircut 25 schedules 6 sessions 450 spendable +0.0266 [-0.0383,+0.0914] marked +0.0470 [-0.0023,+0.0964]
+   archived depth 100 haircut 25 schedules 6 sessions 450 spendable +0.0484 [-0.0141,+0.1108] marked +0.0597 [+0.0042,+0.1152]
+   stopped depth 50 haircut 50 schedules 6 sessions 450 spendable -0.0657 [-0.1361,+0.0047] marked +0.0211 [-0.0138,+0.0559]
+   stopped depth 100 haircut 50 schedules 6 sessions 450 spendable -0.0463 [-0.0861,-0.0065] marked +0.0280 [-0.0054,+0.0614]
+   stopped depth 50 haircut 25 schedules 6 sessions 450 spendable -0.0573 [-0.1099,-0.0046] marked +0.0232 [-0.0094,+0.0559]
+   stopped depth 100 haircut 25 schedules 6 sessions 450 spendable -0.0506 [-0.0944,-0.0068] marked +0.0295 [-0.0044,+0.0634]
+persistent
+   fast depth 50 haircut 50 schedules 2 sessions 150 spendable +0.0360 [-0.0413,+0.1132] marked +0.0555 [-0.0110,+0.1219]
+   archived depth 50 haircut 50 schedules 6 sessions 450 spendable +0.0260 [-0.0259,+0.0779] marked +0.0414 [-0.0020,+0.0847]
+   archived depth 100 haircut 50 schedules 6 sessions 450 spendable +0.0457 [-0.0075,+0.0990] marked +0.0499 [-0.0006,+0.1004]
+   archived depth 50 haircut 25 schedules 6 sessions 450 spendable +0.0275 [-0.0250,+0.0799] marked +0.0429 [-0.0016,+0.0874]
+   archived depth 100 haircut 25 schedules 6 sessions 450 spendable +0.0499 [-0.0053,+0.1051] marked +0.0565 [+0.0028,+0.1103]
+   stopped depth 50 haircut 50 schedules 6 sessions 450 spendable -0.0557 [-0.1095,-0.0018] marked +0.0225 [-0.0115,+0.0565]
+   stopped depth 100 haircut 50 schedules 6 sessions 450 spendable -0.0384 [-0.0715,-0.0053] marked +0.0281 [-0.0085,+0.0647]
+   stopped depth 50 haircut 25 schedules 6 sessions 450 spendable -0.0496 [-0.0959,-0.0033] marked +0.0246 [-0.0089,+0.0582]
+   stopped depth 100 haircut 25 schedules 6 sessions 450 spendable -0.0374 [-0.0703,-0.0046] marked +0.0293 [-0.0078,+0.0664]

@@ -91,11 +91,22 @@ before awaits, validated as bounded plain own-data, and written once. The return
 the producer completes; duplicate names or rejected retention poison the attempt even if caught by
 the producer. All started writes settle before the completed or failed marker is written.
 
+For a new market state and its valuation, the archive reader can call
+`sink.retainEvidencePair(stateName, state, valuationName, valuation)`. Both inputs are
+detached and charged to the same limits before the call returns its promise. The two private
+files can be written and synced concurrently. The store waits for the first publication and
+directory sync before linking the valuation. It returns ordered receipts after both writes
+settle. Failure can leave the raw state alone. A failed first publication prevents the
+valuation from being linked. Single-record sinks still publish sequentially.
+
 Raw SHA256 uses UTF-8 canonical JSON: recursively sorted own object keys, ordered arrays, and
 `JSON.stringify` primitives, with no final newline. `bytes` counts those payload bytes only. This is
 the same encoding as `goalQualificationDigest`; the raw copier permits longer metadata strings
 within the overall byte bound. Accessors, sparse arrays, symbols, non-plain objects, undefined and
 unsafe numeric values are rejected. Canonical raw wrappers also bind name and exact request digest.
+The writer reuses the detached payload's canonical bytes and accounts for the outer object,
+its four strings and the additional level of nesting before opening a file. Reopening a study
+still validates the full on-disk wrapper independently.
 The completed manifest includes the sorted receipt descriptors and their digest.
 
 Bounds are 16,000 raw files and 512 MiB of canonical raw payload per episode; each raw wrapper is at

@@ -1,0 +1,4552 @@
+[
+  {
+    "scenario": "direct",
+    "daily": false,
+    "scheduled": 14,
+    "refused": 4,
+    "total": {
+      "accounts": 10,
+      "better": 1,
+      "worse": 2,
+      "cashDeltaXor": "0.944740780428449051",
+      "closedCashDeltaXor": "0.944740780428449051",
+      "unfinishedCashDeltaXor": "0",
+      "feeOnlyDelta": 0,
+      "fillDelta": 0,
+      "failureDelta": 0,
+      "idleDelta": 0,
+      "unsoldDelta": 0,
+      "waitDrawdownBps": 421,
+      "bidDrawdownBps": 411
+    },
+    "firstOutcome": {
+      "idle->idle": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "filled->filled": {
+        "accounts": 5,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.020205570828302824",
+        "closedCashDeltaXor": "-0.020205570828302824",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 421,
+        "bidDrawdownBps": 411
+      },
+      "idle->filled": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "1.15677965121995535",
+        "closedCashDeltaXor": "1.15677965121995535",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 4,
+        "failureDelta": 0,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 310
+      },
+      "filled->idle": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.191833299963203475",
+        "closedCashDeltaXor": "-0.191833299963203475",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": -4,
+        "failureDelta": 0,
+        "idleDelta": 1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 0
+      }
+    },
+    "firstAttempt": {
+      "neither": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.020205570828302824",
+        "closedCashDeltaXor": "-0.020205570828302824",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 421,
+        "bidDrawdownBps": 411
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "1.15677965121995535",
+        "closedCashDeltaXor": "1.15677965121995535",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 4,
+        "failureDelta": 0,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 310
+      },
+      "lost": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.191833299963203475",
+        "closedCashDeltaXor": "-0.191833299963203475",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": -4,
+        "failureDelta": 0,
+        "idleDelta": 1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 0
+      },
+      "same": {
+        "accounts": 4,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 294,
+        "bidDrawdownBps": 294
+      }
+    },
+    "firstPurchase": {
+      "neither": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.020205570828302824",
+        "closedCashDeltaXor": "-0.020205570828302824",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 421,
+        "bidDrawdownBps": 411
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "1.15677965121995535",
+        "closedCashDeltaXor": "1.15677965121995535",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 4,
+        "failureDelta": 0,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 310
+      },
+      "lost": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.191833299963203475",
+        "closedCashDeltaXor": "-0.191833299963203475",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": -4,
+        "failureDelta": 0,
+        "idleDelta": 1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 0
+      },
+      "same": {
+        "accounts": 4,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 294,
+        "bidDrawdownBps": 294
+      }
+    },
+    "firstExit": {
+      "neither": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "earlier": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.020205570828302824",
+        "closedCashDeltaXor": "-0.020205570828302824",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 421,
+        "bidDrawdownBps": 411
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "1.15677965121995535",
+        "closedCashDeltaXor": "1.15677965121995535",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 4,
+        "failureDelta": 0,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 310
+      },
+      "lost": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.191833299963203475",
+        "closedCashDeltaXor": "-0.191833299963203475",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": -4,
+        "failureDelta": 0,
+        "idleDelta": 1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 0
+      },
+      "same": {
+        "accounts": 4,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 294,
+        "bidDrawdownBps": 294
+      }
+    },
+    "paidBuys": {
+      "common": 0,
+      "removed": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      },
+      "introduced": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      }
+    },
+    "paidSales": {
+      "common": 0,
+      "removed": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      },
+      "introduced": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      }
+    },
+    "omitFirstQuote": {
+      "positive": 7,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T02:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-03T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-19T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.212038870791506299",
+          "fillDelta": -4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-30T23:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.136574080391652526",
+          "fillDelta": 4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-09-12T18:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        }
+      ]
+    },
+    "omitPurchase": {
+      "positive": 13,
+      "negative": 2,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T02:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-03T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-05T08:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-06T01:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-09T14:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-19T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.212038870791506299",
+          "fillDelta": -4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-23T01:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.212038870791506299",
+          "fillDelta": -4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-30T23:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.136574080391652526",
+          "fillDelta": 4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-06T13:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.136574080391652526",
+          "fillDelta": 4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-09-12T18:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T21:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-05T22:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        }
+      ]
+    },
+    "omitSale": {
+      "positive": 13,
+      "negative": 2,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-04T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-05T05:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-05T17:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-06T10:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-09T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.964946351256751875",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-20T13:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.212038870791506299",
+          "fillDelta": -4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-25T16:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.212038870791506299",
+          "fillDelta": -4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-03T10:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.136574080391652526",
+          "fillDelta": 4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-08T15:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.136574080391652526",
+          "fillDelta": 4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-23T12:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-08-05T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-09-13T18:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T09:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-05T02:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-08T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.944740780428449051",
+          "fillDelta": 0,
+          "failureDelta": 0
+        }
+      ]
+    },
+    "omitFailedReceipt": {
+      "positive": 0,
+      "negative": 0,
+      "tied": 0,
+      "rows": []
+    }
+  },
+  {
+    "scenario": "direct",
+    "daily": true,
+    "scheduled": 177,
+    "refused": 60,
+    "total": {
+      "accounts": 117,
+      "better": 13,
+      "worse": 19,
+      "cashDeltaXor": "9.16547084280426624",
+      "closedCashDeltaXor": "9.16547084280426624",
+      "unfinishedCashDeltaXor": "0",
+      "feeOnlyDelta": 0,
+      "fillDelta": 26,
+      "failureDelta": 0,
+      "idleDelta": -4,
+      "unsoldDelta": 0,
+      "waitDrawdownBps": 421,
+      "bidDrawdownBps": 445
+    },
+    "firstOutcome": {
+      "idle->idle": {
+        "accounts": 42,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "filled->filled": {
+        "accounts": 59,
+        "better": 3,
+        "worse": 13,
+        "cashDeltaXor": "-0.550144211316156238",
+        "closedCashDeltaXor": "-0.550144211316156238",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 2,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 421,
+        "bidDrawdownBps": 445
+      },
+      "idle->filled": {
+        "accounts": 10,
+        "better": 10,
+        "worse": 0,
+        "cashDeltaXor": "10.631777776471702462",
+        "closedCashDeltaXor": "10.631777776471702462",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 42,
+        "failureDelta": 0,
+        "idleDelta": -10,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 310
+      },
+      "filled->idle": {
+        "accounts": 6,
+        "better": 0,
+        "worse": 6,
+        "cashDeltaXor": "-0.916162722351279984",
+        "closedCashDeltaXor": "-0.916162722351279984",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": -18,
+        "failureDelta": 0,
+        "idleDelta": 6,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 0
+      }
+    },
+    "firstAttempt": {
+      "neither": {
+        "accounts": 42,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 12,
+        "better": 2,
+        "worse": 10,
+        "cashDeltaXor": "-0.18200484470846506",
+        "closedCashDeltaXor": "-0.18200484470846506",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 421,
+        "bidDrawdownBps": 411
+      },
+      "same": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 373,
+        "bidDrawdownBps": 373
+      },
+      "gained": {
+        "accounts": 10,
+        "better": 10,
+        "worse": 0,
+        "cashDeltaXor": "10.631777776471702462",
+        "closedCashDeltaXor": "10.631777776471702462",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 42,
+        "failureDelta": 0,
+        "idleDelta": -10,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 310
+      },
+      "resized": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 3,
+        "cashDeltaXor": "-0.493365001559601974",
+        "closedCashDeltaXor": "-0.493365001559601974",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 445
+      },
+      "lost": {
+        "accounts": 6,
+        "better": 0,
+        "worse": 6,
+        "cashDeltaXor": "-0.916162722351279984",
+        "closedCashDeltaXor": "-0.916162722351279984",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": -18,
+        "failureDelta": 0,
+        "idleDelta": 6,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 0
+      },
+      "earlier": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.125225634951910796",
+        "closedCashDeltaXor": "0.125225634951910796",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 2,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 350,
+        "bidDrawdownBps": 370
+      }
+    },
+    "firstPurchase": {
+      "neither": {
+        "accounts": 42,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 12,
+        "better": 2,
+        "worse": 10,
+        "cashDeltaXor": "-0.18200484470846506",
+        "closedCashDeltaXor": "-0.18200484470846506",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 421,
+        "bidDrawdownBps": 411
+      },
+      "same": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 373,
+        "bidDrawdownBps": 373
+      },
+      "gained": {
+        "accounts": 10,
+        "better": 10,
+        "worse": 0,
+        "cashDeltaXor": "10.631777776471702462",
+        "closedCashDeltaXor": "10.631777776471702462",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 42,
+        "failureDelta": 0,
+        "idleDelta": -10,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 310
+      },
+      "resized": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 3,
+        "cashDeltaXor": "-0.493365001559601974",
+        "closedCashDeltaXor": "-0.493365001559601974",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 445
+      },
+      "lost": {
+        "accounts": 6,
+        "better": 0,
+        "worse": 6,
+        "cashDeltaXor": "-0.916162722351279984",
+        "closedCashDeltaXor": "-0.916162722351279984",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": -18,
+        "failureDelta": 0,
+        "idleDelta": 6,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 0
+      },
+      "earlier": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.125225634951910796",
+        "closedCashDeltaXor": "0.125225634951910796",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 2,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 350,
+        "bidDrawdownBps": 370
+      }
+    },
+    "firstExit": {
+      "neither": {
+        "accounts": 42,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "earlier": {
+        "accounts": 11,
+        "better": 1,
+        "worse": 10,
+        "cashDeltaXor": "-0.05879503259767439",
+        "closedCashDeltaXor": "-0.05879503259767439",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 2,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 421,
+        "bidDrawdownBps": 411
+      },
+      "same": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 373,
+        "bidDrawdownBps": 373
+      },
+      "gained": {
+        "accounts": 10,
+        "better": 10,
+        "worse": 0,
+        "cashDeltaXor": "10.631777776471702462",
+        "closedCashDeltaXor": "10.631777776471702462",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 42,
+        "failureDelta": 0,
+        "idleDelta": -10,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 310
+      },
+      "resized": {
+        "accounts": 3,
+        "better": 2,
+        "worse": 1,
+        "cashDeltaXor": "-0.004724992663093356",
+        "closedCashDeltaXor": "-0.004724992663093356",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 253,
+        "bidDrawdownBps": 251
+      },
+      "lost": {
+        "accounts": 6,
+        "better": 0,
+        "worse": 6,
+        "cashDeltaXor": "-0.916162722351279984",
+        "closedCashDeltaXor": "-0.916162722351279984",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": -18,
+        "failureDelta": 0,
+        "idleDelta": 6,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 2,
+        "better": 0,
+        "worse": 2,
+        "cashDeltaXor": "-0.486624186055388492",
+        "closedCashDeltaXor": "-0.486624186055388492",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 259,
+        "bidDrawdownBps": 445
+      }
+    },
+    "paidBuys": {
+      "common": 0,
+      "removed": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      },
+      "introduced": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      }
+    },
+    "paidSales": {
+      "common": 0,
+      "removed": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      },
+      "introduced": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      }
+    },
+    "omitFirstQuote": {
+      "positive": 18,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T02:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "9.349491510353851426",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-03T04:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "9.349491510353851426",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-04T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-06T02:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-09T14:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-19T20:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "-1.466306933667436222",
+          "fillDelta": -16,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-30T23:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "10.08635855781863958",
+          "fillDelta": 44,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-02T16:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "9.163455019963146114",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-06T13:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-13T01:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "9.652095028859654732",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-23T01:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-24T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.040245207852355444",
+          "fillDelta": 24,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-24T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.040245207852355444",
+          "fillDelta": 24,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-25T03:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-09-12T18:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T01:00:00.000Z",
+          "removed": 7,
+          "scheduled": 170,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        }
+      ]
+    },
+    "omitPurchase": {
+      "positive": 30,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T02:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "9.349491510353851426",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-03T04:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "9.349491510353851426",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-04T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-05T08:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "9.325014849322066408",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-06T01:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "9.305917559091673415",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-06T02:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-06T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.184568133034659233",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-09T12:00:00.000Z",
+          "removed": 4,
+          "scheduled": 173,
+          "cashDeltaXor": "9.22620355637637195",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-09T14:00:00.000Z",
+          "removed": 6,
+          "scheduled": 171,
+          "cashDeltaXor": "9.226087555289174712",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-19T20:00:00.000Z",
+          "removed": 13,
+          "scheduled": 164,
+          "cashDeltaXor": "-1.466306933667436222",
+          "fillDelta": -16,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-21T23:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "3.29710890551662694",
+          "fillDelta": -4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-23T01:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "8.00869119158431089",
+          "fillDelta": 22,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-24T23:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "3.29710890551662694",
+          "fillDelta": -4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-30T23:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "10.08635855781863958",
+          "fillDelta": 44,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-02T16:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "9.163455019963146114",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-06T13:00:00.000Z",
+          "removed": 4,
+          "scheduled": 173,
+          "cashDeltaXor": "9.740970742693876665",
+          "fillDelta": 38,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-13T01:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "9.652095028859654732",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-23T01:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-23T14:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-24T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.040245207852355444",
+          "fillDelta": 24,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-24T19:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "9.040245207852355444",
+          "fillDelta": 24,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-25T02:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-25T03:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-29T21:00:00.000Z",
+          "removed": 4,
+          "scheduled": 173,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-09-12T18:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T01:00:00.000Z",
+          "removed": 7,
+          "scheduled": 170,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T21:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-05T22:00:00.000Z",
+          "removed": 6,
+          "scheduled": 171,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        }
+      ]
+    },
+    "omitSale": {
+      "positive": 31,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-04T07:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "9.349491510353851426",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-04T13:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-05T05:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "9.349491510353851426",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-05T17:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "9.325014849322066408",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-06T08:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-06T10:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "9.325014849322066408",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-09T20:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "9.286820268861280422",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-20T00:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-20T02:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-20T13:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "-1.466306933667436222",
+          "fillDelta": -16,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-24T20:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "3.29710890551662694",
+          "fillDelta": -4,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-25T16:00:00.000Z",
+          "removed": 6,
+          "scheduled": 171,
+          "cashDeltaXor": "2.14032925429667159",
+          "fillDelta": -8,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-03T10:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "10.08635855781863958",
+          "fillDelta": 44,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-08T15:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "9.740970742693876665",
+          "fillDelta": 38,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-09T15:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-14T14:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "9.652095028859654732",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-20T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.407349086190622977",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-21T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.410216785473297995",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-23T12:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-23T20:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-24T16:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.040245207852355444",
+          "fillDelta": 24,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-25T17:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-25T18:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-25T22:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.040245207852355444",
+          "fillDelta": 24,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-26T09:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "9.040245207852355444",
+          "fillDelta": 24,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-30T17:00:00.000Z",
+          "removed": 4,
+          "scheduled": 173,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-08-05T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-08-05T06:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-09-13T18:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-02T09:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-05T02:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-12-08T20:00:00.000Z",
+          "removed": 6,
+          "scheduled": 171,
+          "cashDeltaXor": "9.16547084280426624",
+          "fillDelta": 26,
+          "failureDelta": 0
+        }
+      ]
+    },
+    "omitFailedReceipt": {
+      "positive": 0,
+      "negative": 0,
+      "tied": 0,
+      "rows": []
+    }
+  },
+  {
+    "scenario": "delay",
+    "daily": false,
+    "scheduled": 14,
+    "refused": 4,
+    "total": {
+      "accounts": 10,
+      "better": 1,
+      "worse": 2,
+      "cashDeltaXor": "0.962072480207926527",
+      "closedCashDeltaXor": "-0.062927519792073473",
+      "unfinishedCashDeltaXor": "1.025",
+      "feeOnlyDelta": 2,
+      "fillDelta": -3,
+      "failureDelta": 1,
+      "idleDelta": 0,
+      "unsoldDelta": -1,
+      "waitDrawdownBps": 593,
+      "bidDrawdownBps": 345
+    },
+    "firstOutcome": {
+      "idle->idle": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "filled->failed": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.162948132381780799",
+        "closedCashDeltaXor": "-0.062927519792073473",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -2,
+        "failureDelta": 1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 263,
+        "bidDrawdownBps": 101
+      },
+      "idle->failed": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.100020612589707326",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": 0,
+        "failureDelta": 1,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 101
+      },
+      "filled->idle": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "1.225041225179414652",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "1.225041225179414652",
+        "feeOnlyDelta": 0,
+        "fillDelta": -1,
+        "failureDelta": -1,
+        "idleDelta": 1,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 0
+      },
+      "filled->filled": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 345,
+        "bidDrawdownBps": 345
+      },
+      "failed->failed": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 101
+      }
+    },
+    "firstAttempt": {
+      "neither": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.162948132381780799",
+        "closedCashDeltaXor": "-0.062927519792073473",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -2,
+        "failureDelta": 1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 263,
+        "bidDrawdownBps": 101
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.100020612589707326",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": 0,
+        "failureDelta": 1,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "1.225041225179414652",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "1.225041225179414652",
+        "feeOnlyDelta": 0,
+        "fillDelta": -1,
+        "failureDelta": -1,
+        "idleDelta": 1,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 0
+      },
+      "same": {
+        "accounts": 4,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 345,
+        "bidDrawdownBps": 345
+      }
+    },
+    "firstPurchase": {
+      "neither": {
+        "accounts": 5,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.100020612589707326",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": 0,
+        "failureDelta": 1,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 2,
+        "better": 1,
+        "worse": 1,
+        "cashDeltaXor": "1.062093092797633853",
+        "closedCashDeltaXor": "-0.062927519792073473",
+        "unfinishedCashDeltaXor": "1.125020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -3,
+        "failureDelta": 0,
+        "idleDelta": 1,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 101
+      },
+      "same": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 345,
+        "bidDrawdownBps": 345
+      }
+    },
+    "firstExit": {
+      "neither": {
+        "accounts": 6,
+        "better": 1,
+        "worse": 1,
+        "cashDeltaXor": "1.125020612589707326",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "1.125020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -1,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.162948132381780799",
+        "closedCashDeltaXor": "-0.062927519792073473",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -2,
+        "failureDelta": 1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 263,
+        "bidDrawdownBps": 101
+      },
+      "same": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 345,
+        "bidDrawdownBps": 345
+      }
+    },
+    "paidBuys": {
+      "common": 1,
+      "removed": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      },
+      "introduced": {
+        "count": 2,
+        "feesXor": "0.200041225179414652",
+        "distinctHours": 2
+      }
+    },
+    "paidSales": {
+      "common": 1,
+      "removed": {
+        "count": 1,
+        "feesXor": "0.100020612589707326",
+        "distinctHours": 1
+      },
+      "introduced": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      }
+    },
+    "omitFirstQuote": {
+      "positive": 7,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T02:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-03T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-19T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.062093092797633853",
+          "fillDelta": -3,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-30T23:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.262968744971488125",
+          "fillDelta": -2,
+          "failureDelta": 2
+        },
+        {
+          "hourUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        },
+        {
+          "hourUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        },
+        {
+          "hourUtc": "2026-09-12T18:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        },
+        {
+          "hourUtc": "2026-12-02T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        }
+      ]
+    },
+    "omitPurchase": {
+      "positive": 4,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T03:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-01T00:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.262968744971488125",
+          "fillDelta": -2,
+          "failureDelta": 2
+        },
+        {
+          "hourUtc": "2026-07-22T08:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        },
+        {
+          "hourUtc": "2026-09-12T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        },
+        {
+          "hourUtc": "2026-12-02T08:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        }
+      ]
+    },
+    "omitSale": {
+      "positive": 4,
+      "negative": 0,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T08:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-22T18:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        },
+        {
+          "hourUtc": "2026-09-14T14:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        },
+        {
+          "hourUtc": "2026-12-02T10:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        }
+      ]
+    },
+    "omitFailedReceipt": {
+      "positive": 4,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T05:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-19T21:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.062093092797633853",
+          "fillDelta": -3,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-03T11:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.262968744971488125",
+          "fillDelta": -2,
+          "failureDelta": 2
+        },
+        {
+          "hourUtc": "2026-08-03T17:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        },
+        {
+          "hourUtc": "2026-09-13T09:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.962072480207926527",
+          "fillDelta": -3,
+          "failureDelta": 1
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "scheduled": 177,
+    "refused": 60,
+    "total": {
+      "accounts": 117,
+      "better": 7,
+      "worse": 22,
+      "cashDeltaXor": "4.631630286967699207",
+      "closedCashDeltaXor": "-0.618184199724934859",
+      "unfinishedCashDeltaXor": "5.249814486692634066",
+      "feeOnlyDelta": 21,
+      "fillDelta": -24,
+      "failureDelta": 17,
+      "idleDelta": -6,
+      "unsoldDelta": -6,
+      "waitDrawdownBps": 593,
+      "bidDrawdownBps": 596
+    },
+    "firstOutcome": {
+      "idle->idle": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "filled->failed": {
+        "accounts": 10,
+        "better": 0,
+        "worse": 10,
+        "cashDeltaXor": "-1.62948132381780799",
+        "closedCashDeltaXor": "-0.62927519792073473",
+        "unfinishedCashDeltaXor": "-1.00020612589707326",
+        "feeOnlyDelta": 10,
+        "fillDelta": -20,
+        "failureDelta": 10,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 263,
+        "bidDrawdownBps": 101
+      },
+      "filled->filled": {
+        "accounts": 35,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 596
+      },
+      "failed->failed": {
+        "accounts": 10,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 101
+      },
+      "idle->failed": {
+        "accounts": 12,
+        "better": 0,
+        "worse": 12,
+        "cashDeltaXor": "-1.200247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-1.200247351076487912",
+        "feeOnlyDelta": 12,
+        "fillDelta": 0,
+        "failureDelta": 12,
+        "idleDelta": -12,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 101
+      },
+      "filled->idle": {
+        "accounts": 6,
+        "better": 6,
+        "worse": 0,
+        "cashDeltaXor": "7.350247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "7.350247351076487912",
+        "feeOnlyDelta": 0,
+        "fillDelta": -6,
+        "failureDelta": -6,
+        "idleDelta": 6,
+        "unsoldDelta": -6,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 0
+      },
+      "failed->filled": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.111111610785507197",
+        "closedCashDeltaXor": "0.011090998195799871",
+        "unfinishedCashDeltaXor": "0.100020612589707326",
+        "feeOnlyDelta": -1,
+        "fillDelta": 2,
+        "failureDelta": 1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 520
+      }
+    },
+    "firstAttempt": {
+      "neither": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 12,
+        "better": 0,
+        "worse": 10,
+        "cashDeltaXor": "-1.62948132381780799",
+        "closedCashDeltaXor": "-0.62927519792073473",
+        "unfinishedCashDeltaXor": "-1.00020612589707326",
+        "feeOnlyDelta": 10,
+        "fillDelta": -20,
+        "failureDelta": 10,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 596
+      },
+      "same": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 572,
+        "bidDrawdownBps": 572
+      },
+      "gained": {
+        "accounts": 12,
+        "better": 0,
+        "worse": 12,
+        "cashDeltaXor": "-1.200247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-1.200247351076487912",
+        "feeOnlyDelta": 12,
+        "fillDelta": 0,
+        "failureDelta": 12,
+        "idleDelta": -12,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 6,
+        "better": 6,
+        "worse": 0,
+        "cashDeltaXor": "7.350247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "7.350247351076487912",
+        "feeOnlyDelta": 0,
+        "fillDelta": -6,
+        "failureDelta": -6,
+        "idleDelta": 6,
+        "unsoldDelta": -6,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 0
+      },
+      "earlier": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.111111610785507197",
+        "closedCashDeltaXor": "0.011090998195799871",
+        "unfinishedCashDeltaXor": "0.100020612589707326",
+        "feeOnlyDelta": -1,
+        "fillDelta": 2,
+        "failureDelta": 1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 520
+      }
+    },
+    "firstPurchase": {
+      "neither": {
+        "accounts": 65,
+        "better": 0,
+        "worse": 12,
+        "cashDeltaXor": "-1.200247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-1.200247351076487912",
+        "feeOnlyDelta": 12,
+        "fillDelta": 0,
+        "failureDelta": 12,
+        "idleDelta": -12,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 16,
+        "better": 6,
+        "worse": 10,
+        "cashDeltaXor": "5.720766027258679922",
+        "closedCashDeltaXor": "-0.62927519792073473",
+        "unfinishedCashDeltaXor": "6.350041225179414652",
+        "feeOnlyDelta": 10,
+        "fillDelta": -26,
+        "failureDelta": 4,
+        "idleDelta": 6,
+        "unsoldDelta": -6,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 101
+      },
+      "same": {
+        "accounts": 33,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 572,
+        "bidDrawdownBps": 572
+      },
+      "later": {
+        "accounts": 2,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 596
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.111111610785507197",
+        "closedCashDeltaXor": "0.011090998195799871",
+        "unfinishedCashDeltaXor": "0.100020612589707326",
+        "feeOnlyDelta": -1,
+        "fillDelta": 2,
+        "failureDelta": 1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 520
+      }
+    },
+    "firstExit": {
+      "neither": {
+        "accounts": 74,
+        "better": 6,
+        "worse": 12,
+        "cashDeltaXor": "6.15",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "6.15",
+        "feeOnlyDelta": 12,
+        "fillDelta": -6,
+        "failureDelta": 6,
+        "idleDelta": -6,
+        "unsoldDelta": -6,
+        "waitDrawdownBps": 593,
+        "bidDrawdownBps": 596
+      },
+      "lost": {
+        "accounts": 10,
+        "better": 0,
+        "worse": 10,
+        "cashDeltaXor": "-1.62948132381780799",
+        "closedCashDeltaXor": "-0.62927519792073473",
+        "unfinishedCashDeltaXor": "-1.00020612589707326",
+        "feeOnlyDelta": 10,
+        "fillDelta": -20,
+        "failureDelta": 10,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 263,
+        "bidDrawdownBps": 101
+      },
+      "same": {
+        "accounts": 32,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 572,
+        "bidDrawdownBps": 572
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.111111610785507197",
+        "closedCashDeltaXor": "0.011090998195799871",
+        "unfinishedCashDeltaXor": "0.100020612589707326",
+        "feeOnlyDelta": -1,
+        "fillDelta": 2,
+        "failureDelta": 1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 520
+      }
+    },
+    "paidBuys": {
+      "common": 10,
+      "removed": {
+        "count": 1,
+        "feesXor": "0.100020612589707326",
+        "distinctHours": 1
+      },
+      "introduced": {
+        "count": 22,
+        "feesXor": "2.200453476973561172",
+        "distinctHours": 2
+      }
+    },
+    "paidSales": {
+      "common": 7,
+      "removed": {
+        "count": 6,
+        "feesXor": "0.600123675538243956",
+        "distinctHours": 1
+      },
+      "introduced": {
+        "count": 2,
+        "feesXor": "0.200041225179414652",
+        "distinctHours": 2
+      }
+    },
+    "omitFirstQuote": {
+      "positive": 17,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T02:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.261111610785507197",
+          "fillDelta": -4,
+          "failureDelta": 7
+        },
+        {
+          "hourUtc": "2026-06-03T04:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.261111610785507197",
+          "fillDelta": -4,
+          "failureDelta": 7
+        },
+        {
+          "hourUtc": "2026-06-04T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-06-06T02:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-06-09T14:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-06-19T20:00:00.000Z",
+          "removed": 12,
+          "scheduled": 165,
+          "cashDeltaXor": "5.831877638044187119",
+          "fillDelta": -24,
+          "failureDelta": 5
+        },
+        {
+          "hourUtc": "2026-06-30T23:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "-2.718617064108788705",
+          "fillDelta": -18,
+          "failureDelta": 23
+        },
+        {
+          "hourUtc": "2026-07-02T16:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-13T01:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-23T01:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-24T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.52051867618219201",
+          "fillDelta": -26,
+          "failureDelta": 16
+        },
+        {
+          "hourUtc": "2026-07-24T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.52051867618219201",
+          "fillDelta": -26,
+          "failureDelta": 16
+        },
+        {
+          "hourUtc": "2026-07-25T03:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-09-12T18:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-12-02T01:00:00.000Z",
+          "removed": 7,
+          "scheduled": 170,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-12-02T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        }
+      ]
+    },
+    "omitPurchase": {
+      "positive": 12,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T03:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.261111610785507197",
+          "fillDelta": -4,
+          "failureDelta": 7
+        },
+        {
+          "hourUtc": "2026-06-04T05:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-06-06T03:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-01T00:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "-2.718617064108788705",
+          "fillDelta": -18,
+          "failureDelta": 23
+        },
+        {
+          "hourUtc": "2026-07-02T17:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-13T02:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-22T08:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-23T02:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-24T05:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.52051867618219201",
+          "fillDelta": -26,
+          "failureDelta": 16
+        },
+        {
+          "hourUtc": "2026-07-25T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-09-12T19:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-12-02T02:00:00.000Z",
+          "removed": 7,
+          "scheduled": 170,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-12-02T08:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        }
+      ]
+    },
+    "omitSale": {
+      "positive": 9,
+      "negative": 0,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T08:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.261111610785507197",
+          "fillDelta": -4,
+          "failureDelta": 7
+        },
+        {
+          "hourUtc": "2026-06-04T12:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-06-06T10:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-14T15:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-22T18:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-25T18:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-31T16:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.52051867618219201",
+          "fillDelta": -26,
+          "failureDelta": 16
+        },
+        {
+          "hourUtc": "2026-09-14T14:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-12-02T10:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        }
+      ]
+    },
+    "omitFailedReceipt": {
+      "positive": 9,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T05:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.261111610785507197",
+          "fillDelta": -4,
+          "failureDelta": 7
+        },
+        {
+          "hourUtc": "2026-06-09T15:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-06-19T21:00:00.000Z",
+          "removed": 12,
+          "scheduled": 165,
+          "cashDeltaXor": "5.831877638044187119",
+          "fillDelta": -24,
+          "failureDelta": 5
+        },
+        {
+          "hourUtc": "2026-07-03T11:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "-2.718617064108788705",
+          "fillDelta": -18,
+          "failureDelta": 23
+        },
+        {
+          "hourUtc": "2026-07-23T21:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-07-24T17:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.52051867618219201",
+          "fillDelta": -26,
+          "failureDelta": 16
+        },
+        {
+          "hourUtc": "2026-07-24T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.52051867618219201",
+          "fillDelta": -26,
+          "failureDelta": 16
+        },
+        {
+          "hourUtc": "2026-07-30T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.52051867618219201",
+          "fillDelta": -26,
+          "failureDelta": 16
+        },
+        {
+          "hourUtc": "2026-08-03T17:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        },
+        {
+          "hourUtc": "2026-09-13T09:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "4.631630286967699207",
+          "fillDelta": -24,
+          "failureDelta": 17
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "scheduled": 14,
+    "refused": 4,
+    "total": {
+      "accounts": 10,
+      "better": 1,
+      "worse": 2,
+      "cashDeltaXor": "0.710565964691644473",
+      "closedCashDeltaXor": "-0.314434035308355527",
+      "unfinishedCashDeltaXor": "1.025",
+      "feeOnlyDelta": 2,
+      "fillDelta": -3,
+      "failureDelta": -1,
+      "idleDelta": 0,
+      "unsoldDelta": -1,
+      "waitDrawdownBps": 666,
+      "bidDrawdownBps": 666
+    },
+    "firstOutcome": {
+      "idle->idle": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "filled->failed": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.414454647898062853",
+        "closedCashDeltaXor": "-0.314434035308355527",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -2,
+        "failureDelta": -1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 582,
+        "bidDrawdownBps": 101
+      },
+      "idle->failed": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.100020612589707326",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": 0,
+        "failureDelta": 1,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 101
+      },
+      "filled->idle": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "1.225041225179414652",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "1.225041225179414652",
+        "feeOnlyDelta": 0,
+        "fillDelta": -1,
+        "failureDelta": -1,
+        "idleDelta": 1,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 0
+      },
+      "filled->filled": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      },
+      "failed->failed": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 101
+      }
+    },
+    "firstAttempt": {
+      "neither": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.414454647898062853",
+        "closedCashDeltaXor": "-0.314434035308355527",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -2,
+        "failureDelta": -1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 582,
+        "bidDrawdownBps": 101
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.100020612589707326",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": 0,
+        "failureDelta": 1,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "1.225041225179414652",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "1.225041225179414652",
+        "feeOnlyDelta": 0,
+        "fillDelta": -1,
+        "failureDelta": -1,
+        "idleDelta": 1,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 0
+      },
+      "same": {
+        "accounts": 4,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      }
+    },
+    "firstPurchase": {
+      "neither": {
+        "accounts": 5,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.100020612589707326",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": 0,
+        "failureDelta": 1,
+        "idleDelta": -1,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 2,
+        "better": 1,
+        "worse": 1,
+        "cashDeltaXor": "0.810586577281351799",
+        "closedCashDeltaXor": "-0.314434035308355527",
+        "unfinishedCashDeltaXor": "1.125020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -3,
+        "failureDelta": -2,
+        "idleDelta": 1,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 101
+      },
+      "same": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      }
+    },
+    "firstExit": {
+      "neither": {
+        "accounts": 6,
+        "better": 1,
+        "worse": 1,
+        "cashDeltaXor": "1.125020612589707326",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "1.125020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -1,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 1,
+        "better": 0,
+        "worse": 1,
+        "cashDeltaXor": "-0.414454647898062853",
+        "closedCashDeltaXor": "-0.314434035308355527",
+        "unfinishedCashDeltaXor": "-0.100020612589707326",
+        "feeOnlyDelta": 1,
+        "fillDelta": -2,
+        "failureDelta": -1,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 582,
+        "bidDrawdownBps": 101
+      },
+      "same": {
+        "accounts": 3,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      }
+    },
+    "paidBuys": {
+      "common": 1,
+      "removed": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      },
+      "introduced": {
+        "count": 2,
+        "feesXor": "0.200041225179414652",
+        "distinctHours": 2
+      }
+    },
+    "paidSales": {
+      "common": 2,
+      "removed": {
+        "count": 3,
+        "feesXor": "0.300061837769121978",
+        "distinctHours": 3
+      },
+      "introduced": {
+        "count": 0,
+        "feesXor": "0",
+        "distinctHours": 0
+      }
+    },
+    "omitFirstQuote": {
+      "positive": 7,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T02:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-03T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-19T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.810586577281351799",
+          "fillDelta": -3,
+          "failureDelta": -2
+        },
+        {
+          "hourUtc": "2026-06-30T23:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.514475260487770179",
+          "fillDelta": -2,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-09-12T18:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-12-02T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        }
+      ]
+    },
+    "omitPurchase": {
+      "positive": 4,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T03:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-01T00:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.514475260487770179",
+          "fillDelta": -2,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-22T08:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-09-12T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-12-02T08:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        }
+      ]
+    },
+    "omitSale": {
+      "positive": 4,
+      "negative": 0,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-08T13:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-25T21:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-09-14T14:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-12-02T10:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        }
+      ]
+    },
+    "omitFailedReceipt": {
+      "positive": 7,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T05:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-03T11:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-05T06:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "1.125020612589707326",
+          "fillDelta": -1,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-06-19T21:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.810586577281351799",
+          "fillDelta": -3,
+          "failureDelta": -2
+        },
+        {
+          "hourUtc": "2026-07-03T11:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "-0.514475260487770179",
+          "fillDelta": -2,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-23T13:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-07-23T21:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        },
+        {
+          "hourUtc": "2026-08-03T17:00:00.000Z",
+          "removed": 1,
+          "scheduled": 13,
+          "cashDeltaXor": "0.710565964691644473",
+          "fillDelta": -3,
+          "failureDelta": -1
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "scheduled": 177,
+    "refused": 60,
+    "total": {
+      "accounts": 117,
+      "better": 8,
+      "worse": 21,
+      "cashDeltaXor": "4.122558772080448726",
+      "closedCashDeltaXor": "-2.77735877756072197",
+      "unfinishedCashDeltaXor": "6.899917549641170696",
+      "feeOnlyDelta": 21,
+      "fillDelta": -23,
+      "failureDelta": -6,
+      "idleDelta": -6,
+      "unsoldDelta": -7,
+      "waitDrawdownBps": 666,
+      "bidDrawdownBps": 666
+    },
+    "firstOutcome": {
+      "idle->idle": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "filled->failed": {
+        "accounts": 10,
+        "better": 1,
+        "worse": 9,
+        "cashDeltaXor": "-2.180009380723736373",
+        "closedCashDeltaXor": "-2.829906317775199743",
+        "unfinishedCashDeltaXor": "0.64989693705146337",
+        "feeOnlyDelta": 10,
+        "fillDelta": -19,
+        "failureDelta": -12,
+        "idleDelta": 0,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 582,
+        "bidDrawdownBps": 101
+      },
+      "filled->filled": {
+        "accounts": 35,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      },
+      "failed->failed": {
+        "accounts": 10,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 101
+      },
+      "idle->failed": {
+        "accounts": 12,
+        "better": 0,
+        "worse": 12,
+        "cashDeltaXor": "-1.200247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-1.200247351076487912",
+        "feeOnlyDelta": 12,
+        "fillDelta": 0,
+        "failureDelta": 12,
+        "idleDelta": -12,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 101
+      },
+      "filled->idle": {
+        "accounts": 6,
+        "better": 6,
+        "worse": 0,
+        "cashDeltaXor": "7.350247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "7.350247351076487912",
+        "feeOnlyDelta": 0,
+        "fillDelta": -6,
+        "failureDelta": -6,
+        "idleDelta": 6,
+        "unsoldDelta": -6,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 0
+      },
+      "failed->filled": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.152568152804185099",
+        "closedCashDeltaXor": "0.052547540214477773",
+        "unfinishedCashDeltaXor": "0.100020612589707326",
+        "feeOnlyDelta": -1,
+        "fillDelta": 2,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 511
+      }
+    },
+    "firstAttempt": {
+      "neither": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 0
+      },
+      "later": {
+        "accounts": 12,
+        "better": 1,
+        "worse": 9,
+        "cashDeltaXor": "-2.180009380723736373",
+        "closedCashDeltaXor": "-2.829906317775199743",
+        "unfinishedCashDeltaXor": "0.64989693705146337",
+        "feeOnlyDelta": 10,
+        "fillDelta": -19,
+        "failureDelta": -12,
+        "idleDelta": 0,
+        "unsoldDelta": -1,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 587
+      },
+      "same": {
+        "accounts": 43,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      },
+      "gained": {
+        "accounts": 12,
+        "better": 0,
+        "worse": 12,
+        "cashDeltaXor": "-1.200247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-1.200247351076487912",
+        "feeOnlyDelta": 12,
+        "fillDelta": 0,
+        "failureDelta": 12,
+        "idleDelta": -12,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 0,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 6,
+        "better": 6,
+        "worse": 0,
+        "cashDeltaXor": "7.350247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "7.350247351076487912",
+        "feeOnlyDelta": 0,
+        "fillDelta": -6,
+        "failureDelta": -6,
+        "idleDelta": 6,
+        "unsoldDelta": -6,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 0
+      },
+      "earlier": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.152568152804185099",
+        "closedCashDeltaXor": "0.052547540214477773",
+        "unfinishedCashDeltaXor": "0.100020612589707326",
+        "feeOnlyDelta": -1,
+        "fillDelta": 2,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 511
+      }
+    },
+    "firstPurchase": {
+      "neither": {
+        "accounts": 65,
+        "better": 0,
+        "worse": 12,
+        "cashDeltaXor": "-1.200247351076487912",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "-1.200247351076487912",
+        "feeOnlyDelta": 12,
+        "fillDelta": 0,
+        "failureDelta": 12,
+        "idleDelta": -12,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 101
+      },
+      "lost": {
+        "accounts": 16,
+        "better": 7,
+        "worse": 9,
+        "cashDeltaXor": "5.170237970352751539",
+        "closedCashDeltaXor": "-2.829906317775199743",
+        "unfinishedCashDeltaXor": "8.000144288127951282",
+        "feeOnlyDelta": 10,
+        "fillDelta": -25,
+        "failureDelta": -18,
+        "idleDelta": 6,
+        "unsoldDelta": -7,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 101
+      },
+      "same": {
+        "accounts": 33,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      },
+      "later": {
+        "accounts": 2,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 585,
+        "bidDrawdownBps": 587
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.152568152804185099",
+        "closedCashDeltaXor": "0.052547540214477773",
+        "unfinishedCashDeltaXor": "0.100020612589707326",
+        "feeOnlyDelta": -1,
+        "fillDelta": 2,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 511
+      }
+    },
+    "firstExit": {
+      "neither": {
+        "accounts": 80,
+        "better": 7,
+        "worse": 12,
+        "cashDeltaXor": "7.700082450358829304",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "7.700082450358829304",
+        "feeOnlyDelta": 13,
+        "fillDelta": -7,
+        "failureDelta": 3,
+        "idleDelta": -6,
+        "unsoldDelta": -7,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      },
+      "lost": {
+        "accounts": 9,
+        "better": 0,
+        "worse": 9,
+        "cashDeltaXor": "-3.730091831082565677",
+        "closedCashDeltaXor": "-2.829906317775199743",
+        "unfinishedCashDeltaXor": "-0.900185513307365934",
+        "feeOnlyDelta": 9,
+        "fillDelta": -18,
+        "failureDelta": -9,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 582,
+        "bidDrawdownBps": 101
+      },
+      "same": {
+        "accounts": 27,
+        "better": 0,
+        "worse": 0,
+        "cashDeltaXor": "0",
+        "closedCashDeltaXor": "0",
+        "unfinishedCashDeltaXor": "0",
+        "feeOnlyDelta": 0,
+        "fillDelta": 0,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 666,
+        "bidDrawdownBps": 666
+      },
+      "gained": {
+        "accounts": 1,
+        "better": 1,
+        "worse": 0,
+        "cashDeltaXor": "0.152568152804185099",
+        "closedCashDeltaXor": "0.052547540214477773",
+        "unfinishedCashDeltaXor": "0.100020612589707326",
+        "feeOnlyDelta": -1,
+        "fillDelta": 2,
+        "failureDelta": 0,
+        "idleDelta": 0,
+        "unsoldDelta": 0,
+        "waitDrawdownBps": 101,
+        "bidDrawdownBps": 511
+      }
+    },
+    "paidBuys": {
+      "common": 10,
+      "removed": {
+        "count": 1,
+        "feesXor": "0.100020612589707326",
+        "distinctHours": 1
+      },
+      "introduced": {
+        "count": 22,
+        "feesXor": "2.200453476973561172",
+        "distinctHours": 2
+      }
+    },
+    "paidSales": {
+      "common": 29,
+      "removed": {
+        "count": 28,
+        "feesXor": "2.800577152511805128",
+        "distinctHours": 5
+      },
+      "introduced": {
+        "count": 1,
+        "feesXor": "0.100020612589707326",
+        "distinctHours": 1
+      }
+    },
+    "omitFirstQuote": {
+      "positive": 17,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T02:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.302568152804185099",
+          "fillDelta": -4,
+          "failureDelta": 6
+        },
+        {
+          "hourUtc": "2026-06-03T04:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.302568152804185099",
+          "fillDelta": -4,
+          "failureDelta": 6
+        },
+        {
+          "hourUtc": "2026-06-04T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-06-06T02:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-06-09T14:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-06-19T20:00:00.000Z",
+          "removed": 12,
+          "scheduled": 165,
+          "cashDeltaXor": "5.322806123156936638",
+          "fillDelta": -23,
+          "failureDelta": -18
+        },
+        {
+          "hourUtc": "2026-06-30T23:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "-3.227688578996039186",
+          "fillDelta": -17,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-02T16:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-13T01:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-22T07:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-23T01:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-24T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "3.969990619276263627",
+          "fillDelta": -25,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-24T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "3.969990619276263627",
+          "fillDelta": -25,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-25T03:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-08-03T16:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-09-12T18:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-12-02T01:00:00.000Z",
+          "removed": 7,
+          "scheduled": 170,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-12-02T07:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        }
+      ]
+    },
+    "omitPurchase": {
+      "positive": 12,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T03:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.302568152804185099",
+          "fillDelta": -4,
+          "failureDelta": 6
+        },
+        {
+          "hourUtc": "2026-06-04T05:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-06-06T03:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-01T00:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "-3.227688578996039186",
+          "fillDelta": -17,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-02T17:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-13T02:00:00.000Z",
+          "removed": 5,
+          "scheduled": 172,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-22T08:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-23T02:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-24T05:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "3.969990619276263627",
+          "fillDelta": -25,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-25T04:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-09-12T19:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-12-02T02:00:00.000Z",
+          "removed": 7,
+          "scheduled": 170,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-12-02T08:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        }
+      ]
+    },
+    "omitSale": {
+      "positive": 14,
+      "negative": 0,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-04T12:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-06-06T10:00:00.000Z",
+          "removed": 2,
+          "scheduled": 175,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-06-08T13:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "7.852650603163014403",
+          "fillDelta": -5,
+          "failureDelta": 3
+        },
+        {
+          "hourUtc": "2026-07-20T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-21T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-25T21:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-25T23:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-27T00:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-27T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-29T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-31T14:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "3.969990619276263627",
+          "fillDelta": -25,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-31T16:00:00.000Z",
+          "removed": 6,
+          "scheduled": 171,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-09-14T14:00:00.000Z",
+          "removed": 3,
+          "scheduled": 174,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-12-02T10:00:00.000Z",
+          "removed": 8,
+          "scheduled": 169,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        }
+      ]
+    },
+    "omitFailedReceipt": {
+      "positive": 15,
+      "negative": 1,
+      "tied": 0,
+      "rows": [
+        {
+          "hourUtc": "2026-06-03T05:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.302568152804185099",
+          "fillDelta": -4,
+          "failureDelta": 6
+        },
+        {
+          "hourUtc": "2026-06-03T11:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.302568152804185099",
+          "fillDelta": -4,
+          "failureDelta": 6
+        },
+        {
+          "hourUtc": "2026-06-05T06:00:00.000Z",
+          "removed": 10,
+          "scheduled": 167,
+          "cashDeltaXor": "6.302568152804185099",
+          "fillDelta": -4,
+          "failureDelta": 6
+        },
+        {
+          "hourUtc": "2026-06-07T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "2.572476321721619422",
+          "fillDelta": -22,
+          "failureDelta": -3
+        },
+        {
+          "hourUtc": "2026-06-07T22:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "2.572476321721619422",
+          "fillDelta": -22,
+          "failureDelta": -3
+        },
+        {
+          "hourUtc": "2026-06-09T15:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-06-19T21:00:00.000Z",
+          "removed": 12,
+          "scheduled": 165,
+          "cashDeltaXor": "5.322806123156936638",
+          "fillDelta": -23,
+          "failureDelta": -18
+        },
+        {
+          "hourUtc": "2026-07-03T11:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "-3.227688578996039186",
+          "fillDelta": -17,
+          "failureDelta": 0
+        },
+        {
+          "hourUtc": "2026-07-23T13:00:00.000Z",
+          "removed": 11,
+          "scheduled": 166,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-23T21:00:00.000Z",
+          "removed": 12,
+          "scheduled": 165,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-24T17:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "3.969990619276263627",
+          "fillDelta": -25,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-24T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "3.969990619276263627",
+          "fillDelta": -25,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-25T19:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-28T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-07-30T20:00:00.000Z",
+          "removed": 1,
+          "scheduled": 176,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        },
+        {
+          "hourUtc": "2026-08-03T17:00:00.000Z",
+          "removed": 9,
+          "scheduled": 168,
+          "cashDeltaXor": "4.122558772080448726",
+          "fillDelta": -23,
+          "failureDelta": -6
+        }
+      ]
+    }
+  }
+]

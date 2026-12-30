@@ -52,48 +52,36 @@
         :asset-symbol="debtSymbol"
         is-formatted
       ></InfoLine>
-      <InfoLine
-        is-formatted
-        :label="t('networkFeeText')"
-        :label-tooltip="t('networkFeeTooltipText')"
-        :value="networkFeeFormatted"
-        :asset-symbol="xorSymbol"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
-      ></InfoLine>
+      <NetworkFeeLine :fee="networkFee" />
     </div>
   </DialogBase>
 </template>
 
 <script lang="ts" setup>
-import { Operation, FPNumber } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { Operation, FPNumber } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
-import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 import TokenInput from '@/components/shared/Input/TokenInput.vue';
 import SlippageTolerance from '@/components/shared/Settings/SlippageTolerance.vue';
 import ValueStatus from '@/components/shared/ValueStatusWrapper.vue';
-import { HundredNumber, ObjectInit, ZeroStringValue } from '@/consts';
-import { useFormattedAmount } from '@/composables/useFormattedAmount';
+import { HundredNumber, ZeroStringValue } from '@/consts';
+import NetworkFeeLine from '@/components/shared/NetworkFeeLine.vue';
+import { useDialogError } from '@/composables/useDialogError';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
 import { LtvTranslations } from '@/modules/vault/consts';
 import PrevNextInfoLine from '@/modules/vault/components/PrevNextInfoLine.vue';
-import { getLtvStatus as resolveLtvStatus } from '@/modules/vault/util';
-import { useAssetsStore } from '@/stores/assets';
+import { getLtvStatus as resolveLtvStatus, parseVaultAmount } from '@/modules/vault/util';
+import { useVaultNetworkFee } from '@/modules/vault/useVaultNetworkFee';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
-import { asZeroValue } from '@/utils';
 
-import type TokenInputComponent from '@/components/shared/Input/TokenInput.vue';
-import type { CodecString } from '@sora-substrate/sdk';
-import type { AccountAsset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { Collateral, Vault } from '@sora-substrate/sdk/build/kensetsu/types';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
-
-const DialogBase = WalletComponentDialogBase;
-const InfoLine = WalletComponentInfoLine;
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { Collateral, Vault } from '@/lib/substrate/sdk/kensetsu/types';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -107,9 +95,9 @@ const props = withDefaults(
     borrowTax?: number;
   }>(),
   {
-    vault: ObjectInit,
-    debtAsset: ObjectInit,
-    collateral: ObjectInit,
+    vault: null,
+    debtAsset: null,
+    collateral: null,
     prevLtv: () => FPNumber.ZERO,
     available: () => FPNumber.ZERO,
     maxSafeDebt: () => FPNumber.ZERO,
@@ -123,39 +111,31 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTranslation();
+const showAlert = useDialogError();
 const { loading, withNotifications } = useTransaction();
-const { Zero, getFPNumber, getFPNumberFromCodec, formatCodecNumber, getFiatAmountByCodecString } = useFormattedAmount();
 const settingsStore = useSettingsStore();
 const walletStore = useWalletStore();
-const assetsStore = useAssetsStore();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const borrowValue = ref('');
-const debtInput = ref<InstanceType<typeof TokenInputComponent> | null>(null);
-
-const xorSymbol = XOR.symbol;
+const debtInput = ref<InstanceType<typeof TokenInput> | null>(null);
 
 const percentFormat = computed(() => settingsStore.percentFormat as Nullable<Intl.NumberFormat>);
-const networkFees = computed(() => walletStore.networkFees as Record<string, CodecString>);
 const slippageTolerance = computed(() => settingsStore.slippageTolerance);
-const accountXor = computed(() => assetsStore.xor as Nullable<AccountAsset>);
 const shouldBalanceBeHidden = computed(() => walletStore.shouldBalanceBeHidden);
 
-const networkFee = computed<CodecString>(() => networkFees.value?.[Operation.BorrowVaultDebt] ?? ZeroStringValue);
-const fpNetworkFee = computed(() => getFPNumberFromCodec(networkFee.value));
-const xorBalance = computed(() => getFPNumberFromCodec(accountXor.value?.balance?.transferable ?? ZeroStringValue));
+const { networkFee, isInsufficientXorForFee } = useVaultNetworkFee(Operation.BorrowVaultDebt);
 
-const isBorrowZero = computed(() => asZeroValue(borrowValue.value));
-const borrowFp = computed(() =>
-  isBorrowZero.value ? Zero : getFPNumber(borrowValue.value, props.debtAsset?.decimals)
+const borrowFp = computed(() => parseVaultAmount(borrowValue.value, props.debtAsset?.decimals));
+const isBorrowZero = computed(() => borrowFp.value.isZero());
+
+const debtAvailable = computed(
+  () => props.collateral?.riskParams.hardCap.sub(props.collateral.debtSupply) ?? FPNumber.ZERO
 );
-
-const debtAvailable = computed(() => props.collateral?.riskParams.hardCap.sub(props.collateral.debtSupply) ?? Zero);
 const availableOrTotal = computed(() =>
   props.available.gt(debtAvailable.value) ? debtAvailable.value : props.available
 );
 
-const isInsufficientXorForFee = computed(() => xorBalance.value.sub(fpNetworkFee.value).isLtZero());
 const isBorrowMoreThanAvailable = computed(() => borrowFp.value.gt(availableOrTotal.value));
 
 const disabled = computed(
@@ -205,11 +185,10 @@ const borrowValuePercent = computed(() => {
 });
 
 const title = computed(() => t('kensetsu.borrowMore'));
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
 
 const errorMessage = computed(() => {
   if (isInsufficientXorForFee.value) {
-    return t('insufficientBalanceText', { tokenSymbol: xorSymbol });
+    return t('insufficientBalanceText', { tokenSymbol: XOR.symbol });
   }
   if (isBorrowZero.value) {
     return t('kensetsu.error.enterBorrow');
@@ -228,13 +207,10 @@ const handleBorrowPercentChange = (percent: number) => {
   borrowValue.value = availableOrTotal.value.mul(percent / HundredNumber).toString();
 };
 
-const instance = getCurrentInstance();
-const alert = instance?.proxy?.$alert as ((message: string, options: { title?: string }) => void) | undefined;
-
 const handleBorrowMore = async () => {
   if (disabled.value) {
     if (errorMessage.value) {
-      alert?.(errorMessage.value, { title: t('errorText') });
+      showAlert(errorMessage.value);
     }
     return;
   }

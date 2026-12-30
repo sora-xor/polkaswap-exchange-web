@@ -4,22 +4,22 @@
       <div class="order-history-buttons order-history-buttons--filter-buttons">
         <span
           v-button
-          :class="['order-history-button', { active: currentFilter === FilterEnum.open }]"
-          @click="switchFilter(FilterEnum.open)"
+          :class="['order-history-button', { active: currentFilter === Filter.open }]"
+          @click="switchFilter(Filter.open)"
         >
           {{ openOrdersText }}
         </span>
         <span
           v-button
-          :class="['order-history-button', { active: currentFilter === FilterEnum.all }]"
-          @click="switchFilter(FilterEnum.all)"
+          :class="['order-history-button', { active: currentFilter === Filter.all }]"
+          @click="switchFilter(Filter.all)"
         >
           {{ t('orderBook.history.orderHistory') }}
         </span>
         <span
           v-button
-          :class="['order-history-button', { active: currentFilter === FilterEnum.executed }]"
-          @click="switchFilter(FilterEnum.executed)"
+          :class="['order-history-button', { active: currentFilter === Filter.executed }]"
+          @click="switchFilter(Filter.executed)"
         >
           {{ t('orderBook.history.tradeHistory') }}
         </span>
@@ -28,7 +28,7 @@
         <span
           v-button
           :class="['order-history-button', 'order-history-button--cancel', { inactive: isCancelMultipleInactive }]"
-          @click="cancelOrders(CancelEnum.multiple)"
+          @click="cancelOrders(Cancel.multiple)"
         >
           {{ cancelText }}
         </span>
@@ -43,7 +43,7 @@
     </template>
 
     <div class="order-history-main s-flex-column" v-if="isLoggedIn">
-      <open-orders v-if="currentFilter === FilterEnum.open" :parent-loading="openOrdersLoading"></open-orders>
+      <open-orders v-if="currentFilter === Filter.open" :parent-loading="openOrdersLoading"></open-orders>
       <all-orders v-else :filter="currentFilter"></all-orders>
     </div>
     <div v-else class="order-history-connect-account">
@@ -62,7 +62,7 @@
   </base-widget>
 </template>
 <script setup lang="ts">
-import { OrderBookStatus } from '@sora-substrate/liquidity-proxy';
+import { OrderBookStatus } from '@/lib/substrate/liquidity-proxy';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import CancelConfirm from '@/features/misc/components/order-book/Dialogs/CancelOrders.vue';
@@ -74,33 +74,16 @@ import { useConfirmDialog } from '@/composables/useConfirmDialog';
 import { useInternalConnect } from '@/composables/useInternalConnect';
 import { useTransaction } from '@/composables/useTransaction';
 import { useTranslation } from '@/composables/useTranslation';
-import { useOrderBook } from '@/composables/useOrderBook';
-import { usePiniaTelemetry } from '@/composables/usePiniaTelemetry';
 import { useOrderBookUserOrders } from '@/composables/useOrderBookUserOrders';
-import { useOrderBookStore } from '@/stores/orderBook';
 import { Filter, Cancel } from '@/types/orderBook';
 
-import type { OrderBook } from '@sora-substrate/liquidity-proxy';
-import type { LimitOrder } from '@sora-substrate/sdk/build/orderBook/types';
-
-const FilterEnum = Filter;
-const CancelEnum = Cancel;
+import { useOrderBookWidget } from './useOrderBookWidget';
 
 const { t } = useTranslation();
 const { isLoggedIn, connectSoraWallet, soraAddress } = useInternalConnect();
 const { loading, withNotifications } = useTransaction();
 const { confirmDialogVisible, confirmOrExecute } = useConfirmDialog();
-const { orderBookId, baseAsset, quoteAsset } = useOrderBook();
-const orderBookStore = useOrderBookStore();
-
-usePiniaTelemetry('order-book', [{ store: orderBookStore, storeId: 'orderBook' }], {
-  metadata: () => ({
-    widget: 'history',
-    orderBookId: orderBookId.value || null,
-    baseAsset: baseAsset.value?.symbol ?? null,
-    quoteAsset: quoteAsset.value?.symbol ?? null,
-  }),
-});
+const book = useOrderBookWidget('history');
 
 const {
   userLimitOrders,
@@ -113,7 +96,7 @@ const {
   setOrdersToBeCancelled,
 } = useOrderBookUserOrders();
 
-const currentFilter = ref(FilterEnum.open);
+const currentFilter = ref(Filter.open);
 const openOrdersLoading = ref(false);
 
 let subscriptionVersion = 0;
@@ -121,7 +104,7 @@ let subscriptionVersion = 0;
 /** Keeps loading and subscription ownership with the currently selected account and book. */
 const subscribe = async () => {
   const version = ++subscriptionVersion;
-  if (!(isLoggedIn.value && nodeIsConnected.value && orderBookId.value)) {
+  if (!(isLoggedIn.value && nodeIsConnected.value && book.orderBookId)) {
     openOrdersLoading.value = false;
     await unsubscribeFromUserLimitOrders();
     return;
@@ -139,7 +122,10 @@ const subscribe = async () => {
   }
 };
 
-watch([orderBookId, soraAddress, nodeIsConnected, isLoggedIn], subscribe, { immediate: true, flush: 'sync' });
+watch([() => book.orderBookId, soraAddress, nodeIsConnected, isLoggedIn], subscribe, {
+  immediate: true,
+  flush: 'sync',
+});
 
 onBeforeUnmount(() => {
   subscriptionVersion += 1;
@@ -170,17 +156,17 @@ const switchFilter = (filter: Filter) => {
   currentFilter.value = filter;
 };
 
-const cancelOrders = async (cancel: Cancel = CancelEnum.all) => {
+const cancelOrders = async (cancel: Cancel = Cancel.all) => {
   if (loading.value || isBookStopped.value || userLimitOrders.value.length === 0) return;
 
-  const orders = cancel === CancelEnum.multiple ? ordersToBeCancelled.value : userLimitOrders.value;
+  const orders = cancel === Cancel.multiple ? ordersToBeCancelled.value : userLimitOrders.value;
   if (!orders.length) return;
 
   await withNotifications(async () => {
     const {
       orderBookId: { base, quote },
     } = orders[0];
-    const ids = orders.map((order: LimitOrder) => order.id);
+    const ids = orders.map((order) => order.id);
 
     if (ids.length > 1) {
       await api.orderBook.cancelLimitOrderBatch(base, quote, ids);

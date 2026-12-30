@@ -62,7 +62,11 @@ const styleRight = computed<string>(() => `${timeoutProgress.value * 100}%`)
 
 <template>
   <Transition name="s-notification-body-timeline__transition">
-    <div v-if="isPending" class="s-notification-body-timeline" :style="{ right: styleRight }" />
+    <div
+      v-if="isPending"
+      class="s-notification-body-timeline"
+      :style="{ 'right': styleRight }"
+    />
   </Transition>
 </template>
 

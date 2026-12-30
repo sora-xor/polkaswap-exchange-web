@@ -1,4 +1,4 @@
-import { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
 import {
   FontSizeRate as WalletFontSizeRateEnum,
   FontWeightRate as WalletFontWeightRateEnum,
@@ -94,116 +94,13 @@ export const LiquiditySourceForMarketAlgorithm = {
   [MarketAlgorithms.ORB]: LiquiditySourceTypes.OrderBook,
 };
 
-export const MarketAlgorithmForLiquiditySource = invert(LiquiditySourceForMarketAlgorithm);
+export const MarketAlgorithmForLiquiditySource = invert(LiquiditySourceForMarketAlgorithm) as Partial<
+  Record<LiquiditySourceTypes, MarketAlgorithms>
+>;
 
 export enum Theme {
   Light = 'light',
   Dark = 'dark',
-}
-
-export enum Components {
-  // App
-  AppLogoButton = 'App/Header/AppLogoButton',
-  AppMarketing = 'App/Header/AppMarketing',
-  AppMobilePopup = 'App/MobilePopup',
-  AppBrowserNotifsEnableDialog = 'App/BrowserNotification/EnableDialog',
-  AppBrowserNotifsBlockedDialog = 'App/BrowserNotification/BlockedDialog',
-  AppBrowserNotifsLocalStorageOverride = 'App/BrowserNotification/LocalStorageOverride',
-  AppBrowserNotifsBlockedRotatePhone = 'App/BrowserNotification/BlockedRotatePhone',
-  AppBrowserMstNotificationTrxs = 'App/BrowserNotification/MstNotificationTrxs',
-  Alerts = 'App/Alerts/Alerts',
-  AlertList = 'App/Alerts/AlertList',
-  CreateAlert = 'App/Alerts/CreateAlert',
-  AlertsSelectAsset = 'pages/Alerts/SelectAsset',
-  SelectLanguageDialog = 'App/Settings/Language/SelectLanguageDialog',
-  SelectCurrencyDialog = 'App/Settings/Currency/SelectCurrencyDialog',
-  RotatePhoneDialog = 'App/Settings/Telegram/RotatePhoneDialog',
-  AccelerationAccessDialog = 'App/Settings/Telegram/AccelerationAccessDialog',
-  AppFooter = 'App/Footer/AppFooter',
-  AppDisclaimer = 'App/Header/AppDisclaimer',
-  SelectIndexer = 'App/Footer/Indexer/SelectIndexer',
-  StatisticsDialog = 'App/Footer/StatisticsDialog',
-  IndexerInfo = 'App/Footer/Indexer/IndexerInfo',
-  // Node select
-  SelectNodeDialog = 'App/Settings/Node/SelectNodeDialog',
-  SelectNode = 'App/Settings/Node/SelectNode',
-  NodeInfo = 'App/Settings/Node/NodeInfo',
-  // Bridge Page
-  BridgeTransactionDetails = 'pages/Bridge/TransactionDetails',
-  BridgeTransferNotification = 'pages/Bridge/TransferNotification',
-  BridgeSelectAsset = 'pages/Bridge/SelectAsset',
-  BridgeSelectNetwork = 'pages/Bridge/SelectNetwork',
-  BridgeSelectSubAccount = 'pages/Bridge/SelectSubAccount',
-  BridgeLimitCard = 'pages/Bridge/LimitCard',
-  BridgeAccountPanel = 'pages/Bridge/AccountPanel',
-  BridgeNodeIcon = 'pages/Bridge/NodeIcon',
-  BridgeNetworkSelector = 'pages/Bridge/NetworkSelector',
-  // Moonpay Page
-  Moonpay = 'pages/Moonpay/Moonpay',
-  MoonpayNotification = 'pages/Moonpay/Notification',
-  MoonpayConfirmation = 'pages/Moonpay/Confirmation',
-  MoonpayHistory = 'pages/Moonpay/MoonpayHistory',
-  // Order Book
-  BookWidget = 'pages/OrderBook/BookWidget',
-  SetLimitOrderWidget = 'pages/OrderBook/SetLimitOrderWidget',
-  HistoryOrderWidget = 'pages/OrderBook/HistoryOrderWidget',
-  MarketTradesWidget = 'pages/OrderBook/MarketTradesWidget',
-  BookChartsWidget = 'pages/OrderBook/BookChartsWidget',
-  BuySell = 'pages/OrderBook/BuySell',
-  PairListPopover = 'pages/OrderBook/Popovers/PairListPopover',
-  AllOrders = 'pages/OrderBook/Tables/AllOrders',
-  OpenOrders = 'pages/OrderBook/Tables/OpenOrders',
-  CustomisePage = 'pages/OrderBook/Dialogs/CustomisePage',
-  PlaceOrder = 'pages/OrderBook/Dialogs/PlaceOrder',
-  CancelOrders = 'pages/OrderBook/Dialogs/CancelOrders',
-  PlaceTransactionDetails = 'pages/OrderBook/TransactionDetails',
-  ErrorButton = 'pages/OrderBook/common/ErrorButton',
-  // Referrals Page
-  ReferralsConfirmBonding = 'pages/Referrals/ConfirmBonding',
-  ReferralsConfirmInviteUser = 'pages/Referrals/ConfirmInviteUser',
-  // Shared
-  GenericPageHeader = 'shared/GenericPageHeader',
-  LinksDropdown = 'shared/LinksDropdown',
-  PairTokenLogo = 'shared/PairTokenLogo',
-  PoolInfo = 'shared/PoolInfo',
-  PriceChange = 'shared/PriceChange',
-  StatusBadge = 'shared/StatusBadge',
-  TransactionDetails = 'shared/TransactionDetails',
-  TokensRow = 'shared/TokensRow',
-  ValueStatusWrapper = 'shared/ValueStatusWrapper',
-  ResponsiveTabs = 'shared/ResponsiveTabs',
-  // Shared Widgets
-  BaseWidget = 'shared/Widget/Base',
-  WidgetsGrid = 'shared/Widget/Grid',
-  // Shared Widgets Components
-  CustomiseWidget = 'shared/Widget/Customise',
-  IFrameWidget = 'shared/Widget/IFrame',
-  PriceChartWidget = 'shared/Widget/PriceChart',
-  TokenPriceChartWidget = 'shared/Widget/TokenPriceChart',
-  SupplyChartWidget = 'shared/Widget/SupplyChart',
-  // Shared Buttons
-  SortButton = 'shared/Button/SortButton',
-  SvgIconButton = 'shared/Button/SvgIconButton/SvgIconButton',
-  // Shared Input
-  TokenInput = 'shared/Input/TokenInput',
-  TokenSelectButton = 'shared/Input/TokenSelectButton',
-  // Shared Dialogs
-  ConfirmBridgeTransactionDialog = 'shared/Dialog/ConfirmBridgeTransaction',
-  NetworkFeeWarningDialog = 'shared/Dialog/NetworkFeeWarning',
-  PaymentErrorDialog = 'shared/Dialog/PaymentError',
-  SelectProviderDialog = 'shared/Dialog/SelectProvider',
-  SelectSoraAccountDialog = 'shared/Dialog/SelectSoraAccount',
-  // Shared Asset selection
-  SelectAssetList = 'shared/SelectAsset/List',
-  SelectToken = 'shared/SelectAsset/SelectToken',
-  // Shared Settings
-  SettingsTabs = 'shared/Settings/Tabs',
-  SlippageTolerance = 'shared/Settings/SlippageTolerance',
-  // Shared Stats
-  StatsFilter = 'shared/Stats/StatsFilter',
-  // Shared Chart
-  ChartSkeleton = 'shared/Chart/ChartSkeleton',
-  DataRowSkeleton = 'shared/Skeleton/DataRow',
 }
 
 export enum LimitOrderType {

@@ -17,10 +17,7 @@ const DEFAULT_SANITIZE_OPTIONS: SanitizeOptions = {
   },
 };
 
-/**
- * Builds the safe HTML headline for the mobile popup dialog, mirroring the
- * Composition API logic used in the component.
- */
+/** Escape the app name before interpolation and sanitize the complete translated headline. */
 export function buildMobilePopupHeadline({
   appName,
   translate,
@@ -32,5 +29,3 @@ export function buildMobilePopupHeadline({
 
   return sanitizeHtml(headline, sanitizeOptions);
 }
-
-export { DEFAULT_SANITIZE_OPTIONS };

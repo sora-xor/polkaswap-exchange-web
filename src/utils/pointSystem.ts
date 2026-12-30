@@ -1,92 +1,53 @@
 import { categoriesPointSystem, POINTS_PER_PERCENT } from '@/consts/pointSystem';
-import { CalculateCategoryPointResult, CategoryValues, Level } from '@/types/pointSystem';
+import type { CalculateCategoryPointResult, CategoryValues, Level } from '@/types/pointSystem';
 
-class PointsService {
-  private findLevel(
-    levels: Level[],
-    value: number,
-    maxPercentage: number
-  ): {
-    levelCurrent: number;
-    threshold: number;
-    multiplier: number;
-    nextLevelRewardPoints: number | null;
-    currentProgress: number;
-    minimumAmountForNextLevel: number | null;
-  } {
-    const matchedLevelIndex = levels.findIndex((level, index) => {
-      const nextLevelThreshold = levels[index + 1]?.threshold ?? Infinity;
-      return value >= level.threshold && value < nextLevelThreshold;
-    });
-
-    const finalIndex = matchedLevelIndex !== -1 ? matchedLevelIndex : levels.length - 1;
-    const matchedLevel = levels[finalIndex];
-
-    const nextLevel = levels[finalIndex + 1] ?? null;
-
-    const nextLevelRewardPoints = nextLevel
-      ? parseFloat((nextLevel.multiplier * maxPercentage * POINTS_PER_PERCENT).toFixed(0))
-      : null;
-    const currentProgress = value;
-
-    const minimumAmountForNextLevel = nextLevel ? nextLevel.threshold : null;
-
-    return {
-      levelCurrent: finalIndex + 1,
-      threshold: matchedLevel.threshold,
-      multiplier: matchedLevel.multiplier,
-      nextLevelRewardPoints,
-      currentProgress,
-      minimumAmountForNextLevel,
-    };
-  }
-
-  public getEraCoefficient(era: number): number {
-    if (era === 1) {
-      return 0.5;
-    }
-
-    return 1;
-  }
-
-  public calculateCategoryPoints(categoryValues: CategoryValues): { [key: string]: CalculateCategoryPointResult } {
-    const results: { [key: string]: CalculateCategoryPointResult } = {};
-    const firstTxAccountResult: { [key: string]: CalculateCategoryPointResult } = {};
-
-    Object.entries(categoryValues).forEach(([categoryName, value]) => {
-      const category = categoriesPointSystem[categoryName];
-      if (!category) {
-        throw new Error(`Category "${categoryName}" was not found.`);
-      }
-
-      const { levelCurrent, threshold, multiplier, nextLevelRewardPoints, currentProgress, minimumAmountForNextLevel } =
-        this.findLevel(category.levels, value, category.maxPercentage);
-
-      const points = parseFloat((multiplier * category.maxPercentage * POINTS_PER_PERCENT).toFixed(0));
-
-      const categoryData = {
-        levelCurrent,
-        threshold,
-        points,
-        nextLevelRewardPoints,
-        currentProgress,
-        minimumAmountForNextLevel,
-        titleProgress: category.titleProgress,
-        titleTask: category.titleTask,
-        descriptionTask: category.descriptionTask,
-        imageName: category.imageName,
-      };
-
-      if (categoryName === 'firstTxAccount') {
-        firstTxAccountResult[categoryName] = categoryData;
-      } else {
-        results[categoryName] = categoryData;
-      }
-    });
-
-    return { ...results, ...firstTxAccountResult };
-  }
+/** Use the same whole-point rounding for the current reward and the next milestone. */
+function levelPoints(level: Level, maxPercentage: number): number {
+  return Number((level.multiplier * maxPercentage * POINTS_PER_PERCENT).toFixed(0));
 }
 
-const pointsService = new PointsService();
-export { pointsService };
+/** Return the level covering the current progress, preserving the terminal fallback. */
+function scoreCategory(name: string, currentProgress: number): CalculateCategoryPointResult {
+  const category = categoriesPointSystem[name];
+  if (!category) throw new Error(`Category "${name}" was not found.`);
+
+  const { levels, maxPercentage, titleProgress, titleTask, descriptionTask, imageName } = category;
+  const match = levels.findIndex(
+    ({ threshold }, index) =>
+      currentProgress >= threshold && currentProgress < (levels[index + 1]?.threshold ?? Infinity)
+  );
+  const index = match === -1 ? levels.length - 1 : match;
+  const level = levels[index];
+  const next = levels[index + 1];
+
+  return {
+    levelCurrent: index + 1,
+    threshold: level.threshold,
+    points: levelPoints(level, maxPercentage),
+    nextLevelRewardPoints: next ? levelPoints(next, maxPercentage) : null,
+    currentProgress,
+    minimumAmountForNextLevel: next?.threshold ?? null,
+    titleProgress,
+    titleTask,
+    descriptionTask,
+    imageName,
+  };
+}
+
+export const pointsService = {
+  /** The first era contributes half of each activity's progress. */
+  getEraCoefficient(era: number): number {
+    return era === 1 ? 0.5 : 1;
+  },
+
+  /** Keep the date card last without changing the order of the other activities. */
+  calculateCategoryPoints(values: CategoryValues): Record<string, CalculateCategoryPointResult> {
+    const { firstTxAccount, ...activities } = values;
+    const cards: Record<string, CalculateCategoryPointResult> = {};
+    for (const [name, value] of Object.entries(activities)) {
+      cards[name] = scoreCategory(name, value);
+    }
+    if (firstTxAccount !== undefined) cards.firstTxAccount = scoreCategory('firstTxAccount', firstTxAccount);
+    return cards;
+  },
+};

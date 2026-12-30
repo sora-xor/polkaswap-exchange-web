@@ -1,79 +1,53 @@
-import { KnownAssets, XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { LiberlandAssetType, SubNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
+import { KnownAssets, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { LiberlandAssetType, SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 import { defineStore } from 'pinia';
 
 import { ZeroStringValue } from '@/consts';
+import { createCachedImport } from '@/shared/asyncImport';
 import type { AssetsState, BridgeRegisteredAsset } from '@/stores/assets/types';
 import { useWalletStore } from '@/stores/wallet';
 import { useWeb3Store } from '@/stores/web3';
 
-import type { Asset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { EvmNetwork } from '@sora-substrate/sdk/build/bridgeProxy/evm/types';
-import type { SubNetwork, SubAssetId } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
+import type { Asset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { EvmNetwork } from '@/lib/substrate/sdk/bridgeProxy/evm/types';
+import type { SubNetwork, SubAssetId } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
 
-type BridgeStoreModule = typeof import('@/stores/bridge');
-type EthBridgeApiModule = typeof import('@/utils/bridge/eth/api');
-type EvmBridgeApiModule = typeof import('@/utils/bridge/evm/api');
-type SubBridgeApiModule = typeof import('@/utils/bridge/sub/api');
-type EthersUtilModule = typeof import('@/utils/ethers-util');
+// Defer bridge dependencies until registry actions run. Resolve the store against the active Pinia.
+const loadBridgeStoreModule = createCachedImport(() => import('@/stores/bridge'));
+const loadEthBridgeApi = createCachedImport(() => import('@/utils/bridge/eth/api'));
+const loadEvmBridgeApi = createCachedImport(() => import('@/utils/bridge/evm/api'));
+const loadSubBridgeApi = createCachedImport(() => import('@/utils/bridge/sub/api'));
+const loadEthersUtil = createCachedImport(() => import('@/utils/ethers-util'));
 
-let bridgeStoreModulePromise: Promise<BridgeStoreModule> | null = null;
-let ethBridgeApiModulePromise: Promise<EthBridgeApiModule> | null = null;
-let evmBridgeApiModulePromise: Promise<EvmBridgeApiModule> | null = null;
-let subBridgeApiModulePromise: Promise<SubBridgeApiModule> | null = null;
-let ethersUtilModulePromise: Promise<EthersUtilModule> | null = null;
-
-// Bridge APIs, the bridge store and ethers are only needed by the async registry
-// actions below. Loading them on demand keeps them (and ethers) out of the startup
-// graph of every page that reads asset data, such as Swap.
-const loadBridgeStore = async () => {
-  bridgeStoreModulePromise ??= import('@/stores/bridge');
-  return (await bridgeStoreModulePromise).useBridgeStore();
-};
-
-const loadEthBridgeApi = async () => {
-  ethBridgeApiModulePromise ??= import('@/utils/bridge/eth/api');
-  return (await ethBridgeApiModulePromise).ethBridgeApi;
-};
-
-const loadEvmBridgeApi = async () => {
-  evmBridgeApiModulePromise ??= import('@/utils/bridge/evm/api');
-  return (await evmBridgeApiModulePromise).evmBridgeApi;
-};
-
-const loadSubBridgeApi = async () => {
-  subBridgeApiModulePromise ??= import('@/utils/bridge/sub/api');
-  return (await subBridgeApiModulePromise).subBridgeApi;
-};
-
-const loadEthersUtil = async () => {
-  ethersUtilModulePromise ??= import('@/utils/ethers-util');
-  return (await ethersUtilModulePromise).default;
-};
+const loadBridgeStore = async () => (await loadBridgeStoreModule()).useBridgeStore();
 
 const buildInitialState = (): AssetsState => ({
   registeredAssets: {},
   registeredAssetsFetching: false,
 });
 
-type RegisteredAssetsRequest = Readonly<{
-  id: number;
-  networkType: Nullable<BridgeNetworkType>;
-  networkSelected: unknown;
-}>;
+type RegisteredAssetsRequest = {
+  readonly kind: 'registry' | 'metadata';
+  readonly networkType: Nullable<BridgeNetworkType>;
+  readonly networkSelected: unknown;
+  refreshMetadata: boolean;
+};
 
 const registeredAssetsRequests = new WeakMap<object, RegisteredAssetsRequest>();
-let registeredAssetsRequestId = 0;
 
 /** Captures the network selection that owns a registry refresh. */
-const beginRegisteredAssetsRequest = (store: object): RegisteredAssetsRequest => {
+const beginRegisteredAssetsRequest = (
+  store: object,
+  kind: RegisteredAssetsRequest['kind']
+): RegisteredAssetsRequest => {
   const web3Store = useWeb3Store();
-  const request = Object.freeze({
-    id: ++registeredAssetsRequestId,
+  const request = {
+    kind,
     networkType: web3Store.networkType,
     networkSelected: web3Store.networkSelected,
-  });
+    refreshMetadata: false,
+  };
 
   registeredAssetsRequests.set(store, request);
   return request;
@@ -139,7 +113,7 @@ const getSubAssetIdAddress = (address: SubAssetId, network: SubNetwork): string 
 };
 
 const fetchEthRegisteredAssets = async (): Promise<Record<string, BridgeRegisteredAsset>[]> => {
-  const ethBridgeApi = await loadEthBridgeApi();
+  const { ethBridgeApi } = await loadEthBridgeApi();
   if (!ethBridgeApi?.getRegisteredAssets) return [];
 
   const networkAssets = await ethBridgeApi.getRegisteredAssets();
@@ -157,7 +131,7 @@ const fetchEvmRegisteredAssets = async (
   network: Nullable<EvmNetwork>
 ): Promise<Record<string, BridgeRegisteredAsset>[]> => {
   if (!network) return [];
-  const evmBridgeApi = await loadEvmBridgeApi();
+  const { evmBridgeApi } = await loadEvmBridgeApi();
   if (!evmBridgeApi?.getRegisteredAssets) return [];
 
   const networkAssets = await evmBridgeApi.getRegisteredAssets(network);
@@ -175,7 +149,7 @@ const fetchSubRegisteredAssets = async (
   network: Nullable<SubNetwork>
 ): Promise<Record<string, BridgeRegisteredAsset>[]> => {
   if (!network) return [];
-  const subBridgeApi = await loadSubBridgeApi();
+  const { subBridgeApi } = await loadSubBridgeApi();
   if (!subBridgeApi?.getRegisteredAssets) return [];
 
   const networkAssets = await subBridgeApi.getRegisteredAssets(network);
@@ -214,7 +188,7 @@ const updateEthAssetsData = async (
         asset.address = await web3Store.getEvmTokenAddressByAssetId(soraAddress);
         if (!asset.address) return [soraAddress, asset] as const;
 
-        const ethersUtil = await loadEthersUtil();
+        const { default: ethersUtil } = await loadEthersUtil();
         asset.decimals = await ethersUtil.getTokenDecimals(asset.address);
       }
 
@@ -229,7 +203,7 @@ const updateSubAssetsData = async (
   assets: Record<string, BridgeRegisteredAsset>,
   network: Nullable<SubNetwork>
 ): Promise<Record<string, BridgeRegisteredAsset>> => {
-  const [bridgeStore, subBridgeApi] = await Promise.all([loadBridgeStore(), loadSubBridgeApi()]);
+  const [bridgeStore, { subBridgeApi }] = await Promise.all([loadBridgeStore(), loadSubBridgeApi()]);
   const { destinationNetwork, soraParachain, parachain } = bridgeStore.subBridgeConnector;
 
   const hasParachainApi =
@@ -301,7 +275,7 @@ export const useAssetsStore = defineStore('assets', {
         if (!address) return undefined;
 
         const walletStore = useWalletStore();
-        const accountAsset = walletStore.accountAssetsAddressTable?.[address] as Nullable<RegisteredAccountAsset>;
+        const accountAsset = walletStore.accountAssetsAddressTable?.[address];
         const asset =
           walletStore.assetsDataTable?.[address] ??
           (walletStore.assets?.find((item) => item.address === address) as Nullable<Asset>) ??
@@ -311,11 +285,10 @@ export const useAssetsStore = defineStore('assets', {
         if (!asset) return null;
 
         const registered = state.registeredAssets?.[asset.address] || {};
-        const { balance } = accountAsset || {};
 
         return {
           ...asset,
-          balance,
+          balance: accountAsset?.balance,
           externalAddress: registered.address,
           externalBalance: ZeroStringValue,
           externalDecimals: registered.decimals,
@@ -337,8 +310,9 @@ export const useAssetsStore = defineStore('assets', {
       registeredAssetsRequests.delete(this);
       this.$patch(buildInitialState());
     },
+    /** Keeps the network registry authoritative while the wallet connects or changes chains. */
     async getRegisteredAssets(): Promise<void> {
-      const request = beginRegisteredAssetsRequest(this);
+      const request = beginRegisteredAssetsRequest(this, 'registry');
       this.setRegisteredAssetsFetching(true);
 
       try {
@@ -346,11 +320,13 @@ export const useAssetsStore = defineStore('assets', {
         if (!isCurrentRegisteredAssetsRequest(this, request)) return;
 
         const assets = convertRegisteredAssets(registeredAssets);
-        const updated = await updateAssetsData(assets, request);
-
-        if (isCurrentRegisteredAssetsRequest(this, request)) {
-          this.setRegisteredAssets(updated);
-        }
+        // A provider change during enrichment invalidates only the metadata, not the registry.
+        do {
+          request.refreshMetadata = false;
+          const updated = await updateAssetsData(assets, request);
+          if (!isCurrentRegisteredAssetsRequest(this, request)) return;
+          if (!request.refreshMetadata) this.setRegisteredAssets(updated);
+        } while (request.refreshMetadata);
       } catch (error) {
         // Network APIs may be unavailable during boot (or in E2E stubs).
         // Fall back silently to an empty registry so the UI can still render.
@@ -376,8 +352,15 @@ export const useAssetsStore = defineStore('assets', {
           return [];
       }
     },
+    /** Coalesces wallet updates into a pending load instead of enriching the previous network's assets. */
     async updateRegisteredAssets(): Promise<void> {
-      const request = beginRegisteredAssetsRequest(this);
+      const pending = registeredAssetsRequests.get(this);
+      if (pending?.kind === 'registry' && this.registeredAssetsFetching) {
+        if (isCurrentRegisteredAssetsRequest(this, pending)) pending.refreshMetadata = true;
+        return;
+      }
+
+      const request = beginRegisteredAssetsRequest(this, 'metadata');
       this.setRegisteredAssetsFetching(true);
 
       try {

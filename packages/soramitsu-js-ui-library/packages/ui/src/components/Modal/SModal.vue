@@ -239,7 +239,10 @@ useCloseOnEsc(
 </script>
 
 <template>
-  <Teleport :to="teleportTo" :disabled="teleportTo === null">
+  <Teleport
+    :to="teleportTo"
+    :disabled="teleportTo === null"
+  >
     <div
       v-if="rootIf"
       v-show="rootShow"
@@ -249,7 +252,11 @@ useCloseOnEsc(
       :data-absolute="absolute"
       data-testid="root"
     >
-      <Transition appear v-bind="overlayTransitionAttrs" v-on="overlayTransitionListeners">
+      <Transition
+        appear
+        v-bind="overlayTransitionAttrs"
+        v-on="overlayTransitionListeners"
+      >
         <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
         <div
           v-if="overlayIf"
@@ -260,7 +267,11 @@ useCloseOnEsc(
         />
       </Transition>
 
-      <Transition :appear="modalTransitionAppear" v-bind="modalTransitionAttrs" v-on="modalTransitionListeners">
+      <Transition
+        :appear="modalTransitionAppear"
+        v-bind="modalTransitionAttrs"
+        v-on="modalTransitionListeners"
+      >
         <div
           v-if="modalIf"
           v-show="modalShow"

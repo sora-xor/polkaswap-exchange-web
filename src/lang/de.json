@@ -117,6 +117,8 @@
     "amountText": "Betrag",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Ausgeblendete Assets",
+        "hide": "Asset ausblenden",
         "receive": "Erhalte {symbol}",
         "remove": "Asset entfernen",
         "select": "Wähle ein Asset"
@@ -196,6 +198,10 @@
     },
     "backText": "Zurück",
     "balanceText": "Saldo",
+    "blockArrivals": {
+        "description": "Jeder Punkt steht für einen hier empfangenen SORA v2-Block. Je breiter die Welle, desto mehr Zeit lag zwischen zwei Eingängen.",
+        "label": "Blockeingang"
+    },
     "blockNumberText": "Blocknummer",
     "bots": {
         "above": "Oberhalb der Schwelle verkaufen",
@@ -348,6 +354,7 @@
         "backtestIntro": "Strategie vor einer echten Handelssitzung mit historischen Kerzen testen.",
         "backtestNote": "Signale nutzen abgeschlossene Kerzen und werden zum nächsten verfügbaren Schlusskurs ausgeführt, inklusive angenommener Gebühren und Slippage. Historische Routen werden nicht nachgebildet.",
         "below": "Unterhalb der Schwelle kaufen",
+        "bidInclusionDelay": "Vor der Signatur erfasster Block → Block mit der Transaktion · {duration}",
         "browserNote": "Closing the page, going offline or browser sleep pauses trading; unlock again to resume.",
         "browserNotice": "Browser aktiv halten. Ruhezustand, Neuladen, Wallet-Wechsel und Sitzungsablauf beenden automatisches Signieren.",
         "browserSession": "Browsersitzung",
@@ -675,7 +682,8 @@
             "trainingCandidate": "Trainingsergebnis",
             "unlockResume": "Kampagne freischalten",
             "walletPassword": "Wallet-Passwort",
-            "walletRequired": "Verbinden Sie die integrierte SORA-Wallet, um den Live-Handel zu genehmigen."
+            "walletRequired": "Verbinden Sie die integrierte SORA-Wallet, um den Live-Handel zu genehmigen.",
+            "memberNote": "Dieser Bot läuft in einer Kampagne. Pausiere oder schließe die Kampagne unter „Entdecken“."
         },
         "drawdown": "Wertverlust vom Höchststand",
         "durationMinutes": "Sitzungsdauer (Minuten)",
@@ -724,7 +732,8 @@
             "transaction": "Transaktion fehlgeschlagen. Berechnete Netzwerkgebühren sind im Journal erfasst.",
             "wallet": "Passende Wallet verbinden und bestehendes Konto zum Start entsperren.",
             "elsewhere": "Dieser Bot läuft in einem anderen Polkaswap-Tab. Nutze diesen Tab oder schließe ihn zuerst.",
-            "runEnded": "Diese Sitzung ist beendet. Starte stattdessen eine neue."
+            "runEnded": "Diese Sitzung ist beendet. Starte stattdessen eine neue.",
+            "noProgress": "Die Bots in diesem Tab sind seit 3 Minuten nicht vorangekommen. Trades und Verkäufe, die Positionen schließen, können sich verspäten. Prüfe, ob in deiner Wallet eine Anfrage offen ist, und prüfe deine Verbindung. Bleibt diese Meldung stehen, lade den Tab neu und prüfe, ob es unfertige Orders gibt, bevor du wieder handelst."
         },
         "events": {
             "aiRequired": "Warten auf KI-Vorschlag",
@@ -740,7 +749,10 @@
             "noAllocation": "Keine zugewiesenen Token für diesen Handel",
             "noData": "Warten auf Marktdaten",
             "noSignal": "Kein Handelssignal",
+            "orderExpired": "Die Order ist abgelaufen, bevor sie in einen Block kam. Es gab keinen Tausch und keine Gebühr.",
+            "orderPending": "Order gesendet. Warten, bis das Netzwerk sie finalisiert.",
             "paused": "Handel pausiert",
+            "quoteSkipped": "Das Angebot blieb unter dem Ziel. Es gab keinen Tausch und keine Gebühr.",
             "scheduled": "Geplanter Kauf",
             "sessionPaused": "Sitzung pausiert. Mit aktuellen Daten und neuer Zustimmung fortsetzen.",
             "started": "Simulationssitzung gestartet",
@@ -748,7 +760,8 @@
             "threshold": "Preisschwelle erreicht",
             "trade": "Tausch",
             "warmup": "Ausreichend abgeschlossene Kerzen sammeln",
-            "continued": "Sitzung fortgesetzt"
+            "continued": "Sitzung fortgesetzt",
+            "breakEven": "Position gehalten: Ein Verkauf jetzt würde den Bot unter sein Startbudget bringen."
         },
         "export": "Exportieren",
         "externalSigning": "Deine externe Wallet fordert für jeden Handel eine Signatur an.",
@@ -1231,7 +1244,8 @@
                 "stepConfirm": "Häkchen setzen und starten. Der Bot kann nur innerhalb dieser Limits tauschen.",
                 "stepPassword": "Wallet-Passwort eingeben",
                 "stepWallet": "Jeden Swap in der Wallet bestätigen",
-                "title": "Mit dem {symbol}-Bot live handeln"
+                "title": "Mit dem {symbol}-Bot live handeln",
+                "untested": "Nicht mit historischen Daten getestet. Der Bot nutzt nur Live-Preise und bleibt innerhalb dieser Limits."
             },
             "disclaimer": "Die Ergebnisse wurden mit SORA-Pooldaten vom {start} bis {end} simuliert, zu heutigen Gebühren ({fee} XOR Netzwerkgebühr, {swap}% Poolgebühr) und mit 0,5% Kursabweichung. Vergangene Ergebnisse garantieren keine künftigen Renditen.",
             "drawdown": "Größter Rückgang",
@@ -1261,7 +1275,8 @@
             "marketStatus": {
                 "deploy": "Bereit",
                 "thin": "Pool zu klein",
-                "watch": "Kein Bot"
+                "watch": "Kein Bot",
+                "live": "Nur Live-Preise"
             },
             "mesh": {
                 "summary": "{robust} bestanden · {killed} verworfen",
@@ -1289,6 +1304,13 @@
                 "momentumBelow": "{window}-h-Kursänderung unter {value}%",
                 "sell": "Verkaufen, wenn"
             },
+            "selection": {
+                "activity": "Weniger als {min} Trades",
+                "consistency": "Gewinn in weniger als {min} von {total} Trainingszeiträumen",
+                "explanation": "Jede abgelehnte Strategie zählt nur einmal, und zwar bei der ersten Prüfung mit früheren Daten, die sie nicht bestanden hat.",
+                "profit": "Kein Gewinn nach Gebühren",
+                "title": "Warum Strategien abgelehnt wurden"
+            },
             "session": {
                 "label": "Laufzeit",
                 "option": "{count} T.",
@@ -1304,6 +1326,22 @@
             },
             "signalArchive": "Basierend auf gespeicherten Kursen · {time}",
             "signalLive": "Geprüft am {time}",
+            "smartSimulation": {
+                "carry": "Anhaltender Preiseffekt",
+                "cash": "Durchschnittliche Rendite nach Gebühren",
+                "cost": "Durchschnittliche Gebühren",
+                "cycles": "Abgeschlossene Kauf- und Verkaufszyklen",
+                "delay": "Ausführungsverzögerung von {min} Sek. bis {max} Min.",
+                "failures": "Fehlgeschlagene Swaps mit Gebühren",
+                "idle": "Sitzungen ohne Aktivität",
+                "liquidity": "Die erste Simulation setzt den Pool bei jeder Beobachtung zurück. In der zweiten bleibt der Einfluss der Trades bestehen, bis sich die Reserven ändern.",
+                "open": "Unverkaufte Positionen",
+                "ordinary": "Pool wird zurückgesetzt",
+                "sample": "{sessions} Wallet-Sitzungen von jeweils {days} Tagen mit einem Startkapital von je {capital} XOR. Inaktive Sitzungen werden nur unter den {approved} genehmigten Sitzungen gezählt.",
+                "scope": "{scenarios} Szenarien mit {starts} verschiedenen Startdaten. Unverkaufte DAI bleiben bei der Renditeberechnung unberücksichtigt.",
+                "through": "Daten bis einschließlich {date}",
+                "title": "Smart-Simulation (frühere Version)"
+            },
             "status": {
                 "error": "Testergebnisse konnten nicht geladen werden.",
                 "fees": "Aktuelle Netzwerkgebühren werden geprüft…",
@@ -1346,9 +1384,20 @@
                 "neutralAbove": "Der Preis liegt bei {value} gegenüber seinem {window}-h-Durchschnitt. Der Bot kauft bei {threshold} oder darüber.",
                 "warmup": "Noch nicht genug aktuelle Preise, um die Regel zu prüfen.",
                 "unavailable": "Aktuelle Preise sind gerade nicht verfügbar."
+            },
+            "live": {
+                "title": "Kein Test mit historischen Daten",
+                "pool": "Aktuell im Pool: {xor} XOR und {token} {symbol}",
+                "note": "Dieser Pool ist zu neu für einen Test mit historischen Daten. Der Bot nutzt Live-Preise: Er kauft {symbol} nach einem starken Preisrückgang und verkauft, sobald sich der Preis erholt hat.",
+                "dip": "Kaufen nach einem Rückgang von",
+                "costs": "Jeder Swap kostet etwa {fee} XOR plus {swap}% Poolgebühr.",
+                "roundTrip": "Die Verkaufsschwelle deckt Kauf und Verkauf ab: etwa {cost}% für Preiseinfluss und Gebühren.",
+                "breakEven": "Der Bot verkauft nur, wenn er nach Gebühren noch über seinem Startbudget läge."
             }
         },
         "studio": {
+            "activeRangeTarget": "Zum Referenzkurs muss das Kaufangebot den Auftragswert und beide Gebühren decken. Ab einer Tagesspanne von 15 % kommen 15 % hinzu. Verkauft die gesamte Position ab einem Nettogewinn von 5 %. Kauft nicht mehr, sobald das XOR-Guthaben mindestens 10 % über dem Anfangswert liegt. Offene Positionen können an Wert verlieren.",
+            "adaptiveTarget": "Nur realisierte Gewinne können größere Aufträge finanzieren. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Liegt der maximale Auftragswert bei höchstens 3 XOR und betragen beide Netzwerkgebühren zusammen höchstens 12 % des Startbetrags, kann der Bot bis zu 70 % der Gewinne einsetzen, höchstens aber 45 % des Startbetrags. Bei Positionen aus erhöhten Aufträgen mit 12 bis 24 Stunden Haltedauer kann der Bot dann 1,5 % Nettogewinn akzeptieren, sonst 2 %. Kursprüfungen können einen Kauf verhindern. Der Rückgang vom Höchststand kann größer ausfallen als geschätzt.",
             "botName": "{idea} · {symbol}",
             "calculating": "Wird berechnet…",
             "chart": {
@@ -1371,7 +1420,17 @@
                 "summary": "Käufe: {buys}, Verkäufe: {sells} in beiden Hälften.",
                 "title": "Kurs und Trades"
             },
+            "costGuard": "Kauft nicht, wenn die geschätzten Kosten den Abstand zwischen Kauf- und Verkaufskurs übersteigen.",
+            "curveTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 17,5 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
+            "dynamicMaximum": "Maximaler Auftragswert",
+            "dynamicRange": "Basisauftrag {base} XOR · Höchstens {max} XOR",
+            "dynamicRecoveryTarget": "An ruhigen Tagen kann der Wert zum Referenzkurs den Auftragswert samt Gebühren um bis zu 6 % des Auftragswerts unterschreiten. In den ersten 6 Stunden jedes Loses liegt das Ziel nach Gebühren bei 25 %, wenn noch mehr als 24 Stunden bleiben und die bisherigen Gewinne unter 30 % des Auftragswerts liegen. Sonst liegt das Ziel beim ersten Los nach Gebühren 18 Stunden lang bei 10 %, danach reicht Kostendeckung. Bei weiteren Losen liegt das Ziel bei 12 %, dann bei 5 %, 3 % oder Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren. Die Kaufprüfung kalkuliert mindestens 9 % des Auftragswerts für Gebühren ein. Berechnet werden nur die tatsächlichen Gebühren.",
+            "dynamicTarget": "Jede Erhöhung ist auf den Nettogewinn aus abgeschlossenen Verkäufen und höchstens 50 % des Startbetrags begrenzt. Unverkaufte DAI werden dafür nie verwendet. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Hält der Bot eine Position aus einem erhöhten Auftrag 12 bis 24 Stunden, kann er einen Gewinn von 2 % nach Gebühren akzeptieren.",
+            "earlierTests": "Frühere Tests über {days} Tage",
+            "edgeTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 15 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
             "fairness": "Die erste Hälfte dient zum Abstimmen, die zweite zur Prüfung. Werden die Einstellungen so lange geändert, bis die zweite Hälfte gut aussieht, ist die Prüfung nicht mehr fair. Vergangene Ergebnisse garantieren keine künftigen Renditen.",
+            "fixedTerms": "Erstellen Sie einen neuen Papier-Bot, um diese geprüften Einstellungen zu ändern.",
+            "guardedTarget": "Der Bot kann Aufträge auf 75 % oder 50 % der Basisgröße reduzieren oder auslassen. Das Risikobudget von 8 % bezieht sich auf den höchsten Portfoliowert und gilt nur für neue Käufe. Verluste können höher ausfallen. Ist ein Verkauf gesperrt oder nicht möglich, zählt die Position mit null. Erst nach dem Verkauf sind die XOR verfügbar.",
             "idea": "Idee",
             "intro": "Markt und Idee wählen, dann ihre Regeln mit historischen SORA-Pooldaten abstimmen. Alle Ansichten zeigen dieselbe Auswahl: eine Säule im 3D-Diagramm anklicken, die Linien im Kursdiagramm ziehen oder die Linien im letzten Diagramm eingrenzen.",
             "labImportInvalid": "Dieser Entwurf aus Strategy Studio ist ungültig oder seine Token-Metadaten sind nicht verfügbar. Öffnen Sie ihn erneut aus dem Studio, bevor Sie Experimente starten.",
@@ -1386,9 +1445,15 @@
                 "title": "Ergebnisse nach Einstellung"
             },
             "loading": "Historische Pooldaten werden geladen…",
+            "lotCost": "Wartet, bis der geschätzte Verkaufserlös diesen Kauf und beide Netzwerkgebühren deckt. Beim tatsächlichen Verkauf kann dennoch ein Verlust in XOR entstehen.",
             "market": "Markt",
+            "momentumTarget": "An ruhigen Tagen darf der Wert des Erstkaufs zum Tageshoch den Auftragswert samt Gebühren um bis zu 6 % des Auftragswerts unterschreiten. Beim ersten Los liegt das Ziel nach Gebühren 18 Stunden lang bei 10 %, danach reicht Kostendeckung. Bei weiteren Losen sinkt das Ziel zum Ende hin von 12 % auf 5 % oder auf Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren.",
             "newIdea": "Neu",
             "openLab": "Im Strategielabor öffnen",
+            "openLot": "Noch offen",
+            "orbitRecoveryTarget": "Bei einem Rückgang kann „Intelligent“ auch kaufen, wenn zur Kostendeckung beim letzten Schlusskurs bis zu 15 % des Auftragswerts fehlen. Bei einem solchen frühen Kauf kann das Nettogewinnziel ab einer Stunde bis kurz vor Ablauf von 18 Stunden bei 2 % liegen. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren. Die Kaufprüfung kalkuliert mindestens 9 % des Auftragswerts für Gebühren ein. Berechnet werden nur die tatsächlichen Gebühren.",
+            "orbitRisk": "Der Bot kann Aufträge auf 75 % oder 50 % der Basisgröße reduzieren oder auslassen. Nur beim ersten Auftrag kann er auch 97,5 % oder 87,5 % der Basisgröße verwenden. Das Risikobudget von 8 % bezieht sich auf den höchsten Portfoliowert und gilt nur für neue Käufe. Verluste können höher ausfallen. Ist ein Verkauf gesperrt oder nicht möglich, zählt die Position mit null. Erst nach dem Verkauf sind die XOR verfügbar.",
+            "orbitTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 15 %, 17,5 % oder 20 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
             "outcomes": {
                 "first": "Erste Hälfte",
                 "holding": "Haltezeit",
@@ -1409,6 +1474,7 @@
                 "amount": "Ordergröße",
                 "average": "Verkaufsdurchschnitt",
                 "buy": "Kauf unter Durchschnitt",
+                "ceiling": "Maximal über dem Durchschnitt",
                 "choppy": "Anteil in eine Richtung",
                 "choppyWindow": "Schwankung über",
                 "drop": "Stärke des Einbruchs",
@@ -1427,14 +1493,33 @@
                 "percentile": "Seltenste Stunden",
                 "pull": "Stärke der Rückkehr",
                 "pullWindow": "Rückkehr gemessen über",
+                "rise": "Mindestanstieg in 24 Stunden",
                 "rsiWindow": "Bewegungen über",
                 "sell": "Verkauf über Durchschnitt",
                 "window": "Durchschnitt über"
             },
+            "positionOpen": "Der Bot hält noch {amount} {symbol}. Die geschätzten Verkaufskosten sind im Ergebnis enthalten.",
+            "positionPartial": "Bestand {amount} {symbol}. Nur {quoted} {symbol} fließen in den Portfoliowert ein.",
+            "positionUnpriced": "Der Bot hält noch {amount} {symbol}. Da der Bot innerhalb seiner Limits nicht die gesamte Position verkaufen kann, fließt sie mit 0 XOR ins Ergebnis ein.",
+            "quoteTarget": "Zum Durchschnittskurs beim Signal muss die beim Kauf mindestens erhaltene Menge den Auftragswert, beide Netzwerkgebühren und einen Puffer von 10 % decken. Nach beiden Gebühren muss der Verkauf mindestens 5 % mehr als den Auftragswert einbringen. Die Position kann offen bleiben und an Wert verlieren.",
+            "rangeSwitchTarget": "Zum Referenzkurs muss das Kaufangebot den Auftragswert und beide Gebühren decken, bei schwachen oder stark schwankenden Märkten zusätzlich bis zu 15 %. Verkauft die gesamte Position ab einem Nettogewinn von 10 %. Offene Positionen können an Wert verlieren.",
+            "reboundTarget": "An ruhigen Tagen kann der Wert zum Referenzkurs den Auftragswert samt Gebühren um bis zu 6 % des Auftragswerts unterschreiten. Beim ersten Los liegt das Ziel nach Gebühren 18 Stunden lang bei 10 %, danach reicht Kostendeckung. Bei weiteren Losen liegt das Ziel bei 12 %, dann bei 5 %, 3 % oder Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren. Die Kaufprüfung kalkuliert mindestens 9 % des Auftragswerts für Gebühren ein. Berechnet werden nur die tatsächlichen Gebühren. Simulierte Käufe nutzen höchstens 95 % des Limits für die Preisauswirkung.",
             "recipes": {
+                "active-range": {
+                    "idea": "Nutzt das obere Quartil der jüngsten Kurse, um öfter zu kaufen. Bei größerer Spanne wechselt der Bot auf die letzten 24 Stunden.",
+                    "name": "Aktive Preisspanne"
+                },
+                "base": {
+                    "idea": "Kauft nach einem starken Rückgang einmal, sobald der Verkaufsdruck nachlässt. Bei einem Kurssprung oder einer Erholung über den Durchschnitt tauscht der Bot die gesamte Position zurück in XOR.",
+                    "name": "Starker Rücksetzer"
+                },
                 "breakout": {
                     "idea": "Kauft, wenn der Kurs ein neues Hoch erreicht, und verkauft bei einem neuen Tief.",
                     "name": "Neues Hoch"
+                },
+                "daily": {
+                    "idea": "Kauft einmal unter dem Durchschnitt, wenn der Kurs in 24 Stunden gestiegen ist. Versucht bei einem Kurssprung oder einer Erholung über den Durchschnitt zu verkaufen.",
+                    "name": "Tageserholung"
                 },
                 "dip": {
                     "idea": "Kauft, wenn der Kurs deutlich unter seinen jüngsten Durchschnitt fällt, und verkauft, wenn er sich erholt. Die fertigen Bots nutzen diese Idee.",
@@ -1448,17 +1533,45 @@
                     "idea": "Kauft bei Rückgängen nur, wenn der Kurs zuletzt nach jeder Bewegung zum Durchschnitt zurückgekehrt ist.",
                     "name": "Rückfedernder Markt"
                 },
+                "exhaustion": {
+                    "idea": "Kauft einmal, wenn der Kurs weit unter dem Durchschnitt liegt und zuletzt Kursverluste überwogen. Bei einem Kurssprung oder einer Erholung über den Durchschnitt tauscht der Bot die gesamte Position zurück in XOR.",
+                    "name": "Überverkauft mit Abschlag"
+                },
+                "momentum-range": {
+                    "idea": "Nach einem kurzen Anstieg kann ein früher Erstkauf das Tageshoch nutzen, wenn der Kurs unter 110 % des Anfangskurses im betrachteten Zeitraum liegt und die Tagesspanne unter 40 % bleibt.",
+                    "name": "Momentum-Spanne"
+                },
+                "momentum-swing": {
+                    "idea": "Ein Anstieg um mindestens 3 % in drei Tagen kann den Erstkauf ermöglichen. Bei größeren Spannen muss der Kurs nahe am Zweitageshoch liegen. Nach hohen Gewinnen kann der Bot gegen Ende mit kleinerem Puffer erneut kaufen.",
+                    "name": "Momentum-Swing"
+                },
                 "oversold": {
                     "idea": "Kauft, wenn fast jede jüngste Kursbewegung nach unten ging, und verkauft, wenn der Kurs wieder über dem Durchschnitt liegt.",
                     "name": "Erholung nach Überverkauf"
+                },
+                "patient": {
+                    "idea": "Kauft einmal weit unter dem Durchschnitt, wenn in 48 Stunden die Verluste die Gewinne überwiegen. Versucht bei einem Kurssprung oder einer Erholung über den Durchschnitt zu verkaufen.",
+                    "name": "Geduldiger Einstieg"
                 },
                 "peak": {
                     "idea": "Kauft, wenn der Kurs weit unter seinem jüngsten Hoch liegt, und verkauft, wenn er sich bis zum Durchschnitt erholt.",
                     "name": "Weit unter dem Hoch"
                 },
+                "quiet-range": {
+                    "idea": "Sucht nach Abschlägen, wenn die Kurse zwei Tage lang in einer engen Spanne bleiben. Für den Erstkauf müssen mehr als 24 Stunden übrig sein. Nach hohen Gewinnen bleibt der Puffer größer.",
+                    "name": "Ruhige Spanne"
+                },
+                "quiet-swing": {
+                    "idea": "Handelt auch in ruhigen Phasen. Kann später kaufen und nach hohen Gewinnen geringere Abschläge akzeptieren.",
+                    "name": "Ruhiger Swing"
+                },
                 "range": {
                     "idea": "Kauft bei Rückgängen nur, solange der Kurs hin und her schwankt, statt in eine Richtung zu laufen.",
                     "name": "Rückgang im Seitwärtsmarkt"
+                },
+                "range-switch": {
+                    "idea": "Bei enger Spanne kauft der Bot unter dem Durchschnitt. Bei starken Schwankungen nutzt er den Median oder das obere Quartil der letzten 24 Stunden.",
+                    "name": "Wechsel der Preisspanne"
                 },
                 "rare-drop": {
                     "idea": "Kauft nur, wenn der Rückgang dieser Stunde zu den größten der letzten Stunden gehört und der Kurs deutlich unter dem Durchschnitt liegt.",
@@ -1468,20 +1581,87 @@
                     "idea": "Kauft beim Rückgang und verkauft, wenn sich der Kurs erholt oder sobald er schnell steigt.",
                     "name": "Schnelle Erholung"
                 },
+                "rebound-range": {
+                    "idea": "Prüft an ruhigen Tagen vor Nutzung des Tageshochs, ob sich der Kurs über zwei Tage erholt hat. Zusätzliche Gebote für den Erstkauf erfordern mehr als 72 Stunden Restzeit.",
+                    "name": "Erholung im Kursband"
+                },
+                "rebound-swing": {
+                    "idea": "Erlaubt zusätzliche Gebote für den Erstkauf, bis noch 48 Stunden verbleiben. Nach hohen Gewinnen kann der Bot gegen Ende mit kleinerem Puffer erneut kaufen.",
+                    "name": "Erholungs-Swing"
+                },
+                "rebound-target": {
+                    "idea": "Kauft unter dem Durchschnitt. Prüft bei einem Kurssprung oder einer Erholung über den Durchschnitt, ob ein Verkauf möglich ist.",
+                    "name": "Kursziel bei Erholung"
+                },
+                "recovery-range": {
+                    "idea": "Achtet auf eine Erholung, sobald sich die Kurse stabilisieren. Bei wenig Restzeit lässt der Bot manche hohen Abschläge aus. Nach hohen Gewinnen hält er einen größeren Puffer vor.",
+                    "name": "Spanne nach Stabilisierung"
+                },
+                "recovery-swing": {
+                    "idea": "Achtet auf eine Erholung, sobald sich die Kurse stabilisieren. Nach hohen Gewinnen kann der Bot mit geringerem Abschlag erneut kaufen.",
+                    "name": "Swing nach Stabilisierung"
+                },
+                "reserve-range": {
+                    "idea": "Nutzt die jüngsten Hochs und oberen Quartile. Bei einer Tagesspanne von 12–20 % können Kursbewegungen in beide Richtungen den Puffer für den ersten Kauf auf 2 % senken.",
+                    "name": "Spanne mit Reserve"
+                },
+                "reserve-swing": {
+                    "idea": "Folgt den Regeln von „Spanne mit Reserve“. Liegt die Tagesspanne über 20 % und unter 50 %, kann ein kürzlich erreichtes Hoch den ersten Kauf mit 8 % Puffer ermöglichen.",
+                    "name": "Swing mit Reserve"
+                },
+                "session-pulse": {
+                    "idea": "Nutzt die jüngsten Hochs und oberen Quartile. Bei einer Tagesspanne von 12–20 % braucht der erste Kauf nach Gebühren 2 % Puffer, jeder weitere 5 %.",
+                    "name": "Sitzungspuls"
+                },
+                "session-swing": {
+                    "idea": "Nutzt die jüngsten Hochs und oberen Quartile. Bei einer Tagesspanne von 12–20 % oder einem neuen Hoch in einer größeren Spanne braucht jeder Kauf nach Gebühren 5 % Puffer.",
+                    "name": "Sitzungsswing"
+                },
+                "smart": {
+                    "idea": "Kombiniert „Spanne nach Stabilisierung“ und „Swing nach Stabilisierung“ in einem Simulationsbot. Zu Beginn können auch „Ruhige Spanne“ und „Momentum-Spanne“ einen Kauf auslösen, wenn beide ein Kaufsignal geben. Alle vier teilen sich ein Guthaben und ein Gebührenbudget.",
+                    "name": "Intelligent"
+                },
                 "steady-dip": {
                     "idea": "Wie „Bei Kursrückgang kaufen“, lässt aber Rückgänge aus, wenn der Kurs in der letzten Woche stark gefallen ist.",
                     "name": "Rückgang in ruhiger Woche"
                 },
+                "super-smart": {
+                    "idea": "Kombiniert vier Strategien. Nach gewinnbringenden Verkäufen kann der Bot mit geringerem Abschlag erneut kaufen. Gegen Ende der Sitzung prüft er Käufe strenger. Bei steigenden Kursen kann er das Gewinnziel für weitere Verkäufe auf 5 % senken. Verluste sind möglich.",
+                    "name": "Superintelligent"
+                },
+                "super-smart-flex": {
+                    "idea": "„Intelligent“ kombiniert vier Strategien und passt die Auftragsgröße an die Marktlage und die Gebühren an.",
+                    "name": "Intelligent (frühere Version)"
+                },
+                "swing-premium": {
+                    "idea": "Nutzt das obere Quartil der jüngsten Kurse. Ab einer Tagesspanne von 12 % zählen nur die letzten 24 Stunden. Ab 50 % ist ein größerer Abschlag nötig.",
+                    "name": "Swing-Prämie"
+                },
+                "swing-return": {
+                    "idea": "Nutzt das obere Quartil der jüngsten Kurse. Ab einer Tagesspanne von 12 % zählen nur die letzten 24 Stunden.",
+                    "name": "Swing-Rendite"
+                },
                 "trend": {
                     "idea": "Kauft, wenn der Kurs über seinen Durchschnitt steigt, und verkauft, wenn er wieder darunter fällt.",
                     "name": "Dem Trend folgen"
+                },
+                "turn": {
+                    "idea": "Wartet auf einen Rückgang, eine Seitwärtsphase und einen leichten Anstieg und kauft dann einmal. Bei einem Kurssprung oder einer Erholung über den Durchschnitt tauscht der Bot die gesamte Position zurück in XOR.",
+                    "name": "Bestätigte Wende"
+                },
+                "two-way": {
+                    "idea": "Kauft unter dem Durchschnitt, wenn der Kurs in den letzten 24 Stunden gestiegen und gefallen ist. Prüft stündlich, ob die gesamte Position verkauft werden kann.",
+                    "name": "Kauf bei Kursschwankungen"
                 }
             },
+            "recoveryTarget": "An ruhigen Tagen kann der Wert zum Referenzkurs den Auftragswert samt Gebühren um bis zu 6 % des Auftragswerts unterschreiten. In den ersten 6 Stunden jedes Loses liegt das Ziel nach Gebühren bei 25 %, wenn noch mehr als 24 Stunden bleiben und die bisherigen Gewinne unter 30 % des Auftragswerts liegen. Sonst liegt das Ziel beim ersten Los nach Gebühren 18 Stunden lang bei 10 %, danach reicht Kostendeckung. Bei weiteren Losen liegt das Ziel bei 12 %, dann bei 5 %, 3 % oder Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren. Die Kaufprüfung kalkuliert mindestens 9 % des Auftragswerts für Gebühren ein. Berechnet werden nur die tatsächlichen Gebühren. Simulierte Käufe nutzen höchstens 95 % des Limits für die Preisauswirkung.",
+            "reserveTarget": "Das erste Los zielt nach Gebühren auf 10 % Gewinn. Nach 96 Stunden reicht Kostendeckung. Bei weiteren Losen sinkt das Ziel nach 60 Stunden von 12 % auf 5 %. In den letzten 96 Stunden gelten strengere Regeln für den Wiedereinstieg. Ab 36 Stunden vor Schluss reicht Kostendeckung. Stoppt Käufe 12 Stunden vor Schluss. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren.",
             "result": {
                 "first": "Erste Hälfte",
                 "second": "Zweite Hälfte",
                 "title": "Ihre Strategie"
             },
+            "roundTripCost": "Geschätzte Kosten für den Rücktausch zum selben Kurs",
             "rule": {
                 "drawdownBelow": "Kurs ggü. {window}-h-Hoch unter {value}%",
                 "efficiencyBelow": "Unter {value}% der Bewegungen in {window} Std. gingen in eine Richtung",
@@ -1490,12 +1670,59 @@
                 "rsiBelow": "Aufwärtsbewegungen unter {value}% aller Bewegungen in {window} Std.",
                 "sellAny": "Verkaufen, wenn eine dieser Bedingungen zutrifft"
             },
+            "saleMinimum": "Mindesterlös beim Verkauf",
+            "sessionMinimum": "Anfänglicher Mindesterlös beim Verkauf",
+            "sessionTarget": "Stoppt Käufe 12 Stunden vor Schluss. Ziel nach Gebühren sind 12 % des Auftragswerts, nach 60 Stunden Haltedauer 5 %. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich. Unverkaufte Token können mehr verlieren.",
+            "shieldTarget": "Jede Erhöhung ist auf den Nettogewinn aus abgeschlossenen Verkäufen und höchstens 50 % des Startbetrags begrenzt. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. In den letzten 72 Stunden prüft der Bot weitere Käufe besonders gründlich. Hält er eine größere Position 12 bis 24 Stunden, kann er 1,5 % Nettogewinn akzeptieren, wenn das Auftragslimit höchstens 3 XOR beträgt und beide Netzwerkgebühren zusammen 12 % des Startbetrags nicht übersteigen. Sonst sind es 2 %. Verluste sind möglich.",
+            "skippedQuotes": "Übersprungene Angebote",
+            "smartDepthTarget": "Der erste Kauf kann auch 90 % der Basisgröße betragen. Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst ein bis zwei Drittel verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartEighteenSales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde ein Gesamtverkauf den Kurs um mehr als 5 %, aber höchstens 6 % bewegen, strebt Smart zunächst den Verkauf von 55 % an. Würde ein Gesamtverkauf den Kurs um mehr als 6 % bewegen, verkauft Smart zunächst bis zu 60 %. Wäre der Verkauf von 60 % bei einer um 5 % geringeren geschätzten Verkaufskapazität nicht mehr möglich, verkauft Smart zunächst bis zu 55 %. Die Verlustgrenzen gelten weiter. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu 60 % verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken. Ab 24 bis unter 48 Stunden nach dem Kauf kann Smart allein beim ersten Verkauf einen Verlust hinnehmen, wenn die Kaufgebühr höchstens 8,25 % betrug und weniger als die Hälfte der DAI verkauft wird. Es gilt der niedrigere Betrag aus einer Kaufgebühr und 15 % der Kosten des verkauften Anteils. Ab 48 Stunden nach dem Kauf und nur wenn die erste Teilmenge weniger als die Hälfte der ursprünglichen DAI beträgt, kann Smart kumulierte Verluste einschließlich Gebühren zulassen. Die Grenze beträgt beim ersten Verkauf 5 %, beim Zwischenverkauf 10 % und beim letzten 15 % des Kaufpreises aller bis dahin verkauften DAI. Das Ziel von 15 % beim letzten Verkauf gilt erst ab 72 Stunden nach dem Kauf. Erfasst der erste Verkauf mindestens 50 %, aber weniger als 55 % des Erstkaufs und lag die Kaufgebühr über 8,25 %, kann Smart auf den verkauften Anteil insgesamt bis zu 5 % Verlust einschließlich Gebühren hinnehmen. Dies gilt beim ersten Verkauf ab 60 Stunden nach dem Kauf und beim letzten ab 168 Stunden. Andere Grenzen gelten weiter. Beträgt der Preiseinfluss beim Verkauf nach einem Folgekauf auf volle Basispunkte aufgerundet 4–5 %, kann Smart das Nettogewinnziel auf den ungenutzten Anteil des Limits von 5 % senken. Bei einem Preiseinfluss von 4,5 % entspricht das einem Nettogewinn von 10 %. Die Abrechnungsregeln gelten weiterhin. In den letzten 6 Stunden kann die Abrechnung diese Ziele außer Kraft setzen und bis zu 25 % Verlust auf den Auftragswert zulassen. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartEighteenTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/800 dieses Betrags. Würde der größte Auftrag das reguläre Limit für den Preiseinfluss überschreiten oder beträgt der geschätzte Kursrückgang über zwei Stunden mindestens 16 %, verwendet Smart beim ersten Kauf Schritte von 1/160. Bei einem solchen Rückgang erfolgen weitere Käufe in Schritten von 1/80. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 86,67 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 4,78 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ohne stetige Erholung und bei mehr als 36 Stunden Restzeit gilt das 35-%-Ziel für Folgekäufe bis zu 12 Stunden und für den ersten Kauf bis zu 24 Stunden, wenn weniger als 10 Tage bleiben und beide Netzwerkgebühren zusammen unter 18 % dieses Kaufs liegen. Bleiben mehr als 36 Stunden und betragen beide Netzwerkgebühren zusammen mindestens 18 % des ersten Kaufs, kann Smart in den ersten 9 Stunden danach auch bei stetiger Kurserholung 35 % Nettogewinn anstreben. Unter diesen Bedingungen liegt das Nettoziel ab 9 bis unter 12 Stunden bei 3 % und ab 12 bis unter 18 Stunden bei 2 %. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Decken realisierte Gewinne weniger als 10 % eines Folgekaufs und bleiben mehr als 36 Stunden, kann Smart ab 24 bis unter 48 Stunden nach dem Kauf stattdessen 4 % Nettogewinn anstreben. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Am letzten Tag vor den letzten 6 Stunden kann ein zu weniger als 25 % durch Gewinne gedeckter Folgekauf ab Stunde 12 auf Kostendeckung zielen. Nach einem starken Kursrückgang kann Smart die Kaufkriterien anpassen oder einen größeren Folgekauf beibehalten. Kosten- und Risikogrenzen gelten weiter. Smart kann auch hohe Gebühren berücksichtigen und nahe einem Zweitagestief nach einer Erholung suchen. Nahe einem Zweitagestief oder nach einem Kursrückgang kann Smart die Erholung anhand des Wochenhochs und des Hochs der letzten 48 Stunden schätzen und größere, durch Gewinne gedeckte Folgekäufe beibehalten. Gewinne, die beide Gebühren und mindestens 20 % eines Folgekaufs decken, können bei beiden Kostendeckungsprüfungen anhand des oberen Quartils angerechnet werden, wenn mehr als 7 Tage verbleiben, der Preiseinfluss des größten Auftrags höchstens 2,5 % und der geschätzte Kursrückgang über zwei Stunden höchstens 10 % beträgt. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "smartEightOpeningTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 7,5 %, 15 %, 17,5 % oder 20 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
+            "smartEightTarget": "Smart kann den ersten Kauf unter den Basisbetrag senken, um Geld für die Netzwerkgebühr zurückzulegen. Erholt sich der Kurs nach einem Rückgang, kann Smart diese kleinere Position nach 6 Stunden ohne Gewinn oder Verlust verkaufen. Bei einem um 7,5 % erhöhten Erstkauf kann Smart nach Abzug der Gebühren 0,25 % Gewinn mitnehmen. Lässt sich die gesamte Position nicht innerhalb des Limits für den Preiseinfluss verkaufen, kann beim ersten Teilverkauf 1 bis 6 Stunden nach diesem erhöhten Kauf ein Verlust von bis zu einer Verkaufsgebühr entstehen, höchstens jedoch 12,5 % des verkauften Anteils. Spätere Aufträge können die nach Abzug der Gebühren verbleibenden Gewinne nutzen. In den letzten 6 Stunden ist ein Verkauf mit bis zu 25 % Verlust auf den Auftragswert möglich.",
+            "smartElevenRisk": "Smart prüft, ob nach einem weiteren ähnlichen Auftrag noch genug Liquidität für den Verkauf bliebe. Smart kann die Kaufmenge reduzieren oder den Kauf auslassen. Andere Händler können den Preis weiterhin beeinflussen. Auch bei fehlgeschlagenen Swaps können Gebühren anfallen. Sind für einen fehlgeschlagenen Swap Gebühren angefallen und liegt das XOR-Guthaben ohne offene Position unter dem Anfangsbestand, kauft Smart in dieser Sitzung nicht mehr. DAI kann Smart weiterhin verkaufen.",
+            "smartElevenTarget": "Nach Kauf und Gebühr müssen mindestens 80 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Für spätere Erhöhungen nutzt Smart nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Nach einem Kursrückgang kann Smart einen kleineren Kauf ab Stunde 6 ohne Gewinn oder Verlust verkaufen. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Folgekäufe können auch 8/9 oder 93,75 % des Grundbetrags ausmachen. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ihn nach einem Tag ohne Gewinn oder Verlust verkaufen. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich.",
+            "smartFifteenSales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde ein Gesamtverkauf den Kurs um mehr als 5 %, aber höchstens 6 % bewegen, strebt Smart zunächst den Verkauf von 55 % an. Die Verlustgrenzen gelten weiter. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu zwei Drittel verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken. Ab 24 bis unter 48 Stunden nach dem Kauf kann Smart allein beim ersten Verkauf einen Verlust hinnehmen, wenn die Kaufgebühr höchstens 8 % betrug und weniger als die Hälfte der DAI verkauft wird. Es gilt der niedrigere Betrag aus einer Kaufgebühr und 15 % der Kosten des verkauften Anteils. Ab 48 Stunden nach dem Kauf und nur wenn die erste Teilmenge weniger als die Hälfte der ursprünglichen DAI beträgt, kann Smart kumulierte Verluste einschließlich Gebühren zulassen. Die Grenze beträgt beim ersten Verkauf 5 %, beim Zwischenverkauf 10 % und beim letzten 15 % des Kaufpreises aller bis dahin verkauften DAI. Das Ziel von 15 % gilt erst ab 72 Stunden nach dem Kauf. In den letzten 6 Stunden kann die Abrechnung diese Ziele außer Kraft setzen und bis zu 25 % Verlust auf den Auftragswert zulassen. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartFifteenTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/80 dieses Betrags. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 86 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 5 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ohne stetige Erholung und bei mehr als 36 Stunden Restzeit gilt das 35-%-Ziel für Folgekäufe bis zu 12 Stunden und für den ersten Kauf bis zu 24 Stunden, wenn weniger als 10 Tage bleiben und beide Netzwerkgebühren zusammen unter 18 % dieses Kaufs liegen. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Am letzten Tag vor den letzten 6 Stunden kann ein zu weniger als 25 % durch Gewinne gedeckter Folgekauf ab Stunde 12 auf Kostendeckung zielen. Nach einem starken Kursrückgang kann Smart die Kaufkriterien anpassen oder einen größeren Folgekauf beibehalten. Kosten- und Risikogrenzen gelten weiter. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "smartFourteenSales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde ein Gesamtverkauf den Kurs um mehr als 5 %, aber höchstens 6 % bewegen, strebt Smart zunächst den Verkauf von 55 % an. Die Verlustgrenzen gelten weiter. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu zwei Drittel verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken. Ab 48 Stunden nach dem Kauf und nur wenn die erste Teilmenge weniger als die Hälfte der ursprünglichen DAI beträgt, kann Smart kumulierte Verluste einschließlich Gebühren zulassen. Die Grenze beträgt beim ersten Verkauf 5 %, beim Zwischenverkauf 10 % und beim letzten 15 % des Kaufpreises aller bis dahin verkauften DAI. Das Ziel von 15 % gilt erst ab 72 Stunden nach dem Kauf. In den letzten 6 Stunden kann die Abrechnung diese Ziele außer Kraft setzen und bis zu 25 % Verlust auf den Auftragswert zulassen. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartFourteenTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/80 dieses Betrags. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 85,75 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 5 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "smartLiquidTarget": "Der erste Kauf kann auch 90 % der Basisgröße betragen. Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu zwei Drittel verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartNineOpeningTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 15 %, 16⅔ %, 17,5 % oder 20 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
+            "smartNineTarget": "Smart kann den ersten Kauf verkleinern, um das Risiko zu senken. Nach einem Kursrückgang kann Smart einen kleineren Kauf ab Stunde 6 ohne Gewinn oder Verlust verkaufen. Bei einem um 16⅔ % größeren Erstkauf kann Smart nach Gebühren 0,25 % Gewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 1–6 Stunden nach diesem größeren oder 24–36 Stunden nach einem um 3,75 % kleineren Kauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. Nach einem Tag können frühere Gewinne beim Folgekauf zum Ziel von 0,5 % beitragen. Beide Gebühren müssen gedeckt sein.",
+            "smartNineteenSales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde ein Gesamtverkauf den Kurs um mehr als 5 %, aber höchstens 6 % bewegen, strebt Smart zunächst den Verkauf von 55 % an. Würde ein Gesamtverkauf den Kurs um mehr als 6 % bewegen, verkauft Smart zunächst bis zu 60 %. Wäre der Verkauf von 60 % bei einer um 5 % geringeren geschätzten Verkaufskapazität nicht mehr möglich, verkauft Smart zunächst bis zu 55 %. Würde bei einem Verkauf in drei Teilen der Verkauf aller verbleibenden DAI den Preis um mehr als 5 %, aber höchstens 8 % bewegen, strebt Smart beim zweiten Verkauf die Hälfte des Restbetrags abzüglich dieses Prozentsatzes an. Beide Teile müssen innerhalb des Limits liegen. Die Verlustgrenzen gelten weiter. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu 60 % verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken. Ab 24 bis unter 48 Stunden nach dem Kauf kann Smart allein beim ersten Verkauf einen Verlust hinnehmen, wenn die Kaufgebühr höchstens 8,25 % betrug und weniger als die Hälfte der DAI verkauft wird. Es gilt der niedrigere Betrag aus einer Kaufgebühr und 15 % der Kosten des verkauften Anteils. Ab 48 Stunden nach dem Kauf und nur wenn die erste Teilmenge weniger als die Hälfte der ursprünglichen DAI beträgt, kann Smart kumulierte Verluste einschließlich Gebühren zulassen. Die Grenze beträgt beim ersten Verkauf 5 %, beim Zwischenverkauf 10 % und beim letzten 15 % des Kaufpreises aller bis dahin verkauften DAI. Das Ziel von 15 % beim letzten Verkauf gilt erst ab 72 Stunden nach dem Kauf. Erfasst der erste Verkauf mindestens 50 %, aber weniger als 55 % des Erstkaufs und lag die Kaufgebühr über 8,25 %, kann Smart auf den verkauften Anteil insgesamt bis zu 5 % Verlust einschließlich Gebühren hinnehmen. Dies gilt beim ersten Verkauf ab 60 Stunden nach dem Kauf und beim letzten ab 168 Stunden. Andere Grenzen gelten weiter. Beträgt der Preiseinfluss beim Verkauf nach einem Folgekauf auf volle Basispunkte aufgerundet 4–5 %, kann Smart das Nettogewinnziel auf den ungenutzten Anteil des Limits von 5 % senken. Bei einem Preiseinfluss von 4,5 % entspricht das einem Nettogewinn von 10 %. Die Abrechnungsregeln gelten weiterhin. In den letzten 6 Stunden kann die Abrechnung diese Ziele außer Kraft setzen und bis zu 25 % Verlust auf den Auftragswert zulassen. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartNineteenTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/800 dieses Betrags. Würde der größte Auftrag das reguläre Limit für den Preiseinfluss überschreiten oder beträgt der geschätzte Kursrückgang über zwei Stunden mindestens 16 %, verwendet Smart beim ersten Kauf Schritte von 1/160. Bei einem solchen Rückgang erfolgen weitere Käufe in Schritten von 1/80. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 86,85 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 4,78 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ohne stetige Erholung und bei mehr als 36 Stunden Restzeit gilt das 35-%-Ziel für Folgekäufe bis zu 12 Stunden und für den ersten Kauf bis zu 24 Stunden, wenn weniger als 10 Tage bleiben und beide Netzwerkgebühren zusammen unter 18 % dieses Kaufs liegen.\n\nBleiben mehr als 36 Stunden und betragen beide Netzwerkgebühren zusammen mindestens 18 % des ersten Kaufs, kann Smart in den ersten 9 Stunden danach auch bei stetiger Kurserholung 35 % Nettogewinn anstreben. Unter diesen Bedingungen liegt das Nettoziel ab 9 bis unter 12 Stunden bei 2,5 % und ab 12 bis unter 18 Stunden bei 2 %. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Decken realisierte Gewinne weniger als 10 % eines Folgekaufs und bleiben mehr als 36 Stunden, kann Smart ab 24 bis unter 48 Stunden nach dem Kauf stattdessen 4 % Nettogewinn anstreben. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Am letzten Tag vor den letzten 6 Stunden kann ein zu weniger als 25 % durch Gewinne gedeckter Folgekauf ab Stunde 12 auf Kostendeckung zielen. Nach einem starken Kursrückgang kann Smart die Kaufkriterien anpassen oder einen größeren Folgekauf beibehalten. Kosten- und Risikogrenzen gelten weiter. Smart kann auch hohe Gebühren berücksichtigen und nahe einem Zweitagestief nach einer Erholung suchen.\n\nDas Ziel sinkt von 3 % auf 2,5 %, wenn beide Netzwerkgebühren zusammen 16 % des Kaufbetrags erreichen. Beim ersten Verkauf schließt eine Tagesspanne über 22 % eine stabile Erholung aus. Bei stabiler Erholung und mehr als 36 Stunden Restlaufzeit kann für den ersten Kauf ein Ziel von 10 % gelten, sobald seit dem Kauf 18, aber noch keine 36 Stunden vergangen sind. Nach 6 Stunden sinkt das Ziel für einen Folgekauf von 35 % auf 30 %, wenn Gewinne mindestens 25 % des Auftragswerts decken. Decken sie mindestens 1/3, aber weniger als 1/2 und bleiben mehr als 72 Stunden, kann bei stabiler Erholung für einen Folgekauf ein Ziel von bis zu 5 % gelten, von 60 bis unter 96 Stunden nach dem Kauf.\n\nNahe einem Zweitagestief oder nach einem Kursrückgang kann Smart die Erholung anhand des Wochenhochs und des Hochs der letzten 48 Stunden schätzen und größere, durch Gewinne gedeckte Folgekäufe beibehalten. Gewinne, die beide Gebühren und mindestens 20 % eines Folgekaufs decken, können bei beiden Kostendeckungsprüfungen anhand des oberen Quartils angerechnet werden, wenn mehr als 7 Tage verbleiben, der Preiseinfluss des größten Auftrags höchstens 2,5 % und der geschätzte Kursrückgang über zwei Stunden höchstens 10 % beträgt.\n\nBei einem Abwärtstrend und mehr als 120 Stunden Restlaufzeit kann Smart je Quartil bis zu 1/8 der bisherigen Gewinne anrechnen, wenn beide länger gehaltenen Höchststände die Kosten decken und die Quartile höchstens 1 % auseinanderliegen. Der Preiseinfluss des größten Auftrags darf 3,5 % nicht überschreiten, der Kursrückgang über zwei Stunden 17,5 % und das Verzögerungsrisiko 4 %. Bleiben mehr als 7 Tage, decken Gewinne mindestens 1/3 des Auftragswerts und liegt der Kursrückgang bei 10–15 %, kann Smart beim unteren Quartil 1/3 der bisherigen Gewinne anrechnen und das Wochenhoch um mindestens die Hälfte des Kursrückgangs senken.\n\nBei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "smartOpeningTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 10 %, 15 %, 17,5 % oder 20 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
+            "smartReboundTarget": "Bei starken Kursschwankungen und geringer Liquidität im Pool kann Smart einen Folgekauf auf 97,5 % des Basisbetrags reduzieren. Nach Prüfung der Gebühren und der bisherigen Kurse kann Smart bei einem Kursrückgang kaufen und einige Positionen mit 0,5 % Nettogewinn schließen. Eine Kurserholung ist nicht garantiert.",
+            "smartRisk": "Der Bot kann Aufträge auf 75 % oder 50 % der Basisgröße reduzieren oder auslassen. Der erste Kauf kann auch 97,5 % oder 87,5 % der Basisgröße betragen. Für einen weiteren Kauf mit 87,5 % müssen realisierte Gewinne den Kauf und beide Gebühren decken. Bei 4–5 Tagen Restlaufzeit können bestimmte größere Folgekäufe in den ersten 6 Stunden mit 1 % Nettogewinn verkauft werden. Das Risikobudget von 8 % bezieht sich auf den höchsten Portfoliowert und gilt nur für neue Käufe. Verluste können höher ausfallen. Nur der verkäufliche DAI-Anteil zählt zum Portfoliowert. Erst nach dem Verkauf sind die XOR verfügbar.",
+            "smartRiskTarget": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart die Hälfte verkaufen und den Rest zu einem späteren Stundenschluss erneut anbieten. Für jeden Teil gilt dieselbe Verlustgrenze einschließlich der anteiligen Kaufgebühr und einer eigenen Netzwerkgebühr pro Verkauf. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartSevenOpeningTarget": "Der erste Auftrag kann schon vor dem ersten Gewinn 5 %, 15 %, 17,5 % oder 20 % mehr Kapital einsetzen. Der Bot erlaubt dies nur bei einer Preisauswirkung von höchstens 2,5 %. Für spätere Erhöhungen nutzt er nur realisierte Gewinne. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Verluste sind möglich.",
+            "smartSevenTarget": "Bei einem um 5 % erhöhten Erstkauf kann Smart nach Abzug der Gebühren 0,25 % Gewinn mitnehmen. Lässt sich die gesamte Position nicht innerhalb des Limits für den Preiseinfluss verkaufen, kann beim ersten Teilverkauf vor Ablauf ein Verlust von bis zu einer Verkaufsgebühr entstehen, höchstens jedoch 12,5 % des verkauften Anteils. Spätere Aufträge können die nach Abzug der Gebühren verbleibenden Gewinne nutzen.",
+            "smartSeventeenTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/160 dieses Betrags. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 86,5 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 4,8 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ohne stetige Erholung und bei mehr als 36 Stunden Restzeit gilt das 35-%-Ziel für Folgekäufe bis zu 12 Stunden und für den ersten Kauf bis zu 24 Stunden, wenn weniger als 10 Tage bleiben und beide Netzwerkgebühren zusammen unter 18 % dieses Kaufs liegen. Bleiben mehr als 36 Stunden und betragen beide Netzwerkgebühren zusammen mindestens 18 % des ersten Kaufs, kann Smart in den ersten 9 Stunden danach auch bei stetiger Kurserholung 35 % Nettogewinn anstreben. Unter diesen Bedingungen liegt das Nettoziel ab 9 bis unter 12 Stunden bei 3 % und ab 12 bis unter 18 Stunden bei 2 %. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Decken realisierte Gewinne weniger als 10 % eines Folgekaufs und bleiben mehr als 36 Stunden, kann Smart ab 24 bis unter 48 Stunden nach dem Kauf stattdessen 4 % Nettogewinn anstreben. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Am letzten Tag vor den letzten 6 Stunden kann ein zu weniger als 25 % durch Gewinne gedeckter Folgekauf ab Stunde 12 auf Kostendeckung zielen. Nach einem starken Kursrückgang kann Smart die Kaufkriterien anpassen oder einen größeren Folgekauf beibehalten. Kosten- und Risikogrenzen gelten weiter. Smart kann auch hohe Gebühren berücksichtigen und nahe einem Zweitagestief nach einer Erholung suchen. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "smartSixteenSales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde ein Gesamtverkauf den Kurs um mehr als 5 %, aber höchstens 6 % bewegen, strebt Smart zunächst den Verkauf von 55 % an. Die Verlustgrenzen gelten weiter. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu zwei Drittel verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken. Ab 24 bis unter 48 Stunden nach dem Kauf kann Smart allein beim ersten Verkauf einen Verlust hinnehmen, wenn die Kaufgebühr höchstens 8,25 % betrug und weniger als die Hälfte der DAI verkauft wird. Es gilt der niedrigere Betrag aus einer Kaufgebühr und 15 % der Kosten des verkauften Anteils. Ab 48 Stunden nach dem Kauf und nur wenn die erste Teilmenge weniger als die Hälfte der ursprünglichen DAI beträgt, kann Smart kumulierte Verluste einschließlich Gebühren zulassen. Die Grenze beträgt beim ersten Verkauf 5 %, beim Zwischenverkauf 10 % und beim letzten 15 % des Kaufpreises aller bis dahin verkauften DAI. Das Ziel von 15 % beim letzten Verkauf gilt erst ab 72 Stunden nach dem Kauf. Erfasst der erste Verkauf mindestens 50 %, aber weniger als 55 % des Erstkaufs und lag die Kaufgebühr über 8,25 %, kann Smart auf den verkauften Anteil insgesamt bis zu 5 % Verlust einschließlich Gebühren hinnehmen. Dies gilt beim ersten Verkauf ab 60 Stunden nach dem Kauf und beim letzten ab 168 Stunden. Andere Grenzen gelten weiter. In den letzten 6 Stunden kann die Abrechnung diese Ziele außer Kraft setzen und bis zu 25 % Verlust auf den Auftragswert zulassen. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartSixteenTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/80 dieses Betrags. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 86,25 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 5 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ohne stetige Erholung und bei mehr als 36 Stunden Restzeit gilt das 35-%-Ziel für Folgekäufe bis zu 12 Stunden und für den ersten Kauf bis zu 24 Stunden, wenn weniger als 10 Tage bleiben und beide Netzwerkgebühren zusammen unter 18 % dieses Kaufs liegen. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Decken realisierte Gewinne weniger als 10 % eines Folgekaufs und bleiben mehr als 36 Stunden, kann Smart ab 24 bis unter 48 Stunden nach dem Kauf stattdessen 4 % Nettogewinn anstreben. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Am letzten Tag vor den letzten 6 Stunden kann ein zu weniger als 25 % durch Gewinne gedeckter Folgekauf ab Stunde 12 auf Kostendeckung zielen. Nach einem starken Kursrückgang kann Smart die Kaufkriterien anpassen oder einen größeren Folgekauf beibehalten. Kosten- und Risikogrenzen gelten weiter. Smart kann auch hohe Gebühren berücksichtigen und nahe einem Zweitagestief nach einer Erholung suchen. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "smartTarget": "Für weitere Käufe nutzt „Intelligent“ die Strategie „Swing nach Stabilisierung“, wenn beide Netzwerkgebühren zusammen höchstens 8 % des Auftragswerts betragen. Sonst gilt „Spanne nach Stabilisierung“.",
+            "smartTenLiquidity": "Smart passt den ersten Kauf an, um das Risiko eines unverkauften Restbestands zu senken. Nach einem Teilverkauf kann Smart den Rest verkaufen, sobald die Gesamterlöse den Auftragswert und alle Gebühren decken. Die bisherigen Abrechnungsgrenzen gelten weiterhin.",
+            "smartTenRisk": "Der Bot kann Aufträge auf 75 % oder 50 % der Basisgröße reduzieren oder auslassen. Der erste Kauf kann auch 87,5 %, 8/9, 90 %, 93,75 % oder 96,25 % der Basisgröße betragen. Für einen weiteren Kauf sind 97,5 % möglich. Für einen weiteren Kauf mit 87,5 % müssen realisierte Gewinne den Kauf und beide Gebühren decken. Bei 4–5 Tagen Restlaufzeit können bestimmte größere Folgekäufe in den ersten 6 Stunden mit 1 % Nettogewinn verkauft werden. Das Risikobudget von 8 % bezieht sich auf den höchsten Portfoliowert und gilt nur für neue Käufe. Verluste können höher ausfallen. Nur der verkäufliche DAI-Anteil zählt zum Portfoliowert. Erst nach dem Verkauf sind die XOR verfügbar.",
+            "smartThirteenSales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu zwei Drittel verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken. Ab 48 Stunden nach dem Kauf und nur wenn die erste Teilmenge weniger als die Hälfte der ursprünglichen DAI beträgt, kann Smart kumulierte Verluste einschließlich Gebühren zulassen. Die Grenze beträgt beim ersten Verkauf 5 %, beim Zwischenverkauf 10 % und beim letzten 15 % des Kaufpreises aller bis dahin verkauften DAI. In den letzten 6 Stunden kann die Abrechnung diese Ziele außer Kraft setzen und bis zu 25 % Verlust auf den Auftragswert zulassen. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartThirteenTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/80 dieses Betrags. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 85 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 5 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Ab 6 Stunden und vor Ablauf von 18 Stunden nach dem ersten Kauf kann Smart mit bis zu 4 % Nettogewinn verkaufen, wenn beide Netzwerkgebühren zusammen 12 % des Kaufbetrags übersteigen. Niedrigere Ziele gelten weiterhin. Nach einem Kursrückgang kann Smart einen kleineren Kauf ab Stunde 6 ohne Gewinn oder Verlust verkaufen. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ihn nach einem Tag ohne Gewinn oder Verlust verkaufen. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich.",
+            "smartTimingTarget": "Nach einem Kursrückgang kann Smart die Kurse der vorigen Stunde heranziehen, um einen weiteren Kauf zu prüfen. Smart prüft weiterhin die aktuelle Liquidität, die Kosten und das Risiko. Der Kurs kann weiter fallen. Bei manchen Folgekäufen kann Smart nach 12 Stunden 9 % Nettogewinn oder nach 18 Stunden 2,5 % Nettogewinn mitnehmen.",
+            "smartTwelveRisk": "Das Risikobudget von 8 % bezieht sich auf den höchsten Portfoliowert und gilt nur für neue Käufe. Verluste können höher ausfallen. Nur der verkäufliche DAI-Anteil zählt zum Portfoliowert. Erst nach dem Verkauf sind die XOR verfügbar. Eine Kurserholung ist nicht garantiert.",
+            "smartTwelveSales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu zwei Drittel verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartTwelveTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/80 dieses Betrags. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 15 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 82,5 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Ab 6 Stunden und vor Ablauf von 18 Stunden nach dem ersten Kauf kann Smart mit bis zu 4 % Nettogewinn verkaufen, wenn beide Netzwerkgebühren zusammen 12 % des Kaufbetrags übersteigen. Niedrigere Ziele gelten weiterhin. Nach einem Kursrückgang kann Smart einen kleineren Kauf ab Stunde 6 ohne Gewinn oder Verlust verkaufen. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ihn nach einem Tag ohne Gewinn oder Verlust verkaufen. Bei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich.",
+            "smartTwentyOneTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/1600 dieses Betrags. Würde der größte Auftrag das reguläre Limit für den Preiseinfluss überschreiten oder beträgt der geschätzte Kursrückgang über zwei Stunden mindestens 16 %, verwendet Smart beim ersten Kauf Schritte von 1/160. Bei einem solchen Rückgang erfolgen weitere Käufe in Schritten von 1/80. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 87,2 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 4,78 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ohne stetige Erholung und bei mehr als 36 Stunden Restzeit gilt das 35-%-Ziel für Folgekäufe bis zu 12 Stunden und für den ersten Kauf bis zu 24 Stunden, wenn weniger als 10 Tage bleiben und beide Netzwerkgebühren zusammen unter 18 % dieses Kaufs liegen.\n\nBleiben mehr als 36 Stunden und betragen beide Netzwerkgebühren zusammen mindestens 18 % des ersten Kaufs, kann Smart in den ersten 9 Stunden danach auch bei stetiger Kurserholung 35 % Nettogewinn anstreben. Unter diesen Bedingungen liegt das Nettoziel ab 9 bis unter 12 Stunden bei 2,5 % und ab 12 bis unter 18 Stunden bei 2 %. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Decken realisierte Gewinne weniger als 10 % eines Folgekaufs und bleiben mehr als 36 Stunden, kann Smart ab 24 bis unter 48 Stunden nach dem Kauf stattdessen 4 % Nettogewinn anstreben. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Am letzten Tag vor den letzten 6 Stunden kann ein zu weniger als 25 % durch Gewinne gedeckter Folgekauf ab Stunde 12 auf Kostendeckung zielen. Nach einem starken Kursrückgang kann Smart die Kaufkriterien anpassen oder einen größeren Folgekauf beibehalten. Kosten- und Risikogrenzen gelten weiter. Smart kann auch hohe Gebühren berücksichtigen und nahe einem Zweitagestief nach einer Erholung suchen.\n\nDas Ziel sinkt von 3 % auf 2,5 %, wenn beide Netzwerkgebühren zusammen 16 % des Kaufbetrags erreichen. Beim ersten Verkauf schließt eine Tagesspanne über 22 % eine stabile Erholung aus. Bei stabiler Erholung und mehr als 36 Stunden Restlaufzeit kann für den ersten Kauf ein Ziel von 10 % gelten, sobald seit dem Kauf 18, aber noch keine 36 Stunden vergangen sind. Nach 6 Stunden sinkt das Ziel für einen Folgekauf von 35 % auf 30 %, wenn Gewinne mindestens 25 % des Auftragswerts decken. Decken sie mindestens 1/3, aber weniger als 1/2 und bleiben mehr als 72 Stunden, kann bei stabiler Erholung für einen Folgekauf ein Ziel von bis zu 5 % gelten, von 60 bis unter 96 Stunden nach dem Kauf.\n\nBeim ersten vollständigen Verkauf nach 6 bis unter 18 Stunden strebt Smart das 3-Fache der Gesamtgebühren als Nettogewinn an, wenn mindestens 72 Stunden bleiben, die Gebühren 18 % des Kaufbetrags erreichen und das 24-Stunden-Hoch mindestens das 1,5-Fache des Tiefs beträgt. Bei Gesamtgebühren über 19 % gilt dieses zusätzliche Ziel nicht. Bei stabiler Erholung gilt für den ersten vollständigen Verkauf nach 36 bis unter 96 Stunden ein Nettoziel von 10 %, wenn mindestens 96 Stunden bleiben.\n\nBeim ersten vollständigen Verkauf nach 6 bis unter 24 Stunden kann Smart mit mindestens 240 Stunden Restlaufzeit, ohne stabile Erholung und mit Gebühren von 16 % bis einschließlich 18 % des Kaufbetrags das Doppelte der Summe beider Gebühren als Nettogewinn anstreben. Das 48-Stunden-Hoch muss mindestens das 1,5-Fache des Tiefs und mehr als das 1,05-Fache des Schlusskurses betragen. Bei stabiler Erholung kann für einen Folgekauf nach 12 bis unter 24 Stunden und mit mehr als 72 Stunden Restlaufzeit, wenn Gewinne 1/3 bis unter 1/2 des Kaufbetrags decken und die Gebühren mindestens 1/6 des Kaufbetrags betragen, ein um den Preiseinfluss verringertes Nettoziel von 5 % gelten.\n\nNahe einem Zweitagestief oder nach einem Kursrückgang kann Smart die Erholung anhand des Wochenhochs und des Hochs der letzten 48 Stunden schätzen und größere, durch Gewinne gedeckte Folgekäufe beibehalten. Gewinne, die beide Gebühren und mindestens 20 % eines Folgekaufs decken, können bei beiden Kostendeckungsprüfungen anhand des oberen Quartils angerechnet werden, wenn mehr als 7 Tage verbleiben, der Preiseinfluss des größten Auftrags höchstens 2,5 % und der geschätzte Kursrückgang über zwei Stunden höchstens 10 % beträgt.\n\nBei einem Abwärtstrend und mehr als 120 Stunden Restlaufzeit kann Smart je Quartil bis zu 1/8 der bisherigen Gewinne anrechnen, wenn beide länger gehaltenen Höchststände die Kosten decken und die Quartile höchstens 1 % auseinanderliegen. Der Preiseinfluss des größten Auftrags darf 3,5 % nicht überschreiten, der Kursrückgang über zwei Stunden 17,5 % und das Verzögerungsrisiko 4 %. Bleiben mehr als 7 Tage, decken Gewinne mindestens 1/3 des Auftragswerts und liegt der Kursrückgang bei 10–15 %, kann Smart beim unteren Quartil 1/3 der bisherigen Gewinne anrechnen und das Wochenhoch um mindestens die Hälfte des Kursrückgangs senken.\n\nBei einem Abwärtstrend am Zweitagestief und mehr als 96 Stunden Restlaufzeit kann ein Folgekauf bisherige Gewinne nutzen, wenn diese den erwarteten Kursrückgang decken. Smart nimmt den kleineren Betrag aus Gewinn und Summe beider Gebühren und rechnet davon bis zu 1/4 beim unteren Quartil und 1/8 beim niedrigeren der beiden gehaltenen Höchststände an. Das Wochenhoch muss auch nach Abzug des halben Kursrückgangs die Kosten decken. Der Preiseinfluss des größten Auftrags darf 4,5 %, der Kursrückgang 15 % und das Verzögerungsrisiko 3 % nicht überschreiten. Diese Regel für das Zweitagestief kann auch bei mehr als 72 Stunden Restlaufzeit gelten, wenn die Gewinne mindestens 25 % des Auftragswerts decken und das Verzögerungsrisiko höchstens 2 % beträgt.\n\nBei einem Abwärtstrend, mehr als 120 Stunden Restlaufzeit und jüngsten Kursänderungen kann ein Folgekauf den kleineren Betrag aus bisherigen Gewinnen und Gesamtgebühren nutzen. Am 48-Stunden-Tief müssen die Gewinne den Kursrückgang und die Hälfte der Gebühren decken. Betragen der Preiseinfluss des größten Auftrags höchstens 4 %, der Kursrückgang höchstens 5 % und das Verzögerungsrisiko höchstens 1,5 %, kann dieser Betrag am niedrigeren der beiden gehaltenen Höchststände die Kosten ausgleichen. Das Wochenhoch, beide Quartile und der höhere der beiden gehaltenen Höchststände müssen nach Abzug des vollen Kursrückgangs die Kosten decken.\n\nBei Grenzen von 3,5 %, 17,5 % und 4 % kann am niedrigeren der beiden gehaltenen Höchststände bis zu 1/8 dieses Betrags angerechnet werden, wenn die Quartile höchstens 1 % auseinanderliegen und die Gewinne das doppelte Verzögerungsrisiko decken, aber unter 1/4 des Auftragswerts bleiben. Für das Wochenhoch gilt weiterhin ein Stresstest.\n\nBei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "smartTwentySales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde ein Gesamtverkauf den Kurs um mehr als 5 %, aber höchstens 6 % bewegen, strebt Smart zunächst den Verkauf von 55 % an. Würde ein Gesamtverkauf den Kurs um mehr als 6 % bewegen, verkauft Smart zunächst bis zu 60 %. Wäre der Verkauf von 60 % bei einer um 5 % geringeren geschätzten Verkaufskapazität nicht mehr möglich, verkauft Smart zunächst bis zu 55 %. Würde bei einem Verkauf in drei Teilen der Verkauf aller verbleibenden DAI den Preis um mehr als 5 %, aber höchstens 8 % bewegen, strebt Smart als Nächstes den Verkauf des Anteils (1 − i)/(2 + i) am Restbetrag an. Dabei ist i die Preiswirkung als Dezimalzahl. Beide Teile müssen innerhalb des Limits liegen. Die Verlustgrenzen gelten weiter. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu 60 % verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken.\n\nVor Ablauf von 24 Stunden kann Smart beim ersten Verkauf von weniger als der Hälfte der DAI bis zu 2,5 % Nettogewinn verlangen, höchstens jedoch das übliche Ziel. Liegt die Kaufgebühr über 8,25 %, aber bei höchstens 8,5 %, darf der Verlust bei diesem Verkauf bis zu einer Kaufgebühr betragen, sofern die Anschaffungskosten dieses Anteils 5 Kaufgebühren decken. Die Verlustgrenze als Anteil dieser Kosten steigt von 5 % nach 24 Stunden auf 14 % nach 32 Stunden, bleibt bis zur Marke von 40 Stunden auf diesem Niveau und sinkt dann auf 5 % nach 48 Stunden.\n\nAb 24 bis unter 48 Stunden nach dem Kauf kann Smart allein beim ersten Verkauf einen Verlust hinnehmen, wenn die Kaufgebühr höchstens 8,25 % betrug und weniger als die Hälfte der DAI verkauft wird. Es gilt der niedrigere Betrag aus einer Kaufgebühr und 15 % der Kosten des verkauften Anteils. Ab 48 Stunden nach dem Kauf und nur wenn die erste Teilmenge weniger als die Hälfte der ursprünglichen DAI beträgt, kann Smart kumulierte Verluste einschließlich Gebühren zulassen. Die Grenze beträgt beim ersten Verkauf 5 %, beim Zwischenverkauf 10 % und beim letzten 15 % des Kaufpreises aller bis dahin verkauften DAI. Das Ziel von 15 % beim letzten Verkauf gilt erst ab 72 Stunden nach dem Kauf. Erfasst der erste Verkauf mindestens 50 %, aber weniger als 55 % des Erstkaufs und lag die Kaufgebühr über 8,25 %, kann Smart auf den verkauften Anteil insgesamt bis zu 5 % Verlust einschließlich Gebühren hinnehmen. Dies gilt beim ersten Verkauf ab 60 Stunden nach dem Kauf und beim letzten ab 168 Stunden. Andere Grenzen gelten weiter.\n\nBeträgt der Preiseinfluss beim Verkauf nach einem Folgekauf auf volle Basispunkte aufgerundet 4–5 %, kann Smart das Nettogewinnziel auf den ungenutzten Anteil des Limits von 5 % senken. Bei einem Preiseinfluss von 4,5 % entspricht das einem Nettogewinn von 10 %. Die Abrechnungsregeln gelten weiterhin.\n\nIn den letzten 6 Stunden kann die Abrechnung diese Ziele außer Kraft setzen und bis zu 25 % Verlust auf den Auftragswert zulassen. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartTwentyTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/800 dieses Betrags. Würde der größte Auftrag das reguläre Limit für den Preiseinfluss überschreiten oder beträgt der geschätzte Kursrückgang über zwei Stunden mindestens 16 %, verwendet Smart beim ersten Kauf Schritte von 1/160. Bei einem solchen Rückgang erfolgen weitere Käufe in Schritten von 1/80. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 87,1 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 4,78 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ohne stetige Erholung und bei mehr als 36 Stunden Restzeit gilt das 35-%-Ziel für Folgekäufe bis zu 12 Stunden und für den ersten Kauf bis zu 24 Stunden, wenn weniger als 10 Tage bleiben und beide Netzwerkgebühren zusammen unter 18 % dieses Kaufs liegen.\n\nBleiben mehr als 36 Stunden und betragen beide Netzwerkgebühren zusammen mindestens 18 % des ersten Kaufs, kann Smart in den ersten 9 Stunden danach auch bei stetiger Kurserholung 35 % Nettogewinn anstreben. Unter diesen Bedingungen liegt das Nettoziel ab 9 bis unter 12 Stunden bei 2,5 % und ab 12 bis unter 18 Stunden bei 2 %. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Decken realisierte Gewinne weniger als 10 % eines Folgekaufs und bleiben mehr als 36 Stunden, kann Smart ab 24 bis unter 48 Stunden nach dem Kauf stattdessen 4 % Nettogewinn anstreben. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Am letzten Tag vor den letzten 6 Stunden kann ein zu weniger als 25 % durch Gewinne gedeckter Folgekauf ab Stunde 12 auf Kostendeckung zielen. Nach einem starken Kursrückgang kann Smart die Kaufkriterien anpassen oder einen größeren Folgekauf beibehalten. Kosten- und Risikogrenzen gelten weiter. Smart kann auch hohe Gebühren berücksichtigen und nahe einem Zweitagestief nach einer Erholung suchen.\n\nDas Ziel sinkt von 3 % auf 2,5 %, wenn beide Netzwerkgebühren zusammen 16 % des Kaufbetrags erreichen. Beim ersten Verkauf schließt eine Tagesspanne über 22 % eine stabile Erholung aus. Bei stabiler Erholung und mehr als 36 Stunden Restlaufzeit kann für den ersten Kauf ein Ziel von 10 % gelten, sobald seit dem Kauf 18, aber noch keine 36 Stunden vergangen sind. Nach 6 Stunden sinkt das Ziel für einen Folgekauf von 35 % auf 30 %, wenn Gewinne mindestens 25 % des Auftragswerts decken. Decken sie mindestens 1/3, aber weniger als 1/2 und bleiben mehr als 72 Stunden, kann bei stabiler Erholung für einen Folgekauf ein Ziel von bis zu 5 % gelten, von 60 bis unter 96 Stunden nach dem Kauf.\n\nBeim ersten vollständigen Verkauf nach 6 bis unter 24 Stunden kann Smart mit mindestens 240 Stunden Restlaufzeit, ohne stabile Erholung und mit Gebühren von 16 % bis einschließlich 18 % des Kaufbetrags das Doppelte der Summe beider Gebühren als Nettogewinn anstreben. Das 48-Stunden-Hoch muss mindestens das 1,5-Fache des Tiefs und mehr als das 1,05-Fache des Schlusskurses betragen. Bei stabiler Erholung kann für einen Folgekauf nach 12 bis unter 24 Stunden und mit mehr als 72 Stunden Restlaufzeit, wenn Gewinne 1/3 bis unter 1/2 des Kaufbetrags decken und die Gebühren mindestens 1/6 des Kaufbetrags betragen, ein um den Preiseinfluss verringertes Nettoziel von 5 % gelten.\n\nNahe einem Zweitagestief oder nach einem Kursrückgang kann Smart die Erholung anhand des Wochenhochs und des Hochs der letzten 48 Stunden schätzen und größere, durch Gewinne gedeckte Folgekäufe beibehalten. Gewinne, die beide Gebühren und mindestens 20 % eines Folgekaufs decken, können bei beiden Kostendeckungsprüfungen anhand des oberen Quartils angerechnet werden, wenn mehr als 7 Tage verbleiben, der Preiseinfluss des größten Auftrags höchstens 2,5 % und der geschätzte Kursrückgang über zwei Stunden höchstens 10 % beträgt.\n\nBei einem Abwärtstrend und mehr als 120 Stunden Restlaufzeit kann Smart je Quartil bis zu 1/8 der bisherigen Gewinne anrechnen, wenn beide länger gehaltenen Höchststände die Kosten decken und die Quartile höchstens 1 % auseinanderliegen. Der Preiseinfluss des größten Auftrags darf 3,5 % nicht überschreiten, der Kursrückgang über zwei Stunden 17,5 % und das Verzögerungsrisiko 4 %. Bleiben mehr als 7 Tage, decken Gewinne mindestens 1/3 des Auftragswerts und liegt der Kursrückgang bei 10–15 %, kann Smart beim unteren Quartil 1/3 der bisherigen Gewinne anrechnen und das Wochenhoch um mindestens die Hälfte des Kursrückgangs senken.\n\nBei einem Abwärtstrend am Zweitagestief und mehr als 96 Stunden Restlaufzeit kann ein Folgekauf bisherige Gewinne nutzen, wenn diese den erwarteten Kursrückgang decken. Smart nimmt den kleineren Betrag aus Gewinn und Summe beider Gebühren und rechnet davon bis zu 1/4 beim unteren Quartil und 1/8 beim niedrigeren der beiden gehaltenen Höchststände an. Das Wochenhoch muss auch nach Abzug des halben Kursrückgangs die Kosten decken. Der Preiseinfluss des größten Auftrags darf 4,5 %, der Kursrückgang 15 % und das Verzögerungsrisiko 3 % nicht überschreiten.\n\nBei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "smartTwentyTwoSales": "Nur Verkäufe dürfen das reguläre Limit für den Preiseinfluss überschreiten, höchstens bis 5 %. Würde ein Gesamtverkauf den Kurs um mehr als 5 %, aber höchstens 6 % bewegen, strebt Smart zunächst den Verkauf von 55 % an. Würde ein Gesamtverkauf den Kurs um mehr als 6 % bewegen, verkauft Smart zunächst bis zu 60 %. Wäre der Verkauf von 60 % bei einer um 5 % geringeren geschätzten Verkaufskapazität nicht mehr möglich, verkauft Smart zunächst bis zu 55 %. Würde bei einem Verkauf in drei Teilen der Verkauf aller verbleibenden DAI den Preis um mehr als 5 %, aber höchstens 8 % bewegen, strebt Smart als Nächstes den Verkauf des Anteils (1 − i)/(2 + i) am Restbetrag an. Dabei ist i die Preiswirkung als Dezimalzahl. Beide Teile müssen innerhalb des Limits liegen. Die Verlustgrenzen gelten weiter. Würde der Verkauf des gesamten ersten Kaufs 5 % überschreiten, kann Smart zunächst bis zu 60 % verkaufen und dann den Rest anbieten. Wurde weniger als die Hälfte verkauft, lässt sich der Rest halbieren. Jeder der bis zu drei Verkäufe erfordert einen eigenen Stundenschluss, einen neuen Kurs und eine Netzwerkgebühr. Frühere Erlöse zählen zum Ziel. Bei Teilverkäufen kann Smart darauf abzielen, die Kosten des bisher verkauften Anteils einschließlich Gebühren zu decken.\n\nVor Ablauf von 24 Stunden kann Smart beim ersten Verkauf von weniger als der Hälfte der DAI bis zu 2,5 % Nettogewinn verlangen, höchstens jedoch das übliche Ziel. Liegt die Kaufgebühr über 8,25 %, aber bei höchstens 8,5 %, darf der Verlust bei diesem Verkauf bis zu einer Kaufgebühr betragen, sofern die Anschaffungskosten dieses Anteils 5 Kaufgebühren decken. Die Verlustgrenze als Anteil dieser Kosten steigt von 5 % nach 24 Stunden auf 14 % nach 32 Stunden, bleibt bis zur Marke von 40 Stunden auf diesem Niveau und sinkt dann auf 5 % nach 48 Stunden.\n\nAb 24 bis unter 48 Stunden nach dem Kauf kann Smart allein beim ersten Verkauf einen Verlust hinnehmen, wenn die Kaufgebühr höchstens 8,25 % betrug und weniger als die Hälfte der DAI verkauft wird. Es gilt der niedrigere Betrag aus einer Kaufgebühr und 15 % der Kosten des verkauften Anteils. Ab 48 Stunden nach dem Kauf und nur wenn die erste Teilmenge weniger als die Hälfte der ursprünglichen DAI beträgt, kann Smart kumulierte Verluste einschließlich Gebühren zulassen. Die Grenze beträgt beim ersten Verkauf 5 %, beim Zwischenverkauf 10 % und beim letzten 15 % des Kaufpreises aller bis dahin verkauften DAI. Das Ziel von 15 % beim letzten Verkauf gilt erst ab 72 Stunden nach dem Kauf. Erfasst der erste Verkauf mindestens 50 %, aber weniger als 55 % des Erstkaufs und lag die Kaufgebühr über 8,25 %, kann Smart auf den verkauften Anteil insgesamt bis zu 5 % Verlust einschließlich Gebühren hinnehmen. Dies gilt beim ersten Verkauf ab 60 Stunden nach dem Kauf und beim letzten ab 168 Stunden. Andere Grenzen gelten weiter.\n\nBeträgt der Preiseinfluss beim Verkauf nach einem Folgekauf auf volle Basispunkte aufgerundet 4–5 %, kann Smart den erforderlichen Nettogewinn auf 20 % multipliziert mit der dritten Potenz des ungenutzten Anteils dieses Intervalls begrenzen. Bei einem Preiseinfluss von 4,5 % entspricht das einem Nettogewinn von 2,5 %. Die Abrechnungsregeln gelten weiterhin.\n\nIn den letzten 6 Stunden kann die Abrechnung diese Ziele außer Kraft setzen und bis zu 25 % Verlust auf den Auftragswert zulassen. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Jeder Verkauf muss seine Gebühren und mindestens 75 % des anteiligen Kaufpreises decken. DAI können unverkauft bleiben. Nach einem Teilverkauf oder einem Verkauf über dem regulären Limit enden alle Käufe für diese Sitzung.",
+            "smartTwentyTwoTarget": "Smart kauft für 50–100 % des Grundbetrags in Schritten von 1/25600 dieses Betrags. Würde der größte Auftrag das reguläre Limit für den Preiseinfluss überschreiten oder beträgt der geschätzte Kursrückgang über zwei Stunden mindestens 16 %, verwendet Smart beim ersten Kauf Schritte von 1/160. Bei einem solchen Rückgang erfolgen weitere Käufe in Schritten von 1/80. Bei 2 XOR Grundbetrag kauft Smart für 1–2 XOR, auch wenn das Limit zur Freigabe 3 XOR beträgt. Beide Netzwerkgebühren zusammen dürfen höchstens 20 % des Kaufbetrags ausmachen. Nach Kauf und Gebühr müssen mindestens 87,2 % des bisherigen Höchstwerts des Portfolios in XOR verbleiben. Für den ersten Kauf müssen mehr als 24 Stunden verbleiben, für weitere Käufe mehr als 12. Der geschätzte Verlust bei einem Kursschock über zwei Stunden darf 4,78 % des bisherigen Höchstwerts des Portfolios nicht übersteigen. Eine separate Prüfung mit einer Grenze von 8 % berücksichtigt andere Händler. Das wird vor dem Kauf geprüft. Verluste können höher ausfallen. Die Gebührenreserve bleibt getrennt. Käufe nutzen höchstens 85 % des Limits für die Preisauswirkung. Bei mehr als 36 Stunden Restzeit und ohne stetige Kurserholung kann Smart in den ersten 6 Stunden nach jedem Kauf, auch einem Folgekauf, 35 % Nettogewinn anstreben. Bei höchstens 10 verbleibenden Tagen verlängert sich die Frist auf 9 Stunden. Ohne stetige Erholung und bei mehr als 36 Stunden Restzeit gilt das 35-%-Ziel für Folgekäufe bis zu 12 Stunden und für den ersten Kauf bis zu 24 Stunden, wenn weniger als 10 Tage bleiben und beide Netzwerkgebühren zusammen unter 18 % dieses Kaufs liegen.\n\nBeim ersten Kauf erhöht Smart die Barreserve um das Doppelte des Anteils des geschätzten Verzögerungsrisikos, der über 2,5 % liegt, höchstens jedoch um 5 % des Auftragswerts. Bei einem Verzögerungsrisiko von 3,5 % bleiben zusätzlich 2 % des Auftragswerts in XOR.\n\nBleiben mehr als 36 Stunden und betragen beide Netzwerkgebühren zusammen mindestens 18 % des ersten Kaufs, kann Smart in den ersten 9 Stunden danach auch bei stetiger Kurserholung 35 % Nettogewinn anstreben. Unter diesen Bedingungen liegt das Nettoziel ab 9 bis unter 12 Stunden bei 2,5 % und ab 12 bis unter 18 Stunden bei 2 %. Ansonsten kann Smart ab 6 bis unter 18 Stunden nach dem ersten Kauf 3 % Nettogewinn anstreben. Verhindert der Preiseinfluss den Gesamtverkauf, kann der erste Teilverkauf 24–36 Stunden nach einem um 3,75 % kleineren Erstkauf einen Verlust bringen. Er beträgt höchstens eine Verkaufsgebühr und maximal 12,5 % des verkauften Anteils. Sind seit dem ersten Kauf mindestens 36, aber weniger als 60 Stunden vergangen, bleibt mehr als eine Woche Zeit und erholt sich der Kurs stetig, kann Smart 10 % Nettogewinn anstreben. Decken frühere Gewinne weniger als 25 % eines Folgekaufs, kann Smart ab 24 bis unter 48 Stunden danach bei mehr als 72 Stunden Restzeit 5 % Nettogewinn anstreben. Sonst kann Smart bei diesem Kauf ab 24 Stunden die Kosten decken wollen. Decken realisierte Gewinne weniger als 10 % eines Folgekaufs und bleiben mehr als 36 Stunden, kann Smart ab 24 bis unter 48 Stunden nach dem Kauf stattdessen 4 % Nettogewinn anstreben. Ab 60 Stunden nach jedem Folgekauf kann Smart unabhängig von früheren Gewinnen die Kostendeckung einschließlich Gebühren anstreben. Am letzten Tag vor den letzten 6 Stunden kann ein zu weniger als 25 % durch Gewinne gedeckter Folgekauf ab Stunde 12 auf Kostendeckung zielen. Nach einem starken Kursrückgang kann Smart die Kaufkriterien anpassen oder einen größeren Folgekauf beibehalten. Kosten- und Risikogrenzen gelten weiter. Smart kann auch hohe Gebühren berücksichtigen und nahe einem Zweitagestief nach einer Erholung suchen.\n\nDas Ziel sinkt von 3 % auf 2,5 %, wenn beide Netzwerkgebühren zusammen 16 % des Kaufbetrags erreichen. Beim ersten Verkauf schließt eine Tagesspanne über 22 % eine stabile Erholung aus. Bei stabiler Erholung und mehr als 36 Stunden Restlaufzeit kann für den ersten Kauf ein Ziel von 10 % gelten, sobald seit dem Kauf 18, aber noch keine 36 Stunden vergangen sind. Nach 6 Stunden sinkt das Ziel für einen Folgekauf von 35 % auf 30 %, wenn Gewinne mindestens 25 % des Auftragswerts decken. Decken sie mindestens 1/3, aber weniger als 1/2 und bleiben mehr als 72 Stunden, kann bei stabiler Erholung für einen Folgekauf ein Ziel von bis zu 5 % gelten, von 60 bis unter 96 Stunden nach dem Kauf.\n\nBeim ersten vollständigen Verkauf nach 6 bis unter 18 Stunden strebt Smart das 3-Fache der Gesamtgebühren als Nettogewinn an, wenn mindestens 72 Stunden bleiben, die Gebühren 18 % des Kaufbetrags erreichen und das 24-Stunden-Hoch mindestens das 1,5-Fache des Tiefs beträgt. Bei Gesamtgebühren über 19 % gilt dieses zusätzliche Ziel nicht. Bei stabiler Erholung gilt für den ersten vollständigen Verkauf nach 36 bis unter 96 Stunden ein Nettoziel von 10 %, wenn mindestens 96 Stunden bleiben.\n\nBeim ersten vollständigen Verkauf nach 6 bis unter 24 Stunden kann Smart mit mindestens 240 Stunden Restlaufzeit, ohne stabile Erholung und mit Gebühren von 16 % bis einschließlich 18 % des Kaufbetrags das Doppelte der Summe beider Gebühren als Nettogewinn anstreben. Das 48-Stunden-Hoch muss mindestens das 1,5-Fache des Tiefs und mehr als das 1,05-Fache des Schlusskurses betragen. Bei stabiler Erholung kann für einen Folgekauf nach 12 bis unter 24 Stunden und mit mehr als 72 Stunden Restlaufzeit, wenn Gewinne 1/3 bis unter 1/2 des Kaufbetrags decken und die Gebühren mindestens 1/6 des Kaufbetrags betragen, ein um den Preiseinfluss verringertes Nettoziel von 5 % gelten.\n\nNahe einem Zweitagestief oder nach einem Kursrückgang kann Smart die Erholung anhand des Wochenhochs und des Hochs der letzten 48 Stunden schätzen und größere, durch Gewinne gedeckte Folgekäufe beibehalten. Gewinne, die beide Gebühren und mindestens 20 % eines Folgekaufs decken, können bei beiden Kostendeckungsprüfungen anhand des oberen Quartils angerechnet werden, wenn mehr als 7 Tage verbleiben, der Preiseinfluss des größten Auftrags höchstens 2,5 % und der geschätzte Kursrückgang über zwei Stunden höchstens 10 % beträgt.\n\nBei einem Abwärtstrend und mehr als 120 Stunden Restlaufzeit kann Smart je Quartil bis zu 1/8 der bisherigen Gewinne anrechnen, wenn beide länger gehaltenen Höchststände die Kosten decken und die Quartile höchstens 1 % auseinanderliegen. Der Preiseinfluss des größten Auftrags darf 3,5 % nicht überschreiten, der Kursrückgang über zwei Stunden 17,5 % und das Verzögerungsrisiko 4 %. Bleiben mehr als 7 Tage, decken Gewinne mindestens 1/3 des Auftragswerts und liegt der Kursrückgang bei 10–15 %, kann Smart beim unteren Quartil 1/3 der bisherigen Gewinne anrechnen und das Wochenhoch um mindestens die Hälfte des Kursrückgangs senken.\n\nBei einem Abwärtstrend am Zweitagestief und mehr als 96 Stunden Restlaufzeit kann ein Folgekauf bisherige Gewinne nutzen, wenn diese den erwarteten Kursrückgang decken. Smart nimmt den kleineren Betrag aus Gewinn und Summe beider Gebühren und rechnet davon bis zu 1/4 beim unteren Quartil und 1/8 beim niedrigeren der beiden gehaltenen Höchststände an. Das Wochenhoch muss auch nach Abzug des halben Kursrückgangs die Kosten decken. Der Preiseinfluss des größten Auftrags darf 4,5 %, der Kursrückgang 15 % und das Verzögerungsrisiko 3 % nicht überschreiten. Diese Regel für das Zweitagestief kann auch bei mehr als 72 Stunden Restlaufzeit gelten, wenn die Gewinne mindestens 25 % des Auftragswerts decken und das Verzögerungsrisiko höchstens 2 % beträgt.\n\nBei einem Abwärtstrend, mehr als 120 Stunden Restlaufzeit und jüngsten Kursänderungen kann ein Folgekauf den kleineren Betrag aus bisherigen Gewinnen und Gesamtgebühren nutzen. Am 48-Stunden-Tief müssen die Gewinne den Kursrückgang und die Hälfte der Gebühren decken. Betragen der Preiseinfluss des größten Auftrags höchstens 4 %, der Kursrückgang höchstens 5 % und das Verzögerungsrisiko höchstens 1,5 %, kann dieser Betrag am niedrigeren der beiden gehaltenen Höchststände die Kosten ausgleichen. Das Wochenhoch, beide Quartile und der höhere der beiden gehaltenen Höchststände müssen nach Abzug des vollen Kursrückgangs die Kosten decken.\n\nBei Grenzen von 3,5 %, 17,5 % und 4 % kann am niedrigeren der beiden gehaltenen Höchststände bis zu 1/8 dieses Betrags angerechnet werden, wenn die Quartile höchstens 1 % auseinanderliegen und die Gewinne das doppelte Verzögerungsrisiko decken, aber unter 1/4 des Auftragswerts bleiben. Für das Wochenhoch gilt weiterhin ein Stresstest.\n\nWenn mehr als 96 Stunden verbleiben, der Trend innerhalb von ±5 % liegt und die Quartile höchstens 1 % auseinanderliegen, müssen die Gewinne 2/3 des Folgekaufs zuzüglich des gesamten Abwärtsrisikos decken. Bis zu 1/3 dieser Gewinne kann beim niedrigeren Quartil und beim niedrigeren anhaltenden Hoch auf die Kosten angerechnet werden. Das Wochenhoch muss die Kosten allein decken. Für Preiseinfluss, Abwärtsrisiko und Verzögerungsrisiko gelten Obergrenzen von 4 %, 10 % und 1,5 %.\n\nAm Zweitagestief im Abwärtstrend müssen die Gewinne bei mehr als 60 verbleibenden Stunden das Verzögerungsrisiko decken und mindestens 1/4 der gesamten Gebühren erreichen. Ohne Anrechnung von Gewinnen muss das Wochenhoch die Kosten nach Abzug des gesamten Abwärtsrisikos decken, beide Quartile und beide anhaltenden Hochs nach Abzug der Hälfte. Die Obergrenzen betragen 4,5 %, 20 % und 4 %.\n\nBei der Schlussabrechnung sind bis zu 25 % Verlust auf den Auftragswert möglich. In den letzten 6 Stunden liegt das Verlustlimit für einen weiteren Kauf bei 20 %, wenn frühere Nettogewinne mindestens 20 % dieses Kaufs decken. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
             "steps": {
                 "check": "Mit der zweiten Hälfte prüfen",
                 "paper": "In der Simulation ausprobieren",
                 "pick": "Markt und Idee wählen",
                 "tune": "Mit der ersten Hälfte abstimmen"
             },
+            "superSmartTarget": "Zusätzliche Prüfungen gelten beim ersten Kauf, wenn die Netzwerkgebühren zusammen 12 % des Auftragswerts übersteigen, und bei weiteren Käufen, wenn der bisherige Nettogewinn unter 25 % des Auftragswerts liegt. Beim Prüfen des Abschlags zählt „Intelligent“ jede Folge gleicher Schlusskurse nur einmal. So kann der Bot früher kaufen oder bei fallenden Kursen späte Wiederholungskäufe ausschließen. Der Bot prüft auch, welche Kursniveaus bei zwei aufeinanderfolgenden Stundenschlüssen gehalten wurden. Fällt der Kurs in 48 Stunden um mindestens 30 %, verschärft er die Kaufbedingungen.",
+            "swingPremiumTarget": "Zum Referenzkurs muss das Kaufangebot den Auftragswert, beide Gebühren und bis zu 20 % zusätzlich decken. Verkauft die gesamte Position, wenn der Erlös nach Gebühren mindestens 8 % über dem Auftragswert liegt. Beim Warten auf diesen Kurs kann die Position offen und im Minus bleiben.",
+            "swingReturnTarget": "Kauft nur, wenn das Angebot zum Referenzkurs den Auftragswert und beide Gebühren deckt. Meist sind 15 % zusätzlich nötig. Verkauft die gesamte Position, wenn der Erlös nach Gebühren mindestens 2 % über dem Auftragswert liegt. Die Position kann offen bleiben und an Wert verlieren.",
             "title": "Eigenen Bot bauen",
             "units": {
                 "hours": "{value} Std.",
@@ -1503,7 +1730,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "XOR-Guthaben vor dem Verkauf von {symbol}"
         },
         "receiveToken": "Handelstoken",
         "research": {
@@ -1650,7 +1878,8 @@
             "validationNote": "Jeder Test folgt auf seinen Trainingszeitraum mit einer Kerze Abstand und frischem Kapital. Die Parametersuche sieht nur Trainingsdaten. Wiederholte Regeländerungen nach Sichtung der Testergebnisse können den Testsatz überanpassen; reserviere einen neuen Zeitraum für die abschließende Bewertung.",
             "validationTitle": "Kreuzvalidierung",
             "validationWalkForward": "Walk-forward",
-            "verifiedHistory": "Reale Markthistorie"
+            "verifiedHistory": "Reale Markthistorie",
+            "liveData": "Live-Preise · nicht getestet"
         },
         "resume": "Fortsetzen",
         "reusableCapital": "Wiederverwendbares Handelskapital",
@@ -1854,6 +2083,48 @@
         "slippage": "Kursabweichung",
         "slowWindow": "Langes Zeitfenster",
         "spendToken": "Starttoken",
+        "smartLaunch": {
+            "depthRisk": "Smart kann den ersten Kauf in bis zu drei Teilen verkaufen. Jeder Verkauf kostet eine Netzwerkgebühr.",
+            "impact": "Reguläres Limit {normal} % · Verkauf {sale} %",
+            "intro": "„Intelligent“ kombiniert vier Strategien und passt die Auftragsgröße an die Marktlage und die Gebühren an.",
+            "risk": "Kurz vor Ablauf kann „Intelligent“ mit einem Verlust von bis zu 25 % des Auftragswerts verkaufen. Wenn Sie DAI behalten müssen, kann der Verlust noch höher sein.",
+            "splitRisk": "Smart kann den ersten Kauf in zwei Teilen verkaufen. Dafür fällt eine zusätzliche Netzwerkgebühr an.",
+            "start": "Automatischen Handel starten"
+        },
+        "smartPair": {
+            "activeBuys": "„Intelligent aktiv“ prüft den Markt stündlich und hält nur eine Position. Es wird geprüft, ob sich eine Rückkehr zum 48-Stunden-Durchschnitt lohnen würde. Liegt das obere Quartil der letzten 48 Schlusskurse über dem Durchschnitt, kann es bei einem strengeren Auftragslimit als Ziel dienen. Dafür muss der 24-Stunden-Durchschnitt mindestens so hoch sein wie der 48-Stunden-Durchschnitt und der letzte Schlusskurs mindestens 95 % des Tiefstkurses der 45 Stunden vor den letzten 3 Stunden betragen. Der erwartete Verkaufserlös muss die Kosten und 3 % zusätzlich decken. Aufträge liegen zwischen 1 und 8 XOR. 2 Tage vor dem Ende werden die Käufe eingestellt.",
+            "activeIntro": "„Intelligent“ kauft {symbol} bei Kursrückgängen und wartet auf eine Erholung. Mehr Geschäfte können höhere Gebühren, größere Verluste und mehr unverkaufte Token bedeuten.",
+            "activeName": "Intelligent aktiv",
+            "activeSells": "„Intelligent aktiv“ verkauft die gesamte Position, sobald der Kurs die Schwelle erreicht oder übersteigt. Sie liegt auf halbem Weg zwischen dem 48-Stunden-Durchschnitt und dem oberen Quartil dieses Zeitraums, begrenzt auf 0 bis 5 % über dem Durchschnitt. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Bei einer Kursauswirkung von mehr als 14 % wird gewartet.",
+            "buys": "„Intelligent“ prüft einmal pro Stunde und hält immer nur eine Position. Gekauft wird nur, wenn eine Rückkehr zum 48-Stunden-Durchschnitt den Auftrag, alle Gebühren und 3 % mehr einbringen würde. Aufträge haben 1 bis 8 XOR, je nach Kursrückgang und Poolgröße. 2 Tage vor dem Ende wird nicht mehr gekauft. Starke Rückgänge sind selten, daher kann eine Sitzung ohne Handel enden.",
+            "checkedBuys": "„Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Der Bot kann kaufen, wenn der Kurs in einer Stunde um mehr als 2 % fällt, nach einem starken Rückgang kurz stabil bleibt oder nach zwei Rückgängen von jeweils mindestens 10 % für 12 Stunden nicht weiter fällt. Ändert sich der Kurs vor Erhalt des Angebots, kann der Bot den Kauf auslassen. Er kann mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 2 Tage vor dem Ende stellt der Bot die Käufe ein.",
+            "checkedSells": "„Intelligent“ verkauft die gesamte Position, wenn der Kurs eine Schwelle von 0 bis 5 % über dem 48-Stunden-Durchschnitt erreicht oder übersteigt. Nach einem starken Kursanstieg, einem neuen Hoch in einem schwankungsreichen Markt oder dem ersten Rücksetzer nahe einem Hoch wartet der Bot möglicherweise ab und verpasst die Verkaufsgelegenheit. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Die Kursauswirkung darf 14 % nicht überschreiten.",
+            "slowName": "Intelligent · langsame Ausführung",
+            "slowIntro": "„Intelligent“ tauscht XOR gegen {symbol} und wendet bei langsamer Ausführung strengere Kaufregeln an. Der Bot kann Geschäfte auslassen oder Token unverkauft lassen.",
+            "flexBuys": "„Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Der Bot kann kaufen, wenn der Kurs in einer Stunde um mehr als 2 % fällt, nach einem starken Rückgang kurz stabil bleibt oder nach zwei Rückgängen von jeweils mindestens 10 % für 12 Stunden nicht weiter fällt. Ändert sich der Kurs vor Erhalt des Angebots, kann der Bot den Kauf auslassen. Trifft das Angebot spät ein, braucht „Intelligent“ ein stärkeres Signal und mehr Zeit für den Verkauf. Er kann mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 2 Tage vor dem Ende stellt der Bot die Käufe ein. „Intelligent“ kann auch bei einer Erholung oder einem neuen Tief kaufen und bei steigenden Kursen in einer engen Spanne mehr einsetzen.",
+            "flexSells": "„Intelligent“ verkauft die gesamte Position. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Die Kursauswirkung darf 14 % nicht überschreiten. Der Bot kann auf einen höheren Kurs warten und den Verkauf verpassen. In den letzten 4 Tagen kann er unter dem 48-Stunden-Durchschnitt verkaufen, wenn er die Position seit mindestens 4 Tagen hält.",
+            "freshSells": "„Intelligent“ verkauft die gesamte Position. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Die Kursauswirkung darf 14 % nicht überschreiten. Der Bot kann auf einen höheren Kurs warten und den Verkauf verpassen. Nach einem verzögerten Kauf prüft „Intelligent“ auch im Laufe der Stunde die aktuellen Kursangebote. Nach einer kräftigen Kurserholung oder kurz vor Sitzungsende kann der Bot unter dem 48-Stunden-Durchschnitt verkaufen. Ein neuer Verkaufsauftrag kann bis zu 30 Sekunden lang signiert werden, auch über den Stundenwechsel hinaus.",
+            "slowBuys": "Bei langsamer Ausführung kauft „Intelligent“ seltener bei Kursrückgängen. „Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Selbst bei einem schnellen Kursangebot ist ein stärkeres Signal erforderlich. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 4 Tage vor dem Ende stellt der Bot die Käufe ein.",
+            "timedBuys": "„Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Der Bot kann kaufen, wenn der Kurs in einer Stunde um mehr als 2 % fällt, nach einem starken Rückgang kurz stabil bleibt oder nach zwei Rückgängen von jeweils mindestens 10 % für 12 Stunden nicht weiter fällt. Ändert sich der Kurs vor Erhalt des Angebots, kann der Bot den Kauf auslassen. Trifft das Angebot spät ein, braucht „Intelligent“ ein stärkeres Signal und mehr Zeit für den Verkauf. Er kann mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 2 Tage vor dem Ende stellt der Bot die Käufe ein.",
+            "dayBuys": "„Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Der Bot kann kaufen, wenn der Kurs in einer Stunde um mehr als 2 % fällt, nach einem starken Rückgang kurz stabil bleibt oder nach zwei Rückgängen von jeweils mindestens 10 % für 12 Stunden nicht weiter fällt. Ändert sich der Kurs vor Erhalt des Angebots, kann der Bot den Kauf auslassen. Trifft das Angebot spät ein, braucht „Intelligent“ ein stärkeres Signal und mehr Zeit für den Verkauf. Er kann mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Normalerweise stellt der Bot die Käufe 2 Tage vor dem Ende ein. Nach einem starken Kursrückgang kann „Intelligent“ den ersten Kauf tätigen, solange noch mehr als 24 Stunden verbleiben. Dann bleibt weniger Zeit für den Verkauf. „Intelligent“ kann auch bei einer Erholung oder einem neuen Tief kaufen und bei steigenden Kursen in einer engen Spanne mehr einsetzen. Er kann nach zwei Kursrückgängen kaufen oder wenn sich der Kurs kurz nahe einem Tief stabilisiert. „Intelligent“ kann auch kaufen, wenn der Kurs im Laufe der Stunde fällt.",
+            "dipBuys": "„Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Der Bot kann kaufen, wenn der Kurs in einer Stunde um mehr als 2 % fällt, nach einem starken Rückgang kurz stabil bleibt oder nach zwei Rückgängen von jeweils mindestens 10 % für 12 Stunden nicht weiter fällt. Ändert sich der Kurs vor Erhalt des Angebots, kann der Bot den Kauf auslassen. Trifft das Angebot spät ein, braucht „Intelligent“ ein stärkeres Signal und mehr Zeit für den Verkauf. Er kann mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 2 Tage vor dem Ende stellt der Bot die Käufe ein. „Intelligent“ kann auch bei einer Erholung oder einem neuen Tief kaufen und bei steigenden Kursen in einer engen Spanne mehr einsetzen. Er kann nach zwei Kursrückgängen kaufen oder wenn sich der Kurs kurz nahe einem Tief stabilisiert. „Intelligent“ kann auch kaufen, wenn der Kurs im Laufe der Stunde fällt.",
+            "watchBuys": "„Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Der Bot kann kaufen, wenn der Kurs in einer Stunde um mehr als 2 % fällt, nach einem starken Rückgang kurz stabil bleibt oder nach zwei Rückgängen von jeweils mindestens 10 % für 12 Stunden nicht weiter fällt. Ändert sich der Kurs vor Erhalt des Angebots, kann der Bot den Kauf auslassen. Trifft das Angebot spät ein, braucht „Intelligent“ ein stärkeres Signal und mehr Zeit für den Verkauf. Er kann mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 2 Tage vor dem Ende stellt der Bot die Käufe ein. „Intelligent“ kann auch bei einer Erholung oder einem neuen Tief kaufen und bei steigenden Kursen in einer engen Spanne mehr einsetzen. Er kann nach zwei Kursrückgängen kaufen oder wenn sich der Kurs kurz nahe einem Tief stabilisiert.",
+            "watchSells": "„Intelligent“ verkauft die gesamte Position. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Die Kursauswirkung darf 14 % nicht überschreiten. Der Bot kann auf einen höheren Kurs warten und den Verkauf verpassen. Nach einem verzögerten Kauf prüft „Intelligent“ auch im Laufe der Stunde die aktuellen Kursangebote. Nach einer kräftigen Kurserholung oder kurz vor Sitzungsende kann der Bot unter dem 48-Stunden-Durchschnitt verkaufen.",
+            "timedSells": "„Intelligent“ verkauft die gesamte Position, wenn der Kurs eine Schwelle von 0 bis 5 % über dem 48-Stunden-Durchschnitt erreicht oder übersteigt. Nach einem starken Kursanstieg, einem neuen Hoch in einem schwankungsreichen Markt oder dem ersten Rücksetzer nahe einem Hoch wartet der Bot möglicherweise ab und verpasst die Verkaufsgelegenheit. Gegen Ende der Sitzung kann der Bot früher verkaufen oder bei weiter steigenden Kursen abwarten. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Die Kursauswirkung darf 14 % nicht überschreiten.",
+            "choose": "Token, der gegen XOR gehandelt wird",
+            "classicName": "Intelligent Klassik",
+            "intro": "„Intelligent“ kauft {symbol} mit XOR nach einem starken Kursrückgang und verkauft, wenn der Kurs wieder bei seinem 48-Stunden-Durchschnitt liegt.",
+            "name": "Intelligent",
+            "patientBuys": "„Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Der Bot kann kaufen, wenn der Kurs in einer Stunde um mehr als 2 % fällt, nach einem starken Rückgang kurz stabil bleibt oder nach zwei Rückgängen von jeweils mindestens 10 % für 12 Stunden nicht weiter fällt. Er kann mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 2 Tage vor dem Ende stellt der Bot die Käufe ein.",
+            "patientSells": "„Intelligent“ verkauft die gesamte Position, wenn der Kurs eine Schwelle von 0 bis 5 % über dem 48-Stunden-Durchschnitt erreicht oder übersteigt. Nach einem starken Kursanstieg oder dem ersten Rücksetzer nahe einem Hoch wartet der Bot möglicherweise ab und verpasst die Verkaufsgelegenheit. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Die Kursauswirkung darf 14 % nicht überschreiten.",
+            "pullbackBuys": "„Intelligent aktiv“ hält nur eine Position. Der Bot prüft stündlich, ob der Kurs mehr als 2 % unter dem vorherigen Schlusskurs und unter dem 48-Stunden-Durchschnitt liegt. Bei starken Kursanstiegen setzt er aus. Im Abwärtstrend rechnet er mit einer geringeren Erholung. Nach einem Rückgang von mindestens 10 % kann er bei einem strengeren Auftragslimit einen Kurs von bis zu 15 % über dem Durchschnitt ansetzen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Aufträge liegen zwischen 1 und 8 XOR. 2 Tage vor dem Ende werden die Käufe eingestellt.",
+            "recoveryBuys": "„Intelligent aktiv“ hält nur eine Position. Der Bot setzt 1 bis 8 XOR ein, wenn der Kurs innerhalb einer Stunde um mehr als 2 % fällt und unter dem 48-Stunden-Durchschnitt schließt. Fällt der Kurs in der Nähe eines kürzlich erreichten Hochs um mindestens 10 %, kann der Bot zu Beginn der Sitzung mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 2 Tage vor dem Ende stellt der Bot die Käufe ein.",
+            "recoverySells": "„Intelligent aktiv“ verkauft die gesamte Position, wenn der Kurs eine Schwelle von 0 bis 5 % über dem 48-Stunden-Durchschnitt erreicht oder übersteigt. Springt der Kurs um mindestens 15 % auf ein neues Hoch, wartet der Bot möglicherweise bis zur nächsten Stunde und verpasst die Verkaufsgelegenheit. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Die Kursauswirkung darf 14 % nicht überschreiten.",
+            "retestBuys": "„Intelligent“ setzt 1 bis 8 XOR für eine einzelne Position ein, wenn der Kurs unter dem 48-Stunden-Durchschnitt liegt. Der Bot kann kaufen, wenn der Kurs in einer Stunde um mehr als 2 % fällt oder nach einem Rückgang von mindestens 10 %, aber weniger als 15 % innerhalb von 3 Stunden eine Stunde lang unverändert bleibt. Er kann mit einer Erholung auf bis zu 30 % über dem Durchschnitt rechnen. Der erwartete Verkaufserlös muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. 2 Tage vor dem Ende stellt der Bot die Käufe ein.",
+            "retestSells": "„Intelligent“ verkauft die gesamte Position, wenn der Kurs eine Schwelle von 0 bis 5 % über dem 48-Stunden-Durchschnitt erreicht oder übersteigt. Nach einem Kursanstieg von mindestens 15 % in 1 oder 2 Stunden wartet der Bot möglicherweise ab und verpasst die Verkaufsgelegenheit. Der Verkauf muss den Auftragswert, die Gebühren und 3 % zusätzlich decken. Gebühren fehlgeschlagener Käufe zählen nicht mit. Die Kursauswirkung darf 14 % nicht überschreiten.",
+            "risk": "Es gibt keinen Stop-Loss. Erholt sich der Kurs vor dem Ende der Sitzung nicht, behalten Sie den Token und können den größten Teil seines Werts verlieren.",
+            "sells": "„Intelligent“ verkauft die ganze Position auf einmal, wenn der Kurs wieder beim 48-Stunden-Durchschnitt liegt und der Verkauf den Auftrag, alle Gebühren und 3 % mehr deckt. Ein Verkauf, der den Kurs um mehr als 14 % bewegen würde, muss warten. Gebühren fehlgeschlagener Käufe zählen nicht mit."
+        },
         "start": "Starten",
         "startFlow": {
             "advanced": "Erweitert",
@@ -2179,8 +2450,43 @@
     "bridgeText": "Brücke",
     "bridgeTransaction": {
         "allowToken": "Erlaube {AppName}, deine {tokenSymbol} zu verwenden",
+        "approvalDelay": {
+            "description": "Die Bridge-Validatoren warten mindestens {seconds} Sekunden, bevor sie eine ausgehende Überweisung signieren.",
+            "title": "Sicherheitsverzögerung"
+        },
         "approveToken": "Bitte beachte, dass du den Token nur einmal genehmigen musst. Wenn deine Erweiterung mehrere Token-Genehmigungsanfragen hat, stell bitte sicher, dass du nur die Letzte bestätigst und die Übrigen ablehnst.",
         "blocksLeft": "{count} Blöcke übrig...",
+        "failure": {
+            "balance": "Das verfügbare Guthaben reicht nicht aus",
+            "browser": "Dieser Browser kann doppelte Übermittlungen nicht verhindern",
+            "canceled": "Die Bestätigung in der Wallet wurde abgebrochen",
+            "checkBalance": "Prüfe dein verfügbares Token-Guthaben und behalte genug für die Netzwerkgebühren zurück.",
+            "checkFee": "Prüfe die angezeigte Gebühr. Vergewissere dich, dass die zahlende Wallet genug Token für diese Gebühr enthält.",
+            "checkHistory": "Prüfe den Verlauf der Brücke und die Aktivitäten in deiner Wallet. Sende die Übertragung nicht erneut, wenn sie aussteht oder bereits abgeschlossen ist.",
+            "claim": "Prüfe und bestätige für diese Übertragung nur die Abholung der Token auf Ethereum. Sende die Token nicht erneut.",
+            "confirm": "Wähle „Wiederholen“. Prüfe und bestätige dann die Anfrage in deiner Wallet.",
+            "connection": "Die Netzwerkverbindung ist fehlgeschlagen",
+            "fee": "Das Guthaben reicht nicht für die Netzwerkgebühr",
+            "limit": "Das Übertragungslimit der Brücke ist erreicht",
+            "liquidity": "Die Brücke hat zu wenig Liquidität",
+            "locked": "Die Wallet ist gesperrt",
+            "mismatch": "Die Brücke konnte die Angaben zur Abholung nicht bestätigen",
+            "network": "Die Wallet ist mit dem falschen Netzwerk verbunden",
+            "pending": "In der Wallet ist bereits eine Anfrage offen",
+            "prompt": "Das Fenster zum Signieren konnte nicht geöffnet werden",
+            "reconnect": "Entsperre deine Wallet, verbinde das ursprüngliche Konto erneut und prüfe die Übertragung noch einmal.",
+            "request": "Die Anfrage an die Brücke ist fehlgeschlagen",
+            "resolvePending": "Öffne deine Wallet und schließe die ausstehende Anfrage ab oder verwerfe sie. Prüfe die Wallet-Aktivitäten vor einem neuen Versuch.",
+            "restore": "Stelle die Verbindung wieder her. Prüfe vor einem neuen Versuch den Verlauf der Brücke und die Aktivitäten in deiner Wallet.",
+            "reverted": "Das Netzwerk hat die Transaktion rückgängig gemacht",
+            "source": "Das Quellnetzwerk hat die Transaktion abgelehnt",
+            "support": "Sende die Token nicht erneut. Wende dich mit dem Hash der Transaktion oder der Anfrage an den Support.",
+            "switchNetwork": "Wechsle zu dem Netzwerk, das für diese Übertragung angezeigt wird, und verbinde deine Wallet erneut.",
+            "unknown": "Es wurde kein genauer Fehler aufgezeichnet",
+            "updateBrowser": "Öffne Polkaswap in einem aktuellen Browser und prüfe vor einem neuen Versuch den Verlauf der Brücke.",
+            "wait": "Warte, bis wieder Kapazität verfügbar ist, und prüfe das Limit der Brücke erneut.",
+            "wallet": "Das Konto zum Signieren ist nicht verfügbar"
+        },
         "for": " zu ",
         "networkInfo": {
             "amount": "Menge",
@@ -2239,6 +2545,19 @@
         "disclaimer": "Für die Dokumentenerfassung in Echtzeit ist ein Kamerazugriff erforderlich, um Betrug zu verhindern.",
         "title": "Erlauben Sie den Kamerazugriff in den Browsereinstellungen"
     },
+    "burnActivity": {
+        "all": "Alle XOR-Verbrennungen",
+        "campaignHistory": "Verlauf der TONSWAP-Kampagne",
+        "count": "Burn-Ereignisse",
+        "coverage": "Finalisierte Blockchain-Blöcke {from}–{to}",
+        "loading": "Bestätigte Token-Vernichtungsaufzeichnungen werden geladen…",
+        "rewardsUnavailable": "Prämienzuteilungen und -schätzungen sind erst verfügbar, wenn der Kampagnenverlauf überprüft wurde.",
+        "scope": "Aktivität",
+        "title": "Bestätigte XOR-Verbrennungen",
+        "tonswap": "Davon TONSWAP",
+        "unavailable": "Bestätigte Aufzeichnungen zur Tokenvernichtung sind nicht verfügbar.",
+        "xor": "Verbrannte XOR"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Nexus-Zugriff bestätigen",
         "copySoraNetworkTxHash": "Kopieren Sie den Sende-Hash des SORA-Netzwerks",
@@ -2257,6 +2576,7 @@
             "backupInstruction": "Schreiben Sie diese 24 englischen Wörter genau wie angezeigt und in der richtigen Reihenfolge auf. Bewahren Sie sie vertraulich und offline auf. Wer diese Wörter kennt, kann über dieses Konto verfügen.",
             "backupTitle": "24 Wiederherstellungswörter aufschreiben",
             "campaignEnded": "Die SOLSWAP-Burn-Kampagne ist beendet. Sie können diese Adresse weiterhin kopieren, sie hier aber nicht mehr für einen Burn verwenden.",
+            "chooseTargetWallet": "Wallet auswählen",
             "confirmDiscard": "Wörter und Adresse verwerfen",
             "continue": "Weiter",
             "continueToAddress": "Weiter zur Adresse",
@@ -2265,6 +2585,7 @@
             "discard": "Dieses Konto verwerfen",
             "discardTitle": "Dieses unvollständige Konto verwerfen?",
             "discardWarning": "Die Wörter und die Adresse werden von dieser Seite entfernt. Nach dem Schließen können Sie sie hier nicht wiederherstellen.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Backup abschließen",
             "formatWarning": "Easy Wallets kann dieses SORA Nexus-Konto noch nicht wiederherstellen. Bewahren Sie alle 24 Wörter in der richtigen Reihenfolge und die genaue Adresse auf. Eine Wallet mit einem anderen Wiederherstellungsverfahren kann eine andere Adresse anzeigen. An diese Adresse gesendete Vermögenswerte sind möglicherweise nicht zugänglich, bis eine kompatible Wiederherstellung verfügbar ist.",
             "generate": "SORA Nexus-Adresse im Minamoto-Mainnet erstellen",
@@ -2275,7 +2596,11 @@
             "mismatch": "Die Wörter stimmen nicht überein. Überprüfen Sie Ihre Papiersicherung und versuchen Sie es erneut.",
             "recoveryWarningTitle": "Bevor Sie eine SORA Nexus-Adresse im Minamoto-Mainnet erstellen",
             "showWords": "Wörter erneut ansehen",
+            "soraWallet": "SORA Wallet",
             "step": "Schritt {step} von 3",
+            "targetWalletBackup": "Ziel-Wallet: {wallet}",
+            "targetWalletHelp": "Wähle die Wallet, in der du die 24 Wörter wiederherstellen möchtest. Polkaswap kann SORA Nexus-Konten nicht wiederherstellen und hat nicht bestätigt, dass eine veröffentlichte Wallet-Version das kann. Stelle die Wörter vor dem Burn in dieser Wallet wieder her und prüfe, dass sie genau die gespeicherte Adresse anzeigt. Wenn nicht, sende keinen Burn an diese Adresse.",
+            "targetWalletLabel": "Ziel-Wallet",
             "title": "SORA Nexus-Adresse im Minamoto-Mainnet erstellen",
             "useForBurn": "Für SOLSWAP-Burn verwenden",
             "verifyInstruction": "Geben Sie die drei abgefragten Wörter aus Ihrer schriftlichen Sicherung ein. Diese Stichprobe prüft nicht jedes Wort.",
@@ -2287,6 +2612,18 @@
         "nexusRecipientRecoveryCheck": "Ich habe diese Nexus-Adresse gesichert und überprüft und weiß, dass ich für den Zugriff kompatible Software benötige.",
         "nexusRecipientRecoveryWarning": "Das Verbrennen von XOR ist unwiderruflich. Prüfen Sie, ob diese SORA Nexus-Adresse exakt mit Ihrer gesicherten Adresse übereinstimmt; die in der Transaktion erfasste Adresse kann danach nicht mehr geändert werden. Easy Wallets kann hier erstellte Adressen noch nicht wiederherstellen.",
         "nexusRecipientWarning": "Ihr SORA Nexus-Konto wird bei dieser Brenntransaktion öffentlich erfasst.",
+        "nexusRecovery": {
+            "addressLabel": "Gespeicherte SORA Nexus-Empfängeradresse",
+            "check": "Adresse prüfen",
+            "clear": "Leeren",
+            "failed": "Die Wörter und die gespeicherte Adresse stimmen nicht überein oder die Sicherung ist ungültig. Prüfe beides und versuche es erneut.",
+            "intro": "Gib die 24 Wörter aus diesem Burn-Werkzeug und die exakt gespeicherte Empfängeradresse ein. Die Prüfung läuft auf deinem Gerät und lädt deine Wörter weder hoch noch speichert sie. Sie prüft nur die Adresse; Guthaben und Ansprüche sind davon unabhängig.",
+            "legacy": "Diese Adresse verwendet das frühere Polkaswap-Verfahren. Polkaswap kann sie nicht wiederherstellen, und ein normaler Wallet-Import der 24 Wörter erzeugt ein anderes Konto. Bewahre die Wörter und diese exakte Adresse auf. Verwende diese Adresse nicht für neue Burns, bis eine von dir getestete Wallet sie öffnen kann.",
+            "matched": "Deine Sicherung passt zu dieser SORA Nexus-Adresse.",
+            "phraseLabel": "24 Wiederherstellungswörter (je ein Leerzeichen zwischen den Wörtern)",
+            "standard": "Diese Adresse verwendet das standardmäßige SORA Nexus Minamoto-Verfahren (BIP39 mit SLIP-0010). Polkaswap kann das Konto nicht wiederherstellen und hat nicht bestätigt, dass eine veröffentlichte Wallet-Version das kann. Stelle die Wörter in deiner Wallet wieder her und vergleiche die vollständige Adresse, bevor du dich darauf verlässt.",
+            "title": "Gespeicherte Burn-Adresse prüfen"
+        },
         "soraNetworkTxHashLabel": "SORA-Netzwerk-TX-Hash",
         "soraNexusXorLabel": "SORA Nexus XOR",
         "soraV3XorAmountTitle": "WIEVIEL {tokenSymbol} WOLLEN SIE?",
@@ -2396,8 +2733,22 @@
                 "return": "Rückkehr zur TS-Kampagne",
                 "dismiss": "Führer entlassen",
                 "receiptError": "Der Beleg konnte nicht heruntergeladen werden. Versuche es erneut. Dein Burn-Eintrag bleibt unverändert."
+            },
+            "burnMore": "Mehr verbrennen",
+            "more": "So funktioniert es",
+            "how": {
+                "enter": "Geben Sie ein, wie viel XOR Sie verbrennen möchten, und prüfen Sie die TS-Schätzung.",
+                "burn": "Verbrennen Sie die XOR. Sie sind danach endgültig weg.",
+                "claim": "Fordern Sie Ihre TS zum Start auf tonswap.org mit derselben Wallet an."
+            },
+            "steps": {
+                "sent": "Gesendet",
+                "included": "Im Block",
+                "final": "Endgültig",
+                "reserved": "TS reserviert"
             }
-        }
+        },
+        "sent": "Burn gesendet. Ihre Summen werden aktualisiert, sobald der Block final ist."
     },
     "buttons": {
         "chooseAToken": "Wähle einen Token",
@@ -2410,6 +2761,108 @@
     "cancelText": "Abbrechen",
     "changeAccountText": "Konto wechseln",
     "changeNetworkText": "Netzwerk im Wallet ändern",
+    "chartStatistics": {
+        "above": "{hits} von {total} über {value}",
+        "analysis": "Diagrammanalyse",
+        "anomalies": "Ausreißer",
+        "anomalyHint": "Die Grenzen liegen um das gewählte Vielfache des Interquartilsabstands unter dem ersten und über dem dritten Quartil der vorherigen {count} Werte. Punkte außerhalb werden markiert.",
+        "averageLine": "Gleitender Mittelwert über 5 Punkte",
+        "beyondLimit": "Außerhalb der Grenze",
+        "change": "Änderung",
+        "closedHint": "Nur abgeschlossene UTC-Intervalle zählen. Nach einer Lücke beginnt ein neues Zeitfenster.",
+        "days": "{count} Tage",
+        "deviation": "Standardabweichung",
+        "distribution": "Verteilung",
+        "downShocks": "Schocks nach unten",
+        "downside": "Anteil der Rückgänge",
+        "downsideHint": "Jede Zeile zeigt, welcher Anteil der Summe aller quadrierten Änderungen auf Rückgänge entfällt. Bei konstanten Werten im Fenster ist kein Anteil definiert.",
+        "fees": "Gebühren",
+        "fit": "Lineare Regression",
+        "fitHint": "R² gibt an, welchen Anteil der Streuung die Regressionsgerade erklärt.",
+        "fitted": "Geschätzt",
+        "flagged": "Markiert",
+        "highShift": "Höhere Volatilität",
+        "horizontal": "Horizontale Achse",
+        "hours": "{count} Stunden",
+        "insufficient": "Kein vollständiges Zeitfenster. Versuche ein kürzeres Fenster oder eine andere Kennzahl.",
+        "joint": "Gemeinsame Schocks",
+        "jointExpected": "Erwartet",
+        "jointHint": "Jede Änderung wird mit dem vorherigen RMS ihrer Kennzahl verglichen. Nur Intervalle mit beiden Referenzwerten zählen. Bei positivem Versatz wird die zweite Kennzahl zu einem späteren Zeitpunkt verglichen.",
+        "jointMissing": "Wähle zwei Kennzahlen mit zeitlich überlappenden Daten und gleich langen Intervallen.",
+        "lift": "Lift",
+        "liftHint": "Der Lift ist das Verhältnis der beobachteten zur bei Unabhängigkeit erwarteten Anzahl gemeinsamer Schocks. Ein Wert über 1 bedeutet mehr gemeinsame Schocks als erwartet.",
+        "limits": "Grenzwerte",
+        "linearHint": "Pearson misst den linearen Zusammenhang auf einer Skala von −1 bis +1.",
+        "linearScale": "Linear",
+        "linked": "Diagramme verknüpfen",
+        "linkHint": "Vergleiche die Werte derselben Stunde oder desselben Tages in allen Diagrammen.",
+        "logScale": "Log",
+        "logScaleHint": "Die logarithmische Skala staucht große Änderungen und behält ihr Vorzeichen bei. Werte und Grenzwerte bleiben in den ursprünglichen Einheiten.",
+        "longestRuns": "Längste Serien",
+        "lowerLimit": "Unter",
+        "lowShift": "Niedrigere Volatilität",
+        "madHint": "Der modifizierte Z-Wert vergleicht den aktuellen Wert mit den vorherigen {count} Messwerten. Werte über +3,5 oder unter −3,5 werden markiert. Ist der Median der absoluten Abweichungen vom Median null, ist der Z-Wert nicht definiert.",
+        "mean": "Mittelwert",
+        "median": "Median",
+        "modifiedZ": "Modifizierter Z-Wert",
+        "moveHint": "Die Linien zeigen die Größe der Bewegung als Vielfaches des vorherigen RMS. Ungefüllte Kreise markieren Schocks, bei denen der vorherige RMS null war.",
+        "moveSize": "Größe der Bewegung",
+        "nextFlag": "Nächster Ausreißer",
+        "noBaseline": "Zu wenig frühere Daten",
+        "noWindow": "In keinem vollständigen Zeitfenster variieren die Werte beider Diagramme. Versuche ein kürzeres Fenster oder ein anderes Paar.",
+        "observations": "Beobachtungen",
+        "observed": "Beobachtet",
+        "offset": "Zeitversatz",
+        "oneDay": "1 Tag",
+        "oneHour": "1 Stunde",
+        "otherMoves": "Andere Bewegungen",
+        "outside": "{hits} von {total} außerhalb von {lower} bis {upper}",
+        "p90": "90. Perzentil",
+        "paired": "Gemeinsame Intervalle",
+        "pairMissing": "Wähle Diagramme mit demselben Intervall und mindestens drei gemeinsamen Zeitpunkten, an denen die Werte beider Reihen variieren.",
+        "pairNote": "Es zählen nur abgeschlossene Stunden oder Tage in UTC, für die beide Werte vorliegen. Korrelation bedeutet keine Kausalität.",
+        "peak": "Spitzenwert",
+        "pearson": "Pearson r",
+        "perDay": "pro Tag",
+        "perHour": "pro Stunde",
+        "phiHint": "φ misst die Korrelation zwischen den beiden Schockindikatoren. Ein zeitliches Muster belegt keinen ursächlichen Zusammenhang.",
+        "priorRms": "Vorheriger RMS",
+        "priorSigma": "Vorheriges σ",
+        "rank": "Rang",
+        "rankHint": "Spearman vergleicht die Ränge. Gleiche Werte erhalten den mittleren Rang.",
+        "rankWindowsHint": "Jede Zeile zeigt den Rang der Volatilität im Vergleich zu anderen gleich langen Fenstern in diesem Zeitraum. Gleiche Werte erhalten denselben Rang.",
+        "recentSigma": "Aktuelles σ",
+        "relationships": "Zusammenhänge",
+        "rmse": "Wurzel des mittleren quadratischen Fehlers",
+        "rolling": "Gleitende Korrelation",
+        "rollingHint": "Jeder Punkt vergleicht die letzten {count} Intervalle einschließlich des aktuellen. Bei Lücken oder konstanten Werten ist die Korrelation nicht definiert.",
+        "runHint": "Eine Serie zählt aufeinanderfolgende Vergleiche, die in derselben Richtung markiert wurden. Bei einem vorherigen σ von null ist das Verhältnis nicht definiert.",
+        "sameDirection": "Gleiche Richtung",
+        "sampleNote": "Nur die angezeigten Beobachtungen zählen. Alle haben das gleiche Gewicht, auch bei unvollständigen Intervallen.",
+        "scatter": "Streudiagramm",
+        "shiftHint": "Jede Linie zeigt die Streuung von {count} aufeinanderfolgenden Änderungen. Die gestrichelte Linie verwendet das vorherige Zeitfenster. Ein Wechsel beginnt, wenn die Volatilität eines Fensters das gewählte Vielfache der Volatilität des anderen übersteigt.",
+        "shifts": "Wechsel",
+        "shockHint": "Aus den ersten {count} Änderungen wird das quadratische Mittel (RMS) berechnet. Eine neue Änderung wird markiert, wenn ihr Betrag das gewählte Vielfache des vorherigen RMS überschreitet. Anschließend erhält ihr Quadrat das Gewicht 1/{count}.",
+        "shocks": "Schocks",
+        "shockShare": "Anteil der Schocks",
+        "shockShareHint": "Die Bänder zeigen, wie viel jede Gruppe zum aktuellen gewichteten Mittel der quadrierten Änderungen beiträgt. Nach einer Datenlücke beginnt die Berechnung von vorn.",
+        "sigmaRatio": "Volatilitätsverhältnis",
+        "slope": "Steigung",
+        "spearman": "Spearman ρ",
+        "strongest": "Größte Abweichungen",
+        "trendHint": "Die Gerade zeigt den linearen Trend über die gemeinsamen Intervalle. Das schattierte Band reicht auf beiden Seiten jeweils um die Wurzel des mittleren quadratischen Fehlers über die Gerade hinaus.",
+        "trends": "Trends",
+        "upperLimit": "Über",
+        "upShocks": "Schocks nach oben",
+        "variation": "Variationskoeffizient",
+        "vertical": "Vertikale Achse",
+        "volatility": "Volatilität",
+        "volatilityHint": "σ misst die Streuung der letzten {count} Änderungen. Bei einem Ausgangswert von null ist die prozentuale Änderung nicht definiert.",
+        "volatilityRank": "Volatilitätsperzentil",
+        "volume": "Handelsvolumen",
+        "window": "Zeitfenster",
+        "zScore": "Z-Wert"
+    },
     "closeText": "Schließen",
     "code": {
         "allowanceError": "Überprüfe die Verfügbarkeit deiner Kamera und die Browserberechtigungen, um sie zu verwenden",
@@ -3142,6 +3595,7 @@
     "networkFeeText": "Netzwerkgebühr",
     "networkFeeTooltipText": "Die Netzwerkgebühr wird verwendet, um das Wachstum und eine stabile Leistung des {Sora} -Systems sicherzustellen.",
     "networkStatisticsText": "Netzwerkstatistiken",
+    "networkVerifiedDays": "Geprüfte Tage im Archiv",
     "newAccountsText": "Neue Konten",
     "nextText": "Weiter",
     "noDataText": "Keine Daten",
@@ -3472,6 +3926,7 @@
         "Explore/Tokens": "Token",
         "ForAgents": "Für Agenten",
         "OrderBook": "Handel",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Polkamarkt",
         "Pool": "Pool",
         "Rewards": "Belohnungen",
@@ -3489,6 +3944,7 @@
     "pairIsNotCreated": "Token-Paar wurde nicht erstellt",
     "points": {
         "accountsText": "{amount} Konten",
+        "activityGuide": "Punkteaktivitäten",
         "bridgeVolume": "Bridge-Volumen",
         "complete": "Abgeschlossen | Abschließen",
         "currently": "Momentan",
@@ -3510,6 +3966,7 @@
             "titleProgress": "Führung",
             "titleTask": "Sperren Sie XOR bei Governance-Abstimmungen"
         },
+        "historyRequirement": "Kontopunkte und Fortschritt erfordern eine verifizierte Kontohistorie.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Tilgen Sie KUSD-Schulden während Liquidationen oder beim Schließen von Positionen",
             "titleProgress": "Kensetsu-Volumen",
@@ -3545,6 +4002,7 @@
             "titleProgress": "Orderbuch",
             "titleTask": "Limit-Aufträge erstellen"
         },
+        "personalUnavailable": "Ihre Punkte und Fortschritte sind erst verfügbar, wenn Ihr Kontoverlauf überprüft werden kann.",
         "progress": "Fortschritt",
         "referralRewards": {
             "descriptionTask": "Verweise Konten über das Empfehlungsprogramm",
@@ -3688,21 +4146,25 @@
         "markets": {
             "chance": "Wahrscheinlichkeit",
             "groupCount": "{count} Märkte",
-            "groupTotals": "Lautstärke: {volume}",
-            "hotSubtitle": "{count} Aktiv Märkte - Lautstärke / Liquidität",
+            "groupTotals": "Volumen {volume}",
+            "hotSubtitle": "{count} Aktiv Märkte - Volumen / Liquidität",
             "hotTitle": "Aktiv Märkte",
             "search": "Suchmärkte",
             "subtitle": "{count} Märkte entsprechen den aktuellen Filtern",
             "title": "Märkte",
-            "trending": "Lautstärke",
-            "viewMarket": "Markt ansehen"
+            "trending": "Volumen",
+            "viewMarket": "Markt ansehen",
+            "all": "Alle Märkte",
+            "onlyOpen": "Das ist gerade der einzige offene Markt.",
+            "closesAround": "Schließt etwa am {date}",
+            "closed": "Geschlossene Märkte"
         },
         "metrics": {
             "closeBlock": "Block schließen",
             "liquidity": "Liquidität",
             "noQuote": "KEIN Zitat",
             "status": "Status",
-            "volume": "Lautstärke",
+            "volume": "Volumen",
             "yesProbability": "JA",
             "yesQuote": "JA Zitat"
         },
@@ -3736,7 +4198,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "PNG herunterladen",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3744,10 +4206,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Bild teilen",
+            "telegram": "Link über Telegram teilen",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Link auf X teilen"
         },
         "sparkline": {
             "ariaLabel": "JA {yes} / NEIN {no}",
@@ -3755,7 +4218,7 @@
         },
         "status": {
             "active": "Aktiv",
-            "closed": "Closed",
+            "closed": "Geschlossen",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -3787,15 +4250,15 @@
             "noChainMarket": "Der Markt ist nicht in der Kette handelbar",
             "orderShares": "Shares",
             "quoteFailed": "Das Angebot konnte nicht aktualisiert werden.",
-            "quoteUnavailable": "Quote nicht verfuegbar",
-            "refreshingBalances": "Erfrischendes Zitat...",
-            "refreshingQuote": "Erfrischendes Zitat...",
+            "quoteUnavailable": "Kein Angebot verfügbar",
+            "refreshingBalances": "Guthaben werden aktualisiert…",
+            "refreshingQuote": "Angebot wird aktualisiert…",
             "reportBond": "Report bond",
             "reportReceipt": "Report early resolution {outcome}",
             "selectMarket": "Wählen Sie einen aktiven Markt zum Handeln aus.",
             "sellReceipt": "Verkaufen {shares} {outcome} {amount} {symbol}",
             "settings": "Handelseinstellungen",
-            "sharesAmount": "Aktien",
+            "sharesAmount": "Anteile",
             "sharesOut": "Anteile, die du erhältst",
             "sharesToSell": "Zu verkaufende Anteile",
             "slippage": "Schlupf %",
@@ -3817,11 +4280,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Deine Anteile"
+            "yourShares": "Deine Anteile",
+            "pricePerShare": "{price} pro Anteil",
+            "ifRight": "Du bekommst, wenn {outcome} gewinnt",
+            "ifRightNote": "Schätzung. Spätere Trades ändern sie.",
+            "getKusd": "{symbol} holen",
+            "reportInstead": "Steht das Ergebnis schon fest? Melden"
         },
         "units": {
             "bytes": "Bytes",
-            "shares": "Aktien"
+            "shares": "Anteile"
+        },
+        "how": {
+            "choose": "Wähle eine Frage zur Zukunft.",
+            "pick": "Wähle {yes} oder {no} und zahle mit {symbol}. Bis der Markt schließt, kannst du wieder verkaufen.",
+            "paid": "Wenn du richtig liegst, teilst du dir die {symbol} des Marktes mit allen, die auch richtig lagen.",
+            "title": "So funktioniert es"
+        },
+        "future": {
+            "caption": "Jede Linie ist eine mögliche Zukunft. {count} von 100 enden mit {outcome}.",
+            "unknown": "Die Chancen für diesen Markt sind noch nicht verfügbar.",
+            "pick": "{outcome} wählen"
+        },
+        "history": {
+            "title": "Chance im Zeitverlauf"
         }
     },
     "pool": {
@@ -4118,15 +4600,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Belohnung entgegennehmen",
-            "confirm": "Bestätigen Sie das Abstecken",
-            "more": "Setzen Sie mehr ein",
-            "remove": "Pfahl entfernen",
-            "withdraw": "Zurückziehen"
+            "claim": "Belohnungen abholen",
+            "confirm": "Staking bestätigen",
+            "more": "Mehr staken",
+            "remove": "Unstaking starten",
+            "withdraw": "Abheben"
         },
         "allWithdrawsDialog": {
-            "information": "Sobald Sie Tokens abheben, gibt es eine obligatorische 7-tägige Aufhebungsfrist. Nach diesem Zeitraum werden Ihre Token nicht automatisch wieder Ihrem Wallet gutgeschrieben. Sie müssen den Vorgang abschließen, indem Sie Ihre Token manuell abheben.",
-            "title": "Nicht absteckende Aktivität"
+            "information": "Hebe deine {XOR} nach Ablauf der Wartezeit ab, um sie zurück in deine Wallet zu übertragen.",
+            "title": "Freigabeübersicht"
         },
         "claimRewardsDialog": {
             "checkRewards": "Überprüfen Sie die Belohnungen pro Ära und Validator",
@@ -4137,23 +4619,27 @@
             "controllerAccount": "Controller-Konto"
         },
         "info": {
-            "minimumStake": "Mindesteinsatz",
+            "minimumStake": "Mindestbetrag für Staking",
             "nominators": "Nominatoren",
             "rewarded": "Belohnt",
             "rewardToken": "Belohnungs-Token",
             "selectedValidators": "Ausgewählte Validatoren",
             "stakingBalance": "Absteckguthaben",
-            "totalLiquidityStaked": "Gesamte eingesetzte Liquidität",
-            "unstaking": "Abstecken",
-            "unstakingPeriod": "Unstaking-Zeitraum",
+            "totalLiquidityStaked": "Gesamtwert im Staking",
+            "unstaking": "In der Freigabephase",
+            "unstakingPeriod": "Wartezeit bis zur Freigabe",
             "validators": "Validatoren"
         },
         "newStake": {
-            "title": "Beginnen Sie mit dem Abstecken"
+            "title": "Staking starten"
         },
         "overview": {
-            "description": "Setze {XOR}-Token im {Sora}-Netzwerk als Nominator ein, um Transaktionen zu validieren und {VAL}-Token-Belohnungen zu verdienen.",
-            "title": "{Sora} Wettend"
+            "description": "Wähle Validatoren und stake {XOR}, um Belohnungen in {VAL} zu erhalten.",
+            "disconnected": "Konto nicht verbunden",
+            "empty": "Keine {XOR} gestakt",
+            "ready": "Bereit zur Auszahlung",
+            "title": "Staking auf {Sora} v2",
+            "unavailable": "Staking-Guthaben nicht verfügbar"
         },
         "pendingRewardsDialog": {
             "information": "Validatoren zahlen die Belohnungen alle 2–5 Tage aus. Sie können die Prämien jedoch auch selbst auszahlen, insbesondere wenn die Prämien bald ablaufen, aber Sie zahlen die Gebühr.",
@@ -4188,7 +4674,7 @@
             "next": "Weiter",
             "recommended": "Empfohlene Validatoren",
             "save": "Änderungen speichern",
-            "select": "Wählen Sie Validatoren aus",
+            "select": "Validatoren auswählen",
             "selected": "{selected} / {total} ausgewählt",
             "tooManyValidators": "Zu viele Validatoren ausgewählt ( {Max} {max} )"
         },
@@ -4243,15 +4729,15 @@
             "return": "Zurückkehren",
             "search": "Suchen...",
             "selectAll": "Alles auswählen",
-            "staked": "Abgesteckt",
+            "staked": "Gestakt",
             "stakedTooltip": "Gesamter XOR-Einsatz mit diesem Validator, einschließlich des eigenen Einsatzes des Validators und des nominierten Einsatzes"
         },
         "withdraw": {
             "beingWithdrawn": "Zurückgezogen werden",
             "countdownLeft": "noch",
             "nextWithdrawal": "Nächste Auszahlung",
-            "seeAll": "Alles sehen",
-            "withdrawable": "Ausziehbar"
+            "seeAll": "Alle anzeigen",
+            "withdrawable": "Verfügbar zur Auszahlung"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Alle Auszahlungen anzeigen",
@@ -4263,6 +4749,7 @@
     "swap": {
         "confirmSwap": "Tausch bestätigen",
         "errorFetching": "Fehler beim Abrufen der Daten",
+        "fiatValueChange": "Wertänderung in Fiatwährung",
         "insufficientAmount": "Unzureichende {tokenSymbol} Menge",
         "insufficientLiquidity": "Unzureichende Liquidität",
         "liquidityProviderFee": "Liquiditätsanbietergebühr",
@@ -4279,7 +4766,9 @@
     },
     "swapText": "Tauschen",
     "tokens": {
-        "assetId": "Asset-ID"
+        "assetId": "Asset-ID",
+        "assetOrder": "Zuerst native Token nach Asset-ID, dann weitere Token nach Symbol",
+        "rowOrderHint": "Die Zeilennummern folgen der aktuellen Sortierung. Wähle #, um zuerst native Token nach Asset-ID und dann alle anderen Token nach Symbol anzuzeigen."
     },
     "tooltips": {
         "accounts": "Konten sind digitale Adressen, die das Vermögen des Benutzers im Netzwerk enthalten. Jedes Konto ist mit einer eindeutigen öffentlichen Adresse und einem privaten Schlüssel verknüpft, der es dem Benutzer ermöglicht, auf sein Vermögen zuzugreifen und es zu verwalten.",
@@ -4292,6 +4781,17 @@
         "tvl": "{TVL} steht für Total Value Locked. Es stellt Token dar, die in den Pools im Dollaräquivalent gesperrt sind.",
         "velocity": "Die Token-Velocity ist die Anzahl der Token-Wechselkonten während eines Zeitraums (Monats) im Durchschnitt. Es zeigt das Niveau der Handelsaktivität und Liquidität an.",
         "volume": "Das Volumen bezieht sich auf die Gesamtmenge der Vermögenswerte, die über einen bestimmten Zeitraum im Netzwerk gehandelt oder ausgetauscht wurden. Das Volumen ist eine wichtige Kennzahl zur Messung der Liquidität und der Gesamtaktivität des Netzwerks."
+    },
+    "tradeChart": {
+        "avgBuy": "Ø Kaufpreis",
+        "avgClose": "Ø Schlusskurs",
+        "avgSell": "Ø Verkaufspreis",
+        "buy": "Kauf",
+        "closeHint": "Durchschnitt der sichtbaren Schlusskurse.",
+        "entry": "Einstieg",
+        "mySwaps": "Meine Swaps",
+        "scope": "Der Einstieg ist der erste Kauf unter deinen letzten 100 indexierten Swaps für dieses Paar. Die durchschnittlichen Kauf- und Verkaufspreise sind nach Menge gewichtet.",
+        "sell": "Verkauf"
     },
     "transaction": {
         "amount": "@:amountText",
@@ -4708,32 +5208,39 @@
             "description": "Wir vergleichen dieses Budget mit Ihrem Geldbeutel, den aktuellen Netzwerkkosten und der verfügbaren Liquidität.",
             "convert": "ETH zur Konvertierung verfügbar",
             "bridge": "Konservativer Betrag von DAI für die Brücke",
+            "bridgeEth": "Zu SORA gesendetes ETH",
             "charge": "Sie zahlen",
             "reserved": "ETH wird für geschätzte Netzwerkkosten aufbewahrt",
             "delivery": "Geschätzte ETH vom Kartenanbieter geliefert",
             "readyTs": "Für {usd} USD stehen nach der aktuellen Schätzung nach den aufgeführten Reserven noch {xor} XOR zur Verbrennung zur Verfügung.",
             "bridgeGas": "DAI Genehmigung und Überbrückungsgasreserve",
+            "bridgeEthGas": "Gasreserve für die Brückenübertragung",
             "bridgeFee": "Separate Überbrückungsgebühr von DAI",
             "conversionGas": "Umwandlungsgasreserve",
             "conversionFee": "Gebühr des Konvertierungsanbieters",
             "details": "Sehen Sie sich die Gebührenaufschlüsselung an",
             "provider": "Gebühren des Kartenanbieters im Budget USD enthalten",
             "nativeTsFees": "SORA Swap- und Burn-Gebühren, reserviert für den XOR-Ausgang",
+            "priceImpact": "Preisauswirkung des Tauschs auf SORA",
             "existing": "Vorhandene Wallet ETH, von diesem Budget ausgeschlossen",
             "nativeSwapFee": "SORA Swap-Gebühr reserviert von XOR Ausgang",
             "bridgeExplanation": "Für die normale eingehende DAI-Überweisung fällt keine separate DAI-Gebühr an. Die Genehmigung und der Transfer von Ethereum sind oben vorbehalten; Überbrückungszeiten und spätere Gebühren können sich ändern.",
+            "bridgeEthExplanation": "Für die ETH-Übertragung zu SORA fällt keine separate Brückengebühr an. Das Ethereum-Gas dafür ist oben reserviert; die Dauer der Brückenübertragung kann sich ändern.",
             "limits": "Diese Prüfung läuft nach 30 Sekunden ab. Es gelten weiterhin die Kartenverfügbarkeit, das endgültige Angebot des Anbieters und spätere Wallet-Bewertungen. Die Kartenverarbeitung kann diese Schätzung überdauern, daher werden Preise und Gebühren vor jeder Transaktion erneut überprüft; Die Lieferung wird durch diese Schätzung nicht garantiert.",
             "reserveExplanation": "Netzreserven nutzen aktuelle Gebührendaten mit einer Marge. Sie stammen aus dem kartenfinanzierten ETH; Für diese Schätzung ist kein vorhandener Saldo von ETH erforderlich. Ungenutzte Reserven verbleiben in Ihrem Ethereum-Wallet.",
             "errors": {
                 "gas": "Die aktuellen Kosten für das Ethereum-Netzwerk sind nicht verfügbar. Vor dem Bezahlen aktualisieren.",
                 "wallet": "Verbinden Sie die vorgesehenen Ethereum- und SORA-Konten im Mainnet und aktualisieren Sie dann diese Prüfung.",
                 "budget": "Dieses Kartenbudget lässt nach den geschätzten Umstellungs- und Überbrückungskosten nicht genügend ETH übrig. Überprüfen Sie den Betrag, bevor Sie bezahlen.",
+                "budgetEth": "Dieses Kartenbudget lässt nach dem geschätzten Gas für die Brücke nicht genügend ETH übrig. Überprüfen Sie den Betrag, bevor Sie bezahlen.",
                 "provider": "Der Kartenanbieter konnte dieses genaue Budget von USD nicht angeben. Aktualisieren oder überprüfen Sie den Betrag, bevor Sie bezahlen.",
                 "simulation": "Wir konnten diese Konvertierung für Ihr Konto nicht simulieren. Vor dem Bezahlen aktualisieren; Es wurde keine Transaktion gesendet.",
                 "conversion": "Die Konvertierung von ETH in DAI kann derzeit nicht innerhalb der Preisauswirkungsgrenze von 5 % überprüft werden. Vor dem Bezahlen aktualisieren.",
                 "expired": "Dieser Kostencheck ist abgelaufen. Vor dem Bezahlen aktualisieren.",
                 "bridge": "Die eingehende DAI-Brücke oder ihre aktuelle Kostenprüfung ist nicht verfügbar. Vor dem Bezahlen aktualisieren.",
-                "liquidity": "Die verbleibenden DAI können derzeit die native XOR Liquiditäts- und Gebührenprüfung nicht bestehen. Überprüfen Sie den Betrag oder aktualisieren Sie ihn, bevor Sie bezahlen."
+                "bridgeEth": "Die ETH-Brücke zu SORA oder ihre aktuelle Kostenprüfung ist nicht verfügbar. Vor dem Bezahlen aktualisieren.",
+                "liquidity": "Die verbleibenden DAI können derzeit die native XOR Liquiditäts- und Gebührenprüfung nicht bestehen. Überprüfen Sie den Betrag oder aktualisieren Sie ihn, bevor Sie bezahlen.",
+                "liquidityEth": "Das ETH, das auf SORA ankommt, kann derzeit die XOR-Liquiditäts- und Gebührenprüfung nicht bestehen. Überprüfen Sie den Betrag oder aktualisieren Sie, bevor Sie bezahlen."
             },
             "refresh": "Aktualisieren Sie die Kostenprüfung",
             "netBurnable": "Geschätzte XOR zum Brennen verfügbar",
@@ -4986,7 +5493,7 @@
         "walletsDescription": "Ihr XOR wird in dieser SORA-Wallet aufbewahrt. Behalten Sie den Zugriff darauf und schützen Sie Ihre Wiederherstellungsinformationen.",
         "claimWallet": "SORA empfangende Wallet",
         "createClaimWallet": "Erstellen oder verbinden Sie Ihr SORA-Wallet",
-        "swapDescription": "Ihr Betrag von DAI ist ausgefüllt. Sehen Sie sich das aktuelle Angebot und die Netzwerkgebühr an, um XOR in Ihrem SORA-Wallet zu erhalten.",
+        "swapDescription": "Ihr Betrag von {asset} ist ausgefüllt. Sehen Sie sich das aktuelle Angebot und die Netzwerkgebühr an, um XOR in Ihrem SORA-Wallet zu erhalten.",
         "initialEstimate": "Erste Schätzung · vor dem Tausch aktualisiert",
         "receivingNotice": "XOR wird an Ihr SORA-Wallet geliefert. Sie können es behalten, senden oder verwenden, nachdem der Tausch bestätigt wurde.",
         "receivedTitle": "XOR empfangen",
@@ -4998,7 +5505,7 @@
         "swapReceived": "Tausch bestätigt. XOR wurde von Ihrer SORA-Wallet empfangen.",
         "existingXor": "Vorhandene XOR in meiner Brieftasche anzeigen",
         "routes": {
-            "card": "Karte → ETH auf Ethereum → DAI → Überweisung an SORA → XOR in Ihrer Brieftasche. Erfordert Ethereum- und SORA-Wallets. MoonPay kontrolliert die Berechtigung, Identitätsprüfungen, Mindest- und Endgebühren.",
+            "card": "Karte → ETH auf Ethereum → Überweisung an SORA → Tausch von ETH gegen XOR in Ihrem Wallet. Sie brauchen nur ein SORA-Wallet: Ein temporäres Ethereum-Wallet auf dieser Seite sendet das ETH für Sie an SORA. MoonPay kontrolliert die Berechtigung, Identitätsprüfungen, Mindestbeträge und Endgebühren.",
             "ethereum": "ETH oder USDT im Ethereum-Mainnet → DAI → Transfer zu SORA → XOR in Ihrer Wallet. Bestehendes Ethereum DAI überspringt die Konvertierung. Behalten Sie ETH für Netzwerkgebühren.",
             "ton": "Native TON benötigt zunächst einen externen TON-zu-USDT-Swap. USDT auf TON → ETH auf Ethereum bis Symbiosis → DAI → Übertragung auf SORA → XOR in Ihrer Brieftasche. Der Anbieter übernimmt die TON-Übertragung und deren Wiederherstellung. Behalten Sie TON und ETH für Netzwerkgebühren.",
             "sora": "DAI in Ihrem SORA-Wallet → Wechseln Sie zu XOR. Die Schätzung berücksichtigt die Swap-Gebühr von SORA."
@@ -5014,6 +5521,7 @@
             "xorBudget": "XOR bereits in Ihrer SORA-Wallet",
             "cardEth": "MoonPay schätzt derzeit, dass {eth} ETH geliefert wurden. Bewahren Sie etwas ETH für Benzin auf; Wenn Sie es für Gebühren ausgeben, verringert sich der letztendliche Betrag von XOR.",
             "method": "Dies ist ein Richtplan, der alle 30 Sekunden aktualisiert wird. Schätzungen beinhalten einen konservativen Konvertierungs- und Slippage-Puffer. Anbietermengen, Gas und Tarife können sich vor der endgültigen Überprüfung ändern.",
+            "impact": "Aktuelle Preisauswirkung {asset} → XOR: {impact} %. Die Grenze liegt bei {limit} %.",
             "notice": "Diese Route erhält XOR im SORA Mainnet. Überprüfen Sie jede Transaktion, bevor Sie sie unterschreiben.",
             "reason": {
                 "fees-insufficient": "Dieser Betrag würde nach der Swap-Gebühr keine auszugebenden XOR übrig lassen. Versuchen Sie es mit einer größeren Menge.",
@@ -5025,7 +5533,8 @@
             "allowed": "Diese Schätzung erfüllt die Preisauswirkungsgrenze und lässt nach der geschätzten Swap-Gebühr XOR auszugeben. Preise und Gebühren können sich ändern.",
             "feeReserve": "Geschätzte Swap-Gebühr: {fees} XOR. Konservativer auszugebender Betrag: {spendable} XOR.",
             "feesUnavailable": "Warten auf die aktuelle Swap-Gebühr vom SORA Mainnet.",
-            "feesInsufficient": "Dieser Betrag würde nach der Swap-Gebühr keine auszugebenden XOR übrig lassen. Erhöhen Sie den Betrag von DAI und prüfen Sie erneut; es muss außerdem innerhalb der Preisauswirkungsgrenze von 5 % bleiben."
+            "feesInsufficient": "Dieser Betrag würde nach der Swap-Gebühr keine auszugebenden XOR übrig lassen. Erhöhen Sie den Betrag von DAI und prüfen Sie erneut; es muss außerdem innerhalb der Preisauswirkungsgrenze von 15 % bleiben.",
+            "blocked": "Die Preisauswirkung übersteigt 15 %. Versuchen Sie einen kleineren Betrag oder warten Sie auf mehr Liquidität."
         },
         "return": "Zurück zum Kauf XOR",
         "resumeTitle": "Weiter kaufen XOR",
@@ -5060,25 +5569,134 @@
             "useUsdt": "Stattdessen mit USDT bezahlen",
             "next": "So geht es weiter",
             "steps": {
+                "walletsCard": "Verbinden Sie ein SORA-Wallet. Im nächsten Schritt können Sie eines erstellen. Ein Ethereum-Wallet brauchen Sie nicht.",
                 "walletsEthereum": "Verbinden Sie ein Ethereum-Wallet wie MetaMask und ein SORA-Wallet. Ein SORA-Wallet können Sie im nächsten Schritt erstellen.",
                 "walletSora": "Verbinden Sie Ihr SORA-Wallet.",
                 "walletsTon": "Verbinden Sie Ihre TON-, Ethereum- und SORA-Wallets.",
-                "card": "Bezahlen Sie per Karte bei MoonPay. MoonPay sendet ETH an Ihr Ethereum-Wallet.",
+                "card": "Bezahlen Sie per Karte bei MoonPay. MoonPay sendet ETH an ein temporäres Wallet auf dieser Seite.",
                 "ton": "Übertragen Sie Ihr USDT in der App des Anbieters von TON zu Ethereum.",
                 "convert": "Bestätigen Sie in Ihrem Ethereum-Wallet den Tausch in DAI und die Übertragung zu SORA.",
+                "sendCard": "Diese Seite sendet für Sie das ETH zu SORA.",
                 "transfer": "Bestätigen Sie in Ihrem Ethereum-Wallet die Übertragung Ihres DAI zu SORA.",
                 "swap": "Bestätigen Sie in Ihrem SORA-Wallet den Tausch in XOR. Ihr XOR kommt in diesem Wallet an."
             },
             "stepsNote": "Nichts wird gesendet, bevor Sie es bestätigen. Übertragungen zwischen Netzwerken können einige Minuten dauern.",
+            "stepsNoteCard": "Ihre Karte wird erst belastet, wenn Sie bei MoonPay bezahlen. Übertragungen zwischen Netzwerken können einige Minuten dauern.",
             "otherWays": "Andere Zahlungswege:",
             "inProgress": "Sie haben einen laufenden Kauf: {amount}."
         },
         "card": {
-            "description": "Bezahlen Sie per Karte bei MoonPay. MoonPay sendet ETH an Ihr Ethereum-Wallet, und die nächsten Schritte machen daraus XOR.",
+            "description": "Bezahlen Sie per Karte bei MoonPay. MoonPay sendet ETH an die unten angezeigte Ethereum-Adresse, und die nächsten Schritte machen daraus XOR.",
             "copy": "Kopieren Sie Ihre Ethereum-Adresse:",
             "paste": "Öffnen Sie MoonPay. Wenn nach einer Wallet-Adresse gefragt wird, fügen Sie diese ein. Verwenden Sie nicht Ihre SORA-Adresse.",
             "return": "Schließen Sie die Zahlung bei MoonPay ab und kehren Sie dann zu dieser Seite zurück.",
             "open": "Adresse kopieren und MoonPay öffnen"
+        },
+        "run": {
+            "title": "Ihr Kauf",
+            "temporaryMode": "Ein temporäres Wallet auf dieser Seite empfängt das ETH und signiert die Ethereum-Schritte für Sie.",
+            "ownMode": "Ihr Ethereum-Wallet bittet Sie, jeden Ethereum-Schritt zu bestätigen.",
+            "steps": {
+                "pay": {
+                    "title": "Per Karte bezahlen",
+                    "detail": "Prüfen Sie den Betrag unten und bezahlen Sie dann bei MoonPay."
+                },
+                "receive": {
+                    "title": "MoonPay sendet ETH",
+                    "detail": "Warten auf MoonPay. Das dauert meist einige Minuten, manchmal länger.",
+                    "detailSaved": "Warten auf MoonPay. Das dauert meist einige Minuten, manchmal länger. Sie können diese Seite schließen; der Kauf geht weiter, wenn Sie zurückkommen."
+                },
+                "send": {
+                    "title": "{asset} zu SORA senden",
+                    "detail": "Diese Seite signiert die Übertragung.",
+                    "detailOwn": "Bestätigen Sie die Übertragung in Ihrem Ethereum-Wallet."
+                },
+                "arrive": {
+                    "title": "{asset} kommt auf SORA an",
+                    "detail": "Die Brücke braucht meist einige Minuten."
+                },
+                "swap": {
+                    "title": "{asset} gegen XOR tauschen",
+                    "detail": "Bestätigen Sie den Tausch unten in Ihrem SORA-Wallet."
+                }
+            },
+            "done": "Das XOR ist in Ihrem SORA-Wallet.",
+            "failures": {
+                "wallet": "Das Kauf-Wallet konnte nicht geöffnet werden. Versuchen Sie es erneut.",
+                "vault": "Das in diesem Browser gespeicherte Kauf-Wallet konnte nicht geöffnet werden. Stellen Sie es mit seiner Wiederherstellungsphrase wieder her.",
+                "liquidity": "Der XOR-Markt auf SORA kann diesen Betrag gerade nicht aufnehmen. Versuchen Sie es später erneut.",
+                "bridge": "Die Übertragung zu SORA wurde unterbrochen. Versuchen Sie es erneut."
+            },
+            "retry": "Erneut versuchen",
+            "wallet": "Kauf-Wallet",
+            "savedFunds": "Ein früheres temporäres Wallet enthält noch {amount}.",
+            "useSaved": "Kauf damit abschließen",
+            "notSaved": "Dieser Browser erlaubt der Seite nicht, das Kauf-Wallet zu speichern. Sichern Sie seine Wiederherstellungsphrase, bevor Sie bezahlen.",
+            "walletNote": "Kartenzahlungen nutzen ein temporäres Ethereum-Wallet auf dieser Seite, daher brauchen Sie nur ein SORA-Wallet.",
+            "ownWallet": "Stattdessen mein eigenes Ethereum-Wallet verwenden"
+        }
+    },
+    "temporaryWallet": {
+        "offerTitle": "Kein Ethereum-Wallet? Nutzen Sie ein temporäres",
+        "offerText": "Es wird auf dieser Seite erstellt und bleibt bestehen, bis Sie den Tab schließen. MoonPay sendet Ihr ETH dorthin, und jeden weiteren Schritt bestätigen Sie hier.",
+        "create": "Temporäres Wallet erstellen",
+        "restore": "Temporäres Wallet wiederherstellen",
+        "backupTitle": "Sichern Sie Ihre Wiederherstellungsphrase",
+        "backupText": "Dieses Wallet existiert nur in diesem Browser-Tab. Wird der Tab geschlossen, bevor Ihr Geld SORA erreicht, sind diese 12 Wörter die einzige Möglichkeit, es zurückzubekommen.",
+        "privateWarning": "Wer diese Wörter hat, kann das Geld aus diesem Wallet nehmen. Geben Sie sie an niemanden weiter.",
+        "phrase": "Wiederherstellungsphrase",
+        "address": "Wallet-Adresse",
+        "copyPhrase": "Phrase kopieren",
+        "copied": "Kopiert",
+        "download": "Als Datei herunterladen",
+        "confirmSaved": "Ich habe die Wiederherstellungsphrase gesichert.",
+        "use": "Dieses Wallet verwenden",
+        "cancel": "Abbrechen",
+        "restoreTitle": "Temporäres Wallet wiederherstellen",
+        "restoreText": "Geben Sie die Wiederherstellungsphrase eines temporären Wallets ein, das Sie auf dieser Seite erstellt haben.",
+        "restoreWarning": "Geben Sie hier nicht die Wiederherstellungsphrase Ihres Haupt-Wallets ein.",
+        "restoreAction": "Wallet wiederherstellen",
+        "invalidPhrase": "Diese Wörter sind keine gültige Wiederherstellungsphrase. Prüfen Sie die Schreibweise und die Reihenfolge.",
+        "openTitle": "Ihr temporäres Wallet ist noch geöffnet",
+        "useAgain": "Wieder verwenden",
+        "showPhrase": "Wiederherstellungsphrase anzeigen",
+        "hidePhrase": "Wiederherstellungsphrase ausblenden",
+        "close": "Temporäres Wallet schließen",
+        "closeWarning": "Dieses Wallet enthält noch {amount}. Ohne die Wiederherstellungsphrase ist dieses Geld verloren, wenn Sie das Wallet schließen.",
+        "closeWarningUnknown": "Das Guthaben konnte nicht geprüft werden. Wenn noch Geld in diesem Wallet ist, brauchen Sie die Wiederherstellungsphrase, um es zurückzubekommen.",
+        "closeConfirm": "Trotzdem schließen",
+        "keepOpen": "Geöffnet lassen",
+        "connectFailed": "Das temporäre Wallet konnte sich nicht verbinden. Versuchen Sie es erneut.",
+        "active": "Temporäres Wallet auf dieser Seite",
+        "keepPageOpen": "Sie verwenden ein temporäres Wallet. Lassen Sie diese Seite geöffnet, bis Ihre Übertragung zu SORA gesendet ist. Wird die Seite geschlossen, stellen Sie das Wallet mit seiner Wiederherstellungsphrase wieder her.",
+        "leftover": "Nach den Netzwerkgebühren bleibt meist noch ETH übrig. Es verbleibt in diesem Wallet. Um es später zu nutzen, importieren Sie die Wiederherstellungsphrase in eine beliebige Ethereum-Wallet-App.",
+        "file": {
+            "title": "Temporäres Ethereum-Wallet von Polkaswap",
+            "created": "Erstellt",
+            "path": "Ableitungspfad",
+            "help": "Um dieses Wallet später zu öffnen, importieren Sie die Wiederherstellungsphrase in eine Ethereum-Wallet-App wie MetaMask oder nutzen Sie „Temporäres Wallet wiederherstellen“ auf der Polkaswap-Seite „Kaufen Sie XOR“."
+        },
+        "request": {
+            "title": "Temporäres Wallet",
+            "convert": "{amount} ETH gegen mindestens {minimum} DAI tauschen",
+            "allowBridge": "Der SORA-Brücke erlauben, {amount} DAI zu übertragen",
+            "allowBridgeAll": "Der SORA-Brücke erlauben, beliebig viel DAI aus diesem Wallet zu übertragen",
+            "bridge": "{amount} DAI zu SORA senden",
+            "bridgeEth": "{amount} ETH zu SORA senden",
+            "send": "{amount} ETH senden",
+            "contract": "Smart Contract aufrufen",
+            "from": "Von",
+            "to": "An",
+            "soraAccount": "SORA-Konto",
+            "otherSoraAccount": "Dieses SORA-Konto ist nicht das mit Polkaswap verbundene Konto. Bestätigen Sie nur, wenn Sie wirklich an dieses Konto senden wollten.",
+            "value": "Gesendetes ETH",
+            "fee": "Netzwerkgebühr",
+            "feeValue": "etwa {estimate} ETH, höchstens {max} ETH",
+            "feeIncreased": "Die Netzwerkgebühren sind gestiegen. Prüfen Sie die neue Gebühr und bestätigen Sie dann erneut.",
+            "note": "Nichts wird gesendet, bevor Sie bestätigen.",
+            "approve": "Bestätigen",
+            "reject": "Ablehnen",
+            "sending": "Wird gesendet…"
         }
     }
 }

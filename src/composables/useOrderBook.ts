@@ -1,347 +1,153 @@
-import { PriceVariant } from '@sora-substrate/liquidity-proxy';
-import { FPNumber } from '@sora-substrate/sdk';
-import dayjs from 'dayjs/esm';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import { LimitOrderType, ZeroStringValue } from '@/consts';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import {
   createFillPriceHandler,
   formatOrderRows,
+  orderBookPrecision,
   runOrderBookSubscription,
-  type LimitOrderForm,
   type OrderBookPriceVolumeAggregated,
 } from '@/composables/useOrderBook.utils';
+import { LimitOrderType, ZeroStringValue } from '@/consts';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { useOrderBookStore } from '@/stores/orderBook';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { OrderBook } from '@sora-substrate/liquidity-proxy';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { OrderBookDealData, OrderBookStats } from '@/types/orderBook';
-import type { AsyncFnWithoutArgs, Nullable } from '@/types/common';
+import type { OrderBookState } from '@/stores/orderBook/types';
+import type { AsyncFnWithoutArgs } from '@/types/common';
 
 const ROW_HEIGHT = 24;
+
+/** Frozen SDK snapshots retain FPNumber instances that Vue's deep unwrapping type would widen. */
+function useDepthRows(store: ReturnType<typeof useOrderBookStore>) {
+  return {
+    asks: computed(() => store.asks as OrderBookState['asks']),
+    bids: computed(() => store.bids as OrderBookState['bids']),
+  };
+}
+
+/** Selected market and form fields. Writes still go through the Pinia actions. */
+export function useOrderBook() {
+  const store = useOrderBookStore();
+
+  return {
+    dexId: computed(() => store.dexId),
+    baseAssetAddress: computed(() => store.baseAssetAddress),
+    baseAsset: computed(() => store.baseAsset),
+    quoteAsset: computed(() => store.quoteAsset),
+    orderBookId: computed(() => store.orderBookId),
+    currentOrderBook: computed(() => store.currentOrderBook),
+    orderBookStats: computed(() => store.orderBookStats),
+    ...useDepthRows(store),
+    bookPrecision: computed(() => orderBookPrecision(store.currentOrderBook?.tickSize)),
+    amountPrecision: computed(() => orderBookPrecision(store.currentOrderBook?.stepLotSize)),
+    baseValue: computed({ get: () => store.baseValue, set: store.setBaseValue }),
+    quoteValue: computed({ get: () => store.quoteValue, set: store.setQuoteValue }),
+    amountSliderValue: computed({ get: () => store.amountSliderValue, set: store.setAmountSliderValue }),
+    limitOrderType: computed({ get: () => store.limitOrderType, set: store.setLimitOrderType }),
+    side: computed({ get: () => store.side, set: store.setSide }),
+  };
+}
 
 type SubscriptionLoaders = {
   withLoading?: (handler: AsyncFnWithoutArgs) => Promise<void>;
   withParentLoading?: (handler: AsyncFnWithoutArgs) => Promise<void>;
 };
 
-const passthroughLoader = async (handler: AsyncFnWithoutArgs): Promise<void> => {
-  await handler();
-};
+const passthroughLoader = (handler: AsyncFnWithoutArgs) => handler();
 
-const toBookPrecision = (value: Nullable<number>): number => {
-  return value?.toLocaleString()?.split(FPNumber.DELIMITERS_CONFIG.decimal)[1]?.length ?? 0;
-};
-
-export function useOrderBook(options: { maxRows?: number } = {}) {
-  const maxRows = options.maxRows ?? 11;
-  const formattedAmount = useFormattedAmount();
-  const orderBookStore = useOrderBookStore();
-  const settingsStore = useSettingsStore();
-
-  const dexId = computed(() => orderBookStore.dexId);
-  const baseValue = computed({
-    get: () => orderBookStore.baseValue ?? '',
-    set: (value: string) => {
-      orderBookStore.setBaseValue(value);
-    },
-  });
-  const quoteValue = computed({
-    get: () => orderBookStore.quoteValue ?? '',
-    set: (value: string) => {
-      orderBookStore.setQuoteValue(value);
-    },
-  });
-  const amountSliderValue = computed<number>({
-    get: () => orderBookStore.amountSliderValue ?? 0,
-    set: (value: number) => {
-      orderBookStore.setAmountSliderValue(value);
-    },
-  });
-
-  const limitOrderType = computed<LimitOrderType>({
-    get: () => orderBookStore.limitOrderType ?? LimitOrderType.limit,
-    set: (value: LimitOrderType) => {
-      orderBookStore.setLimitOrderType(value);
-    },
-  });
-  const asks = computed<OrderBookPriceVolumeAggregated[]>(
-    () => (orderBookStore.asks as OrderBookPriceVolumeAggregated[]) ?? []
-  );
-  const bids = computed<OrderBookPriceVolumeAggregated[]>(
-    () => (orderBookStore.bids as OrderBookPriceVolumeAggregated[]) ?? []
-  );
-
-  const currentOrderBook = computed<Nullable<OrderBook>>(
-    () => (orderBookStore.currentOrderBook as Nullable<OrderBook>) ?? null
-  );
-  const baseAsset = computed<Nullable<AccountAsset>>(
-    () => (orderBookStore.baseAsset as Nullable<AccountAsset>) ?? null
-  );
-  const quoteAsset = computed<Nullable<AccountAsset>>(
-    () => (orderBookStore.quoteAsset as Nullable<AccountAsset>) ?? null
-  );
-  const orderBookLastDeal = computed<Nullable<OrderBookDealData>>(
-    () => (orderBookStore.lastDeal as Nullable<OrderBookDealData>) ?? null
-  );
-  const orderBookId = computed(() => orderBookStore.orderBookId ?? '');
-  const orderBookStats = computed<Nullable<OrderBookStats>>(
-    () => (orderBookStore.orderBookStats as Nullable<OrderBookStats>) ?? null
-  );
-  const deals = computed<OrderBookDealData[]>(() => (orderBookStore.deals as OrderBookDealData[]) ?? []);
-  const side = computed<PriceVariant>({
-    get: () => orderBookStore.side ?? PriceVariant.Buy,
-    set: (value: PriceVariant) => {
-      orderBookStore.setSide(value);
-    },
-  });
-  const setSideValue = (next: PriceVariant) => {
-    orderBookStore.setSide(next);
-  };
-  const baseAssetAddress = computed(() => orderBookStore.baseAssetAddress ?? null);
-
-  const exchangeRate = computed<number>(() => {
-    const value = settingsStore.exchangeRate;
-    return typeof value === 'number' && value > 0 ? value : 1;
-  });
-
-  const currencySymbol = computed<string>(() => settingsStore.currencySymbol ?? '');
-
-  const nodeIsConnected = computed(() => settingsStore.nodeIsConnected);
-
-  const averagePrice = computed<Nullable<FPNumber>>(() => {
-    const firstAsk = asks.value?.[0]?.[0];
-    const firstBid = bids.value?.[0]?.[0];
-    return firstAsk ?? firstBid ?? null;
-  });
-
-  const averagePricePrecision = computed<number | undefined>(() => {
-    const price = averagePrice.value;
-    if (!price) return undefined;
-
-    let result = price;
-    let max = FPNumber.ONE;
-
-    if (price.isLessThan(FPNumber.ONE)) {
-      const order = new FPNumber(0.1);
-      max = order;
-      while (result.isLessThan(FPNumber.ONE)) {
-        result = price.div(max);
-        if (result.isGreaterThanOrEqualTo(FPNumber.ONE)) break;
-        max = max.mul(order);
-      }
-    } else if (price.isGreaterThan(FPNumber.TEN)) {
-      const order = FPNumber.TEN;
-      max = order;
-      while (result.isGreaterThan(FPNumber.ONE)) {
-        result = price.div(max);
-        if (result.isLessThan(FPNumber.TEN)) break;
-        max = max.mul(order);
-      }
-    }
-
-    return max.toNumber();
-  });
-
+/** Only the depth widget needs to follow the spread, format depth rows and manage the live feed. */
+export function useOrderBookDepth(maxRows = 11) {
+  const store = useOrderBookStore();
+  const { asks, bids } = useDepthRows(store);
+  const settings = useSettingsStore();
+  const { getFiatAmount } = useFormattedAmount();
   const selectedStep = ref('');
+  const tickSize = computed(() => store.currentOrderBook?.tickSize);
 
-  watch(
-    currentOrderBook,
-    (next) => {
-      selectedStep.value = next?.tickSize?.toString() ?? '';
-    },
-    { immediate: true, deep: true }
-  );
+  /** Always include the chain tick and bound the number of steps independently of the price. */
+  const steps = computed(() => {
+    const price = asks.value[0]?.[0] ?? bids.value[0]?.[0];
+    const tick = new FPNumber(tickSize.value ?? 0);
+    if (!price?.isFinity() || !price.isGtZero() || !tick.isFinity() || !tick.isGtZero()) return [];
 
-  const steps = computed<string[]>(() => {
-    const precision = averagePricePrecision.value;
-    const tickSize = currentOrderBook.value?.tickSize;
-    if (!(precision && tickSize)) return [];
-
-    const values: string[] = [];
-    const min = tickSize;
-    const max = new FPNumber(precision);
-
-    for (let inBetweenStep = max; inBetweenStep.isGreaterThanOrEqualTo(min); ) {
-      values.push(inBetweenStep.toString());
-      inBetweenStep = inBetweenStep.div(FPNumber.TEN);
+    const values = [tick.toString()];
+    let step = new FPNumber(FPNumber.ONE.value.shiftedBy((tick.value.e ?? 0) + 1));
+    if (!step.isZeroMod(tick)) step = tick.mul(FPNumber.TEN);
+    while (values.length < 6 && step.lte(price)) {
+      values.unshift(step.toString());
+      step = step.mul(FPNumber.TEN);
     }
-
-    return values.slice(-6);
+    return values;
   });
 
   watch(
-    steps,
-    (options) => {
-      if (!options.length) {
-        return;
-      }
-
-      if (!options.includes(selectedStep.value)) {
-        selectedStep.value = options[options.length - 1];
+    [() => store.orderBookId, tickSize, steps],
+    ([id, tick, options], [previousId, previousTick]) => {
+      if (id !== previousId || tick !== previousTick || (options.length && !options.includes(selectedStep.value))) {
+        selectedStep.value = tick?.toString() ?? '';
       }
     },
     { immediate: true }
   );
 
-  const bookPrecision = computed(() => toBookPrecision(currentOrderBook.value?.tickSize));
-  const amountPrecision = computed(() => toBookPrecision(currentOrderBook.value?.stepLotSize));
-
-  const formatOrders = (items: OrderBookPriceVolumeAggregated[]) =>
+  const formatOrders = (orders: readonly OrderBookPriceVolumeAggregated[]) =>
     formatOrderRows({
-      orders: items,
-      tickSize: currentOrderBook.value?.tickSize ?? 0,
-      stepLotSize: currentOrderBook.value?.stepLotSize ?? 0,
+      orders,
+      tickSize: tickSize.value ?? 0,
+      stepLotSize: store.currentOrderBook?.stepLotSize ?? 0,
       selectedStep: selectedStep.value,
     });
 
-  const asksFormatted = computed<LimitOrderForm[]>(() => formatOrders(asks.value ?? []));
-  const bidsFormatted = computed<LimitOrderForm[]>(() => formatOrders(bids.value ?? []));
-
-  const sellOrders = computed<LimitOrderForm[]>(() => asksFormatted.value.slice(-maxRows));
-  const buyOrders = computed<LimitOrderForm[]>(() => bidsFormatted.value.slice(0, maxRows));
-
-  const sellMarginStyle = computed(() => {
-    const margin = Math.max(maxRows - asksFormatted.value.length, 0);
-    return `height: ${margin * ROW_HEIGHT}px`;
-  });
-
-  const barStyle = (filled?: number): string => `width: ${(filled ?? 0).toString()}%`;
-  const showAggregationOptions = computed(() => Boolean(asksFormatted.value.length && bidsFormatted.value.length));
-  const isMarketOrder = computed(() => limitOrderType.value === LimitOrderType.market);
-
-  const lastDealTrendsUp = computed(() => orderBookLastDeal.value?.side === PriceVariant.Buy);
-  const trendIcon = computed(() =>
-    lastDealTrendsUp.value ? 'arrows-arrow-bold-top-24' : 'arrows-arrow-bold-bottom-24'
-  );
-  const lastDealPrice = computed(() => orderBookLastDeal.value?.price ?? FPNumber.ZERO);
-  const lastPriceFormatted = computed(() => lastDealPrice.value.toLocaleString());
+  const sellOrders = computed(() => formatOrders(asks.value).slice(-maxRows));
+  const buyOrders = computed(() => formatOrders(bids.value).slice(0, maxRows));
+  const trendsUp = computed(() => store.lastDeal?.side === PriceVariant.Buy);
+  const lastPrice = computed(() => store.lastDeal?.price ?? FPNumber.ZERO);
+  const lastPriceFormatted = computed(() => lastPrice.value.toLocaleString(orderBookPrecision(tickSize.value)));
 
   const fiatValue = computed(() => {
-    if (!quoteAsset.value) return ZeroStringValue;
-    const fiatAmount = formattedAmount.getFiatAmount(lastDealPrice.value.toString(), quoteAsset.value) ?? '0';
-    const converted = new FPNumber(fiatAmount).mul(exchangeRate.value).toLocaleString();
-    return converted ? `${currencySymbol.value}${converted}` : ZeroStringValue;
+    if (!store.quoteAsset) return ZeroStringValue;
+    const fiat = getFiatAmount(lastPrice.value.toString(), store.quoteAsset) ?? '0';
+    const rate = settings.exchangeRate;
+    const converted = new FPNumber(fiat).mul(typeof rate === 'number' && rate > 0 ? rate : 1).toLocaleString();
+    return converted ? `${settings.currencySymbol ?? ''}${converted}` : ZeroStringValue;
   });
 
-  const trendClass = computed(() =>
-    ['stock-book-delimiter', lastDealTrendsUp.value ? 'stock-book-delimiter--up' : 'stock-book-delimiter--down'].join(
-      ' '
-    )
-  );
+  const fillPrice = computed(() => createFillPriceHandler(store.limitOrderType, store));
 
-  const fillPriceHandler = computed(() =>
-    createFillPriceHandler(limitOrderType.value, {
-      setSide: (value) => orderBookStore.setSide(value),
-      setQuoteValue: (value) => orderBookStore.setQuoteValue(value),
-    })
-  );
+  /** Nest the optional loading states around the store's market-bound subscription. */
+  async function subscribeToOrderBook({
+    withLoading = passthroughLoader,
+    withParentLoading = passthroughLoader,
+  }: SubscriptionLoaders = {}) {
+    if (!store.orderBookId) return;
+    await runOrderBookSubscription({ withLoading, withParentLoading, subscribe: store.subscribeToBidsAndAsks });
+  }
 
-  const fillPrice = (price: string, side: PriceVariant): void => {
-    fillPriceHandler.value(price, side);
-  };
-
-  const subscribeToOrderBook = async (loaders: SubscriptionLoaders = {}): Promise<void> => {
-    if (!orderBookId.value) return;
-
-    const withLoading = loaders.withLoading ?? passthroughLoader;
-    const withParentLoading = loaders.withParentLoading ?? passthroughLoader;
-
-    await runOrderBookSubscription({
-      withLoading,
-      withParentLoading,
-      subscribe: async () => {
-        await orderBookStore.subscribeToBidsAndAsks();
-      },
-    });
-  };
-
-  const unsubscribeFromOrderBook = async (): Promise<void> => {
-    await orderBookStore.unsubscribeFromBidsAndAsks();
-  };
-
-  const watchOrderBookSubscription = (loaders: SubscriptionLoaders = {}) => {
+  /** Stop listening when the book is cleared or the node disconnects. */
+  function watchOrderBookSubscription(loaders?: SubscriptionLoaders) {
     return watch(
-      [orderBookId, nodeIsConnected],
-      async ([id, connected]) => {
-        if (!id || !connected) {
-          await unsubscribeFromOrderBook();
-          return;
-        }
-
-        await subscribeToOrderBook(loaders);
-      },
+      [() => store.orderBookId, () => settings.nodeIsConnected],
+      ([id, connected]) => (id && connected ? subscribeToOrderBook(loaders) : store.unsubscribeFromBidsAndAsks()),
       { immediate: true }
     );
-  };
-
-  const isBookPrecisionEqual = (precision: string): boolean => {
-    return precision === (currentOrderBook.value?.tickSize?.toString() ?? '');
-  };
-
-  const setSelectedStep = (value: string) => {
-    selectedStep.value = value;
-  };
-
-  const completedOrders = computed(() =>
-    deals.value.map((deal) => {
-      const timestamp = deal.timestamp ?? Date.now();
-      const date = dayjs(timestamp);
-      const time = date.format('M/DD HH:mm:ss');
-      const amountSymbol = baseAsset.value?.symbol ?? '';
-      const priceSymbol = quoteAsset.value?.symbol ?? '';
-
-      const amount = `${deal.amount.toLocaleString()} ${amountSymbol}`;
-      const price = `${deal.price.toLocaleString()} ${priceSymbol}`;
-      const isBuy = deal.side === PriceVariant.Buy;
-
-      return { time, amount, price, isBuy };
-    })
-  );
+  }
 
   return {
-    baseAsset,
-    quoteAsset,
-    currentOrderBook,
-    asks,
-    bids,
-    asksFormatted,
-    bidsFormatted,
     sellOrders,
     buyOrders,
-    sellMarginStyle,
-    barStyle,
-    showAggregationOptions,
-    isMarketOrder,
+    sellMarginStyle: computed(() => `height: ${(maxRows - sellOrders.value.length) * ROW_HEIGHT}px`),
+    isMarketOrder: computed(() => store.limitOrderType === LimitOrderType.market),
     steps,
     selectedStep,
-    setSelectedStep,
-    bookPrecision,
-    amountPrecision,
-    lastDealTrendsUp,
-    trendIcon,
-    trendClass,
+    trendIcon: computed(() => (trendsUp.value ? 'arrows-arrow-bold-top-24' : 'arrows-arrow-bold-bottom-24')),
+    trendClass: computed(() => `stock-book-delimiter stock-book-delimiter--${trendsUp.value ? 'up' : 'down'}`),
     lastPriceFormatted,
     fiatValue,
     fillPrice,
     subscribeToOrderBook,
-    unsubscribeFromOrderBook,
+    unsubscribeFromOrderBook: store.unsubscribeFromBidsAndAsks,
     watchOrderBookSubscription,
-    orderBookId,
-    orderBookStats,
-    limitOrderType,
-    side,
-    setSide: setSideValue,
-    completedOrders,
-    dexId,
-    baseValue,
-    quoteValue,
-    amountSliderValue,
-    baseAssetAddress,
-    PriceVariant,
   };
 }
-
-export type OrderBookComposable = ReturnType<typeof useOrderBook>;

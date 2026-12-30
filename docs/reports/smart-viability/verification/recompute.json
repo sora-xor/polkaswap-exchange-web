@@ -1,0 +1,178 @@
+{
+  "charge": {
+    "flat": "99999812589707326",
+    "bytes": "20800000000000",
+    "multiplier": 142.85687512815332,
+    "second": "100021312589707326"
+  },
+  "requiredFall": {
+    "3": {
+      "at65": 0.201209,
+      "at65AfterOneFailure": 0.226537,
+      "at65FullDepth": 0.163121,
+      "at75": 0.186663,
+      "at81": 0.179534,
+      "at100": 0.162264,
+      "noImpact": 0.082968,
+      "noImpactAfterOneFailure": 0.110762
+    },
+    "1.18": {
+      "at65": 0.209791,
+      "at65AfterOneFailure": 0.264212,
+      "at65FullDepth": 0.194266,
+      "at75": 0.203831,
+      "at81": 0.20094,
+      "at100": 0.194019,
+      "noImpact": 0.16361,
+      "noImpactAfterOneFailure": 0.220133
+    },
+    "2.02": {
+      "at65": 0.190288,
+      "at65AfterOneFailure": 0.226302,
+      "at65FullDepth": 0.163893,
+      "at75": 0.180149,
+      "at81": 0.175207,
+      "at100": 0.16331,
+      "noImpact": 0.109961,
+      "noImpactAfterOneFailure": 0.148332
+    }
+  },
+  "bounds": [
+    {
+      "seed": 1,
+      "sequences": 87,
+      "exhaustive": "5103826973244057562",
+      "receipts": "5103826973244057559",
+      "upper": "5103826973244057576",
+      "gap": "3",
+      "bounded": true
+    },
+    {
+      "seed": 2,
+      "sequences": 43,
+      "exhaustive": "1425666565782593103",
+      "receipts": "1425666565782593103",
+      "upper": "1425666565782593109",
+      "gap": "0",
+      "bounded": true
+    },
+    {
+      "seed": 3,
+      "sequences": 39,
+      "exhaustive": "1636055161959853729",
+      "receipts": "1636055161959853729",
+      "upper": "1636055161959853733",
+      "gap": "0",
+      "bounded": true
+    },
+    {
+      "seed": 4,
+      "sequences": 69,
+      "exhaustive": "3015072496514858373",
+      "receipts": "3015072496514858370",
+      "upper": "3015072496514858378",
+      "gap": "3",
+      "bounded": true
+    },
+    {
+      "seed": 5,
+      "sequences": 68,
+      "exhaustive": "3805854372601399084",
+      "receipts": "3805854372601399084",
+      "upper": "3805854372601399092",
+      "gap": "0",
+      "bounded": true
+    },
+    {
+      "seed": 6,
+      "sequences": 34,
+      "exhaustive": "691800647136797327",
+      "receipts": "691800647136797327",
+      "upper": "691800647136797331",
+      "gap": "0",
+      "bounded": true
+    }
+  ],
+  "ledger": {
+    "hourly": {
+      "approved": 1800,
+      "idle": 1328,
+      "settled": 445,
+      "unfinished": 27,
+      "fills": 1239,
+      "trips": 606,
+      "failedBuys": 4,
+      "failedSales": 5,
+      "pending": 8,
+      "change": "64970012930604921128",
+      "ahead": 192,
+      "aheadAfterCharge": 61
+    },
+    "persistent": {
+      "approved": 1800,
+      "idle": 1434,
+      "settled": 347,
+      "unfinished": 19,
+      "fills": 1029,
+      "trips": 505,
+      "failedBuys": 0,
+      "failedSales": 5,
+      "pending": 0,
+      "change": "67102658735190283931",
+      "ahead": 166,
+      "aheadAfterCharge": 49
+    }
+  },
+  "delays": {
+    "hour": {
+      "orders": 49,
+      "failed": 14,
+      "pending": 8,
+      "crossedAnHour": 49,
+      "beyond414s": 49
+    },
+    "shorter": {
+      "orders": 2241,
+      "failed": 0,
+      "pending": 0,
+      "crossedAnHour": 0,
+      "beyond414s": 432
+    }
+  },
+  "purchasePoolXor": {
+    "orders": {
+      "count": 1157,
+      "low": 61.55645860472584,
+      "tenth": 63.99843960023853,
+      "median": 75.09751604323014,
+      "high": 118.43709128906163
+    },
+    "hours": {
+      "count": 36,
+      "low": 63.99843960023853,
+      "tenth": 67.22708563854451,
+      "median": 80.87115812057581,
+      "high": 118.43709128906163
+    }
+  },
+  "launchPoolXor": [
+    86.08739981415751, 75.2863904961161, 77.34504050012217, 89.33221648127679, 84.51286569791216, 76.0287517860123,
+    117.65148732892871, 81.08176161359835, 86.75049528527518, 108.93617800740276
+  ],
+  "firstRuleHour": {
+    "lots": 3300,
+    "missed": 576,
+    "closed": [281, 23, 8, 0],
+    "open": 2412,
+    "meanXor": -0.893411654740977
+  },
+  "purchaseScores": {
+    "brier": {
+      "base": 0.1700061349858857,
+      "walk": 0.15820708148565835,
+      "calibrated": 0.15593074623660916
+    },
+    "beatsWalkIn": 11,
+    "p": 0.0020751953125
+  }
+}

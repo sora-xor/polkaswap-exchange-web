@@ -73,6 +73,8 @@ $icon-size: 42px;
 .sidebar-item-content {
   display: flex;
   align-items: center;
+  // Keep the gap between the icon and label when the reading direction changes.
+  column-gap: $inner-spacing-small;
   border-color: currentColor;
 
   span {
@@ -94,7 +96,7 @@ $icon-size: 42px;
   position: relative;
   display: flex;
   flex-shrink: 0;
-  padding-left: 1px; // because of inset shadow
+  padding-inline-start: 1px; // compensate for the inset shadow
   width: $icon-size;
   height: $icon-size;
   border-radius: 50%;
@@ -121,8 +123,8 @@ $icon-size: 42px;
     transition: background-color var(--s-transition-default);
   }
   & + span {
-    margin-left: $inner-spacing-small;
     min-width: 0;
+    overflow-wrap: anywhere;
 
     @include large-mobile {
       display: none;
@@ -149,9 +151,42 @@ $icon-size: 42px;
     }
   }
   .menu-item--small & {
-    margin-right: 0;
     background-color: transparent;
     box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .el-menu-item:not(.is-disabled) {
+    &:focus-visible .icon-container {
+      transform: translateY(-2px);
+    }
+
+    @media (hover: hover) {
+      &:hover .icon-container {
+        transform: translateY(-2px);
+      }
+    }
+
+    &:active .icon-container {
+      transform: scale(0.9);
+    }
+
+    &.is-active .icon-container {
+      animation: sidebar-select var(--ps-motion-panel) var(--ps-motion-ease);
+    }
+  }
+}
+
+@keyframes sidebar-select {
+  from {
+    scale: 0.94;
+  }
+  45% {
+    scale: 1.04;
+  }
+  to {
+    scale: 1;
   }
 }
 

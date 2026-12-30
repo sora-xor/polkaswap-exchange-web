@@ -1,0 +1,19 @@
+# Smart sizing after exit approval
+
+SORA v2 · XOR/DAI · December 19, 2026 · Offline development only
+
+Test whether smaller delayed purchases can preserve spendable XOR and reduce risk when Screen alone determines eligibility. Freeze one candidate, Qualified, and two component checks, QualifiedDepth and QualifiedReliability. Use no search, threshold tuning or substitution of a component after observing results. Keep the holdout and its metadata untouched.
+
+## Treatment
+
+Use the unchanged [Screen rule](../smart-unwind/protocol.md) on the full original proposal. Stop on a refusal, failed confirmation, pass, veto or unsigned watch. Return the exact screened offer and original watch without calling the sizing rule. Preserve any immediate or one-hour admission, including a quiet watch independently advanced by Screen. Leave observed fast execution and protected margin alone.
+
+Only after admission, use the unchanged [sizing protocol](../smart-sizing/protocol.md) for an approved bid. Map Qualified to Sized, QualifiedDepth to DepthCap and QualifiedReliability to Reliable. Use only finalized prior purchase observations, including the one-hour prior for unknown delay, and 502 prior hourly books. Apply the same delay-weighted reduction above the fee floor using worst historical liquidity load, the lower historical recovery rate across both depths, or their combined effect. Use one rounded alternative with the original signed limits and original watch. It must independently qualify at this hour, pass Screen again and improve historical exit evidence without weakening the four depth and failed-sale checks. Otherwise retain the original bid. Never resize a declined bid, change a watch, introduce another order, alter fees or split sales. Each policy retains its own receipts and positions. Later eligibility may diverge if an earlier size actually changes history.
+
+## Evaluation and decision
+
+Retain both pinned development panels through December 16, 2026 at 06:00 UTC. Use 10 XOR for 336 hours per start, 2 XOR for fees, 87.2% protected capital and 50 bp signed slippage. Count refused starts as zero. Compare 14 disjoint starts first and 177 overlapping daily starts descriptively. Separate completed rounds, losing rounds, inactivity, paid failures, drawdown, inventory, spendable XOR and conservatively marked balances. Attribute principal still held separately from completed gains and failed fees. Compare Screen and previous Sized at the same purchase hours and audit all resize decisions against their own original approval.
+
+Inherit the complete sizing verdict against Wait, Recheck and Screen including the zero floor for failed first purchases, strict improvements in delayed fills, inactivity, failures, drawdown, cash and marks, the extra completed-round, losing-round and post-failure checks and all immediate protections. Preserve the original unadjusted scorecards. A separate diagnostic against Screen requires no worse cash, marks, completed rounds, inactivity, losing rounds, paid failures, fee-only starts, open positions, post-failure time or worst drawdown at both delayed depths on both calendars. Require a strict cash gain on at least one disjoint delayed comparison. Preserve immediate cash, losing rounds, fills, completed rounds, active approvals and worst drawdown on both calendars. No promotion from this diagnostic alone.
+
+Verify 3,064 paired v22 controls per mode and repeat the complete experiment independently. Retain ten stresses, 91 sale depths, 20 intrahour schedules and alternating execution speeds. Check 11 chronological folds with 502 hours of prior history and at least one day of embargo. Use shared sign flips over 43 policies, ten scenarios and four metrics against v22, and 10,000 paired bootstrap samples within panels for block lengths one through four against Screen and Wait. Report dependence on shared market hours. No live changes.

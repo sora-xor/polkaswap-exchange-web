@@ -28,15 +28,9 @@
             <span class="explore-table__primary">{{ t('nameText') }}</span>
           </div>
         </template>
-        <template v-slot="{ $index, index, row }">
+        <template v-slot="{ row }">
           <span class="explore-table-item-index explore-table-item-index--body">
-            {{
-              (typeof ($index ?? index) === 'number' && Number.isFinite($index ?? index)
-                ? ($index ?? index)
-                : tableItems.indexOf(row)) +
-              startIndex +
-              1
-            }}
+            {{ row.rank }}
           </span>
           <pair-token-logo
             :first-token="row.baseAsset"
@@ -52,24 +46,26 @@
       <!-- Price -->
       <s-table-column min-width="130" header-align="right" align="right">
         <template #header>
-          <sort-button name="priceUSD" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="priceUSD" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">Price</span>
           </sort-button>
         </template>
         <template v-slot="{ row }">
           <formatted-amount
+            v-if="row.priceUSDFormatted != null"
             is-fiat-value
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
             :value="row.priceUSDFormatted"
             class="explore-table-item-price"
           ></formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <!-- APY -->
       <s-table-column min-width="120" header-align="right" align="right">
         <template #header>
-          <sort-button name="apy" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="apy" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">APY</span>
           </sort-button>
         </template>
@@ -125,7 +121,7 @@
       <!-- TVL -->
       <s-table-column key="tvl" min-width="104" header-align="right" align="right">
         <template #header>
-          <sort-button name="tvl" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="tvl" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">{{ TranslationConsts.TVL }}</span>
             <s-tooltip border-radius="mini" :content="t('tooltips.tvl')">
               <s-icon name="info-16" size="14px"></s-icon>
@@ -134,23 +130,23 @@
         </template>
         <template v-slot="{ row }">
           <formatted-amount
+            v-if="row.tvlFormatted != null"
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
+            fiat-default-rounding
             :value="row.tvlFormatted.amount"
             class="explore-table-item-price explore-table-item-amount"
           >
             {{ row.tvlFormatted.suffix }}
           </formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
     </s-table>
 
     <history-pagination
       class="explore-table-pagination"
-      :current-page="currentPage"
-      :page-amount="pageAmount"
-      :total="total"
-      :last-page="lastPage"
+      v-bind="pagination"
       :loading="loadingState"
       @pagination-click="handlePaginationClick"
     ></history-pagination>
@@ -158,33 +154,31 @@
 </template>
 
 <script lang="ts" setup>
-import { KnownAssets } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 
-import { SortDirection } from '@soramitsu-ui/ui/types';
+import { useExploreMarketData } from '@/composables/useExploreMarketData';
 import { useExploreTable } from '@/composables/useExploreTable';
-import { useLoading } from '@/composables/useLoading';
-import { createCoalescedAsyncTask } from '@/utils/asyncTask';
 import { useTranslation } from '@/composables/useTranslation';
 import { TranslationConsts } from '@/consts';
 import {
   buildPoolTableItems,
   filterPoolTableItems,
+  formatPoolTableItem,
   type PoolExploreTableItem,
 } from '@/features/explore/lib/poolsTable';
-import { fetchPoolsData, type PoolData } from '@/indexer/queries/pool/pools';
+import { fetchPoolsData } from '@/indexer/queries/pool/pools';
 import { FontSizeRate, FontWeightRate } from '@/lib/soraneo-wallet/src/consts';
 import { useAssetsStore } from '@/stores/assets';
 import { usePoolStore } from '@/stores/pool';
-import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
 
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
+import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
 import SortButton from '@/components/shared/Button/SortButton.vue';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
 
 defineOptions({
   name: 'ExplorePoolsPage',
@@ -202,26 +196,13 @@ const props = defineProps({
 });
 
 const { t } = useTranslation();
-const parentLoading = computed(() => props.parentLoading);
-const { loading, withLoading, withParentLoading } = useLoading({ parentLoading });
-const loadingState = computed(() => loading.value || parentLoading.value);
-
 const assetsStore = useAssetsStore();
 const poolStore = usePoolStore();
-const settingsStore = useSettingsStore();
 const walletStore = useWalletStore();
-const whitelistAssets = computed(() => assetsStore.whitelistAssets ?? []);
-const allowedAssets = computed(() => (whitelistAssets.value.length ? whitelistAssets.value : KnownAssets));
-const indexerEndpoint = computed(() => {
-  const type = settingsStore.indexerType;
-
-  return type ? (settingsStore.indexers?.[type]?.endpoint ?? '') : '';
-});
+const { data: poolsData, loadingState } = useExploreMarketData(fetchPoolsData, [], () => props.parentLoading);
 
 const getAsset = (address?: string) => assetsStore.assetDataByAddress(address);
 const accountLiquidity = computed<readonly AccountLiquidity[]>(() => poolStore.accountLiquidity ?? []);
-const poolsData = ref<readonly PoolData[]>([]);
-
 const items = computed<PoolExploreTableItem[]>(() =>
   buildPoolTableItems({
     pools: poolsData.value,
@@ -231,60 +212,30 @@ const items = computed<PoolExploreTableItem[]>(() =>
 );
 
 const prefilteredItems = computed(() =>
-  props.isAccountItemsOnly ? items.value.filter((item) => item.isAccountItem) : items.value
+  props.isAccountItemsOnly ? items.value.filter((item) => item.accountPool) : items.value
 );
 
-const exploreQuery = computed(() => props.exploreQuery ?? '');
-
-const table = useExploreTable<PoolExploreTableItem>({
+const {
+  tableItems: visibleRows,
+  tableRef,
+  rowNumber,
+  sortState,
+  isDefaultSort,
+  changeSort,
+  handleResetSort,
+  pagination,
+  handlePaginationClick,
+} = useExploreTable<PoolExploreTableItem>({
   items: prefilteredItems,
-  query: exploreQuery,
+  query: () => props.exploreQuery,
   filter: filterPoolTableItems,
-  defaultOrder: SortDirection.DESC,
   defaultProperty: 'tvl',
 });
 
-const {
-  tableItems,
-  order,
-  property,
-  isDefaultSort,
-  handlePaginationClick,
-  changeSort,
-  handleResetSort,
-  currentPage,
-  pageAmount,
-  total,
-  lastPage,
-  startIndex,
-  tableRef,
-} = table;
-
-const isLoggedIn = computed(() => walletStore.isLoggedIn);
-const whitelistSignature = computed(() => whitelistAssets.value.map((asset) => asset.address).join(';'));
-
-const updateExploreData = createCoalescedAsyncTask(async () => {
-  await withLoading(async () => {
-    await withParentLoading(async () => {
-      const data = await fetchPoolsData(allowedAssets.value);
-      poolsData.value = Object.freeze(data ?? []);
-    });
-  });
-});
-
-watch(
-  () => whitelistSignature.value,
-  () => {
-    updateExploreData();
-  },
-  { immediate: true }
+const tableItems = computed(() =>
+  visibleRows.value.map((row, index) => formatPoolTableItem(row, rowNumber(row, index)))
 );
-
-watch(indexerEndpoint, (endpoint, previousEndpoint) => {
-  if (!endpoint || endpoint === previousEndpoint) return;
-
-  updateExploreData();
-});
+const isLoggedIn = computed(() => walletStore.isLoggedIn);
 </script>
 
 <style lang="scss">

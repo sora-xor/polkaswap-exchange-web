@@ -104,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { api } from '@sora-substrate/sdk';
+import { api } from '@/lib/substrate/sdk';
 import { computed, onMounted, ref, type Component } from 'vue';
 
 import { getWalletCurrentParams } from '@/platform/wallet/navigation';
@@ -132,7 +132,7 @@ import WalletHistory from './WalletHistory.vue';
 import WalletTransactionDetails from './WalletTransactionDetails.vue';
 
 import type { WalletPermissions } from '../consts';
-import type { HistoryItem } from '@sora-substrate/sdk';
+import type { HistoryItem } from '@/lib/substrate/sdk';
 
 const emit = defineEmits<{
   swap: [asset: unknown];
@@ -185,9 +185,11 @@ const headerTitle = computed(() => {
 
   return getTitle(selectedTransaction.value as HistoryItem);
 });
-const mstName = computed(() => api.mst?.getMSTName?.() ?? '');
-const isMSTAccount = computed(() => isMST.value && mstName.value !== '');
-const hasMSTAccount = computed(() => !isMST.value && (isMstAddressExist.value || mstName.value !== ''));
+
+/** The keyring name is not reactive and may change after creation or removal. */
+function hasMSTAccount(): boolean {
+  return isMstAddressExist.value || !!api.mst?.getMSTName?.();
+}
 
 function resetTxDetailsId(): void {
   walletStore.resetTxDetailsId();
@@ -244,7 +246,7 @@ async function handleEncrypt(): Promise<void> {
 }
 
 function handleMST(): void {
-  if ((isMSTAccount.value || hasMSTAccount.value) && isMSTAvailable.value) {
+  if (isMSTAvailable.value && hasMSTAccount()) {
     dialogMSTNameChange.value = true;
   } else {
     mstOnboardingDialog.value = true;
@@ -268,7 +270,7 @@ function handleBack(): void {
 }
 
 function isMultisig(): boolean {
-  return isMSTAccount.value;
+  return isMST.value && hasMSTAccount();
 }
 
 onMounted(() => {

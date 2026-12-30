@@ -1,4 +1,4 @@
-import { RewardingEvents } from '@sora-substrate/sdk/build/rewards/consts';
+import { RewardingEvents } from '@/lib/substrate/sdk/rewards/consts';
 
 import walletEn from '@/lib/soraneo-wallet/src/lang/en';
 import communityStoreMessages from '@/features/store/messages.en.json';
@@ -7,6 +7,7 @@ import cardReadinessMessages from '@/features/misc/getTsCardReadiness.en.json';
 import purchasePreviewMessages from '@/features/misc/getTsPreview.en.json';
 import purchaseJourneyMessages from '@/features/misc/getTsJourney.en.json';
 import purchaseOnboardingMessages from '@/features/misc/getTsOnboarding.en.json';
+import temporaryWalletMessages from '@/features/misc/temporaryWallet.en.json';
 import { Theme } from '@/consts/theme';
 
 import { MoonpayNotifications } from '@/features/deposit/components/moonpay/consts';
@@ -20,6 +21,17 @@ import { AlertFrequencyTabs, AlertTypeTabs } from '../types/tabs';
 
 export default {
   bots: {
+    discovery: {
+      memberNote: 'This bot runs in a campaign. Pause or close the campaign in Discover.',
+    },
+    errors: {
+      noProgress:
+        'Bots in this tab have made no progress for 3 minutes. Trades and exits may be late. Check your wallet for an open request and check your connection. If this message stays, reload the tab and check for unfinished orders before you trade again.',
+    },
+    events: {
+      orderExpired: 'The order expired before it reached a block. No swap or fee.',
+      orderPending: 'Order sent. Waiting for the network to finalize it.',
+    },
     studio: {
       labImportInvalid:
         'This Strategy Studio draft is invalid or its token metadata is unavailable. Reopen it from Studio before running experiments.',
@@ -28,6 +40,7 @@ export default {
     },
   },
   buyXor: buyXorMessages.buyXor,
+  temporaryWallet: temporaryWalletMessages.temporaryWallet,
   communityStore: communityStoreMessages,
   getTs: {
     journey: purchaseJourneyMessages.getTs.journey,
@@ -447,6 +460,7 @@ export default {
   noDataText: 'No data',
   noir: 'Noir',
   burnPage: {
+    sent: 'Burn sent. Your totals update when the block is final.',
     nexusGenerator: {
       title: 'Create Minamoto mainnet SORA Nexus address',
       intro:
@@ -490,6 +504,28 @@ export default {
       campaignEnded:
         'The SOLSWAP burn campaign has ended. You can still copy this address, but you cannot use it for a burn here.',
       generationFailed: 'Could not generate an address. Please try again.',
+      targetWalletLabel: 'Target wallet',
+      chooseTargetWallet: 'Choose a wallet',
+      soraWallet: 'SORA Wallet',
+      fearlessWallet: 'Fearless Wallet',
+      targetWalletHelp:
+        'Choose the wallet you plan to restore the 24 words in. Polkaswap cannot restore SORA Nexus accounts and has not confirmed that any wallet release can. Before you burn, restore the words in that wallet and check that it shows the exact address you saved. If it does not, do not burn to that address.',
+      targetWalletBackup: 'Target wallet: {wallet}',
+    },
+    nexusRecovery: {
+      title: 'Check a saved burn address',
+      intro:
+        'Enter the 24 words from this burn tool and the exact recipient you saved. This check runs on your device and does not upload or save your words. It checks the address only; balances and claims are separate.',
+      addressLabel: 'Saved SORA Nexus recipient address',
+      phraseLabel: '24 recovery words (one space between words)',
+      check: 'Check address',
+      clear: 'Clear',
+      failed: 'The words and saved address do not match, or the backup is invalid. Check both and try again.',
+      matched: 'Your backup matches this SORA Nexus address.',
+      standard:
+        'This address uses the standard SORA Nexus Minamoto method (BIP39 with SLIP-0010). Polkaswap cannot restore the account and has not confirmed that any wallet release can. Restore the words in your wallet and compare the full address before you rely on it.',
+      legacy:
+        'This address uses the earlier Polkaswap method. Polkaswap cannot restore it, and an ordinary 24-word wallet import gives a different account. Keep the words and this exact address. Do not use this address for new burns until a wallet you have tested can open it.',
     },
     nexusRecipientRecoveryWarning:
       'Burning XOR is irreversible. Confirm this exact SORA Nexus address matches your saved address; the address recorded in the transaction cannot be changed afterward. Easy Wallets cannot restore addresses created here yet.',
@@ -497,6 +533,19 @@ export default {
       'I saved and checked this Nexus address and understand I need compatible software to access it.',
     confirmNexusRecovery: 'Confirm Nexus access',
     tonswap: {
+      burnMore: 'Burn more',
+      more: 'How it works',
+      how: {
+        enter: 'Enter the XOR you want to burn and check the TS estimate.',
+        burn: 'Burn it. The XOR is gone for good.',
+        claim: 'Claim your TS on tonswap.org at launch with the same wallet.',
+      },
+      steps: {
+        sent: 'Sent',
+        included: 'In a block',
+        final: 'Final',
+        reserved: 'TS reserved',
+      },
       onboarding: {
         title: 'New to XOR? Start here',
         description:
@@ -854,6 +903,7 @@ export default {
       'Your transaction will revert if there is a large, unfavorable price movement before it is confirmed.',
     priceImpact: 'Price Impact',
     priceImpactTooltip: 'The difference between the market price and estimated price due to trade size.',
+    fiatValueChange: 'Fiat value change',
     liquidityProviderFee: 'Liquidity Provider Fee',
     liquidityProviderFeeTooltip:
       'A portion of each trade ({liquidityProviderFee}%) goes to liquidity providers as a protocol incentive.',
@@ -938,6 +988,43 @@ export default {
       waitingForConfirmation: 'Waiting for confirmation...',
     },
     blocksLeft: '{count} blocks left...',
+    approvalDelay: {
+      title: 'Security delay',
+      description: 'Bridge validators wait at least {seconds} seconds before they sign an outgoing transfer.',
+    },
+    failure: {
+      balance: 'Insufficient available balance',
+      browser: 'This browser can’t prevent duplicate submissions',
+      canceled: 'Wallet confirmation was canceled',
+      checkBalance: 'Check your spendable token balance and leave enough for network fees.',
+      checkFee: 'Check the fee shown here and make sure the paying wallet has enough of the fee token.',
+      checkHistory:
+        'Check Bridge History and wallet activity. If the transfer is listed as pending or complete, do not send it again.',
+      claim: 'Review and confirm only the Ethereum claim for this transfer. Do not send the tokens again.',
+      confirm: 'Select Retry, then review and confirm the request in your wallet.',
+      connection: 'The network connection failed',
+      fee: 'Insufficient funds for the network fee',
+      limit: 'The bridge transfer limit was reached',
+      liquidity: 'The bridge has insufficient liquidity',
+      locked: 'The wallet is locked',
+      mismatch: 'The bridge could not verify the claim details',
+      network: 'The wallet is on the wrong network',
+      pending: 'A wallet request is already open',
+      prompt: 'The signing window could not open',
+      reconnect: 'Unlock your wallet, reconnect the original account and review the transfer again.',
+      request: 'The bridge request failed',
+      resolvePending:
+        'Open your wallet and finish or dismiss the pending request. Check wallet activity before trying again.',
+      restore: 'Reconnect and check Bridge History and wallet activity before trying again.',
+      reverted: 'The network reverted the transaction',
+      source: 'The source network rejected the transaction',
+      support: 'Do not send the tokens again. Contact support with the transaction or request hash.',
+      switchNetwork: 'Switch to the network shown for this transfer and reconnect your wallet.',
+      unknown: 'No specific error was recorded',
+      updateBrowser: 'Open Polkaswap in an up-to-date browser and check Bridge History before trying again.',
+      wait: 'Wait for available capacity and check the bridge limit again.',
+      wallet: 'The signing account is unavailable',
+    },
     transactionHash: 'Transaction hash',
     networkInfo: {
       status: 'Status',
@@ -1011,6 +1098,9 @@ export default {
   },
   tokens: {
     assetId: 'Asset ID',
+    assetOrder: 'Native tokens by asset ID, then other tokens by symbol',
+    rowOrderHint:
+      'Row numbers follow the current sort. Select # to list native tokens by asset ID first, then other tokens by symbol.',
   },
   explore: {
     showOnly: 'Show only {entities}',

@@ -1,9 +1,9 @@
+import { h, mergeProps } from 'vue';
 import './SCheckboxAtom.scss';
 
 import { IconCheck, IconMinus } from '../icons/generated';
 
 import type { FunctionalComponent, PropType } from 'vue';
-import { mergeProps } from 'vue';
 import type { CheckboxSize, CheckboxState } from './types';
 
 interface Props {

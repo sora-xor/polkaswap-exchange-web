@@ -1,0 +1,76 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -28,9 +28,10 @@
+ import {
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
++import { selectMargin } from '@/../scripts/bots/smart-margin-rule';
+ import { bidRisk, riskCap, latencyOpening } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+-import { type TempoEvent, type TempoOffer } from '@/../scripts/bots/smart-tempo-rule';
++import { type TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+ import { exitSupport, profitableHurdle } from '@/../scripts/bots/smart-resilience-rule';
+ import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+@@ -2302,7 +2303,29 @@
+           const cap = clockRisk ? riskCap(normalCap, amount, fee, terms.costs.sellFee, clockRisk) : normalCap;
+           const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap);
+           const ceiling = checked;
+-          let opening: TempoOffer | undefined;
++          const qualify = (q: bigint, priced: NonNullable<typeof ceiling>, sizeLimit: bigint) => {
++            const smart = priced.smart;
++            if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint' || !clockRisk) return;
++            return latencyOpening({
++              at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap: sizeLimit,
++              costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
++            }, xs, trailing, clockRisk);
++          };
++          let opening: ReturnType<typeof latencyOpening>;
++          let reference: ReturnType<typeof latencyOpening>;
++          if (explore && clockRisk && cap < normalCap) {
++            const uncut = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, normalCap);
++            for (const q of uncut) {
++              if (q <= cap || q > normalCap || q > amount) continue;
++              const priced = q === amount ? ceiling : checkBuy(q);
++              if (!priced || priced.out <= 0n) continue;
++              const offer = qualify(q, priced, normalCap);
++              if (offer?.admitted) {
++                reference = offer;
++                break;
++              }
++            }
++          }
+           checked = undefined;
+           for (const q of sizes) {
+             if (q > cap || q > amount || (before && q !== amount)) continue;
+@@ -2312,12 +2335,7 @@
+               if (option) {
+                 if (!exitSupport(q, priced.out, terms.costs, xs, trailing, option.fee, false, saleLimitBps)) continue;
+               } else {
+-                const smart = priced.smart;
+-                if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint') continue;
+-                const offer = latencyOpening({
+-                  at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap,
+-                  costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
+-                }, xs, trailing, clockRisk!);
++                const offer = qualify(q, priced, cap);
+                 if (!offer) continue;
+                 if (!offer.admitted) {
+                   opening ??= offer;
+@@ -2329,6 +2347,16 @@
+             amount = q;
+             checked = priced;
+             break;
++          }
++          if (reference) {
++            const choice = selectMargin(reference, opening?.admitted ? opening : undefined, xs, trailing,
++              { costs: terms.costs, limitBps: saleLimitBps }, cap);
++            if (choice) {
++              amount = BigInt(choice.offer.input);
++              checked = checkBuy(amount);
++              if (!checked || checked.out !== BigInt(choice.offer.minimum)) throw new Error('Opening quote changed');
++              opening = Object.assign({}, choice.offer, { margin: choice.margin });
++            }
+           }
+           if (opening) scenario?.observePatience?.(opening);
+           if (patience && checked && (option || trades) && history?.lastMs) {

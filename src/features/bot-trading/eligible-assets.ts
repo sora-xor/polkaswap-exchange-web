@@ -1,5 +1,6 @@
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { fetchWhitelistText } from '@/utils/whitelistText';
 import { toCodec } from './amounts';
 import { waitForHistoryConnection } from './playground-history';
 import type { BotAsset } from './types';
@@ -57,7 +58,14 @@ export function selectLiquidBotAssets(catalog: unknown, pools: BotPoolReserve[])
  * Bound finalized RPC reads so a stalled node cannot prevent initialization and its retry timer.
  */
 export async function fetchLiquidBotAssets(): Promise<BotAsset[]> {
-  const { connection, chain, endpoint, genesis } = await waitForHistoryConnection();
+  const [{ connection, chain, endpoint, genesis }, catalog] = await Promise.all([
+    waitForHistoryConnection(),
+    fetchWhitelistText('whitelist.json')
+      .then((text): unknown => JSON.parse(text))
+      .catch(() => {
+        throw new Error('bots.errors.config');
+      }),
+  ]);
   let expired = false;
   const assertCurrent = () => {
     if (
@@ -70,9 +78,6 @@ export async function fetchLiquidBotAssets(): Promise<BotAsset[]> {
     )
       throw new Error('bots.errors.stale');
   };
-  const response = await fetch('./whitelist.json', { signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error('bots.errors.config');
-  const catalog: unknown = await response.json();
   assertCurrent();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {

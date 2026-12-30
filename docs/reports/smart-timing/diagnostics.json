@@ -1,0 +1,6389 @@
+{
+  "rows": [
+    {
+      "startUtc": "2026-03-22T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 25,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-03-26T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T04:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T07:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T08:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T09:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T23:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903206767229199594",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903474752348766425",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903474752348766425",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901812516940110421",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902125098897410170",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902125098897410170",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T13:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902918194566496549",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T16:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902291230057035807",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T17:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902556599668233630",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-28T00:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903817463102847638",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T04:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-31T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "886440628029184335",
+          "ceiling": "1062500000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-03-22T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 25,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-03-26T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T04:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T07:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T08:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T09:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T23:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903206767229199594",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903474752348766425",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903474752348766425",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901812516940110421",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902125098897410170",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902125098897410170",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T13:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902918194566496549",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T16:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902291230057035807",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T17:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902556599668233630",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-28T00:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903817463102847638",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T04:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-31T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "886440628029184335",
+          "ceiling": "1062500000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-03-22T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 25,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-03-26T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T04:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902971501612126903",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T07:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T08:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T09:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901786953895115271",
+          "ceiling": "1075000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-26T23:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903206767229199594",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903474752348766425",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903474752348766425",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "901812516940110421",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902125098897410170",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902125098897410170",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T13:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902918194566496549",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T16:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902291230057035807",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-27T17:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902556599668233630",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-28T00:00:00.000Z",
+          "reason": "capacity",
+          "cap": "903817463102847638",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T04:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T05:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-30T06:00:00.000Z",
+          "reason": "capacity",
+          "cap": "902606592413224315",
+          "ceiling": "1025000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-03-31T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "886440628029184335",
+          "ceiling": "1062500000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-05-22T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 3,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-22T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-22T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-23T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 3,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-23T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-23T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-24T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 5,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-24T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-24T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-25T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 9,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-25T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-25T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-26T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 9,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-26T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-26T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-27T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 10,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-27T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-27T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-28T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 12,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-28T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-28T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-29T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 14,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-29T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-29T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-30T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 14,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-30T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-30T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-05-31T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 5,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      },
+      "decisions": [
+        {
+          "at": "2026-06-03T02:00:00.000Z",
+          "reason": "submit",
+          "cap": "1021336216615935216",
+          "ceiling": "1150000000000000000",
+          "minimum": "1012500000000000000",
+          "input": "1012500000000000000"
+        },
+        {
+          "at": "2026-06-05T08:00:00.000Z",
+          "reason": "capacity",
+          "cap": "1008501764101973427",
+          "ceiling": "1175000000000000000",
+          "minimum": "1075000000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-06-06T01:00:00.000Z",
+          "reason": "capacity",
+          "cap": "997277197684025585",
+          "ceiling": "1175000000000000000",
+          "minimum": "1025000000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-06-06T02:00:00.000Z",
+          "reason": "capacity",
+          "cap": "976225536430891586",
+          "ceiling": "1175000000000000000",
+          "minimum": "1025000000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-06-06T03:00:00.000Z",
+          "reason": "capacity",
+          "cap": "976225536430891586",
+          "ceiling": "1175000000000000000",
+          "minimum": "1025000000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-06-06T04:00:00.000Z",
+          "reason": "capacity",
+          "cap": "976225536430891586",
+          "ceiling": "1175000000000000000",
+          "minimum": "1025000000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-05-31T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      },
+      "decisions": [
+        {
+          "at": "2026-06-03T02:00:00.000Z",
+          "reason": "submit",
+          "cap": "1021336216615935216",
+          "ceiling": "1150000000000000000",
+          "minimum": "1012500000000000000",
+          "input": "1012500000000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-05-31T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      },
+      "decisions": [
+        {
+          "at": "2026-06-03T02:00:00.000Z",
+          "reason": "submit",
+          "cap": "1021336216615935216",
+          "ceiling": "1150000000000000000",
+          "minimum": "1012500000000000000",
+          "input": "1012500000000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-06-01T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 5,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-01T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-01T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-02T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 5,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-02T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-02T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-03T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 5,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-03T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-03T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-04T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 7,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-04T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 7,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-04T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 7,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-05T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 4,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-05T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 4,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-05T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 4,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-06T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 4,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-06T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 4,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-06T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 4,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-07T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-07T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-07T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-08T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-08T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-08T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-09T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-09T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-09T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 1,
+        "aboveCap": 1
+      }
+    },
+    {
+      "startUtc": "2026-06-10T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-10T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-10T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-11T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-11T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-11T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-12T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-12T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-12T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-13T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-13T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-13T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-14T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-06-19T20:00:00.000Z",
+          "reason": "capacity",
+          "cap": "907243118560412741",
+          "ceiling": "1100000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-06-14T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-06-19T20:00:00.000Z",
+          "reason": "capacity",
+          "cap": "907243118560412741",
+          "ceiling": "1100000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-06-14T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-06-19T20:00:00.000Z",
+          "reason": "capacity",
+          "cap": "907243118560412741",
+          "ceiling": "1100000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-06-15T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-15T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-15T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-16T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-16T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-16T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 0,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-17T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-17T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-17T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-18T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-18T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-18T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-19T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-19T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-19T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 1,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-20T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-20T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-20T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-21T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 3,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-21T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 3,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-21T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 3,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-22T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 5,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-22T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 5,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-22T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 5,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-23T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 7,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-23T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 7,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-23T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 7,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-24T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-24T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-24T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-25T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 3,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-25T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 3,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-25T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 3,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-26T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-26T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-26T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-27T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-27T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-27T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-28T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 2,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-06-30T22:00:00.000Z",
+          "reason": "submit",
+          "cap": "1025000000000000000",
+          "ceiling": "1025000000000000000",
+          "minimum": "1000234375000000000",
+          "input": "1025000000000000000"
+        },
+        {
+          "at": "2026-07-06T13:00:00.000Z",
+          "reason": "submit",
+          "cap": "1194453125000000000",
+          "ceiling": "1194453125000000000",
+          "minimum": "1000234375000000000",
+          "input": "1194453125000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-06-28T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-06-30T22:00:00.000Z",
+          "reason": "submit",
+          "cap": "1025000000000000000",
+          "ceiling": "1025000000000000000",
+          "minimum": "1000234375000000000",
+          "input": "1025000000000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-06-28T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-06-30T22:00:00.000Z",
+          "reason": "submit",
+          "cap": "1025000000000000000",
+          "ceiling": "1025000000000000000",
+          "minimum": "1000234375000000000",
+          "input": "1025000000000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-06-29T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 2,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-29T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-29T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-30T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 2,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-30T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-06-30T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-01T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-01T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-01T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-02T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-02T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-02T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-03T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-03T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-03T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-04T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-04T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-04T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-05T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-05T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-05T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-06T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-06T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-06T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-07T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 11,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-07T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 11,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-07T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 11,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-08T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-08T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-08T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-09T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-09T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-09T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-10T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-10T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-10T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-11T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-11T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-11T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-12T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-07-22T07:00:00.000Z",
+          "reason": "submit",
+          "cap": "1175000000000000000",
+          "ceiling": "1175000000000000000",
+          "minimum": "1075000000000000000",
+          "input": "1175000000000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-07-12T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-07-22T07:00:00.000Z",
+          "reason": "submit",
+          "cap": "1175000000000000000",
+          "ceiling": "1175000000000000000",
+          "minimum": "1075000000000000000",
+          "input": "1175000000000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-07-12T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-07-22T07:00:00.000Z",
+          "reason": "submit",
+          "cap": "1175000000000000000",
+          "ceiling": "1175000000000000000",
+          "minimum": "1075000000000000000",
+          "input": "1175000000000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-07-13T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-13T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-13T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-14T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 2,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-14T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-14T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-15T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 2,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-15T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-15T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-16T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-16T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-16T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-17T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-17T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-17T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-18T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-18T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-18T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-19T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-19T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-19T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-20T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-20T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-20T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-21T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-21T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-21T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-22T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-22T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-22T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-23T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 8,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-23T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 8,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-23T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 8,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-24T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 5,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-24T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 5,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-24T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 5,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-25T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-25T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-25T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-26T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-08-03T15:00:00.000Z",
+          "reason": "wait",
+          "cap": "1175000000000000000",
+          "ceiling": "1175000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-03T16:00:00.000Z",
+          "reason": "wait",
+          "cap": "1087500000000000000",
+          "ceiling": "1087500000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-07-26T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-08-03T15:00:00.000Z",
+          "reason": "wait",
+          "cap": "1175000000000000000",
+          "ceiling": "1175000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-03T16:00:00.000Z",
+          "reason": "wait",
+          "cap": "1087500000000000000",
+          "ceiling": "1087500000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-07-26T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-08-03T15:00:00.000Z",
+          "reason": "wait",
+          "cap": "1175000000000000000",
+          "ceiling": "1175000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-03T16:00:00.000Z",
+          "reason": "wait",
+          "cap": "1087500000000000000",
+          "ceiling": "1087500000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-07-27T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-27T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-27T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-28T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-28T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-28T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-29T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-29T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-29T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-30T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-30T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-30T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-31T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-31T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-07-31T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-01T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-01T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-01T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-02T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-02T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-02T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-03T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-03T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-03T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-04T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-04T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-04T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-05T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-05T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-05T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-06T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-06T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-06T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-07T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-07T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-07T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-08T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-08T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-08T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 1,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-09T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-08-18T00:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T01:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T02:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T03:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T04:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T05:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T06:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T07:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T08:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T09:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T10:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T11:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T12:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T13:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T14:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T15:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T16:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T17:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T18:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T19:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T20:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T21:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T22:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T23:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-08-09T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-08-18T00:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T01:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T02:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T03:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T04:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T05:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T06:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T07:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T08:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T09:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T10:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T11:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T12:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T13:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T14:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T15:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T16:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T17:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T18:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T19:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T20:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T21:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T22:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T23:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-08-09T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-08-18T00:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T01:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T02:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T03:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T04:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T05:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T06:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T07:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T08:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T09:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T10:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T11:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T12:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T13:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T14:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T15:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T16:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T17:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T18:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T19:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T20:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T21:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T22:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        },
+        {
+          "at": "2026-08-18T23:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1179921875000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-08-10T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-10T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-10T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-11T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-11T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-11T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-12T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-12T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-12T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-13T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-13T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-13T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-14T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-14T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-14T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-15T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-15T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-15T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-16T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-16T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-16T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-17T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-17T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-17T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 25,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-18T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-18T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-18T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 24,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-19T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-19T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-19T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-20T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-20T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-20T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-21T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-21T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-21T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 1,
+        "wait": 0,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-22T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-22T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-22T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-23T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-09-03T18:00:00.000Z",
+          "reason": "submit",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": "1179921875000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-08-23T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-09-03T18:00:00.000Z",
+          "reason": "submit",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": "1179921875000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-08-23T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-09-03T18:00:00.000Z",
+          "reason": "submit",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": "1179921875000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-08-24T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-24T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-24T01:00:00.000Z",
+      "phase": 13,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-25T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-25T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-25T01:00:00.000Z",
+      "phase": 12,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-26T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-26T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-26T01:00:00.000Z",
+      "phase": 11,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-27T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-27T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-27T01:00:00.000Z",
+      "phase": 10,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-28T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-28T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-28T01:00:00.000Z",
+      "phase": 9,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-29T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-29T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-29T01:00:00.000Z",
+      "phase": 8,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-30T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 2,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-30T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-30T01:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-31T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-31T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-08-31T01:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-01T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-01T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-01T01:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-02T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-02T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-02T01:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-03T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 4,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-03T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-03T01:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-04T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-04T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-04T01:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-05T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-05T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-05T01:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-09-06T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-09-08T10:00:00.000Z",
+          "reason": "wait",
+          "cap": "1050000000000000000",
+          "ceiling": "1050000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T18:00:00.000Z",
+          "reason": "wait",
+          "cap": "1171250000000000000",
+          "ceiling": "1171250000000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T19:00:00.000Z",
+          "reason": "wait",
+          "cap": "1172890625000000000",
+          "ceiling": "1172890625000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T20:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T21:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T22:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-09-06T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-09-08T10:00:00.000Z",
+          "reason": "wait",
+          "cap": "1050000000000000000",
+          "ceiling": "1050000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T18:00:00.000Z",
+          "reason": "wait",
+          "cap": "1171250000000000000",
+          "ceiling": "1171250000000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T19:00:00.000Z",
+          "reason": "wait",
+          "cap": "1172890625000000000",
+          "ceiling": "1172890625000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T20:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T21:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T22:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-09-06T01:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 6,
+        "submit": 0,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-09-08T10:00:00.000Z",
+          "reason": "wait",
+          "cap": "1050000000000000000",
+          "ceiling": "1050000000000000000",
+          "minimum": "1012500000000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T18:00:00.000Z",
+          "reason": "wait",
+          "cap": "1171250000000000000",
+          "ceiling": "1171250000000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T19:00:00.000Z",
+          "reason": "wait",
+          "cap": "1172890625000000000",
+          "ceiling": "1172890625000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T20:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T21:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-09-12T22:00:00.000Z",
+          "reason": "wait",
+          "cap": "1174531250000000000",
+          "ceiling": "1174531250000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-11-25T07:00:00.000Z",
+      "phase": 7,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 8,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-25T07:00:00.000Z",
+      "phase": 7,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 8,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-25T07:00:00.000Z",
+      "phase": 7,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 8,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-26T07:00:00.000Z",
+      "phase": 6,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 8,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-26T07:00:00.000Z",
+      "phase": 6,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 8,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-26T07:00:00.000Z",
+      "phase": 6,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 8,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-27T07:00:00.000Z",
+      "phase": 5,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 6,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-27T07:00:00.000Z",
+      "phase": 5,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 6,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-27T07:00:00.000Z",
+      "phase": 5,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 6,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-28T07:00:00.000Z",
+      "phase": 4,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 6,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-28T07:00:00.000Z",
+      "phase": 4,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 6,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-28T07:00:00.000Z",
+      "phase": 4,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 6,
+        "wait": 2,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-29T07:00:00.000Z",
+      "phase": 3,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-29T07:00:00.000Z",
+      "phase": 3,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-29T07:00:00.000Z",
+      "phase": 3,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-30T07:00:00.000Z",
+      "phase": 2,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-30T07:00:00.000Z",
+      "phase": 2,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-11-30T07:00:00.000Z",
+      "phase": 2,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-12-01T07:00:00.000Z",
+      "phase": 1,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 3,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-12-01T07:00:00.000Z",
+      "phase": 1,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 1,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-12-01T07:00:00.000Z",
+      "phase": 1,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 0,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      }
+    },
+    {
+      "startUtc": "2026-12-02T07:00:00.000Z",
+      "phase": 0,
+      "scenario": "direct",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 0,
+        "submit": 2,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-12-02T07:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-12-02T08:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-12-02T21:00:00.000Z",
+          "reason": "submit",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": "1179921875000000000"
+        },
+        {
+          "at": "2026-12-06T15:00:00.000Z",
+          "reason": "submit",
+          "cap": "1212656250000000000",
+          "ceiling": "1212656250000000000",
+          "minimum": "1212656250000000000",
+          "input": "1212656250000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-12-02T07:00:00.000Z",
+      "phase": 0,
+      "scenario": "delay",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-12-02T07:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-12-02T08:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-12-02T21:00:00.000Z",
+          "reason": "submit",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": "1179921875000000000"
+        }
+      ]
+    },
+    {
+      "startUtc": "2026-12-02T07:00:00.000Z",
+      "phase": 0,
+      "scenario": "delayHalf",
+      "counts": {
+        "capacity": 0,
+        "cost": 2,
+        "wait": 0,
+        "submit": 1,
+        "downsize": 0,
+        "aboveCap": 0
+      },
+      "decisions": [
+        {
+          "at": "2026-12-02T07:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-12-02T08:00:00.000Z",
+          "reason": "cost",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": null
+        },
+        {
+          "at": "2026-12-02T21:00:00.000Z",
+          "reason": "submit",
+          "cap": "1179921875000000000",
+          "ceiling": "1179921875000000000",
+          "minimum": "1000234375000000000",
+          "input": "1179921875000000000"
+        }
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "scenario": "delay",
+      "attempts": 10,
+      "failures": [
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "quoteUtc": "2026-07-03T10:00:00.000Z",
+          "side": "sell",
+          "input": "5431487665063644713",
+          "low": "396089718241572219",
+          "high": "19777716766500833062",
+          "minimum": "1338595499333304505",
+          "actualQuote": "969974912432495119",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-12T01:00:00.000Z",
+          "quoteUtc": "2026-07-23T12:00:00.000Z",
+          "side": "sell",
+          "input": "9072215826478354089",
+          "low": "603455782339353011",
+          "high": "24408915961944301661",
+          "minimum": "1460555379705144227",
+          "actualQuote": "1285985472871993192",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-12T01:00:00.000Z",
+          "quoteUtc": "2026-07-23T20:00:00.000Z",
+          "side": "sell",
+          "input": "9072215826478354089",
+          "low": "578328870784579275",
+          "high": "23895666225859725742",
+          "minimum": "1523343305527543514",
+          "actualQuote": "1397076288609986343",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-08-23T01:00:00.000Z",
+          "quoteUtc": "2026-09-03T18:00:00.000Z",
+          "side": "buy",
+          "input": "1179921875000000000",
+          "low": "1000206125897073260",
+          "high": "3000000000000000000",
+          "minimum": "8979403845454719872",
+          "actualQuote": "7702957519845362129",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-12-02T07:00:00.000Z",
+          "quoteUtc": "2026-12-02T21:00:00.000Z",
+          "side": "buy",
+          "input": "1179921875000000000",
+          "low": "1000206125897073260",
+          "high": "3000000000000000000",
+          "minimum": "5242744957851557049",
+          "actualQuote": "4919852866099596323",
+          "allStale": true
+        }
+      ]
+    },
+    {
+      "scenario": "delayHalf",
+      "attempts": 12,
+      "failures": [
+        {
+          "startUtc": "2026-05-31T01:00:00.000Z",
+          "quoteUtc": "2026-06-03T21:00:00.000Z",
+          "side": "sell",
+          "input": "6909924719966669616",
+          "low": "542377613662563437",
+          "high": "10784722924293007747",
+          "minimum": "1222404332999100129",
+          "actualQuote": "1065032956529811082",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-05-31T01:00:00.000Z",
+          "quoteUtc": "2026-06-05T05:00:00.000Z",
+          "side": "sell",
+          "input": "6909924719966669616",
+          "low": "499983395694771169",
+          "high": "10604092076927933213",
+          "minimum": "1325098538578501710",
+          "actualQuote": "1101036570947273767",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-06-28T01:00:00.000Z",
+          "quoteUtc": "2026-07-03T10:00:00.000Z",
+          "side": "sell",
+          "input": "5431487665063644713",
+          "low": "396507659644604752",
+          "high": "9888858383250416531",
+          "minimum": "1319790997523439316",
+          "actualQuote": "958339145720751245",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-12T01:00:00.000Z",
+          "quoteUtc": "2026-07-23T12:00:00.000Z",
+          "side": "sell",
+          "input": "9072215826478354089",
+          "low": "604242020799258452",
+          "high": "12204457980972150830",
+          "minimum": "1433059855254935010",
+          "actualQuote": "1263229348603311819",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-07-12T01:00:00.000Z",
+          "quoteUtc": "2026-07-23T20:00:00.000Z",
+          "side": "sell",
+          "input": "9072215826478354089",
+          "low": "579066487177957366",
+          "high": "11947833112929862871",
+          "minimum": "1494073485819660127",
+          "actualQuote": "1371337650979035366",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-08-23T01:00:00.000Z",
+          "quoteUtc": "2026-09-03T18:00:00.000Z",
+          "side": "buy",
+          "input": "1179921875000000000",
+          "low": "1000206125897073260",
+          "high": "3000000000000000000",
+          "minimum": "8979403845454719872",
+          "actualQuote": "7702957519845362129",
+          "allStale": true
+        },
+        {
+          "startUtc": "2026-12-02T07:00:00.000Z",
+          "quoteUtc": "2026-12-02T21:00:00.000Z",
+          "side": "buy",
+          "input": "1179921875000000000",
+          "low": "1000206125897073260",
+          "high": "3000000000000000000",
+          "minimum": "5242744957851557049",
+          "actualQuote": "4919852866099596323",
+          "allStale": true
+        }
+      ]
+    }
+  ]
+}

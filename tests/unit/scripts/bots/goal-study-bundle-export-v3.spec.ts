@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, unlink, writeFile } from 'node:fs/promises';
+import { rmSync } from 'node:fs';
+import { cp, mkdir, mkdtemp, readFile, readdir, realpath, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -8,19 +9,34 @@ import {
   type GoalStudyBundleIndex,
 } from '../../../../scripts/bots/goal-study-bundle-export';
 import { goalQualificationDigest as digest } from '@/features/bot-trading/goal-qualification';
-import { bundleCanonical, bundleFixtureFiles, bundleSha, completeBundleFixture } from './goal-study-bundle-fixtures';
+import {
+  bundleCanonical,
+  bundleFixtureFiles,
+  bundleSha,
+  completeBundleFixture,
+  selectionBlocksPerMinute,
+} from './goal-study-bundle-fixtures';
 import {
   buildGoalMetadataReplayRawManifest,
   type GoalMetadataReplayInput,
 } from '../../../../scripts/bots/goal-qualification-metadata-replay';
 
 let seed: Awaited<ReturnType<typeof bundleFixtureFiles>>, catalogSeed: typeof seed;
+const seedHomes: string[] = [];
 const homes: string[] = [];
+
+/** Register ownership before resolving paths or writing the journal so failed setup also gets cleaned up. */
+async function createHome(prefix: string, owned: string[]) {
+  const directory = await mkdtemp(join(tmpdir(), prefix));
+  owned.push(directory);
+  return realpath(directory);
+}
+
 // Full publication hashes a six-episode journal; these integration cases exceed the 15-second unit default.
 const SINGLE_EXPORT_TIMEOUT_MS = 60_000;
 const DOUBLE_EXPORT_TIMEOUT_MS = 90_000;
 beforeAll(async () => {
-  const base = await realpath(await mkdtemp(join(tmpdir(), 'goal-export-v3-seed-')));
+  const base = await createHome('goal-export-v3-seed-', seedHomes);
   seed = await bundleFixtureFiles(base, 'synthetic source\n', join(base, 'study'), 3);
   const collection = join(seed.base, 'collection');
   await mkdir(collection);
@@ -68,8 +84,9 @@ beforeAll(async () => {
   Object.assign(seed.protocol, { caches: { training: cache('training'), validation: cache('validation') } });
   seed.protocolSha256 = bundleSha(bundleCanonical(seed.protocol));
   await writeFile(join(seed.runDirectory, 'protocol.json'), JSON.stringify(seed.protocol));
-  await completeBundleFixture(seed);
-  const catalogBase = await realpath(await mkdtemp(join(tmpdir(), 'goal-export-catalog-seed-')));
+  // Both journals cover all 1,440 scheduled marks per episode.
+  await completeBundleFixture({ ...seed, blocksPerMinute: selectionBlocksPerMinute });
+  const catalogBase = await createHome('goal-export-catalog-seed-', seedHomes);
   catalogSeed = await bundleFixtureFiles(
     catalogBase,
     'synthetic catalog source\n',
@@ -93,18 +110,16 @@ beforeAll(async () => {
   });
   catalogSeed.protocolSha256 = bundleSha(bundleCanonical(catalogSeed.protocol));
   await writeFile(join(catalogSeed.runDirectory, 'protocol.json'), JSON.stringify(catalogSeed.protocol));
-  await completeBundleFixture(catalogSeed);
+  await completeBundleFixture({ ...catalogSeed, blocksPerMinute: selectionBlocksPerMinute });
 }, 120000);
-afterAll(async () => {
-  if (seed) await rm(seed.base, { recursive: true, force: true });
-  if (catalogSeed) await rm(catalogSeed.base, { recursive: true, force: true });
+afterAll(() => {
+  for (const path of seedHomes.splice(0)) rmSync(path, { recursive: true, force: true });
 });
-afterEach(async () => {
-  for (const path of homes.splice(0)) await rm(path, { recursive: true, force: true });
+afterEach(() => {
+  for (const path of homes.splice(0)) rmSync(path, { recursive: true, force: true });
 });
 async function fixture(selectedSeed = seed) {
-  const base = await realpath(await mkdtemp(join(tmpdir(), 'goal-export-case-')));
-  homes.push(base);
+  const base = await createHome('goal-export-case-', homes);
   await cp(selectedSeed.base, base, { recursive: true });
   const protocol = structuredClone(selectedSeed.protocol);
   for (const file of Object.values(protocol.files)) file.path = file.path.replace(selectedSeed.base, base);

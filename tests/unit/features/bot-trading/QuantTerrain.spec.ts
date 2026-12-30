@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { pointer, stubStudioCanvas } from './studioCanvas';
 import QuantTerrain from '@/features/bot-trading/components/quant/studio/QuantTerrain.vue';
 import type { StudioLandscape } from '@/features/bot-trading/quant-studio';
 
@@ -19,34 +20,7 @@ function landscape(): StudioLandscape {
 }
 
 const sizes = { width: 600, height: 300 };
-let restore: (() => void)[] = [];
-
-beforeEach(() => {
-  // jsdom has no canvas; logging its "not implemented" error on every frame breaks the runner.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  // Frames are driven by hand; jsdom's timer-based frames would outlive each test.
-  vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
-  vi.stubGlobal('cancelAnimationFrame', vi.fn());
-  for (const [name, value] of [
-    ['clientWidth', () => sizes.width],
-    ['clientHeight', () => sizes.height],
-  ] as const) {
-    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, name);
-    Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: value });
-    restore.push(() => original && Object.defineProperty(HTMLElement.prototype, name, original));
-  }
-});
-afterEach(() => {
-  restore.forEach((undo) => undo());
-  restore = [];
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
-
-/** Dispatch a pointer-like mouse event; jsdom has no PointerEvent constructor. */
-function pointer(target: Element, type: string, clientX: number, clientY: number): void {
-  target.dispatchEvent(new MouseEvent(type, { clientX, clientY, bubbles: true }));
-}
+stubStudioCanvas(sizes.width, sizes.height);
 
 function render(props: Partial<InstanceType<typeof QuantTerrain>['$props']> = {}) {
   return mount(QuantTerrain, {
@@ -119,10 +93,13 @@ describe('QuantTerrain', () => {
     expect(wrapper.emitted('hover')?.at(-1)).toEqual([{ x: 24, y: 10 }]);
   });
 
-  it('shows the busy state and draws no animation frames while paused', async () => {
+  it('shows the busy state and draws one static frame while paused', async () => {
     const wrapper = render({ busy: true, paused: true });
     await flushPromises();
     expect(wrapper.classes()).toContain('is-busy');
+    const frames = vi.mocked(requestAnimationFrame);
+    frames.mock.calls[0][0](performance.now());
+    expect(frames).toHaveBeenCalledOnce();
     wrapper.unmount();
   });
 });

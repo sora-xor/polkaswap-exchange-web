@@ -1,0 +1,76 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -23,7 +23,7 @@
+ import {
+   compareContinuation, settledClock, forecastMs, type ClockHistory, type ContinuationEvent,
+ } from '@/../scripts/bots/smart-continuation-rule';
+-import { openingSize } from '@/../scripts/bots/smart-opening-size';
++import { trappedOpening, type TrapForecast } from '@/../scripts/bots/smart-trapped-model';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+ import { retainsCash } from './resilient-order';
+@@ -1806,6 +1806,7 @@
+   let history: ClockHistory | undefined;
+   let state: CadenceState | undefined;
+   let preferred: bigint | undefined;
++  let trap: TrapForecast | undefined;
+   let lastReceipt = 0;
+   let lastSuccess = 0;
+   let pendingSwap = false;
+@@ -1966,7 +1967,7 @@
+   }
+
+   /** Preserve the launch sale fee. The entry quote cannot predict a later sale fee. */
+-  function principalAtBook(x: bigint, t: bigint, proposed: bigint, reference: QuoteReference, fee: bigint) {
++  function principalAtBook(i: number, x: bigint, t: bigint, proposed: bigint, reference: QuoteReference, fee: bigint) {
+     if (!enabled || !proposed || (trades && !state)) return proposed;
+     const book = {
+       x, t, base: initialOrder, preferred: proposed, reference, available: budget - fees,
+@@ -1975,7 +1976,11 @@
+         sellRate: capacityRate(exact.sellSwap), slip: capacityRate(exact.slippage),
+       },
+     };
+-    if (!trades) return openingSize(book);
++    if (!trades) {
++      const proposal = trappedOpening(book, market.xorReserves.slice(i - 167, i + 1), market.tokenReserves.slice(i - 167, i + 1));
++      trap = proposal.forecast;
++      return proposal.amount;
++    }
+     return state ? speedRepeat(state, book, capital) : proposed;
+   }
+
+@@ -1999,7 +2004,7 @@
+     const wait = !!score && scenario?.auditFlipAt === at;
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }), action: wait ? 'wait' : 'submit', input: String(input),
+-      fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
++      fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred), ...(trap && { trap }) }),
+       ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),
+     });
+     return wait;
+@@ -2070,7 +2075,7 @@
+           exact.feeCodec
+         );
+         preferred = amount;
+-        amount = principalAtBook(x, t, amount, reference, exact.feeCodec);
++        amount = principalAtBook(i, x, t, amount, reference, exact.feeCodec);
+       }
+     }
+     if (guarded && amount <= 0n) return;
+@@ -2128,6 +2133,7 @@
+       lagMs: forecastMs(history, quoteTime),
+     } : undefined;
+     preferred = undefined;
++    trap = undefined;
+     const pending: PendingOrder | undefined = fresh ? propose(i, fresh.x, 0n, fresh.t) : lag === 2 ? delayed : next;
+     delayed = next;
+     next = undefined;
+@@ -2210,7 +2216,7 @@
+           exceedsImpact ||
+           changedSize ||
+           (enabled && (!trades || state) && (before || fee !== exact.feeCodec) && (!pending.reference ||
+-            principalAtBook(poolX, poolT, amount, pending.reference, fee) !== amount)) ||
++            principalAtBook(i, poolX, poolT, amount, pending.reference, fee) !== amount)) ||
+           (usesFrontierRules(policy) &&
+             !frontierQuoteFits(
+               amount,

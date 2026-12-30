@@ -1,18 +1,23 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, reactive } from 'vue';
 
 import { PageNames } from '@/consts';
 import { BreakpointClass } from '@/consts/layout';
 
-const { goToMock, routeMock, settingsStoreMock } = vi.hoisted(() => ({
-  goToMock: vi.fn(),
-  routeMock: { path: '/swap', name: 'Swap', query: {} },
-  settingsStoreMock: {
-    screenBreakpointClass: 'min-desktop',
-    libraryTheme: 'light',
-  },
-}));
+const goToMock = vi.hoisted(() => vi.fn());
+const routeMock = { path: '/swap', name: 'Swap', query: {} };
+const defaults = {
+  screenBreakpointClass: BreakpointClass.Desktop,
+  libraryTheme: 'light',
+  rotatePhoneDialogVisibility: false,
+  isAccessRotationListener: false,
+  isAccessAccelerometrEventDeclined: false,
+  isRotatePhoneHideBalanceFeatureEnabled: false,
+  selectCurrencyDialogVisibility: false,
+  selectLanguageDialogVisibility: false,
+};
+const settingsStoreMock = reactive({ ...defaults });
 
 vi.mock('@/app/router', () => ({ goTo: goToMock }));
 vi.mock('vue-router', () => ({ useRoute: () => routeMock }));
@@ -27,14 +32,14 @@ vi.mock('@/composables/useTranslation', () => ({
 vi.mock('@/app/shell/components', () => {
   const stub = { template: '<div />' };
   return {
-    AccelerationAccessDialog: stub,
+    AccelerationAccessDialog: { template: '<div data-dialog="AccelerationAccessDialog" />' },
     AppLogoButton: stub,
     AppMarketing: stub,
     BotRunsButton: { template: '<button data-testid="bot-runs-button" />' },
     PairTokenLogo: { template: '<span data-test-name="paymentTokenPair" />' },
-    RotatePhoneDialog: stub,
-    SelectCurrencyDialog: stub,
-    SelectLanguageDialog: stub,
+    RotatePhoneDialog: { template: '<div data-dialog="RotatePhoneDialog" />' },
+    SelectCurrencyDialog: { template: '<div data-dialog="SelectCurrencyDialog" />' },
+    SelectLanguageDialog: { template: '<div data-dialog="SelectLanguageDialog" />' },
   };
 });
 vi.mock('@/components/App/Header/AppAccountButton.vue', () => ({ default: { template: '<button />' } }));
@@ -59,7 +64,7 @@ beforeEach(() => {
   routeMock.path = '/swap';
   routeMock.name = PageNames.Swap;
   routeMock.query = {};
-  settingsStoreMock.screenBreakpointClass = BreakpointClass.Desktop;
+  Object.assign(settingsStoreMock, defaults);
   botRunsHint.value = false;
 });
 
@@ -94,6 +99,40 @@ describe('AppHeader Buy XOR entry', () => {
     expect(wrapper.get('.checkout-brand').attributes('href')).toBe(path);
     expect(wrapper.get('.checkout-exit').attributes('href')).toBe('/swap');
     expect(goToMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('AppHeader controls', () => {
+  it('forwards the menu event and marks the active purchase route', async () => {
+    routeMock.name = PageNames.BuyXor;
+    const wrapper = mountHeader();
+    expect(wrapper.get('[data-test-name="headerBuyXor"]').classes()).toEqual(
+      expect.arrayContaining(['app-controls-fiat-btn--active', 's-pressed'])
+    );
+    await wrapper.get('.app-menu-button').trigger('click');
+    expect(wrapper.emitted('toggle-menu')).toHaveLength(1);
+  });
+
+  it('shows at most one rotation prompt and never prompts with a listener', async () => {
+    const wrapper = mountHeader();
+    const dialogs = () => wrapper.findAll('[data-dialog]').map((dialog) => dialog.attributes('data-dialog'));
+    expect(dialogs()).toEqual([]);
+    settingsStoreMock.rotatePhoneDialogVisibility = true;
+    await nextTick();
+    expect(dialogs()).toEqual(['RotatePhoneDialog']);
+    settingsStoreMock.isRotatePhoneHideBalanceFeatureEnabled = true;
+    await nextTick();
+    expect(dialogs()).toEqual([]);
+    settingsStoreMock.isAccessAccelerometrEventDeclined = true;
+    await nextTick();
+    expect(dialogs()).toEqual(['AccelerationAccessDialog']);
+    settingsStoreMock.isAccessRotationListener = true;
+    await nextTick();
+    expect(dialogs()).toEqual([]);
+    settingsStoreMock.selectLanguageDialogVisibility = true;
+    settingsStoreMock.selectCurrencyDialogVisibility = true;
+    await nextTick();
+    expect(dialogs()).toEqual(['SelectLanguageDialog', 'SelectCurrencyDialog']);
   });
 });
 

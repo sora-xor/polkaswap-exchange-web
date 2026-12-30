@@ -24,6 +24,7 @@
         :placeholder="t('createToken.tokenSupply.placeholder')"
         :decimals="decimals"
         has-locale-string
+        format-on-blur
         :delimiters="delimiters"
         :max="maxTotalSupply"
         :disabled="loading"
@@ -38,12 +39,16 @@
         class="wallet-settings-create-token_action s-typography-button--large"
         type="primary"
         :loading="loading"
-        :disabled="isCreateDisabled"
+        :disabled="isCreateDisabled || unavailable || submitting"
         @click="onCreate"
       >
         <template v-if="!tokenSymbol">{{ t('createToken.enterSymbol') }}</template>
         <template v-else-if="!tokenName.trim()">{{ t('createToken.enterName') }}</template>
-        <template v-else-if="!+tokenSupply">{{ t('createToken.enterSupply') }}</template>
+        <template v-else-if="!supply">{{ t('createToken.enterSupply') }}</template>
+        <template v-else-if="!fee">{{ t('noDataText') }}</template>
+        <template v-else-if="isInsufficientXorForFee">{{
+          t('insufficientBalanceText', { tokenSymbol: XOR.symbol })
+        }}</template>
         <template v-else>{{ t('createTokenText') }}</template>
       </s-button>
     </template>
@@ -62,30 +67,35 @@
       <s-button
         class="wallet-settings-create-token_action s-typography-button--large"
         type="primary"
-        :disabled="!hasEnoughXor"
+        :disabled="isCreateDisabled || unavailable || submitting || reviewChanged"
         :loading="loading"
         @click="onConfirm"
       >
-        <template v-if="!hasEnoughXor">{{ t('insufficientBalanceText', { symbol: XOR }) }}</template>
+        <template v-if="reviewChanged">{{ t('ux.swap.status.reviewChanged') }}</template>
+        <template v-else-if="!fee">{{ t('noDataText') }}</template>
+        <template v-else-if="isInsufficientXorForFee">{{
+          t('insufficientBalanceText', { tokenSymbol: XOR.symbol })
+        }}</template>
         <template v-else>{{ t('confirmText') }}</template>
       </s-button>
     </template>
-    <wallet-fee v-if="!isCreateDisabled && showFee" :value="fee"></wallet-fee>
+    <wallet-fee v-if="fee && !isCreateDisabled && showFee" :value="fee"></wallet-fee>
   </div>
 </template>
 
 <script setup lang="ts">
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { MaxTotalSupply, XOR } from '@sora-substrate/sdk/build/assets/consts';
 import { computed, ref } from 'vue';
 
-import type { WalletNavigationTarget } from '@/platform/wallet/navigation';
+import { Operation } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { useWalletStore } from '@/stores/wallet';
 
+import { api } from '../api';
+import { useAssetSubmission } from '../composables/useAssetSubmission';
 import { useNetworkFeeWarning } from '../composables/useNetworkFeeWarning';
 import { useNumberFormatter } from '../composables/useNumberFormatter';
+import { useSimpleTokenForm } from '../composables/useSimpleTokenForm';
 import { useTransaction } from '../composables/useTransaction';
-import { api } from '../api';
 import { RouteNames, Step } from '../consts';
 
 import AccountConfirmationOption from './Account/Settings/ConfirmationOption.vue';
@@ -93,14 +103,7 @@ import InfoLine from './InfoLine.vue';
 import NetworkFeeWarningDialog from './NetworkFeeWarning.vue';
 import WalletFee from './WalletFee.vue';
 
-const props = withDefaults(
-  defineProps<{
-    step?: Step;
-  }>(),
-  {
-    step: Step.CreateSimpleToken,
-  }
-);
+const props = withDefaults(defineProps<{ step?: Step }>(), { step: Step.CreateSimpleToken });
 
 const emit = defineEmits<{
   showTabs: [];
@@ -110,52 +113,45 @@ const emit = defineEmits<{
 
 const walletStore = useWalletStore();
 const { t, withNotifications, loading } = useTransaction();
-const { formatStringValue, getCorrectSupply, getFPNumberFromCodec } = useNumberFormatter();
-const { allowFeePopup, networkFees, isXorSufficientForNextTx } = useNetworkFeeWarning();
+const { getCorrectSupply } = useNumberFormatter();
+const { allowFeePopup, isXorSufficientForNextTx } = useNetworkFeeWarning();
 
-const decimals = FPNumber.DEFAULT_PRECISION;
-const delimiters = FPNumber.DELIMITERS_CONFIG;
-const maxTotalSupply = MaxTotalSupply;
-const tokenSymbolMask = 'AAAAAAA';
-const tokenNameMask = { mask: 'Z*', tokens: { Z: { pattern: /[0-9a-zA-Z ]/ } } };
-const tokenSymbol = ref('');
-const tokenName = ref('');
-const tokenSupply = ref('');
-const extensibleSupply = ref(false);
+const { fields, draft, supply, isCreateDisabled } = useSimpleTokenForm();
+const { tokenSymbol, tokenName, tokenSupply, extensibleSupply } = fields;
+const { decimals, delimiters, maxTotalSupply, tokenSymbolMask, tokenNameMask } = fields;
 const showFee = ref(true);
 
 const isConfirmTxDisabled = computed(() => walletStore.isConfirmTxDialogDisabled);
-const fee = computed((): FPNumber => getFPNumberFromCodec(networkFees.value.RegisterAsset));
-const formattedFee = computed(() => fee.value.toLocaleString());
-const isCreateDisabled = computed(() => !(tokenSymbol.value && tokenName.value.trim() && +tokenSupply.value));
-const formattedTokenSupply = computed(() => formatStringValue(tokenSupply.value, decimals));
-const hasEnoughXor = computed(() => {
-  const accountXor = api.assets.accountAssets.find((asset) => asset.address === XOR.address);
-  if (!accountXor || !accountXor.balance || !+accountXor.balance.transferable) {
-    return false;
-  }
-  const fpAccountXor = getFPNumberFromCodec(accountXor.balance.transferable, accountXor.decimals);
-  return FPNumber.gte(fpAccountXor, fee.value);
-});
+const { fee, isInsufficientXorForFee, unavailable, submitting, submitAsset, beginReview, reviewChanged } =
+  useAssetSubmission(Operation.RegisterAsset, () => [props.step, ...draft.value]);
+const formattedFee = computed(() => fee.value?.toLocaleString(XOR.decimals) ?? t('noDataText'));
+const formattedTokenSupply = computed(() => supply.value?.toLocaleString(decimals) ?? '');
 
-function navigate(options: WalletNavigationTarget): void {
-  walletStore.navigate(options);
-}
-
+/** Forward the validated natural supply to the asset SDK. */
 async function registerAsset(): Promise<void> {
-  return api.assets.register(tokenSymbol.value, tokenName.value.trim(), tokenSupply.value, extensibleSupply.value);
+  return api.assets.register(
+    tokenSymbol.value.trim(),
+    tokenName.value.trim(),
+    tokenSupply.value,
+    extensibleSupply.value
+  );
 }
 
+/** Review only a representable supply with a known, affordable fee. */
 async function onCreate(): Promise<void> {
-  if (!tokenSymbol.value.length || !tokenSupply.value.length || !tokenName.value.length) {
+  if (
+    props.step !== Step.CreateSimpleToken ||
+    isCreateDisabled.value ||
+    unavailable.value ||
+    submitting.value ||
+    loading.value
+  )
     return;
-  }
-
   tokenSupply.value = getCorrectSupply(tokenSupply.value, decimals);
+  beginReview();
 
-  emit('showTabs');
-
-  if (allowFeePopup.value && hasEnoughXor.value && !isXorSufficientForNextTx({ type: Operation.RegisterAsset })) {
+  if (allowFeePopup.value && !isXorSufficientForNextTx({ type: Operation.RegisterAsset })) {
+    emit('showTabs');
     emit('showHeader');
     showFee.value = false;
     emit('stepChange', Step.Warn);
@@ -165,19 +161,23 @@ async function onCreate(): Promise<void> {
   if (isConfirmTxDisabled.value) {
     await onConfirm();
   } else {
+    emit('showTabs');
     showFee.value = true;
     emit('stepChange', Step.ConfirmSimpleToken);
   }
 }
 
+/** Submit once and avoid navigating away from a newer form after asynchronous work. */
 async function onConfirm(): Promise<void> {
-  await withNotifications(async () => {
-    if (!hasEnoughXor.value) {
-      throw new Error('insufficientBalanceText');
-    }
-    await registerAsset();
-    navigate({ name: RouteNames.Wallet });
-  });
+  if (loading.value) return;
+  const submitted = await submitAsset(
+    withNotifications,
+    () =>
+      !isCreateDisabled.value &&
+      (props.step === Step.ConfirmSimpleToken || (props.step === Step.CreateSimpleToken && isConfirmTxDisabled.value)),
+    registerAsset
+  );
+  if (submitted) walletStore.navigate({ name: RouteNames.Wallet });
 }
 
 function confirmNextTxFailure(): void {

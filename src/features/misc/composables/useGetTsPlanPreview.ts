@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
-import { FPNumber } from '@sora-substrate/sdk';
-import { Operation } from '@sora-substrate/sdk/build/types';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { Operation } from '@/lib/substrate/sdk/types';
 import { useSettingsStore } from '@/stores/settings';
 import type { GetTsPurpose, GetTsSource } from '@/features/misc/lib/getTsFlow';
 import { findGetTsAmountSuggestion, type GetTsAmountSuggestion } from '@/features/misc/lib/getTsAmountSuggestion';
@@ -45,13 +45,20 @@ export function useGetTsPlanPreview(options: GetTsPlanPreviewOptions) {
     const selected = toValue(options.paymentAsset);
     return selected && assets.value.includes(selected) ? selected : assets.value[0];
   });
-  const request = computed(() => ({
-    source: toValue(options.source),
-    amount: toValue(options.amount),
-    paymentAsset: asset.value,
-    purpose: toValue(options.purpose),
-  }));
-  const result = ref<GetTsPlanPreviewResult>(emptyGetTsPlan(request.value));
+  // Watch the same inputs we send to the provider, including the burn fee only for TS.
+  const inputs = computed(() => {
+    const purpose = toValue(options.purpose);
+    return {
+      request: { source: toValue(options.source), amount: toValue(options.amount), paymentAsset: asset.value, purpose },
+      fees: {
+        swapFeeCodec: settings.networkFees?.[Operation.Swap],
+        burnFeeCodec: purpose === 'ts' ? settings.networkFees?.[Operation.BurnWithRemark] : undefined,
+        slippageTolerance: settings.slippageTolerance,
+      },
+      moonpayPublicKey: settings.moonpayApiKey,
+    };
+  });
+  const result = ref<GetTsPlanPreviewResult>(emptyGetTsPlan(inputs.value.request));
   const suggestion = ref<GetTsAmountSuggestion | null>(null);
   const findingAmount = ref(false);
   const canSuggest = computed(() =>
@@ -61,77 +68,70 @@ export function useGetTsPlanPreview(options: GetTsPlanPreviewOptions) {
     () => result.value.reason === 'card-minimum' && isGetTsPlanAmount(result.value.providerMinimumUsd ?? '', 'USD')
   );
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let expiry: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
-  let generation = 0;
   let disposed = false;
 
-  /** Each estimate uses the current network fees and purpose, including while finding a smaller amount. */
-  function quoteDependencies(signal: AbortSignal) {
-    return {
-      fees: {
-        swapFeeCodec: settings.networkFees?.[Operation.Swap],
-        burnFeeCodec: toValue(options.purpose) === 'ts' ? settings.networkFees?.[Operation.BurnWithRemark] : undefined,
-        slippageTolerance: settings.slippageTolerance,
-      },
-      moonpayPublicKey: settings.moonpayApiKey,
-      signal,
-    };
-  }
-  /** Offer an explicitly chosen smaller amount; the normal preview checks it again after selection. */
-  async function findAmount(): Promise<void> {
-    if (!canSuggest.value || findingAmount.value) return;
-    const current = generation;
+  /** Cancel the debounce or expiry timer and invalidate any result still in flight. */
+  function cancel(): void {
+    clearTimeout(timer);
     controller?.abort();
-    controller = new AbortController();
-    const signal = controller.signal;
-    const dependencies = quoteDependencies(signal);
+  }
+
+  /** Search only within the active preview. Selecting a suggestion starts a fresh preview. */
+  async function findAmount(): Promise<void> {
+    const signal = controller?.signal;
+    if (!signal || signal.aborted || !canSuggest.value || findingAmount.value) return;
+    const { request, ...dependencies } = inputs.value;
     findingAmount.value = true;
     suggestion.value = null;
     const value = await findGetTsAmountSuggestion(
-      { ...request.value },
-      (candidate) => requestGetTsPlanPreview(candidate, dependencies),
+      request,
+      (candidate) => requestGetTsPlanPreview(candidate, { ...dependencies, signal }),
       signal
     );
-    if (disposed || current !== generation) return;
+    if (signal.aborted) return;
     findingAmount.value = false;
     suggestion.value = value;
   }
+
   /** Publish revocation synchronously so changing input can never retain old affordability evidence. */
   function publish(value: GetTsPlanPreviewResult): void {
     result.value = value;
     options.onPreview(value);
   }
-  /** Debounced reads replace old results, abort provider fetches, and refresh short-lived successful estimates. */
+
+  /** Revoke the previous result immediately and refresh successful quotes at their expiry. */
   function restart(delay = 650): void {
-    generation += 1;
-    const current = generation;
-    clearTimeout(timer);
-    clearTimeout(expiry);
-    controller?.abort();
+    if (disposed) return;
+    cancel();
     findingAmount.value = false;
     suggestion.value = null;
-    if (disposed) return;
-    if (!request.value.amount) {
-      publish(emptyGetTsPlan(request.value));
-      return;
+    const { request, ...dependencies } = inputs.value;
+    if (!request.amount) return publish(emptyGetTsPlan(request));
+    if (!isGetTsPlanAmount(request.amount, request.paymentAsset)) {
+      return publish({ ...emptyGetTsPlan(request, 'blocked'), feasible: false, reason: 'invalid-amount' });
     }
-    if (!isGetTsPlanAmount(request.value.amount, asset.value)) {
-      publish({ ...emptyGetTsPlan(request.value, 'blocked'), feasible: false, reason: 'invalid-amount' });
-      return;
-    }
-    publish(emptyGetTsPlan(request.value, 'loading'));
+
+    controller = new AbortController();
+    const { signal } = controller;
     timer = setTimeout(async () => {
-      controller = new AbortController();
-      const value = await requestGetTsPlanPreview({ ...request.value }, quoteDependencies(controller.signal)).catch(
-        () => ({ ...emptyGetTsPlan(request.value, 'unavailable'), reason: 'liquidity-unavailable' as const })
-      );
-      if (disposed || current !== generation) return;
+      const value = await requestGetTsPlanPreview(request, { ...dependencies, signal }).catch(() => ({
+        ...emptyGetTsPlan(request, 'unavailable'),
+        reason: 'liquidity-unavailable' as const,
+      }));
+      if (signal.aborted) return;
+      if (value.state === 'ready') {
+        const remaining = (value.expiresAt ?? 0) - Date.now();
+        if (!Number.isFinite(remaining) || remaining <= 0) {
+          return publish({ ...emptyGetTsPlan(request, 'unavailable'), reason: 'expired' });
+        }
+        timer = setTimeout(() => restart(0), remaining);
+      }
       publish(value);
-      if (value.state === 'ready' && value.expiresAt)
-        expiry = setTimeout(() => restart(0), Math.max(0, value.expiresAt - Date.now()));
     }, delay);
+    publish(emptyGetTsPlan(request, 'loading'));
   }
+
   watch(
     asset,
     (value) => {
@@ -139,28 +139,13 @@ export function useGetTsPlanPreview(options: GetTsPlanPreviewOptions) {
     },
     { immediate: true }
   );
-  watch(
-    () => [
-      toValue(options.source),
-      toValue(options.purpose),
-      toValue(options.amount),
-      asset.value,
-      settings.nodeIsConnected,
-      settings.soraNetwork,
-      settings.networkFees?.[Operation.Swap],
-      toValue(options.purpose) === 'ts' ? settings.networkFees?.[Operation.BurnWithRemark] : undefined,
-      settings.slippageTolerance,
-      settings.moonpayApiKey,
-    ],
-    () => restart(),
-    { immediate: true, flush: 'sync' }
-  );
+  watch([inputs, () => settings.nodeIsConnected, () => settings.soraNetwork], () => restart(), {
+    immediate: true,
+    flush: 'sync',
+  });
   onBeforeUnmount(() => {
     disposed = true;
-    generation += 1;
-    controller?.abort();
-    clearTimeout(timer);
-    clearTimeout(expiry);
+    cancel();
   });
   return { assets, asset, result, suggestion, findingAmount, canSuggest, canUseMinimum, findAmount, restart };
 }

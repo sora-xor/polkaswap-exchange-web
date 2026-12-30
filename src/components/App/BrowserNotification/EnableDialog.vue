@@ -23,7 +23,10 @@ import { ref } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
 import { useSettingsStore } from '@/stores/settings';
-import { requestBrowserNotificationPermission } from '@/utils/browserNotifications';
+import {
+  requestBrowserNotificationPermission,
+  type BrowserNotificationPromptVisibility,
+} from '@/utils/browserNotifications';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 
 defineOptions({
@@ -32,9 +35,13 @@ defineOptions({
   },
 });
 
+const props = defineProps<{
+  /** The shell owns the overlay because this dialog unmounts before the browser responds. */
+  setPromptVisibility: BrowserNotificationPromptVisibility;
+}>();
+
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'set-dark-page', value: boolean): void;
 }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
@@ -49,20 +56,20 @@ const closeDialog = (): void => {
   isVisible.value = false;
 };
 
+/** Close the in-app dialog and request permission while the user gesture is active. */
 async function handleConfirm(): Promise<void> {
   if (!isAvailable.value) return;
 
   loading.value = true;
   try {
     closeDialog();
-    const permission = await requestBrowserNotificationPermission((visible) => emit('set-dark-page', visible));
+    const permission = await requestBrowserNotificationPermission(props.setPromptVisibility);
     settingsStore.setBrowserNotifsAgreement(permission);
 
     if (permission === 'denied') {
       settingsStore.setBrowserNotifsPopupBlocked(true);
     }
   } finally {
-    emit('set-dark-page', false);
     loading.value = false;
   }
 }

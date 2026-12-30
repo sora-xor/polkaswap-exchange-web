@@ -1,7 +1,7 @@
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
 import { describe, expect, it } from 'vitest';
 
-import { normalizeSwapRouteTokens } from '@/views/utils/normalizeSwapRouteTokens';
+import { normalizeSwapRouteTokens } from '@/features/swap/services/normalizeSwapRouteTokens';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 
 describe('normalizeSwapRouteTokens', () => {
   it('returns route pair when both addresses are provided', () => {

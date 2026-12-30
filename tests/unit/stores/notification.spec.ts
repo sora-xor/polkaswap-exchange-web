@@ -1,50 +1,47 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
+import { useNotificationStore as useWalletNotificationStore } from '@/lib/soraneo-wallet/src/stores/notification';
 import { useNotificationStore } from '@/stores/notification';
-
-const { localStorageMock } = vi.hoisted(() => {
-  const storage = {
-    getItem: vi.fn(() => null),
-    setItem: vi.fn(),
-    removeItem: vi.fn(),
-    clear: vi.fn(),
-  };
-
-  vi.stubGlobal('localStorage', storage);
-
-  return { localStorageMock: storage };
-});
 
 describe('notification store', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    localStorageMock.getItem.mockClear();
-    localStorageMock.setItem.mockClear();
-    localStorageMock.removeItem.mockClear();
-    localStorageMock.clear.mockClear();
   });
 
-  afterAll(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('deduplicates error mappings and resolves matches', () => {
+  it('keeps the first matching registration', () => {
     const store = useNotificationStore();
     store.replaceErrorMappings([]);
-
     store.registerErrorMapping({ pattern: 'InsufficientBalance', translationKey: 'errors.balance' });
     store.registerErrorMapping({ pattern: 'InsufficientBalance', translationKey: 'errors.balance.duplicate' });
-
     expect(store.errorMappings).toHaveLength(1);
     expect(store.resolveErrorMapping('InsufficientBalance occurred')?.translationKey).toBe('errors.balance');
     expect(store.resolveErrorMapping('Another error')).toBeUndefined();
   });
 
-  it('updates the default translation key', () => {
-    const store = useNotificationStore();
-    store.setDefaultErrorTranslationKey('custom.error');
+  it('keeps app and wallet mappings independent, including edits to a default pattern', () => {
+    const app = useNotificationStore();
+    const wallet = useWalletNotificationStore();
+    expect(app.$id).toBe('notification');
+    expect(wallet.$id).toBe('wallet-notification');
+    app.errorMappings[0].translationKey = 'app.only';
+    expect(wallet.errorMappings[0].translationKey).toBe('walletSend.errorAddress');
+    app.setDefaultErrorTranslationKey('custom.error');
+    expect(app.defaultErrorTranslationKey).toBe('custom.error');
+    expect(wallet.defaultErrorTranslationKey).toBe('unknownErrorText');
+  });
 
-    expect(store.defaultErrorTranslationKey).toBe('custom.error');
+  it('allows blank keys and blank pattern matches only in the wallet store', () => {
+    const app = useNotificationStore();
+    const wallet = useWalletNotificationStore();
+    const empty = { pattern: '', translationKey: 'custom.empty' };
+    for (const store of [app, wallet]) {
+      store.setDefaultErrorTranslationKey('');
+      store.replaceErrorMappings([empty]);
+    }
+    expect(app.defaultErrorTranslationKey).toBe('unknownErrorText');
+    expect(wallet.defaultErrorTranslationKey).toBe('');
+    expect(app.resolveErrorMapping('')).toBeUndefined();
+    expect(wallet.resolveErrorMapping('')).toEqual(empty);
   });
 });

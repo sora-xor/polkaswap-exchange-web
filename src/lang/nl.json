@@ -117,6 +117,8 @@
     "amountText": "Bedrag",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Verborgen assets",
+        "hide": "Asset verbergen",
         "receive": "Ontvang {symbol}",
         "remove": "Asset verwijderen",
         "select": "Selecteer een bezit"
@@ -196,6 +198,10 @@
     },
     "backText": "Terug",
     "balanceText": "Saldo",
+    "blockArrivals": {
+        "description": "Elke stip staat voor een SORA v2-blok dat hier is ontvangen. Hoe breder de golf, hoe meer tijd er tussen twee ontvangsten zat.",
+        "label": "Ontvangst van blokken"
+    },
     "blockNumberText": "Bloknummer",
     "bots": {
         "above": "Verkopen boven de drempel",
@@ -348,6 +354,7 @@
         "backtestIntro": "Test je strategie met historische kaarsen vóór een echte handelssessie.",
         "backtestNote": "Signalen gebruiken gesloten kaarsen en worden uitgevoerd op de volgende beschikbare slotkoers, inclusief geschatte kosten en slippage. Historische routes worden niet gereproduceerd.",
         "below": "Kopen onder de drempel",
+        "bidInclusionDelay": "Blok waargenomen vóór ondertekening → blok met de transactie · {duration}",
         "browserNote": "Closing the page, going offline or browser sleep pauses trading; unlock again to resume.",
         "browserNotice": "Houd de browser actief. Slaapstand, herladen, walletwissel en sessieverloop stoppen automatisch ondertekenen.",
         "browserSession": "Browsersessie",
@@ -675,7 +682,8 @@
             "trainingCandidate": "Resultaat van de training",
             "unlockResume": "Ontgrendel campagne",
             "walletPassword": "Wallet-wachtwoord",
-            "walletRequired": "Sluit de ingebouwde SORA-portemonnee aan om live handelen goed te keuren."
+            "walletRequired": "Sluit de ingebouwde SORA-portemonnee aan om live handelen goed te keuren.",
+            "memberNote": "Deze bot draait in een campagne. Onderbreek of sluit de campagne in “Ontdek”."
         },
         "drawdown": "Maximale waardedaling",
         "durationMinutes": "Sessieduur (minuten)",
@@ -724,7 +732,8 @@
             "transaction": "De transactie mislukte. Eventueel berekende netwerkkosten zijn geboekt.",
             "wallet": "Verbind de bijbehorende wallet en ontgrendel het bestaande account.",
             "elsewhere": "Deze bot draait in een ander Polkaswap-tabblad. Gebruik dat tabblad of sluit het eerst.",
-            "runEnded": "Deze sessie is afgelopen. Start in plaats daarvan een nieuwe sessie."
+            "runEnded": "Deze sessie is afgelopen. Start in plaats daarvan een nieuwe sessie.",
+            "noProgress": "De bots in dit tabblad zijn al 3 minuten niet verder gekomen. Trades en verkopen die een positie sluiten, kunnen te laat komen. Controleer of er een verzoek openstaat in je wallet en controleer je verbinding. Blijft deze melding staan, herlaad dan het tabblad en controleer of er onafgeronde orders zijn voordat je weer handelt."
         },
         "events": {
             "aiRequired": "Wachten op AI-voorstel",
@@ -740,7 +749,10 @@
             "noAllocation": "Geen toegewezen tokens voor deze transactie",
             "noData": "Wachten op marktgegevens",
             "noSignal": "Geen handelssignaal",
+            "orderExpired": "De order verliep voordat die in een blok kwam. Er vond geen ruil plaats en er zijn geen kosten in rekening gebracht.",
+            "orderPending": "Order verzonden. Wachten tot het netwerk de order definitief maakt.",
             "paused": "Handel gepauzeerd",
+            "quoteSkipped": "De koers haalde het doel niet. Er vond geen ruil plaats en er zijn geen kosten in rekening gebracht.",
             "scheduled": "Geplande aankoop",
             "sessionPaused": "Sessie gepauzeerd. Hervat met actuele gegevens en toestemming.",
             "started": "Simulatiesessie gestart",
@@ -748,7 +760,8 @@
             "threshold": "Prijsdrempel bereikt",
             "trade": "Wissel",
             "warmup": "Voldoende gesloten kaarsen verzamelen",
-            "continued": "Sessie hervat"
+            "continued": "Sessie hervat",
+            "breakEven": "Positie aangehouden: nu verkopen zou de bot onder zijn startbudget brengen."
         },
         "export": "Exporteren",
         "externalSigning": "Je externe wallet vraagt voor elke transactie om een handtekening.",
@@ -1231,7 +1244,8 @@
                 "stepConfirm": "Vink het vakje aan en start. De bot kan alleen swaps binnen deze limieten uitvoeren.",
                 "stepPassword": "Voer je walletwachtwoord in",
                 "stepWallet": "Keur elke swap goed in je wallet",
-                "title": "Live handelen met de {symbol}-bot"
+                "title": "Live handelen met de {symbol}-bot",
+                "untested": "Niet getest op historische data. De bot gebruikt alleen actuele prijzen en blijft binnen deze limieten."
             },
             "disclaimer": "Resultaten zijn gesimuleerd op SORA-pooldata van {start} tot {end}, met de huidige kosten ({fee} XOR netwerkkosten, {swap}% poolkosten) en 0,5% koersafwijking. Resultaten uit het verleden bieden geen garantie voor de toekomst.",
             "drawdown": "Grootste daling",
@@ -1261,7 +1275,8 @@
             "marketStatus": {
                 "deploy": "Klaar",
                 "thin": "Pool te klein",
-                "watch": "Geen bot"
+                "watch": "Geen bot",
+                "live": "Alleen actuele prijzen"
             },
             "mesh": {
                 "summary": "{robust} geslaagd · {killed} afgewezen",
@@ -1289,6 +1304,13 @@
                 "momentumBelow": "Koersverandering in {window} uur onder {value}%",
                 "sell": "Verkoop wanneer"
             },
+            "selection": {
+                "activity": "Minder dan {min} transacties",
+                "consistency": "Winst in minder dan {min} van de {total} trainingsperioden",
+                "explanation": "Elke afgewezen strategie telt één keer mee, bij de eerste controle met eerdere gegevens waarvoor de strategie niet slaagde.",
+                "profit": "Geen winst na aftrek van kosten",
+                "title": "Waarom strategieën zijn afgewezen"
+            },
             "session": {
                 "label": "Looptijd",
                 "option": "{count} d",
@@ -1304,6 +1326,22 @@
             },
             "signalArchive": "Op basis van opgeslagen koersen · {time}",
             "signalLive": "Gecontroleerd op {time}",
+            "smartSimulation": {
+                "carry": "Blijvend prijseffect",
+                "cash": "Gemiddeld rendement na kosten",
+                "cost": "Gemiddelde kosten",
+                "cycles": "Voltooide aan- en verkoopcycli",
+                "delay": "Uitvoeringsvertraging van {min} sec. tot {max} min.",
+                "failures": "Mislukte swaps met kosten",
+                "idle": "Inactieve sessies",
+                "liquidity": "De eerste simulatie zet de pool bij elke waarneming terug. De tweede behoudt het effect van transacties totdat de reserves veranderen.",
+                "open": "Onverkochte posities",
+                "ordinary": "Pool wordt teruggezet",
+                "sample": "{sessions} walletsessies van elk {days} dagen met een startkapitaal van {capital} XOR per sessie. Alleen de {approved} goedgekeurde sessies tellen mee bij het bepalen van het aantal inactieve sessies.",
+                "scope": "{scenarios} scenario’s met {starts} startdatums. Onverkochte DAI tellen niet mee voor het rendement.",
+                "through": "Gegevens tot en met {date}",
+                "title": "Simulatie van Smart (eerdere versie)"
+            },
             "status": {
                 "error": "Testresultaten konden niet worden geladen.",
                 "fees": "Huidige netwerkkosten controleren…",
@@ -1346,9 +1384,20 @@
                 "neutralAbove": "De prijs staat op {value} ten opzichte van het {window}-uursgemiddelde. De bot koopt bij {threshold} of hoger.",
                 "warmup": "Nog niet genoeg recente prijzen om de regel te controleren.",
                 "unavailable": "Recente prijzen zijn op dit moment niet beschikbaar."
+            },
+            "live": {
+                "title": "Geen test op historische data",
+                "pool": "Nu in de pool: {xor} XOR en {token} {symbol}",
+                "note": "Deze pool is te nieuw voor een test op historische data. De bot gebruikt actuele prijzen: hij koopt {symbol} na een flinke prijsdaling en verkoopt zodra de prijs herstelt.",
+                "dip": "Kopen na een daling van",
+                "costs": "Elke swap kost ongeveer {fee} XOR plus {swap}% poolkosten.",
+                "roundTrip": "De verkoopdrempel dekt kopen en verkopen: ongeveer {cost}% aan prijsimpact en kosten.",
+                "breakEven": "De bot verkoopt alleen als hij na kosten nog boven zijn startbudget blijft."
             }
         },
         "studio": {
+            "activeRangeTarget": "Tegen de referentiekoers moet de aangeboden hoeveelheid het orderbedrag en beide kosten dekken, plus 15% zodra de dagelijkse bandbreedte 15% bereikt. Verkoopt de hele partij bij een nettowinst van ten minste 5%. Stopt met kopen zodra het XOR-saldo minstens 10% hoger is dan het beginsaldo. Open posities kunnen in waarde dalen.",
+            "adaptiveTarget": "Alleen ontvangen winst kan grotere orders financieren. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Als het maximum per order hoogstens 3 XOR is en beide netwerkkosten samen hoogstens 12% van het startbedrag bedragen, mag de bot per verhoging tot 70% van de winst gebruiken, met een limiet van 45% van het startbedrag. Bij posities uit verhoogde orders die de bot 12 tot 24 uur aanhoudt, kan hij dan 1,5% nettowinst accepteren, anders 2%. Prijscontroles kunnen een aankoop blokkeren. De daling vanaf de piek kan groter zijn dan geschat.",
             "botName": "{idea} · {symbol}",
             "calculating": "Berekenen…",
             "chart": {
@@ -1371,7 +1420,17 @@
                 "summary": "Aankopen: {buys}, verkopen: {sells} in beide helften.",
                 "title": "Koers en transacties"
             },
+            "costGuard": "Slaat de aankoop over als de geschatte kosten hoger zijn dan het verschil tussen de koop- en verkoopkoers.",
+            "curveTarget": "De eerste order kan al vóór de eerste winst 17,5% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
+            "dynamicMaximum": "Maximaal orderbedrag",
+            "dynamicRange": "Basisorder {base} XOR · Maximaal {max} XOR",
+            "dynamicRecoveryTarget": "Op rustige dagen kan de waarde tegen de referentiekoers tot 6% van het orderbedrag tekortkomen om de order en kosten te dekken. In de eerste 6 uur van elke partij mikt de bot op 25% winst na kosten als er meer dan 24 uur over is en de eerdere winst lager is dan 30% van het orderbedrag. Anders mikt de eerste partij 18 uur op 10% winst na kosten, daarna op kostendekking. Volgende partijen mikken op 12%, daarna op 5%, 3% of kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen. De aankoopcontrole rekent met minstens 9% van het orderbedrag voor kosten. Alleen de werkelijke kosten worden in rekening gebracht.",
+            "dynamicTarget": "Elke verhoging is beperkt tot de nettowinst uit afgeronde verkopen en maximaal 50% van het startbedrag. Onverkochte DAI worden nooit gebruikt om orders te vergroten. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Houdt de bot een positie uit een verhoogde order 12 tot 24 uur aan, dan kan hij genoegen nemen met 2% winst na aftrek van kosten.",
+            "earlierTests": "Eerdere tests van {days} dagen",
+            "edgeTarget": "De eerste order kan al vóór de eerste winst 15% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
             "fairness": "De eerste helft is om af te stemmen, de tweede helft is de controle. Als je de instellingen blijft wijzigen tot de tweede helft er goed uitziet, is het geen eerlijke controle meer. Resultaten uit het verleden bieden geen garantie voor de toekomst.",
+            "fixedTerms": "Maak een nieuwe simulatiebot om deze gecontroleerde instellingen te wijzigen.",
+            "guardedTarget": "De bot kan orders verlagen tot 75% of 50% van het basisbedrag of overslaan. Het risicobudget van 8% is gebaseerd op de hoogste portefeuillewaarde en geldt alleen voor nieuwe aankopen. Verliezen kunnen groter zijn. Als verkoop geblokkeerd of onmogelijk is, telt de positie voor nul mee. Pas na de verkoop zijn de ontvangen XOR beschikbaar.",
             "idea": "Idee",
             "intro": "Kies een markt en een idee en stem de regels af op historische SORA-pooldata. Alle weergaven tonen dezelfde keuze: klik op een staaf in de 3D-grafiek, sleep de lijnen in de koersgrafiek of filter de lijnen in de laatste grafiek.",
             "labImportInvalid": "Dit concept uit Strategy Studio is ongeldig of de metadata van de tokens zijn niet beschikbaar. Open het opnieuw vanuit Studio voordat je experimenten uitvoert.",
@@ -1386,9 +1445,15 @@
                 "title": "Resultaten per instelling"
             },
             "loading": "Historische pooldata laden…",
+            "lotCost": "Wacht tot de geschatte verkoopopbrengst deze aankoop en beide netwerkkosten dekt. Bij de werkelijke verkoop kun je nog steeds XOR verliezen.",
             "market": "Markt",
+            "momentumTarget": "Op rustige dagen mag de eerste aankoop tegen de dagpiek tot 6% van het orderbedrag tekortkomen om de order en kosten te dekken. De eerste partij mikt 18 uur op 10% winst na kosten, daarna op kostendekking. Volgende partijen mikken op 12% en tegen het einde op 5% of kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen.",
             "newIdea": "Nieuw",
             "openLab": "Openen in Strategielab",
+            "openLot": "Nog open",
+            "orbitRecoveryTarget": "Bij een koersdaling kan Slim kopen als er bij de laatste slotkoers nog maximaal 15% van het orderbedrag ontbreekt om de kosten te dekken. Bij zo’n vroege aankoop kan het doel vanaf 1 uur tot vlak voor 18 uur na aankoop 2% nettowinst zijn. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen. De aankoopcontrole rekent met minstens 9% van het orderbedrag voor kosten. Alleen de werkelijke kosten worden in rekening gebracht.",
+            "orbitRisk": "De bot kan orders verlagen tot 75% of 50% van het basisbedrag of overslaan. Alleen voor de eerste order kan de bot ook 97,5% of 87,5% van het basisbedrag gebruiken. Het risicobudget van 8% is gebaseerd op de hoogste portefeuillewaarde en geldt alleen voor nieuwe aankopen. Verliezen kunnen groter zijn. Als verkoop geblokkeerd of onmogelijk is, telt de positie voor nul mee. Pas na de verkoop zijn de ontvangen XOR beschikbaar.",
+            "orbitTarget": "De eerste order kan al vóór de eerste winst 15%, 17,5% of 20% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
             "outcomes": {
                 "first": "Eerste helft",
                 "holding": "Tijd in positie",
@@ -1409,6 +1474,7 @@
                 "amount": "Ordergrootte",
                 "average": "Verkoopgemiddelde",
                 "buy": "Koop onder gemiddelde",
+                "ceiling": "Maximaal boven het gemiddelde",
                 "choppy": "Aandeel één richting",
                 "choppyWindow": "Schommeling over",
                 "drop": "Omvang daling",
@@ -1427,14 +1493,33 @@
                 "percentile": "Zeldzaamste uren",
                 "pull": "Sterkte terugkeer",
                 "pullWindow": "Terugkeer gemeten over",
+                "rise": "Minimale stijging in 24 uur",
                 "rsiWindow": "Bewegingen over",
                 "sell": "Verkoop boven gemiddelde",
                 "window": "Gemiddelde over"
             },
+            "positionOpen": "De bot heeft nog {amount} {symbol}. De geschatte verkoopkosten zijn in het resultaat verwerkt.",
+            "positionPartial": "Resterend bezit {amount} {symbol}. Slechts {quoted} {symbol} telt mee in de portefeuillewaarde.",
+            "positionUnpriced": "De bot heeft nog {amount} {symbol}. De bot kan binnen de ingestelde limieten de positie niet volledig verkopen. Daarom telt deze voor 0 XOR mee in het resultaat.",
+            "quoteTarget": "Tegen de gemiddelde koers bij het signaal moet de minimale hoeveelheid uit de aankoop het orderbedrag, beide netwerkkosten en een buffer van 10% dekken. Na aftrek van beide kosten moet de verkoop minstens 5% meer opleveren dan het orderbedrag. De positie kan open blijven en in waarde dalen.",
+            "rangeSwitchTarget": "Tegen de referentiekoers moet de aangeboden hoeveelheid het orderbedrag en beide kosten dekken, plus maximaal 15% bij zwakkere of beweeglijkere markten. Verkoopt de hele partij bij een nettowinst van ten minste 10%. Open posities kunnen in waarde dalen.",
+            "reboundTarget": "Op rustige dagen kan de waarde tegen de referentiekoers tot 6% van het orderbedrag tekortkomen om de order en kosten te dekken. De eerste partij mikt 18 uur op 10% winst na kosten, daarna op kostendekking. Volgende partijen mikken op 12%, daarna op 5%, 3% of kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen. De aankoopcontrole rekent met minstens 9% van het orderbedrag voor kosten. Alleen de werkelijke kosten worden in rekening gebracht. Gesimuleerde aankopen gebruiken maximaal 95% van de limiet voor prijsimpact.",
             "recipes": {
+                "active-range": {
+                    "idea": "Gebruikt het bovenste kwartiel van recente koersen om vaker te kopen. Bij een grotere bandbreedte schakelt de bot over op de laatste 24 uur.",
+                    "name": "Actieve bandbreedte"
+                },
+                "base": {
+                    "idea": "Koopt één keer na een forse daling zodra de verkoopdruk afneemt. Wisselt de hele positie terug naar XOR als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Diepe correctie"
+                },
                 "breakout": {
                     "idea": "Koopt als de koers een nieuw hoogste punt bereikt en verkoopt bij een nieuw laagste punt.",
                     "name": "Nieuw hoogste punt"
+                },
+                "daily": {
+                    "idea": "Koopt één keer onder het gemiddelde na een stijging over 24 uur. Probeert te verkopen als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Dagelijks herstel"
                 },
                 "dip": {
                     "idea": "Koopt als de koers ruim onder het recente gemiddelde zakt en verkoopt als die herstelt. De kant-en-klare bots gebruiken dit idee.",
@@ -1448,17 +1533,45 @@
                     "idea": "Koopt dips alleen als de koers onlangs na elke beweging terugkeerde naar het gemiddelde.",
                     "name": "Terugverende markt"
                 },
+                "exhaustion": {
+                    "idea": "Koopt één keer als de koers ver onder het gemiddelde ligt en de koers de laatste tijd vooral is gedaald. Wisselt de hele positie terug naar XOR als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Oververkocht met korting"
+                },
+                "momentum-range": {
+                    "idea": "Na een korte stijging kan een vroege eerste aankoop de dagpiek gebruiken als de koers onder 110% van de beginkoers van de meetperiode ligt en de dagelijkse bandbreedte onder 40% blijft.",
+                    "name": "Momentum binnen de bandbreedte"
+                },
+                "momentum-swing": {
+                    "idea": "Een stijging van minstens 3% in drie dagen kan de eerste aankoop mogelijk maken. Bij een bredere bandbreedte moet de koers dicht bij de piek van de laatste twee dagen liggen. Na grote winsten kan de bot tegen het einde van de sessie opnieuw kopen met een kleinere buffer.",
+                    "name": "Momentumswing"
+                },
                 "oversold": {
                     "idea": "Koopt als bijna elke recente koersbeweging omlaag was en verkoopt als de koers weer boven het gemiddelde staat.",
                     "name": "Herstel na oververkoop"
+                },
+                "patient": {
+                    "idea": "Koopt één keer ver onder het gemiddelde als het verlies over 48 uur groter is dan de winst. Probeert te verkopen als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Geduldig instappen"
                 },
                 "peak": {
                     "idea": "Koopt als de koers ver onder het recente hoogste punt staat en verkoopt als die herstelt tot het gemiddelde.",
                     "name": "Ver onder het hoogste punt"
                 },
+                "quiet-range": {
+                    "idea": "Zoekt naar kortingen als de koers twee dagen binnen een smalle bandbreedte blijft. Voor de eerste aankoop moet er nog meer dan 24 uur over zijn. Na grote winsten houdt de bot een grotere buffer aan.",
+                    "name": "Rustige bandbreedte"
+                },
+                "quiet-swing": {
+                    "idea": "Handelt ook in rustige periodes. Kan later kopen en na grote winsten kleinere kortingen accepteren.",
+                    "name": "Rustige swing"
+                },
                 "range": {
                     "idea": "Koopt dips alleen zolang de koers heen en weer beweegt in plaats van in één richting.",
                     "name": "Dip in een zijwaartse markt"
+                },
+                "range-switch": {
+                    "idea": "Koopt bij een smalle bandbreedte als de koers onder het gemiddelde zakt. Bij grote schommelingen gebruikt de bot de mediaan of het bovenste kwartiel van de laatste 24 uur.",
+                    "name": "Wisselende bandbreedte"
                 },
                 "rare-drop": {
                     "idea": "Koopt alleen als de daling van dit uur bij de grootste van de afgelopen uren hoort en de koers ruim onder het gemiddelde staat.",
@@ -1468,20 +1581,87 @@
                     "idea": "Koopt de dip en verkoopt als de koers herstelt of zodra die snel omhoogschiet.",
                     "name": "Snel herstel"
                 },
+                "rebound-range": {
+                    "idea": "Controleert op rustige dagen of de koers in twee dagen is hersteld voordat de dagpiek wordt gebruikt. Extra biedingen voor de eerste aankoop vereisen meer dan 72 uur resterende tijd.",
+                    "name": "Bandbreedte bij herstel"
+                },
+                "rebound-swing": {
+                    "idea": "Staat extra biedingen voor de eerste aankoop toe totdat er nog 48 uur over zijn. Na grote winsten kan de bot tegen het einde van de sessie opnieuw kopen met een kleinere buffer.",
+                    "name": "Swing bij herstel"
+                },
+                "rebound-target": {
+                    "idea": "Koopt onder het gemiddelde. Controleert na een koerssprong of herstel tot boven het gemiddelde of verkoop mogelijk is.",
+                    "name": "Koersdoel bij herstel"
+                },
+                "recovery-range": {
+                    "idea": "Zoekt naar tekenen van herstel zodra de koersen stabiel zijn. Als er weinig tijd over is, slaat de bot sommige grote kortingen over. Na grote winsten houdt hij een grotere buffer aan.",
+                    "name": "Bandbreedte na stabilisatie"
+                },
+                "recovery-swing": {
+                    "idea": "Zoekt naar tekenen van herstel zodra de koersen stabiel zijn. Na grote winsten kan de bot opnieuw kopen met een kleinere korting.",
+                    "name": "Swing na stabilisatie"
+                },
+                "reserve-range": {
+                    "idea": "Gebruikt recente pieken en bovenste kwartielen. Bij een dagelijkse bandbreedte van 12–20% kunnen koersbewegingen in beide richtingen de buffer voor de eerste aankoop verlagen tot 2%.",
+                    "name": "Bandbreedte met reserve"
+                },
+                "reserve-swing": {
+                    "idea": "Volgt de regels van ‘Bandbreedte met reserve’. Is de dagelijkse bandbreedte groter dan 20% en kleiner dan 50%, dan kan een recente piek de eerste aankoop met een buffer van 8% mogelijk maken.",
+                    "name": "Swing met reserve"
+                },
+                "session-pulse": {
+                    "idea": "Gebruikt recente pieken en bovenste kwartielen. Bij een dagelijkse bandbreedte van 12–20% vereist de eerste aankoop een buffer van 2% na aftrek van kosten. Bij volgende aankopen is dat 5%.",
+                    "name": "Sessiepuls"
+                },
+                "session-swing": {
+                    "idea": "Gebruikt recente pieken en bovenste kwartielen. Bij een dagelijkse bandbreedte van 12–20% of een nieuwe piek in een bredere band vereist elke aankoop een buffer van 5% na aftrek van kosten.",
+                    "name": "Sessieswing"
+                },
+                "smart": {
+                    "idea": "Combineert ‘Bandbreedte na stabilisatie’ en ‘Swing na stabilisatie’ in één simulatiebot. Aan het begin van de sessie kunnen ook ‘Rustige bandbreedte’ en ‘Momentum binnen de bandbreedte’ een aankoop activeren als beide een koopsignaal geven. Alle vier delen één saldo en één kostenbudget.",
+                    "name": "Slim"
+                },
                 "steady-dip": {
                     "idea": "Zoals “Koop de dip”, maar slaat dips over als de koers de afgelopen week flink is gedaald.",
                     "name": "Dip in een rustige week"
                 },
+                "super-smart": {
+                    "idea": "Combineert vier strategieën. Na verkoop met winst kan de bot bij een kleinere korting opnieuw kopen. Tegen het einde van de sessie controleert hij aankopen strenger. Bij stijgende koersen kan hij het winstdoel voor volgende verkopen verlagen naar 5%. Verlies is mogelijk.",
+                    "name": "Superslim"
+                },
+                "super-smart-flex": {
+                    "idea": "Slim combineert vier strategieën en past de ordergrootte aan de marktomstandigheden en kosten aan.",
+                    "name": "Slim (eerdere versie)"
+                },
+                "swing-premium": {
+                    "idea": "Gebruikt het bovenste kwartiel van recente koersen. Zodra de dagelijkse bandbreedte 12% bereikt, tellen alleen de laatste 24 uur mee. Vanaf 50% is een grotere korting nodig.",
+                    "name": "Swingpremie"
+                },
+                "swing-return": {
+                    "idea": "Gebruikt het bovenste kwartiel van recente koersen. Zodra de dagelijkse bandbreedte 12% bereikt, tellen alleen de laatste 24 uur mee.",
+                    "name": "Swingrendement"
+                },
                 "trend": {
                     "idea": "Koopt als de koers boven het gemiddelde stijgt en verkoopt als die er weer onder zakt.",
                     "name": "Volg de trend"
+                },
+                "turn": {
+                    "idea": "Wacht op een daling, een zijwaartse beweging en een lichte stijging en koopt dan één keer. Wisselt de hele positie terug naar XOR als de koers omhoogschiet of weer boven het gemiddelde komt.",
+                    "name": "Bevestigde ommekeer"
+                },
+                "two-way": {
+                    "idea": "Koopt onder het gemiddelde als de koers in de afgelopen 24 uur zowel is gestegen als gedaald. Controleert elk uur of de hele positie kan worden verkocht.",
+                    "name": "Dip na schommelingen"
                 }
             },
+            "recoveryTarget": "Op rustige dagen kan de waarde tegen de referentiekoers tot 6% van het orderbedrag tekortkomen om de order en kosten te dekken. In de eerste 6 uur van elke partij mikt de bot op 25% winst na kosten als er meer dan 24 uur over is en de eerdere winst lager is dan 30% van het orderbedrag. Anders mikt de eerste partij 18 uur op 10% winst na kosten, daarna op kostendekking. Volgende partijen mikken op 12%, daarna op 5%, 3% of kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen. De aankoopcontrole rekent met minstens 9% van het orderbedrag voor kosten. Alleen de werkelijke kosten worden in rekening gebracht. Gesimuleerde aankopen gebruiken maximaal 95% van de limiet voor prijsimpact.",
+            "reserveTarget": "Het doel voor de eerste partij is 10% winst na kosten. Na 96 uur volstaat kostendekking. Voor volgende partijen is het doel 12% en na 60 uur 5%. In de laatste 96 uur gelden strengere voorwaarden om opnieuw te kopen. Met nog 36 uur te gaan volstaat kostendekking. Stopt 12 uur voor het einde met kopen. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen.",
             "result": {
                 "first": "Eerste helft",
                 "second": "Tweede helft",
                 "title": "Jouw strategie"
             },
+            "roundTripCost": "Geschatte kosten om tegen dezelfde koers terug te wisselen",
             "rule": {
                 "drawdownBelow": "Koers vs. hoogste punt in {window} uur onder {value}%",
                 "efficiencyBelow": "Minder dan {value}% van de bewegingen in {window} uur ging één kant op",
@@ -1490,12 +1670,59 @@
                 "rsiBelow": "Stijgingen zijn minder dan {value}% van alle bewegingen in {window} uur",
                 "sellAny": "Verkoop wanneer een van deze voorwaarden geldt"
             },
+            "saleMinimum": "Minimale verkoopopbrengst",
+            "sessionMinimum": "Aanvankelijke minimale verkoopopbrengst",
+            "sessionTarget": "Stopt 12 uur voor het einde met kopen. Streeft na kosten naar 12% winst op het orderbedrag en na 60 uur in bezit van de partij naar 5%. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag. Onverkochte tokens kunnen meer in waarde dalen.",
+            "shieldTarget": "Elke verhoging is beperkt tot de nettowinst uit afgeronde verkopen en maximaal 50% van het startbedrag. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. In de laatste 72 uur controleert de bot herhaalaankopen extra. Wanneer de bot een grotere positie 12 tot 24 uur aanhoudt, kan hij 1,5% nettowinst accepteren als de orderlimiet hoogstens 3 XOR is en beide netwerkkosten samen hoogstens 12% van het startbedrag bedragen. Anders kan hij 2% accepteren. Verlies is mogelijk.",
+            "skippedQuotes": "Overgeslagen koersen",
+            "smartDepthTarget": "De eerste aankoop kan ook 90% van het basisbedrag zijn. Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst een derde tot twee derde verkopen en het restant daarna aanbieden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartEighteenSales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal 60% verkopen en het restant daarna aanbieden. Als verkoop van alles de koers met meer dan 5% maar hoogstens 6% zou beïnvloeden, wil Smart eerst 55% verkopen. Als de prijsimpact bij volledige verkoop boven 6% zou uitkomen, verkoopt Smart eerst maximaal 60%. Als een verlaging van de geschatte verkoopcapaciteit met 5% de verkoop van 60% onmogelijk zou maken, verkoopt Smart eerst maximaal 55%. De verliesgrenzen blijven gelden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen. Vanaf 24 tot minder dan 48 uur na aankoop mag Smart alleen op de eerste verkoop verlies nemen als de aankoopkosten hoogstens 8,25% waren en minder dan de helft van de DAI wordt verkocht. Het maximum is het laagste van de aankoopkosten en 15% van de kostprijs van het verkochte deel. Vanaf 48 uur na aankoop en alleen als het eerste deel kleiner is dan de helft van de oorspronkelijke DAI, kan Smart een totaalverlies inclusief kosten accepteren van maximaal 5% bij de eerste verkoop, 10% bij een tussenverkoop en 15% bij de laatste. De percentages gelden voor de aankoopprijs van alle tot dan toe verkochte DAI. Het doel van 15% voor de laatste verkoop geldt pas vanaf 72 uur na aankoop. Bij een eerste verkoop van minstens 50% maar minder dan 55% van de eerste aankoop en aankoopkosten boven 8,25% kan Smart op het verkochte deel inclusief kosten een totaalverlies tot 5% aanvaarden. Dat geldt voor de eerste verkoop vanaf 60 uur na aankoop en voor de laatste vanaf 168 uur. Andere grenzen blijven gelden. Als de prijsimpact bij verkoop na een vervolgaankoop naar boven afgerond op hele basispunten 4–5% bedraagt, kan Smart het nettowinstdoel verlagen tot het ongebruikte deel van de limiet voor prijsimpact van 5%. Bij een prijsimpact van 4,5% komt dit neer op een nettowinstdoel van 10%. De regels voor afwikkeling blijven gelden. In de laatste 6 uur kan de afwikkeling voorrang krijgen op deze doelen en tot 25% verlies op het orderbedrag toelaten. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartEighteenTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/800 van dat bedrag. Als de grootste order de normale limiet voor prijsimpact zou overschrijden of de geschatte koersdaling over twee uur minstens 16% bedraagt, past Smart de eerste aankoop aan in stappen van 1/160. Bij zo’n daling gebruikt Smart voor vervolgaankopen stappen van 1/80. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 86,67% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 4,78% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Zonder gestaag herstel en met meer dan 36 uur te gaan geldt het doel van 35% tot 12 uur voor vervolgaankopen en tot 24 uur voor de eerste aankoop als er minder dan 10 dagen resten en beide netwerkkosten samen minder dan 18% van die aankoop bedragen. Als er meer dan 36 uur over zijn en beide netwerkkosten samen minstens 18% van de eerste aankoop bedragen, kan Smart in de eerste 9 uur na die aankoop ook bij gestaag koersherstel streven naar 35% nettowinst. Onder die voorwaarden is het nettowinstdoel 3% vanaf 9 uur tot net voor 12 uur na de aankoop en 2% vanaf 12 uur tot net voor 18 uur. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Als de gerealiseerde winst minder dan 10% van een vervolgaankoop dekt en er meer dan 36 uur resteren, kan Smart vanaf 24 tot net voor 48 uur na die aankoop in plaats daarvan mikken op 4% nettowinst. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Op de laatste dag vóór de laatste 6 uur kan een vervolgaankoop die voor minder dan 25% door winst gedekt is vanaf uur 12 op kostendekking mikken. Na een sterke daling kan Smart de aankoopvoorwaarden aanpassen of een grotere vervolgaankoop aanhouden binnen de kosten- en risicogrenzen. Smart kan ook rekening houden met hoge kosten en zoeken naar herstel rond het laagste punt van de afgelopen twee dagen. Rond het dieptepunt van de afgelopen twee dagen of na een koerscorrectie kan Smart het herstel inschatten aan de hand van de hoogste koersen van de week en de afgelopen 48 uur en grotere vervolgaankopen aanhouden die door winst zijn gedekt. Winst die beide kosten en minstens 20% van een vervolgaankoop dekt, kan meetellen bij beide controles van de kostendekking op basis van het bovenste kwartiel als er meer dan 7 dagen over zijn, de prijsimpact van de grootste order maximaal 2,5% is en de geschatte koersdaling over twee uur maximaal 10% bedraagt. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "smartEightOpeningTarget": "De eerste order kan al vóór de eerste winst 7,5%, 15%, 17,5% of 20% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
+            "smartEightTarget": "Smart kan de eerste aankoop onder het basisbedrag houden om geld opzij te zetten voor de netwerkkosten. Als de koers zich herstelt, kan Smart deze kleinere positie na 6 uur zonder winst of verlies verkopen. Bij een 7,5% grotere eerste aankoop kan Smart na aftrek van kosten 0,25% winst nemen. Als de hele positie niet binnen de limiet voor prijsimpact kan worden verkocht, kan de eerste deelverkoop 1 tot en met 6 uur na deze grotere aankoop een verlies opleveren van maximaal één verkoopvergoeding, met een bovengrens van 12,5% van het verkochte deel. Latere orders kunnen de winst gebruiken die na aftrek van kosten overblijft. In de laatste 6 uur kan de bot verkopen met een verlies tot 25% van het orderbedrag.",
+            "smartElevenRisk": "Smart controleert of er na een vergelijkbare extra order genoeg liquiditeit zou overblijven om te verkopen. Smart kan het aankoopbedrag verlagen of de aankoop overslaan. Andere handelaren kunnen de prijs nog steeds beïnvloeden en ook mislukte swaps kunnen kosten met zich meebrengen. Als een mislukte swap kosten met zich meebracht en het XOR-saldo zonder openstaande positie lager is dan het beginsaldo, stopt Smart met kopen tot het einde van de sessie. Smart kan nog wel DAI verkopen.",
+            "smartElevenTarget": "Na de aankoop en betaling van de kosten moet ten minste 80% van de hoogste portefeuillewaarde in XOR overblijven. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Na een koersdaling kan Smart de kleinere positie vanaf uur 6 zonder winst of verlies verkopen. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Een vervolgaankoop kan ook 8/9 of 93,75% van het basisbedrag zijn. Na een dag kan Smart die zonder winst of verlies verkopen als eerdere winsten minder dan 25% van die aankoop dekken. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag.",
+            "smartFifteenSales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal twee derde verkopen en het restant daarna aanbieden. Als verkoop van alles de koers met meer dan 5% maar hoogstens 6% zou beïnvloeden, wil Smart eerst 55% verkopen. De verliesgrenzen blijven gelden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen. Vanaf 24 tot minder dan 48 uur na aankoop mag Smart alleen op de eerste verkoop verlies nemen als de aankoopkosten hoogstens 8% waren en minder dan de helft van de DAI wordt verkocht. Het maximum is het laagste van de aankoopkosten en 15% van de kostprijs van het verkochte deel. Vanaf 48 uur na aankoop en alleen als het eerste deel kleiner is dan de helft van de oorspronkelijke DAI, kan Smart een totaalverlies inclusief kosten accepteren van maximaal 5% bij de eerste verkoop, 10% bij een tussenverkoop en 15% bij de laatste. De percentages gelden voor de aankoopprijs van alle tot dan toe verkochte DAI. Het doel van 15% geldt pas vanaf 72 uur na aankoop. In de laatste 6 uur kan de afwikkeling voorrang krijgen op deze doelen en tot 25% verlies op het orderbedrag toelaten. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartFifteenTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/80 van dat bedrag. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 86% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 5% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Zonder gestaag herstel en met meer dan 36 uur te gaan geldt het doel van 35% tot 12 uur voor vervolgaankopen en tot 24 uur voor de eerste aankoop als er minder dan 10 dagen resten en beide netwerkkosten samen minder dan 18% van die aankoop bedragen. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Op de laatste dag vóór de laatste 6 uur kan een vervolgaankoop die voor minder dan 25% door winst gedekt is vanaf uur 12 op kostendekking mikken. Na een sterke daling kan Smart de aankoopvoorwaarden aanpassen of een grotere vervolgaankoop aanhouden binnen de kosten- en risicogrenzen. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "smartFourteenSales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal twee derde verkopen en het restant daarna aanbieden. Als verkoop van alles de koers met meer dan 5% maar hoogstens 6% zou beïnvloeden, wil Smart eerst 55% verkopen. De verliesgrenzen blijven gelden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen. Vanaf 48 uur na aankoop en alleen als het eerste deel kleiner is dan de helft van de oorspronkelijke DAI, kan Smart een totaalverlies inclusief kosten accepteren van maximaal 5% bij de eerste verkoop, 10% bij een tussenverkoop en 15% bij de laatste. De percentages gelden voor de aankoopprijs van alle tot dan toe verkochte DAI. Het doel van 15% geldt pas vanaf 72 uur na aankoop. In de laatste 6 uur kan de afwikkeling voorrang krijgen op deze doelen en tot 25% verlies op het orderbedrag toelaten. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartFourteenTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/80 van dat bedrag. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 85,75% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 5% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "smartLiquidTarget": "De eerste aankoop kan ook 90% van het basisbedrag zijn. Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal twee derde verkopen en het restant daarna aanbieden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartNineOpeningTarget": "De eerste order kan al vóór de eerste winst 15%, 16⅔%, 17,5% of 20% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
+            "smartNineTarget": "Smart kan de eerste order verkleinen om het risico te beperken. Na een koersdaling kan Smart de kleinere positie vanaf uur 6 zonder winst of verlies verkopen. Bij een 16⅔% grotere eerste aankoop kan Smart streven naar 0,25% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 1–6 uur na deze grotere aankoop of 24–36 uur na een 3,75% kleinere aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. Na een dag kan eerdere winst bij een herhaalaankoop meetellen voor het doel van 0,5%, mits beide kosten gedekt zijn.",
+            "smartNineteenSales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal 60% verkopen en het restant daarna aanbieden. Als verkoop van alles de koers met meer dan 5% maar hoogstens 6% zou beïnvloeden, wil Smart eerst 55% verkopen. Als de prijsimpact bij volledige verkoop boven 6% zou uitkomen, verkoopt Smart eerst maximaal 60%. Als een verlaging van de geschatte verkoopcapaciteit met 5% de verkoop van 60% onmogelijk zou maken, verkoopt Smart eerst maximaal 55%. Als bij een verkoop in drie delen de verkoop van alle resterende DAI de prijs met meer dan 5% maar hoogstens 8% zou veranderen, probeert Smart bij de tweede verkoop de helft van het restant te verkopen, verminderd met dat percentage. Beide delen moeten binnen de limiet vallen. De verliesgrenzen blijven gelden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen. Vanaf 24 tot minder dan 48 uur na aankoop mag Smart alleen op de eerste verkoop verlies nemen als de aankoopkosten hoogstens 8,25% waren en minder dan de helft van de DAI wordt verkocht. Het maximum is het laagste van de aankoopkosten en 15% van de kostprijs van het verkochte deel. Vanaf 48 uur na aankoop en alleen als het eerste deel kleiner is dan de helft van de oorspronkelijke DAI, kan Smart een totaalverlies inclusief kosten accepteren van maximaal 5% bij de eerste verkoop, 10% bij een tussenverkoop en 15% bij de laatste. De percentages gelden voor de aankoopprijs van alle tot dan toe verkochte DAI. Het doel van 15% voor de laatste verkoop geldt pas vanaf 72 uur na aankoop. Bij een eerste verkoop van minstens 50% maar minder dan 55% van de eerste aankoop en aankoopkosten boven 8,25% kan Smart op het verkochte deel inclusief kosten een totaalverlies tot 5% aanvaarden. Dat geldt voor de eerste verkoop vanaf 60 uur na aankoop en voor de laatste vanaf 168 uur. Andere grenzen blijven gelden. Als de prijsimpact bij verkoop na een vervolgaankoop naar boven afgerond op hele basispunten 4–5% bedraagt, kan Smart het nettowinstdoel verlagen tot het ongebruikte deel van de limiet voor prijsimpact van 5%. Bij een prijsimpact van 4,5% komt dit neer op een nettowinstdoel van 10%. De regels voor afwikkeling blijven gelden. In de laatste 6 uur kan de afwikkeling voorrang krijgen op deze doelen en tot 25% verlies op het orderbedrag toelaten. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartNineteenTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/800 van dat bedrag. Als de grootste order de normale limiet voor prijsimpact zou overschrijden of de geschatte koersdaling over twee uur minstens 16% bedraagt, past Smart de eerste aankoop aan in stappen van 1/160. Bij zo’n daling gebruikt Smart voor vervolgaankopen stappen van 1/80. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 86,85% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 4,78% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Zonder gestaag herstel en met meer dan 36 uur te gaan geldt het doel van 35% tot 12 uur voor vervolgaankopen en tot 24 uur voor de eerste aankoop als er minder dan 10 dagen resten en beide netwerkkosten samen minder dan 18% van die aankoop bedragen.\n\nAls er meer dan 36 uur over zijn en beide netwerkkosten samen minstens 18% van de eerste aankoop bedragen, kan Smart in de eerste 9 uur na die aankoop ook bij gestaag koersherstel streven naar 35% nettowinst. Onder die voorwaarden is het nettowinstdoel 2,5% vanaf 9 uur tot net voor 12 uur na de aankoop en 2% vanaf 12 uur tot net voor 18 uur. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Als de gerealiseerde winst minder dan 10% van een vervolgaankoop dekt en er meer dan 36 uur resteren, kan Smart vanaf 24 tot net voor 48 uur na die aankoop in plaats daarvan mikken op 4% nettowinst. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Op de laatste dag vóór de laatste 6 uur kan een vervolgaankoop die voor minder dan 25% door winst gedekt is vanaf uur 12 op kostendekking mikken. Na een sterke daling kan Smart de aankoopvoorwaarden aanpassen of een grotere vervolgaankoop aanhouden binnen de kosten- en risicogrenzen. Smart kan ook rekening houden met hoge kosten en zoeken naar herstel rond het laagste punt van de afgelopen twee dagen.\n\nHet doel daalt van 3% naar 2,5% als beide netwerkkosten samen 16% van het aankoopbedrag bereiken. Voor de eerste verkoop sluit een dagelijks koersbereik van meer dan 22% een gestaag herstel uit. Bij gestaag herstel en meer dan 36 uur resterende tijd kan voor de eerste aankoop een doel van 10% gelden vanaf 18 uur tot net voor 36 uur na de aankoop. Na 6 uur daalt het doel voor een vervolgaankoop van 35% naar 30% als de winst minstens 25% van de order dekt. Dekt de winst minstens 1/3 maar minder dan 1/2 en resteert er meer dan 72 uur, dan kan een vervolgaankoop bij gestaag herstel een doel van maximaal 5% krijgen vanaf 60 uur tot net voor 96 uur na de aankoop.\n\nRond het dieptepunt van de afgelopen twee dagen of na een koerscorrectie kan Smart het herstel inschatten aan de hand van de hoogste koersen van de week en de afgelopen 48 uur en grotere vervolgaankopen aanhouden die door winst zijn gedekt. Winst die beide kosten en minstens 20% van een vervolgaankoop dekt, kan meetellen bij beide controles van de kostendekking op basis van het bovenste kwartiel als er meer dan 7 dagen over zijn, de prijsimpact van de grootste order maximaal 2,5% is en de geschatte koersdaling over twee uur maximaal 10% bedraagt.\n\nBij een dalende trend en meer dan 120 uur resterende tijd kan Smart per kwartiel tot 1/8 van de eerdere winst meetellen als beide aanhoudende piekkoersen de kosten dekken en de kwartielen hoogstens 1% verschillen. De prijsimpact van de grootste order mag niet hoger zijn dan 3,5%, de daling over twee uur niet hoger dan 17,5% en het vertragingsrisico niet hoger dan 4%. Als er meer dan 7 dagen over zijn, de winst minstens 1/3 van de order dekt en de daling 10–15% bedraagt, kan Smart bij het onderste kwartiel 1/3 van de eerdere winst meetellen en de hoogste weekkoers met minstens de helft van de daling verlagen.\n\nBij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "smartOpeningTarget": "De eerste order kan al vóór de eerste winst 10%, 15%, 17,5% of 20% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
+            "smartReboundTarget": "In een pool met sterke koersschommelingen en weinig liquiditeit kan Smart een herhaalaankoop verlagen tot 97,5% van het basisbedrag. Na controle van de kosten en eerdere koersen kan Smart bij een koersdaling kopen en sommige posities met 0,5% nettowinst sluiten. Koersherstel is niet gegarandeerd.",
+            "smartRisk": "De bot kan orders verlagen tot 75% of 50% van het basisbedrag of overslaan. De eerste aankoop kan ook 97,5% of 87,5% van het basisbedrag zijn. Een volgende aankoop van 87,5% kan als de gerealiseerde winst de aankoop en beide kosten dekt. Met nog 4–5 dagen te gaan kunnen sommige grotere vervolgaankopen in de eerste 6 uur met 1% nettowinst worden verkocht. Het risicobudget van 8% is gebaseerd op de hoogste portefeuillewaarde en geldt alleen voor nieuwe aankopen. Verliezen kunnen groter zijn. Alleen verkoopbare DAI telt mee. Pas na de verkoop zijn de ontvangen XOR beschikbaar.",
+            "smartRiskTarget": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Als de verkoop van de hele eerste aankoop boven 5% uitkomt, kan Smart de helft verkopen en het restant bij een latere uurafsluiting opnieuw proberen. Voor elk deel geldt dezelfde verlieslimiet, inclusief de evenredige aankoopkosten en aparte netwerkkosten per verkoop. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartSevenOpeningTarget": "De eerste order kan al vóór de eerste winst 5%, 15%, 17,5% of 20% meer kapitaal gebruiken. De bot staat dat alleen toe bij een prijsimpact van maximaal 2,5%. Voor latere verhogingen gebruikt de bot alleen ontvangen winst. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Verlies is mogelijk.",
+            "smartSevenTarget": "Bij een 5% grotere eerste aankoop kan Smart na aftrek van kosten 0,25% winst nemen. Als de hele positie niet binnen de limiet voor prijsimpact kan worden verkocht, kan de eerste deelverkoop vóór afloop een verlies opleveren van maximaal één verkoopvergoeding, met een bovengrens van 12,5% van het verkochte deel. Latere orders kunnen de winst gebruiken die na aftrek van kosten overblijft.",
+            "smartSeventeenTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/160 van dat bedrag. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 86,5% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 4,8% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Zonder gestaag herstel en met meer dan 36 uur te gaan geldt het doel van 35% tot 12 uur voor vervolgaankopen en tot 24 uur voor de eerste aankoop als er minder dan 10 dagen resten en beide netwerkkosten samen minder dan 18% van die aankoop bedragen. Als er meer dan 36 uur over zijn en beide netwerkkosten samen minstens 18% van de eerste aankoop bedragen, kan Smart in de eerste 9 uur na die aankoop ook bij gestaag koersherstel streven naar 35% nettowinst. Onder die voorwaarden is het nettowinstdoel 3% vanaf 9 uur tot net voor 12 uur na de aankoop en 2% vanaf 12 uur tot net voor 18 uur. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Als de gerealiseerde winst minder dan 10% van een vervolgaankoop dekt en er meer dan 36 uur resteren, kan Smart vanaf 24 tot net voor 48 uur na die aankoop in plaats daarvan mikken op 4% nettowinst. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Op de laatste dag vóór de laatste 6 uur kan een vervolgaankoop die voor minder dan 25% door winst gedekt is vanaf uur 12 op kostendekking mikken. Na een sterke daling kan Smart de aankoopvoorwaarden aanpassen of een grotere vervolgaankoop aanhouden binnen de kosten- en risicogrenzen. Smart kan ook rekening houden met hoge kosten en zoeken naar herstel rond het laagste punt van de afgelopen twee dagen. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "smartSixteenSales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal twee derde verkopen en het restant daarna aanbieden. Als verkoop van alles de koers met meer dan 5% maar hoogstens 6% zou beïnvloeden, wil Smart eerst 55% verkopen. De verliesgrenzen blijven gelden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen. Vanaf 24 tot minder dan 48 uur na aankoop mag Smart alleen op de eerste verkoop verlies nemen als de aankoopkosten hoogstens 8,25% waren en minder dan de helft van de DAI wordt verkocht. Het maximum is het laagste van de aankoopkosten en 15% van de kostprijs van het verkochte deel. Vanaf 48 uur na aankoop en alleen als het eerste deel kleiner is dan de helft van de oorspronkelijke DAI, kan Smart een totaalverlies inclusief kosten accepteren van maximaal 5% bij de eerste verkoop, 10% bij een tussenverkoop en 15% bij de laatste. De percentages gelden voor de aankoopprijs van alle tot dan toe verkochte DAI. Het doel van 15% voor de laatste verkoop geldt pas vanaf 72 uur na aankoop. Bij een eerste verkoop van minstens 50% maar minder dan 55% van de eerste aankoop en aankoopkosten boven 8,25% kan Smart op het verkochte deel inclusief kosten een totaalverlies tot 5% aanvaarden. Dat geldt voor de eerste verkoop vanaf 60 uur na aankoop en voor de laatste vanaf 168 uur. Andere grenzen blijven gelden. In de laatste 6 uur kan de afwikkeling voorrang krijgen op deze doelen en tot 25% verlies op het orderbedrag toelaten. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartSixteenTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/80 van dat bedrag. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 86,25% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 5% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Zonder gestaag herstel en met meer dan 36 uur te gaan geldt het doel van 35% tot 12 uur voor vervolgaankopen en tot 24 uur voor de eerste aankoop als er minder dan 10 dagen resten en beide netwerkkosten samen minder dan 18% van die aankoop bedragen. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Als de gerealiseerde winst minder dan 10% van een vervolgaankoop dekt en er meer dan 36 uur resteren, kan Smart vanaf 24 tot net voor 48 uur na die aankoop in plaats daarvan mikken op 4% nettowinst. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Op de laatste dag vóór de laatste 6 uur kan een vervolgaankoop die voor minder dan 25% door winst gedekt is vanaf uur 12 op kostendekking mikken. Na een sterke daling kan Smart de aankoopvoorwaarden aanpassen of een grotere vervolgaankoop aanhouden binnen de kosten- en risicogrenzen. Smart kan ook rekening houden met hoge kosten en zoeken naar herstel rond het laagste punt van de afgelopen twee dagen. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "smartTarget": "Voor vervolgaankopen gebruikt ‘Slim’ de strategie ‘Swing na stabilisatie’ als de twee netwerkkosten samen hoogstens 8% van het orderbedrag zijn. Anders geldt ‘Bandbreedte na stabilisatie’.",
+            "smartTenLiquidity": "Smart past de eerste aankoop aan om de kans op een onverkocht saldo te verkleinen. Na een deelverkoop kan Smart de rest verkopen zodra de totale opbrengst het orderbedrag en alle kosten dekt. De eerdere afrekenlimieten blijven gelden.",
+            "smartTenRisk": "De bot kan orders verlagen tot 75% of 50% van het basisbedrag of overslaan. De eerste aankoop kan ook 87,5%, 8/9, 90%, 93,75% of 96,25% van het basisbedrag zijn. Bij een volgende aankoop is 97,5% mogelijk. Een volgende aankoop van 87,5% kan als de gerealiseerde winst de aankoop en beide kosten dekt. Met nog 4–5 dagen te gaan kunnen sommige grotere vervolgaankopen in de eerste 6 uur met 1% nettowinst worden verkocht. Het risicobudget van 8% is gebaseerd op de hoogste portefeuillewaarde en geldt alleen voor nieuwe aankopen. Verliezen kunnen groter zijn. Alleen verkoopbare DAI telt mee. Pas na de verkoop zijn de ontvangen XOR beschikbaar.",
+            "smartThirteenSales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal twee derde verkopen en het restant daarna aanbieden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen. Vanaf 48 uur na aankoop en alleen als het eerste deel kleiner is dan de helft van de oorspronkelijke DAI, kan Smart een totaalverlies inclusief kosten accepteren van maximaal 5% bij de eerste verkoop, 10% bij een tussenverkoop en 15% bij de laatste. De percentages gelden voor de aankoopprijs van alle tot dan toe verkochte DAI. In de laatste 6 uur kan de afwikkeling voorrang krijgen op deze doelen en tot 25% verlies op het orderbedrag toelaten. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartThirteenTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/80 van dat bedrag. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 85% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 5% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Vanaf 6 uur tot net voor 18 uur na de eerste aankoop kan Smart verkopen met maximaal 4% nettowinst als beide netwerkkosten samen hoger zijn dan 12% van die aankoop. Lagere doelen blijven gelden. Na een koersdaling kan Smart de kleinere positie vanaf uur 6 zonder winst of verlies verkopen. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Na een dag kan Smart een vervolgaankoop zonder winst of verlies verkopen als eerdere winsten minder dan 25% van die aankoop dekken. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag.",
+            "smartTimingTarget": "Na een koersdaling kan Smart de koersen van het vorige uur gebruiken om een volgende aankoop te beoordelen. Smart controleert nog steeds de actuele liquiditeit, kosten en risico’s. De koers kan verder dalen. Bij sommige herhaalaankopen kan Smart na 12 uur 9% nettowinst nemen of na 18 uur 2,5%.",
+            "smartTwelveRisk": "Het risicobudget van 8% is gebaseerd op de hoogste portefeuillewaarde en geldt alleen voor nieuwe aankopen. Verliezen kunnen groter zijn. Alleen verkoopbare DAI telt mee. Pas na de verkoop zijn de ontvangen XOR beschikbaar. Koersherstel is niet gegarandeerd.",
+            "smartTwelveSales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal twee derde verkopen en het restant daarna aanbieden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartTwelveTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/80 van dat bedrag. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 15% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 82,5% van de hoogste portefeuillewaarde in XOR overblijven. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Vanaf 6 uur tot net voor 18 uur na de eerste aankoop kan Smart verkopen met maximaal 4% nettowinst als beide netwerkkosten samen hoger zijn dan 12% van die aankoop. Lagere doelen blijven gelden. Na een koersdaling kan Smart de kleinere positie vanaf uur 6 zonder winst of verlies verkopen. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Na een dag kan Smart een vervolgaankoop zonder winst of verlies verkopen als eerdere winsten minder dan 25% van die aankoop dekken. Bij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag.",
+            "smartTwentyOneTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/1600 van dat bedrag. Als de grootste order de normale limiet voor prijsimpact zou overschrijden of de geschatte koersdaling over twee uur minstens 16% bedraagt, past Smart de eerste aankoop aan in stappen van 1/160. Bij zo’n daling gebruikt Smart voor vervolgaankopen stappen van 1/80. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 87,2% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 4,78% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Zonder gestaag herstel en met meer dan 36 uur te gaan geldt het doel van 35% tot 12 uur voor vervolgaankopen en tot 24 uur voor de eerste aankoop als er minder dan 10 dagen resten en beide netwerkkosten samen minder dan 18% van die aankoop bedragen.\n\nAls er meer dan 36 uur over zijn en beide netwerkkosten samen minstens 18% van de eerste aankoop bedragen, kan Smart in de eerste 9 uur na die aankoop ook bij gestaag koersherstel streven naar 35% nettowinst. Onder die voorwaarden is het nettowinstdoel 2,5% vanaf 9 uur tot net voor 12 uur na de aankoop en 2% vanaf 12 uur tot net voor 18 uur. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Als de gerealiseerde winst minder dan 10% van een vervolgaankoop dekt en er meer dan 36 uur resteren, kan Smart vanaf 24 tot net voor 48 uur na die aankoop in plaats daarvan mikken op 4% nettowinst. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Op de laatste dag vóór de laatste 6 uur kan een vervolgaankoop die voor minder dan 25% door winst gedekt is vanaf uur 12 op kostendekking mikken. Na een sterke daling kan Smart de aankoopvoorwaarden aanpassen of een grotere vervolgaankoop aanhouden binnen de kosten- en risicogrenzen. Smart kan ook rekening houden met hoge kosten en zoeken naar herstel rond het laagste punt van de afgelopen twee dagen.\n\nHet doel daalt van 3% naar 2,5% als beide netwerkkosten samen 16% van het aankoopbedrag bereiken. Voor de eerste verkoop sluit een dagelijks koersbereik van meer dan 22% een gestaag herstel uit. Bij gestaag herstel en meer dan 36 uur resterende tijd kan voor de eerste aankoop een doel van 10% gelden vanaf 18 uur tot net voor 36 uur na de aankoop. Na 6 uur daalt het doel voor een vervolgaankoop van 35% naar 30% als de winst minstens 25% van de order dekt. Dekt de winst minstens 1/3 maar minder dan 1/2 en resteert er meer dan 72 uur, dan kan een vervolgaankoop bij gestaag herstel een doel van maximaal 5% krijgen vanaf 60 uur tot net voor 96 uur na de aankoop.\n\nBij een eerste volledige verkoop vanaf 6 tot net voor 18 uur na aankoop streeft Smart naar een nettowinst van 3 keer de totale kosten als er nog minstens 72 uur over zijn, de kosten 18% van het aankoopbedrag bereiken en de hoogste koers in 24 uur minstens 1,5 keer de laagste koers bedraagt. Dit extra doel geldt niet als de kosten samen hoger zijn dan 19%. Bij gestaag herstel is het doel voor een eerste volledige verkoop vanaf 36 tot net voor 96 uur na aankoop 10% nettowinst als er nog minstens 96 uur over zijn.\n\nBij een eerste volledige verkoop vanaf 6 tot net voor 24 uur na aankoop, met nog minstens 240 uur te gaan, zonder gestaag herstel en met kosten van 16% tot en met 18% van het aankoopbedrag, kan Smart het dubbele van de som van beide vergoedingen als nettowinst nastreven. De hoogste koers in 48 uur moet minstens 1,5 keer de laagste koers en meer dan 1,05 keer de slotkoers bedragen. Bij een vervolgaankoop tijdens gestaag herstel vanaf 12 tot net voor 24 uur na aankoop, met nog meer dan 72 uur te gaan, winst die 1/3 tot minder dan 1/2 dekt en kosten van minstens 1/6 van het aankoopbedrag, kan Smart streven naar 5% nettowinst verminderd met de prijsimpact.\n\nRond het dieptepunt van de afgelopen twee dagen of na een koerscorrectie kan Smart het herstel inschatten aan de hand van de hoogste koersen van de week en de afgelopen 48 uur en grotere vervolgaankopen aanhouden die door winst zijn gedekt. Winst die beide kosten en minstens 20% van een vervolgaankoop dekt, kan meetellen bij beide controles van de kostendekking op basis van het bovenste kwartiel als er meer dan 7 dagen over zijn, de prijsimpact van de grootste order maximaal 2,5% is en de geschatte koersdaling over twee uur maximaal 10% bedraagt.\n\nBij een dalende trend en meer dan 120 uur resterende tijd kan Smart per kwartiel tot 1/8 van de eerdere winst meetellen als beide aanhoudende piekkoersen de kosten dekken en de kwartielen hoogstens 1% verschillen. De prijsimpact van de grootste order mag niet hoger zijn dan 3,5%, de daling over twee uur niet hoger dan 17,5% en het vertragingsrisico niet hoger dan 4%. Als er meer dan 7 dagen over zijn, de winst minstens 1/3 van de order dekt en de daling 10–15% bedraagt, kan Smart bij het onderste kwartiel 1/3 van de eerdere winst meetellen en de hoogste weekkoers met minstens de helft van de daling verlagen.\n\nBij een dalende trend op het laagste punt in twee dagen en meer dan 96 uur resterende tijd kan een vervolgaankoop eerdere winst benutten als die de verwachte daling dekt. Smart neemt het laagste bedrag van de winst en de som van beide vergoedingen en telt daarvan tot 1/4 mee bij het onderste kwartiel en 1/8 bij de laagste van de twee aanhoudende piekkoersen. De hoogste weekkoers moet na aftrek van de helft van de daling de kosten dekken. De prijsimpact van de grootste order, de daling en het vertragingsrisico mogen respectievelijk niet hoger zijn dan 4,5%, 15% en 3%. Deze regel voor het laagste punt in twee dagen kan ook gelden met nog meer dan 72 uur te gaan, als de winst minstens 25% van de orderwaarde dekt en het vertragingsrisico hoogstens 2% is.\n\nBij een dalende trend met meer dan 120 uur resterende tijd en recente koerswijzigingen kan een vervolgaankoop het laagste bedrag van de eerdere winst en de totale kosten benutten. Op het laagste punt in 48 uur moet de winst de verwachte daling en de helft van de kosten dekken. Als de prijsimpact van de grootste order, de daling en het vertragingsrisico respectievelijk hoogstens 4%, 5% en 1,5% bedragen, kan dit bedrag de kosten bij de laagste van de twee aanhoudende piekkoersen compenseren. De hoogste weekkoers, beide kwartielen en de hoogste aanhoudende piekkoers moeten na aftrek van de volledige daling de kosten dekken.\n\nBij limieten van 3,5%, 17,5% en 4% mag tot 1/8 van dat bedrag meetellen bij de laagste aanhoudende piekkoers als de kwartielen hoogstens 1% verschillen en de winst het dubbele vertragingsrisico dekt maar minder is dan 1/4 van de orderwaarde. De hoogste weekkoers moet nog steeds een stresstest doorstaan.\n\nBij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "smartTwentySales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal 60% verkopen en het restant daarna aanbieden. Als verkoop van alles de koers met meer dan 5% maar hoogstens 6% zou beïnvloeden, wil Smart eerst 55% verkopen. Als de prijsimpact bij volledige verkoop boven 6% zou uitkomen, verkoopt Smart eerst maximaal 60%. Als een verlaging van de geschatte verkoopcapaciteit met 5% de verkoop van 60% onmogelijk zou maken, verkoopt Smart eerst maximaal 55%. Als bij een verkoop in drie delen de verkoop van alle resterende DAI de prijs met meer dan 5% maar hoogstens 8% zou veranderen, probeert Smart bij de volgende verkoop het deel (1 − i)/(2 + i) van het restant te verkopen. Hierbij is i de prijsimpact als decimaal getal. Beide delen moeten binnen de limiet vallen. De verliesgrenzen blijven gelden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen.\n\nVoordat er 24 uur zijn verstreken, kan Smart bij een eerste verkoop van minder dan de helft van de DAI tot 2,5% nettowinst verlangen, met het gebruikelijke doel als bovengrens. Is de aankoopvergoeding hoger dan 8,25% maar hoogstens 8,5%, dan mag het verlies bij die verkoop oplopen tot één aankoopvergoeding als de kostprijs van het verkochte deel 5 aankoopvergoedingen dekt. De verlieslimiet als percentage van die kostprijs stijgt van 5% na 24 uur naar 14% na 32 uur, blijft op dat niveau tot 40 uur en daalt dan tot 5% na 48 uur.\n\nVanaf 24 tot minder dan 48 uur na aankoop mag Smart alleen op de eerste verkoop verlies nemen als de aankoopkosten hoogstens 8,25% waren en minder dan de helft van de DAI wordt verkocht. Het maximum is het laagste van de aankoopkosten en 15% van de kostprijs van het verkochte deel. Vanaf 48 uur na aankoop en alleen als het eerste deel kleiner is dan de helft van de oorspronkelijke DAI, kan Smart een totaalverlies inclusief kosten accepteren van maximaal 5% bij de eerste verkoop, 10% bij een tussenverkoop en 15% bij de laatste. De percentages gelden voor de aankoopprijs van alle tot dan toe verkochte DAI. Het doel van 15% voor de laatste verkoop geldt pas vanaf 72 uur na aankoop. Bij een eerste verkoop van minstens 50% maar minder dan 55% van de eerste aankoop en aankoopkosten boven 8,25% kan Smart op het verkochte deel inclusief kosten een totaalverlies tot 5% aanvaarden. Dat geldt voor de eerste verkoop vanaf 60 uur na aankoop en voor de laatste vanaf 168 uur. Andere grenzen blijven gelden.\n\nAls de prijsimpact bij verkoop na een vervolgaankoop naar boven afgerond op hele basispunten 4–5% bedraagt, kan Smart het nettowinstdoel verlagen tot het ongebruikte deel van de limiet voor prijsimpact van 5%. Bij een prijsimpact van 4,5% komt dit neer op een nettowinstdoel van 10%. De regels voor afwikkeling blijven gelden.\n\nIn de laatste 6 uur kan de afwikkeling voorrang krijgen op deze doelen en tot 25% verlies op het orderbedrag toelaten. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartTwentyTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/800 van dat bedrag. Als de grootste order de normale limiet voor prijsimpact zou overschrijden of de geschatte koersdaling over twee uur minstens 16% bedraagt, past Smart de eerste aankoop aan in stappen van 1/160. Bij zo’n daling gebruikt Smart voor vervolgaankopen stappen van 1/80. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 87,1% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 4,78% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Zonder gestaag herstel en met meer dan 36 uur te gaan geldt het doel van 35% tot 12 uur voor vervolgaankopen en tot 24 uur voor de eerste aankoop als er minder dan 10 dagen resten en beide netwerkkosten samen minder dan 18% van die aankoop bedragen.\n\nAls er meer dan 36 uur over zijn en beide netwerkkosten samen minstens 18% van de eerste aankoop bedragen, kan Smart in de eerste 9 uur na die aankoop ook bij gestaag koersherstel streven naar 35% nettowinst. Onder die voorwaarden is het nettowinstdoel 2,5% vanaf 9 uur tot net voor 12 uur na de aankoop en 2% vanaf 12 uur tot net voor 18 uur. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Als de gerealiseerde winst minder dan 10% van een vervolgaankoop dekt en er meer dan 36 uur resteren, kan Smart vanaf 24 tot net voor 48 uur na die aankoop in plaats daarvan mikken op 4% nettowinst. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Op de laatste dag vóór de laatste 6 uur kan een vervolgaankoop die voor minder dan 25% door winst gedekt is vanaf uur 12 op kostendekking mikken. Na een sterke daling kan Smart de aankoopvoorwaarden aanpassen of een grotere vervolgaankoop aanhouden binnen de kosten- en risicogrenzen. Smart kan ook rekening houden met hoge kosten en zoeken naar herstel rond het laagste punt van de afgelopen twee dagen.\n\nHet doel daalt van 3% naar 2,5% als beide netwerkkosten samen 16% van het aankoopbedrag bereiken. Voor de eerste verkoop sluit een dagelijks koersbereik van meer dan 22% een gestaag herstel uit. Bij gestaag herstel en meer dan 36 uur resterende tijd kan voor de eerste aankoop een doel van 10% gelden vanaf 18 uur tot net voor 36 uur na de aankoop. Na 6 uur daalt het doel voor een vervolgaankoop van 35% naar 30% als de winst minstens 25% van de order dekt. Dekt de winst minstens 1/3 maar minder dan 1/2 en resteert er meer dan 72 uur, dan kan een vervolgaankoop bij gestaag herstel een doel van maximaal 5% krijgen vanaf 60 uur tot net voor 96 uur na de aankoop.\n\nBij een eerste volledige verkoop vanaf 6 tot net voor 24 uur na aankoop, met nog minstens 240 uur te gaan, zonder gestaag herstel en met kosten van 16% tot en met 18% van het aankoopbedrag, kan Smart het dubbele van de som van beide vergoedingen als nettowinst nastreven. De hoogste koers in 48 uur moet minstens 1,5 keer de laagste koers en meer dan 1,05 keer de slotkoers bedragen. Bij een vervolgaankoop tijdens gestaag herstel vanaf 12 tot net voor 24 uur na aankoop, met nog meer dan 72 uur te gaan, winst die 1/3 tot minder dan 1/2 dekt en kosten van minstens 1/6 van het aankoopbedrag, kan Smart streven naar 5% nettowinst verminderd met de prijsimpact.\n\nRond het dieptepunt van de afgelopen twee dagen of na een koerscorrectie kan Smart het herstel inschatten aan de hand van de hoogste koersen van de week en de afgelopen 48 uur en grotere vervolgaankopen aanhouden die door winst zijn gedekt. Winst die beide kosten en minstens 20% van een vervolgaankoop dekt, kan meetellen bij beide controles van de kostendekking op basis van het bovenste kwartiel als er meer dan 7 dagen over zijn, de prijsimpact van de grootste order maximaal 2,5% is en de geschatte koersdaling over twee uur maximaal 10% bedraagt.\n\nBij een dalende trend en meer dan 120 uur resterende tijd kan Smart per kwartiel tot 1/8 van de eerdere winst meetellen als beide aanhoudende piekkoersen de kosten dekken en de kwartielen hoogstens 1% verschillen. De prijsimpact van de grootste order mag niet hoger zijn dan 3,5%, de daling over twee uur niet hoger dan 17,5% en het vertragingsrisico niet hoger dan 4%. Als er meer dan 7 dagen over zijn, de winst minstens 1/3 van de order dekt en de daling 10–15% bedraagt, kan Smart bij het onderste kwartiel 1/3 van de eerdere winst meetellen en de hoogste weekkoers met minstens de helft van de daling verlagen.\n\nBij een dalende trend op het laagste punt in twee dagen en meer dan 96 uur resterende tijd kan een vervolgaankoop eerdere winst benutten als die de verwachte daling dekt. Smart neemt het laagste bedrag van de winst en de som van beide vergoedingen en telt daarvan tot 1/4 mee bij het onderste kwartiel en 1/8 bij de laagste van de twee aanhoudende piekkoersen. De hoogste weekkoers moet na aftrek van de helft van de daling de kosten dekken. De prijsimpact van de grootste order, de daling en het vertragingsrisico mogen respectievelijk niet hoger zijn dan 4,5%, 15% en 3%.\n\nBij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "smartTwentyTwoSales": "Alleen bij verkoop mag de prijsimpact boven de normale limiet uitkomen, tot maximaal 5%. Zou de verkoop van de hele eerste aankoop boven 5% uitkomen, dan kan Smart eerst maximaal 60% verkopen en het restant daarna aanbieden. Als verkoop van alles de koers met meer dan 5% maar hoogstens 6% zou beïnvloeden, wil Smart eerst 55% verkopen. Als de prijsimpact bij volledige verkoop boven 6% zou uitkomen, verkoopt Smart eerst maximaal 60%. Als een verlaging van de geschatte verkoopcapaciteit met 5% de verkoop van 60% onmogelijk zou maken, verkoopt Smart eerst maximaal 55%. Als bij een verkoop in drie delen de verkoop van alle resterende DAI de prijs met meer dan 5% maar hoogstens 8% zou veranderen, probeert Smart bij de volgende verkoop het deel (1 − i)/(2 + i) van het restant te verkopen. Hierbij is i de prijsimpact als decimaal getal. Beide delen moeten binnen de limiet vallen. De verliesgrenzen blijven gelden. Is er minder dan de helft verkocht, dan kan het restant in tweeën. Elk van de maximaal drie verkopen vereist een andere uurafsluiting, een nieuwe koersopgave en netwerkkosten. Eerdere opbrengsten tellen mee voor het doel. Bij deelverkopen kan Smart ernaar streven de aankoopprijs van het tot dan toe verkochte deel en de bijbehorende kosten terug te verdienen.\n\nVoordat er 24 uur zijn verstreken, kan Smart bij een eerste verkoop van minder dan de helft van de DAI tot 2,5% nettowinst verlangen, met het gebruikelijke doel als bovengrens. Is de aankoopvergoeding hoger dan 8,25% maar hoogstens 8,5%, dan mag het verlies bij die verkoop oplopen tot één aankoopvergoeding als de kostprijs van het verkochte deel 5 aankoopvergoedingen dekt. De verlieslimiet als percentage van die kostprijs stijgt van 5% na 24 uur naar 14% na 32 uur, blijft op dat niveau tot 40 uur en daalt dan tot 5% na 48 uur.\n\nVanaf 24 tot minder dan 48 uur na aankoop mag Smart alleen op de eerste verkoop verlies nemen als de aankoopkosten hoogstens 8,25% waren en minder dan de helft van de DAI wordt verkocht. Het maximum is het laagste van de aankoopkosten en 15% van de kostprijs van het verkochte deel. Vanaf 48 uur na aankoop en alleen als het eerste deel kleiner is dan de helft van de oorspronkelijke DAI, kan Smart een totaalverlies inclusief kosten accepteren van maximaal 5% bij de eerste verkoop, 10% bij een tussenverkoop en 15% bij de laatste. De percentages gelden voor de aankoopprijs van alle tot dan toe verkochte DAI. Het doel van 15% voor de laatste verkoop geldt pas vanaf 72 uur na aankoop. Bij een eerste verkoop van minstens 50% maar minder dan 55% van de eerste aankoop en aankoopkosten boven 8,25% kan Smart op het verkochte deel inclusief kosten een totaalverlies tot 5% aanvaarden. Dat geldt voor de eerste verkoop vanaf 60 uur na aankoop en voor de laatste vanaf 168 uur. Andere grenzen blijven gelden.\n\nAls de prijsimpact bij verkoop na een vervolgaankoop naar boven afgerond op hele basispunten 4–5% bedraagt, kan Smart de vereiste nettowinst beperken tot 20% maal de derde macht van het ongebruikte deel van dat interval. Bij een prijsimpact van 4,5% komt dit neer op een nettowinstdoel van 2,5%. De regels voor afwikkeling blijven gelden.\n\nIn de laatste 6 uur kan de afwikkeling voorrang krijgen op deze doelen en tot 25% verlies op het orderbedrag toelaten. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. Elke verkoop moet de eigen kosten en minstens 75% van de aankoopprijs van dat deel dekken. Er kan DAI onverkocht blijven. Na een deelverkoop of verkoop boven de normale limiet stopt de bot met kopen voor de rest van de sessie.",
+            "smartTwentyTwoTarget": "Smart koopt voor 50–100% van het basisbedrag in stappen van 1/25600 van dat bedrag. Als de grootste order de normale limiet voor prijsimpact zou overschrijden of de geschatte koersdaling over twee uur minstens 16% bedraagt, past Smart de eerste aankoop aan in stappen van 1/160. Bij zo’n daling gebruikt Smart voor vervolgaankopen stappen van 1/80. Bij een basisbedrag van 2 XOR koopt Smart voor 1–2 XOR, ook als de te beoordelen limiet 3 XOR is. Beide netwerkkosten samen mogen niet hoger zijn dan 20% van het aankoopbedrag. Na de aankoop en betaling van de kosten moet ten minste 87,2% van de hoogste portefeuillewaarde in XOR overblijven. Voor de eerste aankoop moeten meer dan 24 uur over zijn en voor vervolgaankopen meer dan 12 uur. Het geschatte verlies bij een koersschok over twee uur mag hoogstens 4,78% van de hoogste portefeuillewaarde zijn. Een aparte toets met een grens van 8% houdt rekening met andere handelaren. Dit wordt vóór de aankoop gecontroleerd. Verliezen kunnen groter zijn. De kostenreserve blijft apart. Aankopen gebruiken maximaal 85% van de limiet voor prijsimpact. Zonder gestaag herstel en met meer dan 36 uur te gaan kan Smart in de eerste 6 uur na elke aankoop, ook een vervolgaankoop, mikken op 35% nettowinst. Die periode wordt 9 uur als er hoogstens 10 dagen over zijn. Zonder gestaag herstel en met meer dan 36 uur te gaan geldt het doel van 35% tot 12 uur voor vervolgaankopen en tot 24 uur voor de eerste aankoop als er minder dan 10 dagen resten en beide netwerkkosten samen minder dan 18% van die aankoop bedragen.\n\nBij de eerste aankoop verhoogt Smart de kasreserve met het dubbele van het deel van het geschatte vertragingsrisico boven 2,5%, tot maximaal 5% van de orderwaarde. Bij een vertragingsrisico van 3,5% houdt Smart 2% van de orderwaarde extra in XOR aan.\n\nAls er meer dan 36 uur over zijn en beide netwerkkosten samen minstens 18% van de eerste aankoop bedragen, kan Smart in de eerste 9 uur na die aankoop ook bij gestaag koersherstel streven naar 35% nettowinst. Onder die voorwaarden is het nettowinstdoel 2,5% vanaf 9 uur tot net voor 12 uur na de aankoop en 2% vanaf 12 uur tot net voor 18 uur. Anders kan Smart vanaf 6 tot net voor 18 uur na de eerste aankoop mikken op 3% nettowinst. Als de prijsimpact een volledige verkoop verhindert, kan de eerste deelverkoop verlies opleveren 24–36 uur na een 3,75% kleinere eerste aankoop. Dit verlies bedraagt hoogstens één verkoopvergoeding en maximaal 12,5% van het verkochte deel. Als sinds de eerste aankoop minstens 36 maar minder dan 60 uur zijn verstreken, er meer dan een week over is en de koers gestaag herstelt, kan Smart mikken op 10% nettowinst. Als eerdere winst minder dan 25% van een vervolgaankoop dekt, kan Smart vanaf 24 tot net voor 48 uur na die aankoop mikken op 5% nettowinst als er meer dan 72 uur over is. Anders kan Smart vanaf 24 uur de kosten van die aankoop proberen terug te verdienen. Als de gerealiseerde winst minder dan 10% van een vervolgaankoop dekt en er meer dan 36 uur resteren, kan Smart vanaf 24 tot net voor 48 uur na die aankoop in plaats daarvan mikken op 4% nettowinst. Vanaf 60 uur na elke vervolgaankoop kan Smart ongeacht eerdere winst proberen de aankoopprijs en de kosten terug te verdienen. Op de laatste dag vóór de laatste 6 uur kan een vervolgaankoop die voor minder dan 25% door winst gedekt is vanaf uur 12 op kostendekking mikken. Na een sterke daling kan Smart de aankoopvoorwaarden aanpassen of een grotere vervolgaankoop aanhouden binnen de kosten- en risicogrenzen. Smart kan ook rekening houden met hoge kosten en zoeken naar herstel rond het laagste punt van de afgelopen twee dagen.\n\nHet doel daalt van 3% naar 2,5% als beide netwerkkosten samen 16% van het aankoopbedrag bereiken. Voor de eerste verkoop sluit een dagelijks koersbereik van meer dan 22% een gestaag herstel uit. Bij gestaag herstel en meer dan 36 uur resterende tijd kan voor de eerste aankoop een doel van 10% gelden vanaf 18 uur tot net voor 36 uur na de aankoop. Na 6 uur daalt het doel voor een vervolgaankoop van 35% naar 30% als de winst minstens 25% van de order dekt. Dekt de winst minstens 1/3 maar minder dan 1/2 en resteert er meer dan 72 uur, dan kan een vervolgaankoop bij gestaag herstel een doel van maximaal 5% krijgen vanaf 60 uur tot net voor 96 uur na de aankoop.\n\nBij een eerste volledige verkoop vanaf 6 tot net voor 18 uur na aankoop streeft Smart naar een nettowinst van 3 keer de totale kosten als er nog minstens 72 uur over zijn, de kosten 18% van het aankoopbedrag bereiken en de hoogste koers in 24 uur minstens 1,5 keer de laagste koers bedraagt. Dit extra doel geldt niet als de kosten samen hoger zijn dan 19%. Bij gestaag herstel is het doel voor een eerste volledige verkoop vanaf 36 tot net voor 96 uur na aankoop 10% nettowinst als er nog minstens 96 uur over zijn.\n\nBij een eerste volledige verkoop vanaf 6 tot net voor 24 uur na aankoop, met nog minstens 240 uur te gaan, zonder gestaag herstel en met kosten van 16% tot en met 18% van het aankoopbedrag, kan Smart het dubbele van de som van beide vergoedingen als nettowinst nastreven. De hoogste koers in 48 uur moet minstens 1,5 keer de laagste koers en meer dan 1,05 keer de slotkoers bedragen. Bij een vervolgaankoop tijdens gestaag herstel vanaf 12 tot net voor 24 uur na aankoop, met nog meer dan 72 uur te gaan, winst die 1/3 tot minder dan 1/2 dekt en kosten van minstens 1/6 van het aankoopbedrag, kan Smart streven naar 5% nettowinst verminderd met de prijsimpact.\n\nRond het dieptepunt van de afgelopen twee dagen of na een koerscorrectie kan Smart het herstel inschatten aan de hand van de hoogste koersen van de week en de afgelopen 48 uur en grotere vervolgaankopen aanhouden die door winst zijn gedekt. Winst die beide kosten en minstens 20% van een vervolgaankoop dekt, kan meetellen bij beide controles van de kostendekking op basis van het bovenste kwartiel als er meer dan 7 dagen over zijn, de prijsimpact van de grootste order maximaal 2,5% is en de geschatte koersdaling over twee uur maximaal 10% bedraagt.\n\nBij een dalende trend en meer dan 120 uur resterende tijd kan Smart per kwartiel tot 1/8 van de eerdere winst meetellen als beide aanhoudende piekkoersen de kosten dekken en de kwartielen hoogstens 1% verschillen. De prijsimpact van de grootste order mag niet hoger zijn dan 3,5%, de daling over twee uur niet hoger dan 17,5% en het vertragingsrisico niet hoger dan 4%. Als er meer dan 7 dagen over zijn, de winst minstens 1/3 van de order dekt en de daling 10–15% bedraagt, kan Smart bij het onderste kwartiel 1/3 van de eerdere winst meetellen en de hoogste weekkoers met minstens de helft van de daling verlagen.\n\nBij een dalende trend op het laagste punt in twee dagen en meer dan 96 uur resterende tijd kan een vervolgaankoop eerdere winst benutten als die de verwachte daling dekt. Smart neemt het laagste bedrag van de winst en de som van beide vergoedingen en telt daarvan tot 1/4 mee bij het onderste kwartiel en 1/8 bij de laagste van de twee aanhoudende piekkoersen. De hoogste weekkoers moet na aftrek van de helft van de daling de kosten dekken. De prijsimpact van de grootste order, de daling en het vertragingsrisico mogen respectievelijk niet hoger zijn dan 4,5%, 15% en 3%. Deze regel voor het laagste punt in twee dagen kan ook gelden met nog meer dan 72 uur te gaan, als de winst minstens 25% van de orderwaarde dekt en het vertragingsrisico hoogstens 2% is.\n\nBij een dalende trend met meer dan 120 uur resterende tijd en recente koerswijzigingen kan een vervolgaankoop het laagste bedrag van de eerdere winst en de totale kosten benutten. Op het laagste punt in 48 uur moet de winst de verwachte daling en de helft van de kosten dekken. Als de prijsimpact van de grootste order, de daling en het vertragingsrisico respectievelijk hoogstens 4%, 5% en 1,5% bedragen, kan dit bedrag de kosten bij de laagste van de twee aanhoudende piekkoersen compenseren. De hoogste weekkoers, beide kwartielen en de hoogste aanhoudende piekkoers moeten na aftrek van de volledige daling de kosten dekken.\n\nBij limieten van 3,5%, 17,5% en 4% mag tot 1/8 van dat bedrag meetellen bij de laagste aanhoudende piekkoers als de kwartielen hoogstens 1% verschillen en de winst het dubbele vertragingsrisico dekt maar minder is dan 1/4 van de orderwaarde. De hoogste weekkoers moet nog steeds een stresstest doorstaan.\n\nAls er meer dan 96 uur over is, de trend binnen ±5% ligt en de kwartielen hoogstens 1% verschillen, kan winst die 2/3 van de vervolgaankoop plus de volledige geschatte daling dekt, voor maximaal 1/3 worden gebruikt om kosten te dekken bij het laagste kwartiel en de laagste aanhoudende piek. De weekpiek moet de kosten zelfstandig dekken. De grenzen voor prijsimpact, daling en vertragingsrisico zijn respectievelijk 4%, 10% en 1,5%.\n\nAls er meer dan 60 uur over is en de koers bij een dalende trend op het laagste punt van twee dagen staat, moet de winst het vertragingsrisico dekken en minstens 1/4 van de totale vergoedingen bedragen. Zonder de winst mee te tellen moet de weekpiek na aftrek van de volledige geschatte daling de kosten dekken en moeten beide kwartielen en beide aanhoudende pieken dat na aftrek van de helft doen. De grenzen zijn 4,5%, 20% en 4%.\n\nBij de eindafrekening kan het verlies oplopen tot 25% van het orderbedrag. In de laatste 6 uur geldt voor een vervolgaankoop een verlieslimiet van 20% als eerdere nettowinsten minstens 20% van die aankoop dekken. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
             "steps": {
                 "check": "Controleer de tweede helft",
                 "paper": "Probeer het uit in simulatie",
                 "pick": "Kies een markt en een idee",
                 "tune": "Stem het af op de eerste helft"
             },
+            "superSmartTarget": "De bot controleert de eerste aankoop extra als de totale netwerkkosten meer dan 12% van het orderbedrag zijn. Voor vervolgaankopen geldt dit als de eerdere nettowinst lager is dan 25% van het orderbedrag. Bij het bepalen van de korting telt ‘Slim’ elke reeks gelijke slotkoersen maar één keer. Zo kan de bot eerder kopen of bij dalende koersen vervolgaankopen aan het einde van de sessie blokkeren. De bot controleert ook welke prijsniveaus bij twee opeenvolgende uursluitingen standhielden. Na een daling van minstens 30% in 48 uur stelt hij strengere eisen aan aankopen.",
+            "swingPremiumTarget": "Tegen de referentiekoers moet de koopofferte het orderbedrag en beide kosten dekken, plus maximaal 20% extra. Verkoopt de hele partij als de opbrengst na aftrek van de kosten minstens 8% boven het orderbedrag ligt. Tijdens het wachten op deze koers kan de positie met verlies open blijven staan.",
+            "swingReturnTarget": "Koopt alleen als de offerte tegen de referentiekoers het orderbedrag en beide kosten dekt. Meestal is 15% extra nodig. Verkoopt de hele partij als de opbrengst na aftrek van de kosten minstens 2% boven het orderbedrag ligt. De positie kan open blijven en in waarde dalen.",
             "title": "Bouw je eigen bot",
             "units": {
                 "hours": "{value} u",
@@ -1503,7 +1730,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "XOR-saldo vóór verkoop van {symbol}"
         },
         "receiveToken": "Handelstoken",
         "research": {
@@ -1650,7 +1878,8 @@
             "validationNote": "Elke test volgt op het trainingsvenster met één candle tussenruimte en nieuw kapitaal. De parameterzoekopdracht ziet alleen trainingsgegevens. Herhaald aanpassen na het bekijken van testresultaten kan overaanpassing aan de testset veroorzaken; reserveer een nieuwe periode voor de eindbeoordeling.",
             "validationTitle": "Kruisvalidatie",
             "validationWalkForward": "Voortschrijdende validatie",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Actuele prijzen · niet getest"
         },
         "resume": "Hervatten",
         "reusableCapital": "Herbruikbaar handelskapitaal",
@@ -1854,6 +2083,48 @@
         "slippage": "Koersafwijking",
         "slowWindow": "Lang venster",
         "spendToken": "Begintoken",
+        "smartLaunch": {
+            "depthRisk": "Smart kan de eerste aankoop in maximaal drie delen verkopen. Voor elke verkoop gelden netwerkkosten.",
+            "impact": "Normale limiet {normal}% · Verkoop {sale}%",
+            "intro": "Slim combineert vier strategieën en past de ordergrootte aan de marktomstandigheden en kosten aan.",
+            "risk": "Vlak voor het einde kan Slim verkopen met een verlies van maximaal 25% van het orderbedrag. U kunt met onverkochte DAI blijven zitten en meer verliezen.",
+            "splitRisk": "Smart kan de eerste aankoop in twee delen verkopen en extra netwerkkosten betalen.",
+            "start": "Automatisch handelen starten"
+        },
+        "smartPair": {
+            "activeBuys": "Slim actief controleert de markt elk uur en houdt één positie tegelijk aan. Het berekent wat een terugkeer naar het 48-uursgemiddelde zou opleveren. Als het bovenste kwartiel van de laatste 48 slotkoersen hoger ligt dan het gemiddelde, kan het dit kwartiel gebruiken met een strengere orderlimiet. Daarvoor moet het 24-uursgemiddelde minstens zo hoog zijn als het 48-uursgemiddelde en moet de laatste slotkoers minstens 95% bedragen van de laagste koers in de 45 uur vóór de laatste 3 uur. De verwachte verkoopopbrengst moet de kosten plus 3% dekken. Orders bedragen 1 tot 8 XOR. Vanaf 2 dagen voor het einde koopt het niet meer.",
+            "activeIntro": "Slim koopt {symbol} bij koersdalingen en wacht op herstel. Meer transacties kunnen leiden tot hogere kosten, grotere verliezen en meer onverkochte tokens.",
+            "activeName": "Slim actief",
+            "activeSells": "Slim actief verkoopt de hele positie zodra de koers de drempel bereikt of overschrijdt. De drempel ligt halverwege het 48-uursgemiddelde en het bovenste kwartiel van die periode, met een ondergrens van 0% en een bovengrens van 5% boven het gemiddelde. De verkoop moet de order, alle kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. Bij een koersimpact van meer dan 14% wacht het.",
+            "buys": "Slim kijkt één keer per uur en heeft maar één positie tegelijk. Het koopt alleen als een terugkeer naar het 48-uursgemiddelde de order, alle kosten en 3% extra zou terugbetalen. Orders zijn 1 tot 8 XOR, afhankelijk van de daling en de grootte van de pool. Vanaf 2 dagen voor het einde koopt het niet meer. Sterke dalingen zijn zeldzaam, dus een sessie kan zonder transactie eindigen.",
+            "checkedBuys": "Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Het kan kopen als de koers in een uur met meer dan 2% daalt, na een scherpe daling even stabiel blijft of na twee dalingen van elk minstens 10% gedurende 12 uur niet verder daalt. Het kan de aankoop overslaan als de koers verandert voordat het een prijsopgave ontvangt. Het kan uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 2 dagen voor het einde koopt het niet meer.",
+            "checkedSells": "Slim verkoopt de hele positie zodra de koers een drempel van 0 tot 5% boven het 48-uursgemiddelde bereikt of overschrijdt. Na een sterke stijging, een nieuwe piek in een volatiele markt of de eerste daling in de buurt van een piek kan het afwachten en de kans om te verkopen missen. De verkoop moet het orderbedrag, de kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. De koersimpact mag niet hoger zijn dan 14%.",
+            "slowName": "Slim · trage uitvoering",
+            "slowIntro": "Slim wisselt XOR voor {symbol} en hanteert strengere aankoopregels bij trage uitvoering. Slim kan transacties overslaan of tokens onverkocht laten.",
+            "flexBuys": "Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Het kan kopen als de koers in een uur met meer dan 2% daalt, na een scherpe daling even stabiel blijft of na twee dalingen van elk minstens 10% gedurende 12 uur niet verder daalt. Het kan de aankoop overslaan als de koers verandert voordat het een prijsopgave ontvangt. Als de prijsopgave laat binnenkomt, heeft Slim een sterker signaal en meer tijd nodig om te verkopen. Het kan uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 2 dagen voor het einde koopt het niet meer. Slim kan ook bij herstel of een nieuw dieptepunt kopen en meer uitgeven als de koers binnen een smalle bandbreedte stijgt.",
+            "flexSells": "Slim verkoopt de hele positie. De verkoop moet het orderbedrag, de kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. De koersimpact mag niet hoger zijn dan 14%. Slim kan op een hogere koers wachten en de verkoopkans missen. In de laatste 4 dagen kan Slim onder het 48-uursgemiddelde verkopen als de positie minstens 4 dagen openstaat.",
+            "freshSells": "Slim verkoopt de hele positie. De verkoop moet het orderbedrag, de kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. De koersimpact mag niet hoger zijn dan 14%. Slim kan op een hogere koers wachten en de verkoopkans missen. Na een vertraagde aankoop controleert Slim ook in de loop van het uur de actuele koersen. Na een krachtig koersherstel of tegen het einde van de sessie kan Slim onder het 48-uursgemiddelde verkopen. Een nieuwe verkooporder kan maximaal 30 seconden lang worden ondertekend, ook als het volgende uur al is begonnen.",
+            "slowBuys": "Bij trage uitvoering koopt Slim minder vaak bij koersdalingen. Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Ook als de prijsopgave snel binnenkomt, is een sterker signaal nodig. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 4 dagen voor het einde koopt het niet meer.",
+            "timedBuys": "Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Het kan kopen als de koers in een uur met meer dan 2% daalt, na een scherpe daling even stabiel blijft of na twee dalingen van elk minstens 10% gedurende 12 uur niet verder daalt. Het kan de aankoop overslaan als de koers verandert voordat het een prijsopgave ontvangt. Als de prijsopgave laat binnenkomt, heeft Slim een sterker signaal en meer tijd nodig om te verkopen. Het kan uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 2 dagen voor het einde koopt het niet meer.",
+            "dayBuys": "Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Het kan kopen als de koers in een uur met meer dan 2% daalt, na een scherpe daling even stabiel blijft of na twee dalingen van elk minstens 10% gedurende 12 uur niet verder daalt. Het kan de aankoop overslaan als de koers verandert voordat het een prijsopgave ontvangt. Als de prijsopgave laat binnenkomt, heeft Slim een sterker signaal en meer tijd nodig om te verkopen. Het kan uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Normaal stopt Slim 2 dagen voor het einde met kopen. Na een scherpe koersdaling kan Slim de eerste aankoop doen zolang er nog meer dan 24 uur over is. Er blijft dan minder tijd over om te verkopen. Slim kan ook bij herstel of een nieuw dieptepunt kopen en meer uitgeven als de koers binnen een smalle bandbreedte stijgt. Slim kan kopen na twee dalingen of als de koers kort rond een dieptepunt blijft hangen. Slim kan ook kopen als de koers in de loop van het uur daalt.",
+            "dipBuys": "Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Het kan kopen als de koers in een uur met meer dan 2% daalt, na een scherpe daling even stabiel blijft of na twee dalingen van elk minstens 10% gedurende 12 uur niet verder daalt. Het kan de aankoop overslaan als de koers verandert voordat het een prijsopgave ontvangt. Als de prijsopgave laat binnenkomt, heeft Slim een sterker signaal en meer tijd nodig om te verkopen. Het kan uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 2 dagen voor het einde koopt het niet meer. Slim kan ook bij herstel of een nieuw dieptepunt kopen en meer uitgeven als de koers binnen een smalle bandbreedte stijgt. Slim kan kopen na twee dalingen of als de koers kort rond een dieptepunt blijft hangen. Slim kan ook kopen als de koers in de loop van het uur daalt.",
+            "watchBuys": "Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Het kan kopen als de koers in een uur met meer dan 2% daalt, na een scherpe daling even stabiel blijft of na twee dalingen van elk minstens 10% gedurende 12 uur niet verder daalt. Het kan de aankoop overslaan als de koers verandert voordat het een prijsopgave ontvangt. Als de prijsopgave laat binnenkomt, heeft Slim een sterker signaal en meer tijd nodig om te verkopen. Het kan uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 2 dagen voor het einde koopt het niet meer. Slim kan ook bij herstel of een nieuw dieptepunt kopen en meer uitgeven als de koers binnen een smalle bandbreedte stijgt. Slim kan kopen na twee dalingen of als de koers kort rond een dieptepunt blijft hangen.",
+            "watchSells": "Slim verkoopt de hele positie. De verkoop moet het orderbedrag, de kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. De koersimpact mag niet hoger zijn dan 14%. Slim kan op een hogere koers wachten en de verkoopkans missen. Na een vertraagde aankoop controleert Slim ook in de loop van het uur de actuele koersen. Na een krachtig koersherstel of tegen het einde van de sessie kan Slim onder het 48-uursgemiddelde verkopen.",
+            "timedSells": "Slim verkoopt de hele positie zodra de koers een drempel van 0 tot 5% boven het 48-uursgemiddelde bereikt of overschrijdt. Na een sterke stijging, een nieuwe piek in een volatiele markt of de eerste daling in de buurt van een piek kan het afwachten en de kans om te verkopen missen. Tegen het einde van de sessie kan Slim eerder verkopen of afwachten als de koers blijft stijgen. De verkoop moet het orderbedrag, de kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. De koersimpact mag niet hoger zijn dan 14%.",
+            "choose": "Token om tegen XOR te verhandelen",
+            "classicName": "Slim klassiek",
+            "intro": "Slim koopt {symbol} met XOR na een sterke daling en verkoopt als de prijs weer op het 48-uursgemiddelde staat.",
+            "name": "Slim",
+            "patientBuys": "Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Het kan kopen als de koers in een uur met meer dan 2% daalt, na een scherpe daling even stabiel blijft of na twee dalingen van elk minstens 10% gedurende 12 uur niet verder daalt. Het kan uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 2 dagen voor het einde koopt het niet meer.",
+            "patientSells": "Slim verkoopt de hele positie zodra de koers een drempel van 0 tot 5% boven het 48-uursgemiddelde bereikt of overschrijdt. Na een sterke stijging of de eerste daling in de buurt van een piek kan het afwachten en de kans om te verkopen missen. De verkoop moet het orderbedrag, de kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. De koersimpact mag niet hoger zijn dan 14%.",
+            "pullbackBuys": "Slim actief houdt één positie tegelijk aan. Het controleert elk uur of de koers meer dan 2% is gedaald ten opzichte van de vorige slotkoers en onder het 48-uursgemiddelde ligt. Bij sterke koersstijgingen slaat het de aankoop over. Bij een dalende trend gaat het uit van een kleiner herstel. Na een daling van minstens 10% kan het met een strengere orderlimiet uitgaan van een koers tot 15% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Orders bedragen 1 tot 8 XOR. Vanaf 2 dagen voor het einde koopt het niet meer.",
+            "recoveryBuys": "Slim actief houdt één positie tegelijk aan. Het besteedt 1 tot 8 XOR als de koers in een uur met meer dan 2% daalt en onder het 48-uursgemiddelde sluit. Na een daling van minstens 10% in de buurt van een recente piek kan het aan het begin van de sessie uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 2 dagen voor het einde koopt het niet meer.",
+            "recoverySells": "Slim actief verkoopt de hele positie zodra de koers een drempel van 0 tot 5% boven het 48-uursgemiddelde bereikt of overschrijdt. Na een stijging van minstens 15% naar een nieuwe piek kan het tot het volgende uur wachten en de kans om te verkopen missen. De verkoop moet het orderbedrag, de kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. De koersimpact mag niet hoger zijn dan 14%.",
+            "retestBuys": "Slim besteedt 1 tot 8 XOR aan één positie als de koers onder het 48-uursgemiddelde ligt. Het kan kopen als de koers in een uur met meer dan 2% daalt of als de koers een uur gelijk blijft na een daling van minstens 10% maar minder dan 15% binnen 3 uur. Het kan uitgaan van een herstel tot 30% boven het gemiddelde. De verwachte verkoopopbrengst moet het orderbedrag, de kosten en 3% extra dekken. Vanaf 2 dagen voor het einde koopt het niet meer.",
+            "retestSells": "Slim verkoopt de hele positie zodra de koers een drempel van 0 tot 5% boven het 48-uursgemiddelde bereikt of overschrijdt. Na een stijging van minstens 15% in 1 of 2 uur kan het afwachten en de kans om te verkopen missen. De verkoop moet het orderbedrag, de kosten en 3% extra dekken. Kosten van mislukte aankopen tellen niet mee. De koersimpact mag niet hoger zijn dan 14%.",
+            "risk": "Er is geen stop-loss. Herstelt de prijs niet voor het einde van de sessie, dan houdt u de token en kunt u het grootste deel van de waarde verliezen.",
+            "sells": "Slim verkoopt de hele positie in één keer, als de prijs weer op het 48-uursgemiddelde staat en de verkoop de order, alle kosten en 3% extra dekt. Een verkoop die de prijs meer dan 14% zou bewegen, moet wachten. Kosten van mislukte aankopen tellen niet mee."
+        },
         "start": "Starten",
         "startFlow": {
             "advanced": "Geavanceerd",
@@ -2179,8 +2450,43 @@
     "bridgeText": "Brug",
     "bridgeTransaction": {
         "allowToken": "Sta {AppName} toe om je {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Bridge-validators wachten minstens {seconds} seconden voordat ze een uitgaande overdracht ondertekenen.",
+            "title": "Beveiligingsvertraging"
+        },
         "approveToken": "Houd er rekening mee dat het slechts één keer nodig is om het token goed te keuren. Als uw extensie meerdere goedkeuringsverzoeken voor tokens heeft, moet u ervoor zorgen dat u alleen de laatste bevestigt en de rest afwijst.",
         "blocksLeft": "{count} blokken over...",
+        "failure": {
+            "balance": "Onvoldoende beschikbaar saldo",
+            "browser": "Deze browser kan dubbele verzendingen niet voorkomen",
+            "canceled": "De bevestiging in de wallet is geannuleerd",
+            "checkBalance": "Controleer hoeveel tokens je kunt besteden en houd genoeg over voor de netwerkvergoedingen.",
+            "checkFee": "Controleer de vermelde vergoeding. Zorg dat de wallet waarmee je betaalt voldoende tokens van het vereiste type bevat.",
+            "checkHistory": "Controleer de geschiedenis van de brug en de activiteit in je wallet. Verzend de overdracht niet opnieuw als deze nog in behandeling is of al is voltooid.",
+            "claim": "Controleer en bevestig alleen het verzoek om de tokens van deze overdracht op Ethereum te ontvangen. Verstuur de tokens niet opnieuw.",
+            "confirm": "Kies ‘Probeer opnieuw’. Controleer en bevestig daarna het verzoek in je wallet.",
+            "connection": "De netwerkverbinding is mislukt",
+            "fee": "Onvoldoende saldo voor de netwerkvergoeding",
+            "limit": "De overdrachtslimiet van de brug is bereikt",
+            "liquidity": "De brug heeft onvoldoende liquiditeit",
+            "locked": "De wallet is vergrendeld",
+            "mismatch": "De brug kon de gegevens van het claimverzoek niet verifiëren",
+            "network": "De wallet is verbonden met het verkeerde netwerk",
+            "pending": "Er staat al een verzoek open in de wallet",
+            "prompt": "Het venster voor ondertekening kon niet worden geopend",
+            "reconnect": "Ontgrendel je wallet, verbind het oorspronkelijke account opnieuw en controleer de overdracht nogmaals.",
+            "request": "Het verzoek aan de brug is mislukt",
+            "resolvePending": "Open je wallet en rond het openstaande verzoek af of sluit het. Controleer de activiteit in je wallet voordat je het opnieuw probeert.",
+            "restore": "Maak opnieuw verbinding en controleer de geschiedenis van de brug en de activiteit in je wallet voordat je het opnieuw probeert.",
+            "reverted": "Het netwerk heeft de transactie teruggedraaid",
+            "source": "Het bronnetwerk heeft de transactie geweigerd",
+            "support": "Verstuur de tokens niet opnieuw. Neem contact op met de klantenservice en vermeld de hash van de transactie of het verzoek.",
+            "switchNetwork": "Schakel over naar het netwerk dat voor deze overdracht wordt getoond en verbind je wallet opnieuw.",
+            "unknown": "Er is geen specifieke fout vastgelegd",
+            "updateBrowser": "Open Polkaswap in een bijgewerkte browser en controleer de geschiedenis van de brug voordat je het opnieuw probeert.",
+            "wait": "Wacht tot er weer capaciteit beschikbaar is en controleer de limiet van de brug opnieuw.",
+            "wallet": "Het account voor ondertekening is niet beschikbaar"
+        },
         "for": " voor ",
         "networkInfo": {
             "amount": "Bedrag",
@@ -2239,6 +2545,19 @@
         "disclaimer": "Cameratoegang is vereist voor real-time documentregistratie om fraude te voorkomen.",
         "title": "Cameratoegang toestaan in browserinstellingen"
     },
+    "burnActivity": {
+        "all": "Alle XOR-verbrandingen",
+        "campaignHistory": "Geschiedenis van de TONSWAP-campagne",
+        "count": "Verbrandingen",
+        "coverage": "Afgeronde blockchain-blokken {from}–{to}",
+        "loading": "Bevestigde tokenvernietigingsrecords laden...",
+        "rewardsUnavailable": "Beloningstoewijzingen en schattingen zijn pas beschikbaar nadat de campagnegeschiedenis is geverifieerd.",
+        "scope": "Activiteit",
+        "title": "Bevestigde XOR-verbrandingen",
+        "tonswap": "Waarvan TONSWAP",
+        "unavailable": "Bevestigde tokenvernietigingsrecords zijn niet beschikbaar.",
+        "xor": "Verbrande XOR"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Toegang tot Nexus bevestigen",
         "copySoraNetworkTxHash": "Kopieer SORA Network tx-hash",
@@ -2257,6 +2576,7 @@
             "backupInstruction": "Schrijf deze 24 Engelse woorden precies zoals weergegeven en in de juiste volgorde op. Houd ze privé en offline. Iedereen met deze woorden kan dit account beheren.",
             "backupTitle": "Schrijf 24 herstelwoorden op",
             "campaignEnded": "De SOLSWAP-burncampagne is afgelopen. Je kunt dit adres nog wel kopiëren, maar het hier niet meer gebruiken voor een burn.",
+            "chooseTargetWallet": "Kies een wallet",
             "confirmDiscard": "Woorden en adres verwijderen",
             "continue": "Doorgaan",
             "continueToAddress": "Ga verder naar het adres",
@@ -2265,6 +2585,7 @@
             "discard": "Dit account verwijderen",
             "discardTitle": "Dit onvoltooide account verwijderen?",
             "discardWarning": "De woorden en het adres worden van deze pagina verwijderd. Na het sluiten kun je ze hier niet meer herstellen.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Back-up voltooien",
             "formatWarning": "Easy Wallets kan dit SORA Nexus-account nog niet herstellen. Bewaar alle 24 woorden in de juiste volgorde en het exacte adres. Een wallet met een andere herstelmethode kan een ander adres tonen. Tegoeden die hierheen worden gestuurd, zijn mogelijk niet toegankelijk totdat compatibel herstel beschikbaar is.",
             "generate": "Een SORA Nexus-adres op het Minamoto-mainnet aanmaken",
@@ -2275,7 +2596,11 @@
             "mismatch": "De woorden komen niet overeen. Controleer uw papieren back-up en probeer het opnieuw.",
             "recoveryWarningTitle": "Voordat je een SORA Nexus-adres op het Minamoto-mainnet aanmaakt",
             "showWords": "Woorden opnieuw bekijken",
+            "soraWallet": "SORA Wallet",
             "step": "Stap {step} van 3",
+            "targetWalletBackup": "Doelwallet: {wallet}",
+            "targetWalletHelp": "Kies de wallet waarin je de 24 woorden wilt herstellen. Polkaswap kan geen SORA Nexus-accounts herstellen en heeft niet bevestigd dat een uitgebrachte walletversie dat kan. Herstel de woorden vóór het burnen in die wallet en controleer of die precies het adres toont dat je hebt bewaard. Zo niet, burn dan niet naar dat adres.",
+            "targetWalletLabel": "Doelwallet",
             "title": "Een SORA Nexus-adres op het Minamoto-mainnet aanmaken",
             "useForBurn": "Gebruiken voor SOLSWAP-burn",
             "verifyInstruction": "Voer de drie gevraagde woorden uit je opgeschreven back-up in. Deze steekproef controleert niet elk woord.",
@@ -2287,6 +2612,18 @@
         "nexusRecipientRecoveryCheck": "Ik heb dit Nexus-adres bewaard en gecontroleerd en begrijp dat ik compatibele software nodig heb om er toegang toe te krijgen.",
         "nexusRecipientRecoveryWarning": "Het verbranden van XOR is onomkeerbaar. Controleer of dit SORA Nexus-adres exact overeenkomt met het adres dat je hebt bewaard; het adres dat in de transactie is vastgelegd, kan daarna niet meer worden gewijzigd. Easy Wallets kan adressen die hier zijn aangemaakt nog niet herstellen.",
         "nexusRecipientWarning": "Uw SORA Nexus-account wordt openbaar vastgelegd in deze brandtransactie.",
+        "nexusRecovery": {
+            "addressLabel": "Opgeslagen SORA Nexus-ontvangstadres",
+            "check": "Adres controleren",
+            "clear": "Wissen",
+            "failed": "De woorden en het opgeslagen adres komen niet overeen, of de back-up is ongeldig. Controleer beide en probeer opnieuw.",
+            "intro": "Voer de 24 woorden van deze burn-tool en het exact opgeslagen ontvangstadres in. De controle draait op je apparaat en uploadt of bewaart je woorden niet. Alleen het adres wordt gecontroleerd; saldi en claims staan daar los van.",
+            "legacy": "Dit adres gebruikt de eerdere methode van Polkaswap. Polkaswap kan het niet herstellen, en een gewone wallet-import van de 24 woorden levert een ander account op. Bewaar de woorden en dit exacte adres. Gebruik dit adres niet voor nieuwe burns totdat een wallet die je hebt getest het kan openen.",
+            "matched": "Je back-up komt overeen met dit SORA Nexus-adres.",
+            "phraseLabel": "24 herstelwoorden (één spatie tussen de woorden)",
+            "standard": "Dit adres gebruikt de standaardmethode van SORA Nexus Minamoto (BIP39 met SLIP-0010). Polkaswap kan het account niet herstellen en heeft niet bevestigd dat een uitgebrachte walletversie dat kan. Herstel de woorden in je wallet en vergelijk het volledige adres voordat je erop vertrouwt.",
+            "title": "Een opgeslagen burn-adres controleren"
+        },
         "soraNetworkTxHashLabel": "SORA Netwerk tx-hash",
         "soraNexusXorLabel": "SORA Nexus XOR",
         "soraV3XorAmountTitle": "HOEVEEL {tokenSymbol} WILT U?",
@@ -2396,8 +2733,22 @@
                 "return": "Terug naar TS-campagne",
                 "dismiss": "Ontslaggids",
                 "receiptError": "Het ontvangstbewijs kon niet worden gedownload. Probeer het opnieuw. Je burnregistratie is ongewijzigd."
+            },
+            "burnMore": "Meer verbranden",
+            "more": "Zo werkt het",
+            "how": {
+                "enter": "Vul in hoeveel XOR je wilt verbranden en bekijk de TS-schatting.",
+                "burn": "Verbrand ze. De XOR zijn daarna voorgoed weg.",
+                "claim": "Claim je TS bij de lancering op tonswap.org met dezelfde wallet."
+            },
+            "steps": {
+                "sent": "Verzonden",
+                "included": "In een blok",
+                "final": "Definitief",
+                "reserved": "TS gereserveerd"
             }
-        }
+        },
+        "sent": "Verbranding verzonden. Je totalen worden bijgewerkt zodra het blok definitief is."
     },
     "buttons": {
         "chooseAToken": "Kies een token",
@@ -2410,6 +2761,108 @@
     "cancelText": "Annuleer",
     "changeAccountText": "Account wijzigen",
     "changeNetworkText": "Wijzig netwerk in portemonnee",
+    "chartStatistics": {
+        "above": "{hits} van {total} boven {value}",
+        "analysis": "Grafiekanalyse",
+        "anomalies": "Uitschieters",
+        "anomalyHint": "De grenzen liggen het gekozen veelvoud van de interkwartielafstand onder het eerste en boven het derde kwartiel van de vorige {count} waarden. Punten buiten deze grenzen worden gemarkeerd.",
+        "averageLine": "Voortschrijdend gemiddelde over 5 punten",
+        "beyondLimit": "Buiten de grens",
+        "change": "Verandering",
+        "closedHint": "Alleen verstreken intervallen in UTC tellen mee. Na een onderbreking begint een nieuw venster.",
+        "days": "{count} dagen",
+        "deviation": "Standaardafwijking",
+        "distribution": "Verdeling",
+        "downShocks": "Neerwaartse schokken",
+        "downside": "Aandeel dalingen",
+        "downsideHint": "Elke rij toont het aandeel van dalingen in de som van alle gekwadrateerde veranderingen. Bij constante waarden in het venster is het aandeel ongedefinieerd.",
+        "fees": "Kosten",
+        "fit": "Lineaire regressie",
+        "fitHint": "R² is het aandeel van de variatie dat de regressielijn verklaart.",
+        "fitted": "Geschat",
+        "flagged": "Gemarkeerd",
+        "highShift": "Hogere volatiliteit",
+        "horizontal": "Horizontale as",
+        "hours": "{count} uur",
+        "insufficient": "Geen volledig venster. Probeer een korter venster of een andere maatstaf.",
+        "joint": "Gezamenlijke schokken",
+        "jointExpected": "Verwacht",
+        "jointHint": "Elke verandering wordt vergeleken met de vorige RMS van de eigen maatstaf. Alleen intervallen met beide referentiewaarden tellen mee. Bij een positieve verschuiving wordt de tweede maatstaf op een later tijdstip gemeten.",
+        "jointMissing": "Kies twee maatstaven met overlappende historische gegevens en even lange intervallen.",
+        "lift": "Lift",
+        "liftHint": "De lift is het aantal gezamenlijke schokken gedeeld door het verwachte aantal bij onafhankelijkheid. Een waarde boven 1 betekent meer gezamenlijke schokken dan verwacht.",
+        "limits": "Grenzen",
+        "linearHint": "Pearson meet het lineaire verband op een schaal van −1 tot +1.",
+        "linearScale": "Lineair",
+        "linked": "Grafieken koppelen",
+        "linkHint": "Vergelijk de waarden van hetzelfde uur of dezelfde dag in de verschillende grafieken.",
+        "logScale": "Log",
+        "logScaleHint": "De logaritmische schaal drukt grote veranderingen samen en behoudt het plus- of minteken. Waarden en grenzen blijven in de oorspronkelijke eenheden.",
+        "longestRuns": "Langste reeksen",
+        "lowerLimit": "Onder",
+        "lowShift": "Lagere volatiliteit",
+        "madHint": "De aangepaste Z-score vergelijkt het huidige niveau met de vorige {count} meetwaarden. Scores boven +3,5 of onder −3,5 worden gemarkeerd. Als de mediaan van de absolute afwijkingen van de mediaan nul is, is de score ongedefinieerd.",
+        "mean": "Gemiddelde",
+        "median": "Mediaan",
+        "modifiedZ": "Aangepaste Z-score",
+        "moveHint": "De lijnen tonen de omvang van de beweging als veelvoud van de vorige RMS. Open cirkels markeren schokken waarbij de vorige RMS nul was.",
+        "moveSize": "Omvang beweging",
+        "nextFlag": "Volgende uitschieter",
+        "noBaseline": "Te weinig eerdere gegevens",
+        "noWindow": "Er is geen volledig venster met variatie in beide grafieken. Probeer een korter venster of een ander paar.",
+        "observations": "Waarnemingen",
+        "observed": "Waargenomen",
+        "offset": "Tijdsverschuiving",
+        "oneDay": "1 dag",
+        "oneHour": "1 uur",
+        "otherMoves": "Overige bewegingen",
+        "outside": "{hits} van {total} buiten het bereik {lower} – {upper}",
+        "p90": "90e percentiel",
+        "paired": "Gedeelde intervallen",
+        "pairMissing": "Kies grafieken met hetzelfde interval en minstens drie gedeelde meetmomenten waarbij de waarden in beide reeksen variëren.",
+        "pairNote": "Alleen verstreken uren of dagen in UTC met beide meetwaarden tellen mee. Een correlatie wijst niet per se op een oorzakelijk verband.",
+        "peak": "Piek",
+        "pearson": "Pearson r",
+        "perDay": "per dag",
+        "perHour": "per uur",
+        "phiHint": "φ meet de correlatie tussen de twee schokindicatoren. Een patroon in de tijd bewijst geen oorzakelijk verband.",
+        "priorRms": "Vorige RMS",
+        "priorSigma": "Vorige σ",
+        "rank": "Rang",
+        "rankHint": "Spearman vergelijkt rangnummers en kent gelijke waarden het gemiddelde rangnummer toe.",
+        "rankWindowsHint": "Elke rij toont de rang van de volatiliteit ten opzichte van andere even lange vensters in deze periode. Gelijke waarden krijgen dezelfde rang.",
+        "recentSigma": "Recente σ",
+        "relationships": "Verbanden",
+        "rmse": "Wortel van de gemiddelde kwadratische fout",
+        "rolling": "Voortschrijdende correlatie",
+        "rollingHint": "Elk punt vergelijkt de laatste {count} intervallen, inclusief het huidige. Bij ontbrekende gegevens of constante waarden is de correlatie ongedefinieerd.",
+        "runHint": "De lengte van een reeks is het aantal opeenvolgende vergelijkingen dat in dezelfde richting is gemarkeerd. Als de vorige σ nul is, is de verhouding ongedefinieerd.",
+        "sameDirection": "Zelfde richting",
+        "sampleNote": "Alleen de weergegeven waarnemingen tellen mee. Ze wegen allemaal even zwaar, ook die uit onvolledige intervallen.",
+        "scatter": "Spreidingsdiagram",
+        "shiftHint": "Elke lijn meet de spreiding van {count} opeenvolgende veranderingen. De stippellijn gebruikt het vorige venster. Een verschuiving begint als de volatiliteit van het ene venster groter is dan die van het andere maal de gekozen factor.",
+        "shifts": "Verschuivingen",
+        "shockHint": "De eerste {count} veranderingen bepalen het kwadratisch gemiddelde (RMS). Elke nieuwe stijging of daling wordt gemarkeerd als de omvang het gekozen veelvoud van de vorige RMS overschrijdt. Het kwadraat van de verandering krijgt daarna een gewicht van 1/{count}.",
+        "shocks": "Schokken",
+        "shockShare": "Aandeel schokken",
+        "shockShareHint": "De banden tonen de bijdrage van elke groep aan het huidige gewogen gemiddelde van de gekwadrateerde veranderingen. Na een onderbreking in de gegevens begint de berekening opnieuw.",
+        "sigmaRatio": "Volatiliteitsverhouding",
+        "slope": "Helling",
+        "spearman": "Spearman ρ",
+        "strongest": "Grootste afwijkingen",
+        "trendHint": "De lijn toont de lineaire trend over de gedeelde intervallen. De breedte van de gearceerde band aan elke kant van de lijn is gelijk aan de wortel van de gemiddelde kwadratische fout.",
+        "trends": "Trends",
+        "upperLimit": "Boven",
+        "upShocks": "Opwaartse schokken",
+        "variation": "Variatiecoëfficiënt",
+        "vertical": "Verticale as",
+        "volatility": "Volatiliteit",
+        "volatilityHint": "σ meet de spreiding van de laatste {count} veranderingen. Bij een beginwaarde van nul is de procentuele verandering ongedefinieerd.",
+        "volatilityRank": "Volatiliteitspercentiel",
+        "volume": "Handelsvolume",
+        "window": "Venster",
+        "zScore": "Z-score"
+    },
     "closeText": "Sluit",
     "code": {
         "allowanceError": "Controleer de beschikbaarheid van je camera en browserrechten om deze te gebruiken",
@@ -3142,6 +3595,7 @@
     "networkFeeText": "Netwerkvergoeding",
     "networkFeeTooltipText": "Netwerkvergoeding wordt gebruikt om de groei en stabiele prestaties van het {Sora}-systeem te garanderen.",
     "networkStatisticsText": "Netwerkstatistieken",
+    "networkVerifiedDays": "Geverifieerde dagen in het archief",
     "newAccountsText": "Nieuwe rekeningen",
     "nextText": "Volgende",
     "noDataText": "Geen informatie",
@@ -3472,6 +3926,7 @@
         "Explore/Tokens": "Tokens",
         "ForAgents": "Voor agenten",
         "OrderBook": "Handel",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Polkamarkt",
         "Pool": "pool",
         "Rewards": "Beloningen",
@@ -3489,6 +3944,7 @@
     "pairIsNotCreated": "Tokenpaar is niet aangemaakt",
     "points": {
         "accountsText": "{amount} accounts",
+        "activityGuide": "Punten activiteiten",
         "bridgeVolume": "Brugvolume",
         "complete": "Voltooid | Voltooien",
         "currently": "Momenteel",
@@ -3510,6 +3966,7 @@
             "titleProgress": "Bestuur",
             "titleTask": "Vergrendel XOR in governance-stemmen"
         },
+        "historyRequirement": "Accountpunten en voortgang vereisen een geverifieerde accountgeschiedenis.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Los KUSD-schuld af tijdens liquidaties of het sluiten van posities",
             "titleProgress": "Kensetsu-volume",
@@ -3545,6 +4002,7 @@
             "titleProgress": "Orderboek",
             "titleTask": "Maak limietorders aan"
         },
+        "personalUnavailable": "Uw punten en voortgang zijn pas beschikbaar nadat uw accountgeschiedenis kan worden geverifieerd.",
         "progress": "Voortgang",
         "referralRewards": {
             "descriptionTask": "Verwijs accounts via het verwijzingssysteem",
@@ -3695,7 +4153,11 @@
             "subtitle": "{count} markten komen overeen met de huidige filters",
             "title": "Markten",
             "trending": "Volume",
-            "viewMarket": "Markt bekijken"
+            "viewMarket": "Markt bekijken",
+            "all": "Alle markten",
+            "onlyOpen": "Dit is nu de enige open markt.",
+            "closesAround": "Sluit rond {date}",
+            "closed": "Gesloten markten"
         },
         "metrics": {
             "closeBlock": "Sluit blok",
@@ -3736,7 +4198,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "PNG downloaden",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3744,10 +4206,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Afbeelding delen",
+            "telegram": "Link delen via Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Link delen op X"
         },
         "sparkline": {
             "ariaLabel": "JA {yes} / NEE {no}",
@@ -3755,7 +4218,7 @@
         },
         "status": {
             "active": "Actief",
-            "closed": "Closed",
+            "closed": "Gesloten",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -3817,11 +4280,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Jouw aandelen"
+            "yourShares": "Jouw aandelen",
+            "pricePerShare": "{price} per aandeel",
+            "ifRight": "Je krijgt als {outcome} wint",
+            "ifRightNote": "Schatting. Latere transacties veranderen dit.",
+            "getKusd": "{symbol} kopen",
+            "reportInstead": "Is de uitslag al bekend? Meld het"
         },
         "units": {
             "bytes": "bytes",
             "shares": "aandelen"
+        },
+        "how": {
+            "choose": "Kies een vraag over de toekomst.",
+            "pick": "Kies {yes} of {no} en betaal met {symbol}. Je kunt weer verkopen voordat de markt sluit.",
+            "paid": "Als je gelijk hebt, deel je de {symbol} van de markt met iedereen die ook gelijk had.",
+            "title": "Zo werkt het"
+        },
+        "future": {
+            "caption": "Elke lijn is één mogelijke toekomst. {count} van de 100 eindigen in {outcome}.",
+            "unknown": "De kansen voor deze markt zijn nog niet beschikbaar.",
+            "pick": "Kies {outcome}"
+        },
+        "history": {
+            "title": "Kans in de tijd"
         }
     },
     "pool": {
@@ -4118,15 +4600,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Claim beloningen",
-            "confirm": "Bevestig het uitzetten",
-            "more": "Zet meer in",
-            "remove": "Staak verwijderen",
+            "claim": "Beloningen claimen",
+            "confirm": "Staking bevestigen",
+            "more": "Meer staken",
+            "remove": "Unstaking starten",
             "withdraw": "Opnemen"
         },
         "allWithdrawsDialog": {
-            "information": "Zodra u tokens ongedaan maakt, is er een verplichte periode van zeven dagen. Na deze periode worden uw tokens niet automatisch teruggestuurd naar uw portemonnee. U moet het proces voltooien door uw tokens handmatig in te trekken.",
-            "title": "Niet-uitzettende activiteit"
+            "information": "Neem je {XOR} na afloop van de wachttijd op om ze terug te zetten in je wallet.",
+            "title": "Opnameschema"
         },
         "claimRewardsDialog": {
             "checkRewards": "Controleer beloningen per tijdperk en validator",
@@ -4137,30 +4619,34 @@
             "controllerAccount": "Controller-account"
         },
         "info": {
-            "minimumStake": "Minimale inzet",
+            "minimumStake": "Minimumbedrag voor staking",
             "nominators": "Nominatoren",
             "rewarded": "Beloond",
             "rewardToken": "Beloningstoken",
-            "selectedValidators": "Geselecteerde validatoren",
+            "selectedValidators": "Geselecteerde validators",
             "stakingBalance": "Balans uitzetten",
-            "totalLiquidityStaked": "Totale liquiditeitsinzet",
-            "unstaking": "Niet uitzetten",
-            "unstakingPeriod": "Onverzettelijke periode",
-            "validators": "Validatoren"
+            "totalLiquidityStaked": "Totale waarde in staking",
+            "unstaking": "In de wachttijd",
+            "unstakingPeriod": "Wachttijd voor opname",
+            "validators": "Validators"
         },
         "newStake": {
-            "title": "Begin met uitzetten"
+            "title": "Beginnen met staken"
         },
         "overview": {
-            "description": "Zet {XOR} tokens in op {Sora} Network als nominator om transacties te valideren en {VAL} token beloningen te verdienen.",
-            "title": "{Sora} Uitzetten"
+            "description": "Kies validators en stake {XOR} om beloningen in {VAL} te verdienen.",
+            "disconnected": "Account niet verbonden",
+            "empty": "Geen {XOR} gestaket",
+            "ready": "Klaar voor opname",
+            "title": "Staking op {Sora} v2",
+            "unavailable": "Stakingsaldo niet beschikbaar"
         },
         "pendingRewardsDialog": {
             "information": "Validators betalen de beloningen elke 2-5 dagen uit. U kunt ze echter zelf uitbetalen, vooral als de beloningen bijna verlopen, maar u betaalt wel de kosten.",
             "noPendingRewards": "Er zijn geen lopende beloningen",
             "noSelectedRewards": "Selecteer beloningen",
             "payout": "Uitbetaling",
-            "title": "Beloningen in behandeling"
+            "title": "Openstaande beloningen"
         },
         "selectedValidators": "{count} ( {Max} {max} )",
         "selectValidatorsMode": {
@@ -4188,7 +4674,7 @@
             "next": "Volgende",
             "recommended": "Aanbevolen validatoren",
             "save": "Wijzigingen opslaan",
-            "select": "Selecteer validatoren",
+            "select": "Validators selecteren",
             "selected": "{selected} / {total} geselecteerd",
             "tooManyValidators": "Te veel validators geselecteerd ( {Max} {max} )"
         },
@@ -4243,15 +4729,15 @@
             "return": "Opbrengst",
             "search": "Zoekopdracht...",
             "selectAll": "Selecteer alles",
-            "staked": "Uitgezet",
+            "staked": "Gestaket",
             "stakedTooltip": "Totale XOR-inzet bij deze validator, inclusief de eigen inzet van de validator en de genomineerde inzet"
         },
         "withdraw": {
             "beingWithdrawn": "Teruggetrokken zijn",
             "countdownLeft": "nog",
-            "nextWithdrawal": "Volgende terugtrekking",
-            "seeAll": "Alles zien",
-            "withdrawable": "Opneembaar"
+            "nextWithdrawal": "Volgende opname",
+            "seeAll": "Alles bekijken",
+            "withdrawable": "Beschikbaar voor opname"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Toon alle opnames",
@@ -4263,6 +4749,7 @@
     "swap": {
         "confirmSwap": "Swap bevestigen",
         "errorFetching": "Fout bij het ophalen van de gegevens",
+        "fiatValueChange": "Waardeverandering in fiatgeld",
         "insufficientAmount": "Onvoldoende {tokenSymbol} hoeveelheid",
         "insufficientLiquidity": "Onvoldoende liquiditeit",
         "liquidityProviderFee": "Vergoeding voor liquiditeitsverschaffer",
@@ -4279,7 +4766,9 @@
     },
     "swapText": "Verwisselen",
     "tokens": {
-        "assetId": "Asset-ID"
+        "assetId": "Asset-ID",
+        "assetOrder": "Eerst native tokens op asset-ID, daarna de overige tokens op symbool",
+        "rowOrderHint": "De rijnummers volgen de huidige sortering. Kies # om eerst native tokens op asset-ID te tonen en daarna de overige tokens op symbool."
     },
     "tooltips": {
         "accounts": "Accounts zijn digitale adressen die de activa van de gebruiker op het netwerk bevatten. Elk account is gekoppeld aan een uniek openbaar adres en een privésleutel waarmee de gebruiker toegang heeft tot zijn activa en deze kan beheren.",
@@ -4292,6 +4781,17 @@
         "tvl": "{TVL} staat voor Total Value Locked. Het vertegenwoordigt tokens die in de pools zijn opgesloten in het equivalent van de dollar.",
         "velocity": "Tokensnelheid is het aantal keren dat token gemiddeld van account wisselt gedurende een periode (maand). Het geeft het niveau van handelsactiviteit en liquiditeit aan.",
         "volume": "Volume verwijst naar de totale hoeveelheid activa die gedurende een bepaalde periode op het netwerk is verhandeld of uitgewisseld. Het volume is een belangrijke maatstaf voor het meten van de liquiditeit en de algehele activiteit van het netwerk."
+    },
+    "tradeChart": {
+        "avgBuy": "Gem. aankoop",
+        "avgClose": "Gem. slotkoers",
+        "avgSell": "Gem. verkoop",
+        "buy": "Koop",
+        "closeHint": "Gemiddelde van de zichtbare slotkoersen.",
+        "entry": "Instap",
+        "mySwaps": "Mijn swaps",
+        "scope": "De instap is de eerste aankoop in je laatste 100 geïndexeerde swaps voor dit paar. De gemiddelde aankoop- en verkoopprijzen zijn gewogen naar hoeveelheid.",
+        "sell": "Verkoop"
     },
     "transaction": {
         "amount": "@:amountText",
@@ -4711,28 +5211,35 @@
             "reserved": "ETH bewaard voor geschatte netwerkkosten",
             "charge": "Jij betaalt",
             "bridge": "Conservatief bedrag van DAI voor de brug",
+            "bridgeEth": "Naar SORA verzonden ETH",
             "convert": "ETH beschikbaar voor conversie",
             "provider": "Kosten van de kaartaanbieder zijn inbegrepen in het budget van USD",
             "conversionFee": "Kosten voor conversieprovider",
             "conversionGas": "Conversie gasreserve",
             "details": "Zie het tariefoverzicht",
             "bridgeGas": "DAI goedkeuring en overbruggingsgasreserve",
+            "bridgeEthGas": "Gasreserve voor de overdracht via de brug",
             "bridgeFee": "Aparte DAI overbruggingsvergoeding",
             "reserveExplanation": "Netwerkreserves gebruiken actuele tariefgegevens met een marge. Ze zijn afkomstig van de met een kaart gefinancierde ETH; Voor deze schatting is geen bestaand ETH-saldo vereist. Ongebruikte reserves blijven in uw Ethereum-portemonnee.",
             "bridgeExplanation": "Voor de normale inkomende DAI-overboeking gelden geen afzonderlijke DAI-kosten. Ethereum-goedkeuring en overdrachtsgas zijn hierboven gereserveerd; bridge-timing en latere kosten kunnen veranderen.",
+            "bridgeEthExplanation": "Voor de ETH-overdracht naar SORA geldt geen aparte brugvergoeding. Het Ethereum-gas ervoor is hierboven gereserveerd; de timing van de brug kan veranderen.",
             "nativeSwapFee": "SORA swapvergoeding gereserveerd voor XOR output",
             "limits": "Deze controle vervalt na 30 seconden. Beschikbaarheid van de kaart, de definitieve offerte van de aanbieder en latere portemonneebeoordelingen zijn nog steeds van toepassing. Kaartverwerking kan langer duren dan deze schatting, dus prijzen en kosten worden vóór elke transactie opnieuw gecontroleerd; levering wordt door deze schatting niet gegarandeerd.",
             "existing": "Bestaande portemonnee ETH, uitgesloten van dit budget",
             "nativeTsFees": "SORA ruil- en brandkosten gereserveerd voor XOR uitvoer",
+            "priceImpact": "Prijsimpact van de wissel op SORA",
             "refresh": "Vernieuw de kostencontrole",
             "errors": {
                 "wallet": "Verbind de beoogde Ethereum- en SORA-accounts op het hoofdnet en vernieuw vervolgens deze controle.",
                 "simulation": "We konden deze conversie niet simuleren voor uw account. Ververs voordat u betaalt; er is geen transactie verzonden.",
                 "budget": "Er blijft voor dit kaartbudget niet genoeg ETH over na de geschatte conversie- en overbruggingskosten. Controleer het bedrag voordat u betaalt.",
+                "budgetEth": "Er blijft voor dit kaartbudget niet genoeg ETH over na het geschatte gas voor de brug. Controleer het bedrag voordat u betaalt.",
                 "gas": "De huidige Ethereum-netwerkkosten zijn niet beschikbaar. Vernieuw voordat u betaalt.",
                 "provider": "De kaartaanbieder kon dit exacte budget van USD niet opgeven. Ververs of bekijk het bedrag voordat u betaalt.",
                 "liquidity": "De resterende DAI kan momenteel niet voldoen aan de oorspronkelijke liquiditeits- en kostencontrole van XOR. Controleer het bedrag of vernieuw het voordat u betaalt.",
+                "liquidityEth": "De ETH die op SORA aankomt, kan momenteel niet voldoen aan de liquiditeits- en kostencontrole van XOR. Controleer het bedrag of vernieuw voordat u betaalt.",
                 "bridge": "De inkomende DAI-brug of de huidige kostencontrole zijn niet beschikbaar. Vernieuw voordat u betaalt.",
+                "bridgeEth": "De ETH-brug naar SORA of de huidige kostencontrole zijn niet beschikbaar. Vernieuw voordat u betaalt.",
                 "conversion": "De conversie van ETH naar DAI kan momenteel niet worden geverifieerd binnen de prijsimpactlimiet van 5%. Vernieuw voordat u betaalt.",
                 "expired": "Deze kostencontrole is verlopen. Vernieuw voordat u betaalt."
             },
@@ -4986,7 +5493,7 @@
         "walletsDescription": "Uw XOR wordt bewaard in deze SORA portemonnee. Houd toegang ertoe en bescherm uw herstelinformatie.",
         "claimWallet": "SORA ontvangende portemonnee",
         "createClaimWallet": "Maak of koppel uw SORA portemonnee",
-        "swapDescription": "Uw DAI-bedrag is ingevuld. Bekijk de meest recente offerte en netwerkkosten om XOR in uw SORA-portemonnee te ontvangen.",
+        "swapDescription": "Uw {asset}-bedrag is ingevuld. Bekijk de meest recente offerte en netwerkkosten om XOR in uw SORA-portemonnee te ontvangen.",
         "initialEstimate": "Initiële schatting · vernieuwd vóór de ruil",
         "receivingNotice": "XOR wordt afgeleverd in uw SORA portemonnee. U kunt het vasthouden, verzenden of gebruiken nadat de ruil is bevestigd.",
         "receivedTitle": "XOR ontvangen",
@@ -4998,7 +5505,7 @@
         "swapReceived": "Wissel bevestigd. XOR is ontvangen door uw SORA portemonnee.",
         "existingXor": "Bekijk bestaande XOR in mijn portemonnee",
         "routes": {
-            "card": "Kaart → ETH op Ethereum → DAI → overboeken naar SORA → XOR in uw portemonnee. Vereist Ethereum- en SORA-portemonnees. MoonPay controleert de geschiktheid, identiteitscontroles, minimumbedragen en definitieve vergoedingen.",
+            "card": "Kaart → ETH op Ethereum → overboeken naar SORA → ETH wisselen voor XOR in je portemonnee. Alleen een SORA-portemonnee is nodig: een tijdelijke Ethereum-portemonnee op deze pagina verzendt de ETH namens je naar SORA. MoonPay controleert de geschiktheid, identiteitscontroles, minimumbedragen en definitieve vergoedingen.",
             "ethereum": "ETH of USDT op Ethereum mainnet → DAI → overboeken naar SORA → XOR in uw portemonnee. Bestaande Ethereum DAI slaat de conversie over. Bewaar ETH voor netwerkkosten.",
             "ton": "Native TON heeft eerst een externe TON-naar-USDT-wissel nodig. USDT op TON → ETH op Ethereum via Symbiosis → DAI → overboeken naar SORA → XOR in uw portemonnee. De provider verzorgt de TON-overdracht en het herstel ervan. Bewaar TON en ETH voor netwerkkosten.",
             "sora": "DAI in uw SORA portemonnee → wissel naar XOR. De schatting houdt rekening met de swapvergoeding van SORA."
@@ -5014,6 +5521,7 @@
             "xorBudget": "XOR staat al in uw SORA portemonnee",
             "cardEth": "MoonPay schat momenteel dat {eth} ETH is afgeleverd. Bewaar wat ETH voor gas; Als u dit aan vergoedingen besteedt, wordt het uiteindelijke bedrag van XOR verlaagd.",
             "method": "Dit is een indicatief plan, dat elke 30 seconden wordt vernieuwd. Schattingen omvatten een conservatieve conversie- en slippagebuffer. Providerbedragen, gas en tarieven kunnen vóór de definitieve beoordeling worden gewijzigd.",
+            "impact": "Huidige {asset} → XOR prijsimpact: {impact}%. De limiet is {limit}%.",
             "notice": "Deze route verwerft XOR op het SORA hoofdnet. Controleer elke transactie voordat u ondertekent.",
             "reason": {
                 "fees-insufficient": "Dit bedrag zou na de swapvergoeding geen XOR besteedbaar zijn. Probeer een grotere hoeveelheid.",
@@ -5025,7 +5533,8 @@
             "allowed": "Deze schatting voldoet aan de prijsimpactlimiet en laat XOR na de geschatte swapvergoeding over. Tarieven en vergoedingen kunnen veranderen.",
             "feeReserve": "Geschatte swapvergoeding: {fees} XOR. Conservatief besteedbaar bedrag: {spendable} XOR.",
             "feesUnavailable": "Wachten op de huidige swapvergoeding van SORA mainnet.",
-            "feesInsufficient": "Dit bedrag zou na de swapvergoeding geen XOR besteedbaar zijn. Verhoog het bedrag van DAI en controleer het opnieuw; het moet ook binnen de prijsimpactlimiet van 5% blijven."
+            "feesInsufficient": "Dit bedrag zou na de swapvergoeding geen XOR besteedbaar zijn. Verhoog het bedrag van DAI en controleer het opnieuw; het moet ook binnen de prijsimpactlimiet van 15% blijven.",
+            "blocked": "De prijsimpact is groter dan 15%. Probeer een kleiner bedrag of wacht op meer liquiditeit."
         },
         "return": "Terug naar kopen XOR",
         "resumeTitle": "Ga door met kopen XOR",
@@ -5060,25 +5569,134 @@
             "useUsdt": "In plaats daarvan met USDT betalen",
             "next": "Wat er nu gebeurt",
             "steps": {
+                "walletsCard": "Koppel een SORA-wallet. Op het volgende scherm kun je er een aanmaken. Je hebt geen Ethereum-wallet nodig.",
                 "walletsEthereum": "Koppel een Ethereum-wallet, zoals MetaMask, en een SORA-wallet. Op het volgende scherm kun je een SORA-wallet aanmaken.",
                 "walletSora": "Koppel je SORA-wallet.",
                 "walletsTon": "Koppel je TON-, Ethereum- en SORA-wallets.",
-                "card": "Betaal met je kaart bij MoonPay. MoonPay stuurt ETH naar je Ethereum-wallet.",
+                "card": "Betaal met je kaart bij MoonPay. MoonPay stuurt ETH naar een tijdelijke portemonnee op deze pagina.",
                 "ton": "Verplaats je USDT van TON naar Ethereum in de app van de aanbieder.",
                 "convert": "Keur in je Ethereum-wallet de wissel naar DAI en de overdracht naar SORA goed.",
+                "sendCard": "Deze pagina verzendt namens je de ETH naar SORA.",
                 "transfer": "Keur in je Ethereum-wallet de overdracht van je DAI naar SORA goed.",
                 "swap": "Keur in je SORA-wallet de wissel naar XOR goed. Je XOR komt in die wallet aan."
             },
             "stepsNote": "Er wordt niets verzonden totdat je het goedkeurt. Overdrachten tussen netwerken kunnen enkele minuten duren.",
+            "stepsNoteCard": "Er wordt niets afgeschreven totdat je bij MoonPay betaalt. Overdrachten tussen netwerken kunnen enkele minuten duren.",
             "otherWays": "Andere manieren om te betalen:",
             "inProgress": "Je hebt een lopende aankoop: {amount}."
         },
         "card": {
-            "description": "Betaal met je kaart bij MoonPay. MoonPay stuurt ETH naar je Ethereum-wallet en de volgende stappen maken er XOR van.",
+            "description": "Betaal met je kaart bij MoonPay. MoonPay stuurt ETH naar het Ethereum-adres hieronder en de volgende stappen maken er XOR van.",
             "copy": "Kopieer je Ethereum-adres:",
             "paste": "Open MoonPay. Als om een walletadres wordt gevraagd, plak dan dit adres. Gebruik niet je SORA-adres.",
             "return": "Rond de betaling af bij MoonPay en kom daarna terug naar deze pagina.",
             "open": "Adres kopiëren en MoonPay openen"
+        },
+        "run": {
+            "title": "Je aankoop",
+            "temporaryMode": "Een tijdelijke portemonnee op deze pagina ontvangt de ETH en ondertekent de Ethereum-stappen voor je.",
+            "ownMode": "Je Ethereum-wallet vraagt je om elke Ethereum-stap te bevestigen.",
+            "steps": {
+                "pay": {
+                    "title": "Met kaart betalen",
+                    "detail": "Controleer het bedrag hieronder en betaal daarna bij MoonPay."
+                },
+                "receive": {
+                    "title": "MoonPay stuurt ETH",
+                    "detail": "Wachten op MoonPay. Dit duurt meestal een paar minuten, soms langer.",
+                    "detailSaved": "Wachten op MoonPay. Dit duurt meestal een paar minuten, soms langer. Je kunt deze pagina sluiten; de aankoop gaat verder als je terugkomt."
+                },
+                "send": {
+                    "title": "{asset} naar SORA verzenden",
+                    "detail": "Deze pagina ondertekent de overdracht.",
+                    "detailOwn": "Bevestig de overdracht in je Ethereum-wallet."
+                },
+                "arrive": {
+                    "title": "{asset} komt aan op SORA",
+                    "detail": "De brug heeft meestal enkele minuten nodig."
+                },
+                "swap": {
+                    "title": "{asset} wisselen voor XOR",
+                    "detail": "Bevestig de wissel hieronder in je SORA-wallet."
+                }
+            },
+            "done": "De XOR staat in je SORA-wallet.",
+            "failures": {
+                "wallet": "De aankoopportemonnee kon niet worden geopend. Probeer het opnieuw.",
+                "vault": "De aankoopportemonnee die in deze browser is opgeslagen, kon niet worden geopend. Herstel hem met de bijbehorende herstelzin.",
+                "liquidity": "De XOR-markt op SORA kan dit bedrag nu niet aan. Probeer het later opnieuw.",
+                "bridge": "De overdracht naar SORA is gestopt. Probeer het opnieuw."
+            },
+            "retry": "Opnieuw proberen",
+            "wallet": "Aankoopportemonnee",
+            "savedFunds": "Een eerdere tijdelijke portemonnee bevat nog {amount}.",
+            "useSaved": "Aankoop ermee afronden",
+            "notSaved": "Deze browser laat de pagina de aankoopportemonnee niet opslaan. Bewaar de herstelzin ervan voordat je betaalt.",
+            "walletNote": "Kaartbetalingen gebruiken een tijdelijke Ethereum-portemonnee op deze pagina, dus je hebt alleen een SORA-wallet nodig.",
+            "ownWallet": "Liever mijn eigen Ethereum-wallet gebruiken"
+        }
+    },
+    "temporaryWallet": {
+        "offerTitle": "Geen Ethereum-portemonnee? Gebruik een tijdelijke",
+        "offerText": "Hij wordt op deze pagina aangemaakt en blijft bestaan tot je het tabblad sluit. MoonPay stuurt je ETH ernaartoe en je keurt hier elke volgende stap goed.",
+        "create": "Tijdelijke portemonnee aanmaken",
+        "restore": "Tijdelijke portemonnee herstellen",
+        "backupTitle": "Bewaar je herstelzin",
+        "backupText": "Deze portemonnee bestaat alleen in dit browsertabblad. Als het tabblad sluit voordat je geld SORA bereikt, zijn deze 12 woorden de enige manier om het terug te krijgen.",
+        "privateWarning": "Iedereen met deze woorden kan het geld uit deze portemonnee halen. Deel ze met niemand.",
+        "phrase": "Herstelzin",
+        "address": "Portemonnee-adres",
+        "copyPhrase": "Zin kopiëren",
+        "copied": "Gekopieerd",
+        "download": "Downloaden als bestand",
+        "confirmSaved": "Ik heb de herstelzin bewaard.",
+        "use": "Deze portemonnee gebruiken",
+        "cancel": "Annuleren",
+        "restoreTitle": "Tijdelijke portemonnee herstellen",
+        "restoreText": "Voer de herstelzin in van een tijdelijke portemonnee die je op deze pagina hebt aangemaakt.",
+        "restoreWarning": "Voer hier niet de herstelzin van je hoofdportemonnee in.",
+        "restoreAction": "Portemonnee herstellen",
+        "invalidPhrase": "Deze woorden vormen geen geldige herstelzin. Controleer de spelling en de volgorde.",
+        "openTitle": "Je tijdelijke portemonnee is nog open",
+        "useAgain": "Opnieuw gebruiken",
+        "showPhrase": "Herstelzin tonen",
+        "hidePhrase": "Herstelzin verbergen",
+        "close": "Tijdelijke portemonnee sluiten",
+        "closeWarning": "Deze portemonnee bevat nog {amount}. Zonder de herstelzin ben je dat geld kwijt als je de portemonnee sluit.",
+        "closeWarningUnknown": "Het saldo kon niet worden gecontroleerd. Als er nog geld in deze portemonnee staat, heb je de herstelzin nodig om het terug te krijgen.",
+        "closeConfirm": "Toch sluiten",
+        "keepOpen": "Open laten",
+        "connectFailed": "De tijdelijke portemonnee kon geen verbinding maken. Probeer het opnieuw.",
+        "active": "Tijdelijke portemonnee op deze pagina",
+        "keepPageOpen": "Je gebruikt een tijdelijke portemonnee. Houd deze pagina open tot je overdracht naar SORA is verzonden. Als de pagina sluit, herstel de portemonnee dan met de bijbehorende herstelzin.",
+        "leftover": "Na de netwerkkosten blijft er meestal ETH over. Die staat in deze portemonnee. Om die later te gebruiken, importeer je de herstelzin in een willekeurige portemonnee-app voor Ethereum.",
+        "file": {
+            "title": "Tijdelijke Ethereum-portemonnee van Polkaswap",
+            "created": "Aangemaakt",
+            "path": "Afleidingspad",
+            "help": "Om deze portemonnee later te openen, importeer je de herstelzin in een portemonnee-app voor Ethereum zoals MetaMask, of gebruik je “Tijdelijke portemonnee herstellen” op de pagina Koop XOR van Polkaswap."
+        },
+        "request": {
+            "title": "Tijdelijke portemonnee",
+            "convert": "{amount} ETH wisselen voor minstens {minimum} DAI",
+            "allowBridge": "De SORA-brug {amount} DAI laten verplaatsen",
+            "allowBridgeAll": "De SORA-brug elk bedrag aan DAI uit deze portemonnee laten verplaatsen",
+            "bridge": "{amount} DAI naar SORA verzenden",
+            "bridgeEth": "{amount} ETH naar SORA verzenden",
+            "send": "{amount} ETH verzenden",
+            "contract": "Contract aanroepen",
+            "from": "Van",
+            "to": "Naar",
+            "soraAccount": "SORA-account",
+            "otherSoraAccount": "Dit SORA-account is niet het account dat met Polkaswap is verbonden. Kies alleen “Goedkeuren” als je echt geld naar dit account wilde sturen.",
+            "value": "Verzonden ETH",
+            "fee": "Netwerkkosten",
+            "feeValue": "ongeveer {estimate} ETH, maximaal {max} ETH",
+            "feeIncreased": "De netwerkkosten zijn gestegen. Controleer de nieuwe kosten en keur daarna opnieuw goed.",
+            "note": "Er wordt niets verzonden totdat je goedkeurt.",
+            "approve": "Goedkeuren",
+            "reject": "Afwijzen",
+            "sending": "Verzenden…"
         }
     }
 }

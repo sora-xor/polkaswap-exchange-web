@@ -1,0 +1,84 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -24,8 +24,8 @@
+   compareContinuation, settledClock, forecastMs, type ClockHistory, type ContinuationEvent,
+ } from '@/../scripts/bots/smart-continuation-rule';
+ import { openingSize } from '@/../scripts/bots/smart-opening-size';
+-import { timingSizes, timingCapacity } from '@/../scripts/bots/smart-timing-capacity';
+-import { timingOrder } from '@/../scripts/bots/smart-timing-rule';
++import { timingSizes } from '@/../scripts/bots/smart-timing-capacity';
++import { componentCap, componentOrder, type Arm } from '@/../scripts/bots/smart-timing-switches';
+ import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+@@ -208,6 +208,7 @@
+ /** Optional paper checks. A two-hour quote cannot reuse a proposal made before a fill. */
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
++  component?: Arm;
+   observeRecovery?: (at: number, forecast: RecoveryForecast) => void;
+   auditFlipAt?: number;
+   observeOpportunity?: (event: ContinuationEvent) => void;
+@@ -2285,15 +2286,13 @@
+           // A competing prequote is coupled to the original requested input. Do not resize it in place.
+           const trailing = market.tokenReserves.slice(i - 502, i + 1);
+           const xs = market.xorReserves.slice(i - 502, i + 1);
+-          const cap = timingCapacity(terms, xs, trailing);
++          const cap = componentCap(scenario!.component!, terms, xs, trailing);
+           const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap)
+             .filter(q => q === amount || (!before && q < amount && (checkBuy(q)?.out ?? 0n) > 0n));
+-          const selected = timingOrder(terms, sizes, xs,
++          const selected = componentOrder(scenario!.component!, terms, sizes, xs,
+             trailing, history?.count ?? 0, history?.totalMs ?? 0, capital, cap);
+-          recovery = selected.forecast;
+-          scenario?.observeRecovery?.(quoteTime, recovery);
+-          if (selected.amount !== amount) {
+-            amount = selected.amount;
++          if (selected !== amount) {
++            amount = selected;
+             checked = amount ? checkBuy(amount) : undefined;
+           }
+         }
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -99,7 +99,7 @@
+ }
+ 
+ /** Each arm triggers the failure at its own first eligible sale, never another policy's date. */
+-function collect(run: OpportunityReplay, data: ReturnType<typeof history>) {
++function collect(run: OpportunityReplay, data: ReturnType<typeof history>, components = false) {
+   const durations: { startUtc: string; phase: number; scenario: string; arm: string; metrics: ReturnType<typeof inventoryMetrics> }[] = [];
+   const rows: RecordRow[] = [];
+   const { panels, rates, pools } = data;
+@@ -117,7 +117,8 @@
+       const firstSale = new Map<ExecutionArm, number | undefined>();
+       const closes = window.timestamps.slice(PRIOR);
+       const record = (scenario: string, depth: number, clock: Partial<QuantProductionClock> = {}, haircut = 50n) => {
+-        const trace = primary && (labels.has(scenario) || scenario.startsWith('quote'));
++        if (components && !primary && !['direct','delay','delayHalf'].includes(scenario)) return;
++        const trace = !components && primary && (labels.has(scenario) || scenario.startsWith('quote'));
+         // Preserve the hourly and intrahour decisions for the post-study audit.
+         const simulate = (arm: ExecutionArm) => {
+           if (check.rejection !== undefined) return CASH;
+@@ -204,7 +205,7 @@
+       record('failure', 100);
+       record('delayHeadroom', 100, { inclusionMinutes: 60 }, 25n);
+       record('mixed', 100, { byClose: mixedCadence(closes) });
+-      if (primary) {
++      if (primary && !components) {
+         for (const [i, scenario] of depthNames.entries()) {
+           const depth = i + 10;
+           const already = ({ 14: 'thin', 25: 'quarter', 50: 'half', 100: 'direct' } as Record<number, string>)[depth];
+@@ -258,6 +259,12 @@
+       );
+     }
+   return lines.join('\n') + '\n';
++}
++
++/** Replay only the ten named stresses, with three on the overlapping calendar. */
++export function componentRows(run: OpportunityReplay) {
++  const { rows } = collect(run, history(), true);
++  return {csv: exportRows(rows), rows};
+ }
+ 
+ /** Audit chronological boundaries without fitting or selecting a candidate on the exposed archive. */

@@ -31,6 +31,9 @@ async function fixture(
   const baseDirectory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'opening-capture-test-')));
   roots.push(baseDirectory);
   let wall = H - 30000;
+  // Model phase changes and receipt latency separately from time spent syncing the test store.
+  let elapsedMs = 0;
+  vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => BigInt(elapsedMs) * 1_000_000n);
   let shiftAfterOriginalReceipt = false;
   vi.spyOn(Date, 'now').mockImplementation(() => {
     const original = wall;
@@ -116,7 +119,8 @@ async function fixture(
     registration,
     calls,
     ambient,
-    setNow: (at: number) => {
+    setNow: (at: number, elapsed = Math.max(0, at - wall)) => {
+      elapsedMs += elapsed;
       wall = at;
     },
   };
@@ -232,19 +236,15 @@ describe('native-only prospective opening capture', () => {
 
   it('rejects a monotonic late receipt even when the wall clock remains within its slot', async () => {
     const f = await fixture();
-    let ticks = 1_000_000_000n;
-    vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => ticks);
     const fetcher: typeof fetch = async (url, init) => {
       const response = await f.options.fetch(url, init);
-      if (JSON.parse(String(init?.body)).method === 'state_queryStorageAt') ticks += 2_500_000_000n;
+      if (JSON.parse(String(init?.body)).method === 'state_queryStorageAt') f.setNow(H - 2000, 2500);
       return response;
     };
     const p = await prepareAccumulationOpeningCapture({ ...f.options, fetch: fetcher });
     f.setNow(H - 19000);
-    ticks += 11_000_000_000n;
     await p.bootstrap();
     f.setNow(H - 2000);
-    ticks += 17_000_000_000n;
     const result = await p.capture();
     expect(result.status).toBe('failed');
     expect(isAcquiredAccumulationOpeningCapture(result)).toBe(false);
@@ -271,15 +271,11 @@ describe('native-only prospective opening capture', () => {
 
   it('never renews H from a wall rollback between bootstrap and pool capture', async () => {
     const f = await fixture();
-    let ticks = 1_000_000_000n;
-    vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => ticks);
     const p = await prepareAccumulationOpeningCapture(f.options);
     f.setNow(H - 19000);
-    ticks += 11_000_000_000n;
     expect((await p.bootstrap()).status).toBe('bootstrapped');
     // Actual time is H+2, but the observed wall stepped backward to H−2.
-    f.setNow(H - 2000);
-    ticks += 21_000_000_000n;
+    f.setNow(H - 2000, 21000);
     const result = await p.capture();
     expect(result.status).toBe('failed');
     expect(isAcquiredAccumulationOpeningCapture(result)).toBe(false);

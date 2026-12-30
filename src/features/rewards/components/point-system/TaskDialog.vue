@@ -8,12 +8,12 @@
         <div class="current-level">
           <p>{{ t('points.yourLevel') }}</p>
           <p>
-            {{ t('points.lvl').toUpperCase() }} {{ levelCurrent }}
-            <span>/ {{ t('points.lvl').toUpperCase() }} {{ maxLevel }}</span>
+            {{ t('points.lvl').toUpperCase() }} {{ pointsForCategory.levelCurrent }}
+            <span>/ {{ t('points.lvl').toUpperCase() }} {{ MAX_LEVEL }}</span>
           </p>
         </div>
         <div class="progress-container">
-          <div class="progress-bar" :style="{ width: progressPercentage + '%' }"></div>
+          <div class="progress-bar" :style="{ width: progressPercentage(pointsForCategory) + '%' }"></div>
         </div>
 
         <div class="next-level">
@@ -23,8 +23,7 @@
       </div>
       <div class="task-dialog__card-current">
         <div class="img-title">
-          <token-logo v-if="isTokenImage" :token="getImageSrc(imageName)" size="small"></token-logo>
-          <img v-else :src="getImageSrc(imageName)" :alt="imageName" />
+          <PointIcon :image-name="pointsForCategory.imageName" small />
           <p>{{ t(`points.${categoryName}.titleTask`) }}</p>
         </div>
         <p class="description">{{ t(`points.${categoryName}.descriptionTask`) }}</p>
@@ -38,50 +37,19 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
-
 import { useTranslation } from '@/composables/useTranslation';
-import { getImageSrc as resolveImageSrc, isTokenImage as isTokenImageName, MAX_LEVEL } from '@/consts/pointSystem';
-import type { CalculateCategoryPointResult } from '@/types/pointSystem';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import { MAX_LEVEL } from '@/consts/pointSystem';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 
-defineOptions({
-  name: 'TaskDialog',
-  components: {
-    DialogBase: WalletComponentDialogBase,
-    TokenLogo: WalletComponentTokenLogo,
-  },
-});
+import { progressPercentage, type CategoryProps } from './categoryProgress';
+import PointIcon from './PointIcon.vue';
 
-const props = withDefaults(
-  defineProps<{
-    pointsForCategory: CalculateCategoryPointResult;
-    categoryName: string;
-  }>(),
-  {}
-);
-
-const emit = defineEmits<{
-  (event: 'close'): void;
-}>();
+defineOptions({ name: 'TaskDialog' });
+defineProps<CategoryProps>();
+defineEmits<{ close: [] }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
-
-const maxLevel = MAX_LEVEL;
-const getImageSrc = resolveImageSrc;
-
-const imageName = computed(() => props.pointsForCategory.imageName);
-const isTokenImage = computed(() => isTokenImageName(imageName.value));
-const levelCurrent = computed(() => props.pointsForCategory.levelCurrent);
-const progressPercentage = computed(() => {
-  const { minimumAmountForNextLevel, currentProgress } = props.pointsForCategory;
-  if (!minimumAmountForNextLevel || minimumAmountForNextLevel === 0) {
-    return 0;
-  }
-  return Math.min((currentProgress / minimumAmountForNextLevel) * 100, 100);
-});
 </script>
 
 <style lang="scss" scoped>

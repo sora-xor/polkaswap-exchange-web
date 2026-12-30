@@ -1,0 +1,114 @@
+[
+  {
+    "scenario": "delay",
+    "daily": false,
+    "proposals": 2,
+    "added": 0,
+    "reduced": 3,
+    "vetoes": 8,
+    "matched": 2,
+    "distinctHours": 2,
+    "stayedIdle": 1,
+    "laterFailure": 1,
+    "waitStale": {
+      "n": 2,
+      "positives": 0,
+      "observed": 0,
+      "predicted": 0.8333333333333333,
+      "brier": 0.7222222222222222,
+      "baselineBrier": 0.25
+    },
+    "waitProfitable": {
+      "n": 2,
+      "positives": 2,
+      "observed": 1,
+      "predicted": 0.16666666666666666,
+      "brier": 0.7222222222222223,
+      "baselineBrier": 0.25
+    }
+  },
+  {
+    "scenario": "delay",
+    "daily": true,
+    "proposals": 42,
+    "added": 0,
+    "reduced": 19,
+    "vetoes": 58,
+    "matched": 19,
+    "distinctHours": 7,
+    "stayedIdle": 7,
+    "laterFailure": 12,
+    "waitStale": {
+      "n": 19,
+      "positives": 2,
+      "observed": 0.10526315789473684,
+      "predicted": 0.7719298245614035,
+      "brier": 0.5847953216374269,
+      "baselineBrier": 0.25
+    },
+    "waitProfitable": {
+      "n": 19,
+      "positives": 17,
+      "observed": 0.8947368421052632,
+      "predicted": 0.1754385964912281,
+      "brier": 0.6374269005847953,
+      "baselineBrier": 0.25
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": false,
+    "proposals": 2,
+    "added": 0,
+    "reduced": 3,
+    "vetoes": 8,
+    "matched": 2,
+    "distinctHours": 2,
+    "stayedIdle": 1,
+    "laterFailure": 1,
+    "waitStale": {
+      "n": 2,
+      "positives": 0,
+      "observed": 0,
+      "predicted": 0.8333333333333333,
+      "brier": 0.7222222222222222,
+      "baselineBrier": 0.25
+    },
+    "waitProfitable": {
+      "n": 2,
+      "positives": 2,
+      "observed": 1,
+      "predicted": 0.16666666666666666,
+      "brier": 0.7222222222222223,
+      "baselineBrier": 0.25
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "daily": true,
+    "proposals": 42,
+    "added": 0,
+    "reduced": 19,
+    "vetoes": 58,
+    "matched": 19,
+    "distinctHours": 7,
+    "stayedIdle": 7,
+    "laterFailure": 12,
+    "waitStale": {
+      "n": 19,
+      "positives": 2,
+      "observed": 0.10526315789473684,
+      "predicted": 0.7719298245614035,
+      "brier": 0.5847953216374269,
+      "baselineBrier": 0.25
+    },
+    "waitProfitable": {
+      "n": 19,
+      "positives": 16,
+      "observed": 0.8421052631578947,
+      "predicted": 0.1754385964912281,
+      "brier": 0.584795321637427,
+      "baselineBrier": 0.25
+    }
+  }
+]

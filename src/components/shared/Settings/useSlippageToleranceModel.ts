@@ -1,161 +1,105 @@
-import { FPNumber } from '@sora-substrate/sdk';
 import { computed, ref } from 'vue';
 
-import { useNumberFormatter } from '@/composables/useNumberFormatter';
-import { useTranslation } from '@/composables/useTranslation';
+import { formatDecimalDisplay } from '@/lib/soramitsu-ui/components/Input/amountDisplay';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { useSettingsStore } from '@/stores/settings';
-import type { TabItem } from '@/types/tabs';
 
-const DEFAULT_SLIPPAGE_TABS = ['0.1', '0.5', '1'] as const;
-const SLIPPAGE_TOLERANCE_LIMITS = {
-  min: 0.01,
-  max: 10,
-};
+export const DEFAULT_SLIPPAGE_TABS_LIST = ['0.1', '0.5', '1'] as const;
+export const slippageToleranceExtremeValues = { min: 0.01, max: 10 } as const;
 
-type SlippageToleranceModelOptions = {
-  settingsStore?: ReturnType<typeof useSettingsStore>;
-};
+type Settings = Pick<
+  ReturnType<typeof useSettingsStore>,
+  'language' | 'slippageTolerance' | 'setSlippageTolerance' | 'setTransactionDeadline'
+>;
 
-export function useSlippageToleranceModel(options: SlippageToleranceModelOptions = {}) {
-  const settingsStore = options.settingsStore ?? useSettingsStore();
-  const { formatStringValue, getFPNumber } = useNumberFormatter();
-  const { t } = useTranslation();
-
-  const delimiters = FPNumber.DELIMITERS_CONFIG;
-  const slippageToleranceFocused = ref(false);
-  const slippageToleranceOpened = ref(true);
-
-  const slippageTolerance = computed({
-    get: () => settingsStore.slippageTolerance,
-    set: (value: string) => {
-      settingsStore.setSlippageTolerance(value);
-    },
-  });
-
-  const slippageTabs = computed<Array<TabItem>>(() =>
-    DEFAULT_SLIPPAGE_TABS.map((value) => ({
-      name: getTabName(value),
-      label: `${formatStringValue(value)}%`,
-    }))
-  );
-
-  const selectedSlippageTab = computed(() => {
-    const match = DEFAULT_SLIPPAGE_TABS.find((value) => value === slippageTolerance.value);
-    return match ? getTabName(match) : '';
-  });
-
-  const localeFormattedSlippageTolerance = computed(() => `${formatStringValue(slippageTolerance.value)}%`);
-
-  const customSlippageTolerance = computed({
-    get: () => {
-      const suffix = slippageToleranceFocused.value ? '' : '%';
-      return `${slippageTolerance.value}${suffix}`;
-    },
-    set: (value: string) => {
-      const prepared = prepareInputValue(value);
-      slippageTolerance.value = prepared;
-    },
-  });
-
-  const isErrorValue = computed(() => {
-    const current = Number(slippageTolerance.value);
-    return current < SLIPPAGE_TOLERANCE_LIMITS.min || current > SLIPPAGE_TOLERANCE_LIMITS.max;
-  });
-
-  const slippageToleranceValidation = computed(() => {
-    const current = Number(slippageTolerance.value);
-
-    if (current >= SLIPPAGE_TOLERANCE_LIMITS.min && current <= 0.1) {
-      return 'warning';
-    }
-    if (current >= 5 && current <= SLIPPAGE_TOLERANCE_LIMITS.max) {
-      return 'frontrun';
-    }
-    if (isErrorValue.value) {
-      return 'error';
-    }
-    return '';
-  });
-
-  const slippageToleranceClasses = computed(() => {
-    const defaultClass = 'slippage-tolerance';
-    const classes = [defaultClass, 's-flex'];
-
-    const validation = slippageToleranceValidation.value;
-    if (validation) {
-      classes.push(`${defaultClass}--${validation === 'frontrun' ? 'warning' : validation}`);
-    }
-
-    return classes.join(' ');
-  });
-
-  const computedClasses = computed(() => (slippageToleranceOpened.value ? 'is-collapsed' : ''));
-
-  const selectTab = (name: string): void => {
-    const match = DEFAULT_SLIPPAGE_TABS.find((value) => getTabName(value) === name);
-    if (match) {
-      slippageTolerance.value = match;
-    }
-  };
-
-  const handleSlippageToleranceOnBlur = (): void => {
-    let value = slippageTolerance.value;
-
-    if (FPNumber.lt(getFPNumber(value), getFPNumber(SLIPPAGE_TOLERANCE_LIMITS.min))) {
-      value = `${SLIPPAGE_TOLERANCE_LIMITS.min}`;
-    }
-
-    slippageTolerance.value = value;
-    slippageToleranceFocused.value = false;
-  };
-
-  const handleSlippageToleranceOnFocus = (): void => {
-    slippageToleranceFocused.value = true;
-  };
-
-  const handleSetTransactionDeadline = (value: number): void => {
-    settingsStore.setTransactionDeadline(value);
-  };
-
-  const handleCollapseChange = (): void => {
-    slippageToleranceOpened.value = !slippageToleranceOpened.value;
-  };
-
-  return {
-    delimiters,
-    t,
-    slippageTolerance,
-    slippageTabs,
-    selectedSlippageTab,
-    localeFormattedSlippageTolerance,
-    customSlippageTolerance,
-    slippageToleranceValidation,
-    slippageToleranceClasses,
-    computedClasses,
-    handleCollapseChange,
-    handleSetTransactionDeadline,
-    handleSlippageToleranceOnBlur,
-    handleSlippageToleranceOnFocus,
-    slippageToleranceFocused,
-    slippageToleranceOpened,
-    selectTab,
-    slippageToleranceExtremeValues: SLIPPAGE_TOLERANCE_LIMITS,
-  };
-}
-
+/** Tab identifiers stay stable when the decimal separator changes. */
 export function getTabName(value: string): string {
   return `slippage-${value.replace('.', '-')}`;
 }
 
+/** Strip the display suffix and redundant leading zeros, keeping a single leading zero while editing. */
 export function prepareInputValue(value: string): string {
-  let prepared = value.replace('%', '');
-
-  if (prepared.length && prepared[0] === '0' && prepared[1] === '0') {
-    prepared = prepared.replace(/^0+(?=\d)/, '');
-  }
-
-  return prepared;
+  const input = value.replace('%', '');
+  return input.startsWith('00') ? input.replace(/^0+(?=\d)/, '') : input;
 }
 
-export const slippageToleranceExtremeValues = SLIPPAGE_TOLERANCE_LIMITS;
-export const DEFAULT_SLIPPAGE_TABS_LIST = [...DEFAULT_SLIPPAGE_TABS];
+/** Keep the stored decimal independent of the localized display and the custom input's focus state. */
+export function useSlippageToleranceModel({ settingsStore = useSettingsStore() }: { settingsStore?: Settings } = {}) {
+  const editing = ref(false);
+  const { min, max } = slippageToleranceExtremeValues;
+  const tolerance = computed(() => new FPNumber(settingsStore.slippageTolerance).value);
+
+  // The language is available before the wallet's number formatter initializes.
+  const delimiters = computed(() => {
+    const parts = new Intl.NumberFormat(settingsStore.language).formatToParts(12345.6);
+    return {
+      decimal: parts.find((part) => part.type === 'decimal')?.value ?? '.',
+      thousand: parts.find((part) => part.type === 'group')?.value ?? '',
+    };
+  });
+
+  const format = (value: string | number) => formatDecimalDisplay(String(value), delimiters.value.decimal, '');
+  const placeholder = computed(() => `${format(min)}–${format(max)}%`);
+  const percentage = computed(() => `${format(settingsStore.slippageTolerance || '0')}%`);
+  const tabs = computed(() =>
+    DEFAULT_SLIPPAGE_TABS_LIST.map((value) => ({
+      name: getTabName(value),
+      label: `${format(value)}%`,
+    }))
+  );
+  const selectedTab = computed(() => {
+    const match = DEFAULT_SLIPPAGE_TABS_LIST.find((value) => value === settingsStore.slippageTolerance);
+    return match ? getTabName(match) : '';
+  });
+
+  const customSlippage = computed({
+    get: () => {
+      if (editing.value) return settingsStore.slippageTolerance;
+      return selectedTab.value ? '' : percentage.value;
+    },
+    set: (value: string) => {
+      // Typing 1 in 1.25 should not hide the input just because 1 is a preset.
+      editing.value = true;
+      settingsStore.setSlippageTolerance(prepareInputValue(value));
+    },
+  });
+
+  const validation = computed(() => {
+    const value = tolerance.value;
+    if (value.lt(min) || value.gt(max)) return 'error';
+    if (value.lte('0.1')) return 'warning';
+    if (value.gte(5)) return 'frontrun';
+    return '';
+  });
+
+  /** Only a known preset may update the setting. */
+  function selectTab(name: string) {
+    const value = DEFAULT_SLIPPAGE_TABS_LIST.find((item) => getTabName(item) === name);
+    if (value) settingsStore.setSlippageTolerance(value);
+  }
+
+  /** Preserve the range hint when the current value is already a preset. */
+  function handleSlippageToleranceOnFocus() {
+    editing.value = !selectedTab.value;
+  }
+
+  /** Allow intermediate values below the minimum until editing finishes. */
+  function handleSlippageToleranceOnBlur() {
+    if (tolerance.value.lt(min)) settingsStore.setSlippageTolerance(String(min));
+    editing.value = false;
+  }
+
+  return {
+    delimiters,
+    placeholder,
+    percentage,
+    tabs,
+    selectedTab,
+    customSlippage,
+    validation,
+    selectTab,
+    handleSlippageToleranceOnBlur,
+    handleSlippageToleranceOnFocus,
+    handleSetTransactionDeadline: settingsStore.setTransactionDeadline,
+  };
+}

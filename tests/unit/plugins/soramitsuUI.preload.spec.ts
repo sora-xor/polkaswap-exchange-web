@@ -36,7 +36,7 @@ const preloadedFor = async (app: unknown): Promise<unknown[]> => {
 };
 
 describe('soramitsuUI preload', () => {
-  it('preloads every lazy wrapper the app registered', async () => {
+  it('preloads the shell and form controls while leaving specialized widgets available on demand', async () => {
     const { app, components } = createApp();
     install(app);
 
@@ -45,9 +45,27 @@ describe('soramitsuUI preload', () => {
     expect(preloaded).toContain(components['s-icon']);
     expect(preloaded).toContain(components.SButton);
     expect(preloaded).toContain(components['s-menu-item-group']);
+    expect(preloaded).toContain(components.SFloatInput);
+    expect(preloaded).toContain(components['s-popover-panel']);
+    expect(preloaded).toContain(components.SCollapseItem);
     expect(preloaded).toContain(components.STabs);
     expect(preloaded).toContain(components['s-tabs']);
+    for (const name of ['SDatePicker', 'SDatePickerPanelCustom', 'STable', 'STableColumn', 'SPagination']) {
+      expect(components[name]).toMatchObject({ __lazyWrapper: true, loader: expect.any(Function) });
+      expect(preloaded).not.toContain(components[name]);
+    }
     expect(preloaded.every((component) => (component as { __lazyWrapper?: boolean }).__lazyWrapper)).toBe(true);
+  });
+
+  it('preloads a first-paint wrapper even when only its kebab-case alias was available', async () => {
+    const { app, components } = createApp();
+    const existing = { name: 'ExistingButton' };
+    components.SButton = existing;
+    install(app);
+
+    const preloaded = await preloadedFor(app);
+    expect(preloaded).toContain(components['s-button']);
+    expect(preloaded).not.toContain(existing);
   });
 
   it('does not preload synchronous compat components or names that were already taken', async () => {

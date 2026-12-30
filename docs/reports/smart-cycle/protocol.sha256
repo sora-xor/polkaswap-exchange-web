@@ -1,0 +1,9 @@
+06f7f7e97fa054897c5b6f9b850732338d9bc465841df969b48e03840e669238  docs/reports/smart-cycle/protocol.md
+6bbaa5cba88660a455f5942e37b723268e7124813183fea6bf7ae44e64f7805c  docs/reports/smart-dual-margin/protocol.sha256
+6610eb925ec625a499342ed8c5b8e61fdb56b8a0826af3a9c0285afbab720d2f  docs/reports/smart-dual-margin/replay.ndjson.gz
+c745dd9f31373f0c4327d0e7541aa3898fc13918d250f1a29156255ecee095b1  scripts/bots/smart-dual-margin-study.ts
+e172830ccf2b93c2787c287806b76091842caee6dad43bd6a93a735e1baf375b  scripts/bots/smart-dual-margin-audit.ts
+c995d544a8373925f1efe5fdce02392d70d68e6cd3517f17fe589fe9048bf3ed  scripts/bots/smart-cycle-model.ts
+161141ed75de62d377e470141929394295796d09799e4e3e58ec315de6027e04  scripts/bots/smart-cycle-study.patch
+a4320ec65a9773d28ef740e765cad4b802c138f4e5093b6a20db50210ccf0f8e  scripts/bots/smart-cycle-study.ts
+82efad157fe41acfa1608b8dce3744ed9d8b333b4b5aa810b8b9900a6173c460  scripts/bots/smart-cycle-metrics.ts

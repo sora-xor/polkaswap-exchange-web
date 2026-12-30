@@ -1,164 +1,53 @@
 <template>
   <order-table
-    ref="orderTable"
     is-open-orders
-    :orders="sortedUserLimitOrders"
-    :selectable="isSelectionAllowed"
-    :parent-loading="loadingState"
-    @cell-click="handleSelectRow"
-    @selection-change="handleSelectionChange"
-    @select="handleSelect"
-    @page-updated="handlePagination"
-    @sync="syncTableItems"
-  ></order-table>
+    :orders="orders"
+    :selectable="!isBookStopped"
+    :selected="ordersToBeCancelled"
+    :parent-loading="parentLoading || loading"
+    @selection-change="setOrdersToBeCancelled"
+    @page-updated="subscribePage"
+  />
 </template>
 
 <script setup lang="ts">
-import { OrderBookStatus } from '@sora-substrate/liquidity-proxy';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, watch } from 'vue';
 
 import { useLoading } from '@/composables/useLoading';
-import { useTranslation } from '@/composables/useTranslation';
 import { useOrderBookUserOrders } from '@/composables/useOrderBookUserOrders';
-import { delay, waitUntil } from '@/utils';
 
 import OrderTable from './OrderTable.vue';
 
-import type { OrderBook } from '@sora-substrate/liquidity-proxy';
-import type { LimitOrder } from '@sora-substrate/sdk/build/orderBook/types';
-import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
+defineProps<{ parentLoading?: boolean }>();
 
-defineOptions({
-  components: {
-    OrderTable,
-    HistoryPagination: WalletComponentHistoryPagination,
-  },
-});
-
-const props = withDefaults(
-  defineProps<{
-    parentLoading?: boolean;
-  }>(),
-  { parentLoading: false }
-);
-
-const { t } = useTranslation();
-const { loading, withLoading } = useLoading({ parentLoading: () => props.parentLoading });
-
-const orderTable = ref<InstanceType<typeof OrderTable>>();
-
+const { loading, withLoading } = useLoading();
 const {
   userLimitOrders,
-  currentOrderBook,
+  isBookStopped,
   ordersToBeCancelled,
   subscribeOnLimitOrders,
   resetPagedUserLimitOrdersSubscription,
   setOrdersToBeCancelled,
 } = useOrderBookUserOrders();
 
-const loadingState = computed(() => Boolean(props.parentLoading) || loading.value);
-const isSelectionAllowed = computed(
-  () => !!currentOrderBook.value && currentOrderBook.value.status !== OrderBookStatus.Stop
-);
-const sortedUserLimitOrders = computed<LimitOrder[]>(() => [...userLimitOrders.value].sort((a, b) => b.time - a.time));
+const orders = computed(() => userLimitOrders.value.toSorted((a, b) => b.time - a.time));
 
-const currentPage = ref(1);
-const tableItems = ref<LimitOrder[]>([]);
-const selectedPageItemIds = ref<number[]>([]);
-const needToUpdateSelection = ref(false);
-const syncTableItemsRefreshing = ref(false);
+/** The store replaces the previous subscription when starting a new page. */
+function subscribePage(ids: number[]) {
+  if (!ids.length) return resetPagedUserLimitOrdersSubscription();
+  return withLoading(() => subscribeOnLimitOrders(ids));
+}
 
-const ordersToBeCancelledIds = computed(() => ordersToBeCancelled.value.map(({ id }) => id));
-
-const restoreSelectedData = () => {
-  const pageItems = tableItems.value.filter(({ id }) => ordersToBeCancelledIds.value.includes(id));
-
-  pageItems.forEach((row) => {
-    orderTable.value?.tableComponent?.toggleRowSelection?.(row, true);
-  });
-
-  selectedPageItemIds.value = pageItems.map(({ id }) => id);
-};
-
-const handlePagination = async (page: number, items?: LimitOrder[]) => {
-  await withLoading(async () => {
-    const list = items ?? tableItems.value;
-    currentPage.value = page;
-
-    resetPagedUserLimitOrdersSubscription();
-    if (list.length) {
-      await subscribeOnLimitOrders(list.map(({ id }) => id));
-    }
-  });
-};
-
-const handleSelect = () => {
-  needToUpdateSelection.value = true;
-};
-
-const handleSelectRow = (row: LimitOrder) => {
-  if (!isSelectionAllowed.value) return;
-
-  needToUpdateSelection.value = true;
-  orderTable.value?.tableComponent?.toggleRowSelection?.(row);
-};
-
-const handleSelectionChange = (rows: LimitOrder[]) => {
-  if (!(isSelectionAllowed.value && needToUpdateSelection.value)) return;
-
-  const diff = selectedPageItemIds.value.length - rows.length;
-
-  if (diff === 1) {
-    const rowIds = rows.map(({ id }) => id);
-    const clickedRowId = selectedPageItemIds.value.find((id) => !rowIds.includes(id));
-    if (clickedRowId) {
-      setOrdersToBeCancelled(ordersToBeCancelled.value.filter(({ id }) => id !== clickedRowId));
-    }
-  } else if (diff === -1) {
-    const clickedRow = rows.find(({ id }) => !selectedPageItemIds.value.includes(id));
-    if (clickedRow) {
-      setOrdersToBeCancelled([...ordersToBeCancelled.value, clickedRow]);
-    }
-  }
-
-  selectedPageItemIds.value = rows.map(({ id }) => id);
-  needToUpdateSelection.value = false;
-};
-
-const syncTableItems = (items: LimitOrder[]) => {
-  tableItems.value = items;
-  syncTableItemsRefreshing.value = false;
-  restoreSelectedData();
-};
-
-watch(
-  sortedUserLimitOrders,
-  async (next, prev) => {
-    if (!next?.length || next.length === prev?.length) {
-      return;
-    }
-
-    syncTableItemsRefreshing.value = true;
-    await waitUntil(() => !syncTableItemsRefreshing.value);
-
-    if (ordersToBeCancelledIds.value.length) {
-      const stillRemain = tableItems.value.filter(({ id }) => ordersToBeCancelledIds.value.includes(id));
-      setOrdersToBeCancelled(stillRemain);
-    }
-
-    await handlePagination(currentPage.value);
-  },
-  { deep: true, immediate: true }
-);
-
-onBeforeUnmount(() => {
-  if (isSelectionAllowed.value) {
-    setOrdersToBeCancelled([]);
-  }
-  resetPagedUserLimitOrdersSubscription();
+// An order may close on any page, even when the number of open orders stays the same.
+watch(userLimitOrders, (current) => {
+  if (!ordersToBeCancelled.value.length) return;
+  const byId = new Map(current.map((order) => [order.id, order]));
+  const remaining = ordersToBeCancelled.value.flatMap(({ id }) => byId.get(id) ?? []);
+  setOrdersToBeCancelled(remaining);
 });
 
-defineExpose({
-  handlePagination,
+onBeforeUnmount(() => {
+  setOrdersToBeCancelled([]);
+  resetPagedUserLimitOrdersSubscription();
 });
 </script>

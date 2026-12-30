@@ -26,70 +26,23 @@ import { computed } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 import { AccountActionTypes } from '@/consts';
 
-interface ActionEntry {
-  name: string;
-  icon: string;
-  status: string;
-}
-
-const actionsMetadata: Record<AccountActionTypes, ActionEntry> = {
-  [AccountActionTypes.Rename]: {
-    name: 'account.rename',
-    icon: 'basic-options-24',
-    status: '',
-  },
-  [AccountActionTypes.Export]: {
-    name: 'account.export',
-    icon: 'basic-pulse-24',
-    status: '',
-  },
-  [AccountActionTypes.Logout]: {
-    name: 'logoutText',
-    icon: 'security-logout-24',
-    status: '',
-  },
-  [AccountActionTypes.Delete]: {
-    name: 'account.delete',
-    icon: 'paperclip-16',
-    status: 'error',
-  },
-  [AccountActionTypes.BookSend]: {
-    name: 'addressBook.options.send',
-    icon: 'finance-send-24',
-    status: '',
-  },
-  [AccountActionTypes.BookEdit]: {
-    name: 'addressBook.options.edit',
-    icon: 'el-icon-edit',
-    status: '',
-  },
-  [AccountActionTypes.BookDelete]: {
-    name: 'addressBook.options.delete',
-    icon: 'el-icon-delete',
-    status: '',
-  },
+const actionsMetadata: Record<AccountActionTypes, { name: string; icon: string; status?: string }> = {
+  [AccountActionTypes.Rename]: { name: 'account.rename', icon: 'basic-options-24' },
+  [AccountActionTypes.Export]: { name: 'account.export', icon: 'basic-pulse-24' },
+  [AccountActionTypes.Logout]: { name: 'logoutText', icon: 'security-logout-24' },
+  [AccountActionTypes.Delete]: { name: 'account.delete', icon: 'paperclip-16', status: 'error' },
+  [AccountActionTypes.BookSend]: { name: 'addressBook.options.send', icon: 'finance-send-24' },
+  [AccountActionTypes.BookEdit]: { name: 'addressBook.options.edit', icon: 'el-icon-edit' },
+  [AccountActionTypes.BookDelete]: { name: 'addressBook.options.delete', icon: 'el-icon-delete' },
 };
 
-const props = withDefaults(
-  defineProps<{
-    actions?: AccountActionTypes[];
-  }>(),
-  {
-    actions: () => [],
-  }
-);
-
+const props = withDefaults(defineProps<{ actions?: AccountActionTypes[] }>(), { actions: () => [] });
 const { t } = useTranslation();
 
 const items = computed(() =>
   props.actions.map((value) => {
-    const { name, icon, status } = actionsMetadata[value];
-    return {
-      value,
-      name: t(name),
-      icon,
-      status,
-    };
+    const { name, icon, status = '' } = actionsMetadata[value];
+    return { value, name: t(name), icon, status };
   })
 );
 

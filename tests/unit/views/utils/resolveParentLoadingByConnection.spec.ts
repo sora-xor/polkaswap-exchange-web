@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveParentLoadingByConnection } from '@/views/utils/resolveParentLoadingByConnection';
+import { resolveParentLoadingByConnection } from '@/app/shell/policies/resolveParentLoadingByConnection';
 
 describe('resolveParentLoadingByConnection', () => {
   it('returns true when transaction loading is active', () => {

@@ -2,40 +2,15 @@
   <s-pagination class="history-pagination" layout="slot" :current-page="currentPage" :page-size="pageAmount">
     <span class="el-pagination__total">{{ totalText }}</span>
     <s-button
+      v-for="{ button, label, icon, back } in controls"
+      :key="button"
       type="link"
-      :tooltip="t('firstText')"
-      :aria-label="t('firstText')"
-      :disabled="disabledFirstPrev"
-      @click="handlePaginationClick(PaginationButton.First)"
+      :tooltip="t(label)"
+      :aria-label="t(label)"
+      :disabled="loading || !total || (back ? currentPage === 1 : currentPage >= lastPage)"
+      @click="handlePaginationClick(button)"
     >
-      <s-icon name="chevrons-left-16" size="14"></s-icon>
-    </s-button>
-    <s-button
-      type="link"
-      :tooltip="t('prevText')"
-      :aria-label="t('prevText')"
-      :disabled="disabledFirstPrev"
-      @click="handlePaginationClick(PaginationButton.Prev)"
-    >
-      <s-icon name="chevron-left-16" size="14"></s-icon>
-    </s-button>
-    <s-button
-      type="link"
-      :tooltip="t('nextText')"
-      :aria-label="t('nextText')"
-      :disabled="disabledNextLast"
-      @click="handlePaginationClick(PaginationButton.Next)"
-    >
-      <s-icon name="chevron-right-16" size="14"></s-icon>
-    </s-button>
-    <s-button
-      type="link"
-      :tooltip="t('lastText')"
-      :aria-label="t('lastText')"
-      :disabled="disabledNextLast"
-      @click="handlePaginationClick(PaginationButton.Last)"
-    >
-      <s-icon name="chevrons-right-16" size="14"></s-icon>
+      <s-icon :name="icon" size="14" />
     </s-button>
   </s-pagination>
 </template>
@@ -69,20 +44,20 @@ const emit = defineEmits<{
 
 const { t } = useTranslation();
 
-const totalText = computed(() => {
-  const upperNumber = props.pageAmount * props.currentPage;
-  const lowerBound = upperNumber - props.pageAmount + 1;
-  const upperBound = upperNumber > props.total ? props.total : upperNumber;
+const controls = [
+  { button: PaginationButton.First, label: 'firstText', icon: 'chevrons-left-16', back: true },
+  { button: PaginationButton.Prev, label: 'prevText', icon: 'chevron-left-16', back: true },
+  { button: PaginationButton.Next, label: 'nextText', icon: 'chevron-right-16', back: false },
+  { button: PaginationButton.Last, label: 'lastText', icon: 'chevrons-right-16', back: false },
+] as const;
 
+const totalText = computed(() => {
+  const end = props.pageAmount * props.currentPage;
   return t('ofText', {
-    first: `${lowerBound}-${upperBound}`,
+    first: props.total ? `${end - props.pageAmount + 1}-${Math.min(end, props.total)}` : '0',
     second: props.total,
   });
 });
-
-const disabledFirstPrev = computed(() => props.currentPage === 1 || Boolean(props.loading));
-
-const disabledNextLast = computed(() => props.currentPage === props.lastPage || Boolean(props.loading));
 
 const handlePaginationClick = (button: PaginationButton) => {
   emit('pagination-click', button);

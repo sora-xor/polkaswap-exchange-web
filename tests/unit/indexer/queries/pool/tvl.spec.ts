@@ -1,38 +1,36 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { IndexerType } from '@/indexer/queries/indexerConsts';
 import { fetchPoolTvlData } from '@/indexer/queries/pool/tvl';
+import { SnapshotTypes } from '@/lib/soraneo-wallet/src/services/indexer/types';
 
-const indexerMocks = vi.hoisted(() => ({
-  currentIndexer: undefined as any,
-  fetchEntities: vi.fn(),
-}));
+const fetchEntities = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/soraneo-wallet/src/services/indexer', () => ({
-  getCurrentIndexer: () => indexerMocks.currentIndexer,
-  PolkaswapIndexer: class PolkaswapIndexer {},
+  getCurrentIndexer: () => ({ services: { explorer: { fetchEntities } } }),
 }));
+
+const pageInfo = { hasNextPage: false, endCursor: 'end-cursor' };
+const snapshot = {
+  timestamp: '1800',
+  liquidityUSD: '99.5',
+  baseAssetReserves: '1000000000000000000',
+  targetAssetReserves: '2500000000000000000',
+};
 
 describe('pool tvl query', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    indexerMocks.currentIndexer = undefined;
+    fetchEntities.mockReset();
   });
 
   it('fetches Polkaswap pool TVL snapshots and transforms liquidity/reserve fields', async () => {
-    indexerMocks.fetchEntities.mockResolvedValue(createSnapshotResponse([createPoolTvlSnapshot()]));
-    indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+    fetchEntities.mockResolvedValueOnce({ pageInfo, edges: [{ cursor: 'edge-cursor-0', node: snapshot }] });
 
-    const result = await fetchPoolTvlData('pool-id', 'DAY' as any, 5, null);
+    const result = await fetchPoolTvlData('pool-id', SnapshotTypes.DAY, 5, null);
 
-    expect(indexerMocks.fetchEntities).toHaveBeenCalledWith(expect.any(Object), {
+    expect(fetchEntities).toHaveBeenCalledWith(expect.any(Object), {
       filter: {
-        poolId: {
-          equalTo: 'pool-id',
-        },
-        type: {
-          equalTo: 'DAY',
-        },
+        poolId: { equalTo: 'pool-id' },
+        type: { equalTo: 'DAY' },
       },
       first: 5,
       after: null,
@@ -49,19 +47,15 @@ describe('pool tvl query', () => {
   });
 
   it('passes optional pagination values through when omitted', async () => {
-    indexerMocks.fetchEntities.mockResolvedValue(createSnapshotResponse([]));
-    indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+    const emptyPage = { pageInfo, edges: [] };
+    fetchEntities.mockResolvedValueOnce(emptyPage);
 
-    await expect(fetchPoolTvlData('pool-id', 'HOUR' as any)).resolves.toEqual(createSnapshotResponse([]));
+    await expect(fetchPoolTvlData('pool-id', SnapshotTypes.HOUR)).resolves.toEqual(emptyPage);
 
-    expect(indexerMocks.fetchEntities).toHaveBeenCalledWith(expect.any(Object), {
+    expect(fetchEntities).toHaveBeenCalledWith(expect.any(Object), {
       filter: {
-        poolId: {
-          equalTo: 'pool-id',
-        },
-        type: {
-          equalTo: 'HOUR',
-        },
+        poolId: { equalTo: 'pool-id' },
+        type: { equalTo: 'HOUR' },
       },
       first: undefined,
       after: undefined,
@@ -69,38 +63,8 @@ describe('pool tvl query', () => {
   });
 
   it('returns null when Polkaswap returns no connection data', async () => {
-    indexerMocks.fetchEntities.mockResolvedValue(null);
-    indexerMocks.currentIndexer = createIndexer(IndexerType.POLKASWAP);
+    fetchEntities.mockResolvedValueOnce(null);
 
-    await expect(fetchPoolTvlData('pool-id', 'DAY' as any)).resolves.toBeNull();
+    await expect(fetchPoolTvlData('pool-id', SnapshotTypes.DAY)).resolves.toBeNull();
   });
-
-
-  });
-
-const createIndexer = (type: unknown) => ({
-  type,
-  services: {
-    explorer: {
-      fetchEntities: indexerMocks.fetchEntities,
-    },
-  },
-});
-
-const createSnapshotResponse = (nodes: Array<ReturnType<typeof createPoolTvlSnapshot>>) => ({
-  pageInfo: {
-    hasNextPage: false,
-    endCursor: 'end-cursor',
-  },
-  edges: nodes.map((node, index) => ({
-    cursor: `edge-cursor-${index}`,
-    node,
-  })),
-});
-
-const createPoolTvlSnapshot = () => ({
-  timestamp: '1800',
-  liquidityUSD: '99.5',
-  baseAssetReserves: '1000000000000000000',
-  targetAssetReserves: '2500000000000000000',
 });

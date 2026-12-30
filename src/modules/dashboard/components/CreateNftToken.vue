@@ -40,9 +40,7 @@
       </div>
       <div v-else-if="badSource && !file" class="placeholder">
         <s-icon class="preview-image-create-nft__icon icon--error" name="basic-clear-X-24" size="32px"></s-icon>
-        <span class="preview-image-create-nft__placeholder">{{
-          t('createToken.nft.image.placeholderBadSource')
-        }}</span>
+        <span class="preview-image-create-nft__placeholder">{{ t('createToken.nft.image.placeholderBadSource') }}</span>
       </div>
       <div v-else class="image">
         <img class="preview-image-create-nft__content" :src="contentSrcLink" />
@@ -80,6 +78,7 @@
       :placeholder="t('createToken.nft.supply.placeholder')"
       :decimals="decimals"
       has-locale-string
+      format-on-blur
       :delimiters="delimiters"
       :max="maxTotalSupply"
       :disabled="loading"
@@ -100,187 +99,58 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber } from '@sora-substrate/sdk';
-import { MaxTotalSupply } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
-import { useTranslation } from '@/composables/useTranslation';
 import { useNumberFormatter } from '@/composables/useNumberFormatter';
+import { useTranslation } from '@/composables/useTranslation';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import FileUploader from '@/lib/soraneo-wallet/src/components/FileUploader.vue';
-import { IMAGE_MIME_TYPES } from '@/lib/soraneo-wallet/src/util/image';
-import { IpfsStorage } from '@/lib/soraneo-wallet/src/util/ipfsStorage';
-import { useWalletStore } from '@/stores/wallet';
+import { useNftForm } from '@/lib/soraneo-wallet/src/composables/useNftForm';
 
-import type { NFTStorage } from 'nft.storage';
-
-withDefaults(
-  defineProps<{
-    loading?: boolean;
-  }>(),
-  {
-    loading: false,
-  }
-);
+withDefaults(defineProps<{ loading?: boolean }>(), { loading: false });
 
 const { t } = useTranslation();
 const { formatStringValue, getCorrectSupply } = useNumberFormatter();
-const walletStore = useWalletStore();
+const { fields, draft, supply, isCreateDisabled, hasContent, resolveContentPath } = useNftForm(getCorrectSupply);
+const {
+  uploader,
+  imageLoading,
+  fileExceedsLimit,
+  badSource,
+  contentSrcLink,
+  tokenContentLink,
+  file,
+  upload,
+  showLimit,
+  hideLimit,
+  handleInputLinkChange,
+  clear,
+  tokenSymbol,
+  tokenName,
+  tokenDescription,
+  tokenSupply,
+  extensibleSupply,
+  divisible,
+  decimals,
+  handleChangeDivisible,
+  handleTextAreaInput,
+  tokenSymbolMask,
+  tokenNameMask,
+  maxTotalSupply,
+  delimiters,
+  FILE_SIZE_LIMIT,
+} = fields;
 
-const uploader = ref<{ resetFileInput?: () => void }>();
-const tokenSymbolMask = 'AAAAAAA';
-const tokenNameMask = { mask: 'Z*', tokens: { Z: { pattern: /[0-9a-zA-Z ]/ } } };
-const maxTotalSupply = MaxTotalSupply;
-const delimiters = FPNumber.DELIMITERS_CONFIG;
-const FILE_SIZE_LIMIT = 100;
-
-const imageLoading = ref(false);
-const fileExceedsLimit = ref(false);
-const badSource = ref(false);
-const contentSrcLink = ref('');
-const tokenContentIpfsParsed = ref('');
-const tokenContentLink = ref('');
-const tokenSymbol = ref('');
-const tokenName = ref('');
-const tokenDescription = ref('');
-const tokenSupply = ref('');
-const file = ref<Nullable<File>>(null);
-const extensibleSupply = ref(false);
-const divisible = ref(false);
-
-const nftStorage = computed(() => walletStore.nftStorage);
-const decimals = computed(() => calcDecimals(divisible.value));
 const formattedTokenSupply = computed(() => formatStringValue(tokenSupply.value, decimals.value));
-const hasPositiveSupply = computed(() => {
-  try {
-    const supply = new FPNumber(tokenSupply.value || '0', decimals.value);
-    return supply.isFinity() && FPNumber.gt(supply, FPNumber.ZERO);
-  } catch {
-    return false;
-  }
-});
-const hasContent = computed(() => Boolean(file.value || tokenContentLink.value.trim()));
-const isCreateDisabled = computed(() => {
-  return (
-    !(hasContent.value && tokenSymbol.value.trim() && tokenName.value.trim() && tokenDescription.value.trim()) ||
-    !hasPositiveSupply.value ||
-    badSource.value ||
-    imageLoading.value
-  );
-});
+const hasPositiveSupply = computed(() => !!supply.value);
 const buttonTitle = computed(() => {
   if (!hasContent.value) return t('createToken.provideContent');
   if (!tokenSymbol.value.trim()) return t('createToken.enterSymbol');
   if (!tokenName.value.trim()) return t('createToken.enterName');
   if (!hasPositiveSupply.value) return t('createToken.enterSupply');
   if (!tokenDescription.value.trim()) return t('createToken.enterTokenDescription');
-  if (badSource.value) return t('createToken.provideContent');
   return t('createTokenTextNFT');
 });
-
-function calcDecimals(isDivisible: boolean): number {
-  return isDivisible ? FPNumber.DEFAULT_PRECISION : 0;
-}
-
-/** Loads a local file into the NFT preview and uses it as the content source. */
-async function upload(uploadedFile: File): Promise<void> {
-  imageLoading.value = true;
-  file.value = uploadedFile;
-  contentSrcLink.value = await IpfsStorage.fileToBase64(uploadedFile);
-  badSource.value = false;
-  imageLoading.value = false;
-  tokenContentLink.value = '';
-}
-
-function showLimit(): void {
-  contentSrcLink.value = '';
-  fileExceedsLimit.value = true;
-}
-
-function hideLimit(): void {
-  contentSrcLink.value = '';
-  fileExceedsLimit.value = false;
-}
-
-/** Keeps an indivisible NFT supply rounded to whole units. */
-function handleChangeDivisible(value: boolean): void {
-  if (!value && tokenSupply.value) {
-    tokenSupply.value = getCorrectSupply(tokenSupply.value, calcDecimals(value));
-  }
-}
-
-function resetFileInput(): void {
-  file.value = null;
-  imageLoading.value = false;
-}
-
-function isValidType(type: string): boolean {
-  return Object.values(IMAGE_MIME_TYPES).includes(type);
-}
-
-/** Verifies that a provided URL resolves to an image that can be used as NFT content. */
-async function checkImageFromSource(url: string): Promise<void> {
-  imageLoading.value = true;
-  badSource.value = false;
-
-  try {
-    const response = await fetch(url);
-    const buffer = await response.blob();
-    imageLoading.value = false;
-
-    if (isValidType(buffer.type)) {
-      badSource.value = false;
-      contentSrcLink.value = url;
-      tokenContentIpfsParsed.value = IpfsStorage.getIpfsPath(url);
-    } else {
-      badSource.value = true;
-      contentSrcLink.value = '';
-      tokenContentIpfsParsed.value = '';
-    }
-  } catch {
-    badSource.value = true;
-    contentSrcLink.value = '';
-    tokenContentIpfsParsed.value = '';
-  }
-
-  resetFileInput();
-}
-
-function handleInputLinkChange(link: string): void {
-  tokenContentLink.value = link;
-  uploader.value?.resetFileInput?.();
-  resetFileInput();
-  fileExceedsLimit.value = false;
-  contentSrcLink.value = '';
-  tokenContentIpfsParsed.value = '';
-
-  if (!link.trim()) {
-    badSource.value = false;
-    return;
-  }
-
-  try {
-    new URL(link);
-  } catch {
-    badSource.value = true;
-    return;
-  }
-
-  void checkImageFromSource(link);
-}
-
-function handleTextAreaInput(event: KeyboardEvent): boolean | void {
-  if (/^[A-Za-z0-9 _',.#]+$/.test(event.key)) return true;
-  event.preventDefault();
-}
-
-function clear(): void {
-  tokenContentLink.value = '';
-  contentSrcLink.value = '';
-  tokenContentIpfsParsed.value = '';
-  badSource.value = false;
-  resetFileInput();
-}
 
 /** Clears all NFT form fields when the parent dialog is reopened. */
 function resetForm(): void {
@@ -291,52 +161,15 @@ function resetForm(): void {
   tokenSupply.value = '';
   extensibleSupply.value = false;
   divisible.value = false;
-  fileExceedsLimit.value = false;
 }
 
-function resolveContentIpfsPath(): string {
-  if (tokenContentIpfsParsed.value.trim()) return tokenContentIpfsParsed.value.trim();
-
-  try {
-    return IpfsStorage.getIpfsPath(tokenContentLink.value).trim();
-  } catch {
-    return '';
-  }
-}
-
-async function createNftStorageInstance(): Promise<void> {
-  await walletStore.createNftStorageInstance();
-}
-
-/** Uploads local NFT content to NFT.storage before registering the asset on-chain. */
-async function storeNftImage(imageFile: File): Promise<void> {
-  const content = (await IpfsStorage.fileToBuffer(imageFile)) as ArrayBuffer;
-
-  if (!(nftStorage.value as NFTStorage | null)) {
-    await createNftStorageInstance();
-  }
-
-  const metadata = await (nftStorage.value as NFTStorage).store({
-    name: imageFile.name,
-    description: tokenDescription.value,
-    image: await createNftStorageFile([content], imageFile.name, { type: imageFile.type }),
-  });
-
-  tokenContentIpfsParsed.value = IpfsStorage.getIpfsPath(metadata.embed().image.href);
-}
-
-/** Registers an NFT asset after normalizing supply and resolving the IPFS content path. */
-async function registerAsset(): Promise<void> {
+/** Recheck the same account and form after an optional upload and before registration. */
+async function registerAsset(assertCurrent?: () => void): Promise<void> {
   if (isCreateDisabled.value) return;
 
-  tokenSupply.value = getCorrectSupply(tokenSupply.value, decimals.value);
-
-  if (file.value) {
-    await storeNftImage(file.value);
-  }
-
-  const contentPath = resolveContentIpfsPath();
-
+  const normalizedSupply = getCorrectSupply(tokenSupply.value, decimals.value);
+  const contentPath = await resolveContentPath(tokenDescription.value, assertCurrent);
+  assertCurrent?.();
   if (!contentPath) {
     throw new Error('IPFS Token issue');
   }
@@ -344,7 +177,7 @@ async function registerAsset(): Promise<void> {
   await api.assets.register(
     tokenSymbol.value.trim(),
     tokenName.value.trim(),
-    tokenSupply.value,
+    normalizedSupply,
     extensibleSupply.value,
     !divisible.value,
     { content: contentPath, description: tokenDescription.value.trim() }
@@ -352,50 +185,16 @@ async function registerAsset(): Promise<void> {
 }
 
 defineExpose({
+  ...fields,
+  draft,
   t,
-  uploader,
-  tokenSymbolMask,
-  tokenNameMask,
-  maxTotalSupply,
-  delimiters,
-  FILE_SIZE_LIMIT,
-  imageLoading,
-  fileExceedsLimit,
-  badSource,
-  contentSrcLink,
-  tokenContentIpfsParsed,
-  tokenContentLink,
-  tokenSymbol,
-  tokenName,
-  tokenDescription,
-  tokenSupply,
-  file,
-  extensibleSupply,
-  divisible,
-  decimals,
   formattedTokenSupply,
   hasPositiveSupply,
   isCreateDisabled,
   buttonTitle,
-  upload,
-  showLimit,
-  hideLimit,
-  handleChangeDivisible,
-  handleInputLinkChange,
-  handleTextAreaInput,
-  clear,
   resetForm,
   registerAsset,
 });
-
-async function createNftStorageFile(
-  fileBits: BlobPart[],
-  fileName: string,
-  options: FilePropertyBag
-): Promise<import('nft.storage').File> {
-  const { File: ImageNFT } = await import('nft.storage');
-  return new ImageNFT(fileBits, fileName, options);
-}
 </script>
 
 <style lang="scss" scoped>

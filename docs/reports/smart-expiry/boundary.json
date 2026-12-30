@@ -1,0 +1,62 @@
+[
+  {
+    "scenario": "delay",
+    "noPrior": 1,
+    "changed": 0,
+    "checked": [
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "quoteUtc": "2026-12-02T09:00:00.000Z",
+        "phase": 0,
+        "before": "submit",
+        "after": "submit",
+        "full": {
+          "samples": 501,
+          "stale": 62,
+          "robustLater": "-170567914558466357594244900000",
+          "feeCoversMargin": false,
+          "added": 1,
+          "defer": false
+        },
+        "half": {
+          "samples": 501,
+          "stale": 62,
+          "robustLater": "-180298251851163539546515500000",
+          "feeCoversMargin": false,
+          "added": 1,
+          "defer": false
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "delayHalf",
+    "noPrior": 1,
+    "changed": 0,
+    "checked": [
+      {
+        "startUtc": "2026-12-02T07:00:00.000Z",
+        "quoteUtc": "2026-12-02T09:00:00.000Z",
+        "phase": 0,
+        "before": "submit",
+        "after": "submit",
+        "full": {
+          "samples": 501,
+          "stale": 62,
+          "robustLater": "-157504628580883270888166100000",
+          "feeCoversMargin": false,
+          "added": 1,
+          "defer": false
+        },
+        "half": {
+          "samples": 501,
+          "stale": 62,
+          "robustLater": "-167234965873580452840436700000",
+          "feeCoversMargin": false,
+          "added": 1,
+          "defer": false
+        }
+      }
+    ]
+  }
+]

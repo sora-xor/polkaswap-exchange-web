@@ -1,64 +1,54 @@
-import { nextTick, onBeforeUnmount, onMounted, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 
-import type { FnWithoutArgs, Nullable } from '@/types/common';
-
-type UseScrollableTableOptions = {
-  tableItems: MaybeRefOrGetter<readonly unknown[]>;
+type ScrollableTable = {
+  $refs?: {
+    table?: {
+      $refs?: { bodyWrapper?: HTMLElement; headerWrapper?: HTMLElement };
+      scrollPosition?: string;
+    };
+  };
 };
 
 /**
- * Provides scroll-synchronisation between the header and body of Sora tables.
- * Mirrors the behaviour of `ScrollableTableMixin` without relying on class components.
+ * Bind tableRef to the table component to mirror horizontal scrolling when it
+ * exposes separate body and header wrappers. Refresh after rows are rendered.
  */
-export function useScrollableTable(options: UseScrollableTableOptions) {
-  const tableRef = ref<any>(null);
-  const teardownScrollSync = ref<Nullable<FnWithoutArgs>>(null);
+export function useScrollableTable(options: { tableItems: MaybeRefOrGetter<readonly unknown[]> }) {
+  const tableRef = shallowRef<ScrollableTable | null>(null);
+  let teardownScrollSync: (() => void) | undefined;
 
-  const resetScrollbarSync = () => {
-    teardownScrollSync.value?.();
-    teardownScrollSync.value = null;
-  };
-
+  /** Detach the previous listener before binding the currently rendered wrappers. */
   const initScrollbarSync = () => {
-    resetScrollbarSync();
+    teardownScrollSync?.();
+    teardownScrollSync = undefined;
 
-    const tableComponent = tableRef.value;
-    const elTable = tableComponent?.$refs?.table;
-    const bodyWrapper = elTable?.$refs?.bodyWrapper as HTMLElement | undefined;
-    const headerWrapper = elTable?.$refs?.headerWrapper as HTMLElement | undefined;
-
-    if (!bodyWrapper || !headerWrapper) return;
+    const table = tableRef.value?.$refs?.table;
+    const bodyWrapper = table?.$refs?.bodyWrapper;
+    const headerWrapper = table?.$refs?.headerWrapper;
+    if (!table || !bodyWrapper || !headerWrapper) return;
 
     const syncScroll = () => {
       const scrollLeft = bodyWrapper.scrollLeft;
       headerWrapper.scrollLeft = scrollLeft;
-      elTable.scrollPosition = scrollLeft === 0 ? 'left' : 'right';
+      table.scrollPosition = scrollLeft === 0 ? 'left' : 'right';
     };
 
     bodyWrapper.addEventListener('scroll', syncScroll, { passive: true });
     syncScroll();
-
-    teardownScrollSync.value = () => {
-      bodyWrapper.removeEventListener('scroll', syncScroll);
-    };
+    teardownScrollSync = () => bodyWrapper.removeEventListener('scroll', syncScroll);
   };
 
-  const refreshScrollbarSync = () => {
-    nextTick().then(() => initScrollbarSync());
-  };
-
+  const refreshScrollbarSync = () => nextTick(initScrollbarSync);
   onMounted(refreshScrollbarSync);
-  watch(
-    () => toValue(options.tableItems),
-    () => refreshScrollbarSync()
-  );
+  watch(() => toValue(options.tableItems), refreshScrollbarSync);
+  onBeforeUnmount(() => {
+    // A refresh already queued for the next tick must not bind a detached table.
+    tableRef.value = null;
+    teardownScrollSync?.();
+    teardownScrollSync = undefined;
+  });
 
-  onBeforeUnmount(() => resetScrollbarSync());
-
-  return {
-    tableRef: tableRef as Ref<any>,
-    initScrollbarSync,
-  };
+  return { tableRef, initScrollbarSync };
 }
 
 export type ScrollableTableComposable = ReturnType<typeof useScrollableTable>;

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createGoalBundleEpisodeFixture } from '../../../fixtures/bots/goal-bundle-episode';
+import { createGoalBundleEpisodeOracle } from '../../../fixtures/bots/goal-bundle-episode';
 import { createGoalBundleMetadataFixture } from '../../../fixtures/bots/goal-bundle-metadata';
 import { createGoalBundleStudyFixture } from '../../../fixtures/bots/goal-bundle-study';
-import { bundleCanonical, bundleSha } from './goal-study-bundle-fixtures';
+import { bundleCanonical, bundleSha, selectionBlocksPerMinute } from './goal-study-bundle-fixtures';
 import {
   createGoalBundleValidationSource,
   evaluateGoalBundleValidationEpisode,
@@ -15,14 +15,16 @@ import { verifyGoalBundleValidationMetadata } from '@/features/bot-trading/goal-
 import { goalQualificationDigest } from '@/features/bot-trading/goal-qualification';
 
 vi.unmock('@polkadot/util-crypto');
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
 }));
 const HOUR = 3600000;
 
 describe('guarded original validation episode replay', () => {
   it('uses a live boundary-issued selection, replays the original full trace, and rejects copied/changed/revoked admission', async () => {
-    const oracle = await createGoalBundleEpisodeFixture(),
+    // The selected request below supplies the episode. Only the verified source inputs are needed here.
+    const oracle = await createGoalBundleEpisodeOracle(),
       startAtMs = oracle.input.request.startAtMs;
     const validation = await createGoalBundleMetadataFixture({
       partition: 'validation',
@@ -34,6 +36,7 @@ describe('guarded original validation episode replay', () => {
       endAtMs: startAtMs + 24 * HOUR,
       metadataHex: oracle.metadataHex,
     });
+    // Use the same block density for the selection journal and its replay.
     const harness = await createGoalBundleStudyFixture(async (files) => {
       const evaluatorSha256 = files.plan.source.evaluatorSha256,
         plan = JSON.parse(JSON.stringify(oracle.input.plan)),
@@ -57,7 +60,7 @@ describe('guarded original validation episode replay', () => {
       }
       files.protocolSha256 = bundleSha(bundleCanonical(files.protocol));
       await writeFile(join(files.runDirectory, 'protocol.json'), JSON.stringify(files.protocol));
-    });
+    }, selectionBlocksPerMinute);
     const f = harness.fork();
     let admission!: GoalBundleValidationAdmission,
       retained!: Awaited<ReturnType<typeof oracle.runOriginal>>,

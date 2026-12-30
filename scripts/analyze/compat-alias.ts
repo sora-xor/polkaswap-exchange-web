@@ -1,5 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { readSourceFiles } from './source-files';
 
 /**
  * Compat alias usage detected in the source tree.
@@ -23,25 +26,6 @@ export type AllowListEntry = {
 type AllowMatcher = (usage: CompatUsage) => boolean;
 
 const DEFAULT_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.vue']);
-
-const SKIP_DIRECTORIES = new Set([
-  '.git',
-  '.husky',
-  '.idea',
-  '.vscode',
-  '.yarn',
-  '.changeset',
-  'dist',
-  'docs',
-  'node_modules',
-  'public',
-  'vendor',
-  'tmp',
-  'coverage',
-  'cypress',
-  'playwright-report',
-  '.nyc_output',
-]);
 
 const COMPAT_IMPORT_PATTERN = /['"](@vue\/compat|@\/compat(?:\/[^'"]*)?)['"]/g;
 
@@ -102,66 +86,18 @@ export const createAllowMatcher = (entries: AllowListEntry[]): AllowMatcher => {
 
 const defaultMatcher = createAllowMatcher(DEFAULT_ALLOW_LIST);
 
-const toPosixRelative = (absolutePath: string, root: string): string => {
-  const relative = path.relative(root, absolutePath);
-  return relative.split(path.sep).join('/');
-};
-
-const shouldSkipDir = (dirPath: string): boolean => {
-  const parts = dirPath.split(path.sep);
-  return parts.some((part) => SKIP_DIRECTORIES.has(part));
-};
-
-/**
- * Recursively collect files under the provided directory that should be scanned.
- */
-async function collectFiles(root: string, current: string, results: string[]): Promise<void> {
-  const entries = await fs.readdir(current, { withFileTypes: true });
-
-  for (const entry of entries) {
-    const fullPath = path.join(current, entry.name);
-    if (entry.isDirectory()) {
-      if (shouldSkipDir(path.relative(root, fullPath))) continue;
-      await collectFiles(root, fullPath, results);
-      continue;
-    }
-
-    if (!entry.isFile()) continue;
-    const ext = path.extname(entry.name);
-    if (!DEFAULT_EXTENSIONS.has(ext)) continue;
-    results.push(fullPath);
-  }
-}
-
-/**
- * Scan the provided root directory for compat shim usage.
- */
+/** Scan the provided root directory for compat shim usage. */
 export const findCompatUsage = async (root: string): Promise<CompatUsage[]> => {
-  const files: string[] = [];
-  await collectFiles(root, root, files);
   const matches: CompatUsage[] = [];
+  const sources = readSourceFiles(root, { extensions: DEFAULT_EXTENSIONS, ignoredFiles: INTERNAL_IGNORE });
 
-  await Promise.all(
-    files.map(async (file) => {
-      const raw = await fs.readFile(file, 'utf8');
-      const lines = raw.split(/\r?\n/);
-      const relativePath = toPosixRelative(file, root);
-      if (INTERNAL_IGNORE.has(relativePath)) return;
-
-      lines.forEach((line, index) => {
-        const localMatches = line.matchAll(COMPAT_IMPORT_PATTERN);
-        for (const match of localMatches) {
-          const moduleName = match[1];
-          matches.push({
-            file: relativePath,
-            module: moduleName,
-            line: index + 1,
-            lineText: line.trim(),
-          });
-        }
-      });
-    })
-  );
+  for await (const { file, content } of sources) {
+    content.split(/\r?\n/).forEach((line, index) => {
+      for (const match of line.matchAll(COMPAT_IMPORT_PATTERN)) {
+        matches.push({ file, module: match[1], line: index + 1, lineText: line.trim() });
+      }
+    });
+  }
 
   matches.sort((a, b) => {
     if (a.file === b.file) return a.line - b.line;
@@ -274,24 +210,9 @@ export const main = async (): Promise<void> => {
   }
 };
 
-/**
- * Convert a filesystem path to a file:// URL in a cross-platform manner.
- */
-const toFileUrl = (filePath: string): string => {
-  const resolved = path.resolve(filePath);
-  const normalized = resolved.replace(/\\/g, '/');
-  if (/^[a-zA-Z]:\//.test(normalized)) {
-    return `file:///${normalized}`;
-  }
-  return `file://${normalized.startsWith('/') ? '' : '/'}${normalized}`;
-};
-
-if (process.argv[1]) {
-  const entryUrl = toFileUrl(process.argv[1]);
-  if (import.meta.url === entryUrl) {
-    void main().catch((error) => {
-      console.error(error instanceof Error ? error.message : error);
-      process.exitCode = 1;
-    });
-  }
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
 }

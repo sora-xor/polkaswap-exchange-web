@@ -21,7 +21,7 @@ const shared = vi.hoisted(() => {
   };
 
   const nominate = vi.fn(async () => undefined);
-  const bondAndNominate = vi.fn(async () => undefined);
+  const bondAndNominate = vi.fn(async (): Promise<void> => undefined);
   const getBondAndNominateNetworkFee = vi.fn(async () => '1');
   const getNominateNetworkFee = vi.fn(async () => '2');
   const bondExtra = vi.fn(async () => undefined);
@@ -29,7 +29,7 @@ const shared = vi.hoisted(() => {
   const withdrawUnbonded = vi.fn(async () => undefined);
   const payout = vi.fn(async () => undefined);
   const getPayoutNetworkFee = vi.fn(async () => '3');
-  const getIndexedValidatorsInfo = vi.fn(async () => null);
+  const getIndexedValidatorsInfo = vi.fn(async (): Promise<{ address: string; apy: string }[] | null> => null);
   const getMyStakingInfo = vi.fn(async () => ({
     totalStake: '10',
     activeStake: '5',
@@ -79,8 +79,8 @@ const shared = vi.hoisted(() => {
     },
   }));
   const getAccountLedgerObservable = vi.fn(() => ({
-    subscribe: (callback: (value: Record<string, unknown>) => void) => {
-      callback({ active: '5' });
+    subscribe: (callback: (value: unknown) => void) => {
+      callback({ stash: 'stash-1', active: '5' });
       return { unsubscribe: accountLedgerUnsubscribe };
     },
   }));
@@ -134,10 +134,13 @@ vi.mock('@/indexer/queries/staking/validators', () => ({
 
 vi.mock('@tests/stubs/walletRuntime', async () => {
   const { createWalletMock } = await import('@tests/stubs/createWalletMock');
+  const { mergeDeep } = await import('@tests/stubs/mockWalletRuntime');
 
-  return createWalletMock({
+  return mergeDeep(createWalletMock(), {
     api: {
       api: shared.apiRef,
+      validateAddress: (address: string) => address !== 'invalid',
+      formatAddress: (address: string) => address.replace('alias-', ''),
       staking: {
         nominate: shared.nominate,
         bondAndNominate: shared.bondAndNominate,
@@ -280,6 +283,7 @@ describe('staking store', () => {
 
     await store.nominate();
     await store.bondAndNominate();
+    expect(store.bondSubmitted).toBe(true);
     expect(store.stakingInfo).toEqual({
       myValidators: ['validator-3'],
       payee: 'payee-1',
@@ -368,7 +372,7 @@ describe('staking store', () => {
     expect(store.controller).toBe('controller-1');
     expect(store.payee).toBe('payee-1');
     expect(store.nominations).toEqual({ targets: ['validator-1'] });
-    expect(store.accountLedger).toEqual({ active: '5' });
+    expect(store.accountLedger).toEqual({ stash: 'stash-1', active: '5' });
     expect(store.activeEraUpdates?.unsubscribe).toBe(shared.activeEraUnsubscribe);
     expect(store.currentEraUpdates?.unsubscribe).toBe(shared.currentEraUnsubscribe);
     expect(store.currentEraTotalStakeUpdates?.unsubscribe).toBe(shared.totalStakeUnsubscribe);
@@ -398,7 +402,13 @@ describe('staking store', () => {
       { targets: ['validator-new'] },
       { targets: ['validator-new'] },
     ],
-    ['AccountLedger', 'accountLedger', 'getAccountLedgerObservable', { active: '123' }, { active: '123' }],
+    [
+      'AccountLedger',
+      'accountLedger',
+      'getAccountLedgerObservable',
+      { stash: 'stash-1', active: '123' },
+      { stash: 'stash-1', active: '123' },
+    ],
   ] as const)('keeps %s live and ignores callbacks after reset', async (suffix, field, method, update, expected) => {
     let emit!: (value: unknown) => void;
     const stop = vi.fn();
@@ -425,6 +435,53 @@ describe('staking store', () => {
     emit(update);
     expect(store[field]).toBeNull();
     expect(stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('only accepts this stash’s ledger and rechecks the account on a live removal', async () => {
+    const store = useStakingStore();
+    const ledger = { stash: 'alias-stash-1', active: '3', total: '3', unlocking: [] };
+    let emit!: (value: typeof ledger | null) => void;
+    shared.getAccountLedgerObservable.mockImplementationOnce(() => ({
+      subscribe(callback: (value: unknown) => void) {
+        emit = callback;
+        callback({ ...ledger, stash: 'other-stash' });
+        return { unsubscribe: vi.fn() };
+      },
+    }));
+    await store.subscribeOnAccountLedger();
+    expect(store.accountLedger).toBeNull();
+    expect(shared.getMyStakingInfo).not.toHaveBeenCalled();
+    store.bondSubmitted = true;
+    emit(null);
+    expect(store.bondSubmitted).toBe(true);
+    emit(ledger);
+    expect(store.bondSubmitted).toBe(false);
+    expect(store.accountLedger).toEqual(ledger);
+    shared.getMyStakingInfo.mockResolvedValueOnce({
+      activeStake: '0',
+      totalStake: '0',
+      redeemAmount: '0',
+      myValidators: [],
+    });
+    emit(null);
+    expect(store.stakingInfo).toBeNull();
+    await vi.waitFor(() => expect(store.stakingInfo?.totalStake).toBe('0'));
+    expect(shared.getMyStakingInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not apply a delayed bond submission to a replacement account', async () => {
+    const store = useStakingStore();
+    store.setPayee('stash-1');
+    const submitted = Promise.withResolvers<void>();
+    shared.bondAndNominate.mockReturnValueOnce(submitted.promise);
+    const pending = store.bondAndNominate();
+    await vi.waitFor(() => expect(shared.bondAndNominate).toHaveBeenCalledOnce());
+    store.resetAccountData();
+    shared.walletStore.account.address = 'stash-2';
+    submitted.resolve();
+    await pending;
+    expect(store.bondSubmitted).toBe(false);
+    expect(store.stakingInfo).toBeNull();
   });
 
   it('revokes delayed account streams and snapshots when account data is reset', async () => {
@@ -525,6 +582,20 @@ describe('staking store', () => {
     expect(store.minNominatorBond).toBe(minNominatorBond);
   });
 
+  it('withdraws stale terms and validators when replacement reads fail', async () => {
+    const store = useStakingStore();
+    await Promise.all([store.getMinNominatorBond(), store.getUnbondPeriod(), store.getValidatorsInfo()]);
+    shared.getMinNominatorBond.mockRejectedValueOnce(new Error('offline'));
+    shared.getUnbondPeriod.mockImplementationOnce(() => {
+      throw new Error('offline');
+    });
+    shared.getValidatorsInfo.mockRejectedValueOnce(new Error('offline'));
+    await Promise.allSettled([store.getMinNominatorBond(), store.getUnbondPeriod(), store.getValidatorsInfo()]);
+    expect(store.minNominatorBond).toBeNull();
+    expect(store.unbondPeriod).toBeNull();
+    expect(store.validatorsInfo).toEqual([]);
+  });
+
   it('loads validator info from the indexer before waiting for chain RPC readiness', async () => {
     const store = useStakingStore();
     let resolveReady!: () => void;
@@ -552,6 +623,30 @@ describe('staking store', () => {
     expect(store.validatorsInfo).toEqual([{ address: 'validator-1', apy: '10' }]);
     expect(shared.getIndexedValidatorsInfo).toHaveBeenCalledTimes(1);
     expect(shared.getValidatorsInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not mistake an invalid account for a confirmed zero stake', async () => {
+    const store = useStakingStore();
+    shared.walletStore.account.address = 'invalid';
+    await store.getStakingInfo();
+    expect(shared.getMyStakingInfo).not.toHaveBeenCalled();
+    expect(store.stakingInfo).toBeNull();
+  });
+
+  it('discards the prior network clock and totals when the streams stop', () => {
+    const store = useStakingStore();
+    store.setActiveEra({ index: 10, start: 100 });
+    store.setCurrentEra(11);
+    store.setCurrentEraTotalStake('1000');
+    store.setTotalNominators(99);
+    store.resetActiveEraUpdates();
+    store.resetCurrentEraUpdates();
+    store.resetCurrentEraTotalStakeUpdates();
+    expect(store.activeEra).toBeNull();
+    expect(store.activeEraStart).toBeNull();
+    expect(store.currentEra).toBeNull();
+    expect(store.currentEraTotalStake).toBeNull();
+    expect(store.totalNominators).toBeNull();
   });
 
   it('waits for the staking api readiness before loading staking info', async () => {
@@ -596,19 +691,38 @@ describe('staking store', () => {
     expect(store.unbondPeriod).toBe(7);
   });
 
-  it('uses safe defaults when the chain api is unavailable', async () => {
+  it('preserves a reported zero for every dynamic staking fee', async () => {
+    const store = useStakingStore();
+    shared.getNominateNetworkFee.mockResolvedValueOnce('0');
+    shared.getBondAndNominateNetworkFee.mockResolvedValueOnce('0');
+    shared.getPayoutNetworkFee.mockResolvedValueOnce('0');
+
+    await expect(store.getNominateNetworkFee()).resolves.toBe('0');
+    await expect(store.getBondAndNominateNetworkFee()).resolves.toBe('0');
+    await expect(store.getPayoutNetworkFee({ payouts: [{ era: '10', validators: ['validator-1'] }] })).resolves.toBe(
+      '0'
+    );
+  });
+
+  it('leaves dynamic fees unavailable when the chain api is unavailable', async () => {
     const store = useStakingStore();
 
     (api as { api?: unknown; connection?: { api?: unknown } }).api = null;
     (api as { api?: unknown; connection?: { api?: unknown } }).connection = { api: null };
 
-    await expect(store.getNominateNetworkFee()).resolves.toBe('0');
+    await expect(store.getNominateNetworkFee()).resolves.toBeNull();
+    await expect(store.getBondAndNominateNetworkFee()).resolves.toBeNull();
+    await expect(
+      store.getPayoutNetworkFee({ payouts: [{ era: '10', validators: ['validator-1'] }] })
+    ).resolves.toBeNull();
     await store.getStakingInfo();
     await store.getUnbondPeriod();
     await store.subscribeOnActiveEra();
     await store.subscribeOnCurrentEra();
 
     expect(shared.getNominateNetworkFee).not.toHaveBeenCalled();
+    expect(shared.getBondAndNominateNetworkFee).not.toHaveBeenCalled();
+    expect(shared.getPayoutNetworkFee).not.toHaveBeenCalled();
     expect(shared.getMyStakingInfo).not.toHaveBeenCalled();
     expect(shared.getUnbondPeriod).not.toHaveBeenCalled();
     expect(shared.getActiveEraObservable).not.toHaveBeenCalled();

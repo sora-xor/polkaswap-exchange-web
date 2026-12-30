@@ -1,0 +1,82 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -36,4 +36,6 @@
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+ import { nextOpening } from '@/../scripts/bots/smart-next-rule';
++import { lastchanceSale } from '@/../scripts/bots/smart-lastchance-rule';
++import type { LastchanceMode } from '@/../scripts/bots/smart-lastchance-validation';
+ import { resubmitSale } from '@/../scripts/bots/smart-resubmit-rule';
+ import type { ResubmitMode } from '@/../scripts/bots/smart-resubmit-validation';
+@@ -239,4 +241,6 @@
+   balanceMode?: BalanceMode;
+   resubmitMode?: ResubmitMode;
++  lastchanceMode?: LastchanceMode;
++  lastchanceAudit?: { at: number; action: 'submit' | 'wait' | 'observe' };
+   observeBalance?: (event: BalanceEvent) => void;
+   observeRemainder?: (event: RemainderEvent) => void;
+@@ -1870,4 +1874,5 @@
+   let waitedForLot = false;
+   let consideredRemainder = false;
++  let consideredLast = false;
+   let purchaseDelay = 0;
+   let lastReceipt = 0;
+@@ -2063,4 +2068,14 @@
+         Math.min(24, Math.floor((expiresAt - HOUR_MS - at) / HOUR_MS)))
+       : undefined;
++    const audit = scenario?.lastchanceMode && scenario.lastchanceAudit;
++    // The audit keeps the position open and logs later approved signatures without charging a fee.
++    if (audit && audit.action === 'observe' && at > audit.at && side === 'sell') {
++      scenario?.observeOpportunity?.({
++        at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs,
++        action: 'wait', input: String(input), fee: String(fee), minimum: String(minimum),
++        ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),
++      });
++      return true;
++    }
+     const calibration = scenario?.replacementMode && missedSales.length > 0 && screen && state && state.lagMs > 0 && history &&
+       !protectedExit && side === 'sell' && originalTarget !== undefined && minimum > basis + fee &&
+@@ -2090,5 +2105,26 @@
+       : undefined;
+     if (resubmit) consideredRemainder = true;
+-    const wait = resubmit ? resubmit.wait : scenario?.replacementForkAt === undefined
++    // Evaluate once per purchase, only on an already approved profitable retry.
++    const lastchance = scenario?.lastchanceMode && !consideredLast && !waitedForLot && at % HOUR_MS === 0 &&
++      (calibration || (split && !split.canSplitAgain && !voluntarySplit)) && missedSales.length && screen &&
++      state && state.lagMs > 0 && history && side === 'sell' && originalTarget !== undefined && input === tokens &&
++      minimum + (split?.proceeds ?? 0n) > basis + fee && fee === exact.sellFeeCodec && fee > 0n &&
++      budget - fees >= 2n * fee && expiresAt - at > 6 * HOUR_MS
++      ? lastchanceSale(scenario.lastchanceMode, {
++          ...book, at, lagMs: state.lagMs, held: input, minimum, target: originalTarget, available: budget - fees,
++          fee, failed: failedSinceSale, basis: costBasis, buyFee, original: split?.original ?? input,
++          first: split?.firstInput ?? 0n, proceeds: split?.proceeds ?? 0n, maximum, ageMs: at - openedAt,
++          remainingMs: expiresAt - at, sellRate: capacityRate(exact.sellSwap), miss: missedSales[missedSales.length - 1],
++          lot: {
++            openedAt, buyFee, principal: costBasis - buyFee, maximum, purchaseDelay, history,
++            first: trades === 1, gain: trades === 1 ? 0n : xor + costBasis + failedSinceSale - capital,
++            ordinaryBps: limit * 100n, scheduled: scheduled!,
++          },
++        }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1))
++      : undefined;
++    if (lastchance) consideredLast = true;
++    const wait = scenario?.lastchanceMode
++      ? (audit && at === audit.at && lastchance ? audit.action !== 'submit' : lastchance?.wait ?? false)
++      : resubmit ? resubmit.wait : scenario?.replacementForkAt === undefined
+       ? calibration?.wait ?? false
+       : !!calibration && !waitedForLot && scenario.replacementForkAt === at;
+@@ -2097,4 +2133,5 @@
+       waitedForLot = false;
+       consideredRemainder = false;
++      consideredLast = false;
+     }
+     if (wait) {
+@@ -2104,8 +2141,9 @@
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }),
++      ...(lastchance && { lastchance }),
+       ...(resubmit && { resubmit }),
+       ...(balance && balance.at === at && side === 'sell' && { balance }),
+       ...(sizing && sizing.at === at && side === 'sell' && { sizing }),
+-      ...(calibration && { calibration }), action: wait ? 'wait' : 'submit', input: String(input),
++      ...(calibration && { calibration: scenario?.lastchanceMode ? { ...calibration, signal: wait, wait } : calibration }), action: wait ? 'wait' : 'submit', input: String(input),
+       fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
+       ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),

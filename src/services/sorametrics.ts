@@ -1,4 +1,8 @@
-import { FPNumber } from '@sora-substrate/math';
+import BigNumber from 'bignumber.js';
+
+import { FPNumber } from '@/lib/substrate/math';
+import { fetchBoundedJson } from '@/services/fetchBoundedJson';
+import { resolveSorametricsApiEndpoint } from '@/utils/indexerEndpoint';
 
 import type { FiatPriceObject } from '@/lib/soraneo-wallet/src/services/indexer/types';
 
@@ -32,7 +36,11 @@ const SORAMETRICS_LIBERLAND_DIRECTION = 'Incoming';
 const SORAMETRICS_BRIDGE_PAGE_SIZE = 100;
 const SORAMETRICS_BRIDGE_MAX_PAGES = 20;
 const SORAMETRICS_BRIDGE_MAX_ROWS = SORAMETRICS_BRIDGE_PAGE_SIZE * SORAMETRICS_BRIDGE_MAX_PAGES;
-const SORAMETRICS_BRIDGE_REQUEST_TIMEOUT_MS = 10_000;
+const SORAMETRICS_REQUEST_TIMEOUT_MS = 10_000;
+const MAX_PAGE_BYTES = 1024 * 1024;
+const MAX_TOKEN_LIST_BYTES = 4 * MAX_PAGE_BYTES;
+const MAX_PRICE_LENGTH = 128;
+const MAX_ASSET_ID_LENGTH = 128;
 const MIN_SANE_TIMESTAMP_MS = 946_684_800_000; // 2000-01-01T00:00:00.000Z
 const MAX_SANE_TIMESTAMP_MS = 4_102_444_800_000; // 2100-01-01T00:00:00.000Z
 const HASH_32_PATTERN = /^0x[0-9a-f]{64}$/i;
@@ -50,14 +58,7 @@ const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
   return prototype === Object.prototype || prototype === null;
 };
 
-/**
- * Normalizes the optional Sorametrics REST API endpoint from runtime config.
- */
-export function resolveSorametricsApiEndpoint(value: unknown): string {
-  if (typeof value !== 'string') return '';
-
-  return value.trim().replace(/\/+$/, '');
-}
+export { resolveSorametricsApiEndpoint };
 
 function buildSorametricsUrl(endpoint: string, path: string): string {
   const baseUrl = resolveSorametricsApiEndpoint(endpoint);
@@ -66,10 +67,17 @@ function buildSorametricsUrl(endpoint: string, path: string): string {
   return `${baseUrl}/${path.replace(/^\/+/, '')}`;
 }
 
+/** Parse ordinary and scientific decimal quotes exactly, without accepting display formatting. */
 function toPositiveCodecPrice(value: unknown): string | null {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
 
-  const price = new FPNumber(String(value));
+  const text = String(value).trim();
+  if (text.length > MAX_PRICE_LENGTH || !/^\d+(?:\.\d+)?(?:e[+-]?\d{1,3})?$/i.test(text)) return null;
+
+  // Pass the decimal directly so FPNumber never converts exponent strings through a JS number.
+  const decimal = new BigNumber(text);
+  if (decimal.e === null || decimal.e >= MAX_PRICE_LENGTH) return null;
+  const price = new FPNumber(decimal);
   if (!price.isFinity() || !FPNumber.gt(price, FPNumber.ZERO)) return null;
 
   return price.toCodecString();
@@ -80,20 +88,22 @@ function toPositiveCodecPrice(value: unknown): string | null {
  */
 export function parseSorametricsTokenPrices(response: unknown): FiatPriceObject | null {
   const tokens = isRecord(response) && Array.isArray(response.data) ? response.data : [];
-  const prices = tokens.reduce<FiatPriceObject>((acc, item) => {
-    if (!isRecord(item)) return acc;
+  const prices: FiatPriceObject = {};
+  let hasPrices = false;
+  for (const item of tokens) {
+    if (!isPlainRecord(item)) continue;
 
     const assetId = typeof item.assetId === 'string' ? item.assetId.trim() : '';
+    if (!assetId || assetId.length > MAX_ASSET_ID_LENGTH || Object.hasOwn(Object.prototype, assetId)) continue;
     const price = toPositiveCodecPrice(item.price);
 
-    if (assetId && price) {
-      acc[assetId] = price;
+    if (price) {
+      prices[assetId] = price;
+      hasPrices = true;
     }
+  }
 
-    return acc;
-  }, {});
-
-  return Object.keys(prices).length ? prices : null;
+  return hasPrices ? prices : null;
 }
 
 /**
@@ -105,87 +115,29 @@ export function parseSorametricsLatestBlock(response: unknown): number | null {
   for (const block of blocks) {
     if (!isRecord(block)) continue;
 
-    const number = Number(block.number);
-    if (Number.isSafeInteger(number) && number >= 0) {
-      return number;
-    }
+    const number = getSafeInteger(block.number, 0);
+    if (number !== null) return number;
   }
 
   return null;
 }
 
-async function fetchSorametricsJson(endpoint: string, path: string): Promise<unknown> {
-  const response = await fetch(buildSorametricsUrl(endpoint, path), {
-    headers: { Accept: 'application/json' },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Sorametrics request failed with HTTP ${response.status}.`);
-  }
-
-  return response.json();
-}
-
-const createNamedError = (name: string, message: string): Error => {
-  const error = new Error(message);
-  error.name = name;
-
-  return error;
-};
-
-const getAbortError = (signal: AbortSignal): Error =>
-  signal.reason instanceof Error ? signal.reason : createNamedError('AbortError', 'Sorametrics request was aborted.');
-
-const normalizeRequestTimeout = (value: unknown): number =>
-  typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : SORAMETRICS_BRIDGE_REQUEST_TIMEOUT_MS;
-
-/** Fetches one Sorametrics page while enforcing cancellation even when a fetch implementation ignores abort. */
-async function fetchSorametricsJsonWithTimeout(
+/** Keep the larger token-list allowance separate from block and bridge page limits. */
+async function fetchSorametricsJson(
   endpoint: string,
   path: string,
-  options: SorametricsLiberlandBridgeHistoryOptions
+  options: SorametricsLiberlandBridgeHistoryOptions = {}
 ): Promise<unknown> {
-  const callerSignal = options.signal;
-  if (callerSignal?.aborted) throw getAbortError(callerSignal);
-
-  const controller = new AbortController();
-  let rejectCancellation!: (reason: Error) => void;
-  const cancellation = new Promise<never>((_resolve, reject) => {
-    rejectCancellation = reject;
+  const { timeoutMs, signal } = options;
+  return fetchBoundedJson(buildSorametricsUrl(endpoint, path), {
+    source: 'Sorametrics',
+    maxBytes: path === 'tokens' ? MAX_TOKEN_LIST_BYTES : MAX_PAGE_BYTES,
+    timeoutMs:
+      typeof timeoutMs === 'number' && Number.isSafeInteger(timeoutMs) && timeoutMs > 0
+        ? timeoutMs
+        : SORAMETRICS_REQUEST_TIMEOUT_MS,
+    signal,
   });
-  const onCallerAbort = () => {
-    const error = callerSignal ? getAbortError(callerSignal) : createNamedError('AbortError', 'Request aborted.');
-    rejectCancellation(error);
-    controller.abort(error);
-  };
-  const timeoutMs = normalizeRequestTimeout(options.timeoutMs);
-  const timeout = setTimeout(() => {
-    const error = createNamedError('TimeoutError', `Sorametrics request timed out after ${timeoutMs} ms.`);
-    rejectCancellation(error);
-    controller.abort(error);
-  }, timeoutMs);
-
-  callerSignal?.addEventListener('abort', onCallerAbort, { once: true });
-
-  try {
-    const request = (async () => {
-      const response = await fetch(buildSorametricsUrl(endpoint, path), {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Sorametrics request failed with HTTP ${response.status}.`);
-      }
-
-      return response.json();
-    })();
-
-    return await Promise.race([request, cancellation]);
-  } finally {
-    clearTimeout(timeout);
-    callerSignal?.removeEventListener('abort', onCallerAbort);
-  }
 }
 
 const getNonEmptyString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -255,7 +207,10 @@ const getPositiveAmount = (value: unknown): string => {
   }
 };
 
-const parseLiberlandBridgeCandidate = (value: unknown): SorametricsLiberlandBridgeCandidate | null => {
+/** Parse one display-only incoming transfer hint. The caller still verifies settlement independently. */
+export const parseSorametricsLiberlandBridgeCandidate = (
+  value: unknown
+): SorametricsLiberlandBridgeCandidate | null => {
   if (!isPlainRecord(value)) return null;
   if (value.network !== SORAMETRICS_LIBERLAND_NETWORK || value.direction !== SORAMETRICS_LIBERLAND_DIRECTION) {
     return null;
@@ -292,7 +247,8 @@ type SorametricsBridgePage = {
   total: number;
 };
 
-const parseBridgePage = (value: unknown, requestedPage: number): SorametricsBridgePage => {
+/** Validate pagination before examining any bridge rows. */
+export const parseSorametricsBridgePage = (value: unknown, requestedPage: number): SorametricsBridgePage => {
   if (!isPlainRecord(value) || !Array.isArray(value.data)) {
     throw new Error('Malformed Sorametrics bridge history response.');
   }
@@ -383,18 +339,16 @@ export async function fetchSorametricsLiberlandBridgeHistory(
   let fetchedRows = 0;
 
   for (let requestedPage = 1; requestedPage <= SORAMETRICS_BRIDGE_MAX_PAGES; requestedPage += 1) {
-    if (options.signal?.aborted) throw getAbortError(options.signal);
-
     const query = new URLSearchParams({
       page: String(requestedPage),
       limit: String(SORAMETRICS_BRIDGE_PAGE_SIZE),
     });
-    const response = await fetchSorametricsJsonWithTimeout(
+    const response = await fetchSorametricsJson(
       endpoint,
       `history/bridges/${encodeURIComponent(preparedAddress)}?${query.toString()}`,
       options
     );
-    const bridgePage = parseBridgePage(response, requestedPage);
+    const bridgePage = parseSorametricsBridgePage(response, requestedPage);
 
     if (!bridgePage.data.length) break;
 
@@ -405,7 +359,7 @@ export async function fetchSorametricsLiberlandBridgeHistory(
     seenPageSignatures.add(pageSignature);
 
     const pageCandidates = bridgePage.data
-      .map(parseLiberlandBridgeCandidate)
+      .map(parseSorametricsLiberlandBridgeCandidate)
       .filter((candidate): candidate is SorametricsLiberlandBridgeCandidate => Boolean(candidate));
 
     for (const candidate of pageCandidates) {

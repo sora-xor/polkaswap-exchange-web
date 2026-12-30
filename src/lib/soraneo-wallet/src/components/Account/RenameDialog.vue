@@ -1,6 +1,12 @@
 <template>
-  <dialog-base v-model:visible="isVisible" :title="t('account.rename')" append-to-body class="account-rename-dialog">
-    <s-form class="account-rename-dialog__form" @submit.prevent="handleConfirm">
+  <dialog-base
+    v-model:visible="isVisible"
+    :title="t('account.rename')"
+    append-to-body
+    class="account-rename-dialog"
+    @close="emit('close')"
+  >
+    <s-form class="account-rename-dialog__form" @submit.prevent="!disabled && emit('confirm', prepared)">
       <wallet-account :polkadot-account="account"></wallet-account>
       <s-input
         v-model="value"
@@ -13,7 +19,7 @@
         type="primary"
         native-type="submit"
         class="account-rename-dialog__button"
-        :disabled="!valid"
+        :disabled="disabled"
         :loading="loading"
       >
         {{ t('confirmText') }}
@@ -23,56 +29,29 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import { useDialogVisibility } from '@/composables/useDialog';
 import { useTranslation } from '@/composables/useTranslation';
-import type { PolkadotJsAccount } from '@/types/common';
 
 import DialogBase from '../DialogBase.vue';
 
 import WalletAccount from './WalletAccount.vue';
 
-const props = withDefaults(
-  defineProps<{
-    account?: Nullable<PolkadotJsAccount>;
-    loading?: boolean;
-  }>(),
-  {
-    account: null,
-    loading: false,
-  }
-);
+import type { PolkadotJsAccount } from '../../types/common';
 
-const emit = defineEmits<{
-  (event: 'close'): void;
-  (event: 'confirm', name: string): void;
-}>();
-
+const props = defineProps<{ account?: Nullable<PolkadotJsAccount>; loading?: boolean }>();
+const emit = defineEmits<{ close: []; confirm: [name: string] }>();
+const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
-const visibleModel = defineModel<boolean>('visible', { default: false });
-const { isVisible } = useDialogVisibility(visibleModel, {
-  onClose: () => emit('close'),
-});
-
-const account = toRef(props, 'account');
-const loading = toRef(props, 'loading');
 
 const MINLENGTH = 3;
 const value = ref('');
-
 const prepared = computed(() => value.value.trim());
-const valid = computed(() => prepared.value.length >= MINLENGTH);
+const disabled = computed(() => !isVisible.value || props.loading || prepared.value.length < MINLENGTH);
 
 watch(isVisible, (visible) => {
-  if (!visible) {
-    value.value = '';
-  }
+  if (!visible) value.value = '';
 });
-
-const handleConfirm = () => {
-  emit('confirm', prepared.value);
-};
 </script>
 
 <style lang="scss" scoped>

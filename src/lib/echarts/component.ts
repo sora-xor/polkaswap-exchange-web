@@ -4,6 +4,8 @@ import {
   TooltipComponent,
   DataZoomComponent,
   LegendComponent,
+  MarkLineComponent,
+  MarkPointComponent,
   DatasetComponent,
 } from 'echarts/components';
 import { use } from 'echarts/core';
@@ -20,6 +22,8 @@ use([
   TooltipComponent,
   DataZoomComponent,
   LegendComponent,
+  MarkLineComponent,
+  MarkPointComponent,
   DatasetComponent,
 ]);
 

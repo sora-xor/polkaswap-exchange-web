@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import router from '@/router';
+import router from '@/app/router';
 import { useTranslation } from '@/composables/useTranslation';
 
 import { StakingPageNames } from '../../consts';

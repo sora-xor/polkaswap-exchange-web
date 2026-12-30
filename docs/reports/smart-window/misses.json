@@ -1,0 +1,192 @@
+[
+  {
+    "scenario": "delay",
+    "disjoint": {
+      "feasible": {
+        "orders": 3,
+        "hours": 3,
+        "starts": 2,
+        "attainableAtFloor": 3,
+        "positiveEstimate": 0,
+        "quiet": 2,
+        "passedOver": 2,
+        "entrySignals": 0,
+        "windowSignals": 0
+      },
+      "earlyProfitable": {
+        "orders": 0,
+        "hours": 0,
+        "starts": 0,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 0,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 0,
+        "windowSignals": 0
+      },
+      "added": {
+        "orders": 1,
+        "hours": 1,
+        "starts": 1,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 1,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 1,
+        "windowSignals": 1
+      },
+      "feasibleOnlyWithBetterFill": {
+        "orders": 0,
+        "hours": 0,
+        "starts": 0,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 0,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 0,
+        "windowSignals": 0
+      }
+    },
+    "daily": {
+      "feasible": {
+        "orders": 145,
+        "hours": 48,
+        "starts": 24,
+        "attainableAtFloor": 140,
+        "positiveEstimate": 20,
+        "quiet": 121,
+        "passedOver": 107,
+        "entrySignals": 0,
+        "windowSignals": 0
+      },
+      "earlyProfitable": {
+        "orders": 128,
+        "hours": 45,
+        "starts": 19,
+        "attainableAtFloor": 123,
+        "positiveEstimate": 20,
+        "quiet": 105,
+        "passedOver": 91,
+        "entrySignals": 0,
+        "windowSignals": 0
+      },
+      "added": {
+        "orders": 12,
+        "hours": 1,
+        "starts": 12,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 12,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 12,
+        "windowSignals": 12
+      },
+      "feasibleOnlyWithBetterFill": {
+        "orders": 5,
+        "hours": 1,
+        "starts": 5,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 0,
+        "quiet": 5,
+        "passedOver": 5,
+        "entrySignals": 0,
+        "windowSignals": 0
+      }
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "disjoint": {
+      "feasible": {
+        "orders": 1,
+        "hours": 1,
+        "starts": 1,
+        "attainableAtFloor": 1,
+        "positiveEstimate": 0,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 0,
+        "windowSignals": 0
+      },
+      "earlyProfitable": {
+        "orders": 1,
+        "hours": 1,
+        "starts": 1,
+        "attainableAtFloor": 1,
+        "positiveEstimate": 0,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 0,
+        "windowSignals": 0
+      },
+      "added": {
+        "orders": 1,
+        "hours": 1,
+        "starts": 1,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 1,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 1,
+        "windowSignals": 1
+      },
+      "feasibleOnlyWithBetterFill": {
+        "orders": 0,
+        "hours": 0,
+        "starts": 0,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 0,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 0,
+        "windowSignals": 0
+      }
+    },
+    "daily": {
+      "feasible": {
+        "orders": 108,
+        "hours": 37,
+        "starts": 15,
+        "attainableAtFloor": 108,
+        "positiveEstimate": 0,
+        "quiet": 84,
+        "passedOver": 100,
+        "entrySignals": 0,
+        "windowSignals": 0
+      },
+      "earlyProfitable": {
+        "orders": 90,
+        "hours": 31,
+        "starts": 11,
+        "attainableAtFloor": 90,
+        "positiveEstimate": 0,
+        "quiet": 68,
+        "passedOver": 86,
+        "entrySignals": 0,
+        "windowSignals": 0
+      },
+      "added": {
+        "orders": 12,
+        "hours": 1,
+        "starts": 12,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 12,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 12,
+        "windowSignals": 12
+      },
+      "feasibleOnlyWithBetterFill": {
+        "orders": 0,
+        "hours": 0,
+        "starts": 0,
+        "attainableAtFloor": 0,
+        "positiveEstimate": 0,
+        "quiet": 0,
+        "passedOver": 0,
+        "entrySignals": 0,
+        "windowSignals": 0
+      }
+    }
+  }
+]

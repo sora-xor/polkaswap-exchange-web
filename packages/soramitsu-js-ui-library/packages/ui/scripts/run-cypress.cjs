@@ -1,138 +1,92 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
-const { spawn } = require('node:child_process')
+const { spawnSync } = require('node:child_process')
 
-const cacheDir = path.resolve(__dirname, '../.cypress-cache')
+/** Run each component spec in a fresh process so it never waits for the previous Electron tab. */
+function runCypress(args, { cwd, env, launch }) {
+  if (args[0] !== 'run' || !args.includes('--component')) {
+    return launch(args, env)
+  }
 
-fs.mkdirSync(cacheDir, { recursive: true })
+  // Cypress reads this before loading the project config. Keep assertion timeouts unchanged.
+  const browserEnv = {
+    ...env,
+    CYPRESS_INTERNAL_BROWSER_CONNECT_TIMEOUT: env.CYPRESS_INTERNAL_BROWSER_CONNECT_TIMEOUT || '300000',
+  }
+  if (args.some((arg) => /^(?:-s|--spec)(?:=|$)/.test(arg))) {
+    return launch(args, browserEnv)
+  }
 
-const cypressPackagePath = require.resolve('cypress/package.json')
-const cypressPackage = require(cypressPackagePath)
-const cypressBin = path.resolve(path.dirname(cypressPackagePath), cypressPackage.bin.cypress)
-const cypressVersion = cypressPackage.version
-const defaultBinary = path.join(
-  os.homedir(),
-  'Library',
-  'Caches',
-  'Cypress',
-  cypressVersion,
-  'Cypress.app',
-  'Contents',
-  'MacOS',
-  'Cypress',
-)
+  const specs = fs.globSync('cypress/component/**/*.spec.cy.{js,jsx,ts,tsx}', { cwd }).sort()
+  if (!specs.length) {
+    throw new Error('No Cypress component specs found')
+  }
 
-const env = {
-  ...process.env,
-  CYPRESS_CACHE_FOLDER: cacheDir,
-}
-
-if (fs.existsSync(defaultBinary)) {
-  env.CYPRESS_RUN_BINARY = defaultBinary
-}
-
-const platformBinarySegments =
-  process.platform === 'darwin'
-    ? ['Cypress.app', 'Contents', 'MacOS', 'Cypress']
-    : process.platform === 'win32'
-      ? ['Cypress', 'Cypress.exe']
-      : ['Cypress', 'Cypress']
-
-const cachedBinary = path.join(cacheDir, cypressVersion, ...platformBinarySegments)
-const runBinaryPath = env.CYPRESS_RUN_BINARY
-const args = process.argv.slice(2)
-const requestedCommand = args[0]
-
-function run(command, args, options = {}) {
-  const { capture = false, ...spawnOptions } = options
-  const stdio = capture ? ['inherit', 'pipe', 'pipe'] : (spawnOptions.stdio ?? 'inherit')
-
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { ...spawnOptions, stdio })
-
-    let stdout = ''
-    let stderr = ''
-
-    if (capture) {
-      child.stdout?.on('data', (chunk) => {
-        stdout += chunk.toString()
-        process.stdout.write(chunk)
-      })
-
-      child.stderr?.on('data', (chunk) => {
-        stderr += chunk.toString()
-        process.stderr.write(chunk)
-      })
-    }
-
-    child.on('error', reject)
-    child.on('exit', (code, signal) => {
-      resolve({ code, signal, stdout, stderr })
-    })
-  })
-}
-
-async function main() {
-  const hasRunBinary = typeof runBinaryPath === 'string' && fs.existsSync(runBinaryPath)
-  if (!fs.existsSync(cachedBinary) && !hasRunBinary) {
-    console.info('Cypress binary missing from cache. Installing...')
-
-    const installResult = await run(process.execPath, [cypressBin, 'install'], {
-      env,
-      stdio: 'inherit',
-    })
-
-    if (installResult.signal) {
-      process.kill(process.pid, installResult.signal)
-      return
-    }
-
-    if ((installResult.code ?? 0) !== 0) {
-      process.exit(installResult.code ?? 0)
-      return
+  const config = args.some((arg) => /^(?:-c|--config)(?:=|$)/.test(arg)) ? [] : ['--config', 'retries=0']
+  for (const spec of specs) {
+    console.info(`[cypress] ${spec}`)
+    const result = launch([...args, ...config, '--spec', spec], browserEnv)
+    if (result.status !== 0 || result.signal) {
+      return result
     }
   }
 
-  const cypressResult = await run(process.execPath, [cypressBin, ...args], {
-    env,
-    capture: true,
-  })
-
-  const combinedOutput = `${cypressResult.stdout}${cypressResult.stderr}`
-  const crashedBySignal =
-    ['SIGABRT', 'SIGKILL'].includes(cypressResult.signal) ||
-    /The Test Runner unexpectedly exited via a exit event with signal SIG(?:ABRT|KILL)/.test(combinedOutput) ||
-    /Command was killed with SIG(?:ABRT|KILL)/.test(combinedOutput)
-
-  if (crashedBySignal && requestedCommand === 'run') {
-    console.warn('Cypress could not start (binary crashed). Falling back to running unit tests instead.')
-    console.warn('See docs/troubleshooting.md for a list of required OS dependencies when running Cypress headlessly.')
-
-    const fallbackResult = await run('yarn', ['test:unit'], {
-      cwd: path.resolve(__dirname, '..'),
-      stdio: 'inherit',
-      env: process.env,
-    })
-
-    if (fallbackResult.signal) {
-      process.kill(process.pid, fallbackResult.signal)
-      return
-    }
-
-    process.exit(fallbackResult.code ?? 0)
-    return
-  }
-
-  if (cypressResult.signal) {
-    process.kill(process.pid, cypressResult.signal)
-    return
-  }
-
-  process.exit(cypressResult.code ?? 0)
+  return { status: 0 }
 }
 
-main().catch((error) => {
-  console.error(error)
-  process.exit(1)
-})
+/** Use the configured Cypress cache or install the pinned binary in the workspace cache. */
+function main() {
+  const cwd = path.resolve(__dirname, '..')
+  const cacheDir = path.resolve(process.env.CYPRESS_CACHE_FOLDER || path.join(cwd, '.cypress-cache'))
+  const packagePath = require.resolve('cypress/package.json')
+  const { bin, version } = require(packagePath)
+  const cypressBin = path.resolve(path.dirname(packagePath), bin.cypress)
+  const env = {
+    ...process.env,
+    CYPRESS_CACHE_FOLDER: cacheDir,
+    CYPRESS_VERIFY_TIMEOUT: process.env.CYPRESS_VERIFY_TIMEOUT || '180000',
+  }
+  const binary =
+    process.platform === 'darwin'
+      ? 'Cypress.app/Contents/MacOS/Cypress'
+      : process.platform === 'win32'
+        ? 'Cypress/Cypress.exe'
+        : 'Cypress/Cypress'
+
+  if (process.platform === 'darwin' && !process.env.CYPRESS_CACHE_FOLDER && !env.CYPRESS_RUN_BINARY) {
+    const installed = path.join(os.homedir(), 'Library', 'Caches', 'Cypress', version, binary)
+    if (fs.existsSync(installed)) {
+      env.CYPRESS_RUN_BINARY = installed
+    }
+  }
+
+  /** Wait for the CLI to exit before admitting the next file and propagate spawn failures. */
+  function launch(args, childEnv) {
+    const result = spawnSync(process.execPath, [cypressBin, ...args], { cwd, env: childEnv, stdio: 'inherit' })
+    if (result.error) {
+      throw result.error
+    }
+    return result
+  }
+
+  if (!env.CYPRESS_RUN_BINARY && !fs.existsSync(path.join(cacheDir, version, binary))) {
+    fs.mkdirSync(cacheDir, { recursive: true })
+    const install = launch(['install'], env)
+    if (install.status !== 0) {
+      return install
+    }
+  }
+
+  return runCypress(process.argv.slice(2), { cwd, env, launch })
+}
+
+if (require.main === module) {
+  const { status, signal } = main()
+  if (signal) {
+    process.kill(process.pid, signal)
+  }
+  process.exitCode = status ?? 1
+}
+
+module.exports = { runCypress }

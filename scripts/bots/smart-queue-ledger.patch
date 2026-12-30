@@ -1,0 +1,27 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -236,4 +236,6 @@
+ export interface QuantExecutionScenario {
+   cohortOffset?: (close: number) => number;
++  reserveOutput?: (draft: { at: number; side: 'buy' | 'sell'; input: bigint; minimum: bigint; fee: bigint;
++    sold: bigint; quoteX: bigint; quoteT: bigint }) => boolean;
+   opportunity?: boolean;
+   patience?: boolean;
+@@ -2591,5 +2593,7 @@
+           } else if (option) checked = undefined;
+         } else if (enabled) checked = undefined;
+-        if (!checked || !checked.out || defer(i, quoteTime, 'buy', amount, fee, checked.out, candidatePool)) skippedQuotes++;
++        if (!checked || !checked.out || defer(i, quoteTime, 'buy', amount, fee, checked.out, candidatePool) ||
++            scenario?.reserveOutput?.({ at: quoteTime, side: 'buy', input: checked.net, minimum: checked.out, fee,
++              sold: 0n, quoteX: poolX, quoteT: poolT }) === false) skippedQuotes++;
+         else {
+           const { net, out, received, smart } = checked;
+@@ -2823,5 +2827,7 @@
+         scenario?.observeReplacement?.({ at: quoteTime, raw: originalTarget, hurdle, credit: out, blocked: !!blocked, partial });
+         if (blocked || out < hurdle) skippedQuotes++;
+-        else if (lot > 0n && defer(i, quoteTime, 'sell', lot, fee, out, book, protectedExit, hurdle, originalTarget))
++        else if (lot > 0n && (defer(i, quoteTime, 'sell', lot, fee, out, book, protectedExit, hurdle, originalTarget) ||
++            scenario?.reserveOutput?.({ at: quoteTime, side: 'sell', input: lot, minimum: out, fee,
++              sold: split ? split.original - tokens : 0n, quoteX: poolX, quoteT: poolT }) === false))
+           skippedQuotes++;
+         else if (lot > 0n) {

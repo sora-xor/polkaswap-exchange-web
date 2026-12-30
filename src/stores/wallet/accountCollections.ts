@@ -1,4 +1,5 @@
-import type { Book, Nullable } from '@/types/common';
+import type { Book } from '@/lib/soraneo-wallet/src/types/common';
+import type { Nullable } from '@/types/common';
 
 export type AddressBookEntry = {
   address?: Nullable<string>;

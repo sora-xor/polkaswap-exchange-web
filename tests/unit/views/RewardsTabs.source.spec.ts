@@ -7,6 +7,15 @@ import { describe, expect, it } from 'vitest';
 const viewPath = path.resolve(__dirname, '../../../src/features/rewards/pages/RewardsTabsPage.vue');
 
 describe('Rewards tabs source', () => {
+  it('keeps the Points and Referrals strip symmetric in both reading directions', async () => {
+    const source = await readFile(viewPath, 'utf8');
+    const strip = source.slice(source.indexOf('.rewards-tabs.container {'), source.indexOf('&.container--rewards'));
+
+    expect(strip).toContain('margin-inline: -$tab-margin;');
+    expect(strip).not.toMatch(/margin-(left|right):/);
+    expect(strip).not.toMatch(/border-top-(left|right)-radius: var\(/);
+  });
+
   it('keeps the top rewards navigation labels restrained and title case', async () => {
     const source = await readFile(viewPath, 'utf8');
 

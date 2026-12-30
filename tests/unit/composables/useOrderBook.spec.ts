@@ -1,214 +1,131 @@
-import { PriceVariant } from '@sora-substrate/liquidity-proxy';
-import { FPNumber } from '@sora-substrate/sdk';
-import { nextTick, reactive } from 'vue';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { effectScope, nextTick } from 'vue';
 
+import { book, settings } from '@stubs/orderBook';
+import { useOrderBook, useOrderBookDepth } from '@/composables/useOrderBook';
 import { LimitOrderType } from '@/consts';
-import type { AsyncFnWithoutArgs } from '@/types/common';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
+import { FPNumber } from '@/lib/substrate/sdk';
 
-import type { OrderBookComposable } from '@/composables/useOrderBook';
-import type { OrderBookPriceVolumeAggregated } from '@/composables/useOrderBook.utils';
-import type { OrderBookDealData } from '@/types/orderBook';
-
-const formattedAmountMock = vi.hoisted(() => vi.fn(() => '10'));
-
-vi.mock('@/composables/useFormattedAmount', () => ({
-  useFormattedAmount: () => ({
-    getFiatAmount: formattedAmountMock,
-  }),
-}));
-
-vi.mock('dayjs/esm', () => ({
-  default: (value: number) => ({
-    format: (pattern: string) => `formatted-${value}-${pattern}`,
-  }),
-}));
-
-const createOrderBookStoreStub = () =>
-  reactive({
-    orderBookId: 'book-1',
-    dexId: 'dex-1',
-    baseValue: '',
-    quoteValue: '',
-    amountSliderValue: 0,
-    limitOrderType: LimitOrderType.limit,
-    asks: [] as OrderBookPriceVolumeAggregated[],
-    bids: [] as OrderBookPriceVolumeAggregated[],
-    deals: [] as OrderBookDealData[],
-    side: PriceVariant.Buy,
-    baseAssetAddress: 'base',
-    quoteAssetAddress: 'quote',
-    baseAsset: {
-      address: 'base',
-      symbol: 'XOR',
-      decimals: 18,
-    },
-    quoteAsset: {
-      address: 'quote',
-      symbol: 'USD',
-      decimals: 18,
-    },
-    currentOrderBook: {
-      tickSize: 0.01,
-      stepLotSize: 0.001,
-    },
-    lastDeal: {
-      price: new FPNumber(10),
-      side: PriceVariant.Buy,
-    } as OrderBookDealData,
-    orderBookStats: null,
-    subscribeToBidsAndAsks: vi.fn(async () => undefined),
-    unsubscribeFromBidsAndAsks: vi.fn(async () => undefined),
-    setBaseValue: vi.fn(),
-    setQuoteValue: vi.fn(),
-    setAmountSliderValue: vi.fn(),
-    setLimitOrderType: vi.fn(),
-    setSide: vi.fn(),
-  });
-
-const orderBookStoreStub = createOrderBookStoreStub();
-const settingsStoreStub = reactive({
-  nodeIsConnected: true,
-  exchangeRate: 2,
-  currencySymbol: '$',
-});
-
-vi.mock('@/stores/orderBook', () => ({
-  useOrderBookStore: () => orderBookStoreStub,
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => settingsStoreStub,
-}));
+/** Dispose watchers before the next market fixture is installed. */
+function observeDepth(maxRows?: number) {
+  const scope = effectScope();
+  onTestFinished(() => scope.stop());
+  return scope.run(() => useOrderBookDepth(maxRows))!;
+}
 
 describe('useOrderBook', () => {
-  let useOrderBook: () => OrderBookComposable;
-
-  beforeEach(async () => {
-    orderBookStoreStub.asks = [];
-    orderBookStoreStub.bids = [];
-    orderBookStoreStub.deals = [];
-    orderBookStoreStub.limitOrderType = LimitOrderType.limit;
-    orderBookStoreStub.side = PriceVariant.Buy;
-    orderBookStoreStub.lastDeal = {
-      price: new FPNumber(10),
-      side: PriceVariant.Buy,
-    } as OrderBookDealData;
-    settingsStoreStub.nodeIsConnected = true;
-    settingsStoreStub.exchangeRate = 2;
-    settingsStoreStub.currencySymbol = '$';
-    vi.clearAllMocks();
-
-    const module = await import('@/composables/useOrderBook');
-    useOrderBook = module.useOrderBook;
+  it('reads the selected market without subscribing, and routes edits through the store actions', () => {
+    const form = useOrderBook();
+    expect(form.baseAsset.value?.symbol).toBe('AAA');
+    expect(form.quoteAsset.value?.symbol).toBe('BBB');
+    expect(form.dexId.value).toBe(0);
+    expect(form.bookPrecision.value).toBe(2);
+    expect(form.amountPrecision.value).toBe(3);
+    book.orderBookId = 'other';
+    expect(form.orderBookId.value).toBe('other');
+    form.baseValue.value = '1.001';
+    form.quoteValue.value = '9007199254740993.01';
+    form.amountSliderValue.value = 75;
+    form.side.value = PriceVariant.Sell;
+    form.limitOrderType.value = LimitOrderType.market;
+    expect(book.setBaseValue).toHaveBeenCalledWith('1.001');
+    expect(book.setQuoteValue).toHaveBeenCalledWith('9007199254740993.01');
+    expect(book.setAmountSliderValue).toHaveBeenCalledWith(75);
+    expect(book.setSide).toHaveBeenCalledWith(PriceVariant.Sell);
+    expect(book.setLimitOrderType).toHaveBeenCalledWith(LimitOrderType.market);
+    expect(book.subscribeToBidsAndAsks).not.toHaveBeenCalled();
   });
+});
 
-  afterEach(() => {
-    vi.resetModules();
-  });
-
-  it('formats orders and exposes derived metrics', async () => {
-    const asks = [
-      [new FPNumber(10), new FPNumber(1), new FPNumber(10)],
-      [new FPNumber(11), new FPNumber(2), new FPNumber(32)],
-    ] as unknown as OrderBookPriceVolumeAggregated[];
-    const bids = [
-      [new FPNumber(9), new FPNumber(1.5), new FPNumber(13.5)],
-      [new FPNumber(8.5), new FPNumber(0.5), new FPNumber(13.75)],
-    ] as unknown as OrderBookPriceVolumeAggregated[];
-
-    orderBookStoreStub.asks = asks;
-    orderBookStoreStub.bids = bids;
-    orderBookStoreStub.deals = [
-      {
-        timestamp: 10,
-        amount: new FPNumber(1),
-        price: new FPNumber(2),
-        side: PriceVariant.Buy,
-      } as unknown as OrderBookDealData,
-      {
-        timestamp: 20,
-        amount: new FPNumber(3),
-        price: new FPNumber(4),
-        side: PriceVariant.Sell,
-      } as unknown as OrderBookDealData,
+describe('useOrderBookDepth', () => {
+  it('shows the last asks and first bids and pads short books', () => {
+    book.asks = [
+      [new FPNumber(11), FPNumber.ONE],
+      [new FPNumber(10), FPNumber.ONE],
     ];
-
-    const orderBook = useOrderBook();
-    await nextTick();
-
-    expect(orderBook.selectedStep.value).toBe('0.01');
-    expect(orderBook.asksFormatted.value[0].price).toBe('10.00');
-    expect(orderBook.sellOrders.value).toHaveLength(2);
-    expect(orderBook.buyOrders.value).toHaveLength(2);
-    expect(orderBook.lastPriceFormatted.value).toBe('10');
-    expect(orderBook.fiatValue.value).toBe('$20');
+    book.bids = [
+      [new FPNumber(9), FPNumber.ONE],
+      [new FPNumber('8.5'), FPNumber.ONE],
+    ];
+    const depth = observeDepth(1);
+    expect(depth.selectedStep.value).toBe('0.01');
+    expect(depth.sellOrders.value.map((row) => row.price)).toEqual(['10.00']);
+    expect(depth.buyOrders.value.map((row) => row.price)).toEqual(['9.00']);
+    expect(depth.lastPriceFormatted.value).toBe('10');
+    expect(depth.fiatValue.value).toBe('$20');
+    expect(depth.sellMarginStyle.value).toBe('height: 0px');
+    book.asks = [];
+    expect(depth.sellMarginStyle.value).toBe('height: 24px');
   });
 
-  it('handles limit order type toggling', async () => {
-    orderBookStoreStub.limitOrderType = LimitOrderType.market;
-
-    const orderBook = useOrderBook();
+  it('uses the exact tick on a market change and preserves non-power-of-ten increments', async () => {
+    book.currentOrderBook.tickSize = new FPNumber('0.05');
+    book.asks = [[new FPNumber('1.05'), FPNumber.ONE]];
+    const depth = observeDepth();
+    expect(depth.selectedStep.value).toBe('0.05');
+    expect(depth.steps.value).toEqual(['1', '0.1', '0.05']);
+    depth.selectedStep.value = '1';
+    book.orderBookId = 'other';
     await nextTick();
-
-    expect(orderBook.isMarketOrder.value).toBe(true);
+    expect(depth.selectedStep.value).toBe('0.05');
+    book.currentOrderBook.tickSize = new FPNumber('0.00000001');
+    book.lastDeal.price = new FPNumber('1.00000001');
+    await nextTick();
+    expect(depth.selectedStep.value).toBe('0.00000001');
+    expect(depth.lastPriceFormatted.value).toBe('1.00000001');
   });
 
-  it('subscribes and unsubscribes from order book feeds', async () => {
-    const orderBook = useOrderBook();
-
-    await orderBook.subscribeToOrderBook();
-    expect(orderBookStoreStub.subscribeToBidsAndAsks).toHaveBeenCalled();
-
-    await orderBook.unsubscribeFromOrderBook();
-    expect(orderBookStoreStub.unsubscribeFromBidsAndAsks).toHaveBeenCalled();
+  it('returns no step options for an unavailable tick or price', () => {
+    book.asks = [[FPNumber.ZERO, FPNumber.ONE]];
+    const depth = observeDepth();
+    expect(depth.steps.value).toEqual([]);
+    book.currentOrderBook.tickSize = FPNumber.ZERO;
+    book.asks = [[FPNumber.ONE, FPNumber.ONE]];
+    expect(depth.steps.value).toEqual([]);
   });
 
-  it('fills price using the helper handler', async () => {
-    const orderBook = useOrderBook();
-
-    orderBook.fillPrice('1.23', PriceVariant.Buy);
-    expect(orderBookStoreStub.setSide).toHaveBeenCalledWith(PriceVariant.Buy);
-    expect(orderBookStoreStub.setQuoteValue).toHaveBeenCalledWith('1.23');
+  it('only fills limit prices, including after changing the order type', () => {
+    const depth = observeDepth();
+    depth.fillPrice.value('1.23', PriceVariant.Buy);
+    expect(book.setSide).toHaveBeenCalledWith(PriceVariant.Buy);
+    expect(book.setQuoteValue).toHaveBeenCalledWith('1.23');
+    book.limitOrderType = LimitOrderType.market;
+    expect(depth.isMarketOrder.value).toBe(true);
+    depth.fillPrice.value('12', PriceVariant.Sell);
+    expect(book.setSide).toHaveBeenCalledOnce();
+    expect(book.setQuoteValue).toHaveBeenCalledOnce();
   });
 
-  it('watches order book id and node connectivity to resubscribe', async () => {
-    const subscribeSpy = vi
-      .spyOn(orderBookStoreStub, 'subscribeToBidsAndAsks')
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce(undefined);
-    const unsubscribeSpy = vi.spyOn(orderBookStoreStub, 'unsubscribeFromBidsAndAsks').mockResolvedValue(undefined);
-
-    const composable = useOrderBook();
-    const stop = composable.watchOrderBookSubscription();
+  it('watches market and node connectivity until stopped', async () => {
+    const stop = observeDepth().watchOrderBookSubscription();
+    expect(book.subscribeToBidsAndAsks).toHaveBeenCalledOnce();
+    expect(book.unsubscribeFromBidsAndAsks).not.toHaveBeenCalled();
+    settings.nodeIsConnected = false;
     await nextTick();
-
-    expect(subscribeSpy).toHaveBeenCalledTimes(1);
-    expect(unsubscribeSpy).not.toHaveBeenCalled();
-
-    settingsStoreStub.nodeIsConnected = false;
+    expect(book.unsubscribeFromBidsAndAsks).toHaveBeenCalledOnce();
+    book.orderBookId = '';
+    settings.nodeIsConnected = true;
     await nextTick();
-    expect(unsubscribeSpy).toHaveBeenCalledTimes(1);
-
-    orderBookStoreStub.orderBookId = '';
-    settingsStoreStub.nodeIsConnected = true;
+    expect(book.subscribeToBidsAndAsks).toHaveBeenCalledOnce();
+    book.orderBookId = 'other';
     await nextTick();
-    expect(subscribeSpy).toHaveBeenCalledTimes(1);
-
-    orderBookStoreStub.orderBookId = 'book-1';
+    expect(book.subscribeToBidsAndAsks).toHaveBeenCalledTimes(2);
+    stop();
+    book.orderBookId = 'after-stop';
     await nextTick();
-    expect(subscribeSpy).toHaveBeenCalledTimes(2);
-
-    stop?.();
+    expect(book.subscribeToBidsAndAsks).toHaveBeenCalledTimes(2);
   });
 
-  it('exposes subscription helpers that respect loader callbacks', async () => {
-    const orderBook = useOrderBook();
-    const loaderSpy = vi.fn(async (handler: AsyncFnWithoutArgs) => {
-      await handler();
-    });
-
-    await orderBook.subscribeToOrderBook({ withLoading: loaderSpy });
-    expect(loaderSpy).toHaveBeenCalled();
+  it('respects loader callbacks for explicit subscription and skips a missing pair', async () => {
+    const depth = observeDepth();
+    const withLoading = vi.fn((handler: () => Promise<void>) => handler());
+    await depth.subscribeToOrderBook({ withLoading });
+    depth.unsubscribeFromOrderBook();
+    expect(book.unsubscribeFromBidsAndAsks).toHaveBeenCalledOnce();
+    book.orderBookId = '';
+    await depth.subscribeToOrderBook({ withLoading });
+    expect(withLoading).toHaveBeenCalledOnce();
+    expect(book.subscribeToBidsAndAsks).toHaveBeenCalledOnce();
   });
 });

@@ -69,22 +69,11 @@ const filterData = computed<ValidatorFilterRow[]>(() =>
   }))
 );
 
-const syncLocalFilter = () => {
-  Object.assign(localFilter, emptyValidatorsFilter, props.filter);
-};
-
+// Reopening the dialog discards unsaved edits and resynchronizes any pending changes.
 watch(
-  isVisible,
-  (visible) => {
-    if (visible) syncLocalFilter();
-  },
-  { immediate: true }
-);
-
-watch(
-  () => props.filter,
-  () => {
-    if (isVisible.value) syncLocalFilter();
+  [isVisible, () => props.filter],
+  ([visible, filter]) => {
+    if (visible) Object.assign(localFilter, emptyValidatorsFilter, filter);
   },
   { deep: true }
 );

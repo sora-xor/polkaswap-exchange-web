@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import path from 'path';
 import type { Syntax } from 'sass';
@@ -60,9 +61,9 @@ describe('Exports', () => {
     expect(
       compileInline(
         `
-        @use 'v_lib' as l
-        body
-          color: #{l.token-as-var('sys.color.primary')}
+@use 'v_lib' as l
+body
+  color: #{l.token-as-var('sys.color.primary')}
       `,
         'indented'
       )

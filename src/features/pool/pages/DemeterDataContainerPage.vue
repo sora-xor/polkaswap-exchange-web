@@ -1,10 +1,5 @@
 <template>
-  <router-view
-    v-bind="{
-      parentLoading: subscriptionsDataLoading,
-      ...$attrs,
-    }"
-  ></router-view>
+  <router-view v-bind="{ parentLoading: subscriptionsDataLoading, ...$attrs }" />
 </template>
 
 <script lang="ts" setup>
@@ -20,15 +15,14 @@ defineOptions({
 const demeterFarmingStore = useDemeterFarmingStore();
 const stakingStore = useStakingStore();
 
-const subscribeOnPools = () => demeterFarmingStore.subscribeOnPools();
-const subscribeOnTokens = () => demeterFarmingStore.subscribeOnTokens();
-const subscribeOnAccountPools = () => demeterFarmingStore.subscribeOnAccountPools();
-const unsubscribeDemeter = () => demeterFarmingStore.unsubscribeUpdates();
-const getValidatorsInfo = () => stakingStore.getValidatorsInfo();
-const getStakingInfo = () => stakingStore.getStakingInfo();
-
 const { subscriptionsDataLoading } = useSubscriptions({
-  startSubscriptions: [subscribeOnPools, subscribeOnTokens, subscribeOnAccountPools, getValidatorsInfo, getStakingInfo],
-  resetSubscriptions: [unsubscribeDemeter],
+  startSubscriptions: [
+    () => demeterFarmingStore.subscribeOnPools(),
+    () => demeterFarmingStore.subscribeOnTokens(),
+    () => demeterFarmingStore.subscribeOnAccountPools(),
+    () => stakingStore.getValidatorsInfo(),
+    () => stakingStore.getStakingInfo(),
+  ],
+  resetSubscriptions: [() => demeterFarmingStore.unsubscribeUpdates()],
 });
 </script>

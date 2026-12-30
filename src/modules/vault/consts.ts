@@ -4,20 +4,6 @@ export enum VaultPageNames {
   VaultDetails = 'VaultDetails',
 }
 
-export enum VaultComponents {
-  CreateVaultDialog = 'CreateVaultDialog',
-  AddCollateralDialog = 'AddCollateralDialog',
-  BorrowMoreDialog = 'BorrowMoreDialog',
-  CloseVaultDialog = 'CloseVaultDialog',
-  LtvProgressBar = 'LtvProgressBar',
-  PrevNextInfoLine = 'PrevNextInfoLine',
-  RepayDebtDialog = 'RepayDebtDialog',
-  ExploreCollaterals = 'ExploreCollaterals',
-  ExploreOverallStats = 'ExploreOverallStats',
-  VaultDetailsHistory = 'VaultDetailsHistory',
-  PositionStatus = 'PositionStatus',
-}
-
 export enum VaultStatuses {
   Opened = 'Opened',
   Closed = 'Closed',

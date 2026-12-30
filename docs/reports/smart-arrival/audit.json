@@ -1,0 +1,3153 @@
+[
+  {
+    "startUtc": "2026-03-22T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-22T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T04:00:00.000Z",
+      "route": "steady",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.049316322595777385",
+      "difference": "-0.48727098117855089"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-23T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T04:00:00.000Z",
+      "route": "steady",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.047580157983009723",
+      "difference": "-0.499391732167663039"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-24T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T04:00:00.000Z",
+      "route": "steady",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.047580157983009723",
+      "difference": "-0.660756561400646677"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-25T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.059818488498902232",
+      "difference": "-0.535756504729313026"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0.162948132381780799"
+    },
+    "delayHalf": {
+      "cash": "-1.65010306294853663",
+      "difference": "-1.550082450358829304"
+    }
+  },
+  {
+    "startUtc": "2026-05-26T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.059818488498902232",
+      "difference": "-0.535756504729313026"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0.162948132381780799"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0.414454647898062853"
+    }
+  },
+  {
+    "startUtc": "2026-05-27T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.457600106290125327",
+      "difference": "-0.334481044197837053"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0.162948132381780799"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0.414454647898062853"
+    }
+  },
+  {
+    "startUtc": "2026-05-28T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.391795983144252574",
+      "difference": "-0.400285167343709806"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0.162948132381780799"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0.414454647898062853"
+    }
+  },
+  {
+    "startUtc": "2026-05-29T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.819510466200044561",
+      "difference": "-0.423623976182115995"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0.162948132381780799"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0.414454647898062853"
+    }
+  },
+  {
+    "startUtc": "2026-05-30T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.819510466200044561",
+      "difference": "-0.423623976182115995"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0.162948132381780799"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0.414454647898062853"
+    }
+  },
+  {
+    "startUtc": "2026-05-31T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.819510466200044561",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-01T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.840451202540485218",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-02T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.840451202540485218",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-03T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.840451202540485218",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-04T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-04T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-04T04:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "7565820532693110676",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.916994069046242978",
+      "difference": "-0.018770307425723144"
+    },
+    "delay": {
+      "cash": "0.132000088634489419",
+      "difference": "0.232020701224196745"
+    },
+    "delayHalf": {
+      "cash": "0.107851902387733046",
+      "difference": "0.207872514977440372"
+    }
+  },
+  {
+    "startUtc": "2026-06-05T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-06T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "8298518904531786293",
+      "full": true,
+      "half": true
+    },
+    "submitted": {
+      "at": "2026-06-06T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "8209831520245539209",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.160778890027502688",
+      "difference": "0.040853201193227314"
+    },
+    "delay": {
+      "cash": "0.20210147566455694",
+      "difference": "0.03307334737436638"
+    },
+    "delayHalf": {
+      "cash": "0.172481029950822073",
+      "difference": "0.032639148827492552"
+    }
+  },
+  {
+    "startUtc": "2026-06-06T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-06T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "8298518904531786293",
+      "full": true,
+      "half": true
+    },
+    "submitted": {
+      "at": "2026-06-06T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "8209831520245539209",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.160778890027502688",
+      "difference": "0.040853201193227314"
+    },
+    "delay": {
+      "cash": "0.20210147566455694",
+      "difference": "0.03307334737436638"
+    },
+    "delayHalf": {
+      "cash": "0.172481029950822073",
+      "difference": "0.032639148827492552"
+    }
+  },
+  {
+    "startUtc": "2026-06-07T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-09T12:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-09T14:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.603763084109327175",
+      "difference": "-0.113439494097583847"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-08T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-09T12:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-09T14:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.807543470051311678",
+      "difference": "-0.113439494097583847"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-09T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-09T12:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-09T14:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.807543470051311678",
+      "difference": "-0.113439494097583847"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-10T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.901659046991026953"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-11T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.901659046991026953"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-12T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.901659046991026953"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-13T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.901659046991026953"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-14T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-1.15677965121995535"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-15T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-1.17367238745752786"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-16T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-1.17367238745752786"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-17T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-1.17367238745752786"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-18T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-1.17367238745752786"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-19T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-1.17367238745752786"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-20T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.230592405128194412"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-21T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.230592405128194412"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-22T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "-0.117038130974304559"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "-1.125020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "-1.125020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-23T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "-0.288816145355012494"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "-1.125020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "-1.125020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-24T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "-0.288816145355012494"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "-1.125020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "-1.125020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-25T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-26T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-27T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-28T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.191833299963203475",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-29T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.191833299963203475",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-30T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.191833299963203475",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-01T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.022876842385813689"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-02T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.022876842385813689"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-03T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.022876842385813689"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-04T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.022876842385813689"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-05T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.022876842385813689"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-06T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.022876842385813689"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-07T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.261490079790380229",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-08T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.25823601906109227",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-09T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.279942487589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-10T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.279942487589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-11T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.279942487589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-12T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.056425990224791647",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.203233906290970412",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-13T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.056425990224791647",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.168115299245316583",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-14T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.153047014174313142",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.206532500839993411",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-15T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.318963306434149781",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.575082450358829304",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-16T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.318963306434149781",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.176797880306327476",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-17T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.306219813893511673",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.575082450358829304",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-18T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.306219813893511673",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-19T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.398296221682599382",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-20T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.398296221682599382",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-21T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.398296221682599382",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-22T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.398296221682599382",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-23T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-23T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "8295292052473189412",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.112106796982255034",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.029269431318902286",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.002102714459890726",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-24T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-24T05:00:00.000Z",
+      "route": "quartile",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.120732999778230277",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-25T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-07-25T02:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "8753657725375728426",
+      "full": true,
+      "half": true
+    },
+    "submitted": {
+      "at": "2026-07-25T03:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "8753657725375728426",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.025763729458860966",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.074450518640064762",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.026518492911141613",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-26T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-08-03T15:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "8177234339741432647",
+      "full": true,
+      "half": true
+    },
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.018671965062786504",
+      "difference": "0.009042855373280229"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.138602946587961128"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.107981751347600989"
+    }
+  },
+  {
+    "startUtc": "2026-07-27T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-28T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-29T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-30T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-31T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-01T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-02T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-03T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-04T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-05T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-06T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-07T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-08T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-09T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-10T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-11T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-12T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-13T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-14T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-15T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-16T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-17T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-18T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-19T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-20T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-21T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.025027469478168264"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-22T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.025027469478168264"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-23T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.412922733663821652"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-24T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.43221448174545361"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-25T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.43221448174545361"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-26T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.43221448174545361"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-27T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.43221448174545361"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-28T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.43221448174545361"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-29T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.43221448174545361"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-30T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 2,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.506908304356479319"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-31T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 2,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.705738844864573986"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-09-01T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 2,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.686447096782942028"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-09-02T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 2,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.686447096782942028"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-09-03T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 2,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "-0.724708475182047123"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-09-04T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-09-12T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "6266540285476491482",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.019474529630705423",
+      "difference": "-0.286091553173951981"
+    },
+    "delay": {
+      "cash": "0.007025782199761227",
+      "difference": "0.107046394789468553"
+    },
+    "delayHalf": {
+      "cash": "0.08366757063642033",
+      "difference": "0.183688183226127656"
+    }
+  },
+  {
+    "startUtc": "2026-09-05T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-09-12T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "6266540285476491482",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.019474529630705423",
+      "difference": "-0.286091553173951981"
+    },
+    "delay": {
+      "cash": "0.007025782199761227",
+      "difference": "0.107046394789468553"
+    },
+    "delayHalf": {
+      "cash": "0.08366757063642033",
+      "difference": "0.183688183226127656"
+    }
+  },
+  {
+    "startUtc": "2026-09-06T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-09-12T18:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "6266540285476491482",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.019474529630705423",
+      "difference": "-0.286091553173951981"
+    },
+    "delay": {
+      "cash": "0.007025782199761227",
+      "difference": "0.107046394789468553"
+    },
+    "delayHalf": {
+      "cash": "0.08366757063642033",
+      "difference": "0.183688183226127656"
+    }
+  },
+  {
+    "startUtc": "2026-11-25T07:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.743465957113631296",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-26T07:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.743465957113631296",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-27T07:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-28T07:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-29T07:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-30T07:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-12-01T07:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-12-02T07:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T07:00:00.000Z",
+      "route": "standard",
+      "belowPriorFloor": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  }
+]

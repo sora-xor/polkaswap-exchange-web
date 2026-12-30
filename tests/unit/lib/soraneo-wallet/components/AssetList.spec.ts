@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, nextTick, ref, type Component } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 import AssetList from '@/lib/soraneo-wallet/src/components/AssetList.vue';
 
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
@@ -13,7 +13,6 @@ vi.mock('@/composables/useTranslation', () => ({
 }));
 
 vi.mock('@/util', () => ({
-  delay: vi.fn(async () => undefined),
   getCssVariableValue: vi.fn(() => '71'),
   getScrollbarWidth: vi.fn(() => 0),
 }));
@@ -103,6 +102,89 @@ const asset: Asset = {
 } as Asset;
 
 describe('Wallet AssetList', () => {
+  it('measures after the vendored scroller renders and coalesces asset and size updates', async () => {
+    const { RecycleScroller } = await vi.importActual<{ RecycleScroller: Component }>('vue-virtual-scroller');
+    const wrapper = mount(AssetList, {
+      props: { assets: [asset] },
+      global: {
+        components: { RecycleScroller },
+        stubs: {
+          ResizeObserver: true,
+          vObserveVisibility: true,
+          'asset-list-item': AssetListItemStub,
+          scrollbar: ScrollbarStub,
+        },
+      },
+    });
+    const scroller = wrapper.getComponent(RecycleScroller);
+    const height = vi.fn(() => 400);
+    Object.defineProperties(scroller.element, {
+      clientHeight: { value: 100 },
+      scrollHeight: { get: height },
+      scrollTop: { value: 25 },
+    });
+    expect(wrapper.vm.scrollHeight).toBe(0);
+    await nextTick();
+    await nextTick();
+    expect(scroller.classes()).toContain('ready');
+    expect(wrapper.vm.barSize).toBe(25);
+    expect(wrapper.vm.barMove).toBe(25);
+    expect(wrapper.vm.scrollHeight).toBe(400);
+
+    height.mockClear().mockReturnValue(200);
+    await wrapper.setProps({ assets: [asset, { ...asset, address: 'asset-2' }], size: 2 });
+    expect(height).toHaveBeenCalledTimes(1);
+    expect(wrapper.vm.barSize).toBe(50);
+    expect(wrapper.vm.scrollHeight).toBe(200);
+    wrapper.unmount();
+  });
+
+  it('stops waiting on unmount without leaving a polling timer', async () => {
+    vi.useFakeTimers();
+    try {
+      const ready = ref(false);
+      const scroller = defineComponent({
+        setup: () => ({ ready }),
+        template: '<div class="pending-scroller" />',
+      });
+      const wrapper = mount(AssetList, {
+        global: { stubs: { 'recycle-scroller': scroller, scrollbar: ScrollbarStub } },
+      });
+      const height = vi.fn(() => 400);
+      Object.defineProperty(wrapper.get('.pending-scroller').element, 'scrollHeight', { get: height });
+      await nextTick();
+      wrapper.unmount();
+      ready.value = true;
+      await nextTick();
+      expect(height).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps measurements finite while hidden and refreshes on visibility and resize', async () => {
+    const wrapper = mount(AssetList, {
+      global: { stubs: { 'recycle-scroller': RecycleScrollerStub, scrollbar: ScrollbarStub } },
+    });
+    const scroller = wrapper.getComponent(RecycleScrollerStub);
+    await nextTick();
+    expect(wrapper.vm.barSize).toBe(0);
+    expect(wrapper.vm.barMove).toBe(0);
+
+    const viewport = vi.fn(() => 100);
+    Object.defineProperties(scroller.element, {
+      clientHeight: { get: viewport },
+      scrollHeight: { value: 400 },
+    });
+    scroller.vm.$emit('visible');
+    expect(wrapper.vm.barSize).toBe(25);
+    viewport.mockReturnValue(200);
+    scroller.vm.$emit('resize');
+    expect(wrapper.vm.barSize).toBe(50);
+    wrapper.unmount();
+  });
+
   it('forwards item click once with the selected asset payload', async () => {
     const onClick = vi.fn();
     const wrapper = mount(AssetList, {

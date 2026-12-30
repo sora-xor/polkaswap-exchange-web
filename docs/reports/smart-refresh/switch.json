@@ -1,0 +1,617 @@
+[
+  {
+    "scenario": "direct",
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 3,
+        "fills": 28,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 0,
+        "markedLoss": 0,
+        "failed": 0,
+        "pending": 0,
+        "totalFeesXor": "3.036068560264464733",
+        "meanCashXor": "0.216117288179072461",
+        "meanMarkedXor": "0.216117288179072461",
+        "meanMarkedPerAcceptedXor": "0.302564203450701446",
+        "meanCashPerAcceptedXor": "0.302564203450701446",
+        "meanDrawdownBps": 147.07142857142858,
+        "worstDrawdownBps": 421
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 2,
+        "fills": 34,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 0,
+        "markedLoss": 0,
+        "failed": 0,
+        "pending": 0,
+        "totalFeesXor": "3.6855560578864737",
+        "meanCashXor": "0.266046880096056292",
+        "meanMarkedXor": "0.266046880096056292",
+        "meanMarkedPerAcceptedXor": "0.372465632134478809",
+        "meanCashPerAcceptedXor": "0.372465632134478809",
+        "meanDrawdownBps": 165.85714285714286,
+        "worstDrawdownBps": 421
+      },
+      "delta": {
+        "meanCashXor": "0.04992959191698383",
+        "meanMarkedXor": "0.04992959191698383",
+        "cash": {
+          "wins": 2,
+          "ties": 12,
+          "losses": 0,
+          "leaveOneOutMinXor": "0.02200704255184246",
+          "leaveOneOutMaxXor": "0.053770329756751817"
+        },
+        "marked": {
+          "wins": 2,
+          "ties": 12,
+          "losses": 0,
+          "leaveOneOutMinXor": "0.02200704255184246",
+          "leaveOneOutMaxXor": "0.053770329756751817"
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 41,
+        "fills": 322,
+        "losingTrips": 2,
+        "open": 0,
+        "cashLoss": 2,
+        "markedLoss": 2,
+        "failed": 0,
+        "pending": 0,
+        "totalFeesXor": "34.881180372331217214",
+        "meanCashXor": "0.180493353734389726",
+        "meanMarkedXor": "0.180493353734389726",
+        "meanMarkedPerAcceptedXor": "0.273054047957153688",
+        "meanCashPerAcceptedXor": "0.273054047957153688",
+        "meanDrawdownBps": 129.99435028248587,
+        "worstDrawdownBps": 475
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 24,
+        "fills": 388,
+        "losingTrips": 3,
+        "open": 0,
+        "cashLoss": 3,
+        "markedLoss": 3,
+        "failed": 0,
+        "pending": 0,
+        "totalFeesXor": "42.039526128924884592",
+        "meanCashXor": "0.227136926785662886",
+        "meanMarkedXor": "0.227136926785662886",
+        "meanMarkedPerAcceptedXor": "0.343617402060361802",
+        "meanCashPerAcceptedXor": "0.343617402060361802",
+        "meanDrawdownBps": 157.78531073446325,
+        "worstDrawdownBps": 475
+      },
+      "delta": {
+        "meanCashXor": "0.04664357305127316",
+        "meanMarkedXor": "0.04664357305127316",
+        "cash": {
+          "wins": 21,
+          "ties": 153,
+          "losses": 3,
+          "leaveOneOutMinXor": "0.042790931561893762",
+          "leaveOneOutMaxXor": "0.048416079352827971"
+        },
+        "marked": {
+          "wins": 21,
+          "ties": 153,
+          "losses": 3,
+          "leaveOneOutMinXor": "0.042790931561893762",
+          "leaveOneOutMaxXor": "0.048416079352827971"
+        }
+      }
+    }
+  },
+  {
+    "scenario": "delay",
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 8,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 0,
+        "markedLoss": 0,
+        "failed": 1,
+        "pending": 0,
+        "totalFeesXor": "0.965458660468992189",
+        "meanCashXor": "0.039877509407518061",
+        "meanMarkedXor": "0.039877509407518061",
+        "meanMarkedPerAcceptedXor": "0.055828513170525285",
+        "meanCashPerAcceptedXor": "0.055828513170525285",
+        "meanDrawdownBps": 80.28571428571429,
+        "worstDrawdownBps": 345
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 3,
+        "fills": 8,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 3,
+        "markedLoss": 3,
+        "failed": 4,
+        "pending": 0,
+        "totalFeesXor": "1.265564562564986133",
+        "meanCashXor": "0.018497162817832927",
+        "meanMarkedXor": "0.018497162817832927",
+        "meanMarkedPerAcceptedXor": "0.025896027944966097",
+        "meanCashPerAcceptedXor": "0.025896027944966097",
+        "meanDrawdownBps": 102,
+        "worstDrawdownBps": 346
+      },
+      "delta": {
+        "meanCashXor": "-0.021380346589685134",
+        "meanMarkedXor": "-0.021380346589685134",
+        "cash": {
+          "wins": 1,
+          "ties": 10,
+          "losses": 3,
+          "leaveOneOutMinXor": "-0.023081679828393998",
+          "leaveOneOutMaxXor": "-0.015331095358914196"
+        },
+        "marked": {
+          "wins": 1,
+          "ties": 10,
+          "losses": 3,
+          "leaveOneOutMinXor": "-0.023081679828393998",
+          "leaveOneOutMaxXor": "-0.015331095358914196"
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 76,
+        "fills": 77,
+        "losingTrips": 0,
+        "open": 1,
+        "cashLoss": 3,
+        "markedLoss": 3,
+        "failed": 7,
+        "pending": 0,
+        "totalFeesXor": "9.021361862549493597",
+        "meanCashXor": "0.021368913445373127",
+        "meanMarkedXor": "0.0263121999100688",
+        "meanMarkedPerAcceptedXor": "0.039805635761386133",
+        "meanCashPerAcceptedXor": "0.032327330596846525",
+        "meanDrawdownBps": 63.22033898305085,
+        "worstDrawdownBps": 577
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 35,
+        "fills": 72,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 46,
+        "markedLoss": 46,
+        "failed": 55,
+        "pending": 0,
+        "totalFeesXor": "13.283617466696894162",
+        "meanCashXor": "0.000351056451761937",
+        "meanMarkedXor": "0.000351056451761937",
+        "meanMarkedPerAcceptedXor": "0.000531085401383444",
+        "meanCashPerAcceptedXor": "0.000531085401383444",
+        "meanDrawdownBps": 85.14124293785311,
+        "worstDrawdownBps": 572
+      },
+      "delta": {
+        "meanCashXor": "-0.021017856993611189",
+        "meanMarkedXor": "-0.025961143458306862",
+        "cash": {
+          "wins": 5,
+          "ties": 125,
+          "losses": 47,
+          "leaveOneOutMinXor": "-0.027529439207152771",
+          "leaveOneOutMaxXor": "-0.019643136039191434"
+        },
+        "marked": {
+          "wins": 5,
+          "ties": 125,
+          "losses": 47,
+          "leaveOneOutMinXor": "-0.027529439207152771",
+          "leaveOneOutMaxXor": "-0.02461450935880015"
+        }
+      }
+    }
+  },
+  {
+    "scenario": "delayHalf",
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 6,
+        "fills": 8,
+        "losingTrips": 1,
+        "open": 0,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 4,
+        "pending": 0,
+        "totalFeesXor": "1.267818541464038129",
+        "meanCashXor": "0.045502064944670953",
+        "meanMarkedXor": "0.045502064944670953",
+        "meanMarkedPerAcceptedXor": "0.063702890922539334",
+        "meanCashPerAcceptedXor": "0.063702890922539334",
+        "meanDrawdownBps": 127.28571428571429,
+        "worstDrawdownBps": 666
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 3,
+        "fills": 8,
+        "losingTrips": 1,
+        "open": 0,
+        "cashLoss": 4,
+        "markedLoss": 4,
+        "failed": 7,
+        "pending": 0,
+        "totalFeesXor": "1.567923677638314826",
+        "meanCashXor": "0.024112700265033326",
+        "meanMarkedXor": "0.024112700265033326",
+        "meanMarkedPerAcceptedXor": "0.033757780371046657",
+        "meanCashPerAcceptedXor": "0.033757780371046657",
+        "meanDrawdownBps": 149,
+        "worstDrawdownBps": 666
+      },
+      "delta": {
+        "meanCashXor": "-0.021389364679637626",
+        "meanMarkedXor": "-0.021389364679637626",
+        "cash": {
+          "wins": 1,
+          "ties": 10,
+          "losses": 3,
+          "leaveOneOutMinXor": "-0.023081679828393998",
+          "leaveOneOutMaxXor": "-0.015340807148093803"
+        },
+        "marked": {
+          "wins": 1,
+          "ties": 10,
+          "losses": 3,
+          "leaveOneOutMinXor": "-0.023081679828393998",
+          "leaveOneOutMaxXor": "-0.015340807148093803"
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 76,
+        "fills": 72,
+        "losingTrips": 4,
+        "open": 6,
+        "cashLoss": 12,
+        "markedLoss": 12,
+        "failed": 50,
+        "pending": 0,
+        "totalFeesXor": "12.80803793551601995",
+        "meanCashXor": "-0.013242338032124718",
+        "meanMarkedXor": "0.020715887330191126",
+        "meanMarkedPerAcceptedXor": "0.031339419294391703",
+        "meanCashPerAcceptedXor": "-0.020033280612701497",
+        "meanDrawdownBps": 109.12429378531074,
+        "worstDrawdownBps": 666
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 35,
+        "fills": 67,
+        "losingTrips": 4,
+        "open": 5,
+        "cashLoss": 55,
+        "markedLoss": 55,
+        "failed": 90,
+        "pending": 0,
+        "totalFeesXor": "16.26171595278169666",
+        "meanCashXor": "-0.037574140028127151",
+        "meanMarkedXor": "-0.008492955702702984",
+        "meanMarkedPerAcceptedXor": "-0.012848317601525027",
+        "meanCashPerAcceptedXor": "-0.056842929786141075",
+        "meanDrawdownBps": 124.46892655367232,
+        "worstDrawdownBps": 666
+      },
+      "delta": {
+        "meanCashXor": "-0.024331801996002433",
+        "meanMarkedXor": "-0.02920884303289411",
+        "cash": {
+          "wins": 6,
+          "ties": 125,
+          "losses": 46,
+          "leaveOneOutMinXor": "-0.030862213442512147",
+          "leaveOneOutMaxXor": "-0.021546895981844661"
+        },
+        "marked": {
+          "wins": 6,
+          "ties": 125,
+          "losses": 46,
+          "leaveOneOutMinXor": "-0.030868885013328447",
+          "leaveOneOutMaxXor": "-0.026451647479173223"
+        }
+      }
+    }
+  },
+  {
+    "scenario": "fastFirst",
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 5,
+        "fills": 14,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 0,
+        "markedLoss": 0,
+        "failed": 0,
+        "pending": 0,
+        "totalFeesXor": "1.515441774563285538",
+        "meanCashXor": "0.067233717507923363",
+        "meanMarkedXor": "0.067233717507923363",
+        "meanMarkedPerAcceptedXor": "0.094127204511092708",
+        "meanCashPerAcceptedXor": "0.094127204511092708",
+        "meanDrawdownBps": 95.14285714285714,
+        "worstDrawdownBps": 294
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 2,
+        "fills": 19,
+        "losingTrips": 0,
+        "open": 1,
+        "cashLoss": 2,
+        "markedLoss": 2,
+        "failed": 2,
+        "pending": 0,
+        "totalFeesXor": "2.260660268863642075",
+        "meanCashXor": "0.061521336373860977",
+        "meanMarkedXor": "0.130629391578115091",
+        "meanMarkedPerAcceptedXor": "0.182881148209361128",
+        "meanCashPerAcceptedXor": "0.086129870923405368",
+        "meanDrawdownBps": 167.14285714285714,
+        "worstDrawdownBps": 596
+      },
+      "delta": {
+        "meanCashXor": "-0.005712381134062385",
+        "meanMarkedXor": "0.063395674070191728",
+        "cash": {
+          "wins": 2,
+          "ties": 10,
+          "losses": 2,
+          "leaveOneOutMinXor": "-0.095134845161294519",
+          "leaveOneOutMaxXor": "0.088082145330964711"
+        },
+        "marked": {
+          "wins": 2,
+          "ties": 10,
+          "losses": 2,
+          "leaveOneOutMinXor": "-0.020710785710559319",
+          "leaveOneOutMaxXor": "0.088082145330964711"
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 60,
+        "fills": 176,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 15,
+        "markedLoss": 15,
+        "failed": 17,
+        "pending": 0,
+        "totalFeesXor": "20.743215444279629586",
+        "meanCashXor": "0.064498247390693249",
+        "meanMarkedXor": "0.064498247390693249",
+        "meanMarkedPerAcceptedXor": "0.097574271693612865",
+        "meanCashPerAcceptedXor": "0.097574271693612865",
+        "meanDrawdownBps": 82.2994350282486,
+        "worstDrawdownBps": 421
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 31,
+        "fills": 222,
+        "losingTrips": 0,
+        "open": 6,
+        "cashLoss": 37,
+        "markedLoss": 37,
+        "failed": 39,
+        "pending": 0,
+        "totalFeesXor": "27.950189673203624348",
+        "meanCashXor": "0.057852119646147905",
+        "meanMarkedXor": "0.08888624608330755",
+        "meanMarkedPerAcceptedXor": "0.134468936382439628",
+        "meanCashPerAcceptedXor": "0.087519873310839138",
+        "meanDrawdownBps": 122.63276836158192,
+        "worstDrawdownBps": 665
+      },
+      "delta": {
+        "meanCashXor": "-0.006646127744545344",
+        "meanMarkedXor": "0.024387998692614301",
+        "cash": {
+          "wins": 12,
+          "ties": 140,
+          "losses": 25,
+          "leaveOneOutMinXor": "-0.013352482944557124",
+          "leaveOneOutMaxXor": "0.001156809598834594"
+        },
+        "marked": {
+          "wins": 12,
+          "ties": 140,
+          "losses": 25,
+          "leaveOneOutMinXor": "0.017857973756450019",
+          "leaveOneOutMaxXor": "0.026578178816865842"
+        }
+      }
+    }
+  },
+  {
+    "scenario": "slowFirst",
+    "primary": {
+      "baseline": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 5,
+        "fills": 14,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 1,
+        "markedLoss": 1,
+        "failed": 2,
+        "pending": 0,
+        "totalFeesXor": "1.717334332871929865",
+        "meanCashXor": "0.086774818965965472",
+        "meanMarkedXor": "0.086774818965965472",
+        "meanMarkedPerAcceptedXor": "0.121484746552351661",
+        "meanCashPerAcceptedXor": "0.121484746552351661",
+        "meanDrawdownBps": 98.78571428571429,
+        "worstDrawdownBps": 421
+      },
+      "candidate": {
+        "grants": 14,
+        "accepted": 10,
+        "refused": 4,
+        "idle": 3,
+        "fills": 16,
+        "losingTrips": 0,
+        "open": 0,
+        "cashLoss": 2,
+        "markedLoss": 2,
+        "failed": 2,
+        "pending": 0,
+        "totalFeesXor": "1.935244809583076857",
+        "meanCashXor": "0.114013946727605324",
+        "meanMarkedXor": "0.114013946727605324",
+        "meanMarkedPerAcceptedXor": "0.159619525418647454",
+        "meanCashPerAcceptedXor": "0.159619525418647454",
+        "meanDrawdownBps": 118.92857142857143,
+        "worstDrawdownBps": 421
+      },
+      "delta": {
+        "meanCashXor": "0.027239127761639852",
+        "meanMarkedXor": "0.027239127761639852",
+        "cash": {
+          "wins": 2,
+          "ties": 11,
+          "losses": 1,
+          "leaveOneOutMinXor": "-0.002428841923143363",
+          "leaveOneOutMaxXor": "0.037568783342494344"
+        },
+        "marked": {
+          "wins": 2,
+          "ties": 11,
+          "losses": 1,
+          "leaveOneOutMinXor": "-0.002428841923143363",
+          "leaveOneOutMaxXor": "0.037568783342494344"
+        }
+      }
+    },
+    "daily": {
+      "baseline": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 70,
+        "fills": 111,
+        "losingTrips": 0,
+        "open": 1,
+        "cashLoss": 7,
+        "markedLoss": 7,
+        "failed": 10,
+        "pending": 0,
+        "totalFeesXor": "13.009420815639316602",
+        "meanCashXor": "0.041193122007934659",
+        "meanMarkedXor": "0.046136408472630333",
+        "meanMarkedPerAcceptedXor": "0.069796105125261273",
+        "meanCashPerAcceptedXor": "0.062317799960721665",
+        "meanDrawdownBps": 72.78531073446328,
+        "worstDrawdownBps": 577
+      },
+      "candidate": {
+        "grants": 177,
+        "accepted": 117,
+        "refused": 60,
+        "idle": 30,
+        "fills": 189,
+        "losingTrips": 0,
+        "open": 3,
+        "cashLoss": 19,
+        "markedLoss": 19,
+        "failed": 23,
+        "pending": 0,
+        "totalFeesXor": "22.769568553467792083",
+        "meanCashXor": "0.08742642941543451",
+        "meanMarkedXor": "0.102766892612414526",
+        "meanMarkedPerAcceptedXor": "0.155467863182883514",
+        "meanCashPerAcceptedXor": "0.132260495782324003",
+        "meanDrawdownBps": 129.71186440677965,
+        "worstDrawdownBps": 596
+      },
+      "delta": {
+        "meanCashXor": "0.04623330740749985",
+        "meanMarkedXor": "0.056630484139784193",
+        "cash": {
+          "wins": 36,
+          "ties": 128,
+          "losses": 13,
+          "leaveOneOutMinXor": "0.040103834082600944",
+          "leaveOneOutMaxXor": "0.053456458160834592"
+        },
+        "marked": {
+          "wins": 36,
+          "ties": 128,
+          "losses": 13,
+          "leaveOneOutMinXor": "0.051829185487220314",
+          "leaveOneOutMaxXor": "0.05893262941934376"
+        }
+      }
+    }
+  }
+]

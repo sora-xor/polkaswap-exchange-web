@@ -66,26 +66,47 @@ describe('useCameraPermission', () => {
     expect(camera.permissionDialogVisibility.value).toBe(false);
   });
 
+  it('releases late permission streams without approving an obsolete scan', async () => {
+    checkDevicesAvailabilityMock.mockResolvedValue(true);
+    checkCameraPermissionMock.mockResolvedValue('granted');
+    let active = true;
+    const stop = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        getUserMedia: async () => {
+          active = false;
+          return { getTracks: () => [{ stop }] };
+        },
+      },
+    });
+    const camera = useCameraPermission();
+    await expect(camera.checkMediaDevicesAllowance('QRcode', () => active)).resolves.toBe(false);
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(showAppNotificationMock).not.toHaveBeenCalled();
+  });
+
   it('keeps the dialog visible while awaiting non-granted permissions and resolves true on success', async () => {
     checkDevicesAvailabilityMock.mockResolvedValue(true);
     checkCameraPermissionMock.mockResolvedValue('prompt');
 
-    let resolveMedia!: () => void;
-    const mediaPromise = new Promise<void>((resolve) => {
-      resolveMedia = resolve;
-    });
+    const stop = vi.fn();
+    const media = Promise.withResolvers<{ getTracks: () => { stop: VoidFunction }[] }>();
 
     Object.defineProperty(navigator, 'mediaDevices', {
       configurable: true,
-      value: { getUserMedia: vi.fn(() => mediaPromise) },
+      value: { getUserMedia: vi.fn(() => media.promise) },
     });
 
     const camera = useCameraPermission();
     const allowancePromise = camera.checkMediaDevicesAllowance('QRcode');
     await Promise.resolve();
+    await Promise.resolve();
+    expect(camera.permissionDialogVisibility.value).toBe(true);
 
-    resolveMedia();
+    media.resolve({ getTracks: () => [{ stop }, { stop }] });
     await expect(allowancePromise).resolves.toBe(true);
+    expect(stop).toHaveBeenCalledTimes(2);
     expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({ video: true });
     expect(showAppNotificationMock).not.toHaveBeenCalled();
     expect(camera.permissionDialogVisibility.value).toBe(false);

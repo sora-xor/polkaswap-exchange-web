@@ -23,7 +23,6 @@ import { useLoading } from '@/composables/useLoading';
 import { useTranslation } from '@/composables/useTranslation';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
-import type { AccountIdentity, PolkadotJsAccount } from '@/types/common';
 import { formatAccountAddress, getAccountIdentity } from '@/util';
 
 import { api } from '../../api';
@@ -33,7 +32,8 @@ import AccountCard from './AccountCard.vue';
 import Identity from './Identity.vue';
 import WalletAvatar from './WalletAvatar.vue';
 
-import type { WithConnectionApi } from '@sora-substrate/sdk';
+import type { WithConnectionApi } from '@/lib/substrate/sdk';
+import type { AccountIdentity, PolkadotJsAccount } from '../../types/common';
 
 const DEFAULT_NAME = '<unknown>';
 
@@ -57,9 +57,7 @@ const emit = defineEmits<{
 const { t } = useTranslation();
 const walletStore = useWalletStore();
 const settingsStore = useSettingsStore();
-
-const isWalletLoaded = computed(() => settingsStore.isWalletLoaded);
-const { withApi } = useLoading({ isWalletLoaded });
+const { withApi } = useLoading();
 
 const resolvedChainApi = computed<WithConnectionApi>(() => props.chainApi ?? api);
 
@@ -77,17 +75,26 @@ const address = computed(() => {
 
 const accountIdentity = ref<Nullable<AccountIdentity>>(null);
 
+/** Reused recipient rows can change while the wallet or an identity lookup is still loading. */
 watch(
-  address,
-  async (value, oldValue) => {
-    if (!props.withIdentity || value === oldValue || !value) return;
+  [address, resolvedChainApi, () => props.withIdentity, () => settingsStore.soraNetwork],
+  async ([value, chainApi, enabled], _, onCleanup) => {
+    accountIdentity.value = null;
+    if (!enabled || !value) return;
 
+    let active = true;
+    onCleanup(() => {
+      active = false;
+    });
     await withApi(async () => {
-      accountIdentity.value = await getAccountIdentity(value, resolvedChainApi.value);
-      emit('identity', accountIdentity.value);
+      if (!active) return;
+      const identity = await getAccountIdentity(value, chainApi);
+      if (!active) return;
+      accountIdentity.value = identity;
+      emit('identity', identity);
     });
   },
-  { immediate: true }
+  { immediate: true, flush: 'sync' }
 );
 
 const name = computed(() => {
@@ -96,7 +103,7 @@ const name = computed(() => {
   }
 
   const mstAddress = api.mst?.getMstAddress?.();
-  if (!mstAddress) {
+  if (!mstAddress || !address.value || formatAccountAddress(mstAddress) !== address.value) {
     return DEFAULT_NAME;
   }
 

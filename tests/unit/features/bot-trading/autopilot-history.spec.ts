@@ -15,7 +15,8 @@ import { botFixture } from './fixtures';
 vi.unmock('@polkadot/util-crypto');
 vi.mock('@/features/bot-trading/history', () => ({ fetchIndexedBotHistoryWithEvidence: vi.fn() }));
 vi.mock('@/features/bot-trading/playground-history', () => ({ readHistoryIdentity: vi.fn() }));
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
 }));
 const indexer = vi.hoisted(() => ({ value: null as { type: string; services: { explorer: unknown } } | null }));

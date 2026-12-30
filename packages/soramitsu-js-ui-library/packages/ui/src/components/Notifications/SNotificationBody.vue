@@ -31,7 +31,10 @@ function onTimeout() {
 </script>
 
 <template>
-  <div class="s-notification-body" :data-status="status">
+  <div
+    class="s-notification-body"
+    :data-status="status"
+  >
     <div class="flex space-x-4">
       <div class="s-notification-body__icon-wrapper">
         <component :is="StatusIcon" />
@@ -52,13 +55,20 @@ function onTimeout() {
       </div>
 
       <div class="s-notification-body__close-wrapper">
-        <button v-if="showCloseBtn" data-testid="close-btn" @click="onClickClose">
+        <button
+          v-if="showCloseBtn"
+          data-testid="close-btn"
+          @click="onClickClose"
+        >
           <IconClose />
         </button>
       </div>
     </div>
 
-    <SNotificationBodyTimeline :timeout="timeout" @timeout="onTimeout" />
+    <SNotificationBodyTimeline
+      :timeout="timeout"
+      @timeout="onTimeout"
+    />
   </div>
 </template>
 

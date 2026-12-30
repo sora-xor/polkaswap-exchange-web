@@ -1,10 +1,10 @@
 import { map, combineLatest, of } from 'rxjs';
 import { assert } from '@polkadot/util';
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import type { Observable } from '@polkadot/types/types';
 import type { StorageKey } from '@polkadot/types';
 import type { CommonPrimitivesAssetId32 } from '@polkadot/types/lookup';
-import type { NumberLike } from '@sora-substrate/math';
+import type { NumberLike } from '@/lib/substrate/math';
 
 import { toAssetId } from '../assets';
 import { Messages } from '../logger';
@@ -60,8 +60,7 @@ export class DemeterFarmingModule<T> {
     // But it's technically possible to use these methods without params.
     // Polkadot has done it mostly to avoid performance-based issues so we need to ignore that
     const poolsKeysQuery = this.root.connection?.api?.query?.demeterFarmingPlatform?.pools?.keys as
-      | (() => Promise<StorageKey<[CommonPrimitivesAssetId32, CommonPrimitivesAssetId32]>[]>)
-      | undefined;
+      (() => Promise<StorageKey<[CommonPrimitivesAssetId32, CommonPrimitivesAssetId32]>[]>) | undefined;
 
     if (typeof poolsKeysQuery !== 'function') return null;
 
@@ -128,8 +127,7 @@ export class DemeterFarmingModule<T> {
    */
   public async getTokenInfosObservable(): Promise<Observable<DemeterRewardToken[]> | null> {
     const tokenInfosKeysQuery = this.root.connection?.api?.query?.demeterFarmingPlatform?.tokenInfos?.keys as
-      | (() => Promise<StorageKey<[CommonPrimitivesAssetId32]>[]>)
-      | undefined;
+      (() => Promise<StorageKey<[CommonPrimitivesAssetId32]>[]>) | undefined;
 
     if (typeof tokenInfosKeysQuery !== 'function') return null;
 

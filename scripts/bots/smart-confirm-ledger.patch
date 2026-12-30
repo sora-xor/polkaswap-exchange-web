@@ -1,0 +1,40 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -29,7 +29,8 @@
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
+ import { selectMargin } from '@/../scripts/bots/smart-margin-rule';
+-import { bidRisk, riskCap, latencyOpening } from '@/../scripts/bots/smart-latency-rule';
++import { confirmOpening, confirmTiming } from '@/../scripts/bots/smart-confirm-rule';
++import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+ import { type TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+ import { exitSupport, profitableHurdle } from '@/../scripts/bots/smart-resilience-rule';
+@@ -2306,13 +2307,13 @@
+           const qualify = (q: bigint, priced: NonNullable<typeof ceiling>, sizeLimit: bigint) => {
+             const smart = priced.smart;
+             if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint' || !clockRisk) return;
+-            return latencyOpening({
++            return confirmOpening({
+               at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap: sizeLimit,
+               costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
+             }, xs, trailing, clockRisk);
+           };
+-          let opening: ReturnType<typeof latencyOpening>;
+-          let reference: ReturnType<typeof latencyOpening>;
++          let opening: ReturnType<typeof confirmOpening>;
++          let reference: ReturnType<typeof confirmOpening>;
+           if (explore && clockRisk && cap < normalCap) {
+             const uncut = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, normalCap);
+             for (const q of uncut) {
+@@ -2357,6 +2358,10 @@
+               if (!checked || checked.out !== BigInt(choice.offer.minimum)) throw new Error('Opening quote changed');
+               opening = Object.assign({}, choice.offer, { margin: choice.margin });
+             }
++          }
++          if (explore && checked && opening?.admitted) {
++            opening = confirmTiming(opening, xs, trailing, terms.costs);
++            if (!opening.admitted) checked = undefined;
+           }
+           if (opening) scenario?.observePatience?.(opening);
+           if (patience && checked && (option || trades) && history?.lastMs) {

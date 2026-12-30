@@ -1,323 +1,211 @@
-import { mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vitest';
+import { watch } from 'vue';
 
+import { bridge, bridgeTransaction, moonpay, settings, web3 } from './moonpayFixture';
 import MoonpayHistory from '@/features/deposit/components/moonpay/MoonpayHistory.vue';
-import { MoonpayTransactionStatus } from '@/utils/moonpay';
-
-import type { Nullable } from '@/types/common';
-import type { MoonpayTransaction } from '@/utils/moonpay';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
-
-const shared = vi.hoisted(() => ({
-  ctx: null as Nullable<Awaited<ReturnType<typeof createContext>>>,
-}));
-
-async function createContext() {
-  const { reactive, ref, computed } = await import('vue');
-
-  const state = reactive({
-    moonpay: {
-      transactions: [] as MoonpayTransaction[],
-      currencies: [] as { id: string; code: string }[],
-    },
-    settings: {
-      language: 'en',
-    },
-  });
-
-  const moonpayStore = reactive({
-    get transactions() {
-      return state.moonpay.transactions;
-    },
-    get currencies() {
-      return state.moonpay.currencies;
-    },
-    getTransactions: vi.fn(async () => undefined),
-    getCurrencies: vi.fn(async () => undefined),
-  });
-
-  const loadingRef = ref(false);
-  const isLoggedInRef = ref(true);
-  const settingsStore = reactive({ libraryTheme: 'light' });
-  const web3Store = reactive({ isValidNetwork: true });
-  const moonpayApiMock = {
-    createWidgetUrl: vi.fn(),
-  };
-  const initMoonpayApiMock = vi.fn();
-  const prepareEvmNetworkMock = vi.fn(async () => undefined);
-  const showHistoryMock = vi.fn(async () => undefined);
-  const prepareMoonpayTxForBridgeTransferMock = vi.fn(async () => undefined);
-  const getBridgeHistoryItemByMoonpayIdMock = vi.fn(() => bridgeTransactionRef.value);
-  const changeEvmNetworkProvidedMock = vi.fn();
-  const withApiMock = vi.fn(async (handler: () => unknown | Promise<unknown>) => {
-    loadingRef.value = true;
-    await handler();
-    loadingRef.value = false;
-  });
-
-  const bridgeTransactionRef = ref(null);
-  const evmAddressRef = ref('0xabc');
-
-  const reset = () => {
-    state.moonpay.transactions = [];
-    state.moonpay.currencies = [];
-    state.settings.language = 'en';
-    web3Store.isValidNetwork = true;
-    loadingRef.value = false;
-    isLoggedInRef.value = true;
-    bridgeTransactionRef.value = null;
-    evmAddressRef.value = '0xabc';
-    initMoonpayApiMock.mockClear();
-    prepareEvmNetworkMock.mockClear();
-    showHistoryMock.mockClear();
-    prepareMoonpayTxForBridgeTransferMock.mockClear();
-    getBridgeHistoryItemByMoonpayIdMock.mockClear();
-    changeEvmNetworkProvidedMock.mockClear();
-    withApiMock.mockClear();
-    moonpayStore.getTransactions.mockClear();
-    moonpayStore.getCurrencies.mockClear();
-  };
-
-  return {
-    state,
-    moonpayStore,
-    settingsStore,
-    web3Store,
-    loadingRef,
-    isLoggedInRef,
-    moonpayApiMock,
-    initMoonpayApiMock,
-    prepareEvmNetworkMock,
-    showHistoryMock,
-    prepareMoonpayTxForBridgeTransferMock,
-    getBridgeHistoryItemByMoonpayIdMock,
-    changeEvmNetworkProvidedMock,
-    withApiMock,
-    bridgeTransactionRef,
-    evmAddressRef,
-    reset,
-    computed,
-  };
-}
-
-async function getContext() {
-  if (!shared.ctx) {
-    shared.ctx = await createContext();
-  }
-  return shared.ctx;
-}
-
-vi.mock('@/stores/moonpay', async () => {
-  const ctx = await getContext();
-  return {
-    useMoonpayStore: () => ctx.moonpayStore,
-  };
-});
-
-vi.mock('@/stores/settings', async () => {
-  const ctx = await getContext();
-  return {
-    useSettingsStore: () => ctx.settingsStore,
-  };
-});
-
-vi.mock('@/stores/web3', async () => {
-  const ctx = await getContext();
-  return {
-    useWeb3Store: () => ctx.web3Store,
-  };
-});
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
+import { MoonpayTransactionStatus, type MoonpayTransaction } from '@/utils/moonpay';
 
 vi.mock('@/lib/soraneo-wallet/src/components/FormattedAmount.vue', () => ({
   default: {
-    name: 'FormattedAmountStub',
-    props: ['value'],
-    template: '<div class="formatted-amount"><slot /></div>',
+    props: ['value', 'assetSymbol'],
+    template: '<span class="formatted-amount">{{ value }} {{ assetSymbol }}</span>',
   },
 }));
 
-vi.mock('@/lib/soraneo-wallet/src/components/HistoryPagination.vue', () => ({
-  default: {
-    name: 'HistoryPaginationStub',
-    props: ['currentPage', 'pageAmount', 'total', 'loading', 'lastPage'],
-    emits: ['pagination-click'],
-    template:
-      '<div class="history-pagination-stub"><button @click="$emit(\'pagination-click\', \'next\')">next</button></div>',
-  },
-}));
+const { internalWallet, walletConnect, prepareMoonpayTxForBridgeTransfer } = bridge;
 
-vi.mock('@/components/shared/Logo/Moonpay.vue', () => ({
-  __esModule: true,
-  __isTeleport: false,
-  default: {
-    name: 'MoonpayLogoStub',
-    template: '<div class="moonpay-logo-stub" />',
-  },
-}));
-
-vi.mock('@/components/shared/Widget/IFrame.vue', () => ({
-  default: {
-    name: 'IFrameWidgetStub',
-    template: '<div class="lazy-component-stub"><slot /></div>',
-  },
-}));
-
-vi.mock('@/utils', () => ({
-  getCssVariableValue: vi.fn(() => '#445566'),
-  toQueryString: (params: Record<string, string>) =>
-    Object.entries(params)
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&'),
-}));
-
-vi.mock('@/composables/useTranslation', async () => {
-  const ctx = await getContext();
+/** Return one completed order for the default external wallet. */
+function order(id = 'tx-1') {
   return {
-    useTranslation: () => ({
-      t: (key: string) => key,
-      language: ctx.computed(() => ctx.state.settings.language),
-      formatDate: (timestamp: number) => new Date(timestamp).toISOString(),
-    }),
-  };
-});
+    id,
+    createdAt: '2025-01-01T00:00:00.000Z',
+    updatedAt: '2025-01-01T00:00:00.000Z',
+    walletAddress: '0xabc',
+    status: MoonpayTransactionStatus.Completed,
+    baseCurrencyId: 'usd',
+    baseCurrencyAmount: 10,
+    currencyId: 'eth',
+    quoteCurrencyAmount: 0.5,
+    cryptoTransactionId: 'tx-hash',
+    returnUrl: 'https://buy.moonpay.com/order',
+  } satisfies MoonpayTransaction & { walletAddress: string; returnUrl: string };
+}
 
-vi.mock('@/composables/useMoonpayBridge', async () => {
-  const ctx = await getContext();
-  return {
-    useMoonpayBridge: () => ({
-      loading: ctx.loadingRef,
-      withApi: ctx.withApiMock,
-      initMoonpayApi: ctx.initMoonpayApiMock,
-      prepareEvmNetwork: ctx.prepareEvmNetworkMock,
-      showHistory: ctx.showHistoryMock,
-      prepareMoonpayTxForBridgeTransfer: ctx.prepareMoonpayTxForBridgeTransferMock,
-      getBridgeHistoryItemByMoonpayId: ctx.getBridgeHistoryItemByMoonpayIdMock,
-      walletConnect: {
-        evmAddress: ctx.computed(() => ctx.evmAddressRef.value),
-        changeEvmNetworkProvided: ctx.changeEvmNetworkProvidedMock,
-      },
-      moonpayApi: ctx.computed(() => ctx.moonpayApiMock),
-    }),
-  };
-});
+/** Render the real history navigation inside a plain pagination container. */
+function mountComponent() {
+  return mount(MoonpayHistory, { global: { stubs: { 's-pagination': { template: '<div><slot /></div>' } } } });
+}
 
-const mountComponent = () =>
-  mount(MoonpayHistory, {
-    global: {
-      directives: {
-        loading: () => undefined,
-        button: () => undefined,
-      },
-      stubs: {
-        's-button': { template: '<button><slot /></button>' },
-        's-icon': { template: '<i />' },
-      },
-    },
-  });
-
-beforeEach(async () => {
-  vi.useFakeTimers();
-  const ctx = await getContext();
-  ctx.reset();
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-});
+/** Open details using the same row click as a buyer. */
+async function openDetails(item = order()) {
+  moonpay.transactions = [item];
+  const wrapper = mountComponent();
+  await flushPromises();
+  await wrapper.get('.moonpay-history-item').trigger('click');
+  return wrapper;
+}
 
 describe('MoonpayHistory.vue', () => {
-  it('initialises moonpay data on mount', async () => {
-    const ctx = await getContext();
-
+  it('loads the new account after the store retires a pending previous request', async () => {
+    const previous = Promise.withResolvers<undefined>();
+    const requests: string[] = [];
+    let fetching = false;
+    moonpay.getTransactions
+      .mockImplementationOnce(async () => {
+        requests.push(internalWallet.soraAddress.value);
+        fetching = true;
+        // Pinia installs its synchronous invalidation watcher after the component's account watcher.
+        watch(
+          internalWallet.soraAddress,
+          () => {
+            fetching = false;
+          },
+          { flush: 'sync', once: true }
+        );
+        return previous.promise;
+      })
+      .mockImplementationOnce(async () => {
+        if (!fetching) requests.push(internalWallet.soraAddress.value);
+      });
     mountComponent();
-    await vi.runAllTimersAsync();
+    await flushPromises();
+    expect(requests).toEqual(['cn-first']);
+    internalWallet.soraAddress.value = 'cn-second';
+    await flushPromises();
+    previous.resolve(undefined);
+    await flushPromises();
+    expect(requests).toEqual(['cn-first', 'cn-second']);
+  });
 
-    expect(ctx.withApiMock).toHaveBeenCalledTimes(1);
-    expect(ctx.initMoonpayApiMock).toHaveBeenCalledTimes(1);
-    expect(ctx.prepareEvmNetworkMock).toHaveBeenCalledTimes(1);
-    expect(ctx.moonpayStore.getTransactions).toHaveBeenCalledTimes(1);
-    expect(ctx.moonpayStore.getCurrencies).toHaveBeenCalledTimes(1);
+  it('requires a separate action after connecting the external wallet', async () => {
+    walletConnect.evmAddress.value = '';
+    const wrapper = await openDetails();
+    const button = wrapper.get('.moonpay-details-button');
+    expect(button.text()).toBe('connectWalletText');
+    expect(button.attributes('disabled')).toBeUndefined();
+    await button.trigger('click');
+    expect(walletConnect.connectEvmWallet).toHaveBeenCalledOnce();
+    expect(prepareMoonpayTxForBridgeTransfer).not.toHaveBeenCalled();
+  });
+
+  it.each(['account', 'network', 'provider key'])('retires details and reloads on a change of %s', async (field) => {
+    const wrapper = await openDetails();
+    if (field === 'account') internalWallet.soraAddress.value = 'cn-second';
+    if (field === 'network') settings.soraNetwork = 'test';
+    if (field === 'provider key') settings.moonpayApiKey = 'second';
+    await flushPromises();
+    expect(wrapper.find('.moonpay-details-button').exists()).toBe(false);
+    expect(moonpay.getTransactions).toHaveBeenCalledTimes(2);
+    expect(moonpay.getTransactions).toHaveBeenLastCalledWith(true);
+    expect(prepareMoonpayTxForBridgeTransfer).not.toHaveBeenCalled();
+  });
+
+  it('withdraws the transfer action when a purchase fails', async () => {
+    const wrapper = await openDetails();
+    moonpay.transactions[0].status = MoonpayTransactionStatus.Failed;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.moonpay-details-button').exists()).toBe(false);
+    expect(prepareMoonpayTxForBridgeTransfer).not.toHaveBeenCalled();
+  });
+
+  it('prevents duplicate clicks during transfer preparation', async () => {
+    const wrapper = await openDetails();
+    const wait = Promise.withResolvers<void>();
+    prepareMoonpayTxForBridgeTransfer.mockReturnValueOnce(wait.promise);
+    const button = wrapper.get('.moonpay-details-button');
+    await button.trigger('click');
+    await button.trigger('click');
+    wait.resolve();
+    expect(prepareMoonpayTxForBridgeTransfer).toHaveBeenCalledOnce();
+  });
+
+  it('initialises moonpay data on mount', async () => {
+    mountComponent();
+    await flushPromises();
+    expect(bridge.withApi).toHaveBeenCalledOnce();
+    expect(bridge.initMoonpayApi).toHaveBeenCalledOnce();
+    expect(bridge.prepareEvmNetwork).toHaveBeenCalledOnce();
+    expect(moonpay.getTransactions).toHaveBeenCalledOnce();
+    expect(moonpay.getCurrencies).toHaveBeenCalledOnce();
   });
 
   it('formats completed transaction rows', async () => {
-    const ctx = await getContext();
-    ctx.state.moonpay.transactions = [
-      {
-        id: 'tx-1',
-        updatedAt: '2025-01-01T00:00:00.000Z',
-        walletAddress: '0xabc',
-        status: MoonpayTransactionStatus.Completed,
-        baseCurrencyId: 'usd',
-        baseCurrencyAmount: 10,
-        currencyId: 'eth',
-        quoteCurrencyAmount: 0.5,
-      } as unknown as MoonpayTransaction,
-    ];
-    ctx.state.moonpay.currencies = [
+    moonpay.transactions = [order()];
+    moonpay.currencies = [
       { id: 'usd', code: 'usd' },
       { id: 'eth', code: 'eth' },
     ];
-
     const wrapper = mountComponent();
-    await vi.runAllTimersAsync();
+    await flushPromises();
+    expect(wrapper.findAll('.moonpay-history-item')).toHaveLength(1);
+    expect(wrapper.get('.moonpay-history-item__wallet-address').text()).toBe('0xabc');
+    expect(wrapper.get('.moonpay-history-item__date').text()).toBe(order().updatedAt);
+    expect(wrapper.findAll('.formatted-amount').map((row) => row.text())).toEqual(['0.5 ETH', '10 USD']);
+  });
 
-    expect((wrapper.vm as unknown as { formattedItems: Array<Record<string, unknown>> }).formattedItems).toHaveLength(
-      1
-    );
-    expect(wrapper.find('.moonpay-history-item__wallet-address').text()).toBe('0xabc');
+  it('returns to the first page when requested or when history shrinks', async () => {
+    moonpay.transactions = Array.from({ length: 6 }, (_, index) => order(String(index)));
+    const wrapper = mountComponent();
+    await flushPromises();
+    const rows = () => wrapper.findAll('.moonpay-history-item').length;
+    expect(rows()).toBe(5);
+    await wrapper.get('[aria-label="lastText"]').trigger('click');
+    expect(rows()).toBe(1);
+    await wrapper.get('[aria-label="firstText"]').trigger('click');
+    expect(rows()).toBe(5);
+    await wrapper.get('[aria-label="nextText"]').trigger('click');
+    expect(rows()).toBe(1);
+    moonpay.transactions = moonpay.transactions.slice(0, 2);
+    await wrapper.vm.$nextTick();
+    expect(rows()).toBe(2);
   });
 
   it('guards against invalid transaction payloads', async () => {
-    const ctx = await getContext();
-    ctx.state.moonpay.transactions = { broken: true } as unknown as MoonpayTransaction[];
-
+    moonpay.transactions = { broken: true } as unknown as MoonpayTransaction[];
     const wrapper = mountComponent();
-    await vi.runAllTimersAsync();
-
-    expect((wrapper.vm as unknown as { emptyHistory: boolean }).emptyHistory).toBe(true);
+    await flushPromises();
+    expect(wrapper.get('.moonpay-history-list.empty').text()).toBe('moonpay.history.empty');
   });
 
   it('navigates to details and starts bridge transfer for completed items', async () => {
-    const ctx = await getContext();
-    const wrapper = mountComponent();
-    const item = {
-      id: 'tx-1',
-      updatedAt: '2025-01-01T00:00:00.000Z',
-      walletAddress: '0xabc',
-      status: MoonpayTransactionStatus.Completed,
-      baseCurrencyId: 'usd',
-      baseCurrencyAmount: 10,
-      currencyId: 'eth',
-      quoteCurrencyAmount: 0.5,
-    } as unknown as MoonpayTransaction;
+    const item = order();
+    const wrapper = await openDetails(item);
+    const details = new URL(wrapper.get('.iframe-widget').attributes('data-src') ?? '');
+    expect(details.origin).toBe('https://buy.moonpay.com');
+    expect(details.searchParams.get('transactionId')).toBe(item.id);
+    await wrapper.get('.moonpay-details-button').trigger('click');
+    expect(prepareMoonpayTxForBridgeTransfer).toHaveBeenCalledWith(item);
+  });
 
-    (wrapper.vm as unknown as { navigateToDetails: (item: MoonpayTransaction) => void }).navigateToDetails(item);
+  it('rejects unrelated details URLs without displaying a third party page', async () => {
+    const wrapper = await openDetails({ ...order(), returnUrl: 'https://unrelated.example/order' });
+    expect(wrapper.get('.iframe-widget').attributes('data-src')).toBe('');
+  });
+
+  it('blocks the wrong wallet and requires an explicit network change', async () => {
+    const wrapper = await openDetails();
+    const button = wrapper.get('.moonpay-details-button');
+    walletConnect.evmAddress.value = '0xother';
     await wrapper.vm.$nextTick();
-    await (wrapper.vm as unknown as { handleTransaction: () => Promise<void> }).handleTransaction();
-
-    expect(ctx.prepareMoonpayTxForBridgeTransferMock).toHaveBeenCalledWith(item);
+    expect(button.attributes('disabled')).toBeDefined();
+    expect(button.text()).toBe('changeAccountText');
+    walletConnect.evmAddress.value = '0xABC';
+    web3.isValidNetwork = false;
+    await wrapper.vm.$nextTick();
+    expect(button.text()).toBe('changeNetworkText');
+    await button.trigger('click');
+    expect(walletConnect.changeEvmNetworkProvided).toHaveBeenCalledOnce();
+    expect(prepareMoonpayTxForBridgeTransfer).not.toHaveBeenCalled();
   });
 
   it('opens bridge history for already-bridged moonpay items', async () => {
-    const ctx = await getContext();
-    ctx.bridgeTransactionRef.value = { id: 'bridge-1' } as EthHistory;
-    const wrapper = mountComponent();
-    const item = {
-      id: 'tx-2',
-      updatedAt: '2025-01-01T00:00:00.000Z',
-      walletAddress: '0xabc',
-      status: MoonpayTransactionStatus.Completed,
-      baseCurrencyId: 'usd',
-      baseCurrencyAmount: 10,
-      currencyId: 'eth',
-      quoteCurrencyAmount: 0.5,
-    } as unknown as MoonpayTransaction;
-
-    (wrapper.vm as unknown as { navigateToDetails: (item: MoonpayTransaction) => void }).navigateToDetails(item);
-    await wrapper.vm.$nextTick();
-    await (wrapper.vm as unknown as { handleTransaction: () => Promise<void> }).handleTransaction();
-
-    expect(ctx.prepareEvmNetworkMock).toHaveBeenCalled();
-    expect(ctx.showHistoryMock).toHaveBeenCalledWith('bridge-1');
+    bridgeTransaction.value = { id: 'bridge-1' } as EthHistory;
+    const wrapper = await openDetails(order('tx-2'));
+    await wrapper.get('.moonpay-details-button').trigger('click');
+    await flushPromises();
+    expect(bridge.prepareEvmNetwork).toHaveBeenCalledTimes(2);
+    expect(bridge.showHistory).toHaveBeenCalledWith('bridge-1');
   });
 });

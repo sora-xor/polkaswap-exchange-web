@@ -1,0 +1,151 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -32,6 +32,7 @@
+ import { waitOpening } from '@/../scripts/bots/smart-wait-rule';
+ import { recheckEntry, type EntryMode, type Watch } from '@/../scripts/bots/smart-recheck-rule';
+ import { probeBid } from '@/../scripts/bots/smart-bid-rule';
++import { screenOpening, partialPlan, type UnwindMode } from '@/../scripts/bots/smart-unwind-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+ import { type TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+@@ -220,6 +221,7 @@
+   opportunity?: boolean;
+   patience?: boolean;
+   entryMode?: EntryMode;
++  unwindMode?: UnwindMode;
+   /** Offline paired forks only. Override the first eligible decision and resume the normal policy. */
+   firstTiming?: 'now' | 'hour';
+   bidObservations?: readonly BidObservation[];
+@@ -1661,7 +1663,8 @@
+   saleBps: bigint,
+   buyFee = exact.feeCodec,
+   fee = exact.sellFeeCodec,
+-  failed = 0n
++  failed = 0n,
++  voluntary = 0n
+ ) {
+   if (split) {
+     const sold = split.original - held;
+@@ -1669,12 +1672,14 @@
+   }
+   const smart = usesStagedExits(policy);
+   const blocked = held * 10000n > saleBps * (t + held);
+-  const piece =
+-    smart && blocked && (first || split?.canSplitAgain)
++  if (voluntary && (!smart || blocked || !first || split || voluntary <= 0n || voluntary >= held))
++    throw new Error('Invalid voluntary liquidation');
++  const piece = voluntary ||
++    (smart && blocked && (first || split?.canSplitAgain)
+       ? policy === 'smart-v3'
+         ? held / 2n
+         : stagedSaleInput(policy, held, impactBps(held, held + t), first ? 0 : 1)
+-      : 0n;
++      : 0n);
+   const partial = piece > 0n;
+   const lot = partial ? piece : requested;
+   const gross = (lot * x) / (t + lot);
+@@ -1829,6 +1834,9 @@
+   const patience = enabled && scenario?.patience;
+   let option: FailedOpening | undefined;
+   let watch: Watch | undefined;
++  const screen = patience && (scenario?.unwindMode === 'screen' || scenario?.unwindMode === 'unwind');
++  const slice = patience && (scenario?.unwindMode === 'split' || scenario?.unwindMode === 'unwind');
++  let voluntarySplit = false;
+   let firstTiming = scenario?.firstTiming;
+   let previousOffer: SaleOffer | undefined;
+   let purchaseDelay = 0;
+@@ -2375,8 +2383,8 @@
+             const choice = recheckEntry(firstTiming ?? scenario?.entryMode ?? 'recheck',
+               watch, opening, xs, trailing, terms, clockRisk);
+             if (choice.opening.timing.action !== 'pass') firstTiming = undefined;
+-            watch = choice.watch;
+-            opening = choice.opening;
++            opening = screen ? screenOpening(choice.opening, xs, trailing, terms) : choice.opening;
++            watch = opening.admitted ? undefined : choice.watch;
+             checked = undefined;
+             if (opening.admitted) {
+               amount = BigInt(opening.input);
+@@ -2459,7 +2467,7 @@
+         const desired = (amount36 * SCALE) / pending.price / lotScale;
+         const requested = single || desired >= tokens ? tokens : desired;
+         /** A visible earlier sale may require a smaller fresh quote before signing. */
+-        const quoteSale = (book: HistoricalPool) =>
++        const quoteSale = (book: HistoricalPool, voluntary = 0n) =>
+           quantSale(
+             book.x,
+             book.t,
+@@ -2476,12 +2484,13 @@
+             saleLimitBps,
+             buyFee,
+             fee,
+-            failedSinceSale
++            failedSinceSale,
++            voluntary
+           );
+         const salePool = { x: executionSellX, t: executionSellT };
+         const initial = quoteSale(salePool);
+         const book = before ? competingPool(salePool, 'sell', initial.lot, before) : salePool;
+-        const { lot, gross, net, out, partial, stressed, original, denominator, allowed } = before ? quoteSale(book) : initial;
++        let { lot, gross, net, out, partial, stressed, original, denominator, allowed } = before ? quoteSale(book) : initial;
+         const timed = session
+           ? minimumExitOutput(
+               amount,
+@@ -2536,7 +2545,7 @@
+               : stressed
+                 ? salePortion(wholeMinimum - fee, lot, original) + fee
+                 : wholeMinimum;
+-        const protectedExit = !!split || partial || stressed || expiresAt - timestamp <= 6 * HOUR_MS;
++        let protectedExit = !!split || partial || stressed || expiresAt - timestamp <= 6 * HOUR_MS;
+         const blocked = exceedsImpact || !allowed || (clock && tokens > lotCap);
+         const originalTarget = minimum + failedSinceSale;
+         let hurdle = originalTarget;
+@@ -2551,6 +2560,41 @@
+           });
+           previousOffer = current;
+         } else previousOffer = undefined;
++        // Never let a voluntary first sale turn a later remainder into a loss-making round trip.
++        if (voluntarySplit && split) {
++          const floor = costBasis + fee + failedSinceSale + 1n - split.proceeds;
++          if (floor > hurdle) hurdle = floor;
++        }
++        let voluntary = false;
++        if (slice && !before && purchaseDelay && !blocked && !split && trades === 1 && lot === tokens &&
++            tokens >= 3n && !failedSinceSale && fee === exact.sellFeeCodec && out >= hurdle) {
++          const piece = tokens * 55n / 100n;
++          const sliceTarget = smartPartialMinimum(wholeMinimum, amount, maximum, buyFee, fee, piece, tokens,
++            timestamp - openedAt, policy);
++          const plan = partialPlan({
++            held: tokens, x: book.x, t: book.t, sellRate: capacityRate(exact.sellSwap), cost: costBasis,
++            buyFee, fee, available: budget - fees, remainingMs: expiresAt - timestamp, lagMs: purchaseDelay,
++            originalMinimum: sliceTarget,
++          });
++          if (plan.reason === 'split') {
++            const proposed = quoteSale(book, piece);
++            if (proposed.lot !== piece || !proposed.partial || proposed.out !== BigInt(plan.first))
++              throw new Error('Split price mismatch');
++            if (proposed.allowed && proposed.out >= BigInt(plan.minimum) &&
++                piece * 10000n <= saleLimitBps * proposed.denominator) {
++              ({ lot, gross, net, out, partial, stressed, denominator } = proposed);
++              voluntary = true;
++              protectedExit = true;
++              hurdle = BigInt(plan.minimum);
++            }
++          }
++          const decision = {
++            at: quoteTime, action: 'advance' as const, admitted: voluntary, lagMs: purchaseDelay,
++            input: String(lot), fee: String(fee), minimum: String(out), target: String(hurdle),
++            unwind: plan,
++          };
++          scenario?.observePatience?.(decision);
++        }
+         if (blocked || out < hurdle) skippedQuotes++;
+         else if (lot > 0n && defer(i, quoteTime, 'sell', lot, fee, out, book, protectedExit, hurdle))
+           skippedQuotes++;
+@@ -2566,6 +2610,7 @@
+             const roundTrip = (split?.proceeds ?? 0n) + received - paid - costBasis;
+             failedSinceSale = 0n;
+             if (stressed) stopBuying = true;
++            voluntarySplit = partial && (voluntary || voluntarySplit);
+             if (partial)
+               split = {
+                 original,

@@ -16,10 +16,7 @@ import { walletRoutes } from '@/features/wallet/routes';
 
 import type { RouteRecordRaw } from 'vue-router';
 
-/**
- * App-owned route assembly. Features contribute public route trees through
- * their entrypoints while legacy route modules remain on compatibility paths.
- */
+/** Assemble feature routes with the catch-all in miscRoutes last. */
 export const routes: RouteRecordRaw[] = [
   ...swapRoutes,
   ...botTradingRoutes,

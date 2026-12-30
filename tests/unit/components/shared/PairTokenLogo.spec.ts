@@ -29,8 +29,14 @@ vi.mock('@/lib/soraneo-wallet/src/components/TokenLogo.vue', () => ({
 
 // Import component after mocking dependencies
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
+import pairTokenLogoSource from '@/components/shared/PairTokenLogo.vue?raw';
 
 describe('PairTokenLogo', () => {
+  it('keeps the gap between the logos and their label in both LTR and RTL', () => {
+    expect(pairTokenLogoSource).toContain('margin-inline-end: $inner-spacing-mini;');
+    expect(pairTokenLogoSource).not.toMatch(/margin-(left|right):/);
+  });
+
   it('applies default medium class and renders both logos', () => {
     const wrapper = mount(PairTokenLogo);
 

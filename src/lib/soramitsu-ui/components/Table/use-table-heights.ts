@@ -1,4 +1,4 @@
-import type { Ref } from 'vue';
+import { computed, type Ref } from 'vue';
 
 interface TableHeightsComposableParams {
   propHeight: Ref<number | string>;
@@ -7,6 +7,7 @@ interface TableHeightsComposableParams {
   tableHeight: Ref<number>;
 }
 
+/** Keep body constraints in sync with the table props and measured header. */
 export function useTableHeights({
   propHeight,
   propMaxHeight,
@@ -35,42 +36,18 @@ export function useTableHeights({
     };
   });
 
-  const bodyHeightStyles = ref({});
+  const bodyHeightStyles = computed(() => {
+    if (propHeight.value) {
+      const height = tableHeight.value - headerHeight.value;
+      return { height: height ? height + 'px' : '' };
+    }
 
-  watch(
-    [headerHeight, tableHeight],
-    () => {
-      if (propHeight.value) {
-        const bodyHeight = tableHeight.value - headerHeight.value;
+    const maxHeight = parseHeight(propMaxHeight.value);
+    if (propMaxHeight.value && typeof maxHeight === 'number') {
+      return { 'max-height': Math.max(maxHeight - headerHeight.value, 0) + 'px' };
+    }
+    return {};
+  });
 
-        bodyHeightStyles.value = {
-          height: bodyHeight ? bodyHeight + 'px' : '',
-        };
-
-        return;
-      }
-
-      if (propMaxHeight.value) {
-        const maxHeight = parseHeight(propMaxHeight.value);
-
-        if (typeof maxHeight === 'number') {
-          const computedMaxHeight = Math.max(maxHeight - headerHeight.value, 0);
-
-          bodyHeightStyles.value = {
-            'max-height': computedMaxHeight + 'px',
-          };
-
-          return;
-        }
-      }
-
-      bodyHeightStyles.value = {};
-    },
-    { immediate: true }
-  );
-
-  return {
-    tableHeightStyles,
-    bodyHeightStyles,
-  };
+  return { tableHeightStyles, bodyHeightStyles };
 }

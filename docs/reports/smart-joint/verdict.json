@@ -1,0 +1,1252 @@
+{
+  "candidate": "joint",
+  "benchmarks": [
+    {
+      "reference": "wait",
+      "publishedPassed": false,
+      "publishedFailed": [
+        "moreFills",
+        "fewerIdle",
+        "lowerDrawdown"
+      ],
+      "criteria": {
+        "directFills": true,
+        "directCash": true,
+        "directIdle": true,
+        "moreFills": false,
+        "moreCash": true,
+        "moreMarked": true,
+        "fewerFailures": true,
+        "feeOnly": true,
+        "drawdown": true,
+        "unsold": true,
+        "fewerIdle": false,
+        "fewerFailedFirst": true,
+        "lowerDrawdown": false,
+        "directFailures": true
+      },
+      "failed": [
+        "moreFills",
+        "fewerIdle",
+        "lowerDrawdown"
+      ],
+      "passed": false,
+      "rows": [
+        {
+          "scenario": "direct",
+          "daily": false,
+          "failed": []
+        },
+        {
+          "scenario": "direct",
+          "daily": true,
+          "failed": []
+        },
+        {
+          "scenario": "delay",
+          "daily": false,
+          "failedFirst": {
+            "baseline": 1,
+            "candidate": 0,
+            "maximum": 0
+          },
+          "failed": [
+            "moreFills",
+            "fewerIdle"
+          ]
+        },
+        {
+          "scenario": "delay",
+          "daily": true,
+          "failedFirst": {
+            "baseline": 11,
+            "candidate": 3,
+            "maximum": 10
+          },
+          "failed": [
+            "moreFills",
+            "fewerIdle"
+          ]
+        },
+        {
+          "scenario": "delayHalf",
+          "daily": false,
+          "failedFirst": {
+            "baseline": 1,
+            "candidate": 0,
+            "maximum": 0
+          },
+          "failed": [
+            "moreFills",
+            "fewerIdle",
+            "lowerDrawdown"
+          ]
+        },
+        {
+          "scenario": "delayHalf",
+          "daily": true,
+          "failedFirst": {
+            "baseline": 11,
+            "candidate": 3,
+            "maximum": 10
+          },
+          "failed": [
+            "moreFills",
+            "fewerIdle",
+            "lowerDrawdown"
+          ]
+        }
+      ]
+    },
+    {
+      "reference": "screen",
+      "publishedPassed": false,
+      "publishedFailed": [
+        "directFills",
+        "moreFills",
+        "moreCash",
+        "moreMarked",
+        "fewerFailures",
+        "feeOnly",
+        "fewerIdle",
+        "fewerFailedFirst",
+        "lowerDrawdown"
+      ],
+      "criteria": {
+        "directFills": false,
+        "directCash": true,
+        "directIdle": true,
+        "moreFills": false,
+        "moreCash": false,
+        "moreMarked": false,
+        "fewerFailures": false,
+        "feeOnly": false,
+        "drawdown": true,
+        "unsold": true,
+        "fewerIdle": false,
+        "fewerFailedFirst": false,
+        "lowerDrawdown": false,
+        "directFailures": true
+      },
+      "failed": [
+        "directFills",
+        "moreFills",
+        "moreCash",
+        "moreMarked",
+        "fewerFailures",
+        "feeOnly",
+        "fewerIdle",
+        "fewerFailedFirst",
+        "lowerDrawdown"
+      ],
+      "passed": false,
+      "rows": [
+        {
+          "scenario": "direct",
+          "daily": false,
+          "failed": []
+        },
+        {
+          "scenario": "direct",
+          "daily": true,
+          "failed": [
+            "directFills"
+          ]
+        },
+        {
+          "scenario": "delay",
+          "daily": false,
+          "failedFirst": {
+            "baseline": 0,
+            "candidate": 0,
+            "maximum": 0
+          },
+          "failed": [
+            "moreFills",
+            "fewerFailures",
+            "fewerIdle",
+            "lowerDrawdown"
+          ]
+        },
+        {
+          "scenario": "delay",
+          "daily": true,
+          "failedFirst": {
+            "baseline": 2,
+            "candidate": 3,
+            "maximum": 1
+          },
+          "failed": [
+            "moreFills",
+            "fewerFailures",
+            "feeOnly",
+            "fewerIdle",
+            "fewerFailedFirst"
+          ]
+        },
+        {
+          "scenario": "delayHalf",
+          "daily": false,
+          "failedFirst": {
+            "baseline": 0,
+            "candidate": 0,
+            "maximum": 0
+          },
+          "failed": [
+            "moreFills",
+            "moreCash",
+            "moreMarked",
+            "fewerIdle",
+            "lowerDrawdown"
+          ]
+        },
+        {
+          "scenario": "delayHalf",
+          "daily": true,
+          "failedFirst": {
+            "baseline": 2,
+            "candidate": 3,
+            "maximum": 1
+          },
+          "failed": [
+            "moreFills",
+            "moreCash",
+            "moreMarked",
+            "feeOnly",
+            "fewerIdle",
+            "fewerFailedFirst",
+            "lowerDrawdown"
+          ]
+        }
+      ]
+    },
+    {
+      "reference": "recheck",
+      "publishedPassed": false,
+      "publishedFailed": [
+        "directFills",
+        "directIdle",
+        "moreFills",
+        "feeOnly",
+        "fewerIdle",
+        "fewerFailedFirst",
+        "lowerDrawdown"
+      ],
+      "criteria": {
+        "directFills": false,
+        "directCash": true,
+        "directIdle": false,
+        "moreFills": false,
+        "moreCash": true,
+        "moreMarked": true,
+        "fewerFailures": true,
+        "feeOnly": false,
+        "drawdown": true,
+        "unsold": true,
+        "fewerIdle": false,
+        "fewerFailedFirst": false,
+        "lowerDrawdown": false,
+        "directFailures": true
+      },
+      "failed": [
+        "directFills",
+        "directIdle",
+        "moreFills",
+        "feeOnly",
+        "fewerIdle",
+        "fewerFailedFirst",
+        "lowerDrawdown"
+      ],
+      "passed": false,
+      "rows": [
+        {
+          "scenario": "direct",
+          "daily": false,
+          "failed": []
+        },
+        {
+          "scenario": "direct",
+          "daily": true,
+          "failed": [
+            "directFills",
+            "directIdle"
+          ]
+        },
+        {
+          "scenario": "delay",
+          "daily": false,
+          "failedFirst": {
+            "baseline": 0,
+            "candidate": 0,
+            "maximum": 0
+          },
+          "failed": [
+            "moreFills",
+            "fewerIdle"
+          ]
+        },
+        {
+          "scenario": "delay",
+          "daily": true,
+          "failedFirst": {
+            "baseline": 2,
+            "candidate": 3,
+            "maximum": 1
+          },
+          "failed": [
+            "moreFills",
+            "feeOnly",
+            "fewerIdle",
+            "fewerFailedFirst"
+          ]
+        },
+        {
+          "scenario": "delayHalf",
+          "daily": false,
+          "failedFirst": {
+            "baseline": 0,
+            "candidate": 0,
+            "maximum": 0
+          },
+          "failed": [
+            "moreFills",
+            "fewerIdle",
+            "lowerDrawdown"
+          ]
+        },
+        {
+          "scenario": "delayHalf",
+          "daily": true,
+          "failedFirst": {
+            "baseline": 2,
+            "candidate": 3,
+            "maximum": 1
+          },
+          "failed": [
+            "moreFills",
+            "feeOnly",
+            "fewerIdle",
+            "fewerFailedFirst",
+            "lowerDrawdown"
+          ]
+        }
+      ]
+    }
+  ],
+  "inventory": [
+    {
+      "reference": "screen",
+      "scenario": "direct",
+      "daily": false,
+      "accepted": 10,
+      "baseline": {
+        "completedCycles": 14,
+        "losingCycles": 0,
+        "postFailureHours": 0
+      },
+      "candidate": {
+        "completedCycles": 14,
+        "losingCycles": 0,
+        "postFailureHours": 0
+      },
+      "failed": [],
+      "passed": true
+    },
+    {
+      "reference": "screen",
+      "scenario": "direct",
+      "daily": true,
+      "accepted": 117,
+      "baseline": {
+        "completedCycles": 161,
+        "losingCycles": 2,
+        "postFailureHours": 0
+      },
+      "candidate": {
+        "completedCycles": 160,
+        "losingCycles": 2,
+        "postFailureHours": 0
+      },
+      "failed": [],
+      "passed": true
+    },
+    {
+      "reference": "screen",
+      "scenario": "delay",
+      "daily": false,
+      "accepted": 10,
+      "baseline": {
+        "completedCycles": 4,
+        "losingCycles": 0,
+        "postFailureHours": 29
+      },
+      "candidate": {
+        "completedCycles": 4,
+        "losingCycles": 0,
+        "postFailureHours": 29
+      },
+      "failed": [
+        "completedCycles"
+      ],
+      "passed": false
+    },
+    {
+      "reference": "screen",
+      "scenario": "delay",
+      "daily": true,
+      "accepted": 117,
+      "baseline": {
+        "completedCycles": 38,
+        "losingCycles": 0,
+        "postFailureHours": 335
+      },
+      "candidate": {
+        "completedCycles": 36,
+        "losingCycles": 0,
+        "postFailureHours": 149
+      },
+      "failed": [
+        "completedCycles"
+      ],
+      "passed": false
+    },
+    {
+      "reference": "screen",
+      "scenario": "delayHalf",
+      "daily": false,
+      "accepted": 10,
+      "baseline": {
+        "completedCycles": 4,
+        "losingCycles": 1,
+        "postFailureHours": 178
+      },
+      "candidate": {
+        "completedCycles": 4,
+        "losingCycles": 1,
+        "postFailureHours": 56
+      },
+      "failed": [
+        "completedCycles"
+      ],
+      "passed": false
+    },
+    {
+      "reference": "screen",
+      "scenario": "delayHalf",
+      "daily": true,
+      "accepted": 117,
+      "baseline": {
+        "completedCycles": 33,
+        "losingCycles": 4,
+        "postFailureHours": 3063
+      },
+      "candidate": {
+        "completedCycles": 31,
+        "losingCycles": 4,
+        "postFailureHours": 2145
+      },
+      "failed": [
+        "completedCycles"
+      ],
+      "passed": false
+    },
+    {
+      "reference": "recheck",
+      "scenario": "direct",
+      "daily": false,
+      "accepted": 10,
+      "baseline": {
+        "completedCycles": 14,
+        "losingCycles": 0,
+        "postFailureHours": 0
+      },
+      "candidate": {
+        "completedCycles": 14,
+        "losingCycles": 0,
+        "postFailureHours": 0
+      },
+      "failed": [],
+      "passed": true
+    },
+    {
+      "reference": "recheck",
+      "scenario": "direct",
+      "daily": true,
+      "accepted": 117,
+      "baseline": {
+        "completedCycles": 167,
+        "losingCycles": 4,
+        "postFailureHours": 0
+      },
+      "candidate": {
+        "completedCycles": 160,
+        "losingCycles": 2,
+        "postFailureHours": 0
+      },
+      "failed": [],
+      "passed": true
+    },
+    {
+      "reference": "recheck",
+      "scenario": "delay",
+      "daily": false,
+      "accepted": 10,
+      "baseline": {
+        "completedCycles": 4,
+        "losingCycles": 0,
+        "postFailureHours": 235
+      },
+      "candidate": {
+        "completedCycles": 4,
+        "losingCycles": 0,
+        "postFailureHours": 29
+      },
+      "failed": [
+        "completedCycles"
+      ],
+      "passed": false
+    },
+    {
+      "reference": "recheck",
+      "scenario": "delay",
+      "daily": true,
+      "accepted": 117,
+      "baseline": {
+        "completedCycles": 42,
+        "losingCycles": 0,
+        "postFailureHours": 2682
+      },
+      "candidate": {
+        "completedCycles": 36,
+        "losingCycles": 0,
+        "postFailureHours": 149
+      },
+      "failed": [
+        "completedCycles"
+      ],
+      "passed": false
+    },
+    {
+      "reference": "recheck",
+      "scenario": "delayHalf",
+      "daily": false,
+      "accepted": 10,
+      "baseline": {
+        "completedCycles": 4,
+        "losingCycles": 1,
+        "postFailureHours": 384
+      },
+      "candidate": {
+        "completedCycles": 4,
+        "losingCycles": 1,
+        "postFailureHours": 56
+      },
+      "failed": [
+        "completedCycles"
+      ],
+      "passed": false
+    },
+    {
+      "reference": "recheck",
+      "scenario": "delayHalf",
+      "daily": true,
+      "accepted": 117,
+      "baseline": {
+        "completedCycles": 36,
+        "losingCycles": 6,
+        "postFailureHours": 5381
+      },
+      "candidate": {
+        "completedCycles": 31,
+        "losingCycles": 4,
+        "postFailureHours": 2145
+      },
+      "failed": [
+        "completedCycles"
+      ],
+      "passed": false
+    }
+  ],
+  "passed": false,
+  "riskOnly": {
+    "reference": "screen",
+    "diagnosticOnly": true,
+    "disjointCashGain": true,
+    "rows": [
+      {
+        "scenario": "direct",
+        "daily": false,
+        "baseline": {
+          "cashXor": "3.025642034507014464",
+          "markedXor": "3.025642034507014464",
+          "completedCycles": 14,
+          "fills": 28,
+          "idle": 3,
+          "losingCycles": 0,
+          "failures": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 0,
+          "worstDrawdownBps": 421,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "settledSaleAttempts": 14,
+          "saleSubmissions": 14,
+          "pendingSales": 0,
+          "holdingHours": 421,
+          "networkFeesXor": "2.800577152511805128",
+          "poolFeesXor": "0.235491407752659605",
+          "feesXor": "3.036068560264464733"
+        },
+        "candidate": {
+          "cashXor": "3.1020378046352156",
+          "markedXor": "3.1020378046352156",
+          "completedCycles": 14,
+          "fills": 28,
+          "idle": 3,
+          "losingCycles": 0,
+          "failures": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 0,
+          "worstDrawdownBps": 310,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "settledSaleAttempts": 14,
+          "saleSubmissions": 14,
+          "pendingSales": 0,
+          "holdingHours": 379,
+          "networkFeesXor": "2.800577152511805128",
+          "poolFeesXor": "0.234557786267612849",
+          "feesXor": "3.035134938779417977"
+        },
+        "cashGain": true,
+        "failed": [],
+        "passed": true
+      },
+      {
+        "scenario": "direct",
+        "daily": true,
+        "baseline": {
+          "cashXor": "31.947323610986981529",
+          "markedXor": "31.947323610986981529",
+          "completedCycles": 161,
+          "fills": 322,
+          "idle": 41,
+          "losingCycles": 2,
+          "failures": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 0,
+          "worstDrawdownBps": 475,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "settledSaleAttempts": 161,
+          "saleSubmissions": 161,
+          "pendingSales": 0,
+          "holdingHours": 5121,
+          "networkFeesXor": "32.206637253885758972",
+          "poolFeesXor": "2.674543118445458242",
+          "feesXor": "34.881180372331217214"
+        },
+        "candidate": {
+          "cashXor": "32.191947113840545981",
+          "markedXor": "32.191947113840545981",
+          "completedCycles": 160,
+          "fills": 320,
+          "idle": 41,
+          "losingCycles": 2,
+          "failures": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 0,
+          "worstDrawdownBps": 475,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "settledSaleAttempts": 160,
+          "saleSubmissions": 160,
+          "pendingSales": 0,
+          "holdingHours": 4903,
+          "networkFeesXor": "32.00659602870634432",
+          "poolFeesXor": "2.654650185384259287",
+          "feesXor": "34.661246214090603607"
+        },
+        "cashGain": true,
+        "failed": [
+          "completedCycles",
+          "fills"
+        ],
+        "passed": false
+      },
+      {
+        "scenario": "delay",
+        "daily": false,
+        "baseline": {
+          "cashXor": "0.558285131705252857",
+          "markedXor": "0.558285131705252857",
+          "completedCycles": 4,
+          "fills": 8,
+          "idle": 6,
+          "losingCycles": 0,
+          "failures": 1,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 29,
+          "worstDrawdownBps": 345,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "settledSaleAttempts": 5,
+          "saleSubmissions": 5,
+          "pendingSales": 0,
+          "holdingHours": 60,
+          "networkFeesXor": "0.900185513307365934",
+          "poolFeesXor": "0.065273147161626255",
+          "feesXor": "0.965458660468992189"
+        },
+        "candidate": {
+          "cashXor": "0.627357700547668803",
+          "markedXor": "0.627357700547668803",
+          "completedCycles": 4,
+          "fills": 8,
+          "idle": 6,
+          "losingCycles": 0,
+          "failures": 1,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 29,
+          "worstDrawdownBps": 345,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "settledSaleAttempts": 5,
+          "saleSubmissions": 5,
+          "pendingSales": 0,
+          "holdingHours": 62,
+          "networkFeesXor": "0.900185513307365934",
+          "poolFeesXor": "0.064183860601111908",
+          "feesXor": "0.964369373908477842"
+        },
+        "cashGain": true,
+        "failed": [
+          "holdingHours"
+        ],
+        "passed": false,
+        "fewerFailedSales": false
+      },
+      {
+        "scenario": "delay",
+        "daily": true,
+        "baseline": {
+          "cashXor": "3.782297679831043518",
+          "markedXor": "4.657259384082177649",
+          "completedCycles": 38,
+          "fills": 77,
+          "idle": 76,
+          "losingCycles": 0,
+          "failures": 7,
+          "feeOnly": 2,
+          "unsold": 1,
+          "postFailureHours": 335,
+          "worstDrawdownBps": 577,
+          "failedBuys": 2,
+          "failedSales": 5,
+          "settledSaleAttempts": 43,
+          "saleSubmissions": 43,
+          "pendingSales": 0,
+          "holdingHours": 765,
+          "networkFeesXor": "8.401731457535415384",
+          "poolFeesXor": "0.619630405014078213",
+          "feesXor": "9.021361862549493597"
+        },
+        "candidate": {
+          "cashXor": "3.872883079731763678",
+          "markedXor": "4.747844783982897809",
+          "completedCycles": 36,
+          "fills": 73,
+          "idle": 77,
+          "losingCycles": 0,
+          "failures": 7,
+          "feeOnly": 3,
+          "unsold": 1,
+          "postFailureHours": 149,
+          "worstDrawdownBps": 527,
+          "failedBuys": 3,
+          "failedSales": 4,
+          "settledSaleAttempts": 40,
+          "saleSubmissions": 40,
+          "pendingSales": 0,
+          "holdingHours": 651,
+          "networkFeesXor": "8.00164900717658608",
+          "poolFeesXor": "0.583664821763065951",
+          "feesXor": "8.585313828939652031"
+        },
+        "cashGain": true,
+        "failed": [
+          "completedCycles",
+          "idle",
+          "feeOnly"
+        ],
+        "passed": false,
+        "fewerFailedSales": true
+      },
+      {
+        "scenario": "delayHalf",
+        "daily": false,
+        "baseline": {
+          "cashXor": "0.637028909225393346",
+          "markedXor": "0.637028909225393346",
+          "completedCycles": 4,
+          "fills": 8,
+          "idle": 6,
+          "losingCycles": 1,
+          "failures": 4,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 178,
+          "worstDrawdownBps": 666,
+          "failedBuys": 0,
+          "failedSales": 4,
+          "settledSaleAttempts": 8,
+          "saleSubmissions": 8,
+          "pendingSales": 0,
+          "holdingHours": 260,
+          "networkFeesXor": "1.200247351076487912",
+          "poolFeesXor": "0.067571190387550217",
+          "feesXor": "1.267818541464038129"
+        },
+        "candidate": {
+          "cashXor": "0.430446776304770865",
+          "markedXor": "0.430446776304770865",
+          "completedCycles": 4,
+          "fills": 8,
+          "idle": 6,
+          "losingCycles": 1,
+          "failures": 2,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 56,
+          "worstDrawdownBps": 666,
+          "failedBuys": 0,
+          "failedSales": 2,
+          "settledSaleAttempts": 6,
+          "saleSubmissions": 6,
+          "pendingSales": 0,
+          "holdingHours": 137,
+          "networkFeesXor": "1.00020612589707326",
+          "poolFeesXor": "0.063596070675711119",
+          "feesXor": "1.063802196572784379"
+        },
+        "cashGain": false,
+        "failed": [
+          "cashXor",
+          "markedXor"
+        ],
+        "passed": false,
+        "fewerFailedSales": true
+      },
+      {
+        "scenario": "delayHalf",
+        "daily": true,
+        "baseline": {
+          "cashXor": "-2.343893831686075224",
+          "markedXor": "3.666712057443829356",
+          "completedCycles": 33,
+          "fills": 72,
+          "idle": 76,
+          "losingCycles": 4,
+          "failures": 50,
+          "feeOnly": 2,
+          "unsold": 6,
+          "postFailureHours": 3063,
+          "worstDrawdownBps": 666,
+          "failedBuys": 2,
+          "failedSales": 48,
+          "settledSaleAttempts": 81,
+          "saleSubmissions": 81,
+          "pendingSales": 0,
+          "holdingHours": 4369,
+          "networkFeesXor": "12.202514735944293772",
+          "poolFeesXor": "0.605523199571726178",
+          "feesXor": "12.80803793551601995"
+        },
+        "candidate": {
+          "cashXor": "-3.604208698571380817",
+          "markedXor": "2.406397190558523763",
+          "completedCycles": 31,
+          "fills": 68,
+          "idle": 77,
+          "losingCycles": 4,
+          "failures": 38,
+          "feeOnly": 3,
+          "unsold": 6,
+          "postFailureHours": 2145,
+          "worstDrawdownBps": 666,
+          "failedBuys": 3,
+          "failedSales": 35,
+          "settledSaleAttempts": 66,
+          "saleSubmissions": 66,
+          "pendingSales": 0,
+          "holdingHours": 3415,
+          "networkFeesXor": "10.602184934508976556",
+          "poolFeesXor": "0.554080951601569823",
+          "feesXor": "11.156265886110546379"
+        },
+        "cashGain": false,
+        "failed": [
+          "cashXor",
+          "completedCycles",
+          "idle",
+          "markedXor",
+          "feeOnly"
+        ],
+        "passed": false,
+        "fewerFailedSales": true
+      }
+    ],
+    "passed": false,
+    "disjointSaleFailureReduction": true
+  },
+  "activityOnly": {
+    "reference": "screen",
+    "diagnosticOnly": true,
+    "disjointActivityGain": false,
+    "rows": [
+      {
+        "scenario": "direct",
+        "daily": false,
+        "baseline": {
+          "cashXor": "3.025642034507014464",
+          "markedXor": "3.025642034507014464",
+          "completedCycles": 14,
+          "fills": 28,
+          "idle": 3,
+          "losingCycles": 0,
+          "failures": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 0,
+          "worstDrawdownBps": 421,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "settledSaleAttempts": 14,
+          "saleSubmissions": 14,
+          "pendingSales": 0,
+          "holdingHours": 421,
+          "networkFeesXor": "2.800577152511805128",
+          "poolFeesXor": "0.235491407752659605",
+          "feesXor": "3.036068560264464733",
+          "failedFirst": 0
+        },
+        "candidate": {
+          "cashXor": "3.1020378046352156",
+          "markedXor": "3.1020378046352156",
+          "completedCycles": 14,
+          "fills": 28,
+          "idle": 3,
+          "losingCycles": 0,
+          "failures": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 0,
+          "worstDrawdownBps": 310,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "settledSaleAttempts": 14,
+          "saleSubmissions": 14,
+          "pendingSales": 0,
+          "holdingHours": 379,
+          "networkFeesXor": "2.800577152511805128",
+          "poolFeesXor": "0.234557786267612849",
+          "feesXor": "3.035134938779417977",
+          "failedFirst": 0
+        },
+        "strictGain": false,
+        "failed": [],
+        "passed": true
+      },
+      {
+        "scenario": "direct",
+        "daily": true,
+        "baseline": {
+          "cashXor": "31.947323610986981529",
+          "markedXor": "31.947323610986981529",
+          "completedCycles": 161,
+          "fills": 322,
+          "idle": 41,
+          "losingCycles": 2,
+          "failures": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 0,
+          "worstDrawdownBps": 475,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "settledSaleAttempts": 161,
+          "saleSubmissions": 161,
+          "pendingSales": 0,
+          "holdingHours": 5121,
+          "networkFeesXor": "32.206637253885758972",
+          "poolFeesXor": "2.674543118445458242",
+          "feesXor": "34.881180372331217214",
+          "failedFirst": 0
+        },
+        "candidate": {
+          "cashXor": "32.191947113840545981",
+          "markedXor": "32.191947113840545981",
+          "completedCycles": 160,
+          "fills": 320,
+          "idle": 41,
+          "losingCycles": 2,
+          "failures": 0,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 0,
+          "worstDrawdownBps": 475,
+          "failedBuys": 0,
+          "failedSales": 0,
+          "settledSaleAttempts": 160,
+          "saleSubmissions": 160,
+          "pendingSales": 0,
+          "holdingHours": 4903,
+          "networkFeesXor": "32.00659602870634432",
+          "poolFeesXor": "2.654650185384259287",
+          "feesXor": "34.661246214090603607",
+          "failedFirst": 0
+        },
+        "strictGain": false,
+        "failed": [
+          "completedCycles",
+          "fills"
+        ],
+        "passed": false
+      },
+      {
+        "scenario": "delay",
+        "daily": false,
+        "baseline": {
+          "cashXor": "0.558285131705252857",
+          "markedXor": "0.558285131705252857",
+          "completedCycles": 4,
+          "fills": 8,
+          "idle": 6,
+          "losingCycles": 0,
+          "failures": 1,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 29,
+          "worstDrawdownBps": 345,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "settledSaleAttempts": 5,
+          "saleSubmissions": 5,
+          "pendingSales": 0,
+          "holdingHours": 60,
+          "networkFeesXor": "0.900185513307365934",
+          "poolFeesXor": "0.065273147161626255",
+          "feesXor": "0.965458660468992189",
+          "failedFirst": 0
+        },
+        "candidate": {
+          "cashXor": "0.627357700547668803",
+          "markedXor": "0.627357700547668803",
+          "completedCycles": 4,
+          "fills": 8,
+          "idle": 6,
+          "losingCycles": 0,
+          "failures": 1,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 29,
+          "worstDrawdownBps": 345,
+          "failedBuys": 0,
+          "failedSales": 1,
+          "settledSaleAttempts": 5,
+          "saleSubmissions": 5,
+          "pendingSales": 0,
+          "holdingHours": 62,
+          "networkFeesXor": "0.900185513307365934",
+          "poolFeesXor": "0.064183860601111908",
+          "feesXor": "0.964369373908477842",
+          "failedFirst": 0
+        },
+        "strictGain": false,
+        "failed": [],
+        "passed": true
+      },
+      {
+        "scenario": "delay",
+        "daily": true,
+        "baseline": {
+          "cashXor": "3.782297679831043518",
+          "markedXor": "4.657259384082177649",
+          "completedCycles": 38,
+          "fills": 77,
+          "idle": 76,
+          "losingCycles": 0,
+          "failures": 7,
+          "feeOnly": 2,
+          "unsold": 1,
+          "postFailureHours": 335,
+          "worstDrawdownBps": 577,
+          "failedBuys": 2,
+          "failedSales": 5,
+          "settledSaleAttempts": 43,
+          "saleSubmissions": 43,
+          "pendingSales": 0,
+          "holdingHours": 765,
+          "networkFeesXor": "8.401731457535415384",
+          "poolFeesXor": "0.619630405014078213",
+          "feesXor": "9.021361862549493597",
+          "failedFirst": 2
+        },
+        "candidate": {
+          "cashXor": "3.872883079731763678",
+          "markedXor": "4.747844783982897809",
+          "completedCycles": 36,
+          "fills": 73,
+          "idle": 77,
+          "losingCycles": 0,
+          "failures": 7,
+          "feeOnly": 3,
+          "unsold": 1,
+          "postFailureHours": 149,
+          "worstDrawdownBps": 527,
+          "failedBuys": 3,
+          "failedSales": 4,
+          "settledSaleAttempts": 40,
+          "saleSubmissions": 40,
+          "pendingSales": 0,
+          "holdingHours": 651,
+          "networkFeesXor": "8.00164900717658608",
+          "poolFeesXor": "0.583664821763065951",
+          "feesXor": "8.585313828939652031",
+          "failedFirst": 3
+        },
+        "strictGain": false,
+        "failed": [
+          "completedCycles",
+          "idle",
+          "feeOnly",
+          "failedFirst"
+        ],
+        "passed": false
+      },
+      {
+        "scenario": "delayHalf",
+        "daily": false,
+        "baseline": {
+          "cashXor": "0.637028909225393346",
+          "markedXor": "0.637028909225393346",
+          "completedCycles": 4,
+          "fills": 8,
+          "idle": 6,
+          "losingCycles": 1,
+          "failures": 4,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 178,
+          "worstDrawdownBps": 666,
+          "failedBuys": 0,
+          "failedSales": 4,
+          "settledSaleAttempts": 8,
+          "saleSubmissions": 8,
+          "pendingSales": 0,
+          "holdingHours": 260,
+          "networkFeesXor": "1.200247351076487912",
+          "poolFeesXor": "0.067571190387550217",
+          "feesXor": "1.267818541464038129",
+          "failedFirst": 0
+        },
+        "candidate": {
+          "cashXor": "0.430446776304770865",
+          "markedXor": "0.430446776304770865",
+          "completedCycles": 4,
+          "fills": 8,
+          "idle": 6,
+          "losingCycles": 1,
+          "failures": 2,
+          "feeOnly": 0,
+          "unsold": 0,
+          "postFailureHours": 56,
+          "worstDrawdownBps": 666,
+          "failedBuys": 0,
+          "failedSales": 2,
+          "settledSaleAttempts": 6,
+          "saleSubmissions": 6,
+          "pendingSales": 0,
+          "holdingHours": 137,
+          "networkFeesXor": "1.00020612589707326",
+          "poolFeesXor": "0.063596070675711119",
+          "feesXor": "1.063802196572784379",
+          "failedFirst": 0
+        },
+        "strictGain": false,
+        "failed": [
+          "cashXor",
+          "markedXor"
+        ],
+        "passed": false
+      },
+      {
+        "scenario": "delayHalf",
+        "daily": true,
+        "baseline": {
+          "cashXor": "-2.343893831686075224",
+          "markedXor": "3.666712057443829356",
+          "completedCycles": 33,
+          "fills": 72,
+          "idle": 76,
+          "losingCycles": 4,
+          "failures": 50,
+          "feeOnly": 2,
+          "unsold": 6,
+          "postFailureHours": 3063,
+          "worstDrawdownBps": 666,
+          "failedBuys": 2,
+          "failedSales": 48,
+          "settledSaleAttempts": 81,
+          "saleSubmissions": 81,
+          "pendingSales": 0,
+          "holdingHours": 4369,
+          "networkFeesXor": "12.202514735944293772",
+          "poolFeesXor": "0.605523199571726178",
+          "feesXor": "12.80803793551601995",
+          "failedFirst": 2
+        },
+        "candidate": {
+          "cashXor": "-3.604208698571380817",
+          "markedXor": "2.406397190558523763",
+          "completedCycles": 31,
+          "fills": 68,
+          "idle": 77,
+          "losingCycles": 4,
+          "failures": 38,
+          "feeOnly": 3,
+          "unsold": 6,
+          "postFailureHours": 2145,
+          "worstDrawdownBps": 666,
+          "failedBuys": 3,
+          "failedSales": 35,
+          "settledSaleAttempts": 66,
+          "saleSubmissions": 66,
+          "pendingSales": 0,
+          "holdingHours": 3415,
+          "networkFeesXor": "10.602184934508976556",
+          "poolFeesXor": "0.554080951601569823",
+          "feesXor": "11.156265886110546379",
+          "failedFirst": 3
+        },
+        "strictGain": false,
+        "failed": [
+          "cashXor",
+          "completedCycles",
+          "idle",
+          "markedXor",
+          "feeOnly",
+          "failedFirst"
+        ],
+        "passed": false
+      }
+    ],
+    "passed": false
+  }
+}

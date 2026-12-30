@@ -2,6 +2,7 @@
 import { readRuntimeDispatchFixture, readRuntimeMetadataHexSync, runtimeWasmFixturePath } from './runtime-artifacts';
 import { Metadata, TypeRegistry } from '@polkadot/types';
 import { expandMetadata } from '@polkadot/types/metadata';
+import { isHex } from '@polkadot/util';
 import { types } from '@/lib/substrate/type-definitions';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -10,11 +11,7 @@ import {
   feeBytes,
   hex,
 } from '../../unit/scripts/bots/fixtures/historical-goal-bound-fee-fixture';
-import {
-  createGoalBundleMetadataFixture,
-  metadataFixtureCanonical,
-  metadataFixtureDigest,
-} from './goal-bundle-metadata';
+import { createGoalBundleMetadataFixture, metadataFixtureCanonical, metadataFixtureSha } from './goal-bundle-metadata';
 import {
   verifyGoalBundleMetadata,
   verifyGoalBundleCatalogMetadata,
@@ -121,8 +118,8 @@ function codecs() {
   return { ...fixture, proof };
 }
 
-/** Real private metadata capability and complete original semantic wrappers; never uses a live fetch. */
-export async function createGoalBundleEpisodeFixture(
+/** Prepare the verified metadata and synthetic transport before choosing a training or validation request. */
+export async function createGoalBundleEpisodeOracle(
   cancelAtDeadline = false,
   startAtMs = START,
   targetRuntime = false,
@@ -138,7 +135,9 @@ export async function createGoalBundleEpisodeFixture(
   let targetCodec: ReturnType<typeof createGoalTargetRuntimeStateCodec> | undefined;
   let targetDeclarations: Map<string, string | null> | undefined;
   if (targetRuntime) {
-    codec.identity.metadataHex = readRuntimeMetadataHexSync(130);
+    const sourceMetadata = readRuntimeMetadataHexSync(130);
+    if (!isHex(sourceMetadata)) throw Error('Invalid runtime 130 metadata fixture');
+    codec.identity.metadataHex = sourceMetadata;
     targetBinary = readFileSync(runtimeWasmFixturePath(131));
     targetCodec = createGoalTargetRuntimeStateCodec({
       sourceMetadataHex: codec.identity.metadataHex,
@@ -474,8 +473,9 @@ export async function createGoalBundleEpisodeFixture(
       if (values.has(name)) throw Error('Duplicate synthetic episode artifact');
       const detached = JSON.parse(JSON.stringify(value));
       values.set(name, detached);
-      const sha256 = metadataFixtureDigest(detached),
-        bytes = Buffer.byteLength(metadataFixtureCanonical(detached));
+      const canonical = metadataFixtureCanonical(detached),
+        sha256 = metadataFixtureSha(canonical),
+        bytes = Buffer.byteLength(canonical);
       receipts.push({ name, sha256, bytes });
       artifacts.set(
         name,
@@ -519,19 +519,17 @@ export async function createGoalBundleEpisodeFixture(
       },
     };
   };
-  const original = await runOriginal({
-    plan,
-    manifest,
-    registration,
-    request,
-    metadataBinding: metadataFixture.binding,
-    metadata,
-  });
   return {
-    ...original,
+    input: { plan, manifest, registration, request, metadataBinding: metadataFixture.binding, metadata },
     metadataFixture,
     metadataHex: codec.identity.metadataHex,
     runOriginal,
     catalog: catalogFixture?.catalog,
   };
+}
+
+/** Run the complete training episode, retaining every receipt, artifact and original event. */
+export async function createGoalBundleEpisodeFixture(...options: Parameters<typeof createGoalBundleEpisodeOracle>) {
+  const { input, ...oracle } = await createGoalBundleEpisodeOracle(...options);
+  return { ...(await oracle.runOriginal(input)), ...oracle };
 }

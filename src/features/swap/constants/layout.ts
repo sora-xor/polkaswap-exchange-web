@@ -40,34 +40,38 @@ export const buildDefaultSwapWidgetsVisibility = (): WidgetsVisibilityModel => (
   [SwapWidgets.SupplyChart]: false,
 });
 
-/** Equal desktop columns and a form-first stack for narrower grid breakpoints. */
+/**
+ * Equal desktop columns and a form-first stack for narrower grid breakpoints.
+ * The two widest layouts fit the chart and a five-row history in 868px, including their gap.
+ * The empty Route needs nine desktop rows (218px) to clear the last token and its bottom padding.
+ */
 export const DEFAULT_SWAP_LAYOUTS: ResponsiveLayouts = {
   lg: [
-    { x: 4, y: 0, w: 8, h: 20, minW: 4, minH: 20, i: SwapWidgets.Form },
-    { x: 12, y: 0, w: 8, h: 20, minW: 4, minH: 16, i: SwapWidgets.Chart },
-    { x: 4, y: 20, w: 8, h: 8, minW: 4, minH: 8, i: SwapWidgets.Distribution },
-    { x: 4, y: 20, w: 8, h: 8, minW: 4, minH: 8, i: SwapWidgets.TransactionDetails },
-    { x: 12, y: 20, w: 8, h: 20, minW: 4, minH: 20, i: SwapWidgets.Transactions },
-    { x: 12, y: 40, w: 8, h: 20, minW: 4, minH: 16, i: SwapWidgets.TokenPriceChart },
-    { x: 4, y: 28, w: 8, h: 20, minW: 4, minH: 16, i: SwapWidgets.SupplyChart },
+    { x: 2, y: 0, w: 10, h: 20, minW: 4, minH: 20, i: SwapWidgets.Form },
+    { x: 12, y: 0, w: 10, h: 16, minW: 4, minH: 16, i: SwapWidgets.Chart },
+    { x: 2, y: 20, w: 10, h: 9, minW: 4, minH: 9, i: SwapWidgets.Distribution },
+    { x: 2, y: 20, w: 10, h: 8, minW: 4, minH: 8, i: SwapWidgets.TransactionDetails },
+    { x: 12, y: 16, w: 10, h: 18, minW: 4, minH: 18, i: SwapWidgets.Transactions },
+    { x: 12, y: 34, w: 10, h: 20, minW: 4, minH: 16, i: SwapWidgets.TokenPriceChart },
+    { x: 2, y: 29, w: 10, h: 20, minW: 4, minH: 16, i: SwapWidgets.SupplyChart },
   ],
   md: [
-    { x: 2, y: 0, w: 6, h: 20, minW: 4, minH: 20, i: SwapWidgets.Form },
-    { x: 8, y: 0, w: 6, h: 20, minW: 4, minH: 16, i: SwapWidgets.Chart },
-    { x: 2, y: 20, w: 6, h: 8, minW: 4, minH: 8, i: SwapWidgets.Distribution },
-    { x: 2, y: 20, w: 6, h: 8, minW: 4, minH: 8, i: SwapWidgets.TransactionDetails },
-    { x: 8, y: 20, w: 6, h: 20, minW: 4, minH: 20, i: SwapWidgets.Transactions },
-    { x: 8, y: 40, w: 6, h: 20, minW: 4, minH: 16, i: SwapWidgets.TokenPriceChart },
-    { x: 2, y: 28, w: 6, h: 20, minW: 4, minH: 16, i: SwapWidgets.SupplyChart },
+    { x: 1, y: 0, w: 7, h: 20, minW: 4, minH: 20, i: SwapWidgets.Form },
+    { x: 8, y: 0, w: 7, h: 16, minW: 4, minH: 16, i: SwapWidgets.Chart },
+    { x: 1, y: 20, w: 7, h: 9, minW: 4, minH: 9, i: SwapWidgets.Distribution },
+    { x: 1, y: 20, w: 7, h: 8, minW: 4, minH: 8, i: SwapWidgets.TransactionDetails },
+    { x: 8, y: 16, w: 7, h: 18, minW: 4, minH: 18, i: SwapWidgets.Transactions },
+    { x: 8, y: 34, w: 7, h: 20, minW: 4, minH: 16, i: SwapWidgets.TokenPriceChart },
+    { x: 1, y: 29, w: 7, h: 20, minW: 4, minH: 16, i: SwapWidgets.SupplyChart },
   ],
   sm: [
     { x: 0, y: 0, w: 6, h: 20, minW: 4, minH: 20, i: SwapWidgets.Form },
     { x: 6, y: 0, w: 6, h: 20, minW: 4, minH: 16, i: SwapWidgets.Chart },
-    { x: 0, y: 20, w: 6, h: 8, minW: 4, minH: 8, i: SwapWidgets.Distribution },
+    { x: 0, y: 20, w: 6, h: 9, minW: 4, minH: 9, i: SwapWidgets.Distribution },
     { x: 0, y: 20, w: 6, h: 8, minW: 4, minH: 8, i: SwapWidgets.TransactionDetails },
     { x: 6, y: 20, w: 6, h: 20, minW: 4, minH: 20, i: SwapWidgets.Transactions },
     { x: 6, y: 40, w: 6, h: 20, minW: 4, minH: 16, i: SwapWidgets.TokenPriceChart },
-    { x: 0, y: 28, w: 6, h: 20, minW: 4, minH: 16, i: SwapWidgets.SupplyChart },
+    { x: 0, y: 29, w: 6, h: 20, minW: 4, minH: 16, i: SwapWidgets.SupplyChart },
   ],
   xs: [
     { x: 0, y: 0, w: 8, h: 20, minW: 4, minH: 20, i: SwapWidgets.Form },

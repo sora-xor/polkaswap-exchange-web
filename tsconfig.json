@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
     "target": "esnext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "module": "esnext",
     "strict": true,
     "jsx": "preserve",
@@ -13,9 +15,18 @@
     "noImplicitAny": false,
     "resolveJsonModule": true,
     "baseUrl": ".",
-    "types": ["node", "telegram-web-app"],
+    "types": ["node", "telegram-web-app", "gapi", "gapi.client.drive-v3", "google.accounts"],
     "paths": {
       "@/*": ["src/*"],
+      "@soramitsu-ui/ui": ["src/lib/soramitsu-ui/lib.ts"],
+      "@soramitsu-ui/ui/*": ["src/lib/soramitsu-ui/*"],
+      "@vue/reactivity": ["node_modules/vue/node_modules/@vue/reactivity", "node_modules/@vue/reactivity"],
+      "@vueuse/math": ["vendor/@vueuse/math/index.d.mts"],
+      "@vueuse/shared": ["vendor/@vueuse/shared/index.d.mts"],
+      "@popperjs/core": ["vendor/@popperjs/core/lib/index.d.ts"],
+      "focus-trap": ["vendor/focus-trap/index.d.ts"],
+      "lodash-es": ["node_modules/@types/lodash/index.d.ts"],
+      "maska/vue": ["vendor/maska/dist/vue.d.ts"],
       "@stubs/*": ["tests/stubs/*"],
       "@tests/*": ["tests/*"],
       "@/lib/soraneo-wallet/lib/soraneo-wallet-web.css": ["src/lib/soraneo-wallet/lib/soraneo-wallet-web.css"],

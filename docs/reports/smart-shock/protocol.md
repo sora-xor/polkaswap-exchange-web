@@ -1,0 +1,23 @@
+# Smart extreme moves relative to local volatility
+
+SORA v2 · XOR/DAI · December 19, 2026 · Development only
+
+Freeze ShockEntry, ShockRisk and Shock against [Screen](../smart-unwind/README.md) before replay. Only Shock is eligible for promotion. Use only the two previously pinned development panels ending by December 16, 2026 at 06:00 UTC. Leave the holdout and its metadata untouched. Earlier studies informed this hypothesis. Do not search thresholds, lag weights, volatility windows, dates or subgroups after scoring.
+
+## Price signal
+
+At each proposal calculate signed symmetric basis points of the DAI minimum for the same XOR input, including pool charges, the 50 bp haircut and integer floors. Scale the visible partial interval to an hour, clipping at ±20,000. Measure local volatility by the root mean square of the 24 completed moves immediately **before** this move, floored at the existing 50 bp protection. A move is extreme if its magnitude strictly exceeds twice that scale. Compare squares exactly. Retain direction. If the current move is not extreme, distinguish the observation immediately following an extreme rise or fall, including a pause. Otherwise preserve [Refresh](../smart-refresh/protocol.md) states for a rise or fall over 50 bp, another reserve change, the first pause or longer inactivity.
+
+Classify historical origins using their own preceding volatility. From 503 completed books use the 476 transitions with sufficient context for both current and previous moves. A partial update never supplies a completed label. Estimate the probability of a reserve change by the expected lag using the equal mixture of trailing day and matched-state hourly change rates scaled by lag over one hour. For each matched changed book, transfer both reserve ratios to today's quote and reprice. A receipt below the signed minimum or above the cap counts as adverse. Add one of each outcome to each binary estimate. Multiply the two probabilities for a miss. Never use future books, hidden execution clocks or scenario labels as inputs.
+
+## Entry decisions
+
+Recompute estimates after deleting each trailing 24-hour block of outcomes including the oldest partial block, replacing the most recent day with its predecessor when deleted. Include the full estimate. During an extreme move or the following observation additionally stress new entries with a certain update and the same conditional adverse probabilities, including daily omissions. Keep this stress separate from probability scoring and the favorable bound.
+
+Apply only before the first paid attempt, with more than a day left, no established fast clock and matching updates in at least three blocks. ShockEntry can add rejected bids only with majority fill even under stress and a pass in [Horizon’s terminal inventory test](../smart-horizon/protocol.md) at full and half sale depth. Include buy misses and every attempted sale cost. Give unsold lots zero proceeds. Require positive expected net cash after discarding the best gain and mean unsold debit conditional on purchase at most one sale fee. ShockRisk can veto a Screen admission only if even the most favorable estimate has majority misses and negative expected cash at both depths. Shock combines both. Preserve sizing, capital limits, signature minima, approval, retries, sales and expiry.
+
+## Evaluation
+
+Retain every [previous promotion, risk and activity condition](../smart-rebound/protocol.md) with Screen, Recheck and Wait references. Use 10 XOR for 336 hours, 2 XOR fee allowance, 87.2% protected capital and refusals at zero. Keep 14 disjoint starts primary and 177 overlapping starts diagnostic. Preserve 3,064 paired v22 controls per arm, ten stresses, 91 depths, 20 intrahour schedules, speed changes and the latest complete grant. Run twice. Use 11 chronological folds with 502 hours of history and at least one day embargo, 10,000 paired bootstrap draws within panels per block length one to four and shared sign flips for 70 policies across ten scenarios and four metrics.
+
+After scoring, compare probabilities against Refresh, the trailing unconditional rate, Surge and Window on common support. Score fixed one-XOR probes at hourly closes and the complete recent subset with 15, 30, 45 and 60 minute receipts. Separate extreme rises, falls, the next observation and ordinary conditions. Audit signed buys and sales, unsigned idle alternatives, prior Refresh decisions, distinct-hour weighting, repeated failures, fee-only starts, stuck inventory and separate buy and sell clocks. No changes to the policy from these diagnostics. Keep live trading and wallets unchanged.

@@ -66,27 +66,15 @@
       </template>
 
       <template #append>
-        <template v-if="activeStatus">
-          <s-button
-            v-if="isLoggedIn"
-            key="connected"
-            type="primary"
-            class="s-typography-button--large action-button"
-            :disabled="depositDisabled"
-            @click="add"
-          >
-            {{ primaryButtonText }}
-          </s-button>
-          <s-button
-            v-else
-            type="primary"
-            key="disconnected"
-            class="s-typography-button--large action-button"
-            @click="connectSoraWallet"
-          >
-            {{ t('connectWalletText') }}
-          </s-button>
-        </template>
+        <s-button
+          v-if="pool && activeStatus"
+          type="primary"
+          class="s-typography-button--large action-button"
+          :disabled="isLoggedIn && depositDisabled"
+          @click="isLoggedIn ? add() : connectSoraWallet()"
+        >
+          {{ isLoggedIn ? primaryButtonText : t('connectWalletText') }}
+        </s-button>
 
         <a :href="link" target="_blank" rel="nofollow noopener" class="demeter-pool-card-copyright">
           {{ t('demeterFarming.poweredBy') }}
@@ -97,7 +85,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, toRefs, type PropType } from 'vue';
+import { computed, toRefs } from 'vue';
 
 import PoolInfo from '@/components/shared/PoolInfo.vue';
 import { Links, ZeroStringValue } from '@/consts';
@@ -108,82 +96,57 @@ import CalculatorButton from '@/modules/staking/demeter/components/CalculatorBut
 import { useDemeterPoolStatus } from '../composables/useDemeterPoolStatus';
 import { useDemeterPoolCard } from '../composables/useDemeterPoolCard';
 
-import type { DemeterPoolStatusComposable } from '../composables/useDemeterPoolStatus';
-import type { DemeterAsset, DemeterPool, DemeterAccountPool } from '../types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import type { Nullable } from '@/types/common';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import { demeterDialogProps } from './dialogProps';
 
-defineOptions({
-  inheritAttrs: false,
-  components: {
-    InfoLine: WalletComponentInfoLine,
-  },
-});
+defineOptions({ inheritAttrs: false });
 
 const props = defineProps({
-  border: { type: Boolean, default: false },
-  showBalance: { type: Boolean, default: false },
-  liquidity: { type: Object as PropType<Nullable<AccountLiquidity>>, default: null },
-  pool: { type: Object as PropType<Nullable<DemeterPool>>, default: null },
-  accountPool: { type: Object as PropType<Nullable<DemeterAccountPool>>, default: null },
-  poolAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
-  rewardAsset: { type: Object as PropType<Nullable<DemeterAsset>>, default: null },
+  ...demeterDialogProps,
+  border: Boolean,
+  showBalance: Boolean,
   apr: { type: String, default: ZeroStringValue },
   tvl: { type: String, default: ZeroStringValue },
 });
 
-const emit = defineEmits(['add', 'remove', 'claim', 'calculator']);
-
-const { border, showBalance, liquidity, pool, accountPool, poolAsset, rewardAsset, apr, tvl } = toRefs(props);
-
+const { border, showBalance, apr, tvl } = toRefs(props);
 const { t, TranslationConsts } = useTranslation();
 const { connectSoraWallet, isLoggedIn } = useInternalConnect();
-
-const statusApi: DemeterPoolStatusComposable = useDemeterPoolStatus({
-  liquidity,
-  pool,
-  accountPool,
-  poolAsset,
-  rewardAsset,
-});
-
+const statusApi = useDemeterPoolStatus(props);
+const { activeStatus, pricesAvailable, hasStake, depositDisabled, poolAssetBalance, emitParams } = statusApi;
 const cardApi = useDemeterPoolCard(statusApi);
-
+const {
+  hasRewards,
+  rewardAssetSymbol,
+  poolAssetSymbol,
+  rewardsFormatted,
+  rewardsFiat,
+  poolShareFormatted,
+  poolShareFiat,
+  depositFeeFormatted,
+  poolShareTextArgs,
+} = cardApi;
 const link = Links.demeterFarmingPlatform;
 
 const title = computed(() => {
-  const key = statusApi.activeStatus.value ? (statusApi.hasStake.value ? 'active' : 'inactive') : 'stopped';
+  const key = activeStatus.value ? (hasStake.value ? 'active' : 'inactive') : 'stopped';
   return t(`demeterFarming.staking.${key}`);
 });
+const primaryButtonText = computed(() => t(`demeterFarming.actions.${hasStake.value ? 'add' : 'start'}`));
+const poolAssetBalanceFormatted = computed(() => poolAssetBalance.value.toLocaleString());
+const poolAssetBalanceFiat = computed(() =>
+  props.poolAsset ? statusApi.getFiatAmountByFPNumber(poolAssetBalance.value, props.poolAsset) : null
+);
+const poolShareText = computed(() => t('demeterFarming.info.poolShare', poolShareTextArgs.value));
 
-const primaryButtonText = computed(() => t(`demeterFarming.actions.${statusApi.hasStake.value ? 'add' : 'start'}`));
+const emit = defineEmits<{
+  (event: 'add' | 'remove' | 'claim' | 'calculator', payload: typeof emitParams.value): void;
+}>();
 
-const pricesAvailable = computed(() => statusApi.pricesAvailable.value);
-const hasStake = computed(() => statusApi.hasStake.value);
-const hasRewards = computed(() => cardApi.hasRewards.value);
-const depositDisabled = computed(() => statusApi.depositDisabled.value);
-
-const poolAssetBalanceFormatted = computed(() => statusApi.poolAssetBalance.value.toLocaleString());
-const poolAssetBalanceFiat = computed(() => {
-  const asset = statusApi.poolAsset.value;
-  if (!asset) return null;
-  return statusApi.getFiatAmountByFPNumber(statusApi.poolAssetBalance.value, asset);
-});
-
-const rewardAssetSymbol = computed(() => cardApi.rewardAssetSymbol.value);
-const poolAssetSymbol = computed(() => cardApi.poolAssetSymbol.value);
-const rewardsFormatted = computed(() => cardApi.rewardsFormatted.value);
-const rewardsFiat = computed(() => cardApi.rewardsFiat.value);
-const poolShareFormatted = computed(() => cardApi.poolShareFormatted.value);
-const poolShareFiat = computed(() => cardApi.poolShareFiat.value);
-const depositFeeFormatted = computed(() => cardApi.depositFeeFormatted.value);
-const poolShareText = computed(() => t('demeterFarming.info.poolShare', cardApi.poolShareTextArgs.value));
-
-const add = () => emit('add', statusApi.emitParams.value);
-const remove = () => emit('remove', statusApi.emitParams.value);
-const claim = () => emit('claim', statusApi.emitParams.value);
-const calculator = () => emit('calculator', statusApi.emitParams.value);
+const add = () => emit('add', emitParams.value);
+const remove = () => emit('remove', emitParams.value);
+const claim = () => emit('claim', emitParams.value);
+const calculator = () => emit('calculator', emitParams.value);
 
 defineExpose({
   border,

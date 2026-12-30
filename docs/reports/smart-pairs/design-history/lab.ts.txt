@@ -1,0 +1,53 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { loadRows, buildSeries, sampleAfter, HOUR, COSTS, BUDGET, RESERVE, MAX_ORDER, LATE_MS, type Series, type Sample } from './pairs-study';
+import { setRule, decidePair, pairAverage, pairBuy, pairPrice, pairSell, pairSaleImpact, paysForLot, type PairLot, type PairPool } from './pairs-tmp-rule';
+const SC = '<scratch>/pairs';
+const END = Date.UTC(2026, 9, 25, 14); // last hour before the recovery gap
+const rows = (loadRows(['development-before','development-late','development-dips','development-follow','development-kusd','development-old','development-autumn','development-lab','development-hours']) as any[]).filter((r) => r.timestamp <= END + 40 * 60_000);
+const have = new Set(rows.map((r) => r.height)); const need = new Set<number>(); const times = rows.map((r) => r.timestamp);
+const NAMES = ['DAI','KUSD','XSTUSD','VAL','PSWAP','ETH','XST','TBCD'];
+const T0 = Date.UTC(2026, 2, 1, 1); const N = Math.floor((END - T0) / HOUR) + 1;
+// One common hourly axis for all pools.
+const P: Record<string, { hours: Array<Sample | undefined>; samples: Sample[]; price: Array<bigint | undefined>; avg: Record<number, Array<bigint | undefined>> }> = {};
+for (const n of NAMES) { const s = buildSeries(rows, `XOR/${n}`); const o = (T0 - s.start) / HOUR; const hours = Array.from({ length: N }, (_, i) => (i + o >= 0 ? s.hours[i + o] : undefined)); const price = hours.map((h) => (h ? pairPrice(h) : undefined)); P[n] = { hours, samples: s.samples, price, avg: {} }; }
+const avgOf = (n: string, w: number) => (P[n].avg[w] ??= P[n].price.map((_, i) => { if (i < w - 1) return undefined; let s = 0n; for (let k = i - w + 1; k <= i; k++) { const v = P[n].price[k]; if (v === undefined) return undefined; s += v; } return s / BigInt(w); }));
+const ONE = 10n ** 18n;
+export interface V { peers?: 'min' | 'full'; depth?: number; window?: number; stop?: number; even?: number; minPeers?: number; quant?: number; margin?: bigint; share?: bigint }
+const memo = new Map<string, Array<bigint | undefined>>();
+/** Median of price/average over the other pools that hold at least `depth` XOR, as an 18-decimal ratio. */
+function common(n: string, v: V) { const key = `${n}|${v.depth ?? 10}|${v.window ?? 24}|${v.minPeers ?? 3}|${v.quant ?? 0.5}`; let m = memo.get(key); if (m) return m; const w = v.window ?? 24, d = BigInt(v.depth ?? 10) * ONE; m = Array.from({ length: N }, (_, i) => { const r: bigint[] = []; for (const q of NAMES) { if (q === n) continue; const h = P[q].hours[i], a = avgOf(q, w)[i]; if (!h || !a || h.xor < d) continue; r.push((P[q].price[i]! * ONE) / a); } if (r.length < (v.minPeers ?? 3)) return undefined; r.sort((a, b) => (a < b ? -1 : 1)); return r[Math.floor((r.length - 1) * (v.quant ?? 0.5))]; }); memo.set(key, m); return m; }
+export function session(n: string, from: number, v: V, hoursLong = 336) {
+  setRule(v.margin ?? 300n, v.share ?? 1200n);
+  const s = P[n], end = Math.min(from + hoursLong, N), w = v.window ?? 24; const avg = avgOf(n, w), com = v.peers ? common(n, v) : undefined;
+  let cash = BUDGET, paid = 0n, lot: (PairLot & { failedFees: bigint; hour: number }) | null = null, busy = 0, mark = BUDGET, peak = BUDGET, dd = 0; let buys = 0, sales = 0, fails = 0; const late: number[] = [], trades: string[] = [];
+  const least = (x: bigint) => (x * 9950n) / 10_000n;
+  for (let i = from; i < end; i++) {
+    const pool = s.hours[i]; if (!pool) continue; const at = T0 + i * HOUR;
+    let fair = avg[i];
+    if (fair !== undefined && com) { const c = com[i]; if (c === undefined) fair = v.minPeers ? undefined : fair; else if (v.peers === 'full' || c < ONE) fair = (fair * c) / ONE; }
+    if (at >= busy && (fair !== undefined || (lot && v.stop))) {
+      const left = RESERVE - paid, funded = left >= (lot ? COSTS.sellFee : COSTS.buyFee + COSTS.sellFee); const a = cash - left; const spend = end - i > 48 ? (a < MAX_ORDER ? a : MAX_ORDER) : 0n; const pos: any = lot;
+      const decide = (now: PairPool): any => { if (!funded) return null; const d = fair === undefined ? null : decidePair(now, fair, pos, spend, COSTS); if (d || !pos) return d; const age = i - pos.hour; if (pairSaleImpact(now, pos.tokens) > 1400n) return null; const minimum = least(pairSell(now, pos.tokens)); if (v.stop && age >= v.stop) return { side: 'sell', minimum }; if (v.even && age >= v.even && minimum - COSTS.sellFee >= pos.principal + pos.buyFee + pos.failedFees) return { side: 'sell', minimum }; return null; };
+      const quote = decide(pool) ? sampleAfter(s.samples, at + 60_000) : undefined; const fill = quote && sampleAfter(s.samples, quote.at + 60_000);
+      if (quote) { if (quote.at - at > LATE_MS || !fill || fill.at - quote.at > LATE_MS) late.push(i); }
+      const d = quote && fill && decide(quote);
+      if (d?.side === 'buy') { const { order, minimumTokens } = d.entry; const got = pairBuy(fill!, order); cash -= COSTS.buyFee; paid += COSTS.buyFee; busy = fill!.at; if (got >= minimumTokens) { cash -= order; lot = { tokens: got, principal: order, buyFee: COSTS.buyFee, failedFees: 0n, hour: i }; buys++; trades.push(`B${i}`); } else fails++; }
+      else if (d && lot) { const got = pairSell(fill!, lot.tokens); cash -= COSTS.sellFee; paid += COSTS.sellFee; busy = fill!.at; if (got >= d.minimum) { cash += got; lot = null; sales++; trades.push(`S${i}`); } else { fails++; lot.failedFees += COSTS.sellFee; } }
+    }
+    const x = lot ? least(pairSell(pool, lot.tokens)) - COSTS.sellFee : 0n; mark = cash + (x > 0n ? x : 0n); if (mark > peak) peak = mark; dd = Math.max(dd, Number(((peak - mark) * 10_000n) / peak) / 100);
+  }
+  return { r: Number(mark - BUDGET) / 1e18, buys, sales, fails, open: lot ? 1 : 0, dd, late, trades };
+}
+export const FROM = 168; export const SPLIT = Math.floor((Date.UTC(2026, 8, 19) - T0) / HOUR);
+export function score(n: string, v: V, collect = true) {
+  const sep: ReturnType<typeof session>[] = [], day: { i: number; x: ReturnType<typeof session> }[] = [];
+  for (let i = FROM; i + 336 <= N; i += 336) sep.push(session(n, i, v)); for (let i = FROM; i + 336 <= N; i += 24) day.push({ i, x: session(n, i, v) });
+  const late = new Set(day.flatMap(({ x }) => x.late).concat(sep.flatMap((x) => x.late)));
+  if (collect) for (const i of late) { const at = T0 + i * HOUR; let k = rows.findLastIndex((r) => r.timestamp <= at + 15_000); const b = rows[k].height + Math.round((at - times[k]) / 6000); for (const j of [10, 20, 30, 40]) if (!have.has(b + j) && b + j <= 28_191_800) need.add(b + j); }
+  const m = (x: number[]) => x.reduce((a, b) => a + b, 0) / (x.length || 1);
+  const sr = sep.map((x) => x.r), dr = day.map(({ x }) => x.r), early = day.filter(({ i }) => i + 336 <= SPLIT).map(({ x }) => x.r), fall = day.filter(({ i }) => i + 336 > SPLIT).map(({ x }) => x.r);
+  return { n: sep.length, sep: m(sr), worst: Math.min(...sr), down: sr.filter((x) => x < -0.001).length, up: sr.filter((x) => x > 0.001).length, buys: sep.reduce((a, x) => a + x.buys, 0), fails: sep.reduce((a, x) => a + x.fails, 0), open: sep.reduce((a, x) => a + x.open, 0), dd: Math.max(...sep.map((x) => x.dd)), day: m(dr), dayWorst: Math.min(...dr), dayDown: dr.filter((x) => x < -0.001).length, days: dr.length, early: m(early), fall: m(fall), late: late.size };
+}
+export const write = () => { writeFileSync(`${SC}/need-${process.env.PAIR ?? 'all'}.json`, JSON.stringify([...need].sort((a, b) => a - b))); return need.size; };
+export const header = 'pair variant'.padEnd(26) + 'sep.mean worst  up/down/n buys fail open   dd | daily.mean worst  down/n  | Mar-Sep  autumn late';
+export const line = (n: string, l: string, q: ReturnType<typeof score>) => `${n.padEnd(6)}${l.padEnd(20)}${q.sep.toFixed(3).padStart(7)} ${q.worst.toFixed(2).padStart(6)} ${`${q.up}/${q.down}/${q.n}`.padStart(9)} ${String(q.buys).padStart(4)} ${String(q.fails).padStart(4)} ${String(q.open).padStart(4)} ${q.dd.toFixed(1).padStart(5)} | ${q.day.toFixed(3).padStart(8)} ${q.dayWorst.toFixed(2).padStart(6)} ${`${q.dayDown}/${q.days}`.padStart(8)} | ${q.early.toFixed(3).padStart(7)} ${q.fall.toFixed(3).padStart(7)} ${q.late}`;

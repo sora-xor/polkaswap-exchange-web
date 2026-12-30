@@ -120,8 +120,12 @@
             :aria-pressed="paused"
             @click="toggle"
           >
-            {{ t(paused ? 'bots.resume' : 'bots.pause') }}</button
-          ><button type="button" data-testid="strategy-lesson-replay" :disabled="reduced" @click="replayLesson">
+            {{ t(paused ? 'bots.resume' : 'bots.pause') }}</button><button
+            type="button"
+            data-testid="strategy-lesson-replay"
+            :disabled="reduced"
+            @click="replayLesson"
+          >
             {{ t('bots.playground.replay') }}
           </button>
         </div>

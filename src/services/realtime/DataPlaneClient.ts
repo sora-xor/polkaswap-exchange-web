@@ -7,6 +7,9 @@ import type { RealtimePriority, RealtimeProfile } from '@/services/realtime/prof
 type WorkerEndpoint = Worker | MessagePort;
 type WorkerLike = Worker | SharedWorker;
 
+/** Preserve each message variant and its required fields until the client assigns a request ID. */
+type WorkerCommand<T = DataPlaneWorkerIncomingMessage> = T extends unknown ? Omit<T, 'requestId'> : never;
+
 type PendingRequest = {
   kind: 'ack' | 'response';
   resolve: (value: unknown) => void;
@@ -349,7 +352,8 @@ export class DataPlaneClient {
     endpoint.removeEventListener('message', this.handleMessage);
   }
 
-  private handleMessage = (event: MessageEvent<DataPlaneWorkerOutgoingMessage>): void => {
+  private handleMessage = (event: Event): void => {
+    if (!('data' in event)) return;
     const payload = event.data;
     if (!isDataPlaneWorkerOutgoingMessage(payload)) return;
 
@@ -388,18 +392,15 @@ export class DataPlaneClient {
     pending.reject(new Error(payload.error ?? 'Data-plane command failed'));
   };
 
-  private async sendForAck(command: Omit<DataPlaneWorkerIncomingMessage, 'requestId'>): Promise<void> {
+  private async sendForAck(command: WorkerCommand): Promise<void> {
     await this.sendRequest('ack', command);
   }
 
-  private async sendForResponse(command: Omit<DataPlaneWorkerIncomingMessage, 'requestId'>): Promise<unknown> {
+  private async sendForResponse(command: WorkerCommand): Promise<unknown> {
     return await this.sendRequest('response', command);
   }
 
-  private async sendRequest(
-    kind: PendingRequest['kind'],
-    command: Omit<DataPlaneWorkerIncomingMessage, 'requestId'>
-  ): Promise<unknown> {
+  private async sendRequest(kind: PendingRequest['kind'], command: WorkerCommand): Promise<unknown> {
     if (!this.endpoint) {
       throw new Error('Realtime data-plane endpoint is not initialized');
     }

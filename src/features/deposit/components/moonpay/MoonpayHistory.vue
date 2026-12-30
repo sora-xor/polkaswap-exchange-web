@@ -1,27 +1,27 @@
 <template>
   <div class="moonpay-history">
-    <moonpay-logo :theme="libraryTheme"></moonpay-logo>
-    <template v-if="isHistoryView">
+    <moonpay-logo :theme="settingsStore.libraryTheme"></moonpay-logo>
+    <template v-if="!selectedItem">
       <div class="moonpay-history-title">{{ t('moonpay.history.title') }}</div>
-      <div :class="['moonpay-history-list', { empty: emptyHistory }]" v-loading="loading">
+      <div :class="['moonpay-history-list', { empty: !total }]" v-loading="loading">
         <div
           v-button
           v-for="item in formattedItems"
           :key="item.id"
           class="moonpay-history-item"
           tabindex="0"
-          @click="navigateToDetails(item)"
+          @click="selectedId = item.id"
         >
           <div class="moonpay-history-item-data">
-            <div class="moonpay-history-item__date">{{ item.formatted.date }}</div>
+            <div class="moonpay-history-item__date">{{ item.date }}</div>
             <div class="moonpay-history-item__amount">
-              <template v-if="item.formatted.cryptoAmount">
+              <template v-if="item.cryptoAmount">
                 <formatted-amount
                   class="moonpay-history-item-amount"
                   value-can-be-hidden
-                  :value="item.formatted.cryptoAmount"
+                  :value="item.cryptoAmount"
                   :font-size-rate="FontSizeRate.MEDIUM"
-                  :asset-symbol="item.formatted.crypto"
+                  :asset-symbol="item.crypto"
                 ></formatted-amount>
                 <i class="network-icon network-icon--ethereum"></i>&nbsp; <span>{{ t('forText') }}</span>
                 &nbsp;
@@ -29,21 +29,21 @@
               <formatted-amount
                 class="moonpay-history-item-amount"
                 value-can-be-hidden
-                :value="item.formatted.fiatAmount"
+                :value="item.fiatAmount"
                 :font-size-rate="FontSizeRate.MEDIUM"
-                :asset-symbol="item.formatted.fiat"
+                :asset-symbol="item.fiat"
               ></formatted-amount>
             </div>
             <div class="moonpay-history-item__wallet-address">
               {{ item.walletAddress }}
             </div>
           </div>
-          <s-icon :class="['moonpay-history-item-icon', item.status]" :name="item.formatted.icon" size="14"></s-icon>
+          <s-icon :class="['moonpay-history-item-icon', item.status]" :name="item.icon" size="14"></s-icon>
         </div>
-        <span v-if="emptyHistory">{{ t('moonpay.history.empty') }}</span>
+        <span v-if="!total">{{ t('moonpay.history.empty') }}</span>
       </div>
       <history-pagination
-        v-if="!emptyHistory"
+        v-if="total"
         class="moonpay-history-pagination"
         :current-page="currentPage"
         :page-amount="pageAmount"
@@ -70,11 +70,12 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import MoonpayLogo from '@/components/shared/Logo/Moonpay.vue';
 import IFrameWidget from '@/components/shared/Widget/IFrame.vue';
-import { FontSizeRate, PaginationButton } from '@/consts';
+import { FontSizeRate } from '@/consts';
+import { useTablePagination } from '@/composables/useTablePagination';
 import { useMoonpayBridge } from '@/composables/useMoonpayBridge';
 import { useTranslation } from '@/composables/useTranslation';
 import { useMoonpayStore } from '@/stores/moonpay';
@@ -83,15 +84,11 @@ import { useWeb3Store } from '@/stores/web3';
 import { getCssVariableValue } from '@/utils';
 import { MoonpayTransactionStatus, MOONPAY_WIDGET_ORIGINS, buildMoonpayTransactionDetailsUrl } from '@/utils/moonpay';
 
-import type { MoonpayTransaction, MoonpayCurrency, MoonpayCurrenciesById } from '@/utils/moonpay';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
-import type { Nullable } from '@/types/common';
+import type { MoonpayTransaction } from '@/utils/moonpay';
 import FormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import HistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
 
-const HistoryView = 'history';
-const DetailsView = 'details';
-const pageAmount = 5;
+type HistoryTransaction = MoonpayTransaction & { walletAddress?: string; returnUrl?: string };
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object';
 
 defineOptions({
@@ -111,38 +108,26 @@ const {
   prepareMoonpayTxForBridgeTransfer,
   getBridgeHistoryItemByMoonpayId,
   walletConnect,
+  internalWallet,
 } = useMoonpayBridge();
 
-const transactions = computed<MoonpayTransaction[]>(() =>
-  Array.isArray(moonpayStore.transactions)
-    ? moonpayStore.transactions.filter((item): item is MoonpayTransaction => isRecord(item))
-    : []
+const historyReady = ref(false);
+const transactions = computed<HistoryTransaction[]>(() =>
+  historyReady.value && Array.isArray(moonpayStore.transactions) ? moonpayStore.transactions.filter(isRecord) : []
 );
-const currencies = computed<MoonpayCurrency[]>(() =>
-  Array.isArray(moonpayStore.currencies)
-    ? moonpayStore.currencies.filter((item): item is MoonpayCurrency => isRecord(item))
-    : []
-);
-const isValidNetwork = computed(() => web3Store.isValidNetwork);
-const libraryTheme = computed(() => settingsStore.libraryTheme);
-
-const currentPage = ref(1);
-const currentView = ref<string>(HistoryView);
-const selectedItem = ref<Record<string, unknown>>({});
-
 const total = computed(() => transactions.value.length);
-const lastPage = computed(() => (total.value ? Math.ceil(total.value / pageAmount) : 1));
-const startIndex = computed(() => (currentPage.value - 1) * pageAmount);
-const lastIndex = computed(() => currentPage.value * pageAmount);
+const { currentPage, pageAmount, lastPage, startIndex, handlePaginationClick } = useTablePagination(total, 5);
+const selectedId = ref('');
+const selectedItem = computed(() => transactions.value.find((item) => item.id === selectedId.value));
+const actionPending = ref(false);
 
-const currenciesById = computed<MoonpayCurrenciesById>(() =>
-  currencies.value.reduce((result, item) => ({ ...result, [item.id]: item }), {} as MoonpayCurrenciesById)
-);
-
-const historyItems = computed(() => transactions.value.slice(startIndex.value, lastIndex.value));
+const currencyCodes = computed(() => {
+  const currencies = Array.isArray(moonpayStore.currencies) ? moonpayStore.currencies : [];
+  return new Map(currencies.filter(isRecord).map(({ id, code }) => [id, code]));
+});
 
 const formattedItems = computed(() => {
-  const formatCurrencyName = (id: string) => (currenciesById.value[id]?.code ?? '').toUpperCase();
+  const formatCurrencyName = (id: string) => (currencyCodes.value.get(id) ?? '').toUpperCase();
   const formatCurrencyAmount = (amount: number) => (Number.isFinite(amount) ? String(amount) : amount);
   const iconStatus = (status: string) => {
     if (status === MoonpayTransactionStatus.Completed) return 'basic-check-mark-24';
@@ -151,16 +136,17 @@ const formattedItems = computed(() => {
     return 'basic-more-horizontal-24';
   };
 
-  return historyItems.value.map((item) => ({
-    ...item,
-    formatted: {
-      fiat: formatCurrencyName(item.baseCurrencyId),
-      fiatAmount: formatCurrencyAmount(item.baseCurrencyAmount),
-      crypto: formatCurrencyName(item.currencyId),
-      cryptoAmount: formatCurrencyAmount(item.quoteCurrencyAmount),
-      date: formatDate(new Date(item.updatedAt).getTime()),
-      icon: iconStatus(item.status),
-    },
+  const start = startIndex.value;
+  return transactions.value.slice(start, start + pageAmount.value).map((item) => ({
+    id: item.id,
+    status: item.status,
+    walletAddress: item.walletAddress,
+    fiat: formatCurrencyName(item.baseCurrencyId),
+    fiatAmount: formatCurrencyAmount(item.baseCurrencyAmount),
+    crypto: formatCurrencyName(item.currencyId),
+    cryptoAmount: formatCurrencyAmount(item.quoteCurrencyAmount),
+    date: formatDate(new Date(item.updatedAt).getTime()),
+    icon: iconStatus(item.status),
   }));
 });
 
@@ -177,11 +163,9 @@ const detailsWidgetUrl = computed(() => {
   });
 });
 
-const bridgeTxToSora = computed<Nullable<EthHistory>>(() => {
-  const itemId = selectedItem.value?.id as string | undefined;
-  if (!itemId) return undefined;
-
-  return getBridgeHistoryItemByMoonpayId(itemId);
+const bridgeTxToSora = computed(() => {
+  const id = selectedItem.value?.id;
+  return id ? getBridgeHistoryItemByMoonpayId(id) : undefined;
 });
 
 const evmAddress = computed(() => walletConnect.evmAddress.value?.toLowerCase?.() ?? '');
@@ -189,86 +173,73 @@ const evmAddress = computed(() => walletConnect.evmAddress.value?.toLowerCase?.(
 const isCompletedTransaction = computed(() => selectedItem.value?.status === MoonpayTransactionStatus.Completed);
 
 const externalAccountIsMoonpayRecipient = computed(() => {
-  const walletAddress = (selectedItem.value?.walletAddress as string | undefined)?.toLowerCase?.();
+  const walletAddress = selectedItem.value?.walletAddress?.toLowerCase?.();
   return walletAddress ? walletAddress === evmAddress.value : false;
 });
 
 const actionButtonType = computed(() => (bridgeTxToSora.value ? 'secondary' : 'primary'));
-const actionButtonDisabled = computed(() => !externalAccountIsMoonpayRecipient.value);
+const actionButtonDisabled = computed(
+  () => actionPending.value || Boolean(evmAddress.value && !externalAccountIsMoonpayRecipient.value)
+);
 
 const actionButtonText = computed(() => {
   if (!evmAddress.value) return t('connectWalletText');
   if (bridgeTxToSora.value) return t('moonpay.buttons.view');
   if (!externalAccountIsMoonpayRecipient.value) return t('changeAccountText');
-  if (!isValidNetwork.value) return t('changeNetworkText');
+  if (!web3Store.isValidNetwork) return t('changeNetworkText');
 
   return t('moonpay.buttons.transfer');
 });
 
-const isHistoryView = computed(() => currentView.value === HistoryView);
-const emptyHistory = computed(() => !transactions.value.length);
-
-const changeView = (view: string) => {
-  currentView.value = view;
-};
-
-const handlePaginationClick = (button: PaginationButton) => {
-  let nextPage = currentPage.value;
-
-  switch (button) {
-    case PaginationButton.Prev:
-      nextPage = currentPage.value - 1;
-      break;
-    case PaginationButton.Next:
-      nextPage = currentPage.value + 1;
-      break;
-    case PaginationButton.Last:
-      nextPage = lastPage.value;
-      break;
-  }
-
-  currentPage.value = nextPage;
-};
-
-const handleBack = () => {
-  loading.value = false;
-  changeView(HistoryView);
-};
-
-const navigateToDetails = (item: MoonpayTransaction) => {
-  selectedItem.value = item;
-  changeView(DetailsView);
-};
-
+/** Connect first, then require a fresh action on a completed purchase for this Ethereum account. */
 const handleTransaction = async () => {
   const item = selectedItem.value;
-  if (!item?.id) return;
-
-  if (!isValidNetwork.value) {
-    walletConnect.changeEvmNetworkProvided();
-    return;
+  if (!item?.id || !isCompletedTransaction.value || actionButtonDisabled.value) return;
+  actionPending.value = true;
+  try {
+    if (!evmAddress.value) {
+      await walletConnect.connectEvmWallet();
+      return;
+    }
+    if (!web3Store.isValidNetwork) {
+      await walletConnect.changeEvmNetworkProvided();
+      return;
+    }
+    const historyId = bridgeTxToSora.value?.id;
+    if (historyId) {
+      await prepareEvmNetwork();
+      if (selectedItem.value === item && externalAccountIsMoonpayRecipient.value && web3Store.isValidNetwork)
+        await showHistory(historyId);
+      return;
+    }
+    await prepareMoonpayTxForBridgeTransfer(item);
+  } finally {
+    actionPending.value = false;
   }
-
-  if (bridgeTxToSora.value?.id) {
-    await prepareEvmNetwork();
-    await showHistory(bridgeTxToSora.value.id);
-    return;
-  }
-
-  await prepareMoonpayTxForBridgeTransfer(item);
 };
 
-const loadMoonpayData = async () => {
-  await withApi(async () => {
-    initMoonpayApi();
-    await prepareEvmNetwork();
-    await Promise.all([moonpayStore.getTransactions(), moonpayStore.getCurrencies()]);
-  });
-};
-
-onMounted(() => {
-  void loadMoonpayData();
-});
+// A wallet switch retires the detail view immediately, even while the next API session is starting.
+watch(
+  [internalWallet.soraAddress, () => settingsStore.soraNetwork, () => settingsStore.moonpayApiKey],
+  (_, __, onCleanup) => {
+    let active = true;
+    onCleanup(() => {
+      active = false;
+    });
+    historyReady.value = false;
+    selectedId.value = '';
+    currentPage.value = 1;
+    void withApi(async () => {
+      if (!active) return;
+      initMoonpayApi();
+      await prepareEvmNetwork();
+      if (!active) return;
+      await Promise.all([moonpayStore.getTransactions(true), moonpayStore.getCurrencies()]);
+      if (active) historyReady.value = true;
+    });
+  },
+  { immediate: true, flush: 'sync' }
+);
 </script>
 
 <style lang="scss">

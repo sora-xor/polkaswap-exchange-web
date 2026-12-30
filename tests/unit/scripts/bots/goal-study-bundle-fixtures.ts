@@ -39,6 +39,9 @@ import {
 } from '@/features/bot-trading/goal-target-model';
 import type { GoalQualificationArchiveManifest } from '../../../../scripts/bots/goal-qualification-archive-reader';
 
+/** Retain the original ten finalized blocks per minute for comparisons with earlier full runs. */
+export const selectionBlocksPerMinute = process.env.POLKASWAP_SUITE_BENCHMARK === '1' ? 10 : 1;
+
 export const bundleSha = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
 export function bundleCanonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(bundleCanonical).join(',')}]`;
@@ -49,8 +52,13 @@ export function bundleCanonical(value: unknown): string {
       .join(',')}}`;
   return JSON.stringify(value);
 }
-export function bundleEpisode(request: GoalQualificationEvaluationRequest, plan: GoalQualificationPlan) {
-  const evidence = syntheticQualificationEpisode(request, plan);
+/** Construct a full minute-by-minute episode under the bundle's completion and cancellation rules. */
+export function bundleEpisode(
+  request: GoalQualificationEvaluationRequest,
+  plan: GoalQualificationPlan,
+  blocksPerMinute: 1 | 10 = 10
+) {
+  const evidence = syntheticQualificationEpisode(request, plan, blocksPerMinute);
   const events: GoalQualificationClockEventV2[] = [
     ...evidence.clock.events.filter((event) => event.kind === 'callback'),
     ...Array.from({ length: 1439 }, (_, i) => ({
@@ -198,7 +206,7 @@ export async function bundleFixtureFiles(
 }
 /** A real boundary and durable store generate the synthetic certificate; neither is mocked. */
 export async function completeBundleFixture(
-  context: Awaited<ReturnType<typeof bundleFixtureFiles>>,
+  context: Awaited<ReturnType<typeof bundleFixtureFiles>> & { blocksPerMinute?: 1 | 10 },
   existingStore?: Awaited<ReturnType<typeof openGoalQualificationStudyStoreV2>>
 ) {
   const store =
@@ -230,7 +238,7 @@ export async function completeBundleFixture(
           requestSha256: digest(request),
           label: 'not-chain-evidence',
         });
-        return bundleEpisode(request, context.plan);
+        return bundleEpisode(request, context.plan, context.blocksPerMinute);
       }),
   });
   try {

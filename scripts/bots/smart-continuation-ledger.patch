@@ -1,0 +1,111 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -19,8 +19,11 @@
+  */
+ import { usesWideRange, usesReboundRoom, usesFineGrid } from './drawdown-budget';
+ import { frontierQuoteFits, usesFrontierRules } from './frontier-order';
+-import { cadenceState, purchaseLag, type CadenceState } from '@/../scripts/bots/smart-cadence-rule';
+-import { compareExits, opportunityRepeat, type OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
++import { cadenceState, type CadenceState } from '@/../scripts/bots/smart-cadence-rule';
++import {
++  compareContinuation, settledClock, forecastMs, type ClockHistory, type ContinuationEvent,
++} from '@/../scripts/bots/smart-continuation-rule';
++import { continuationRepeat } from '@/../scripts/bots/smart-continuation-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+ import { retainsCash } from './resilient-order';
+ import { fitsCrowdedExit } from './crowd-risk';
+@@ -202,7 +205,7 @@
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
+   auditFlipAt?: number;
+-  observeOpportunity?: (event: OpportunityEvent) => void;
++  observeOpportunity?: (event: ContinuationEvent) => void;
+   /** Mutually exclusive with the historical next-close and intrahour delay experiments. */
+   production?: QuantProductionClock;
+   lagHours?: 1 | 2;
+@@ -1799,8 +1802,8 @@
+   if (enabled && (!clock || policy !== 'smart-v22' || saleLimitBps !== 500n || market.asset.decimals !== 18 ||
+       exact.slippage.numerator * 200n !== exact.slippage.denominator || from < 167))
+     throw new Error('bots.errors.policy');
+-  let lagMs = 0;
+-  let waited = false;
++  let history: ClockHistory | undefined;
++  let lastWait = -Infinity;
+   let state: CadenceState | undefined;
+   let preferred: bigint | undefined;
+   let lastReceipt = 0;
+@@ -1931,6 +1934,8 @@
+     const net = side === 'buy' ? gross : keep(gross, exact.sellSwap);
+     const slip = stress?.fillSlippageBps;
+     const received = keep(net, slip === undefined ? settlement : { numerator: slip, denominator: 10000n });
++    // Both successful and failed swaps reveal their inclusion times. The next quote must follow this receipt.
++    if (enabled) history = settledClock(history, quotedAt, timestamp);
+     lastReceipt = timestamp;
+     receiptPool = side === 'buy' ? exitPool(submitted, depth) : submitted;
+     if (stress?.failed || received < minimum) {
+@@ -1948,10 +1953,6 @@
+       });
+       return;
+     }
+-    if (enabled && side === 'buy') {
+-      lagMs = purchaseLag(quotedAt, timestamp);
+-      waited = false;
+-    }
+     lastSuccess = timestamp;
+     return { timestamp, decisionAt, quotedAt, received, denominator, gross, net };
+   }
+@@ -1967,13 +1968,13 @@
+   /** Preserve the launch sale fee. The entry quote cannot predict a later sale fee. */
+   function repeatAtBook(x: bigint, t: bigint, proposed: bigint, reference: QuoteReference, fee: bigint) {
+     if (!state || !proposed) return proposed;
+-    return opportunityRepeat(state, {
++    return continuationRepeat(state, {
+       x, t, base: initialOrder, preferred: proposed, reference, available: budget - fees,
+       costs: {
+         buyFee: fee, sellFee: exact.sellFeeCodec, buyRate: capacityRate(exact.swap),
+         sellRate: capacityRate(exact.sellSwap), slip: capacityRate(exact.slippage),
+       },
+-    });
++    }, capital);
+   }
+
+   /** Trace the submitted terms or defer to a new decision. Never queue a stale signed quote. */
+@@ -1983,18 +1984,19 @@
+   ) {
+     if (!enabled) return false;
+     const basis = costBasis + failedSinceSale;
+-    const score = state && !waited && !protectedExit && side === 'sell' &&
++    const score = state && history && at > lastWait + HOUR_MS && !protectedExit && side === 'sell' &&
+       originalTarget !== undefined && minimum > basis + fee && budget - fees >= 2n * fee
+-      ? compareExits({
++      ? compareContinuation({
+           ...book, held: input, minimum, target: originalTarget, basis, fee,
+-          available: budget - fees, sellRate: capacityRate(exact.sellSwap), lagMs,
+-        }, market.closeUnits.slice(i - 167, i + 1))
++          available: budget - fees, sellRate: capacityRate(exact.sellSwap), lagMs: state.lagMs,
++        }, market.closeUnits.slice(i - 167, i + 1), history, at,
++        Math.min(24, Math.floor((expiresAt - HOUR_MS - at) / HOUR_MS)))
+       : undefined;
+     // The supplementary audit can reverse only this otherwise executable decision.
+     const wait = !!score && (scenario?.auditFlipAt === at ? !score.wait : score.wait);
+-    if (wait) waited = true;
++    if (wait) lastWait = at;
+     scenario?.observeOpportunity?.({
+-      at, lagMs, side, ...(score && { score }), action: wait ? 'wait' : 'submit', input: String(input),
++      at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }), action: wait ? 'wait' : 'submit', input: String(input),
+       fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
+       ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),
+     });
+@@ -2118,7 +2120,11 @@
+       }
+     }
+     // This point is strictly after the previous receipt and all existing cooldowns.
+-    state = enabled && lagMs ? cadenceState(market.closeUnits.slice(i - 167, i + 1), lagMs) : undefined;
++    // Match past moves with the observed lag. Price provisions with its forecast for this new quote.
++    state = history?.lastMs ? {
++      ...cadenceState(market.closeUnits.slice(i - 167, i + 1), history.lastMs),
++      lagMs: forecastMs(history, quoteTime),
++    } : undefined;
+     preferred = undefined;
+     const pending: PendingOrder | undefined = fresh ? propose(i, fresh.x, 0n, fresh.t) : lag === 2 ? delayed : next;
+     delayed = next;

@@ -1,261 +1,98 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
+import { api, expectFeeRequired, invalidAmounts, resetDialog, token, withNotifications } from './assetDialog';
+import { Operation } from '@/lib/substrate/sdk';
 import MintDialog from '@/modules/dashboard/components/MintDialog.vue';
 
-const walletMocks = vi.hoisted(() => ({
-  mintMock: vi.fn(),
-  validateAddressMock: vi.fn((value: string) => value === 'valid-address'),
-}));
+const recipient = 'valid-address';
 
-const storeStateMocks = vi.hoisted(() => ({
-  networkFees: { Mint: '1' },
-  accountXor: { balance: { transferable: '10' } },
-}));
-
-const transactionMocks = vi.hoisted(() => ({
-  loading: { value: false },
-  withNotifications: vi.fn(async (handler: () => unknown | Promise<unknown>) => {
-    await handler();
-    return { submitted: true };
-  }),
-}));
-
-const formattedAmountMocks = vi.hoisted(() => {
-  const createFp = (input: string | number) => {
-    const value = Number(input);
-    return {
-      value,
-      sub(other: ReturnType<typeof createFp>) {
-        return createFp(value - other.value);
-      },
-      isLtZero() {
-        return value < 0;
-      },
-    };
-  };
-
-  return {
-    getFPNumberFromCodec: vi.fn((value: string) => createFp(value)),
-    formatCodecNumber: vi.fn((value: string) => `formatted-${value}`),
-    getFiatAmountByCodecString: vi.fn((value: string) => `fiat-${value}`),
-  };
-});
-
-vi.mock('@/lib/soraneo-wallet/src/api', () => ({
-  api: {
-    assets: {
-      mint: walletMocks.mintMock,
-    },
-    validateAddress: walletMocks.validateAddressMock,
-  },
-}));
-
-vi.mock('@/lib/soraneo-wallet/src/components/DialogBase.vue', () => ({
-  default: {
-    name: 'DialogBaseStub',
-    props: {
-      visible: {
-        type: Boolean,
-        default: false,
-      },
-      title: {
-        type: String,
-        default: '',
-      },
-      tooltip: {
-        type: String,
-        default: '',
-      },
-    },
-    emits: ['update:visible'],
-    setup:
-      (_props, { slots }) =>
-      () =>
-        slots.default?.(),
-  },
-}));
-
-vi.mock('@/lib/soraneo-wallet/src/components/AddressBook/Input.vue', () => ({
-  default: {
-    name: 'AddressBookInputStub',
-    props: {
-      modelValue: {
-        type: String,
-        default: '',
-      },
-    },
-    emits: ['update:modelValue'],
-    setup: () => () => null,
-  },
-}));
-
-vi.mock('@/lib/soraneo-wallet/src/components/InfoLine.vue', () => ({
-  default: {
-    name: 'InfoLineStub',
-    setup: () => () => null,
-  },
-}));
-
-vi.mock('@/components/shared/Input/TokenInput.vue', () => ({
-  default: {
-    name: 'TokenInputStub',
-    props: {
-      modelValue: {
-        type: String,
-        default: '',
-      },
-    },
-    emits: ['update:modelValue'],
-    setup: () => () => null,
-  },
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({
-    get networkFees() {
-      return storeStateMocks.networkFees;
-    },
-  }),
-}));
-
-vi.mock('@/stores/assets', () => ({
-  useAssetsStore: () => ({
-    get xor() {
-      return storeStateMocks.accountXor;
-    },
-  }),
-}));
-
-vi.mock('@/composables/useTransaction', () => ({
-  useTransaction: () => ({
-    loading: transactionMocks.loading,
-    withNotifications: transactionMocks.withNotifications,
-  }),
-  __mocks: transactionMocks,
-}));
-
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (key: string, params?: Record<string, string>) => {
-      if (key === 'insufficientBalanceText') {
-        return `insufficient-${params?.tokenSymbol ?? ''}`;
-      }
-      return key;
-    },
-  }),
-}));
-
-vi.mock('@/composables/useFormattedAmount', () => ({
-  useFormattedAmount: () => formattedAmountMocks,
-  __mocks: formattedAmountMocks,
-}));
-
-let mintMock: ReturnType<typeof vi.fn>;
-let validateAddressMock: ReturnType<typeof vi.fn>;
-let storeState: { networkFees: Record<string, string>; accountXor: { balance: { transferable: string } } | null };
-let transactionState: { loading: { value: boolean }; withNotifications: ReturnType<typeof vi.fn> };
-
-const mountComponent = (props: Record<string, unknown> = {}) =>
-  mount(MintDialog, {
-    props: {
-      visible: true,
-      editableFiat: false,
-      asset: {
-        symbol: 'TKN',
-        address: '0x01',
-      },
-      ...props,
-    },
-    global: {
-      stubs: {
-        's-tooltip': { template: '<span><slot /></span>' },
-        's-icon': { template: '<i />' },
-        's-button': {
-          props: {
-            disabled: {
-              type: Boolean,
-              default: false,
-            },
-          },
-          emits: ['click'],
-          template: '<button class="action-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
-        },
-      },
-    },
-  });
-
-beforeEach(() => {
-  mintMock = walletMocks.mintMock;
-  validateAddressMock = walletMocks.validateAddressMock;
-  storeState = storeStateMocks;
-  transactionState = transactionMocks;
-
-  mintMock.mockClear();
-  validateAddressMock.mockClear();
-  transactionState.withNotifications.mockClear();
-  transactionState.withNotifications.mockImplementation(async (handler: () => unknown | Promise<unknown>) => {
-    await handler();
-    return { submitted: true };
-  });
-  transactionState.loading.value = false;
-  storeState.networkFees.Mint = '1';
-  storeState.accountXor = { balance: { transferable: '10' } };
-});
+/** Open the mint form and optionally enter a draft for the valid recipient. */
+function mountComponent(value?: string) {
+  const wrapper = mount(MintDialog, { props: { visible: true, asset: token } });
+  if (value !== undefined) {
+    wrapper.vm.address = recipient;
+    wrapper.vm.value = value;
+  }
+  return wrapper;
+}
 
 describe('MintDialog.vue', () => {
+  beforeEach(() => {
+    resetDialog(Operation.Mint);
+    api.validateAddress.mockImplementation((value) => value === recipient);
+  });
+
   it('disables action button when inputs are empty', () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    expect(exposed.disabled.value).toBe(true);
+    expect(mountComponent().vm.disabled).toBe(true);
   });
 
   it('submits mint transaction when form is valid', async () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    exposed.value.value = '5';
-    exposed.address.value = 'valid-address';
+    const wrapper = mountComponent('5');
     await wrapper.vm.$nextTick();
+    expect(wrapper.vm.disabled).toBe(false);
+    await wrapper.vm.handleMint();
 
-    expect(exposed.disabled.value).toBe(false);
-
-    await exposed.handleMint();
-
-    expect(transactionState.withNotifications).toHaveBeenCalledTimes(1);
-    expect(mintMock).toHaveBeenCalledWith(
+    expect(withNotifications).toHaveBeenCalledTimes(1);
+    expect(api.assets.mint).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ address: '0x01', symbol: 'TKN' }),
       '5',
-      'valid-address'
+      recipient
     );
-    expect(exposed.isVisible.value).toBe(false);
-    expect(wrapper.emitted()['update:visible']).toBeTruthy();
+    expect(wrapper.vm.isVisible).toBe(false);
+    expect(wrapper.emitted('update:visible')).toEqual([[false]]);
   });
 
   it('keeps the mint form open when wallet submission is rejected', async () => {
-    transactionState.withNotifications.mockResolvedValueOnce({ submitted: false, error: new Error('rejected') });
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    exposed.value.value = '5';
-    exposed.address.value = 'valid-address';
+    withNotifications.mockResolvedValueOnce({ submitted: false, error: new Error('rejected') });
+    const wrapper = mountComponent('5');
+    await wrapper.vm.handleMint();
 
-    await exposed.handleMint();
-
-    expect(mintMock).not.toHaveBeenCalled();
-    expect(exposed.isVisible.value).toBe(true);
-    expect(exposed.value.value).toBe('5');
-    expect(exposed.address.value).toBe('valid-address');
-    expect(wrapper.emitted()['update:visible']).toBeUndefined();
+    expect(withNotifications).toHaveBeenCalledTimes(1);
+    expect(api.assets.mint).not.toHaveBeenCalled();
+    expect(wrapper.vm.isVisible).toBe(true);
+    expect(wrapper.vm.value).toBe('5');
+    expect(wrapper.vm.address).toBe(recipient);
+    expect(wrapper.emitted('update:visible')).toBeUndefined();
   });
 
   it('clears form values via reset helper', () => {
-    const wrapper = mountComponent();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    exposed.value.value = '10';
-    exposed.address.value = 'valid-address';
+    const { vm } = mountComponent('10');
+    vm.resetForm();
+    expect(vm.value).toBe('');
+    expect(vm.address).toBe('');
+  });
 
-    exposed.resetForm();
+  it('blocks a missing Mint quote and permits an explicit zero', () => {
+    expectFeeRequired(Operation.Mint, () => mountComponent('1').vm);
+  });
 
-    expect(exposed.value.value).toBe('');
-    expect(exposed.address.value).toBe('');
+  it.each(invalidAmounts)('rejects inexact or invalid amounts %s', async (value) => {
+    const { vm } = mountComponent(value);
+    expect(vm.disabled).toBe(true);
+    await vm.handleMint();
+    expect(withNotifications).not.toHaveBeenCalled();
+  });
+
+  it('does not submit a changed amount after the wallet unlocks', async () => {
+    const { vm } = mountComponent('1');
+    withNotifications.mockImplementationOnce(async (submit) => {
+      vm.value = '2';
+      await expect(submit()).rejects.toMatchObject({ key: 'ux.swap.status.reviewChanged' });
+      return { submitted: false };
+    });
+    await vm.handleMint();
+    expect(withNotifications).toHaveBeenCalledTimes(1);
+    expect(api.assets.mint).not.toHaveBeenCalled();
+  });
+
+  it('preserves every digit and accepts only one pending mint', async () => {
+    const { vm } = mountComponent('9007199254740993.000000000000000001');
+    await Promise.all([vm.handleMint(), vm.handleMint()]);
+    expect(api.assets.mint).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ address: '0x01' }),
+      vm.value,
+      recipient
+    );
   });
 });

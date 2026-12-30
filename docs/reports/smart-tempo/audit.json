@@ -1,0 +1,4277 @@
+[
+  {
+    "startUtc": "2026-03-22T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-22T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "5784843725443215456",
+      "floor": "5784843725443215456",
+      "surprise": "735398804685681787",
+      "credit": "399449073489146720",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T04:00:00.000Z",
+      "route": "steady",
+      "input": "1165937500000000000",
+      "fee": "100020612589707326",
+      "minimum": "7939162220516995749",
+      "target": "8670388877113968590",
+      "floor": "6863338380880818333",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.049316322595777385",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-23T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "7403263700971174519",
+      "floor": "6500337433783783305",
+      "surprise": "735398804685681787",
+      "credit": "224439312944989539",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T04:00:00.000Z",
+      "route": "steady",
+      "input": "1165937500000000000",
+      "fee": "100020612589707326",
+      "minimum": "7939162220516995749",
+      "target": "8670388877113968590",
+      "floor": "6863338380880818333",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.047580157983009723",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-24T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "7403263700971174519",
+      "floor": "6500337433783783305",
+      "surprise": "735398804685681787",
+      "credit": "224439312944989539",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T04:00:00.000Z",
+      "route": "steady",
+      "input": "1165937500000000000",
+      "fee": "100020612589707326",
+      "minimum": "7939162220516995749",
+      "target": "8670388877113968590",
+      "floor": "6863338380880818333",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.047580157983009723",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-25T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "7403263700971174519",
+      "floor": "6500337433783783305",
+      "surprise": "735398804685681787",
+      "credit": "224439312944989539",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.059818488498902232",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.65010306294853663",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-26T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "7403263700971174519",
+      "floor": "6500337433783783305",
+      "surprise": "735398804685681787",
+      "credit": "224439312944989539",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.059818488498902232",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-27T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "7403263700971174519",
+      "floor": "6500337433783783305",
+      "surprise": "735398804685681787",
+      "credit": "224439312944989539",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.457600106290125327",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-28T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "7403263700971174519",
+      "floor": "6500337433783783305",
+      "surprise": "735398804685681787",
+      "credit": "224439312944989539",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.391795983144252574",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-29T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "7403263700971174519",
+      "floor": "6500337433783783305",
+      "surprise": "735398804685681787",
+      "credit": "224439312944989539",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.819510466200044561",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-30T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-05-30T10:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "9478788324480916422",
+      "target": "7403263700971174519",
+      "floor": "6500337433783783305",
+      "surprise": "735398804685681787",
+      "credit": "224439312944989539",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.819510466200044561",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-05-31T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.819510466200044561",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-01T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.840451202540485218",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-02T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.840451202540485218",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-03T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-03T02:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7235781481880612082",
+      "target": "7232007496495871693",
+      "floor": "6919698478567836609",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "7832471418516175330",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.840451202540485218",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.062927519792073473",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.314434035308355527",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-04T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-04T01:00:00.000Z",
+      "route": "standard",
+      "input": "1125000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8289711326288853214",
+      "target": "7672725399377346654",
+      "floor": "7672725399377346654",
+      "surprise": "148111071557670267",
+      "credit": "83731403960261232",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.935764376471966122",
+      "difference": "0.018770307425723144"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.232020701224196745"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.207872514977440372"
+    }
+  },
+  {
+    "startUtc": "2026-06-05T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-06T01:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7954716249745179961",
+      "target": "7616931425437117459",
+      "floor": "7116908292081437136",
+      "surprise": "122849527700966795",
+      "credit": "48832986087557240",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "8298518904531786293",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.119925688834275374",
+      "difference": "-0.040853201193227314"
+    },
+    "delay": {
+      "cash": "0.16902812829019056",
+      "difference": "-0.03307334737436638"
+    },
+    "delayHalf": {
+      "cash": "0.139841881123329521",
+      "difference": "-0.032639148827492552"
+    }
+  },
+  {
+    "startUtc": "2026-06-06T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-06T01:00:00.000Z",
+      "route": "standard",
+      "input": "1150000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7954716249745179961",
+      "target": "7616931425437117459",
+      "floor": "7116908292081437136",
+      "surprise": "122849527700966795",
+      "credit": "48832986087557240",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "8298518904531786293",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.119925688834275374",
+      "difference": "-0.040853201193227314"
+    },
+    "delay": {
+      "cash": "0.16902812829019056",
+      "difference": "-0.03307334737436638"
+    },
+    "delayHalf": {
+      "cash": "0.139841881123329521",
+      "difference": "-0.032639148827492552"
+    }
+  },
+  {
+    "startUtc": "2026-06-07T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-09T12:00:00.000Z",
+      "route": "standard",
+      "input": "1178750000000000000",
+      "fee": "100020612589707326",
+      "minimum": "6514077270182092197",
+      "target": "6327953844094503793",
+      "floor": "6327953844094503793",
+      "surprise": "357770895324424092",
+      "credit": "33679825921778173",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-09T14:00:00.000Z",
+      "route": "standard",
+      "input": "1170312500000000000",
+      "fee": "100020612589707326",
+      "minimum": "6394599894872244830",
+      "target": "6385008864084998195",
+      "floor": "6385008864084998195",
+      "surprise": "84521367945761688",
+      "credit": "1755309699235502",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.603763084109327175",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-08T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-09T12:00:00.000Z",
+      "route": "standard",
+      "input": "1178750000000000000",
+      "fee": "100020612589707326",
+      "minimum": "6514077270182092197",
+      "target": "6327953844094503793",
+      "floor": "6327953844094503793",
+      "surprise": "357770895324424092",
+      "credit": "33679825921778173",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-09T14:00:00.000Z",
+      "route": "standard",
+      "input": "1170312500000000000",
+      "fee": "100020612589707326",
+      "minimum": "6394599894872244830",
+      "target": "6385008864084998195",
+      "floor": "6385008864084998195",
+      "surprise": "84521367945761688",
+      "credit": "1755309699235502",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.807543470051311678",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-09T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-09T12:00:00.000Z",
+      "route": "standard",
+      "input": "1178750000000000000",
+      "fee": "100020612589707326",
+      "minimum": "6514077270182092197",
+      "target": "6327953844094503793",
+      "floor": "6327953844094503793",
+      "surprise": "357770895324424092",
+      "credit": "33679825921778173",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-06-09T14:00:00.000Z",
+      "route": "standard",
+      "input": "1170312500000000000",
+      "fee": "100020612589707326",
+      "minimum": "6394599894872244830",
+      "target": "6385008864084998195",
+      "floor": "6385008864084998195",
+      "surprise": "84521367945761688",
+      "credit": "1755309699235502",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.807543470051311678",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-10T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "6633227996201746243",
+      "floor": "6633227996201746243",
+      "surprise": "370784532708299103",
+      "credit": "370784532708299103",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.901659046991026953",
+      "difference": "0.901659046991026953"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-11T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "6633227996201746243",
+      "floor": "6633227996201746243",
+      "surprise": "370784532708299103",
+      "credit": "370784532708299103",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.901659046991026953",
+      "difference": "0.901659046991026953"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-06-12T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "9035160423434955222",
+      "floor": "7545820279212246290",
+      "surprise": "370784532708299103",
+      "credit": "113022742201502082",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-13T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "9035160423434955222",
+      "floor": "7545820279212246290",
+      "surprise": "370784532708299103",
+      "credit": "113022742201502082",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-14T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "9035160423434955222",
+      "floor": "7545820279212246290",
+      "surprise": "370784532708299103",
+      "credit": "113022742201502082",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-15T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "9035160423434955222",
+      "floor": "7545820279212246290",
+      "surprise": "370784532708299103",
+      "credit": "113022742201502082",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-16T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "9035160423434955222",
+      "floor": "7545820279212246290",
+      "surprise": "370784532708299103",
+      "credit": "113022742201502082",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-17T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "9035160423434955222",
+      "floor": "7545820279212246290",
+      "surprise": "370784532708299103",
+      "credit": "113022742201502082",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-18T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "9035160423434955222",
+      "floor": "7545820279212246290",
+      "surprise": "370784532708299103",
+      "credit": "113022742201502082",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-19T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-06-19T20:00:00.000Z",
+      "route": "standard",
+      "input": "1100000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "10069813045081874668",
+      "target": "9035160423434955222",
+      "floor": "7545820279212246290",
+      "surprise": "370784532708299103",
+      "credit": "113022742201502082",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-20T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-21T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-22T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-23T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-24T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-25T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-26T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-27T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.113554274153889853",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-28T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.191833299963203475",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-29T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.191833299963203475",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-06-30T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-06-30T23:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5431487665063644713",
+      "target": "5254522390359925326",
+      "floor": "5254522390359925326",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5431487665063644713",
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.191833299963203475",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.225041225179414652",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-01T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "7272677630884092718",
+      "target": "6496260166798641097",
+      "floor": "6496260166798641097",
+      "surprise": "205078865504345669",
+      "credit": "125966252940471031",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.022876842385813689",
+      "difference": "0.022876842385813689"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-02T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "7272677630884092718",
+      "target": "6496260166798641097",
+      "floor": "6496260166798641097",
+      "surprise": "205078865504345669",
+      "credit": "125966252940471031",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.022876842385813689",
+      "difference": "0.022876842385813689"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-03T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "7272677630884092718",
+      "target": "6496260166798641097",
+      "floor": "6496260166798641097",
+      "surprise": "205078865504345669",
+      "credit": "125966252940471031",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.022876842385813689",
+      "difference": "0.022876842385813689"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-04T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "7272677630884092718",
+      "target": "6496260166798641097",
+      "floor": "6496260166798641097",
+      "surprise": "205078865504345669",
+      "credit": "125966252940471031",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.022876842385813689",
+      "difference": "0.022876842385813689"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-05T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "7272677630884092718",
+      "target": "6496260166798641097",
+      "floor": "6496260166798641097",
+      "surprise": "205078865504345669",
+      "credit": "125966252940471031",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.022876842385813689",
+      "difference": "0.022876842385813689"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-06T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-06T13:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "7272677630884092718",
+      "target": "6496260166798641097",
+      "floor": "6496260166798641097",
+      "surprise": "205078865504345669",
+      "credit": "125966252940471031",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.022876842385813689",
+      "difference": "0.022876842385813689"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-07-07T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "6324031190644108819",
+      "target": "6237208267600981502",
+      "floor": "6237208267600981502",
+      "surprise": "2282382930682469",
+      "credit": "2282382930682469",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.261490079790380229",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-08T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "6324031190644108819",
+      "target": "6237208267600981502",
+      "floor": "6237208267600981502",
+      "surprise": "2282382930682469",
+      "credit": "2282382930682469",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.25823601906109227",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-09T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "6324031190644108819",
+      "target": "6237208267600981502",
+      "floor": "6237208267600981502",
+      "surprise": "2282382930682469",
+      "credit": "2282382930682469",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.279942487589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-10T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "6324031190644108819",
+      "target": "6237208267600981502",
+      "floor": "6237208267600981502",
+      "surprise": "2282382930682469",
+      "credit": "2282382930682469",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.279942487589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-11T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-13T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "6324031190644108819",
+      "target": "6237208267600981502",
+      "floor": "6237208267600981502",
+      "surprise": "2282382930682469",
+      "credit": "2282382930682469",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "6324031190644108819",
+      "full": true,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.001309694499228417",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.279942487589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-12T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8740617268662669887",
+      "floor": "8730196220395994016",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.056425990224791647",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.203233906290970412",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-13T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "7695124628170859687",
+      "floor": "7695124628170859687",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.056425990224791647",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.168115299245316583",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-14T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "7695124628170859687",
+      "floor": "7695124628170859687",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.153047014174313142",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.206532500839993411",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-15T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8236839177807436452",
+      "floor": "8236839177807436452",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.318963306434149781",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.575082450358829304",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-16T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8236839177807436452",
+      "floor": "8236839177807436452",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.318963306434149781",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.176797880306327476",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-17T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8236839177807436452",
+      "floor": "8236839177807436452",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.306219813893511673",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-1.575082450358829304",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-18T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8236839177807436452",
+      "floor": "8236839177807436452",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.306219813893511673",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-19T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8236839177807436452",
+      "floor": "8236839177807436452",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.398296221682599382",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-20T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8236839177807436452",
+      "floor": "8236839177807436452",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.398296221682599382",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-21T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8236839177807436452",
+      "floor": "8236839177807436452",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.398296221682599382",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-22T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-22T07:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8888072451978978159",
+      "target": "8236839177807436452",
+      "floor": "8236839177807436452",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "9072215826478354089",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.398296221682599382",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.021778070625211388",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.021314771985018976",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-23T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-23T01:00:00.000Z",
+      "route": "standard",
+      "input": "1162500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8295292052473189412",
+      "target": "8202428953005814891",
+      "floor": "8202428953005814891",
+      "surprise": "56222533641423735",
+      "credit": "13013809815006725",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "8295292052473189412",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.112106796982255034",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.029269431318902286",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.002102714459890726",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-24T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-24T05:00:00.000Z",
+      "route": "quartile",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7840371654403997079",
+      "target": "8014225035092293919",
+      "floor": "7686386774112990497",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.120732999778230277",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-25T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-07-25T02:00:00.000Z",
+      "route": "standard",
+      "input": "1025000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8753657725375728426",
+      "target": "8082081042234493852",
+      "floor": "7728947055254258440",
+      "surprise": "240302445444689776",
+      "credit": "78637538936926972",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": true,
+      "fills": true,
+      "received": "8753657725375728426",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.025763729458860966",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.074450518640064762",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.026518492911141613",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-26T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-08-03T15:00:00.000Z",
+      "route": "standard",
+      "input": "1175000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "8177234339741432647",
+      "target": "7875632507786052051",
+      "floor": "7875632507786052051",
+      "surprise": "465377090380948001",
+      "credit": "43337654006718597",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "8177234339741432647",
+      "full": true,
+      "half": true
+    },
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.018671965062786504",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-27T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-28T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-29T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-30T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-07-31T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-01T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-02T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-03T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-08-03T16:00:00.000Z",
+      "route": "standard",
+      "input": "1087500000000000000",
+      "fee": "100020612589707326",
+      "minimum": "7577468994045059223",
+      "target": "7290573787641248177",
+      "floor": "7290573787641248177",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.074676001439851146",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-04T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-05T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-06T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-07T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-08T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-09T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-10T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-11T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-12T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-13T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-14T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-15T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-16T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-17T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-18T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-19T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-20T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-21T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-22T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7981790716888739791",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-23T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7981790716888739791",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-24T01:00:00.000Z",
+    "phase": 13,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7981790716888739791",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-25T01:00:00.000Z",
+    "phase": 12,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "7315860666882235435",
+      "floor": "7315860666882235435",
+      "surprise": "498247105240348934",
+      "credit": "218594799853921289",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-26T01:00:00.000Z",
+    "phase": 11,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "7315860666882235435",
+      "floor": "7315860666882235435",
+      "surprise": "498247105240348934",
+      "credit": "218594799853921289",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-27T01:00:00.000Z",
+    "phase": 10,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7609783068124767408",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-28T01:00:00.000Z",
+    "phase": 9,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7609783068124767408",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-29T01:00:00.000Z",
+    "phase": 8,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7609783068124767408",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": null,
+    "direct": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-08-30T01:00:00.000Z",
+    "phase": 7,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7609783068124767408",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "input": "1050000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5851612961738224044",
+      "target": "5729643308910557217",
+      "floor": "5729643308910557217",
+      "surprise": "128928134163501458",
+      "credit": "21885954574652434",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.084237986184916694",
+      "difference": "0.084237986184916694"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-08-31T01:00:00.000Z",
+    "phase": 6,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7609783068124767408",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "input": "1050000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5851612961738224044",
+      "target": "5729643308910557217",
+      "floor": "5729643308910557217",
+      "surprise": "128928134163501458",
+      "credit": "21885954574652434",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.084237986184916694",
+      "difference": "0.084237986184916694"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-09-01T01:00:00.000Z",
+    "phase": 5,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7609783068124767408",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "input": "1050000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5851612961738224044",
+      "target": "5729643308910557217",
+      "floor": "5729643308910557217",
+      "surprise": "128928134163501458",
+      "credit": "21885954574652434",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.189353294274139491",
+      "difference": "0.189353294274139491"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-09-02T01:00:00.000Z",
+    "phase": 4,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7609783068124767408",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "input": "1050000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5851612961738224044",
+      "target": "5729643308910557217",
+      "floor": "5729643308910557217",
+      "surprise": "128928134163501458",
+      "credit": "21885954574652434",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.189353294274139491",
+      "difference": "0.189353294274139491"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-09-03T01:00:00.000Z",
+    "phase": 3,
+    "deferrals": 1,
+    "firstDeferred": {
+      "at": "2026-09-03T18:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "8979403845454719872",
+      "target": "8035837644135252459",
+      "floor": "7609783068124767408",
+      "surprise": "498247105240348934",
+      "credit": "123987563162230605",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "submitted": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "input": "1050000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5851612961738224044",
+      "target": "5729643308910557217",
+      "floor": "5729643308910557217",
+      "surprise": "128928134163501458",
+      "credit": "21885954574652434",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.305566082804657404",
+      "difference": "0.305566082804657404"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.100020612589707326"
+    }
+  },
+  {
+    "startUtc": "2026-09-04T01:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "input": "1050000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5851612961738224044",
+      "target": "5729643308910557217",
+      "floor": "5729643308910557217",
+      "surprise": "128928134163501458",
+      "credit": "21885954574652434",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.305566082804657404",
+      "difference": "0.286091553173951981"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.107046394789468553"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.183688183226127656"
+    }
+  },
+  {
+    "startUtc": "2026-09-05T01:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "input": "1050000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5851612961738224044",
+      "target": "5729643308910557217",
+      "floor": "5729643308910557217",
+      "surprise": "128928134163501458",
+      "credit": "21885954574652434",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.305566082804657404",
+      "difference": "0.286091553173951981"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.107046394789468553"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.183688183226127656"
+    }
+  },
+  {
+    "startUtc": "2026-09-06T01:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-09-08T10:00:00.000Z",
+      "route": "standard",
+      "input": "1050000000000000000",
+      "fee": "100020612589707326",
+      "minimum": "5851612961738224044",
+      "target": "5729643308910557217",
+      "floor": "5729643308910557217",
+      "surprise": "128928134163501458",
+      "credit": "21885954574652434",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": false,
+      "received": null,
+      "full": false,
+      "half": false
+    },
+    "direct": {
+      "cash": "0.305566082804657404",
+      "difference": "0.286091553173951981"
+    },
+    "delay": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.107046394789468553"
+    },
+    "delayHalf": {
+      "cash": "-0.100020612589707326",
+      "difference": "-0.183688183226127656"
+    }
+  },
+  {
+    "startUtc": "2026-11-25T07:00:00.000Z",
+    "phase": 7,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "5072796118279535823",
+      "target": "4886396496752014121",
+      "floor": "4775255821431600153",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.743465957113631296",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-26T07:00:00.000Z",
+    "phase": 6,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "5072796118279535823",
+      "target": "4886396496752014121",
+      "floor": "4775255821431600153",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.743465957113631296",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-27T07:00:00.000Z",
+    "phase": 5,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "5072796118279535823",
+      "target": "4886396496752014121",
+      "floor": "4775255821431600153",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-28T07:00:00.000Z",
+    "phase": 4,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "5072796118279535823",
+      "target": "4886396496752014121",
+      "floor": "4775255821431600153",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-29T07:00:00.000Z",
+    "phase": 3,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "5072796118279535823",
+      "target": "4886396496752014121",
+      "floor": "4775255821431600153",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-11-30T07:00:00.000Z",
+    "phase": 2,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "5072796118279535823",
+      "target": "4886396496752014121",
+      "floor": "4775255821431600153",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-12-01T07:00:00.000Z",
+    "phase": 1,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T01:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "5072796118279535823",
+      "target": "4886396496752014121",
+      "floor": "4775255821431600153",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  },
+  {
+    "startUtc": "2026-12-02T07:00:00.000Z",
+    "phase": 0,
+    "deferrals": 0,
+    "firstDeferred": null,
+    "submitted": {
+      "at": "2026-12-02T07:00:00.000Z",
+      "route": "standard",
+      "input": "1179921875000000000",
+      "fee": "100020612589707326",
+      "minimum": "5072796118279535823",
+      "target": "5000113063536049861",
+      "floor": "4701336998968272382",
+      "surprise": "0",
+      "credit": "0",
+      "samples": 0,
+      "estimateMs": 1800000,
+      "belowPriorFloor": false,
+      "dependsOnCredit": false,
+      "fills": true,
+      "received": "5072796118279535823",
+      "full": true,
+      "half": true
+    },
+    "direct": {
+      "cash": "0.763861671465102738",
+      "difference": "0"
+    },
+    "delay": {
+      "cash": "0.466553759088206769",
+      "difference": "0"
+    },
+    "delayHalf": {
+      "cash": "0.442161209571587901",
+      "difference": "0"
+    }
+  }
+]

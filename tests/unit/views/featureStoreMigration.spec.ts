@@ -34,7 +34,8 @@ describe('feature view store migration', () => {
     expect(rewardsSource).toContain("from '@/stores/rewards'");
     expect(rewardsSource).toContain('const rewardsStore = useRewardsStore()');
     expect(pointSystemSource).toContain("from '@/stores/referrals'");
-    expect(pointSystemSource).toContain("from '@/stores/pool'");
+    expect(pointSystemSource).toContain("from '@/stores/settings'");
+    expect(pointSystemSource).not.toContain("from '@/stores/pool'");
     expect(pointSystemV2Source).toContain("from '@/stores/referrals'");
     expect(pointSystemV2Source).toContain("from '@/stores/pool'");
     expect(pointSystemV2Source).not.toContain('lazyComponent(');

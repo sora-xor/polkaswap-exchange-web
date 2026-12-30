@@ -151,10 +151,10 @@ const tooltipOrTemplate = computed(() => (props.valueTooltip ? 's-tooltip' : 'sp
     width: 100%;
   }
   &-label {
-    margin-right: var(--s-basic-spacing);
+    margin-inline-end: var(--s-basic-spacing);
     word-break: keep-all;
     text-transform: uppercase;
-    text-align: left;
+    text-align: start;
   }
   &-content {
     display: flex;

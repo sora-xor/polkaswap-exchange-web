@@ -19,28 +19,30 @@
       ></search-input>
 
       <s-tab :label="t('selectToken.assets.title')" name="assets">
-        <assets-filter class="token-filter-options"></assets-filter>
+        <assets-filter class="token-filter-options" in-token-picker></assets-filter>
       </s-tab>
 
-      <s-tab :disabled="disabledCustom" :label="t('selectToken.custom.title')" name="custom" class="asset-select__info">
-        <template v-if="customAsset">
-          <span v-if="alreadyAttached">{{ t('selectToken.custom.alreadyAttached') }}</span>
+      <s-tab :disabled="disabledCustom" :label="t('selectToken.custom.title')" name="custom">
+        <div class="asset-select__info">
+          <template v-if="customAsset">
+            <span v-if="alreadyAttached">{{ t('selectToken.custom.alreadyAttached') }}</span>
 
-          <add-asset-details-card
-            v-else
-            :asset="customAsset"
-            :theme="libraryTheme"
-            :whitelist="whitelist"
-            :whitelist-ids-by-symbol="whitelistIdsBySymbol"
-            :loading="loading"
-            @add="handleAddAsset"
-          ></add-asset-details-card>
-        </template>
+            <add-asset-details-card
+              v-else
+              :asset="customAsset"
+              :theme="libraryTheme"
+              :whitelist="whitelist"
+              :whitelist-ids-by-symbol="whitelistIdsBySymbol"
+              :loading="loading"
+              @add="handleAddAsset"
+            ></add-asset-details-card>
+          </template>
 
-        <span v-else-if="searchQuery">{{ t('selectToken.custom.notFound') }}</span>
+          <span v-else-if="searchQuery">{{ t('selectToken.custom.notFound') }}</span>
 
-        <div v-if="connected && sortedNonWhitelistAccountAssets.length" class="token-list_text">
-          {{ sortedNonWhitelistAccountAssets.length }} {{ t('selectToken.custom.text') }}
+          <div v-if="connected && sortedNonWhitelistAccountAssets.length" class="token-list_text">
+            {{ sortedNonWhitelistAccountAssets.length }} {{ t('selectToken.custom.text') }}
+          </div>
         </div>
       </s-tab>
 
@@ -64,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
@@ -74,6 +76,7 @@ import { useTranslation } from '@/composables/useTranslation';
 import { useLoading } from '@/composables/useLoading';
 import { ObjectInit } from '@/consts';
 import { getAssetsSubset } from '@/lib/soraneo-wallet/src/util';
+import { isBalanceCodec } from '@/lib/soraneo-wallet/src/util/assetAmount';
 import { FilterOptions } from '@/lib/soraneo-wallet/src/types/common';
 import { Theme } from '@/consts/theme';
 import { useAssetsStore } from '@/stores/assets';
@@ -85,7 +88,7 @@ import { createAsyncComponent } from '@/shared/ui/async';
 import { sortAssets } from '@/utils';
 
 import type { Nullable } from '@/types/common';
-import type { Asset, AccountAsset, RegisteredAccountAsset, Whitelist } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset, AccountAsset, RegisteredAccountAsset, Whitelist } from '@/lib/substrate/sdk/assets/types';
 import WalletAssetsFilter from '@/lib/soraneo-wallet/src/components/shared/AssetsFilter.vue';
 import WalletDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 import WalletSearchInput from '@/lib/soraneo-wallet/src/components/Input/SearchInput.vue';
@@ -107,9 +110,6 @@ const AssetsFilter = WalletAssetsFilter;
 const AddAssetDetailsCard = createAsyncComponent(
   () => import('@/lib/soraneo-wallet/src/components/AddAsset/AddAssetDetailsCard.vue')
 );
-
-const isNonEmptyBalance = (asset: AccountAsset | RegisteredAccountAsset): boolean =>
-  Boolean(asset.balance) && Boolean(+asset.balance.transferable);
 
 const getNonWhitelistDivisibleAssets = <T extends Asset | AccountAsset>(
   assets: T[],
@@ -139,7 +139,6 @@ const props = withDefaults(
     disabledCustom: false,
     isFirstTokenSelected: false,
     isAddLiquidity: false,
-    filter: () => true,
     appendToBody: false,
   }
 );
@@ -275,61 +274,47 @@ const filterWhitelistedAssets = <T extends Asset>(items: T[]): T[] => {
   return items.filter((asset) => api.assets.isWhitelist(asset, whitelist.value));
 };
 
-const whitelistAssets = computed(() => {
-  if (props.isAddLiquidity) {
-    const filtered = props.isFirstTokenSelected
-      ? filterWhitelistedAssets(mainLPSources.value)
-      : filterWhitelistedAssets(assets.value.filter((asset) => asset.address !== XOR.address));
-    return getAssetsSubset(filtered, selectedAssetsFilter.value);
-  }
-
-  return getAssetsSubset(filterWhitelistedAssets(assets.value), selectedAssetsFilter.value);
+/** Determine eligibility before applying Show so an empty category can still display “No results”. */
+const eligibleWhitelistAssets = computed(() => {
+  if (!props.isAddLiquidity) return filterWhitelistedAssets(assets.value);
+  return props.isFirstTokenSelected
+    ? filterWhitelistedAssets(mainLPSources.value)
+    : filterWhitelistedAssets(assets.value.filter((asset) => asset.address !== XOR.address));
 });
 
-const getAssetWithBalance = (address?: string): Nullable<RegisteredAccountAsset> =>
-  assetsStore.assetDataByAddress(address);
+const whitelistAssets = computed(() => getAssetsSubset(eligibleWhitelistAssets.value, selectedAssetsFilter.value));
 
-const getAssetsWithBalances = (addresses: string[], excludeAddress?: string): RegisteredAccountAsset[] => {
-  return addresses.reduce<RegisteredAccountAsset[]>((buffer, address) => {
-    if (address === excludeAddress) return buffer;
-    const asset = getAssetWithBalance(address);
-    if (asset) buffer.push(asset);
-    return buffer;
-  }, []);
-};
-
-const sortByBalance = (a: AccountAsset | RegisteredAccountAsset, b: AccountAsset | RegisteredAccountAsset): number => {
-  const aEmpty = !isNonEmptyBalance(a);
-  const bEmpty = !isNonEmptyBalance(b);
-
-  if (aEmpty === bEmpty) return sortAssets(a, b);
-  return aEmpty && !bEmpty ? 1 : -1;
-};
-
-const getAssetsWithoutBalances = (items: Asset[], excludeAddress?: string): Asset[] => {
-  return items.filter((asset) => asset.address !== excludeAddress).sort(sortAssets);
-};
-
-const whitelistAssetsList = computed<SelectableAsset[]>(() => {
-  const addresses = whitelistAssets.value.map((asset) => asset.address);
+/** Read each balance once, then use the usual native and symbol order within each group. */
+const getSortedAssets = (items: readonly Asset[]): SelectableAsset[] => {
   const excludeAddress = props.asset?.address;
-
   if (!props.connected) {
-    return getAssetsWithoutBalances(whitelistAssets.value, excludeAddress);
+    return items.filter((asset) => asset.address !== excludeAddress).sort(sortAssets);
   }
 
-  return getAssetsWithBalances(addresses, excludeAddress).sort(sortByBalance);
-});
+  const funded: RegisteredAccountAsset[] = [];
+  const remaining: RegisteredAccountAsset[] = [];
+  for (const { address } of items) {
+    if (address === excludeAddress) continue;
+    const asset = assetsStore.assetDataByAddress(address);
+    if (!asset) continue;
 
+    const transferable = asset.balance?.transferable;
+    if (isBalanceCodec(transferable) && /[1-9]/.test(transferable)) funded.push(asset);
+    else remaining.push(asset);
+  }
+  return funded.sort(sortAssets).concat(remaining.sort(sortAssets));
+};
+
+const whitelistAssetsList = computed(() => getSortedAssets(whitelistAssets.value));
 const pinnedOrderMap = computed(() => new Map(pinnedAssetsAddresses.value.map((address, index) => [address, index])));
 
-const filteredWhitelistTokens = computed(() => {
-  const filtered = filterAssetsBySearchQuery(whitelistAssetsList.value, searchQuery.value);
+/** Pin order is independent of the search text, so typing only filters the ordered rows. */
+const orderedWhitelistTokens = computed(() => {
+  const tokens = whitelistAssetsList.value;
   const orderMap = pinnedOrderMap.value;
+  if (!orderMap.size) return tokens;
 
-  if (!orderMap.size) return filtered;
-
-  return filtered.sort((a, b) => {
+  return [...tokens].sort((a, b) => {
     const aIndex = orderMap.get(a.address);
     const bIndex = orderMap.get(b.address);
 
@@ -340,22 +325,18 @@ const filteredWhitelistTokens = computed(() => {
   });
 });
 
-const sortedNonWhitelistAccountAssets = computed<SelectableAsset[]>(() => {
-  const excludeAddress = props.asset?.address;
-
-  if (!props.connected) {
-    return getAssetsWithoutBalances(Object.values(nonWhitelistAssets.value), excludeAddress);
-  }
-
-  const addresses = Object.keys(nonWhitelistAccountAssets.value);
-  return getAssetsWithBalances(addresses, excludeAddress).sort(sortByBalance);
+const sortedNonWhitelistAccountAssets = computed(() => {
+  const custom = props.connected ? nonWhitelistAccountAssets.value : nonWhitelistAssets.value;
+  return getSortedAssets(Object.values(custom));
 });
 
 const isCustomTabActive = computed(() => tabValue.value === Tabs.Custom);
 
 const activeAssetsList = computed(() => {
-  const list = isCustomTabActive.value ? sortedNonWhitelistAccountAssets.value : filteredWhitelistTokens.value;
-  return list.filter((asset) => props.filter(asset as AccountAsset));
+  let list = isCustomTabActive.value ? sortedNonWhitelistAccountAssets.value : orderedWhitelistTokens.value;
+  if (!isCustomTabActive.value && searchQuery.value) list = filterAssetsBySearchQuery(list, searchQuery.value);
+  const filter = props.filter;
+  return filter ? list.filter((asset) => filter(asset as AccountAsset)) : list;
 });
 
 const activeSearchPlaceholder = computed(() =>
@@ -368,11 +349,11 @@ const customAsset = computed<Nullable<Asset>>(() => nonWhitelistAssets.value[sea
 const shouldAssetsListBeShown = computed(
   () => !(isCustomTabActive.value && !activeAssetsList.value.length && searchQuery.value)
 );
-const hasReadyAssetsForActiveTab = computed(() =>
-  isCustomTabActive.value
-    ? Boolean(sortedNonWhitelistAccountAssets.value.length)
-    : Boolean(whitelistAssetsList.value.length)
-);
+const hasReadyAssetsForActiveTab = computed(() => {
+  if (isCustomTabActive.value) return Boolean(sortedNonWhitelistAccountAssets.value.length);
+  if (!whitelistAssets.value.length) return Boolean(eligibleWhitelistAssets.value.length);
+  return Boolean(whitelistAssetsList.value.length);
+});
 const shouldAssetsListBeRendered = computed(() => {
   if (!isVisible.value || !isAssetsListHydrated.value) return false;
   return shouldAssetsListBeShown.value && (Boolean(activeAssetsList.value.length) || hasReadyAssetsForActiveTab.value);

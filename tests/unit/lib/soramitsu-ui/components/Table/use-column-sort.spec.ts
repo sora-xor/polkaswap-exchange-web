@@ -1,6 +1,7 @@
-import { ref } from 'vue';
+import { ref, toRaw } from 'vue';
 import { describe, expect, it } from 'vitest';
 
+import type { TableColumnApi } from '@/lib/soramitsu-ui/components/Table/api';
 import { useColumnSort } from '@/lib/soramitsu-ui/components/Table/use-column-sort';
 
 const createColumn = (overrides: Record<string, unknown> = {}) =>
@@ -9,10 +10,10 @@ const createColumn = (overrides: Record<string, unknown> = {}) =>
     type: 'default',
     sortable: true,
     sortMethod: null,
-    sortBy: null,
+    sortBy: '',
     sortOrders: [null, 'ascending', 'descending'],
     ...overrides,
-  }) as any;
+  }) as TableColumnApi;
 
 describe('useColumnSort', () => {
   it('cycles sort orders and restores the original data when order returns to null', () => {
@@ -20,7 +21,9 @@ describe('useColumnSort', () => {
     const column = createColumn();
     const { sortedData, sortState, handleSortChange } = useColumnSort(data);
 
+    expect(sortedData.value).toBe(data.value);
     handleSortChange(column);
+    expect(sortState.column).toBe(column);
     expect(sortState.order).toBe('ascending');
     expect(sortedData.value).toEqual([{ value: 1 }, { value: 2 }, { value: 3 }]);
 
@@ -66,18 +69,39 @@ describe('useColumnSort', () => {
     expect(sortedData.value).toEqual([{ value: 3 }, { value: 2 }, { value: 1 }]);
   });
 
+  it('updates the active order after replacements and in-place edits, preserving equal rows', () => {
+    const first = { value: 2 };
+    const second = { value: 2 };
+    const data = ref([{ value: 1 }, first, second]);
+    const column = createColumn();
+    const { sortedData, sortState, sortExplicitly, clearSort, getNextOrder } = useColumnSort(data);
+
+    expect(getNextOrder(column, 'ascending')).toBe('descending');
+    sortExplicitly(column, 'descending');
+    expect(toRaw(sortedData.value[0])).toBe(first);
+    expect(toRaw(sortedData.value[1])).toBe(second);
+    data.value = [{ value: 3 }, { value: 6 }];
+    expect(sortedData.value.map((row) => row.value)).toEqual([6, 3]);
+    data.value[0].value = 7;
+    expect(sortedData.value.map((row) => row.value)).toEqual([7, 6]);
+    clearSort();
+    expect(sortState).toEqual({ column: null, order: null });
+    expect(sortedData.value).toBe(data.value);
+  });
+
   it('keeps data in source order for custom-sort columns and when clearing sort state', () => {
     const data = ref([{ value: 3 }, { value: 1 }, { value: 2 }]);
     const column = createColumn({ sortable: 'custom' });
-    const { sortedData, handleSortChange, applyCurrentSort, clearSort, getNextOrder } = useColumnSort(data);
+    const { sortedData, handleSortChange, clearSort, getNextOrder } = useColumnSort(data);
 
+    handleSortChange(createColumn());
+    expect(sortedData.value).not.toBe(data.value);
     expect(getNextOrder(column, null)).toBe('ascending');
 
     handleSortChange(column);
     expect(sortedData.value).toBe(data.value);
 
     data.value = [{ value: 9 }, { value: 7 }];
-    applyCurrentSort();
     expect(sortedData.value).toBe(data.value);
 
     clearSort();

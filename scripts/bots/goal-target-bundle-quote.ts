@@ -17,7 +17,10 @@ import {
   isGoalCatalogTargetExecutionModel,
   type GoalTargetExecutionModel,
 } from '../../src/features/bot-trading/goal-target-model';
-import { createHistoricalExecutionPoolCodec } from '../../src/features/bot-trading/execution-codecs/pool';
+import {
+  createHistoricalExecutionPoolCodec,
+  prepareHistoricalExecutionPoolIdentity,
+} from '../../src/features/bot-trading/execution-codecs/pool';
 import { createCatalogHistoricalExecutionPoolCodec } from '../../src/features/bot-trading/execution-codecs/catalog-pool';
 import { lookupGoalRuntimeCatalogEntry } from '../../src/features/bot-trading/execution-codecs/runtime-catalog';
 import { HISTORICAL_EXECUTION_KUSD as KUSD, HISTORICAL_EXECUTION_XOR as XOR } from './historical-execution-codec';
@@ -100,6 +103,26 @@ function bytes(value: unknown, limit: number): Uint8Array {
   const copy = new Uint8Array(length);
   Uint8Array.prototype.set.call(copy, value);
   return copy;
+}
+
+let source130Schema: { metadataHex: string; codec: ReturnType<typeof createHistoricalExecutionPoolCodec> } | undefined;
+
+/** Revalidate the full source identity and bind a fresh block using the existing pool schema preparation API. */
+function source130PoolCodec(source: GoalBundleVerifiedMarketState) {
+  const identity = {
+    genesisHash: source.genesisHash,
+    blockHash: source.sourceBlock.hash,
+    metadataHex: source.sourceMetadataHex,
+    runtimeVersion: {
+      specVersion: source.runtimeProfile.specVersion,
+      transactionVersion: source.runtimeProfile.transactionVersion,
+    },
+  };
+  if (source130Schema?.metadataHex === identity.metadataHex)
+    return createHistoricalExecutionPoolCodec(prepareHistoricalExecutionPoolIdentity(source130Schema.codec, identity));
+  const codec = createHistoricalExecutionPoolCodec(identity);
+  source130Schema = { metadataHex: identity.metadataHex, codec };
+  return codec;
 }
 
 /**
@@ -403,18 +426,9 @@ export async function verifyGoalTargetBundleQuote(
         sourceCodeHash: source.runtimeProfile.codeHash,
         blockHash: source.sourceBlock.hash,
       })
-    : createHistoricalExecutionPoolCodec({
-        genesisHash: source.genesisHash,
-        blockHash: source.sourceBlock.hash,
-        metadataHex: source.sourceMetadataHex,
-        runtimeVersion: {
-          specVersion: source.runtimeProfile.specVersion,
-          transactionVersion: source.runtimeProfile.transactionVersion,
-        },
-      });
-  const properties = receipts.filter(
-    (r) => r.method === 'state_getStorage' && r.params[0] === sourceCodec.storageKeys().properties
-  );
+    : source130PoolCodec(source);
+  const propertiesKey = sourceCodec.storageKeys().properties;
+  const properties = receipts.filter((r) => r.method === 'state_getStorage' && r.params[0] === propertiesKey);
   check(
     properties.length === 1 && JSON.parse(properties[0].responseBody).result === source.sourcePropertiesHex,
     'properties-join'

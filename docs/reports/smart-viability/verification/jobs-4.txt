@@ -1,0 +1,9 @@
+Closing pass, UTC. attacks, ledger4: ledger. snapshot, again-*: lifetime tool in a fresh private snapshot. specs: all 44 spec files, in the kernel profile.
+
+16:36:49 attacks exit=0 seconds=1
+16:39:36 snapshot exit=0 seconds=1
+16:41:50 again-a exit=0 seconds=134
+16:43:15 again-b exit=0 seconds=219
+16:49:12 ledger4 exit=0 seconds=0
+16:52:12 specs exit=0 seconds=577 (486 passed, 1 skipped)
+16:52:53 guard spec without the profile exit=0 seconds=18 (18 passed)

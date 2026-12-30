@@ -6,40 +6,42 @@
     append-to-body
   >
     <div class="pool-tokens-amount">{{ shareOfPool }}%</div>
-    <s-row v-if="firstToken && secondToken" flex align="middle" class="pool-tokens">
+    <s-row flex align="middle" class="pool-tokens">
       <pair-token-logo :first-token="firstToken" :second-token="secondToken" size="small"></pair-token-logo>
       {{ t('createPair.firstSecondPoolTokens', { first: firstToken.symbol, second: secondToken.symbol }) }}
     </s-row>
     <div class="output-description">
-      {{ t('confirmSupply.outputDescription', { slippageTolerance: formattedSlippageTolerance }) }}
+      {{ t('confirmSupply.outputDescription', { slippageTolerance: formatStringValue(slippageTolerance) }) }}
     </div>
     <s-divider></s-divider>
     <info-line
-      :label="`${firstToken.symbol} ${t('createPair.deposit')}`"
-      :value="formattedFirstTokenValue"
-      :fiat-value="fiatFirstAmount"
+      v-for="{ token, value } in deposits"
+      :key="token.address"
+      :label="`${token.symbol} ${t('createPair.deposit')}`"
+      :value="getFPNumber(value, token.decimals).toLocaleString(token.decimals)"
+      :fiat-value="getFiatAmount(value, token)"
       is-formatted
     >
       <template #info-line-prefix>
-        <token-logo class="token-logo" :token="firstToken" size="small"></token-logo>
-      </template>
-    </info-line>
-    <info-line
-      :label="`${secondToken.symbol} ${t('createPair.deposit')}`"
-      :value="formattedSecondTokenValue"
-      :fiat-value="fiatSecondAmount"
-      is-formatted
-    >
-      <template #info-line-prefix>
-        <token-logo class="token-logo" :token="secondToken" size="small"></token-logo>
+        <token-logo class="token-logo" :token="token" size="small"></token-logo>
       </template>
     </info-line>
     <info-line
       :label="t('priceText')"
-      :value="`1 ${firstToken.symbol} = ${formattedPriceReversed}`"
+      :value="`1 ${firstToken.symbol} = ${formatStringValue(priceReversed)}`"
       :asset-symbol="secondToken.symbol"
     ></info-line>
-    <info-line :value="`1 ${secondToken.symbol} = ${formattedPrice}`" :asset-symbol="firstToken.symbol"></info-line>
+    <info-line
+      :value="`1 ${secondToken.symbol} = ${formatStringValue(price)}`"
+      :asset-symbol="firstToken.symbol"
+    ></info-line>
+    <info-line
+      v-if="formattedFee"
+      is-formatted
+      :label="t('networkFeeText')"
+      :value="formattedFee"
+      :asset-symbol="XOR.symbol"
+    />
     <info-line v-if="strategicBonusApy" :label="t('pool.strategicBonusApy')" :value="strategicBonusApy"></info-line>
     <template #footer>
       <account-confirmation-option with-hint class="confirmation-option"></account-confirmation-option>
@@ -47,7 +49,7 @@
         type="primary"
         class="s-typography-button--large"
         :loading="parentLoading"
-        :disabled="!!insufficientBalanceTokenSymbol"
+        :disabled="parentLoading || !!insufficientBalanceTokenSymbol"
         @click="handleConfirm"
       >
         <template v-if="insufficientBalanceTokenSymbol">
@@ -62,21 +64,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from 'vue';
+import { computed } from 'vue';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useTranslation } from '@/composables/useTranslation';
 import { usePoolApy } from '@/modules/pool/composables/usePoolApy';
 
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
-import WalletComponentAccountConfirmationOption from '@/lib/soraneo-wallet/src/components/Account/Settings/ConfirmationOption.vue';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import AccountConfirmationOption from '@/lib/soraneo-wallet/src/components/Account/Settings/ConfirmationOption.vue';
 
 type Props = {
   shareOfPool?: string;
+  formattedFee?: string;
   firstToken: Nullable<AccountAsset>;
   secondToken: Nullable<AccountAsset>;
   firstTokenValue?: string;
@@ -101,87 +105,30 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   (event: 'confirm'): void;
-  (event: 'close'): void;
 }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
-const { formatStringValue, getFiatAmount, getFPNumberFromCodec, Hundred } = useFormattedAmount();
-const { getPoolApy } = usePoolApy();
+const { getFPNumber, formatStringValue, getFiatAmount } = useFormattedAmount();
+const { getPoolApyFormatted } = usePoolApy();
 
-const shareOfPool = toRef(props, 'shareOfPool');
-const firstToken = toRef(props, 'firstToken');
-const secondToken = toRef(props, 'secondToken');
-const firstTokenValue = toRef(props, 'firstTokenValue');
-const secondTokenValue = toRef(props, 'secondTokenValue');
-const price = toRef(props, 'price');
-const priceReversed = toRef(props, 'priceReversed');
-const slippageTolerance = toRef(props, 'slippageTolerance');
-const insufficientBalanceTokenSymbol = toRef(props, 'insufficientBalanceTokenSymbol');
-const parentLoading = toRef(props, 'parentLoading');
-
-const formattedFirstTokenValue = computed(() =>
-  firstToken.value ? formatStringValue(firstTokenValue.value, firstToken.value.decimals) : '0'
-);
-
-const formattedSecondTokenValue = computed(() =>
-  secondToken.value ? formatStringValue(secondTokenValue.value, secondToken.value.decimals) : '0'
-);
-
-const fiatFirstAmount = computed(() =>
-  firstToken.value ? getFiatAmount(firstTokenValue.value, firstToken.value) : null
-);
-
-const fiatSecondAmount = computed(() =>
-  secondToken.value ? getFiatAmount(secondTokenValue.value, secondToken.value) : null
-);
-
-const formattedPrice = computed(() => formatStringValue(price.value));
-const formattedPriceReversed = computed(() => formatStringValue(priceReversed.value));
-const formattedSlippageTolerance = computed(() => formatStringValue(slippageTolerance.value));
-
-const strategicBonusApy = computed(() => {
-  const apy = getPoolApy(firstToken.value?.address ?? null, secondToken.value?.address ?? null);
-  if (!apy) return null;
-  return `${getFPNumberFromCodec(apy).mul(Hundred).toLocaleString()}%`;
+const deposits = computed(() => {
+  const { firstToken, secondToken, firstTokenValue, secondTokenValue } = props;
+  if (!firstToken || !secondToken) return [];
+  return [
+    { token: firstToken, value: firstTokenValue },
+    { token: secondToken, value: secondTokenValue },
+  ];
 });
+const strategicBonusApy = computed(() => getPoolApyFormatted(props.firstToken?.address, props.secondToken?.address));
 
-const closeDialog = (): void => {
-  emit('close');
-  isVisible.value = false;
-};
-
+/** Only the parent knows whether the wallet accepted this deposit. */
 const handleConfirm = () => {
-  emit('confirm');
-  closeDialog();
+  if (isVisible.value && !props.parentLoading && !props.insufficientBalanceTokenSymbol) emit('confirm');
 };
-
-const DialogBase = WalletComponentDialogBase;
-const TokenLogo = WalletComponentTokenLogo;
-const InfoLine = WalletComponentInfoLine;
-const AccountConfirmationOption = WalletComponentAccountConfirmationOption;
 </script>
 
 <style lang="scss" scoped>
-.tokens {
-  line-height: var(--s-line-height-big);
-  .token {
-    &-logo {
-      display: inline-block;
-      margin-right: $inner-spacing-mini;
-    }
-  }
-  > .s-row:first-child {
-    margin-bottom: $inner-spacing-mini;
-  }
-}
-
-.tokens,
-.pair-info {
-  padding-left: $inner-spacing-mini;
-  padding-right: $inner-spacing-mini;
-}
-
 .output-description {
   margin-top: $inner-spacing-mini;
   margin-bottom: $inner-spacing-mini;
@@ -190,27 +137,6 @@ const AccountConfirmationOption = WalletComponentAccountConfirmationOption;
   text-align: center;
   max-width: 300px;
   margin: auto;
-}
-
-.pair-info {
-  line-height: var(--s-line-height-big);
-  color: var(--s-color-base-content-secondary);
-  margin-top: $inner-spacing-big;
-  &__line {
-    margin-top: $inner-spacing-mini;
-  }
-}
-
-.price {
-  text-align: right;
-  div:last-child {
-    margin-top: $inner-spacing-mini;
-  }
-}
-
-.supply-info {
-  display: flex;
-  justify-content: space-between;
 }
 
 .pool-tokens-amount {

@@ -1,0 +1,29 @@
+--- a/smart-regime-odds-study.ts
++++ b/smart-regime-odds-study.ts
+@@ -71,11 +71,13 @@
+   design: QueueCase,
+   arm: Arm,
+-  history: readonly Label[]
++  history: readonly Label[],
++  limit: 1 | 2 = 1
+ ) {
+   const { schedule: s } = design;
+-  assert(design.policy === 'guard' && design.mode === 'spaced' && s.profile === 'mixed');
+-  assert(s.calendar === 'primary' || (s.calendar === 'daily' && arm === 'shadow' && !history.length));
++  assert(limit === 1 || limit === 2);
++  assert(design.policy === 'guard' && design.mode === 'spaced' && ['mixed', 'normal', 'slow', 'hour'].includes(s.profile));
++  assert(s.calendar === 'primary' || (s.calendar === 'daily' && s.profile === 'mixed'));
+   const grants = new Map(
+-    data.grants.map((g) => [g.startMs, { panel: g.panel, phase: g.phase, next: 0, busy: false, used: false }])
++    data.grants.map((g) => [g.startMs, { panel: g.panel, phase: g.phase, next: 0, busy: false, used: 0 }])
+   );
+   const checks: Watch[] = [];
+@@ -103,6 +105,6 @@
+       const evidence = exitSupport(BigInt(input), BigInt(minimum), costs, xs, ts, 0n, false, 500n);
+       const supported = !next.veto && !!evidence?.confirmed;
+-      const advanced = advanceRegime(odds, supported, group.used, arm);
+-      if (advanced) group.used = true;
++      const advanced = advanceRegime(odds, supported, group.used >= limit, arm);
++      if (advanced) group.used++;
+       checks.push({
+         startMs,

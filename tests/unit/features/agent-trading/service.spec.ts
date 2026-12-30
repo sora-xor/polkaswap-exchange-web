@@ -1,5 +1,6 @@
-import { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
-import { FPNumber } from '@sora-substrate/sdk';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { encodeAddress } from '@polkadot/util-crypto/address';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +8,7 @@ import { createPolkaswapAgentApi, type AgentTradingDependencies } from '@/featur
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
 import { Operation } from '@/lib/substrate/sdk/types';
 
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 import type { HistoryItem } from '@/lib/substrate/sdk/types';
 
 const createAsset = (address: string, symbol: string): Asset => ({
@@ -191,6 +192,7 @@ const createHarness = () => {
       ],
       accountLiquidityLoaded: of(undefined),
       getUserPoolsSubscription: vi.fn(() => ({ unsubscribe: vi.fn() })),
+      getAccountPoolBalanceObservable: vi.fn(() => of<string | null>(liquidityBalanceCodec)),
       check: vi.fn(async () => true),
       getReserves: vi.fn(async () => [reserveInCodec, reserveOutCodec]),
       getTotalSupply: vi.fn(async () => totalSupplyCodec),
@@ -294,6 +296,18 @@ const createHarness = () => {
 };
 
 type AgentHarness = ReturnType<typeof createHarness>;
+
+const transferSender = encodeAddress(new Uint8Array(32).fill(1), 69);
+const transferRecipient = encodeAddress(new Uint8Array(32).fill(2), 69);
+
+/** Use public AccountId32 fixtures with the same prefix conversion as the SORA v2 SDK. */
+const createTransferHarness = () => {
+  const harness = createHarness();
+  harness.api.accountPair.address = transferSender;
+  harness.walletStore.address = transferSender;
+  harness.api.formatAddress.mockImplementation((address) => encodeAddress(address, 69));
+  return harness;
+};
 
 const PREPARED_INTENT_STORAGE_KEY = 'polkaswap.agent.prepared.v1';
 
@@ -1571,13 +1585,13 @@ describe('PolkaswapAgent service', () => {
 
   it('submits the exact stored call arguments even when caller request objects and settings later change', async () => {
     const { agent, api, settingsStore, assetIn, assetOut, reserveInCodec, reserveOutCodec, totalSupplyCodec } =
-      createHarness();
+      createTransferHarness();
     const swapRequest = {
       assetIn: { symbol: 'IN' },
       assetOut: { symbol: 'OUT' },
       amount: '1',
     };
-    const transferRequest = { asset: { symbol: 'IN' }, to: 'cn-recipient', amount: '1.5' };
+    const transferRequest = { asset: { symbol: 'IN' }, to: transferRecipient, amount: '1.5' };
     const addRequest = { assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA: '1' };
     const removeRequest = {
       assetA: { symbol: 'IN' },
@@ -1616,7 +1630,7 @@ describe('PolkaswapAgent service', () => {
     );
     expect(api.assets.simpleTransfer).toHaveBeenCalledWith(
       expect.objectContaining(assetIn),
-      'cn-recipient',
+      transferRecipient,
       '1.5',
       transfer.intentId
     );
@@ -1758,13 +1772,13 @@ describe('PolkaswapAgent service', () => {
   });
 
   it('rejects clientOrderId reuse for a different intent', async () => {
-    const { agent } = createHarness();
+    const { agent } = createTransferHarness();
     const swap = await agent.prepareSwap({
       assetIn: { symbol: 'IN' },
       assetOut: { symbol: 'OUT' },
       amount: '1',
     });
-    const transfer = await agent.prepareTransfer({ asset: { symbol: 'IN' }, to: 'cn-recipient', amount: '1' });
+    const transfer = await agent.prepareTransfer({ asset: { symbol: 'IN' }, to: transferRecipient, amount: '1' });
 
     await agent.executeSwap({ intentId: swap.intentId, clientOrderId: 'shared-order' });
 
@@ -1995,11 +2009,178 @@ describe('PolkaswapAgent service', () => {
     );
   });
 
-  it('executes transfers through the connected signer', async () => {
-    const { agent, api, walletStore, assetIn } = createHarness();
+  it.each([
+    [6, '0.0000001'],
+    [6, '1.0000001'],
+    [0, '1.5'],
+    [18, '340282366920938463463.374607431768211456'],
+    [19, '1'],
+  ] as const)(
+    'rejects transfer precision %i and amount %s when the exact amount cannot be encoded',
+    async (decimals, amount) => {
+      const { agent, walletStore } = createTransferHarness();
+      walletStore.accountAssetsAddressTable['0xin'].decimals = decimals;
+      await expect(
+        agent.prepareTransfer({ asset: { symbol: 'IN' }, to: transferRecipient, amount })
+      ).rejects.toMatchObject({
+        code: 'INVALID_AMOUNT',
+      });
+      expect(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY)).toBeNull();
+    }
+  );
+
+  it.each([encodeAddress(transferSender, 42), '0x01', encodeAddress(new Uint8Array(33).fill(1), 42)])(
+    'rejects self or non-AccountId32 recipient %s before issuing a transfer review',
+    async (to) => {
+      const { agent } = createTransferHarness();
+      await expect(agent.prepareTransfer({ asset: { symbol: 'IN' }, to, amount: '1' })).rejects.toMatchObject({
+        code: 'INVALID_RECIPIENT',
+      });
+      expect(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY)).toBeNull();
+    }
+  );
+
+  it('uses the chain-formatted account consistently in the transfer preview and receipt', async () => {
+    const { agent, api } = createTransferHarness();
     const prepared = await agent.prepareTransfer({
       asset: { symbol: 'IN' },
-      to: 'cn-recipient',
+      to: ` ${encodeAddress(transferRecipient, 42)} `,
+      amount: '1',
+    });
+    expect(prepared.to).toBe(transferRecipient);
+    expect(prepared.envelope.call.args.to).toBe(transferRecipient);
+    const result = await agent.executeTransfer({ intentId: prepared.intentId, clientOrderId: 'chain-format' });
+    expect(result.to).toBe(transferRecipient);
+    expect(api.assets.simpleTransfer).toHaveBeenCalledWith(
+      expect.anything(),
+      transferRecipient,
+      '1',
+      prepared.intentId
+    );
+  });
+
+  it('keeps the canonical recipient and the exact indivisible amount from review through submission', async () => {
+    const { agent, api, walletStore } = createTransferHarness();
+    walletStore.accountAssetsAddressTable['0xin'].decimals = 0;
+    const request = { asset: { symbol: 'IN' }, to: encodeAddress(transferRecipient, 42), amount: '3.00' };
+    const pending = agent.prepareTransfer(request);
+    request.to = encodeAddress(new Uint8Array(32).fill(3), 69);
+    request.amount = '8';
+    const prepared = await pending;
+    expect(prepared).toMatchObject({
+      to: transferRecipient,
+      amount: '3',
+      amountMeta: { codec: '3', decimals: 0 },
+      preview: { args: { to: transferRecipient, amount: '3' } },
+    });
+    const result = await agent.executeTransfer({ intentId: prepared.intentId, clientOrderId: 'canonical-transfer' });
+    expect(result).toMatchObject({ to: transferRecipient, amount: '3' });
+    expect(api.assets.simpleTransfer).toHaveBeenCalledWith(
+      expect.objectContaining({ decimals: 0 }),
+      transferRecipient,
+      '3',
+      prepared.intentId
+    );
+  });
+
+  it('refuses to prepare a transfer for a different signer after a balance read', async () => {
+    const { agent, api, walletStore } = createTransferHarness();
+    const sourceAsset = walletStore.accountAssetsAddressTable['0xin'];
+    sourceAsset.balance.transferable = '0';
+    api.assets.getAccountAsset.mockImplementationOnce(async () => {
+      api.accountPair.address = encodeAddress(new Uint8Array(32).fill(3), 69);
+      walletStore.address = api.accountPair.address;
+      return { ...sourceAsset, balance: createBalance('10000000000000000000') };
+    });
+    await expect(
+      agent.prepareTransfer({ asset: { symbol: 'IN' }, to: transferRecipient, amount: '1' })
+    ).rejects.toMatchObject({ code: 'NETWORK_CONTEXT_UNAVAILABLE' });
+    expect(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('does not mix units from two versions of asset metadata in a transfer review', async () => {
+    const { agent, api, walletStore } = createTransferHarness();
+    const asset = walletStore.accountAssetsAddressTable['0xin'];
+    asset.balance.transferable = '0';
+    api.assets.getAccountAsset.mockImplementationOnce(async () => {
+      asset.decimals = 6;
+      return { ...asset, balance: createBalance('10000000000000000000') };
+    });
+    await expect(
+      agent.prepareTransfer({ asset: { symbol: 'IN' }, to: transferRecipient, amount: '1' })
+    ).rejects.toMatchObject({ code: 'NETWORK_CONTEXT_UNAVAILABLE' });
+    expect(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each(['recipient', 'amount-meta', 'preview', 'missing-amount'] as const)(
+    'rejects an inconsistent stored transfer %s before asking the wallet',
+    async (field) => {
+      const { agent, api, deps, walletStore } = createTransferHarness();
+      const prepared = await agent.prepareTransfer({ asset: { symbol: 'IN' }, to: transferRecipient, amount: '1' });
+      const stored = JSON.parse(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY) ?? '{}') as Record<
+        string,
+        { prepared: typeof prepared }
+      >;
+      const review = stored[prepared.intentId].prepared;
+      if (field === 'recipient') review.to = transferSender;
+      if (field === 'amount-meta') review.amountMeta.codec = '1';
+      if (field === 'missing-amount') Reflect.deleteProperty(review, 'amountMeta');
+      if (field === 'preview') review.preview.args.to = transferSender;
+      localStorage.setItem(PREPARED_INTENT_STORAGE_KEY, JSON.stringify(stored));
+      const restarted = createPolkaswapAgentApi(deps);
+      await expect(
+        restarted.executeTransfer({ intentId: prepared.intentId, clientOrderId: 'changed-transfer-review' })
+      ).rejects.toMatchObject({ code: 'INTENT_INTEGRITY_FAILED' });
+      expect(walletStore.beforeTransactionSign).not.toHaveBeenCalled();
+      expect(api.assets.simpleTransfer).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['before review', 'during approval'])('rejects a transfer precision change %s', async (phase) => {
+    const { agent, api, walletStore } = createTransferHarness();
+    const prepared = await agent.prepareTransfer({ asset: { symbol: 'IN' }, to: transferRecipient, amount: '1' });
+    const sourceAsset = walletStore.accountAssetsAddressTable['0xin'];
+    if (phase === 'before review') sourceAsset.decimals = 6;
+    else
+      walletStore.beforeTransactionSign.mockImplementationOnce(async () => {
+        sourceAsset.decimals = 6;
+      });
+    await expect(
+      agent.executeTransfer({ intentId: prepared.intentId, clientOrderId: 'changed-transfer-precision' })
+    ).rejects.toMatchObject({ code: 'INTENT_MISMATCH', details: { requiresReapproval: true } });
+    expect(walletStore.beforeTransactionSign).toHaveBeenCalledTimes(phase === 'before review' ? 0 : 1);
+    expect(api.assets.simpleTransfer).not.toHaveBeenCalled();
+  });
+
+  it.each(['fee', 'balance'])('rechecks the XOR transfer and its combined %s after approval', async (field) => {
+    const { agent, api, walletStore } = createTransferHarness();
+    const prepared = await agent.prepareTransfer({
+      asset: { address: XOR.address },
+      to: transferRecipient,
+      amount: '9.9',
+    });
+    expect(prepared.canExecute).toBe(true);
+    walletStore.beforeTransactionSign.mockImplementationOnce(async () => {
+      if (field === 'fee') walletStore.networkFees[Operation.Transfer] = '100000000000000001';
+      else walletStore.accountAssetsAddressTable[XOR.address].balance.transferable = '9999999999999999999';
+    });
+    const execution = { intentId: prepared.intentId, clientOrderId: 'changed-transfer-balance' };
+    await expect(agent.executeTransfer(execution)).rejects.toMatchObject({
+      code: 'INTENT_MISMATCH',
+      details: { requiresReapproval: true },
+    });
+    expect(api.assets.simpleTransfer).not.toHaveBeenCalled();
+    walletStore.networkFees[Operation.Transfer] = '100000000000000000';
+    walletStore.accountAssetsAddressTable[XOR.address].balance.transferable = '10000000000000000000';
+    await expect(agent.executeTransfer(execution)).resolves.toMatchObject({ amount: '9.9' });
+    expect(api.assets.simpleTransfer).toHaveBeenCalledTimes(1);
+  });
+
+  it('executes transfers through the connected signer', async () => {
+    const { agent, api, walletStore, assetIn } = createTransferHarness();
+    const prepared = await agent.prepareTransfer({
+      asset: { symbol: 'IN' },
+      to: transferRecipient,
       amount: '1.5',
     });
     const execution = await agent.executeTransfer({ intentId: prepared.intentId, clientOrderId: 'transfer-submit' });
@@ -2007,7 +2188,7 @@ describe('PolkaswapAgent service', () => {
     expect(walletStore.beforeTransactionSign).toHaveBeenCalledWith(api);
     expect(api.assets.simpleTransfer).toHaveBeenCalledWith(
       expect.objectContaining(assetIn),
-      'cn-recipient',
+      transferRecipient,
       '1.5',
       prepared.intentId
     );
@@ -2015,7 +2196,7 @@ describe('PolkaswapAgent service', () => {
       expect.objectContaining({
         intentId: expect.stringMatching(/^polkaswap:transfer:/),
         asset: expect.objectContaining({ symbol: 'IN' }),
-        to: 'cn-recipient',
+        to: transferRecipient,
         amount: '1.5',
         amountMeta: expect.objectContaining({ value: '1.5', display: '1.5 IN' }),
         transaction: expect.objectContaining({ id: prepared.intentId, txId: 'hash-transfer' }),
@@ -2024,17 +2205,17 @@ describe('PolkaswapAgent service', () => {
   });
 
   it('prepares transfers and rejects stale intents before signing', async () => {
-    const { agent, walletStore } = createHarness();
+    const { agent, walletStore } = createTransferHarness();
 
     await expect(
-      agent.prepareTransfer({ asset: { symbol: 'IN' }, to: 'cn-recipient', amount: '1.5' })
+      agent.prepareTransfer({ asset: { symbol: 'IN' }, to: transferRecipient, amount: '1.5' })
     ).resolves.toEqual(
       expect.objectContaining({
         canExecute: true,
         intentId: expect.stringMatching(/^polkaswap:transfer:/),
         preview: expect.objectContaining({
           sdkCall: 'api.assets.simpleTransfer',
-          args: expect.objectContaining({ to: 'cn-recipient', amount: '1.5' }),
+          args: expect.objectContaining({ to: transferRecipient, amount: '1.5' }),
         }),
       })
     );
@@ -2088,7 +2269,7 @@ describe('PolkaswapAgent service', () => {
   });
 
   it('quotes existing-pool liquidity deposits and derives the missing side from reserves', async () => {
-    const { agent, api, reserveInCodec, reserveOutCodec, totalSupplyCodec } = createHarness();
+    const { agent, api } = createHarness();
 
     const quote = await agent.quoteAddLiquidity({
       assetA: { symbol: 'IN' },
@@ -2098,15 +2279,6 @@ describe('PolkaswapAgent service', () => {
 
     expect(api.poolXyk.check).toHaveBeenCalledWith('0xin', '0xout');
     expect(api.poolXyk.getReserves).toHaveBeenCalledWith('0xin', '0xout');
-    expect(api.poolXyk.estimatePoolTokensMinted).toHaveBeenCalledWith(
-      expect.objectContaining({ symbol: 'IN' }),
-      expect.objectContaining({ symbol: 'OUT' }),
-      '1',
-      '2',
-      reserveInCodec,
-      reserveOutCodec,
-      totalSupplyCodec
-    );
     expect(quote).toEqual(
       expect.objectContaining({
         quoteDigest: expect.stringMatching(/^[0-9a-f]{64}$/),
@@ -2114,7 +2286,7 @@ describe('PolkaswapAgent service', () => {
         amountA: '1',
         amountB: '2',
         amountAMeta: expect.objectContaining({ display: '1 IN' }),
-        mintedLiquidity: '5',
+        mintedLiquidity: '10.0000000000000001',
         slippageTolerance: '0.5',
       })
     );
@@ -2137,6 +2309,226 @@ describe('PolkaswapAgent service', () => {
         allowPoolCreation: true,
       })
     ).resolves.toMatchObject({ createsPool: true, amountA: '1', amountB: '2' });
+  });
+
+  it('reviews the derived deposit, loss allowance and required balance in whole units of the reversed asset', async () => {
+    const { agent, api, walletStore } = createHarness();
+    walletStore.accountAssetsAddressTable['0xout'].decimals = 6;
+    api.poolXyk.getReserves.mockResolvedValue(['3000000000000000000', '2000003']);
+    const prepared = await agent.prepareAddLiquidity({
+      assetA: { symbol: 'OUT' },
+      assetB: { symbol: 'IN' },
+      amountB: '1',
+    });
+
+    expect(prepared.quote).toMatchObject({
+      amountA: '0.666667',
+      amountACodec: '666667',
+      minAmountA: '0.663334',
+      minAmountACodec: '663334',
+      minAmountAMeta: { codec: '663334', display: '0.663334 OUT' },
+    });
+    expect(prepared.preview.args.amountA).toBe('0.666667');
+    expect(prepared.requiredBalances).toContainEqual(expect.objectContaining({ requiredCodec: '666667' }));
+    await agent.executeAddLiquidity({ intentId: prepared.intentId, clientOrderId: 'derived-deposit' });
+    expect(api.poolXyk.add).toHaveBeenCalledWith(
+      expect.objectContaining({ symbol: 'OUT' }),
+      expect.objectContaining({ symbol: 'IN' }),
+      '0.666667',
+      '1',
+      '0.5',
+      prepared.intentId
+    );
+  });
+
+  it('keeps the creation minimum at one whole codec unit when no fractional loss is possible', async () => {
+    const { agent, api, walletStore } = createHarness();
+    api.poolXyk.check.mockResolvedValue(false);
+    walletStore.accountAssetsAddressTable['0xout'].decimals = 6;
+    const quote = await agent.quoteAddLiquidity({
+      assetA: { symbol: 'OUT' },
+      assetB: { symbol: 'IN' },
+      amountA: '0.000001',
+      amountB: '1',
+      allowPoolCreation: true,
+    });
+    expect(quote).toMatchObject({ createsPool: true, minAmountA: '0.000001', minAmountACodec: '1' });
+  });
+
+  it.each(['0.0000001', '1.0000001', '340282366920938463463374607431768.211456'])(
+    'rejects an unencodable six-decimal deposit of %s before preparing a review',
+    async (amountA) => {
+      const { agent, api, walletStore } = createHarness();
+      walletStore.accountAssetsAddressTable['0xin'].decimals = 6;
+      await expect(
+        agent.prepareAddLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA, amountB: '1' })
+      ).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
+      expect(api.poolXyk.add).not.toHaveBeenCalled();
+      expect(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY)).toBeNull();
+    }
+  );
+
+  it('does not prepare a deposit when the required counterpart is less than one codec unit', async () => {
+    const { agent, api, walletStore } = createHarness();
+    walletStore.accountAssetsAddressTable['0xin'].decimals = 6;
+    api.poolXyk.getReserves.mockResolvedValue(['1000000', '2000000000000000000']);
+    await expect(
+      agent.prepareAddLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountB: '0.000001' })
+    ).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
+  });
+
+  it('refuses a deposit that would mint no pool tokens', async () => {
+    const { agent, api } = createHarness();
+    api.poolXyk.getTotalSupply.mockResolvedValue('1');
+    api.poolXyk.getReserves.mockResolvedValue(['10000000000000000000000', '20000000000000000000000']);
+    await expect(
+      agent.prepareAddLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA: '1' })
+    ).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
+  });
+
+  it('requires literal opt-in before proposing pool creation', async () => {
+    const { agent, api } = createHarness();
+    const request = { assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA: '1', amountB: '2' };
+    api.poolXyk.check.mockResolvedValue(false);
+    await expect(
+      agent.quoteAddLiquidity({ ...request, allowPoolCreation: 'false' as unknown as boolean })
+    ).rejects.toMatchObject({ code: 'POOL_UNAVAILABLE' });
+  });
+
+  it('does not treat a failed pool check as permission to prepare creation', async () => {
+    const { agent, api } = createHarness();
+    const request = { assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA: '1', amountB: '2' };
+    api.poolXyk.check.mockRejectedValue(new Error('Unavailable'));
+    await expect(agent.prepareAddLiquidity({ ...request, allowPoolCreation: true })).rejects.toMatchObject({
+      code: 'POOL_UNAVAILABLE',
+    });
+    expect(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('rejects an imbalanced request when the optimal deposit would violate the reviewed minimum', async () => {
+    const { agent } = createHarness();
+    await expect(
+      agent.quoteAddLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA: '1', amountB: '3' })
+    ).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
+  });
+
+  it('rejects a new pool below the minimum base deposit, including in reverse order', async () => {
+    const { agent, api } = createHarness();
+    api.poolXyk.check.mockResolvedValue(false);
+    await expect(
+      agent.quoteAddLiquidity({
+        assetA: { symbol: 'OUT' },
+        assetB: { symbol: 'IN' },
+        amountA: '2',
+        amountB: '0.000699999999999999',
+        allowPoolCreation: true,
+      })
+    ).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
+  });
+
+  it.each([0, 19])('rejects unsupported precision %i on a derived deposit side', async (decimals) => {
+    const { agent, walletStore } = createHarness();
+    walletStore.accountAssetsAddressTable['0xout'].decimals = decimals;
+    await expect(
+      agent.quoteAddLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA: '1' })
+    ).rejects.toMatchObject({ code: 'POOL_UNAVAILABLE' });
+  });
+
+  it('checks current LP ownership for a top-up smaller than the initial provider minimum', async () => {
+    const { agent, api, walletStore } = createHarness();
+    const request = { assetA: { symbol: 'OUT' }, assetB: { symbol: 'IN' }, amountB: '0.0005' };
+    api.poolXyk.getAccountPoolBalanceObservable.mockReturnValueOnce(of(null));
+    await expect(agent.prepareAddLiquidity(request)).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
+    expect(api.poolXyk.getAccountPoolBalanceObservable).toHaveBeenCalledWith('0xin', '0xout');
+    const prepared = await agent.prepareAddLiquidity(request);
+    expect(prepared.canExecute).toBe(true);
+    api.poolXyk.getAccountPoolBalanceObservable.mockReturnValueOnce(of('0'));
+    await expect(
+      agent.executeAddLiquidity({ intentId: prepared.intentId, clientOrderId: 'closed-position' })
+    ).rejects.toMatchObject({ code: 'INTENT_MISMATCH' });
+    expect(walletStore.beforeTransactionSign).not.toHaveBeenCalled();
+    expect(api.poolXyk.add).not.toHaveBeenCalled();
+  });
+
+  it('will not approve a small top-up when the provider balance cannot be read', async () => {
+    const { agent, api } = createHarness();
+    api.poolXyk.getAccountPoolBalanceObservable.mockReturnValueOnce(of('invalid'));
+    await expect(
+      agent.prepareAddLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA: '0.0005' })
+    ).rejects.toMatchObject({ code: 'POOL_UNAVAILABLE' });
+    expect(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('rejects an edited stored deposit preview before requesting the wallet', async () => {
+    const { agent, api, deps, walletStore } = createHarness();
+    const prepared = await agent.prepareAddLiquidity({
+      assetA: { symbol: 'IN' },
+      assetB: { symbol: 'OUT' },
+      amountA: '1',
+    });
+    const stored = JSON.parse(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY) ?? '{}') as Record<
+      string,
+      { prepared: typeof prepared }
+    >;
+    stored[prepared.intentId].prepared.quote.minAmountA = '0';
+    localStorage.setItem(PREPARED_INTENT_STORAGE_KEY, JSON.stringify(stored));
+    const restarted = createPolkaswapAgentApi(deps);
+    await expect(
+      restarted.executeAddLiquidity({ intentId: prepared.intentId, clientOrderId: 'changed-deposit-preview' })
+    ).rejects.toMatchObject({ code: 'INTENT_INTEGRITY_FAILED' });
+    expect(walletStore.beforeTransactionSign).not.toHaveBeenCalled();
+    expect(api.poolXyk.add).not.toHaveBeenCalled();
+  });
+
+  it('rejects a signer change while the deposit reserves are being read', async () => {
+    const { agent, api, walletStore, reserveInCodec, reserveOutCodec } = createHarness();
+    api.poolXyk.getReserves.mockImplementationOnce(async () => {
+      api.accountPair.address = 'cn-next';
+      walletStore.address = 'cn-next';
+      return [reserveInCodec, reserveOutCodec];
+    });
+    await expect(
+      agent.prepareAddLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, amountA: '1' })
+    ).rejects.toMatchObject({ code: 'NETWORK_CONTEXT_UNAVAILABLE' });
+    expect(localStorage.getItem(PREPARED_INTENT_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each([false, true])('rejects a changed pool during wallet approval (creation %s)', async (createsPool) => {
+    const { agent, api, walletStore } = createHarness();
+    api.poolXyk.check.mockResolvedValue(!createsPool);
+    const prepared = await agent.prepareAddLiquidity({
+      assetA: { symbol: 'IN' },
+      assetB: { symbol: 'OUT' },
+      amountA: '1',
+      amountB: '2',
+      allowPoolCreation: createsPool,
+    });
+    walletStore.beforeTransactionSign.mockImplementationOnce(async () => {
+      api.poolXyk.check.mockResolvedValue(true);
+      api.poolXyk.getReserves.mockResolvedValue(['10000000000000000000', '21000000000000000000']);
+    });
+    await expect(
+      agent.executeAddLiquidity({ intentId: prepared.intentId, clientOrderId: 'deposit-pool-changed' })
+    ).rejects.toMatchObject({ code: 'INTENT_MISMATCH', details: { requiresReapproval: true } });
+    expect(api.poolXyk.add).not.toHaveBeenCalled();
+    expect(api.poolXyk.create).not.toHaveBeenCalled();
+  });
+
+  it('reserves the creation fee when calculating the maximum for a new XOR pair', async () => {
+    const { agent, api, walletStore } = createHarness();
+    api.poolXyk.check.mockResolvedValue(false);
+    api.dex.poolBaseAssetsIds = [XOR.address];
+    walletStore.networkFees[Operation.CreatePair] = '250000000000000000';
+    const result = await agent.maxAddLiquidity({ assetA: { address: XOR.address }, assetB: { symbol: 'OUT' } });
+    expect(result).toMatchObject({ amountA: '9.75', fees: [{ operation: Operation.CreatePair }] });
+  });
+
+  it('limits a maximum deposit to whole units of the less precise counterpart', async () => {
+    const { agent, api, walletStore } = createHarness();
+    walletStore.accountAssetsAddressTable['0xout'].decimals = 6;
+    api.poolXyk.getReserves.mockResolvedValue(['3000000000000000000', '2000000']);
+    const result = await agent.maxAddLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' } });
+    expect(result).toMatchObject({ amountA: '100', amountB: '66.666666', amountBCodec: '66666666' });
   });
 
   it('executes add-liquidity through the existing pool SDK', async () => {
@@ -2209,6 +2601,49 @@ describe('PolkaswapAgent service', () => {
     ]);
   });
 
+  it('quotes full withdrawal minimums in each requested asset’s precision, including reversed pairs', async () => {
+    const { agent, api, walletStore } = createHarness();
+    walletStore.accountAssetsAddressTable['0xin'].decimals = 6;
+    api.poolXyk.getReserves.mockResolvedValue(['2000001', '3000000000000000123']);
+
+    const quote = await agent.quoteRemoveLiquidity({
+      assetA: { symbol: 'OUT' },
+      assetB: { symbol: 'IN' },
+      liquidityAmount: '100',
+      slippageTolerance: '0.5',
+    });
+
+    expect(quote).toMatchObject({
+      amountA: '3.000000000000000123',
+      amountB: '2.000001',
+      minAmountA: '2.985000000000000123',
+      minAmountB: '1.990001',
+      minAmountACodec: '2985000000000000123',
+      minAmountBCodec: '1990001',
+      minAmountBMeta: { codec: '1990001', value: '1.990001', decimals: 6 },
+    });
+    expect(walletStore.beforeTransactionSign).not.toHaveBeenCalled();
+    expect(api.poolXyk.remove).not.toHaveBeenCalled();
+  });
+
+  it.each(['0.000000000000000001', '1.0000000000000000001', '101'])(
+    'rejects unencodable or empty withdrawals for %s pool tokens',
+    async (liquidityAmount) => {
+      const { agent } = createHarness();
+      await expect(
+        agent.quoteRemoveLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, liquidityAmount })
+      ).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
+    }
+  );
+
+  it.each([0, 19])('rejects unsupported withdrawal asset precision %i before preparing a quote', async (decimals) => {
+    const { agent, walletStore } = createHarness();
+    walletStore.accountAssetsAddressTable['0xin'].decimals = decimals;
+    await expect(
+      agent.quoteRemoveLiquidity({ assetA: { symbol: 'IN' }, assetB: { symbol: 'OUT' }, liquidityAmount: '1' })
+    ).rejects.toMatchObject({ code: 'POOL_UNAVAILABLE' });
+  });
+
   it('quotes and executes remove-liquidity by wallet position percent', async () => {
     const { agent, api, walletStore, assetIn, assetOut, reserveInCodec, reserveOutCodec, totalSupplyCodec } =
       createHarness();
@@ -2219,22 +2654,16 @@ describe('PolkaswapAgent service', () => {
       percent: '50',
     });
 
-    expect(api.poolXyk.estimateTokensRetrieved).toHaveBeenCalledWith(
-      new FPNumber('5', 18).toCodecString(),
-      reserveInCodec,
-      reserveOutCodec,
-      totalSupplyCodec,
-      18,
-      18
-    );
     expect(quote).toEqual(
       expect.objectContaining({
         quoteDigest: expect.stringMatching(/^[0-9a-f]{64}$/),
         liquidityAmount: '5',
         liquidityAmountMeta: expect.objectContaining({ value: '5' }),
         percentOfPosition: '50',
-        amountA: '1',
-        amountB: '2',
+        amountA: '0.499999999999999995',
+        amountB: '0.99999999999999999',
+        minAmountACodec: '497499999999999996',
+        minAmountBCodec: '994999999999999991',
       })
     );
 
@@ -2429,12 +2858,37 @@ describe('PolkaswapAgent service', () => {
         }) as never
     );
 
+    await expect(agent.lookupTransaction({ txId: 'indexed-id', lookup: 'local' })).resolves.toMatchObject({
+      source: 'none',
+    });
+    expect(deps.getIndexer).not.toHaveBeenCalled();
+
     await expect(agent.lookupTransaction({ txId: 'indexed-id', lookup: 'indexer' })).resolves.toEqual(
       expect.objectContaining({
         source: 'indexer',
         transaction: indexedHistory,
       })
     );
+  });
+
+  it('keeps failed history loads unavailable and unwinds any local subscription', async () => {
+    vi.useFakeTimers();
+    try {
+      const { agent, deps } = createHarness();
+      deps.getIndexer = vi.fn().mockRejectedValue(new Error('history unavailable'));
+      await expect(agent.lookupTransaction({ txId: 'unknown', lookup: 'indexer' })).resolves.toMatchObject({
+        source: 'none',
+        transaction: null,
+      });
+
+      const timers = vi.getTimerCount();
+      await expect(agent.subscribeTransactions({ source: 'all' }, vi.fn())).rejects.toMatchObject({
+        code: 'AGENT_API_UNAVAILABLE',
+      });
+      expect(vi.getTimerCount()).toBe(timers);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('looks up explicit chain transactions by block reference', async () => {
@@ -2552,7 +3006,7 @@ describe('PolkaswapAgent service', () => {
     });
 
     deps.getIndexer = vi.fn(
-      () =>
+      async () =>
         ({
           historyElementsFilter,
           services: {
@@ -2583,6 +3037,7 @@ describe('PolkaswapAgent service', () => {
       listener
     );
 
+    expect(deps.getIndexer).toHaveBeenCalledTimes(1);
     expect(historyElementsFilter).toHaveBeenCalledWith({
       address: 'cn-account',
       assetAddress: assetIn.address,

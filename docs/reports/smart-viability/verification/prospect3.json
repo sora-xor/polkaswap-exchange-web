@@ -1,0 +1,153 @@
+{
+ "lost": {
+  "better, true mean 0, halves of 0.1, bad ones given up, left out": 0.0,
+  "better, true mean 0, halves of 0.1, bad ones given up, counted at the worst value": 0.0,
+  "better, true mean 0, halves of 0.4, bad ones given up, left out": 0.679,
+  "better, true mean 0, halves of 0.4, bad ones given up, counted at the worst value": 0.0,
+  "better, 1.28 lost in 2.7% of starts, all of these given up, left out": 1.0,
+  "better, 1.28 lost in 2.7% of starts, all of these given up, counted at the worst value": 0.0,
+  "dismissed, both books gain m, halves of 0.05, good ones given up, left out": 0.8785,
+  "dismissed, both books gain m, halves of 0.05, good ones given up, counted at U": 0.0,
+  "dismissed, both books gain m, halves of 0.05, good ones given up, counted at -B": 1.0,
+  "dismissed, both books gain m, halves of 0.1, good ones given up, left out": 0.9978,
+  "dismissed, both books gain m, halves of 0.1, good ones given up, counted at U": 0.001,
+  "dismissed, both books gain m, halves of 0.1, good ones given up, counted at -B": 1.0,
+  "dismissed, both books gain m, start given up only if that raises the evidence, 57 starts": 0.0328,
+  "dismissed, both books gain m, start given up only if that raises the evidence, 400 starts": 0.0408,
+  "largest factor of a lost start, gain and dismissal": [
+   0.0,
+   [
+    0.75,
+    0.5,
+    0.25,
+    0.0
+   ]
+  ]
+ },
+ "need": {
+  "means": [
+   0.03609445162811385,
+   0.03727925485288349
+  ],
+  "marked means": [
+   0.05136996204487859,
+   0.04768084414155467
+  ],
+  "fewest": {
+   "0.036 at 3.0804": 239,
+   "0.036 at 1.28": 100,
+   "marked at 3.0804": 181
+  },
+  "80% power": {
+   "spendable, 3.0804": 298,
+   "spendable, 1.28": 140,
+   "marked, 3.0804": 215
+  },
+  "dismissal without a true gain, 0 lost starts": {
+   "80% within": 53,
+   "within 38, 54, 65, 78": [
+    0.594,
+    0.816,
+    0.897,
+    0.946
+   ]
+  },
+  "dismissal without a true gain, 1 lost starts": {
+   "80% within": 79,
+   "within 38, 54, 65, 78": [
+    0.11,
+    0.413,
+    0.626,
+    0.793
+   ]
+  },
+  "dismissal without a true gain, 2 lost starts": {
+   "80% within": 95,
+   "within 38, 54, 65, 78": [
+    0.013,
+    0.166,
+    0.361,
+    0.587
+   ]
+  },
+  "never differs, 0 lost": 26,
+  "never differs, 1 lost": 47
+ },
+ "stop": {
+  "measured (0.046), separate": {
+   "false stop, largest of 5 points of the line": 0.0022,
+   "false stop at equal rates": 0.0029,
+   "20%": 0.0526,
+   "25%": 0.1803,
+   "30%": 0.4128,
+   "40%": 0.8529,
+   "38% and 49%": 0.9662
+  },
+  "measured (0.046), one": {
+   "false stop, largest of 5 points of the line": 0.014,
+   "false stop at equal rates": 0.0149,
+   "20%": 0.1019,
+   "25%": 0.2354,
+   "30%": 0.4233,
+   "40%": 0.7753,
+   "38% and 49%": 0.9105
+  },
+  "0.08, separate": {
+   "false stop, largest of 5 points of the line": 0.0141,
+   "false stop at equal rates": 0.0137,
+   "20%": 0.1053,
+   "25%": 0.2318,
+   "30%": 0.4173,
+   "40%": 0.7839,
+   "38% and 49%": 0.9194
+  },
+  "0.08, one": {
+   "false stop, largest of 5 points of the line": 0.0419,
+   "false stop at equal rates": 0.044,
+   "20%": 0.1623,
+   "25%": 0.2827,
+   "30%": 0.4274,
+   "40%": 0.7056,
+   "38% and 49%": 0.8424
+  },
+  "0.15, one": {
+   "false stop, largest of 5 points of the line": 0.0962,
+   "false stop at equal rates": 0.094,
+   "20%": 0.2107,
+   "25%": 0.3124,
+   "30%": 0.4217,
+   "40%": 0.6387,
+   "38% and 49%": 0.7498
+  },
+  "by lots, 0.16: false stop at 0.08 and 0.15, one condition": [
+   0.0471,
+   0.0694
+  ]
+ },
+ "shape": {
+  "two states, correlation 0.036: largest false stop": [
+   0.073625,
+   {
+    "bad state": 0.35,
+    "share": 0.069,
+    "calm state": 0.105
+   }
+  ],
+  "two states, correlation 0.046: largest false stop": [
+   0.085875,
+   {
+    "bad state": 0.345,
+    "share": 0.09,
+    "calm state": 0.1
+   }
+  ],
+  "two states, correlation 0.08: largest false stop": [
+   0.1445,
+   {
+    "bad state": 0.345,
+    "share": 0.147,
+    "calm state": 0.084
+   }
+  ]
+ }
+}

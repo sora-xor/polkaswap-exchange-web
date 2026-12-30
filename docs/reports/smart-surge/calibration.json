@@ -1,0 +1,4935 @@
+{
+  "inputXor": "1",
+  "delayHours": 1,
+  "priorHours": 502,
+  "slippageBps": 50,
+  "impactBps": 500,
+  "constantBps": 5000,
+  "minimumSurgeExamples": 3,
+  "older": {
+    "opportunities": 4369,
+    "skipped": {
+      "impact": 0,
+      "dust": 0,
+      "lot": 0
+    },
+    "groups": {
+      "all": {
+        "n": 4369,
+        "fills": 3454,
+        "stale": 915,
+        "excess": 0,
+        "unchangedBook": 2477,
+        "support": {
+          "surge": {
+            "none": 22,
+            "oneOrTwo": 50,
+            "threeOrMore": 4297
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 5,
+            "threeOrMore": 4364
+          }
+        },
+        "surge": {
+          "n": 4347,
+          "abstained": 22,
+          "fills": 3444,
+          "observed": 0.7922705314009661,
+          "forecast": 0.6557441913963653,
+          "bias": -0.13652634000460087,
+          "mae": 0.3852070853462158,
+          "brier": 0.18922353464458247
+        },
+        "stress": {
+          "n": 4347,
+          "abstained": 22,
+          "fills": 3444,
+          "observed": 0.7922705314009661,
+          "forecast": 0.48204552564987346,
+          "bias": -0.3102250057510927,
+          "mae": 0.4905232804232804,
+          "brier": 0.27595193878766966
+        },
+        "bidAccess": {
+          "n": 4369,
+          "abstained": 0,
+          "fills": 3454,
+          "observed": 0.7905699244678416,
+          "forecast": 0.692652140077821,
+          "bias": -0.09791778439002059,
+          "mae": 0.37018406958113986,
+          "brier": 0.17918745636072328
+        },
+        "matched": {
+          "n": 4347,
+          "surge": {
+            "n": 4347,
+            "abstained": 0,
+            "fills": 3444,
+            "observed": 0.7922705314009661,
+            "forecast": 0.6557441913963653,
+            "bias": -0.13652634000460087,
+            "mae": 0.3852070853462158,
+            "brier": 0.18922353464458247
+          },
+          "stress": {
+            "n": 4347,
+            "abstained": 0,
+            "fills": 3444,
+            "observed": 0.7922705314009661,
+            "forecast": 0.48204552564987346,
+            "bias": -0.3102250057510927,
+            "mae": 0.4905232804232804,
+            "brier": 0.27595193878766966
+          },
+          "bidAccess": {
+            "n": 4347,
+            "abstained": 0,
+            "fills": 3444,
+            "observed": 0.7922705314009661,
+            "forecast": 0.6929976075454336,
+            "bias": -0.09927292385553255,
+            "mae": 0.3696111801242236,
+            "brier": 0.1787175823694502
+          },
+          "constant": {
+            "n": 4347,
+            "abstained": 0,
+            "fills": 3444,
+            "observed": 0.7922705314009661,
+            "forecast": 0.5,
+            "bias": -0.2922705314009662,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.16457793647459684
+        },
+        "matchedSurgeThree": {
+          "n": 4297,
+          "surge": {
+            "n": 4297,
+            "abstained": 0,
+            "fills": 3418,
+            "observed": 0.7954386781475448,
+            "forecast": 0.6594959041191529,
+            "bias": -0.1359427740283919,
+            "mae": 0.3840264603211543,
+            "brier": 0.1877147039446125
+          },
+          "stress": {
+            "n": 4297,
+            "abstained": 0,
+            "fills": 3418,
+            "observed": 0.7954386781475448,
+            "forecast": 0.4849784268094019,
+            "bias": -0.31046025133814287,
+            "mae": 0.4912274842913661,
+            "brier": 0.2754975280172213
+          },
+          "bidAccess": {
+            "n": 4297,
+            "abstained": 0,
+            "fills": 3418,
+            "observed": 0.7954386781475448,
+            "forecast": 0.6936383290667908,
+            "bias": -0.10180034908075401,
+            "mae": 0.3688738887595997,
+            "brier": 0.17809779804747497
+          },
+          "constant": {
+            "n": 4297,
+            "abstained": 0,
+            "fills": 3418,
+            "observed": 0.7954386781475448,
+            "forecast": 0.5,
+            "bias": -0.2954386781475448,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.16271598745443144
+        }
+      },
+      "ordinary": {
+        "n": 2722,
+        "fills": 2328,
+        "stale": 394,
+        "excess": 0,
+        "unchangedBook": 1844,
+        "support": {
+          "surge": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 2722
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 2722
+          }
+        },
+        "surge": {
+          "n": 2722,
+          "abstained": 0,
+          "fills": 2328,
+          "observed": 0.855253490080823,
+          "forecast": 0.6866778839088905,
+          "bias": -0.1685756061719324,
+          "mae": 0.36216561351947096,
+          "brier": 0.1657196726671565
+        },
+        "stress": {
+          "n": 2722,
+          "abstained": 0,
+          "fills": 2328,
+          "observed": 0.855253490080823,
+          "forecast": 0.4956126010286554,
+          "bias": -0.3596408890521675,
+          "mae": 0.5022050330639236,
+          "brier": 0.27553416907053635
+        },
+        "bidAccess": {
+          "n": 2722,
+          "abstained": 0,
+          "fills": 2328,
+          "observed": 0.855253490080823,
+          "forecast": 0.6998310800881704,
+          "bias": -0.15542240999265247,
+          "mae": 0.3507875091844232,
+          "brier": 0.15808254766348273
+        },
+        "matched": {
+          "n": 2722,
+          "surge": {
+            "n": 2722,
+            "abstained": 0,
+            "fills": 2328,
+            "observed": 0.855253490080823,
+            "forecast": 0.6866778839088905,
+            "bias": -0.1685756061719324,
+            "mae": 0.36216561351947096,
+            "brier": 0.1657196726671565
+          },
+          "stress": {
+            "n": 2722,
+            "abstained": 0,
+            "fills": 2328,
+            "observed": 0.855253490080823,
+            "forecast": 0.4956126010286554,
+            "bias": -0.3596408890521675,
+            "mae": 0.5022050330639236,
+            "brier": 0.27553416907053635
+          },
+          "bidAccess": {
+            "n": 2722,
+            "abstained": 0,
+            "fills": 2328,
+            "observed": 0.855253490080823,
+            "forecast": 0.6998310800881704,
+            "bias": -0.15542240999265247,
+            "mae": 0.3507875091844232,
+            "brier": 0.15808254766348273
+          },
+          "constant": {
+            "n": 2722,
+            "abstained": 0,
+            "fills": 2328,
+            "observed": 0.855253490080823,
+            "forecast": 0.5,
+            "bias": -0.3552534900808229,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.12379495778539465
+        },
+        "matchedSurgeThree": {
+          "n": 2722,
+          "surge": {
+            "n": 2722,
+            "abstained": 0,
+            "fills": 2328,
+            "observed": 0.855253490080823,
+            "forecast": 0.6866778839088905,
+            "bias": -0.1685756061719324,
+            "mae": 0.36216561351947096,
+            "brier": 0.1657196726671565
+          },
+          "stress": {
+            "n": 2722,
+            "abstained": 0,
+            "fills": 2328,
+            "observed": 0.855253490080823,
+            "forecast": 0.4956126010286554,
+            "bias": -0.3596408890521675,
+            "mae": 0.5022050330639236,
+            "brier": 0.27553416907053635
+          },
+          "bidAccess": {
+            "n": 2722,
+            "abstained": 0,
+            "fills": 2328,
+            "observed": 0.855253490080823,
+            "forecast": 0.6998310800881704,
+            "bias": -0.15542240999265247,
+            "mae": 0.3507875091844232,
+            "brier": 0.15808254766348273
+          },
+          "constant": {
+            "n": 2722,
+            "abstained": 0,
+            "fills": 2328,
+            "observed": 0.855253490080823,
+            "forecast": 0.5,
+            "bias": -0.3552534900808229,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.12379495778539465
+        }
+      },
+      "rapid": {
+        "n": 1647,
+        "fills": 1126,
+        "stale": 521,
+        "excess": 0,
+        "unchangedBook": 633,
+        "support": {
+          "surge": {
+            "none": 22,
+            "oneOrTwo": 50,
+            "threeOrMore": 1575
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 5,
+            "threeOrMore": 1642
+          }
+        },
+        "surge": {
+          "n": 1625,
+          "abstained": 22,
+          "fills": 1116,
+          "observed": 0.6867692307692308,
+          "forecast": 0.6039278769230769,
+          "bias": -0.08284135384615385,
+          "mae": 0.4238033230769231,
+          "brier": 0.22859431144615386
+        },
+        "stress": {
+          "n": 1625,
+          "abstained": 22,
+          "fills": 1116,
+          "observed": 0.6867692307692308,
+          "forecast": 0.45931963076923077,
+          "bias": -0.2274496,
+          "mae": 0.47095544615384616,
+          "brier": 0.2766517352
+        },
+        "bidAccess": {
+          "n": 1647,
+          "abstained": 0,
+          "fills": 1126,
+          "observed": 0.6836672738312083,
+          "forecast": 0.6807874924104432,
+          "bias": -0.0028797814207650275,
+          "mae": 0.4022408014571949,
+          "brier": 0.21406757868852458
+        },
+        "matched": {
+          "n": 1625,
+          "surge": {
+            "n": 1625,
+            "abstained": 0,
+            "fills": 1116,
+            "observed": 0.6867692307692308,
+            "forecast": 0.6039278769230769,
+            "bias": -0.08284135384615385,
+            "mae": 0.4238033230769231,
+            "brier": 0.22859431144615386
+          },
+          "stress": {
+            "n": 1625,
+            "abstained": 0,
+            "fills": 1116,
+            "observed": 0.6867692307692308,
+            "forecast": 0.45931963076923077,
+            "bias": -0.2274496,
+            "mae": 0.47095544615384616,
+            "brier": 0.2766517352
+          },
+          "bidAccess": {
+            "n": 1625,
+            "abstained": 0,
+            "fills": 1116,
+            "observed": 0.6867692307692308,
+            "forecast": 0.6815510153846154,
+            "bias": -0.005218215384615385,
+            "mae": 0.4011422769230769,
+            "brier": 0.2132828528123077
+          },
+          "constant": {
+            "n": 1625,
+            "abstained": 0,
+            "fills": 1116,
+            "observed": 0.6867692307692308,
+            "forecast": 0.5,
+            "bias": -0.18676923076923077,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.21511725443786983
+        },
+        "matchedSurgeThree": {
+          "n": 1575,
+          "surge": {
+            "n": 1575,
+            "abstained": 0,
+            "fills": 1090,
+            "observed": 0.692063492063492,
+            "forecast": 0.6125185396825397,
+            "bias": -0.07954495238095238,
+            "mae": 0.42180755555555555,
+            "brier": 0.22572770403174602
+          },
+          "stress": {
+            "n": 1575,
+            "abstained": 0,
+            "fills": 1090,
+            "observed": 0.692063492063492,
+            "forecast": 0.466599873015873,
+            "bias": -0.22546361904761905,
+            "mae": 0.47225549206349204,
+            "brier": 0.27543420297142857
+          },
+          "bidAccess": {
+            "n": 1575,
+            "abstained": 0,
+            "fills": 1090,
+            "observed": 0.692063492063492,
+            "forecast": 0.6829356825396825,
+            "bias": -0.009127809523809524,
+            "mae": 0.400131746031746,
+            "brier": 0.21268923394920636
+          },
+          "constant": {
+            "n": 1575,
+            "abstained": 0,
+            "fills": 1090,
+            "observed": 0.692063492063492,
+            "forecast": 0.5,
+            "bias": -0.19206349206349208,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.21311161501637693
+        }
+      },
+      "rapidUp": {
+        "n": 826,
+        "fills": 488,
+        "stale": 338,
+        "excess": 0,
+        "unchangedBook": 315,
+        "support": {
+          "surge": {
+            "none": 14,
+            "oneOrTwo": 28,
+            "threeOrMore": 784
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 5,
+            "threeOrMore": 821
+          }
+        },
+        "surge": {
+          "n": 812,
+          "abstained": 14,
+          "fills": 484,
+          "observed": 0.5960591133004927,
+          "forecast": 0.46334741379310346,
+          "bias": -0.13271169950738917,
+          "mae": 0.48861120689655174,
+          "brier": 0.2706654272783251
+        },
+        "stress": {
+          "n": 812,
+          "abstained": 14,
+          "fills": 484,
+          "observed": 0.5960591133004927,
+          "forecast": 0.2824304187192118,
+          "bias": -0.3136286945812808,
+          "mae": 0.5244668719211822,
+          "brier": 0.3455054429187192
+        },
+        "bidAccess": {
+          "n": 826,
+          "abstained": 0,
+          "fills": 488,
+          "observed": 0.5907990314769975,
+          "forecast": 0.564207627118644,
+          "bias": -0.026591404358353513,
+          "mae": 0.47713910411622273,
+          "brier": 0.2516901598184019
+        },
+        "matched": {
+          "n": 812,
+          "surge": {
+            "n": 812,
+            "abstained": 0,
+            "fills": 484,
+            "observed": 0.5960591133004927,
+            "forecast": 0.46334741379310346,
+            "bias": -0.13271169950738917,
+            "mae": 0.48861120689655174,
+            "brier": 0.2706654272783251
+          },
+          "stress": {
+            "n": 812,
+            "abstained": 0,
+            "fills": 484,
+            "observed": 0.5960591133004927,
+            "forecast": 0.2824304187192118,
+            "bias": -0.3136286945812808,
+            "mae": 0.5244668719211822,
+            "brier": 0.3455054429187192
+          },
+          "bidAccess": {
+            "n": 812,
+            "abstained": 0,
+            "fills": 484,
+            "observed": 0.5960591133004927,
+            "forecast": 0.5644645320197045,
+            "bias": -0.031594581280788174,
+            "mae": 0.4759066502463054,
+            "brier": 0.2505611252216749
+          },
+          "constant": {
+            "n": 812,
+            "abstained": 0,
+            "fills": 484,
+            "observed": 0.5960591133004927,
+            "forecast": 0.5,
+            "bias": -0.0960591133004926,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.24077264675192311
+        },
+        "matchedSurgeThree": {
+          "n": 784,
+          "surge": {
+            "n": 784,
+            "abstained": 0,
+            "fills": 474,
+            "observed": 0.6045918367346939,
+            "forecast": 0.47139247448979593,
+            "bias": -0.13319936224489795,
+            "mae": 0.49075548469387753,
+            "brier": 0.26956101792091836
+          },
+          "stress": {
+            "n": 784,
+            "abstained": 0,
+            "fills": 474,
+            "observed": 0.6045918367346939,
+            "forecast": 0.29060408163265306,
+            "bias": -0.3139877551020408,
+            "mae": 0.531505612244898,
+            "brier": 0.3473218788010204
+          },
+          "bidAccess": {
+            "n": 784,
+            "abstained": 0,
+            "fills": 474,
+            "observed": 0.6045918367346939,
+            "forecast": 0.5666964285714285,
+            "bias": -0.03789540816326531,
+            "mae": 0.4751627551020408,
+            "brier": 0.2504558018112245
+          },
+          "constant": {
+            "n": 784,
+            "abstained": 0,
+            "fills": 474,
+            "observed": 0.6045918367346939,
+            "forecast": 0.5,
+            "bias": -0.10459183673469388,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.23906054768846313
+        }
+      },
+      "rapidDown": {
+        "n": 821,
+        "fills": 638,
+        "stale": 183,
+        "excess": 0,
+        "unchangedBook": 318,
+        "support": {
+          "surge": {
+            "none": 8,
+            "oneOrTwo": 22,
+            "threeOrMore": 791
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 821
+          }
+        },
+        "surge": {
+          "n": 813,
+          "abstained": 8,
+          "fills": 632,
+          "observed": 0.7773677736777368,
+          "forecast": 0.7443354243542435,
+          "bias": -0.033032349323493235,
+          "mae": 0.35907515375153753,
+          "brier": 0.18657494360393603
+        },
+        "stress": {
+          "n": 813,
+          "abstained": 8,
+          "fills": 632,
+          "observed": 0.7773677736777368,
+          "forecast": 0.6359912669126692,
+          "bias": -0.14137650676506766,
+          "mae": 0.417509840098401,
+          "brier": 0.20788271838868388
+        },
+        "bidAccess": {
+          "n": 821,
+          "abstained": 0,
+          "fills": 638,
+          "observed": 0.7771010962241169,
+          "forecast": 0.7980773447015834,
+          "bias": 0.020976248477466503,
+          "mae": 0.3268863580998782,
+          "brier": 0.17621587099878197
+        },
+        "matched": {
+          "n": 813,
+          "surge": {
+            "n": 813,
+            "abstained": 0,
+            "fills": 632,
+            "observed": 0.7773677736777368,
+            "forecast": 0.7443354243542435,
+            "bias": -0.033032349323493235,
+            "mae": 0.35907515375153753,
+            "brier": 0.18657494360393603
+          },
+          "stress": {
+            "n": 813,
+            "abstained": 0,
+            "fills": 632,
+            "observed": 0.7773677736777368,
+            "forecast": 0.6359912669126692,
+            "bias": -0.14137650676506766,
+            "mae": 0.417509840098401,
+            "brier": 0.20788271838868388
+          },
+          "bidAccess": {
+            "n": 813,
+            "abstained": 0,
+            "fills": 632,
+            "observed": 0.7773677736777368,
+            "forecast": 0.7984934809348093,
+            "bias": 0.021125707257072572,
+            "mae": 0.32646986469864697,
+            "brier": 0.17605043313653138
+          },
+          "constant": {
+            "n": 813,
+            "abstained": 0,
+            "fills": 632,
+            "observed": 0.7773677736777368,
+            "forecast": 0.5,
+            "bias": -0.2773677736777368,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.1730671181250558
+        },
+        "matchedSurgeThree": {
+          "n": 791,
+          "surge": {
+            "n": 791,
+            "abstained": 0,
+            "fills": 616,
+            "observed": 0.7787610619469026,
+            "forecast": 0.7523957016434892,
+            "bias": -0.0263653603034134,
+            "mae": 0.35346978508217447,
+            "brier": 0.18228229557522124
+          },
+          "stress": {
+            "n": 791,
+            "abstained": 0,
+            "fills": 616,
+            "observed": 0.7787610619469026,
+            "forecast": 0.6410381795195954,
+            "bias": -0.1377228824273072,
+            "mae": 0.41352970922882426,
+            "brier": 0.2041827012642225
+          },
+          "bidAccess": {
+            "n": 791,
+            "abstained": 0,
+            "fills": 616,
+            "observed": 0.7787610619469026,
+            "forecast": 0.7981462705436156,
+            "bias": 0.01938520859671302,
+            "mae": 0.32576472819216185,
+            "brier": 0.17525688350189633
+          },
+          "constant": {
+            "n": 791,
+            "abstained": 0,
+            "fills": 616,
+            "observed": 0.7787610619469026,
+            "forecast": 0.5,
+            "bias": -0.27876106194690264,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.1722922703422351
+        }
+      }
+    }
+  },
+  "recent": {
+    "opportunities": 505,
+    "skipped": {
+      "impact": 0,
+      "dust": 0,
+      "lot": 0
+    },
+    "groups": {
+      "all": {
+        "n": 505,
+        "fills": 461,
+        "stale": 44,
+        "excess": 0,
+        "unchangedBook": 394,
+        "support": {
+          "surge": {
+            "none": 2,
+            "oneOrTwo": 2,
+            "threeOrMore": 501
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 505
+          }
+        },
+        "surge": {
+          "n": 503,
+          "abstained": 2,
+          "fills": 460,
+          "observed": 0.9145129224652088,
+          "forecast": 0.6818833001988072,
+          "bias": -0.2326296222664016,
+          "mae": 0.35130119284294237,
+          "brier": 0.14585587147117296
+        },
+        "stress": {
+          "n": 503,
+          "abstained": 2,
+          "fills": 460,
+          "observed": 0.9145129224652088,
+          "forecast": 0.4518497017892644,
+          "bias": -0.46266322067594434,
+          "mae": 0.537244532803181,
+          "brier": 0.30510235972167
+        },
+        "bidAccess": {
+          "n": 505,
+          "abstained": 0,
+          "fills": 461,
+          "observed": 0.9128712871287129,
+          "forecast": 0.7149895049504951,
+          "bias": -0.19788178217821784,
+          "mae": 0.3271415841584158,
+          "brier": 0.13526382425742575
+        },
+        "matched": {
+          "n": 503,
+          "surge": {
+            "n": 503,
+            "abstained": 0,
+            "fills": 460,
+            "observed": 0.9145129224652088,
+            "forecast": 0.6818833001988072,
+            "bias": -0.2326296222664016,
+            "mae": 0.35130119284294237,
+            "brier": 0.14585587147117296
+          },
+          "stress": {
+            "n": 503,
+            "abstained": 0,
+            "fills": 460,
+            "observed": 0.9145129224652088,
+            "forecast": 0.4518497017892644,
+            "bias": -0.46266322067594434,
+            "mae": 0.537244532803181,
+            "brier": 0.30510235972167
+          },
+          "bidAccess": {
+            "n": 503,
+            "abstained": 0,
+            "fills": 460,
+            "observed": 0.9145129224652088,
+            "forecast": 0.7146592445328032,
+            "bias": -0.19985367793240558,
+            "mae": 0.3262632206759443,
+            "brier": 0.1342541670775348
+          },
+          "constant": {
+            "n": 503,
+            "abstained": 0,
+            "fills": 460,
+            "observed": 0.9145129224652088,
+            "forecast": 0.5,
+            "bias": -0.41451292246520877,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.07817903710935184
+        },
+        "matchedSurgeThree": {
+          "n": 501,
+          "surge": {
+            "n": 501,
+            "abstained": 0,
+            "fills": 458,
+            "observed": 0.9141716566866267,
+            "forecast": 0.6819443113772455,
+            "bias": -0.23222734530938124,
+            "mae": 0.35137265469061874,
+            "brier": 0.14599439566866268
+          },
+          "stress": {
+            "n": 501,
+            "abstained": 0,
+            "fills": 458,
+            "observed": 0.9141716566866267,
+            "forecast": 0.45099241516966065,
+            "bias": -0.46317924151696604,
+            "mae": 0.5380582834331338,
+            "brier": 0.30587659844311377
+          },
+          "bidAccess": {
+            "n": 501,
+            "abstained": 0,
+            "fills": 458,
+            "observed": 0.9141716566866267,
+            "forecast": 0.7143263473053892,
+            "bias": -0.1998453093812375,
+            "mae": 0.3267594810379241,
+            "brier": 0.13461808548902196
+          },
+          "constant": {
+            "n": 501,
+            "abstained": 0,
+            "fills": 458,
+            "observed": 0.9141716566866267,
+            "forecast": 0.5,
+            "bias": -0.41417165668662675,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.078461838797455
+        }
+      },
+      "ordinary": {
+        "n": 402,
+        "fills": 374,
+        "stale": 28,
+        "excess": 0,
+        "unchangedBook": 330,
+        "support": {
+          "surge": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 402
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 402
+          }
+        },
+        "surge": {
+          "n": 402,
+          "abstained": 0,
+          "fills": 374,
+          "observed": 0.9303482587064676,
+          "forecast": 0.6768646766169154,
+          "bias": -0.25348358208955224,
+          "mae": 0.34819701492537314,
+          "brier": 0.14050527945273633
+        },
+        "stress": {
+          "n": 402,
+          "abstained": 0,
+          "fills": 374,
+          "observed": 0.9303482587064676,
+          "forecast": 0.46517064676616915,
+          "bias": -0.4651776119402985,
+          "mae": 0.5277432835820896,
+          "brier": 0.2878047706467662
+        },
+        "bidAccess": {
+          "n": 402,
+          "abstained": 0,
+          "fills": 374,
+          "observed": 0.9303482587064676,
+          "forecast": 0.7028218905472636,
+          "bias": -0.227526368159204,
+          "mae": 0.3273348258706468,
+          "brier": 0.13046462517412935
+        },
+        "matched": {
+          "n": 402,
+          "surge": {
+            "n": 402,
+            "abstained": 0,
+            "fills": 374,
+            "observed": 0.9303482587064676,
+            "forecast": 0.6768646766169154,
+            "bias": -0.25348358208955224,
+            "mae": 0.34819701492537314,
+            "brier": 0.14050527945273633
+          },
+          "stress": {
+            "n": 402,
+            "abstained": 0,
+            "fills": 374,
+            "observed": 0.9303482587064676,
+            "forecast": 0.46517064676616915,
+            "bias": -0.4651776119402985,
+            "mae": 0.5277432835820896,
+            "brier": 0.2878047706467662
+          },
+          "bidAccess": {
+            "n": 402,
+            "abstained": 0,
+            "fills": 374,
+            "observed": 0.9303482587064676,
+            "forecast": 0.7028218905472636,
+            "bias": -0.227526368159204,
+            "mae": 0.3273348258706468,
+            "brier": 0.13046462517412935
+          },
+          "constant": {
+            "n": 402,
+            "abstained": 0,
+            "fills": 374,
+            "observed": 0.9303482587064676,
+            "forecast": 0.5,
+            "bias": -0.43034825870646765,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.06480037622831118
+        },
+        "matchedSurgeThree": {
+          "n": 402,
+          "surge": {
+            "n": 402,
+            "abstained": 0,
+            "fills": 374,
+            "observed": 0.9303482587064676,
+            "forecast": 0.6768646766169154,
+            "bias": -0.25348358208955224,
+            "mae": 0.34819701492537314,
+            "brier": 0.14050527945273633
+          },
+          "stress": {
+            "n": 402,
+            "abstained": 0,
+            "fills": 374,
+            "observed": 0.9303482587064676,
+            "forecast": 0.46517064676616915,
+            "bias": -0.4651776119402985,
+            "mae": 0.5277432835820896,
+            "brier": 0.2878047706467662
+          },
+          "bidAccess": {
+            "n": 402,
+            "abstained": 0,
+            "fills": 374,
+            "observed": 0.9303482587064676,
+            "forecast": 0.7028218905472636,
+            "bias": -0.227526368159204,
+            "mae": 0.3273348258706468,
+            "brier": 0.13046462517412935
+          },
+          "constant": {
+            "n": 402,
+            "abstained": 0,
+            "fills": 374,
+            "observed": 0.9303482587064676,
+            "forecast": 0.5,
+            "bias": -0.43034825870646765,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.06480037622831118
+        }
+      },
+      "rapid": {
+        "n": 103,
+        "fills": 87,
+        "stale": 16,
+        "excess": 0,
+        "unchangedBook": 64,
+        "support": {
+          "surge": {
+            "none": 2,
+            "oneOrTwo": 2,
+            "threeOrMore": 99
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 103
+          }
+        },
+        "surge": {
+          "n": 101,
+          "abstained": 2,
+          "fills": 86,
+          "observed": 0.8514851485148515,
+          "forecast": 0.7018584158415841,
+          "bias": -0.14962673267326732,
+          "mae": 0.36365643564356437,
+          "brier": 0.16715228722772277
+        },
+        "stress": {
+          "n": 101,
+          "abstained": 2,
+          "fills": 86,
+          "observed": 0.8514851485148515,
+          "forecast": 0.398829702970297,
+          "bias": -0.45265544554455445,
+          "mae": 0.5750613861386139,
+          "brier": 0.3739501895049505
+        },
+        "bidAccess": {
+          "n": 103,
+          "abstained": 0,
+          "fills": 87,
+          "observed": 0.8446601941747572,
+          "forecast": 0.762478640776699,
+          "bias": -0.08218155339805826,
+          "mae": 0.3263873786407767,
+          "brier": 0.15399467893203883
+        },
+        "matched": {
+          "n": 101,
+          "surge": {
+            "n": 101,
+            "abstained": 0,
+            "fills": 86,
+            "observed": 0.8514851485148515,
+            "forecast": 0.7018584158415841,
+            "bias": -0.14962673267326732,
+            "mae": 0.36365643564356437,
+            "brier": 0.16715228722772277
+          },
+          "stress": {
+            "n": 101,
+            "abstained": 0,
+            "fills": 86,
+            "observed": 0.8514851485148515,
+            "forecast": 0.398829702970297,
+            "bias": -0.45265544554455445,
+            "mae": 0.5750613861386139,
+            "brier": 0.3739501895049505
+          },
+          "bidAccess": {
+            "n": 101,
+            "abstained": 0,
+            "fills": 86,
+            "observed": 0.8514851485148515,
+            "forecast": 0.7617742574257426,
+            "bias": -0.08971089108910892,
+            "mae": 0.3219980198019802,
+            "brier": 0.14933729425742573
+          },
+          "constant": {
+            "n": 101,
+            "abstained": 0,
+            "fills": 86,
+            "observed": 0.8514851485148515,
+            "forecast": 0.5,
+            "bias": -0.35148514851485146,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.1264581903734928
+        },
+        "matchedSurgeThree": {
+          "n": 99,
+          "surge": {
+            "n": 99,
+            "abstained": 0,
+            "fills": 84,
+            "observed": 0.8484848484848485,
+            "forecast": 0.7025707070707071,
+            "bias": -0.1459141414141414,
+            "mae": 0.36426767676767674,
+            "brier": 0.16828353424242423
+          },
+          "stress": {
+            "n": 99,
+            "abstained": 0,
+            "fills": 84,
+            "observed": 0.8484848484848485,
+            "forecast": 0.393420202020202,
+            "bias": -0.45506464646464645,
+            "mae": 0.5799434343434343,
+            "brier": 0.3792591719191919
+          },
+          "bidAccess": {
+            "n": 99,
+            "abstained": 0,
+            "fills": 84,
+            "observed": 0.8484848484848485,
+            "forecast": 0.7610414141414141,
+            "bias": -0.08744343434343434,
+            "mae": 0.32442323232323234,
+            "brier": 0.15148365161616162
+          },
+          "constant": {
+            "n": 99,
+            "abstained": 0,
+            "fills": 84,
+            "observed": 0.8484848484848485,
+            "forecast": 0.5,
+            "bias": -0.3484848484848485,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.1285583103764922
+        }
+      },
+      "rapidUp": {
+        "n": 62,
+        "fills": 52,
+        "stale": 10,
+        "excess": 0,
+        "unchangedBook": 39,
+        "support": {
+          "surge": {
+            "none": 1,
+            "oneOrTwo": 0,
+            "threeOrMore": 61
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 62
+          }
+        },
+        "surge": {
+          "n": 61,
+          "abstained": 1,
+          "fills": 52,
+          "observed": 0.8524590163934426,
+          "forecast": 0.6811721311475409,
+          "bias": -0.17128688524590163,
+          "mae": 0.3852672131147541,
+          "brier": 0.18101050409836067
+        },
+        "stress": {
+          "n": 61,
+          "abstained": 1,
+          "fills": 52,
+          "observed": 0.8524590163934426,
+          "forecast": 0.28463606557377047,
+          "bias": -0.5678229508196722,
+          "mae": 0.6618950819672131,
+          "brier": 0.47882078
+        },
+        "bidAccess": {
+          "n": 62,
+          "abstained": 0,
+          "fills": 52,
+          "observed": 0.8387096774193549,
+          "forecast": 0.7225483870967742,
+          "bias": -0.11616129032258064,
+          "mae": 0.35511290322580646,
+          "brier": 0.16261442032258064
+        },
+        "matched": {
+          "n": 61,
+          "surge": {
+            "n": 61,
+            "abstained": 0,
+            "fills": 52,
+            "observed": 0.8524590163934426,
+            "forecast": 0.6811721311475409,
+            "bias": -0.17128688524590163,
+            "mae": 0.3852672131147541,
+            "brier": 0.18101050409836067
+          },
+          "stress": {
+            "n": 61,
+            "abstained": 0,
+            "fills": 52,
+            "observed": 0.8524590163934426,
+            "forecast": 0.28463606557377047,
+            "bias": -0.5678229508196722,
+            "mae": 0.6618950819672131,
+            "brier": 0.47882078
+          },
+          "bidAccess": {
+            "n": 61,
+            "abstained": 0,
+            "fills": 52,
+            "observed": 0.8524590163934426,
+            "forecast": 0.7205229508196721,
+            "bias": -0.1319360655737705,
+            "mae": 0.3470639344262295,
+            "brier": 0.1535444073770492
+          },
+          "constant": {
+            "n": 61,
+            "abstained": 0,
+            "fills": 52,
+            "observed": 0.8524590163934426,
+            "forecast": 0.5,
+            "bias": -0.3524590163934426,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.12577264176296696
+        },
+        "matchedSurgeThree": {
+          "n": 61,
+          "surge": {
+            "n": 61,
+            "abstained": 0,
+            "fills": 52,
+            "observed": 0.8524590163934426,
+            "forecast": 0.6811721311475409,
+            "bias": -0.17128688524590163,
+            "mae": 0.3852672131147541,
+            "brier": 0.18101050409836067
+          },
+          "stress": {
+            "n": 61,
+            "abstained": 0,
+            "fills": 52,
+            "observed": 0.8524590163934426,
+            "forecast": 0.28463606557377047,
+            "bias": -0.5678229508196722,
+            "mae": 0.6618950819672131,
+            "brier": 0.47882078
+          },
+          "bidAccess": {
+            "n": 61,
+            "abstained": 0,
+            "fills": 52,
+            "observed": 0.8524590163934426,
+            "forecast": 0.7205229508196721,
+            "bias": -0.1319360655737705,
+            "mae": 0.3470639344262295,
+            "brier": 0.1535444073770492
+          },
+          "constant": {
+            "n": 61,
+            "abstained": 0,
+            "fills": 52,
+            "observed": 0.8524590163934426,
+            "forecast": 0.5,
+            "bias": -0.3524590163934426,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.12577264176296696
+        }
+      },
+      "rapidDown": {
+        "n": 41,
+        "fills": 35,
+        "stale": 6,
+        "excess": 0,
+        "unchangedBook": 25,
+        "support": {
+          "surge": {
+            "none": 1,
+            "oneOrTwo": 2,
+            "threeOrMore": 38
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 41
+          }
+        },
+        "surge": {
+          "n": 40,
+          "abstained": 1,
+          "fills": 34,
+          "observed": 0.85,
+          "forecast": 0.733405,
+          "bias": -0.116595,
+          "mae": 0.3307,
+          "brier": 0.1460185065
+        },
+        "stress": {
+          "n": 40,
+          "abstained": 1,
+          "fills": 34,
+          "observed": 0.85,
+          "forecast": 0.572975,
+          "bias": -0.277025,
+          "mae": 0.44264,
+          "brier": 0.214022539
+        },
+        "bidAccess": {
+          "n": 41,
+          "abstained": 0,
+          "fills": 35,
+          "observed": 0.8536585365853658,
+          "forecast": 0.8228609756097561,
+          "bias": -0.030797560975609758,
+          "mae": 0.28294878048780486,
+          "brier": 0.14095994804878048
+        },
+        "matched": {
+          "n": 40,
+          "surge": {
+            "n": 40,
+            "abstained": 0,
+            "fills": 34,
+            "observed": 0.85,
+            "forecast": 0.733405,
+            "bias": -0.116595,
+            "mae": 0.3307,
+            "brier": 0.1460185065
+          },
+          "stress": {
+            "n": 40,
+            "abstained": 0,
+            "fills": 34,
+            "observed": 0.85,
+            "forecast": 0.572975,
+            "bias": -0.277025,
+            "mae": 0.44264,
+            "brier": 0.214022539
+          },
+          "bidAccess": {
+            "n": 40,
+            "abstained": 0,
+            "fills": 34,
+            "observed": 0.85,
+            "forecast": 0.8246825,
+            "bias": -0.0253175,
+            "mae": 0.2837725,
+            "brier": 0.14292144675
+          },
+          "constant": {
+            "n": 40,
+            "abstained": 0,
+            "fills": 34,
+            "observed": 0.85,
+            "forecast": 0.5,
+            "bias": -0.35,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.1275
+        },
+        "matchedSurgeThree": {
+          "n": 38,
+          "surge": {
+            "n": 38,
+            "abstained": 0,
+            "fills": 32,
+            "observed": 0.8421052631578947,
+            "forecast": 0.7369210526315789,
+            "bias": -0.10518421052631578,
+            "mae": 0.3305578947368421,
+            "brier": 0.14785339842105263
+          },
+          "stress": {
+            "n": 38,
+            "abstained": 0,
+            "fills": 32,
+            "observed": 0.8421052631578947,
+            "forecast": 0.5680473684210526,
+            "bias": -0.2740578947368421,
+            "mae": 0.4483894736842105,
+            "brier": 0.21943659052631578
+          },
+          "bidAccess": {
+            "n": 38,
+            "abstained": 0,
+            "fills": 32,
+            "observed": 0.8421052631578947,
+            "forecast": 0.8260842105263158,
+            "bias": -0.016021052631578946,
+            "mae": 0.28807894736842105,
+            "brier": 0.14817559631578947
+          },
+          "constant": {
+            "n": 38,
+            "abstained": 0,
+            "fills": 32,
+            "observed": 0.8421052631578947,
+            "forecast": 0.5,
+            "bias": -0.34210526315789475,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.1329639889196676
+        }
+      }
+    }
+  },
+  "pooled": {
+    "groups": {
+      "all": {
+        "n": 4874,
+        "fills": 3915,
+        "stale": 959,
+        "excess": 0,
+        "unchangedBook": 2871,
+        "support": {
+          "surge": {
+            "none": 24,
+            "oneOrTwo": 52,
+            "threeOrMore": 4798
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 5,
+            "threeOrMore": 4869
+          }
+        },
+        "surge": {
+          "n": 4850,
+          "abstained": 24,
+          "fills": 3904,
+          "observed": 0.8049484536082474,
+          "forecast": 0.6584551134020619,
+          "bias": -0.14649334020618557,
+          "mae": 0.38169065979381445,
+          "brier": 0.18472581617525774
+        },
+        "stress": {
+          "n": 4850,
+          "abstained": 24,
+          "fills": 3904,
+          "observed": 0.8049484536082474,
+          "forecast": 0.4789138762886598,
+          "bias": -0.3260345773195876,
+          "mae": 0.4953688041237113,
+          "brier": 0.2789751680103093
+        },
+        "bidAccess": {
+          "n": 4874,
+          "abstained": 0,
+          "fills": 3915,
+          "observed": 0.8032416906032006,
+          "forecast": 0.6949665367254821,
+          "bias": -0.10827515387771851,
+          "mae": 0.36572439474764057,
+          "brier": 0.17463648504103405
+        },
+        "matched": {
+          "n": 4850,
+          "surge": {
+            "n": 4850,
+            "abstained": 0,
+            "fills": 3904,
+            "observed": 0.8049484536082474,
+            "forecast": 0.6584551134020619,
+            "bias": -0.14649334020618557,
+            "mae": 0.38169065979381445,
+            "brier": 0.18472581617525774
+          },
+          "stress": {
+            "n": 4850,
+            "abstained": 0,
+            "fills": 3904,
+            "observed": 0.8049484536082474,
+            "forecast": 0.4789138762886598,
+            "bias": -0.3260345773195876,
+            "mae": 0.4953688041237113,
+            "brier": 0.2789751680103093
+          },
+          "bidAccess": {
+            "n": 4850,
+            "abstained": 0,
+            "fills": 3904,
+            "observed": 0.8049484536082474,
+            "forecast": 0.6952441649484536,
+            "bias": -0.10970428865979381,
+            "mae": 0.3651155051546392,
+            "brier": 0.17410622197938144
+          },
+          "constant": {
+            "n": 4850,
+            "abstained": 0,
+            "fills": 3904,
+            "observed": 0.8049484536082474,
+            "forecast": 0.5,
+            "bias": -0.3049484536082474,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.15700644064193858
+        },
+        "matchedSurgeThree": {
+          "n": 4798,
+          "surge": {
+            "n": 4798,
+            "abstained": 0,
+            "fills": 3876,
+            "observed": 0.8078365985827428,
+            "forecast": 0.661839933305544,
+            "bias": -0.14599666527719884,
+            "mae": 0.38061679866611087,
+            "brier": 0.18335833161317217
+          },
+          "stress": {
+            "n": 4798,
+            "abstained": 0,
+            "fills": 3876,
+            "observed": 0.8078365985827428,
+            "forecast": 0.4814296581909129,
+            "bias": -0.32640694039182994,
+            "mae": 0.4961174864526886,
+            "brier": 0.27866966521675696
+          },
+          "bidAccess": {
+            "n": 4798,
+            "abstained": 0,
+            "fills": 3876,
+            "observed": 0.8078365985827428,
+            "forecast": 0.6957985410587745,
+            "bias": -0.11203805752396832,
+            "mae": 0.3644763651521467,
+            "brier": 0.17355771134639433
+          },
+          "constant": {
+            "n": 4798,
+            "abstained": 0,
+            "fills": 3876,
+            "observed": 0.8078365985827428,
+            "forecast": 0.5,
+            "bias": -0.3078365985827428,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.15523662857300727
+        }
+      },
+      "ordinary": {
+        "n": 3124,
+        "fills": 2702,
+        "stale": 422,
+        "excess": 0,
+        "unchangedBook": 2174,
+        "support": {
+          "surge": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 3124
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 3124
+          }
+        },
+        "surge": {
+          "n": 3124,
+          "abstained": 0,
+          "fills": 2702,
+          "observed": 0.8649167733674776,
+          "forecast": 0.6854151088348271,
+          "bias": -0.17950166453265046,
+          "mae": 0.3603681177976953,
+          "brier": 0.16247505484635083
+        },
+        "stress": {
+          "n": 3124,
+          "abstained": 0,
+          "fills": 2702,
+          "observed": 0.8649167733674776,
+          "forecast": 0.49169529449423816,
+          "bias": -0.3732214788732394,
+          "mae": 0.5054913252240717,
+          "brier": 0.2771131645358515
+        },
+        "bidAccess": {
+          "n": 3124,
+          "abstained": 0,
+          "fills": 2702,
+          "observed": 0.8649167733674776,
+          "forecast": 0.7002159411011524,
+          "bias": -0.16470083226632523,
+          "mae": 0.34776959026888604,
+          "brier": 0.15452864086427656
+        },
+        "matched": {
+          "n": 3124,
+          "surge": {
+            "n": 3124,
+            "abstained": 0,
+            "fills": 2702,
+            "observed": 0.8649167733674776,
+            "forecast": 0.6854151088348271,
+            "bias": -0.17950166453265046,
+            "mae": 0.3603681177976953,
+            "brier": 0.16247505484635083
+          },
+          "stress": {
+            "n": 3124,
+            "abstained": 0,
+            "fills": 2702,
+            "observed": 0.8649167733674776,
+            "forecast": 0.49169529449423816,
+            "bias": -0.3732214788732394,
+            "mae": 0.5054913252240717,
+            "brier": 0.2771131645358515
+          },
+          "bidAccess": {
+            "n": 3124,
+            "abstained": 0,
+            "fills": 2702,
+            "observed": 0.8649167733674776,
+            "forecast": 0.7002159411011524,
+            "bias": -0.16470083226632523,
+            "mae": 0.34776959026888604,
+            "brier": 0.15452864086427656
+          },
+          "constant": {
+            "n": 3124,
+            "abstained": 0,
+            "fills": 2702,
+            "observed": 0.8649167733674776,
+            "forecast": 0.5,
+            "bias": -0.3649167733674776,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.11683574851506899
+        },
+        "matchedSurgeThree": {
+          "n": 3124,
+          "surge": {
+            "n": 3124,
+            "abstained": 0,
+            "fills": 2702,
+            "observed": 0.8649167733674776,
+            "forecast": 0.6854151088348271,
+            "bias": -0.17950166453265046,
+            "mae": 0.3603681177976953,
+            "brier": 0.16247505484635083
+          },
+          "stress": {
+            "n": 3124,
+            "abstained": 0,
+            "fills": 2702,
+            "observed": 0.8649167733674776,
+            "forecast": 0.49169529449423816,
+            "bias": -0.3732214788732394,
+            "mae": 0.5054913252240717,
+            "brier": 0.2771131645358515
+          },
+          "bidAccess": {
+            "n": 3124,
+            "abstained": 0,
+            "fills": 2702,
+            "observed": 0.8649167733674776,
+            "forecast": 0.7002159411011524,
+            "bias": -0.16470083226632523,
+            "mae": 0.34776959026888604,
+            "brier": 0.15452864086427656
+          },
+          "constant": {
+            "n": 3124,
+            "abstained": 0,
+            "fills": 2702,
+            "observed": 0.8649167733674776,
+            "forecast": 0.5,
+            "bias": -0.3649167733674776,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.11683574851506899
+        }
+      },
+      "rapid": {
+        "n": 1750,
+        "fills": 1213,
+        "stale": 537,
+        "excess": 0,
+        "unchangedBook": 697,
+        "support": {
+          "surge": {
+            "none": 24,
+            "oneOrTwo": 52,
+            "threeOrMore": 1674
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 5,
+            "threeOrMore": 1745
+          }
+        },
+        "surge": {
+          "n": 1726,
+          "abstained": 24,
+          "fills": 1202,
+          "observed": 0.6964078794901506,
+          "forecast": 0.6096584588644264,
+          "bias": -0.08674942062572422,
+          "mae": 0.42028371958285055,
+          "brier": 0.2249989206894554
+        },
+        "stress": {
+          "n": 1726,
+          "abstained": 24,
+          "fills": 1202,
+          "observed": 0.6964078794901506,
+          "forecast": 0.4557799536500579,
+          "bias": -0.2406279258400927,
+          "mae": 0.477047392815759,
+          "brier": 0.282345329571263
+        },
+        "bidAccess": {
+          "n": 1750,
+          "abstained": 0,
+          "fills": 1213,
+          "observed": 0.6931428571428572,
+          "forecast": 0.6855956,
+          "bias": -0.007547257142857143,
+          "mae": 0.3977762857142857,
+          "brier": 0.2105318594457143
+        },
+        "matched": {
+          "n": 1726,
+          "surge": {
+            "n": 1726,
+            "abstained": 0,
+            "fills": 1202,
+            "observed": 0.6964078794901506,
+            "forecast": 0.6096584588644264,
+            "bias": -0.08674942062572422,
+            "mae": 0.42028371958285055,
+            "brier": 0.2249989206894554
+          },
+          "stress": {
+            "n": 1726,
+            "abstained": 0,
+            "fills": 1202,
+            "observed": 0.6964078794901506,
+            "forecast": 0.4557799536500579,
+            "bias": -0.2406279258400927,
+            "mae": 0.477047392815759,
+            "brier": 0.282345329571263
+          },
+          "bidAccess": {
+            "n": 1726,
+            "abstained": 0,
+            "fills": 1202,
+            "observed": 0.6964078794901506,
+            "forecast": 0.6862454229432213,
+            "bias": -0.010162456546929316,
+            "mae": 0.39651100811123985,
+            "brier": 0.20954096323290847
+          },
+          "constant": {
+            "n": 1726,
+            "abstained": 0,
+            "fills": 1202,
+            "observed": 0.6964078794901506,
+            "forecast": 0.5,
+            "bias": -0.19640787949015065,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.21142394487418245
+        },
+        "matchedSurgeThree": {
+          "n": 1674,
+          "surge": {
+            "n": 1674,
+            "abstained": 0,
+            "fills": 1174,
+            "observed": 0.7013142174432497,
+            "forecast": 0.6178442054958184,
+            "bias": -0.0834700119474313,
+            "mae": 0.4184046594982079,
+            "brier": 0.22233046818399044
+          },
+          "stress": {
+            "n": 1674,
+            "abstained": 0,
+            "fills": 1174,
+            "observed": 0.7013142174432497,
+            "forecast": 0.4622720430107527,
+            "bias": -0.239042174432497,
+            "mae": 0.4786241338112306,
+            "brier": 0.281574389307049
+          },
+          "bidAccess": {
+            "n": 1674,
+            "abstained": 0,
+            "fills": 1174,
+            "observed": 0.7013142174432497,
+            "forecast": 0.6875548387096774,
+            "bias": -0.013759378733572282,
+            "mae": 0.39565436081242533,
+            "brier": 0.20906954897252092
+          },
+          "constant": {
+            "n": 1674,
+            "abstained": 0,
+            "fills": 1174,
+            "observed": 0.7013142174432497,
+            "forecast": 0.5,
+            "bias": -0.2013142174432497,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.20947258585521197
+        }
+      },
+      "rapidUp": {
+        "n": 888,
+        "fills": 540,
+        "stale": 348,
+        "excess": 0,
+        "unchangedBook": 354,
+        "support": {
+          "surge": {
+            "none": 15,
+            "oneOrTwo": 28,
+            "threeOrMore": 845
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 5,
+            "threeOrMore": 883
+          }
+        },
+        "surge": {
+          "n": 873,
+          "abstained": 15,
+          "fills": 536,
+          "observed": 0.6139747995418099,
+          "forecast": 0.47856769759450174,
+          "bias": -0.13540710194730812,
+          "mae": 0.4813901489117984,
+          "brier": 0.2644008793814433
+        },
+        "stress": {
+          "n": 873,
+          "abstained": 15,
+          "fills": 536,
+          "observed": 0.6139747995418099,
+          "forecast": 0.28258453608247425,
+          "bias": -0.33139026345933564,
+          "mae": 0.5340695303550974,
+          "brier": 0.35482071847651775
+        },
+        "bidAccess": {
+          "n": 888,
+          "abstained": 0,
+          "fills": 540,
+          "observed": 0.6081081081081081,
+          "forecast": 0.5752629504504505,
+          "bias": -0.03284515765765766,
+          "mae": 0.46861925675675675,
+          "brier": 0.2454709077364865
+        },
+        "matched": {
+          "n": 873,
+          "surge": {
+            "n": 873,
+            "abstained": 0,
+            "fills": 536,
+            "observed": 0.6139747995418099,
+            "forecast": 0.47856769759450174,
+            "bias": -0.13540710194730812,
+            "mae": 0.4813901489117984,
+            "brier": 0.2644008793814433
+          },
+          "stress": {
+            "n": 873,
+            "abstained": 0,
+            "fills": 536,
+            "observed": 0.6139747995418099,
+            "forecast": 0.28258453608247425,
+            "bias": -0.33139026345933564,
+            "mae": 0.5340695303550974,
+            "brier": 0.35482071847651775
+          },
+          "bidAccess": {
+            "n": 873,
+            "abstained": 0,
+            "fills": 536,
+            "observed": 0.6139747995418099,
+            "forecast": 0.5753689576174112,
+            "bias": -0.03860584192439862,
+            "mae": 0.46690389461626575,
+            "brier": 0.24378217930126003
+          },
+          "constant": {
+            "n": 873,
+            "abstained": 0,
+            "fills": 536,
+            "observed": 0.6139747995418099,
+            "forecast": 0.5,
+            "bias": -0.11397479954180985,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.23700974506940425
+        },
+        "matchedSurgeThree": {
+          "n": 845,
+          "surge": {
+            "n": 845,
+            "abstained": 0,
+            "fills": 526,
+            "observed": 0.6224852071005917,
+            "forecast": 0.48653633136094676,
+            "bias": -0.13594887573964498,
+            "mae": 0.4831403550295858,
+            "brier": 0.26316861396449703
+          },
+          "stress": {
+            "n": 845,
+            "abstained": 0,
+            "fills": 526,
+            "observed": 0.6224852071005917,
+            "forecast": 0.29017325443786984,
+            "bias": -0.3323119526627219,
+            "mae": 0.5409183431952663,
+            "brier": 0.35681469888757394
+          },
+          "bidAccess": {
+            "n": 845,
+            "abstained": 0,
+            "fills": 526,
+            "observed": 0.6224852071005917,
+            "forecast": 0.5778010650887574,
+            "bias": -0.04468414201183432,
+            "mae": 0.4659153846153846,
+            "brier": 0.2434598313254438
+          },
+          "constant": {
+            "n": 845,
+            "abstained": 0,
+            "fills": 526,
+            "observed": 0.6224852071005917,
+            "forecast": 0.5,
+            "bias": -0.12248520710059171,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.23499737404152515
+        }
+      },
+      "rapidDown": {
+        "n": 862,
+        "fills": 673,
+        "stale": 189,
+        "excess": 0,
+        "unchangedBook": 343,
+        "support": {
+          "surge": {
+            "none": 9,
+            "oneOrTwo": 24,
+            "threeOrMore": 829
+          },
+          "bidAccess": {
+            "none": 0,
+            "oneOrTwo": 0,
+            "threeOrMore": 862
+          }
+        },
+        "surge": {
+          "n": 853,
+          "abstained": 9,
+          "fills": 666,
+          "observed": 0.7807737397420867,
+          "forecast": 0.7438228604923799,
+          "bias": -0.036950879249706914,
+          "mae": 0.3577445486518171,
+          "brier": 0.18467311771395076
+        },
+        "stress": {
+          "n": 853,
+          "abstained": 9,
+          "fills": 666,
+          "observed": 0.7807737397420867,
+          "forecast": 0.633036225087925,
+          "bias": -0.1477375146541618,
+          "mae": 0.41868827667057446,
+          "brier": 0.20817063494724503
+        },
+        "bidAccess": {
+          "n": 862,
+          "abstained": 0,
+          "fills": 673,
+          "observed": 0.7807424593967517,
+          "forecast": 0.7992561484918793,
+          "bias": 0.01851368909512761,
+          "mae": 0.32479651972157775,
+          "brier": 0.17453896515081208
+        },
+        "matched": {
+          "n": 853,
+          "surge": {
+            "n": 853,
+            "abstained": 0,
+            "fills": 666,
+            "observed": 0.7807737397420867,
+            "forecast": 0.7438228604923799,
+            "bias": -0.036950879249706914,
+            "mae": 0.3577445486518171,
+            "brier": 0.18467311771395076
+          },
+          "stress": {
+            "n": 853,
+            "abstained": 0,
+            "fills": 666,
+            "observed": 0.7807737397420867,
+            "forecast": 0.633036225087925,
+            "bias": -0.1477375146541618,
+            "mae": 0.41868827667057446,
+            "brier": 0.20817063494724503
+          },
+          "bidAccess": {
+            "n": 853,
+            "abstained": 0,
+            "fills": 666,
+            "observed": 0.7807737397420867,
+            "forecast": 0.799721570926143,
+            "bias": 0.018947831184056272,
+            "mae": 0.32446764361078545,
+            "brier": 0.17449690505275497
+          },
+          "constant": {
+            "n": 853,
+            "abstained": 0,
+            "fills": 666,
+            "observed": 0.7807737397420867,
+            "forecast": 0.5,
+            "bias": -0.28077373974208675,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.17116610707124294
+        },
+        "matchedSurgeThree": {
+          "n": 829,
+          "surge": {
+            "n": 829,
+            "abstained": 0,
+            "fills": 648,
+            "observed": 0.781664656212304,
+            "forecast": 0.751686369119421,
+            "bias": -0.029978287092882992,
+            "mae": 0.3524195416164053,
+            "brier": 0.18070413141133895
+          },
+          "stress": {
+            "n": 829,
+            "abstained": 0,
+            "fills": 648,
+            "observed": 0.781664656212304,
+            "forecast": 0.6376924004825091,
+            "bias": -0.14397225572979494,
+            "mae": 0.4151276236429433,
+            "brier": 0.2048819145235223
+          },
+          "bidAccess": {
+            "n": 829,
+            "abstained": 0,
+            "fills": 648,
+            "observed": 0.781664656212304,
+            "forecast": 0.7994268998793728,
+            "bias": 0.01776224366706876,
+            "mae": 0.3240372738238842,
+            "brier": 0.17401552172496984
+          },
+          "constant": {
+            "n": 829,
+            "abstained": 0,
+            "fills": 648,
+            "observed": 0.781664656212304,
+            "forecast": 0.5,
+            "bias": -0.28166465621230397,
+            "mae": 0.5,
+            "brier": 0.25
+          },
+          "hindsightConstantBrier": 0.17066502144080462
+        }
+      }
+    }
+  },
+  "intrahour": {
+    "panel": "recent",
+    "opportunities": 505,
+    "incomplete": 153,
+    "skipped": {
+      "impact": 0,
+      "dust": 0,
+      "lot": 0
+    },
+    "clocks": [
+      {
+        "delayMinutes": 15,
+        "groups": {
+          "all": {
+            "n": 352,
+            "fills": 339,
+            "stale": 13,
+            "excess": 0,
+            "unchangedBook": 326,
+            "support": {
+              "surge": {
+                "none": 2,
+                "oneOrTwo": 2,
+                "threeOrMore": 348
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 352
+              }
+            },
+            "surge": {
+              "n": 350,
+              "abstained": 2,
+              "fills": 337,
+              "observed": 0.9628571428571429,
+              "forecast": 0.9260934285714286,
+              "bias": -0.03676371428571429,
+              "mae": 0.10614771428571429,
+              "brier": 0.03823919042857143
+            },
+            "stress": {
+              "n": 350,
+              "abstained": 2,
+              "fills": 337,
+              "observed": 0.9628571428571429,
+              "forecast": 0.8698751428571428,
+              "bias": -0.092982,
+              "mae": 0.15765742857142856,
+              "brier": 0.045217166142857146
+            },
+            "bidAccess": {
+              "n": 352,
+              "abstained": 0,
+              "fills": 339,
+              "observed": 0.9630681818181818,
+              "forecast": 0.9337244318181818,
+              "bias": -0.02934375,
+              "mae": 0.09946420454545454,
+              "brier": 0.038096811590909094
+            },
+            "matched": {
+              "n": 350,
+              "surge": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 337,
+                "observed": 0.9628571428571429,
+                "forecast": 0.9260934285714286,
+                "bias": -0.03676371428571429,
+                "mae": 0.10614771428571429,
+                "brier": 0.03823919042857143
+              },
+              "stress": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 337,
+                "observed": 0.9628571428571429,
+                "forecast": 0.8698751428571428,
+                "bias": -0.092982,
+                "mae": 0.15765742857142856,
+                "brier": 0.045217166142857146
+              },
+              "bidAccess": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 337,
+                "observed": 0.9628571428571429,
+                "forecast": 0.9336342857142857,
+                "bias": -0.029222857142857144,
+                "mae": 0.099744,
+                "brier": 0.03829911194285714
+              },
+              "constant": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 337,
+                "observed": 0.9628571428571429,
+                "forecast": 0.5,
+                "bias": -0.46285714285714286,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.03576326530612245
+            },
+            "matchedSurgeThree": {
+              "n": 348,
+              "surge": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 335,
+                "observed": 0.9626436781609196,
+                "forecast": 0.9261479885057471,
+                "bias": -0.036495689655172414,
+                "mae": 0.10627844827586207,
+                "brier": 0.03841898140804598
+              },
+              "stress": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 335,
+                "observed": 0.9626436781609196,
+                "forecast": 0.8696066091954023,
+                "bias": -0.09303706896551724,
+                "mae": 0.15808419540229884,
+                "brier": 0.04543706043103448
+              },
+              "bidAccess": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 335,
+                "observed": 0.9626436781609196,
+                "forecast": 0.9335431034482758,
+                "bias": -0.029100574712643677,
+                "mae": 0.10002701149425287,
+                "brier": 0.0385037375862069
+              },
+              "constant": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 335,
+                "observed": 0.9626436781609196,
+                "forecast": 0.5,
+                "bias": -0.46264367816091956,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.0359608270577355
+            }
+          },
+          "ordinary": {
+            "n": 279,
+            "fills": 270,
+            "stale": 9,
+            "excess": 0,
+            "unchangedBook": 261,
+            "support": {
+              "surge": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 279
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 279
+              }
+            },
+            "surge": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 270,
+              "observed": 0.967741935483871,
+              "forecast": 0.9258602150537635,
+              "bias": -0.04188172043010753,
+              "mae": 0.10195340501792115,
+              "brier": 0.03377077397849462
+            },
+            "stress": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 270,
+              "observed": 0.967741935483871,
+              "forecast": 0.871794623655914,
+              "bias": -0.09594731182795699,
+              "mae": 0.15211075268817204,
+              "brier": 0.0408008441218638
+            },
+            "bidAccess": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 270,
+              "observed": 0.967741935483871,
+              "forecast": 0.9307774193548387,
+              "bias": -0.03696451612903226,
+              "mae": 0.09780394265232975,
+              "brier": 0.03387761093189964
+            },
+            "matched": {
+              "n": 279,
+              "surge": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 270,
+                "observed": 0.967741935483871,
+                "forecast": 0.9258602150537635,
+                "bias": -0.04188172043010753,
+                "mae": 0.10195340501792115,
+                "brier": 0.03377077397849462
+              },
+              "stress": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 270,
+                "observed": 0.967741935483871,
+                "forecast": 0.871794623655914,
+                "bias": -0.09594731182795699,
+                "mae": 0.15211075268817204,
+                "brier": 0.0408008441218638
+              },
+              "bidAccess": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 270,
+                "observed": 0.967741935483871,
+                "forecast": 0.9307774193548387,
+                "bias": -0.03696451612903226,
+                "mae": 0.09780394265232975,
+                "brier": 0.03387761093189964
+              },
+              "constant": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 270,
+                "observed": 0.967741935483871,
+                "forecast": 0.5,
+                "bias": -0.46774193548387094,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.031217481789802288
+            },
+            "matchedSurgeThree": {
+              "n": 279,
+              "surge": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 270,
+                "observed": 0.967741935483871,
+                "forecast": 0.9258602150537635,
+                "bias": -0.04188172043010753,
+                "mae": 0.10195340501792115,
+                "brier": 0.03377077397849462
+              },
+              "stress": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 270,
+                "observed": 0.967741935483871,
+                "forecast": 0.871794623655914,
+                "bias": -0.09594731182795699,
+                "mae": 0.15211075268817204,
+                "brier": 0.0408008441218638
+              },
+              "bidAccess": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 270,
+                "observed": 0.967741935483871,
+                "forecast": 0.9307774193548387,
+                "bias": -0.03696451612903226,
+                "mae": 0.09780394265232975,
+                "brier": 0.03387761093189964
+              },
+              "constant": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 270,
+                "observed": 0.967741935483871,
+                "forecast": 0.5,
+                "bias": -0.46774193548387094,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.031217481789802288
+            }
+          },
+          "rapid": {
+            "n": 73,
+            "fills": 69,
+            "stale": 4,
+            "excess": 0,
+            "unchangedBook": 65,
+            "support": {
+              "surge": {
+                "none": 2,
+                "oneOrTwo": 2,
+                "threeOrMore": 69
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 73
+              }
+            },
+            "surge": {
+              "n": 71,
+              "abstained": 2,
+              "fills": 67,
+              "observed": 0.9436619718309859,
+              "forecast": 0.9270098591549296,
+              "bias": -0.01665211267605634,
+              "mae": 0.12262957746478874,
+              "brier": 0.05579817901408451
+            },
+            "stress": {
+              "n": 71,
+              "abstained": 2,
+              "fills": 67,
+              "observed": 0.9436619718309859,
+              "forecast": 0.8623323943661971,
+              "bias": -0.08132957746478874,
+              "mae": 0.17945352112676055,
+              "brier": 0.06257144563380282
+            },
+            "bidAccess": {
+              "n": 73,
+              "abstained": 0,
+              "fills": 69,
+              "observed": 0.9452054794520548,
+              "forecast": 0.9449876712328767,
+              "bias": -0.0002178082191780822,
+              "mae": 0.10580958904109589,
+              "brier": 0.0542222497260274
+            },
+            "matched": {
+              "n": 71,
+              "surge": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 67,
+                "observed": 0.9436619718309859,
+                "forecast": 0.9270098591549296,
+                "bias": -0.01665211267605634,
+                "mae": 0.12262957746478874,
+                "brier": 0.05579817901408451
+              },
+              "stress": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 67,
+                "observed": 0.9436619718309859,
+                "forecast": 0.8623323943661971,
+                "bias": -0.08132957746478874,
+                "mae": 0.17945352112676055,
+                "brier": 0.06257144563380282
+              },
+              "bidAccess": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 67,
+                "observed": 0.9436619718309859,
+                "forecast": 0.9448605633802817,
+                "bias": 0.0011985915492957746,
+                "mae": 0.10736760563380282,
+                "brier": 0.05567374267605634
+              },
+              "constant": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 67,
+                "observed": 0.9436619718309859,
+                "forecast": 0.5,
+                "bias": -0.44366197183098594,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.05316405475104146
+            },
+            "matchedSurgeThree": {
+              "n": 69,
+              "surge": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 65,
+                "observed": 0.9420289855072463,
+                "forecast": 0.9273115942028985,
+                "bias": -0.014717391304347826,
+                "mae": 0.12376666666666666,
+                "brier": 0.057213907101449274
+              },
+              "stress": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 65,
+                "observed": 0.9420289855072463,
+                "forecast": 0.8607594202898551,
+                "bias": -0.0812695652173913,
+                "mae": 0.1822376811594203,
+                "brier": 0.06418350028985507
+              },
+              "bidAccess": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 65,
+                "observed": 0.9420289855072463,
+                "forecast": 0.9447260869565217,
+                "bias": 0.0026971014492753625,
+                "mae": 0.10901594202898551,
+                "brier": 0.05720938014492754
+              },
+              "constant": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 65,
+                "observed": 0.9420289855072463,
+                "forecast": 0.5,
+                "bias": -0.4420289855072464,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.054610375971434574
+            }
+          },
+          "rapidUp": {
+            "n": 41,
+            "fills": 39,
+            "stale": 2,
+            "excess": 0,
+            "unchangedBook": 36,
+            "support": {
+              "surge": {
+                "none": 1,
+                "oneOrTwo": 0,
+                "threeOrMore": 40
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 41
+              }
+            },
+            "surge": {
+              "n": 40,
+              "abstained": 1,
+              "fills": 38,
+              "observed": 0.95,
+              "forecast": 0.9222325,
+              "bias": -0.0277675,
+              "mae": 0.1230925,
+              "brier": 0.05233478475
+            },
+            "stress": {
+              "n": 40,
+              "abstained": 1,
+              "fills": 38,
+              "observed": 0.95,
+              "forecast": 0.83603,
+              "bias": -0.11397,
+              "mae": 0.197275,
+              "brier": 0.061276642
+            },
+            "bidAccess": {
+              "n": 41,
+              "abstained": 0,
+              "fills": 39,
+              "observed": 0.9512195121951219,
+              "forecast": 0.9365853658536586,
+              "bias": -0.014634146341463415,
+              "mae": 0.10870243902439024,
+              "brier": 0.04968482292682927
+            },
+            "matched": {
+              "n": 40,
+              "surge": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 38,
+                "observed": 0.95,
+                "forecast": 0.9222325,
+                "bias": -0.0277675,
+                "mae": 0.1230925,
+                "brier": 0.05233478475
+              },
+              "stress": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 38,
+                "observed": 0.95,
+                "forecast": 0.83603,
+                "bias": -0.11397,
+                "mae": 0.197275,
+                "brier": 0.061276642
+              },
+              "bidAccess": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 38,
+                "observed": 0.95,
+                "forecast": 0.9359625,
+                "bias": -0.0140375,
+                "mae": 0.1104575,
+                "brier": 0.05088988725
+              },
+              "constant": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 38,
+                "observed": 0.95,
+                "forecast": 0.5,
+                "bias": -0.45,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.0475
+            },
+            "matchedSurgeThree": {
+              "n": 40,
+              "surge": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 38,
+                "observed": 0.95,
+                "forecast": 0.9222325,
+                "bias": -0.0277675,
+                "mae": 0.1230925,
+                "brier": 0.05233478475
+              },
+              "stress": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 38,
+                "observed": 0.95,
+                "forecast": 0.83603,
+                "bias": -0.11397,
+                "mae": 0.197275,
+                "brier": 0.061276642
+              },
+              "bidAccess": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 38,
+                "observed": 0.95,
+                "forecast": 0.9359625,
+                "bias": -0.0140375,
+                "mae": 0.1104575,
+                "brier": 0.05088988725
+              },
+              "constant": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 38,
+                "observed": 0.95,
+                "forecast": 0.5,
+                "bias": -0.45,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.0475
+            }
+          },
+          "rapidDown": {
+            "n": 32,
+            "fills": 30,
+            "stale": 2,
+            "excess": 0,
+            "unchangedBook": 29,
+            "support": {
+              "surge": {
+                "none": 1,
+                "oneOrTwo": 2,
+                "threeOrMore": 29
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 32
+              }
+            },
+            "surge": {
+              "n": 31,
+              "abstained": 1,
+              "fills": 29,
+              "observed": 0.9354838709677419,
+              "forecast": 0.933174193548387,
+              "bias": -0.0023096774193548386,
+              "mae": 0.12203225806451613,
+              "brier": 0.060267074838709675
+            },
+            "stress": {
+              "n": 31,
+              "abstained": 1,
+              "fills": 29,
+              "observed": 0.9354838709677419,
+              "forecast": 0.8962709677419355,
+              "bias": -0.03921290322580645,
+              "mae": 0.15645806451612904,
+              "brier": 0.06424216
+            },
+            "bidAccess": {
+              "n": 32,
+              "abstained": 0,
+              "fills": 30,
+              "observed": 0.9375,
+              "forecast": 0.955753125,
+              "bias": 0.018253125,
+              "mae": 0.102103125,
+              "brier": 0.0600358278125
+            },
+            "matched": {
+              "n": 31,
+              "surge": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 29,
+                "observed": 0.9354838709677419,
+                "forecast": 0.933174193548387,
+                "bias": -0.0023096774193548386,
+                "mae": 0.12203225806451613,
+                "brier": 0.060267074838709675
+              },
+              "stress": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 29,
+                "observed": 0.9354838709677419,
+                "forecast": 0.8962709677419355,
+                "bias": -0.03921290322580645,
+                "mae": 0.15645806451612904,
+                "brier": 0.06424216
+              },
+              "bidAccess": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 29,
+                "observed": 0.9354838709677419,
+                "forecast": 0.9563419354838709,
+                "bias": 0.02085806451612903,
+                "mae": 0.10338064516129032,
+                "brier": 0.061846459354838706
+              },
+              "constant": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 29,
+                "observed": 0.9354838709677419,
+                "forecast": 0.5,
+                "bias": -0.43548387096774194,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.060353798126951096
+            },
+            "matchedSurgeThree": {
+              "n": 29,
+              "surge": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 27,
+                "observed": 0.9310344827586207,
+                "forecast": 0.9343172413793104,
+                "bias": 0.0032827586206896553,
+                "mae": 0.12469655172413793,
+                "brier": 0.06394373103448275
+              },
+              "stress": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 27,
+                "observed": 0.9310344827586207,
+                "forecast": 0.8948689655172414,
+                "bias": -0.036165517241379314,
+                "mae": 0.16149655172413793,
+                "brier": 0.06819296
+              },
+              "bidAccess": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 27,
+                "observed": 0.9310344827586207,
+                "forecast": 0.9568137931034483,
+                "bias": 0.025779310344827586,
+                "mae": 0.10702758620689655,
+                "brier": 0.06592592206896551
+              },
+              "constant": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 27,
+                "observed": 0.9310344827586207,
+                "forecast": 0.5,
+                "bias": -0.43103448275862066,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.06420927467300833
+            }
+          }
+        },
+        "vs60": {
+          "bothFill": 315,
+          "onlyEarlier": 24,
+          "onlyHour": 3,
+          "bothMiss": 10
+        }
+      },
+      {
+        "delayMinutes": 30,
+        "groups": {
+          "all": {
+            "n": 352,
+            "fills": 332,
+            "stale": 20,
+            "excess": 0,
+            "unchangedBook": 311,
+            "support": {
+              "surge": {
+                "none": 2,
+                "oneOrTwo": 2,
+                "threeOrMore": 348
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 352
+              }
+            },
+            "surge": {
+              "n": 350,
+              "abstained": 2,
+              "fills": 331,
+              "observed": 0.9457142857142857,
+              "forecast": 0.852244,
+              "bias": -0.09347028571428571,
+              "mae": 0.186272,
+              "brier": 0.06249091005714286
+            },
+            "stress": {
+              "n": 350,
+              "abstained": 2,
+              "fills": 331,
+              "observed": 0.9457142857142857,
+              "forecast": 0.7397914285714285,
+              "bias": -0.20592285714285713,
+              "mae": 0.2868645714285714,
+              "brier": 0.09737358457142857
+            },
+            "bidAccess": {
+              "n": 352,
+              "abstained": 0,
+              "fills": 332,
+              "observed": 0.9431818181818182,
+              "forecast": 0.8675142045454546,
+              "bias": -0.07566761363636364,
+              "mae": 0.1767721590909091,
+              "brier": 0.06390086392045455
+            },
+            "matched": {
+              "n": 350,
+              "surge": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 331,
+                "observed": 0.9457142857142857,
+                "forecast": 0.852244,
+                "bias": -0.09347028571428571,
+                "mae": 0.186272,
+                "brier": 0.06249091005714286
+              },
+              "stress": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 331,
+                "observed": 0.9457142857142857,
+                "forecast": 0.7397914285714285,
+                "bias": -0.20592285714285713,
+                "mae": 0.2868645714285714,
+                "brier": 0.09737358457142857
+              },
+              "bidAccess": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 331,
+                "observed": 0.9457142857142857,
+                "forecast": 0.8673342857142857,
+                "bias": -0.07838,
+                "mae": 0.174788,
+                "brier": 0.061787286
+              },
+              "constant": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 331,
+                "observed": 0.9457142857142857,
+                "forecast": 0.5,
+                "bias": -0.44571428571428573,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.051338775510204084
+            },
+            "matchedSurgeThree": {
+              "n": 348,
+              "surge": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 329,
+                "observed": 0.9454022988505747,
+                "forecast": 0.8523528735632184,
+                "bias": -0.09304942528735632,
+                "mae": 0.18638448275862068,
+                "brier": 0.062690346954023
+              },
+              "stress": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 329,
+                "observed": 0.9454022988505747,
+                "forecast": 0.7392540229885057,
+                "bias": -0.20614827586206896,
+                "mae": 0.2875551724137931,
+                "brier": 0.0977734966091954
+              },
+              "bidAccess": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 329,
+                "observed": 0.9454022988505747,
+                "forecast": 0.8671522988505748,
+                "bias": -0.07825,
+                "mae": 0.17521206896551725,
+                "brier": 0.06208044856321839
+              },
+              "constant": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 329,
+                "observed": 0.9454022988505747,
+                "forecast": 0.5,
+                "bias": -0.4454022988505747,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.05161679217862333
+            }
+          },
+          "ordinary": {
+            "n": 279,
+            "fills": 268,
+            "stale": 11,
+            "excess": 0,
+            "unchangedBook": 255,
+            "support": {
+              "surge": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 279
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 279
+              }
+            },
+            "surge": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 268,
+              "observed": 0.9605734767025089,
+              "forecast": 0.8517838709677419,
+              "bias": -0.10878960573476702,
+              "mae": 0.1756584229390681,
+              "brier": 0.051251605197132614
+            },
+            "stress": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 268,
+              "observed": 0.9605734767025089,
+              "forecast": 0.7436286738351254,
+              "bias": -0.21694480286738352,
+              "mae": 0.27452616487455195,
+              "brier": 0.08571671089605734
+            },
+            "bidAccess": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 268,
+              "observed": 0.9605734767025089,
+              "forecast": 0.8616250896057348,
+              "bias": -0.0989483870967742,
+              "mae": 0.16757491039426523,
+              "brier": 0.05036473519713262
+            },
+            "matched": {
+              "n": 279,
+              "surge": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 268,
+                "observed": 0.9605734767025089,
+                "forecast": 0.8517838709677419,
+                "bias": -0.10878960573476702,
+                "mae": 0.1756584229390681,
+                "brier": 0.051251605197132614
+              },
+              "stress": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 268,
+                "observed": 0.9605734767025089,
+                "forecast": 0.7436286738351254,
+                "bias": -0.21694480286738352,
+                "mae": 0.27452616487455195,
+                "brier": 0.08571671089605734
+              },
+              "bidAccess": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 268,
+                "observed": 0.9605734767025089,
+                "forecast": 0.8616250896057348,
+                "bias": -0.0989483870967742,
+                "mae": 0.16757491039426523,
+                "brier": 0.05036473519713262
+              },
+              "constant": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 268,
+                "observed": 0.9605734767025089,
+                "forecast": 0.5,
+                "bias": -0.460573476702509,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.03787207255816344
+            },
+            "matchedSurgeThree": {
+              "n": 279,
+              "surge": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 268,
+                "observed": 0.9605734767025089,
+                "forecast": 0.8517838709677419,
+                "bias": -0.10878960573476702,
+                "mae": 0.1756584229390681,
+                "brier": 0.051251605197132614
+              },
+              "stress": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 268,
+                "observed": 0.9605734767025089,
+                "forecast": 0.7436286738351254,
+                "bias": -0.21694480286738352,
+                "mae": 0.27452616487455195,
+                "brier": 0.08571671089605734
+              },
+              "bidAccess": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 268,
+                "observed": 0.9605734767025089,
+                "forecast": 0.8616250896057348,
+                "bias": -0.0989483870967742,
+                "mae": 0.16757491039426523,
+                "brier": 0.05036473519713262
+              },
+              "constant": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 268,
+                "observed": 0.9605734767025089,
+                "forecast": 0.5,
+                "bias": -0.460573476702509,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.03787207255816344
+            }
+          },
+          "rapid": {
+            "n": 73,
+            "fills": 64,
+            "stale": 9,
+            "excess": 0,
+            "unchangedBook": 56,
+            "support": {
+              "surge": {
+                "none": 2,
+                "oneOrTwo": 2,
+                "threeOrMore": 69
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 73
+              }
+            },
+            "surge": {
+              "n": 71,
+              "abstained": 2,
+              "fills": 63,
+              "observed": 0.8873239436619719,
+              "forecast": 0.8540521126760563,
+              "bias": -0.03327183098591549,
+              "mae": 0.2279788732394366,
+              "brier": 0.10665662915492957
+            },
+            "stress": {
+              "n": 71,
+              "abstained": 2,
+              "fills": 63,
+              "observed": 0.8873239436619719,
+              "forecast": 0.724712676056338,
+              "bias": -0.1626112676056338,
+              "mae": 0.3353492957746479,
+              "brier": 0.14318017267605634
+            },
+            "bidAccess": {
+              "n": 73,
+              "abstained": 0,
+              "fills": 64,
+              "observed": 0.8767123287671232,
+              "forecast": 0.8900219178082192,
+              "bias": 0.01330958904109589,
+              "mae": 0.2119232876712329,
+              "brier": 0.11563483534246576
+            },
+            "matched": {
+              "n": 71,
+              "surge": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 63,
+                "observed": 0.8873239436619719,
+                "forecast": 0.8540521126760563,
+                "bias": -0.03327183098591549,
+                "mae": 0.2279788732394366,
+                "brier": 0.10665662915492957
+              },
+              "stress": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 63,
+                "observed": 0.8873239436619719,
+                "forecast": 0.724712676056338,
+                "bias": -0.1626112676056338,
+                "mae": 0.3353492957746479,
+                "brier": 0.14318017267605634
+              },
+              "bidAccess": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 63,
+                "observed": 0.8873239436619719,
+                "forecast": 0.889769014084507,
+                "bias": 0.0024450704225352114,
+                "mae": 0.20313239436619718,
+                "brier": 0.10667308422535211
+              },
+              "constant": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 63,
+                "observed": 0.8873239436619719,
+                "forecast": 0.5,
+                "bias": -0.3873239436619718,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.09998016266613767
+            },
+            "matchedSurgeThree": {
+              "n": 69,
+              "surge": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 61,
+                "observed": 0.8840579710144928,
+                "forecast": 0.8546536231884058,
+                "bias": -0.029404347826086957,
+                "mae": 0.2297550724637681,
+                "brier": 0.10894265057971014
+              },
+              "stress": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 61,
+                "observed": 0.8840579710144928,
+                "forecast": 0.7215652173913043,
+                "bias": -0.1624927536231884,
+                "mae": 0.34023768115942027,
+                "brier": 0.14652484753623188
+              },
+              "bidAccess": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 61,
+                "observed": 0.8840579710144928,
+                "forecast": 0.8895014492753623,
+                "bias": 0.005443478260869565,
+                "mae": 0.2060927536231884,
+                "brier": 0.10945268086956522
+              },
+              "constant": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 61,
+                "observed": 0.8840579710144928,
+                "forecast": 0.5,
+                "bias": -0.38405797101449274,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.10249947490023105
+            }
+          },
+          "rapidUp": {
+            "n": 41,
+            "fills": 37,
+            "stale": 4,
+            "excess": 0,
+            "unchangedBook": 32,
+            "support": {
+              "surge": {
+                "none": 1,
+                "oneOrTwo": 0,
+                "threeOrMore": 40
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 41
+              }
+            },
+            "surge": {
+              "n": 40,
+              "abstained": 1,
+              "fills": 37,
+              "observed": 0.925,
+              "forecast": 0.8444925,
+              "bias": -0.0805075,
+              "mae": 0.2098625,
+              "brier": 0.08238596175
+            },
+            "stress": {
+              "n": 40,
+              "abstained": 1,
+              "fills": 37,
+              "observed": 0.925,
+              "forecast": 0.6721,
+              "bias": -0.2529,
+              "mae": 0.355815,
+              "brier": 0.139776724
+            },
+            "bidAccess": {
+              "n": 41,
+              "abstained": 0,
+              "fills": 37,
+              "observed": 0.9024390243902439,
+              "forecast": 0.8732292682926829,
+              "bias": -0.029209756097560977,
+              "mae": 0.20488780487804878,
+              "brier": 0.09568974829268292
+            },
+            "matched": {
+              "n": 40,
+              "surge": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.8444925,
+                "bias": -0.0805075,
+                "mae": 0.2098625,
+                "brier": 0.08238596175
+              },
+              "stress": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.6721,
+                "bias": -0.2529,
+                "mae": 0.355815,
+                "brier": 0.139776724
+              },
+              "bidAccess": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.871985,
+                "bias": -0.053015,
+                "mae": 0.186935,
+                "brier": 0.076783767
+              },
+              "constant": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.5,
+                "bias": -0.425,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.069375
+            },
+            "matchedSurgeThree": {
+              "n": 40,
+              "surge": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.8444925,
+                "bias": -0.0805075,
+                "mae": 0.2098625,
+                "brier": 0.08238596175
+              },
+              "stress": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.6721,
+                "bias": -0.2529,
+                "mae": 0.355815,
+                "brier": 0.139776724
+              },
+              "bidAccess": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.871985,
+                "bias": -0.053015,
+                "mae": 0.186935,
+                "brier": 0.076783767
+              },
+              "constant": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.5,
+                "bias": -0.425,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.069375
+            }
+          },
+          "rapidDown": {
+            "n": 32,
+            "fills": 27,
+            "stale": 5,
+            "excess": 0,
+            "unchangedBook": 24,
+            "support": {
+              "surge": {
+                "none": 1,
+                "oneOrTwo": 2,
+                "threeOrMore": 29
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 32
+              }
+            },
+            "surge": {
+              "n": 31,
+              "abstained": 1,
+              "fills": 26,
+              "observed": 0.8387096774193549,
+              "forecast": 0.8663870967741936,
+              "bias": 0.02767741935483871,
+              "mae": 0.2513548387096774,
+              "brier": 0.1379736193548387
+            },
+            "stress": {
+              "n": 31,
+              "abstained": 1,
+              "fills": 26,
+              "observed": 0.8387096774193549,
+              "forecast": 0.7926,
+              "bias": -0.04610967741935484,
+              "mae": 0.30894193548387094,
+              "brier": 0.1475717193548387
+            },
+            "bidAccess": {
+              "n": 32,
+              "abstained": 0,
+              "fills": 27,
+              "observed": 0.84375,
+              "forecast": 0.9115375,
+              "bias": 0.0677875,
+              "mae": 0.2209375,
+              "brier": 0.141189478125
+            },
+            "matched": {
+              "n": 31,
+              "surge": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.8663870967741936,
+                "bias": 0.02767741935483871,
+                "mae": 0.2513548387096774,
+                "brier": 0.1379736193548387
+              },
+              "stress": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.7926,
+                "bias": -0.04610967741935484,
+                "mae": 0.30894193548387094,
+                "brier": 0.1475717193548387
+              },
+              "bidAccess": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.9127161290322581,
+                "bias": 0.07400645161290323,
+                "mae": 0.22403225806451613,
+                "brier": 0.14523994516129032
+              },
+              "constant": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.5,
+                "bias": -0.3387096774193548,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.13527575442247658
+            },
+            "matchedSurgeThree": {
+              "n": 29,
+              "surge": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.8686689655172414,
+                "bias": 0.041082758620689656,
+                "mae": 0.25719310344827584,
+                "brier": 0.14557256620689654
+              },
+              "stress": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.7897931034482759,
+                "bias": -0.03779310344827586,
+                "mae": 0.318751724137931,
+                "brier": 0.15583260413793104
+              },
+              "bidAccess": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.9136620689655173,
+                "bias": 0.08607586206896552,
+                "mae": 0.23251724137931035,
+                "brier": 0.15451325172413793
+              },
+              "constant": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.5,
+                "bias": -0.3275862068965517,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.1426872770511296
+            }
+          }
+        },
+        "vs60": {
+          "bothFill": 316,
+          "onlyEarlier": 16,
+          "onlyHour": 2,
+          "bothMiss": 18
+        }
+      },
+      {
+        "delayMinutes": 45,
+        "groups": {
+          "all": {
+            "n": 352,
+            "fills": 324,
+            "stale": 28,
+            "excess": 0,
+            "unchangedBook": 291,
+            "support": {
+              "surge": {
+                "none": 2,
+                "oneOrTwo": 2,
+                "threeOrMore": 348
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 352
+              }
+            },
+            "surge": {
+              "n": 350,
+              "abstained": 2,
+              "fills": 323,
+              "observed": 0.9228571428571428,
+              "forecast": 0.778392,
+              "bias": -0.14446514285714285,
+              "mae": 0.2638422857142857,
+              "brier": 0.0961677184
+            },
+            "stress": {
+              "n": 350,
+              "abstained": 2,
+              "fills": 323,
+              "observed": 0.9228571428571428,
+              "forecast": 0.609714,
+              "bias": -0.31314314285714284,
+              "mae": 0.4067717142857143,
+              "brier": 0.17557934997142857
+            },
+            "bidAccess": {
+              "n": 352,
+              "abstained": 0,
+              "fills": 324,
+              "observed": 0.9204545454545454,
+              "forecast": 0.8013008522727273,
+              "bias": -0.11915369318181818,
+              "mae": 0.24979857954545454,
+              "brier": 0.09522246519886364
+            },
+            "matched": {
+              "n": 350,
+              "surge": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 323,
+                "observed": 0.9228571428571428,
+                "forecast": 0.778392,
+                "bias": -0.14446514285714285,
+                "mae": 0.2638422857142857,
+                "brier": 0.0961677184
+              },
+              "stress": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 323,
+                "observed": 0.9228571428571428,
+                "forecast": 0.609714,
+                "bias": -0.31314314285714284,
+                "mae": 0.4067717142857143,
+                "brier": 0.17557934997142857
+              },
+              "bidAccess": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 323,
+                "observed": 0.9228571428571428,
+                "forecast": 0.8010308571428572,
+                "bias": -0.12182628571428572,
+                "mae": 0.24816285714285713,
+                "brier": 0.09343038382857143
+              },
+              "constant": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 323,
+                "observed": 0.9228571428571428,
+                "forecast": 0.5,
+                "bias": -0.4228571428571429,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.07119183673469388
+            },
+            "matchedSurgeThree": {
+              "n": 348,
+              "surge": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 321,
+                "observed": 0.9224137931034483,
+                "forecast": 0.7785551724137931,
+                "bias": -0.14385862068965516,
+                "mae": 0.2639218390804598,
+                "brier": 0.09636121103448275
+              },
+              "stress": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 321,
+                "observed": 0.9224137931034483,
+                "forecast": 0.6089077586206897,
+                "bias": -0.3135060344827586,
+                "mae": 0.4076727011494253,
+                "brier": 0.17622923129310344
+              },
+              "bidAccess": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 321,
+                "observed": 0.9224137931034483,
+                "forecast": 0.8007577586206897,
+                "bias": -0.12165603448275862,
+                "mae": 0.24871867816091955,
+                "brier": 0.09382804864942529
+              },
+              "constant": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 321,
+                "observed": 0.9224137931034483,
+                "forecast": 0.5,
+                "bias": -0.4224137931034483,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.0715665873959572
+            }
+          },
+          "ordinary": {
+            "n": 279,
+            "fills": 260,
+            "stale": 19,
+            "excess": 0,
+            "unchangedBook": 240,
+            "support": {
+              "surge": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 279
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 279
+              }
+            },
+            "surge": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 260,
+              "observed": 0.931899641577061,
+              "forecast": 0.7777017921146954,
+              "bias": -0.1541978494623656,
+              "mae": 0.2597741935483871,
+              "brier": 0.09103679713261649
+            },
+            "stress": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 260,
+              "observed": 0.931899641577061,
+              "forecast": 0.6154716845878136,
+              "bias": -0.3164279569892473,
+              "mae": 0.39719498207885306,
+              "brier": 0.16465798
+            },
+            "bidAccess": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 260,
+              "observed": 0.931899641577061,
+              "forecast": 0.7924627240143369,
+              "bias": -0.13943691756272403,
+              "mae": 0.24888853046594983,
+              "brier": 0.08896335322580645
+            },
+            "matched": {
+              "n": 279,
+              "surge": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 260,
+                "observed": 0.931899641577061,
+                "forecast": 0.7777017921146954,
+                "bias": -0.1541978494623656,
+                "mae": 0.2597741935483871,
+                "brier": 0.09103679713261649
+              },
+              "stress": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 260,
+                "observed": 0.931899641577061,
+                "forecast": 0.6154716845878136,
+                "bias": -0.3164279569892473,
+                "mae": 0.39719498207885306,
+                "brier": 0.16465798
+              },
+              "bidAccess": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 260,
+                "observed": 0.931899641577061,
+                "forecast": 0.7924627240143369,
+                "bias": -0.13943691756272403,
+                "mae": 0.24888853046594983,
+                "brier": 0.08896335322580645
+              },
+              "constant": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 260,
+                "observed": 0.931899641577061,
+                "forecast": 0.5,
+                "bias": -0.43189964157706096,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.0634626996056063
+            },
+            "matchedSurgeThree": {
+              "n": 279,
+              "surge": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 260,
+                "observed": 0.931899641577061,
+                "forecast": 0.7777017921146954,
+                "bias": -0.1541978494623656,
+                "mae": 0.2597741935483871,
+                "brier": 0.09103679713261649
+              },
+              "stress": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 260,
+                "observed": 0.931899641577061,
+                "forecast": 0.6154716845878136,
+                "bias": -0.3164279569892473,
+                "mae": 0.39719498207885306,
+                "brier": 0.16465798
+              },
+              "bidAccess": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 260,
+                "observed": 0.931899641577061,
+                "forecast": 0.7924627240143369,
+                "bias": -0.13943691756272403,
+                "mae": 0.24888853046594983,
+                "brier": 0.08896335322580645
+              },
+              "constant": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 260,
+                "observed": 0.931899641577061,
+                "forecast": 0.5,
+                "bias": -0.43189964157706096,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.0634626996056063
+            }
+          },
+          "rapid": {
+            "n": 73,
+            "fills": 64,
+            "stale": 9,
+            "excess": 0,
+            "unchangedBook": 51,
+            "support": {
+              "surge": {
+                "none": 2,
+                "oneOrTwo": 2,
+                "threeOrMore": 69
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 73
+              }
+            },
+            "surge": {
+              "n": 71,
+              "abstained": 2,
+              "fills": 63,
+              "observed": 0.8873239436619719,
+              "forecast": 0.7811042253521127,
+              "bias": -0.10621971830985916,
+              "mae": 0.2798281690140845,
+              "brier": 0.1163300709859155
+            },
+            "stress": {
+              "n": 71,
+              "abstained": 2,
+              "fills": 63,
+              "observed": 0.8873239436619719,
+              "forecast": 0.5870887323943662,
+              "bias": -0.3002352112676056,
+              "mae": 0.44440422535211266,
+              "brier": 0.21849571929577466
+            },
+            "bidAccess": {
+              "n": 73,
+              "abstained": 0,
+              "fills": 64,
+              "observed": 0.8767123287671232,
+              "forecast": 0.8350794520547945,
+              "bias": -0.041632876712328765,
+              "mae": 0.25327671232876714,
+              "brier": 0.11914427671232877
+            },
+            "matched": {
+              "n": 71,
+              "surge": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 63,
+                "observed": 0.8873239436619719,
+                "forecast": 0.7811042253521127,
+                "bias": -0.10621971830985916,
+                "mae": 0.2798281690140845,
+                "brier": 0.1163300709859155
+              },
+              "stress": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 63,
+                "observed": 0.8873239436619719,
+                "forecast": 0.5870887323943662,
+                "bias": -0.3002352112676056,
+                "mae": 0.44440422535211266,
+                "brier": 0.21849571929577466
+              },
+              "bidAccess": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 63,
+                "observed": 0.8873239436619719,
+                "forecast": 0.8347,
+                "bias": -0.05262394366197183,
+                "mae": 0.2453112676056338,
+                "brier": 0.11098392661971831
+              },
+              "constant": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 63,
+                "observed": 0.8873239436619719,
+                "forecast": 0.5,
+                "bias": -0.3873239436619718,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.09998016266613767
+            },
+            "matchedSurgeThree": {
+              "n": 69,
+              "surge": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 61,
+                "observed": 0.8840579710144928,
+                "forecast": 0.7820057971014492,
+                "bias": -0.10205217391304348,
+                "mae": 0.2806927536231884,
+                "brier": 0.11789036289855072
+              },
+              "stress": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 61,
+                "observed": 0.8840579710144928,
+                "forecast": 0.5823666666666667,
+                "bias": -0.3016913043478261,
+                "mae": 0.4500391304347826,
+                "brier": 0.22301733434782609
+              },
+              "bidAccess": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 61,
+                "observed": 0.8840579710144928,
+                "forecast": 0.8342985507246377,
+                "bias": -0.04975942028985507,
+                "mae": 0.24803188405797102,
+                "brier": 0.11349833884057971
+              },
+              "constant": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 61,
+                "observed": 0.8840579710144928,
+                "forecast": 0.5,
+                "bias": -0.38405797101449274,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.10249947490023105
+            }
+          },
+          "rapidUp": {
+            "n": 41,
+            "fills": 37,
+            "stale": 4,
+            "excess": 0,
+            "unchangedBook": 29,
+            "support": {
+              "surge": {
+                "none": 1,
+                "oneOrTwo": 0,
+                "threeOrMore": 40
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 41
+              }
+            },
+            "surge": {
+              "n": 40,
+              "abstained": 1,
+              "fills": 37,
+              "observed": 0.925,
+              "forecast": 0.7667625,
+              "bias": -0.1582375,
+              "mae": 0.2670075,
+              "brier": 0.09682920375
+            },
+            "stress": {
+              "n": 40,
+              "abstained": 1,
+              "fills": 37,
+              "observed": 0.925,
+              "forecast": 0.5081675,
+              "bias": -0.4168325,
+              "mae": 0.4921875,
+              "brier": 0.25202814175
+            },
+            "bidAccess": {
+              "n": 41,
+              "abstained": 0,
+              "fills": 37,
+              "observed": 0.9024390243902439,
+              "forecast": 0.8098878048780488,
+              "bias": -0.09255121951219512,
+              "mae": 0.25329268292682927,
+              "brier": 0.10270351365853658
+            },
+            "matched": {
+              "n": 40,
+              "surge": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.7667625,
+                "bias": -0.1582375,
+                "mae": 0.2670075,
+                "brier": 0.09682920375
+              },
+              "stress": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.5081675,
+                "bias": -0.4168325,
+                "mae": 0.4921875,
+                "brier": 0.25202814175
+              },
+              "bidAccess": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.80802,
+                "bias": -0.11698,
+                "mae": 0.23751,
+                "brier": 0.0857081725
+              },
+              "constant": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.5,
+                "bias": -0.425,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.069375
+            },
+            "matchedSurgeThree": {
+              "n": 40,
+              "surge": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.7667625,
+                "bias": -0.1582375,
+                "mae": 0.2670075,
+                "brier": 0.09682920375
+              },
+              "stress": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.5081675,
+                "bias": -0.4168325,
+                "mae": 0.4921875,
+                "brier": 0.25202814175
+              },
+              "bidAccess": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.80802,
+                "bias": -0.11698,
+                "mae": 0.23751,
+                "brier": 0.0857081725
+              },
+              "constant": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 37,
+                "observed": 0.925,
+                "forecast": 0.5,
+                "bias": -0.425,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.069375
+            }
+          },
+          "rapidDown": {
+            "n": 32,
+            "fills": 27,
+            "stale": 5,
+            "excess": 0,
+            "unchangedBook": 22,
+            "support": {
+              "surge": {
+                "none": 1,
+                "oneOrTwo": 2,
+                "threeOrMore": 29
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 32
+              }
+            },
+            "surge": {
+              "n": 31,
+              "abstained": 1,
+              "fills": 26,
+              "observed": 0.8387096774193549,
+              "forecast": 0.7996096774193548,
+              "bias": -0.0391,
+              "mae": 0.2963709677419355,
+              "brier": 0.14149248032258063
+            },
+            "stress": {
+              "n": 31,
+              "abstained": 1,
+              "fills": 26,
+              "observed": 0.8387096774193549,
+              "forecast": 0.6889225806451613,
+              "bias": -0.14978709677419355,
+              "mae": 0.38274838709677417,
+              "brier": 0.17522807741935484
+            },
+            "bidAccess": {
+              "n": 32,
+              "abstained": 0,
+              "fills": 27,
+              "observed": 0.84375,
+              "forecast": 0.86735625,
+              "bias": 0.02360625,
+              "mae": 0.25325625,
+              "brier": 0.140209004375
+            },
+            "matched": {
+              "n": 31,
+              "surge": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.7996096774193548,
+                "bias": -0.0391,
+                "mae": 0.2963709677419355,
+                "brier": 0.14149248032258063
+              },
+              "stress": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.6889225806451613,
+                "bias": -0.14978709677419355,
+                "mae": 0.38274838709677417,
+                "brier": 0.17522807741935484
+              },
+              "bidAccess": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.8691258064516129,
+                "bias": 0.030416129032258064,
+                "mae": 0.2553774193548387,
+                "brier": 0.1435978029032258
+              },
+              "constant": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.5,
+                "bias": -0.3387096774193548,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.13527575442247658
+            },
+            "matchedSurgeThree": {
+              "n": 29,
+              "surge": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.8030310344827586,
+                "bias": -0.024555172413793104,
+                "mae": 0.2995689655172414,
+                "brier": 0.1469402375862069
+              },
+              "stress": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.6847103448275862,
+                "bias": -0.14287586206896552,
+                "mae": 0.39190344827586204,
+                "brier": 0.18300242758620688
+              },
+              "bidAccess": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.8705448275862069,
+                "bias": 0.04295862068965517,
+                "mae": 0.2625448275862069,
+                "brier": 0.1518296027586207
+              },
+              "constant": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.5,
+                "bias": -0.3275862068965517,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.1426872770511296
+            }
+          }
+        },
+        "vs60": {
+          "bothFill": 317,
+          "onlyEarlier": 7,
+          "onlyHour": 1,
+          "bothMiss": 27
+        }
+      },
+      {
+        "delayMinutes": 60,
+        "groups": {
+          "all": {
+            "n": 352,
+            "fills": 318,
+            "stale": 34,
+            "excess": 0,
+            "unchangedBook": 275,
+            "support": {
+              "surge": {
+                "none": 2,
+                "oneOrTwo": 2,
+                "threeOrMore": 348
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 352
+              }
+            },
+            "surge": {
+              "n": 350,
+              "abstained": 2,
+              "fills": 317,
+              "observed": 0.9057142857142857,
+              "forecast": 0.7045331428571429,
+              "bias": -0.20118114285714286,
+              "mae": 0.3353285714285714,
+              "brier": 0.13573633937142857
+            },
+            "stress": {
+              "n": 350,
+              "abstained": 2,
+              "fills": 317,
+              "observed": 0.9057142857142857,
+              "forecast": 0.4796242857142857,
+              "bias": -0.42609,
+              "mae": 0.5135105714285715,
+              "brier": 0.27596223831428573
+            },
+            "bidAccess": {
+              "n": 352,
+              "abstained": 0,
+              "fills": 318,
+              "observed": 0.9034090909090909,
+              "forecast": 0.7350676136363636,
+              "bias": -0.16834147727272727,
+              "mae": 0.3166073863636364,
+              "brier": 0.13011478357954545
+            },
+            "matched": {
+              "n": 350,
+              "surge": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 317,
+                "observed": 0.9057142857142857,
+                "forecast": 0.7045331428571429,
+                "bias": -0.20118114285714286,
+                "mae": 0.3353285714285714,
+                "brier": 0.13573633937142857
+              },
+              "stress": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 317,
+                "observed": 0.9057142857142857,
+                "forecast": 0.4796242857142857,
+                "bias": -0.42609,
+                "mae": 0.5135105714285715,
+                "brier": 0.27596223831428573
+              },
+              "bidAccess": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 317,
+                "observed": 0.9057142857142857,
+                "forecast": 0.7347077142857142,
+                "bias": -0.17100657142857142,
+                "mae": 0.31528485714285714,
+                "brier": 0.1286343388857143
+              },
+              "constant": {
+                "n": 350,
+                "abstained": 0,
+                "fills": 317,
+                "observed": 0.9057142857142857,
+                "forecast": 0.5,
+                "bias": -0.4057142857142857,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.08539591836734693
+            },
+            "matchedSurgeThree": {
+              "n": 348,
+              "surge": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 315,
+                "observed": 0.9051724137931034,
+                "forecast": 0.7047511494252874,
+                "bias": -0.2004212643678161,
+                "mae": 0.3353396551724138,
+                "brier": 0.13587760821839082
+              },
+              "stress": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 315,
+                "observed": 0.9051724137931034,
+                "forecast": 0.4785497126436782,
+                "bias": -0.4266227011494253,
+                "mae": 0.5145456896551724,
+                "brier": 0.27690940313218393
+              },
+              "bidAccess": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 315,
+                "observed": 0.9051724137931034,
+                "forecast": 0.7343436781609195,
+                "bias": -0.1708287356321839,
+                "mae": 0.3159362068965517,
+                "brier": 0.129125958045977
+              },
+              "constant": {
+                "n": 348,
+                "abstained": 0,
+                "fills": 315,
+                "observed": 0.9051724137931034,
+                "forecast": 0.5,
+                "bias": -0.4051724137931034,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.08583531510107016
+            }
+          },
+          "ordinary": {
+            "n": 279,
+            "fills": 257,
+            "stale": 22,
+            "excess": 0,
+            "unchangedBook": 228,
+            "support": {
+              "surge": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 279
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 279
+              }
+            },
+            "surge": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 257,
+              "observed": 0.921146953405018,
+              "forecast": 0.7036168458781362,
+              "bias": -0.21753010752688173,
+              "mae": 0.3284620071684588,
+              "brier": 0.12728892849462364
+            },
+            "stress": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 257,
+              "observed": 0.921146953405018,
+              "forecast": 0.4873017921146953,
+              "bias": -0.4338451612903226,
+              "mae": 0.5062014336917563,
+              "brier": 0.26370525505376347
+            },
+            "bidAccess": {
+              "n": 279,
+              "abstained": 0,
+              "fills": 257,
+              "observed": 0.921146953405018,
+              "forecast": 0.7232849462365591,
+              "bias": -0.19786200716845878,
+              "mae": 0.31445197132616487,
+              "brier": 0.1223785382437276
+            },
+            "matched": {
+              "n": 279,
+              "surge": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 257,
+                "observed": 0.921146953405018,
+                "forecast": 0.7036168458781362,
+                "bias": -0.21753010752688173,
+                "mae": 0.3284620071684588,
+                "brier": 0.12728892849462364
+              },
+              "stress": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 257,
+                "observed": 0.921146953405018,
+                "forecast": 0.4873017921146953,
+                "bias": -0.4338451612903226,
+                "mae": 0.5062014336917563,
+                "brier": 0.26370525505376347
+              },
+              "bidAccess": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 257,
+                "observed": 0.921146953405018,
+                "forecast": 0.7232849462365591,
+                "bias": -0.19786200716845878,
+                "mae": 0.31445197132616487,
+                "brier": 0.1223785382437276
+              },
+              "constant": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 257,
+                "observed": 0.921146953405018,
+                "forecast": 0.5,
+                "bias": -0.4211469534050179,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.07263524363767167
+            },
+            "matchedSurgeThree": {
+              "n": 279,
+              "surge": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 257,
+                "observed": 0.921146953405018,
+                "forecast": 0.7036168458781362,
+                "bias": -0.21753010752688173,
+                "mae": 0.3284620071684588,
+                "brier": 0.12728892849462364
+              },
+              "stress": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 257,
+                "observed": 0.921146953405018,
+                "forecast": 0.4873017921146953,
+                "bias": -0.4338451612903226,
+                "mae": 0.5062014336917563,
+                "brier": 0.26370525505376347
+              },
+              "bidAccess": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 257,
+                "observed": 0.921146953405018,
+                "forecast": 0.7232849462365591,
+                "bias": -0.19786200716845878,
+                "mae": 0.31445197132616487,
+                "brier": 0.1223785382437276
+              },
+              "constant": {
+                "n": 279,
+                "abstained": 0,
+                "fills": 257,
+                "observed": 0.921146953405018,
+                "forecast": 0.5,
+                "bias": -0.4211469534050179,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.07263524363767167
+            }
+          },
+          "rapid": {
+            "n": 73,
+            "fills": 61,
+            "stale": 12,
+            "excess": 0,
+            "unchangedBook": 47,
+            "support": {
+              "surge": {
+                "none": 2,
+                "oneOrTwo": 2,
+                "threeOrMore": 69
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 73
+              }
+            },
+            "surge": {
+              "n": 71,
+              "abstained": 2,
+              "fills": 60,
+              "observed": 0.8450704225352113,
+              "forecast": 0.7081338028169014,
+              "bias": -0.13693661971830987,
+              "mae": 0.3623112676056338,
+              "brier": 0.1689310947887324
+            },
+            "stress": {
+              "n": 71,
+              "abstained": 2,
+              "fills": 60,
+              "observed": 0.8450704225352113,
+              "forecast": 0.4494549295774648,
+              "bias": -0.3956154929577465,
+              "mae": 0.5422323943661972,
+              "brier": 0.3241270035211268
+            },
+            "bidAccess": {
+              "n": 73,
+              "abstained": 0,
+              "fills": 61,
+              "observed": 0.8356164383561644,
+              "forecast": 0.7801,
+              "bias": -0.055516438356164384,
+              "mae": 0.32484520547945206,
+              "brier": 0.15968207739726029
+            },
+            "matched": {
+              "n": 71,
+              "surge": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 60,
+                "observed": 0.8450704225352113,
+                "forecast": 0.7081338028169014,
+                "bias": -0.13693661971830987,
+                "mae": 0.3623112676056338,
+                "brier": 0.1689310947887324
+              },
+              "stress": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 60,
+                "observed": 0.8450704225352113,
+                "forecast": 0.4494549295774648,
+                "bias": -0.3956154929577465,
+                "mae": 0.5422323943661972,
+                "brier": 0.3241270035211268
+              },
+              "bidAccess": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 60,
+                "observed": 0.8450704225352113,
+                "forecast": 0.7795943661971831,
+                "bias": -0.06547605633802817,
+                "mae": 0.31855774647887325,
+                "brier": 0.15321699211267606
+              },
+              "constant": {
+                "n": 71,
+                "abstained": 0,
+                "fills": 60,
+                "observed": 0.8450704225352113,
+                "forecast": 0.5,
+                "bias": -0.34507042253521125,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.13092640349137075
+            },
+            "matchedSurgeThree": {
+              "n": 69,
+              "surge": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 58,
+                "observed": 0.8405797101449275,
+                "forecast": 0.7093376811594203,
+                "bias": -0.13124202898550724,
+                "mae": 0.36314927536231884,
+                "brier": 0.1706057479710145
+              },
+              "stress": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 58,
+                "observed": 0.8405797101449275,
+                "forecast": 0.4431608695652174,
+                "bias": -0.39741884057971016,
+                "mae": 0.5482855072463768,
+                "brier": 0.3303000888405797
+              },
+              "bidAccess": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 58,
+                "observed": 0.8405797101449275,
+                "forecast": 0.7790594202898551,
+                "bias": -0.06152028985507246,
+                "mae": 0.3219376811594203,
+                "brier": 0.15640900333333332
+              },
+              "constant": {
+                "n": 69,
+                "abstained": 0,
+                "fills": 58,
+                "observed": 0.8405797101449275,
+                "forecast": 0.5,
+                "bias": -0.34057971014492755,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.13400546103759714
+            }
+          },
+          "rapidUp": {
+            "n": 41,
+            "fills": 34,
+            "stale": 7,
+            "excess": 0,
+            "unchangedBook": 27,
+            "support": {
+              "surge": {
+                "none": 1,
+                "oneOrTwo": 0,
+                "threeOrMore": 40
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 41
+              }
+            },
+            "surge": {
+              "n": 40,
+              "abstained": 1,
+              "fills": 34,
+              "observed": 0.85,
+              "forecast": 0.689025,
+              "bias": -0.160975,
+              "mae": 0.37548,
+              "brier": 0.176604967
+            },
+            "stress": {
+              "n": 40,
+              "abstained": 1,
+              "fills": 34,
+              "observed": 0.85,
+              "forecast": 0.3442375,
+              "bias": -0.5057625,
+              "mae": 0.6146775,
+              "brier": 0.40631451375
+            },
+            "bidAccess": {
+              "n": 41,
+              "abstained": 0,
+              "fills": 34,
+              "observed": 0.8292682926829268,
+              "forecast": 0.7465146341463414,
+              "bias": -0.08275365853658537,
+              "mae": 0.3548512195121951,
+              "brier": 0.17163212268292682
+            },
+            "matched": {
+              "n": 40,
+              "surge": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 34,
+                "observed": 0.85,
+                "forecast": 0.689025,
+                "bias": -0.160975,
+                "mae": 0.37548,
+                "brier": 0.176604967
+              },
+              "stress": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 34,
+                "observed": 0.85,
+                "forecast": 0.3442375,
+                "bias": -0.5057625,
+                "mae": 0.6146775,
+                "brier": 0.40631451375
+              },
+              "bidAccess": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 34,
+                "observed": 0.85,
+                "forecast": 0.744025,
+                "bias": -0.105975,
+                "mae": 0.34257,
+                "brier": 0.1580257955
+              },
+              "constant": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 34,
+                "observed": 0.85,
+                "forecast": 0.5,
+                "bias": -0.35,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.1275
+            },
+            "matchedSurgeThree": {
+              "n": 40,
+              "surge": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 34,
+                "observed": 0.85,
+                "forecast": 0.689025,
+                "bias": -0.160975,
+                "mae": 0.37548,
+                "brier": 0.176604967
+              },
+              "stress": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 34,
+                "observed": 0.85,
+                "forecast": 0.3442375,
+                "bias": -0.5057625,
+                "mae": 0.6146775,
+                "brier": 0.40631451375
+              },
+              "bidAccess": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 34,
+                "observed": 0.85,
+                "forecast": 0.744025,
+                "bias": -0.105975,
+                "mae": 0.34257,
+                "brier": 0.1580257955
+              },
+              "constant": {
+                "n": 40,
+                "abstained": 0,
+                "fills": 34,
+                "observed": 0.85,
+                "forecast": 0.5,
+                "bias": -0.35,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.1275
+            }
+          },
+          "rapidDown": {
+            "n": 32,
+            "fills": 27,
+            "stale": 5,
+            "excess": 0,
+            "unchangedBook": 20,
+            "support": {
+              "surge": {
+                "none": 1,
+                "oneOrTwo": 2,
+                "threeOrMore": 29
+              },
+              "bidAccess": {
+                "none": 0,
+                "oneOrTwo": 0,
+                "threeOrMore": 32
+              }
+            },
+            "surge": {
+              "n": 31,
+              "abstained": 1,
+              "fills": 26,
+              "observed": 0.8387096774193549,
+              "forecast": 0.7327903225806451,
+              "bias": -0.10591935483870968,
+              "mae": 0.3453193548387097,
+              "brier": 0.1590293241935484
+            },
+            "stress": {
+              "n": 31,
+              "abstained": 1,
+              "fills": 26,
+              "observed": 0.8387096774193549,
+              "forecast": 0.5852193548387097,
+              "bias": -0.2534903225806452,
+              "mae": 0.4487548387096774,
+              "brier": 0.21807860322580644
+            },
+            "bidAccess": {
+              "n": 32,
+              "abstained": 0,
+              "fills": 27,
+              "observed": 0.84375,
+              "forecast": 0.82313125,
+              "bias": -0.02061875,
+              "mae": 0.2864,
+              "brier": 0.144371081875
+            },
+            "matched": {
+              "n": 31,
+              "surge": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.7327903225806451,
+                "bias": -0.10591935483870968,
+                "mae": 0.3453193548387097,
+                "brier": 0.1590293241935484
+              },
+              "stress": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.5852193548387097,
+                "bias": -0.2534903225806452,
+                "mae": 0.4487548387096774,
+                "brier": 0.21807860322580644
+              },
+              "bidAccess": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.8254903225806451,
+                "bias": -0.013219354838709677,
+                "mae": 0.2875741935483871,
+                "brier": 0.14701208451612904
+              },
+              "constant": {
+                "n": 31,
+                "abstained": 0,
+                "fills": 26,
+                "observed": 0.8387096774193549,
+                "forecast": 0.5,
+                "bias": -0.3387096774193548,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.13527575442247658
+            },
+            "matchedSurgeThree": {
+              "n": 29,
+              "surge": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.7373551724137931,
+                "bias": -0.09023103448275863,
+                "mae": 0.34614137931034483,
+                "brier": 0.16233096310344827
+              },
+              "stress": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.5796068965517241,
+                "bias": -0.2479793103448276,
+                "mae": 0.4567103448275862,
+                "brier": 0.22545260620689656
+              },
+              "bidAccess": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.8273827586206897,
+                "bias": -0.00020344827586206895,
+                "mae": 0.2934793103448276,
+                "brier": 0.1541789451724138
+              },
+              "constant": {
+                "n": 29,
+                "abstained": 0,
+                "fills": 24,
+                "observed": 0.8275862068965517,
+                "forecast": 0.5,
+                "bias": -0.3275862068965517,
+                "mae": 0.5,
+                "brier": 0.25
+              },
+              "hindsightConstantBrier": 0.1426872770511296
+            }
+          }
+        },
+        "vs60": {
+          "bothFill": 318,
+          "onlyEarlier": 0,
+          "onlyHour": 0,
+          "bothMiss": 34
+        }
+      }
+    ],
+    "survival": {
+      "all": {
+        "count": 352,
+        "alwaysFilled": 314,
+        "alwaysMissed": 10,
+        "lostFill": 25,
+        "regainedFill": 4,
+        "patterns": {
+          "FFFF": 314,
+          "FFMM": 9,
+          "MMFF": 1,
+          "MFFF": 2,
+          "FFFM": 7,
+          "MMMM": 10,
+          "FMMM": 8,
+          "FMMF": 1
+        }
+      },
+      "rapid": {
+        "count": 73,
+        "alwaysFilled": 58,
+        "alwaysMissed": 2,
+        "lostFill": 11,
+        "regainedFill": 3,
+        "patterns": {
+          "FFFF": 58,
+          "MMFF": 1,
+          "MFFF": 1,
+          "FFFM": 4,
+          "MMMM": 2,
+          "FMMM": 5,
+          "FFMM": 1,
+          "FMMF": 1
+        }
+      },
+      "ordinary": {
+        "count": 279,
+        "alwaysFilled": 256,
+        "alwaysMissed": 8,
+        "lostFill": 14,
+        "regainedFill": 1,
+        "patterns": {
+          "FFFF": 256,
+          "FFMM": 8,
+          "MMMM": 8,
+          "FFFM": 3,
+          "FMMM": 3,
+          "MFFF": 1
+        }
+      }
+    }
+  }
+}

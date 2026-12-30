@@ -1,11 +1,6 @@
-import type { PageNames } from '@/consts';
-import { createAsyncComponent } from '@/router/lazy';
+import { VaultPageNames } from './consts';
 
-import { VaultComponents, VaultPageNames } from './consts';
-
-export const vaultLazyComponent = (name: VaultComponents) =>
-  createAsyncComponent(() => import(`@/modules/vault/components/${name}.vue`));
-
-export function isVaultPage(name: Nullable<string | VaultPageNames | PageNames>): boolean {
-  return Object.values(VaultPageNames).includes(name as VaultPageNames);
+/** Keep the vault menu item active across the vault list and detail pages. */
+export function isVaultPage(name: Nullable<string>): boolean {
+  return Object.values(VaultPageNames).some((page) => page === name);
 }

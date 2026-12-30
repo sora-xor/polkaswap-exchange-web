@@ -229,8 +229,10 @@ export interface DispatchErrorWithPostInfoTPostDispatchInfo extends Struct {
 }
 
 /** @name DispatchResultWithPostInfo */
-export interface DispatchResultWithPostInfo
-  extends Result<PostDispatchInfo, DispatchErrorWithPostInfoTPostDispatchInfo> {
+export interface DispatchResultWithPostInfo extends Result<
+  PostDispatchInfo,
+  DispatchErrorWithPostInfoTPostDispatchInfo
+> {
   readonly isErr: boolean;
   readonly asErr: DispatchErrorWithPostInfoTPostDispatchInfo;
   readonly isOk: boolean;

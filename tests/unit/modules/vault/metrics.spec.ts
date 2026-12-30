@@ -1,10 +1,10 @@
-import { FPNumber } from '@sora-substrate/math';
-import { VaultTypes } from '@sora-substrate/sdk/build/kensetsu/consts';
+import { FPNumber } from '@/lib/substrate/math';
+import { VaultTypes } from '@/lib/substrate/sdk/kensetsu/consts';
 import { describe, expect, it } from 'vitest';
 
 import { calculateVaultMetrics } from '@/modules/vault/utils/metrics';
 
-import type { Collateral, Vault } from '@sora-substrate/sdk/build/kensetsu/types';
+import type { Collateral, Vault } from '@/lib/substrate/sdk/kensetsu/types';
 
 const createVault = (overrides: Partial<Vault> = {}): Vault => ({
   id: 1,
@@ -39,21 +39,38 @@ const createCollateral = (overrides: Partial<Collateral> = {}): Collateral => ({
 });
 
 describe('calculateVaultMetrics', () => {
-  it('computes borrow availability and ratios for an opened vault', () => {
-    const vault = createVault();
-    const collateral = createCollateral();
+  it.each([
+    ['maxSafeDebt', '20'],
+    ['remainingCapacity', '22.5'],
+  ] as const)('computes available credit with tax on %s', (borrowTaxBasis, expected) => {
     const metrics = calculateVaultMetrics({
-      vault,
-      collateral,
+      vault: createVault(),
+      collateral: createCollateral(),
       averageCollateralPrice: FPNumber.ONE,
       borrowTax: 0.1,
+      borrowTaxBasis,
     });
 
-    expect(metrics.maxSafeDebt.toNumber()).toBeCloseTo(50);
-    expect(metrics.ltv?.toNumber()).toBeCloseTo(50);
-    expect(metrics.adjustedLtv?.toNumber()).toBeCloseTo(25);
-    expect(metrics.available.toNumber()).toBeCloseTo(20);
+    expect(metrics.maxSafeDebt.toString()).toBe('50');
+    expect(metrics.ltv?.toString()).toBe('50');
+    expect(metrics.adjustedLtv?.toString()).toBe('25');
+    expect(metrics.available.toString()).toBe(expected);
   });
+
+  it.each(['maxSafeDebt', 'remainingCapacity'] as const)(
+    'limits %s by the remaining hard cap and rounds down only after applying tax',
+    (borrowTaxBasis) => {
+      const metrics = calculateVaultMetrics({
+        vault: createVault(),
+        collateral: createCollateral({ debtSupply: new FPNumber('989.981') }),
+        averageCollateralPrice: FPNumber.ONE,
+        borrowTax: 0.1,
+        borrowTaxBasis,
+      });
+
+      expect(metrics.available.toString()).toBe('9.01');
+    }
+  );
 
   it('falls back to zeroed values when collateral data is missing', () => {
     const vault = createVault();

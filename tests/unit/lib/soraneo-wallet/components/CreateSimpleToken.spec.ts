@@ -1,15 +1,21 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ref, type Ref } from 'vue';
+
+import CreateSimpleToken from '@/lib/soraneo-wallet/src/components/CreateSimpleToken.vue';
+import type { useSimpleTokenForm } from '@/lib/soraneo-wallet/src/composables/useSimpleTokenForm';
+import { RouteNames, Step } from '@/lib/soraneo-wallet/src/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
 
 const navigate = vi.hoisted(() => vi.fn());
 const getCorrectSupply = vi.hoisted(() => vi.fn(() => '100'));
-const isXorSufficientForNextTx = vi.hoisted(() => vi.fn(() => false));
 const registerAssetMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@/stores/wallet', () => ({
   useWalletStore: () => ({
+    networkFees: { RegisterAsset: '1' },
+    accountAssetsAddressTable: { [XOR.address]: { balance: { transferable: '2' } } },
+    address: 'alice',
+    soraNetwork: 'test',
     isConfirmTxDialogDisabled: false,
     navigate,
   }),
@@ -18,96 +24,101 @@ vi.mock('@/stores/wallet', () => ({
 vi.mock('@/lib/soraneo-wallet/src/composables/useTransaction', () => ({
   useTransaction: () => ({
     t: (key: string) => key,
-    withNotifications: vi.fn((handler: () => Promise<unknown>) => handler()),
+    withNotifications: async (handler: () => Promise<void>) => {
+      await handler();
+      return { submitted: true };
+    },
     loading: ref(false),
   }),
 }));
 
 vi.mock('@/lib/soraneo-wallet/src/composables/useNumberFormatter', () => ({
-  useNumberFormatter: () => ({
-    formatStringValue: vi.fn((value: string) => value),
-    getCorrectSupply,
-    getFPNumberFromCodec: vi.fn((value: string) => FPNumber.fromCodecValue(value, 18)),
-  }),
+  useNumberFormatter: () => ({ getCorrectSupply }),
 }));
 
 vi.mock('@/lib/soraneo-wallet/src/composables/useNetworkFeeWarning', () => ({
-  useNetworkFeeWarning: () => ({
-    allowFeePopup: ref(true),
-    networkFees: ref({ RegisterAsset: '1' }),
-    isXorSufficientForNextTx,
-  }),
+  useNetworkFeeWarning: () => ({ allowFeePopup: ref(true), isXorSufficientForNextTx: () => false }),
 }));
 
 vi.mock('@/lib/soraneo-wallet/src/api', () => ({
-  api: {
-    assets: {
-      accountAssets: [
-        {
-          address: XOR.address,
-          balance: { transferable: '2' },
-          decimals: 18,
-        },
-      ],
-      register: registerAssetMock,
-    },
-  },
+  api: { address: 'alice', assets: { register: registerAssetMock } },
 }));
 
-import CreateSimpleToken from '@/lib/soraneo-wallet/src/components/CreateSimpleToken.vue';
-import { RouteNames, Step } from '@/lib/soraneo-wallet/src/consts';
+type WalletForm = ReturnType<typeof useSimpleTokenForm>['fields'] & {
+  showFee: Ref<boolean>;
+  isCreateDisabled: Ref<boolean>;
+  onCreate(): Promise<void>;
+  onConfirm(): Promise<void>;
+  confirmNextTxFailure(): void;
+};
+
+/** Start the wallet at a specific step with a valid, editable draft. */
+function setupForm(step: Step) {
+  const emit = vi.fn();
+  const { setup } = CreateSimpleToken as unknown as { setup(props: { step: Step }, ctx: unknown): WalletForm };
+  const state = setup({ step }, { emit, expose: vi.fn() });
+  state.tokenSymbol.value = 'TKN';
+  state.tokenName.value = ' Token ';
+  state.tokenSupply.value = '100';
+  return { emit, state };
+}
 
 describe('Wallet CreateSimpleToken', () => {
-  it('routes through the fee warning step when the next transaction would fail the fee check', async () => {
-    const emit = vi.fn();
-    const state = (CreateSimpleToken as any).setup(
-      { step: Step.CreateSimpleToken },
-      { attrs: {}, emit, expose: vi.fn(), slots: {} }
-    );
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
-    state.tokenSymbol.value = 'TKN';
-    state.tokenSupply.value = '100';
-    state.tokenName.value = 'Token';
-
+  it('normalizes the supply before showing the fee warning', async () => {
+    const { emit, state } = setupForm(Step.CreateSimpleToken);
+    state.tokenSupply.value = '100.00';
     await state.onCreate();
 
-    expect(getCorrectSupply).toHaveBeenCalledWith('100', 18);
+    expect(getCorrectSupply).toHaveBeenCalledExactlyOnceWith('100.00', 18);
     expect(state.tokenSupply.value).toBe('100');
     expect(state.showFee.value).toBe(false);
-    expect(emit).toHaveBeenNthCalledWith(1, 'showTabs');
-    expect(emit).toHaveBeenNthCalledWith(2, 'showHeader');
-    expect(emit).toHaveBeenNthCalledWith(3, 'stepChange', Step.Warn);
+    expect(emit.mock.calls).toEqual([['showTabs'], ['showHeader'], ['stepChange', Step.Warn]]);
+    expect(registerAssetMock).not.toHaveBeenCalled();
   });
 
   it('restores the confirm step after the fee warning acknowledgment', () => {
-    const emit = vi.fn();
-    const state = (CreateSimpleToken as any).setup(
-      { step: Step.Warn },
-      { attrs: {}, emit, expose: vi.fn(), slots: {} }
-    );
-
+    const { emit, state } = setupForm(Step.Warn);
     state.showFee.value = false;
     state.confirmNextTxFailure();
 
     expect(state.showFee.value).toBe(true);
-    expect(emit).toHaveBeenNthCalledWith(1, 'showHeader');
-    expect(emit).toHaveBeenNthCalledWith(2, 'stepChange', Step.ConfirmSimpleToken);
+    expect(emit.mock.calls).toEqual([['showHeader'], ['stepChange', Step.ConfirmSimpleToken]]);
   });
 
-  it('navigates back to wallet after confirming token creation through the wallet store boundary', async () => {
-    const emit = vi.fn();
-    const state = (CreateSimpleToken as any).setup(
-      { step: Step.ConfirmSimpleToken },
-      { attrs: {}, emit, expose: vi.fn(), slots: {} }
-    );
-
-    state.tokenSymbol.value = 'TKN';
-    state.tokenSupply.value = '100';
-    state.tokenName.value = 'Token';
-
+  it('registers the reviewed supply unchanged and returns to the wallet', async () => {
+    const { state } = setupForm(Step.ConfirmSimpleToken);
     await state.onConfirm();
 
-    expect(registerAssetMock).toHaveBeenCalledWith('TKN', 'Token', '100', false);
+    expect(getCorrectSupply).not.toHaveBeenCalled();
+    expect(registerAssetMock).toHaveBeenCalledExactlyOnceWith('TKN', 'Token', '100', false);
     expect(navigate).toHaveBeenCalledWith({ name: RouteNames.Wallet });
   });
+
+  it('keeps the newer draft open when the supply flag changes during registration', async () => {
+    const { state } = setupForm(Step.ConfirmSimpleToken);
+    const pending = state.onConfirm();
+    state.extensibleSupply.value = true;
+    await pending;
+
+    expect(registerAssetMock).toHaveBeenCalledExactlyOnceWith('TKN', 'Token', '100', false);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it.each(['-1', '0', '1e3', '1.0000000000000000001'])(
+    'blocks invalid supply %s before review and signing',
+    async (input) => {
+      const { emit, state } = setupForm(Step.CreateSimpleToken);
+      state.tokenSupply.value = input;
+      expect(state.isCreateDisabled.value).toBe(true);
+      await state.onCreate();
+      await state.onConfirm();
+      expect(getCorrectSupply).not.toHaveBeenCalled();
+      expect(emit).not.toHaveBeenCalled();
+      expect(registerAssetMock).not.toHaveBeenCalled();
+    }
+  );
 });

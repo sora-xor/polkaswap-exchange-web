@@ -26,23 +26,36 @@ export function createAppShellBrowserEffects({
   showErrorLocalStorageExceed,
   closeMenu,
 }: BrowserEffectsOptions) {
-  let orientationListenerActive = false;
+  let pendingStorageCheck: FnWithoutArgs | undefined;
 
+  /** Check the final usage once per burst of SDK writes, before the next paint. */
   const handleLocalStorageChange = (): void => {
-    const usagePercentage = calculateStorageUsagePercentage();
-    if (usagePercentage >= LOCAL_STORAGE_LIMIT_PERCENTAGE) {
-      showErrorLocalStorageExceed.value = true;
-    }
+    if (pendingStorageCheck || showErrorLocalStorageExceed.value) return;
+
+    const check = (): void => {
+      if (pendingStorageCheck !== check) return;
+      pendingStorageCheck = undefined;
+      if (calculateStorageUsagePercentage() >= LOCAL_STORAGE_LIMIT_PERCENTAGE) {
+        showErrorLocalStorageExceed.value = true;
+      }
+    };
+    pendingStorageCheck = check;
+    queueMicrotask(check);
   };
 
   const setResponsiveClass = (): void => {
     closeMenu();
     settingsStore.setScreenBreakpointClass(window.innerWidth);
-    syncOrientationSubscription();
+    updateOrientation();
   };
 
   /** Layout orientation follows the viewport, which can differ from the physical display. */
-  const handleOrientationChange = (): void => {
+  const updateOrientation = (): void => {
+    if (window.innerWidth > Breakpoint.LargeMobile) {
+      settingsStore.hideOrientationWarning();
+      return;
+    }
+
     const isLandscape =
       typeof window.matchMedia === 'function'
         ? window.matchMedia('(orientation: landscape)').matches
@@ -60,68 +73,21 @@ export function createAppShellBrowserEffects({
     }
   };
 
-  const subscribeOnLocalStorage = (): void => {
+  /** Keep orientation and breakpoint updates on the same resize listener. */
+  const start = (): void => {
     window.addEventListener('localStorageUpdated', handleLocalStorageChange);
-  };
-
-  const unsubscribeFromLocalStorage = (): void => {
-    window.removeEventListener('localStorageUpdated', handleLocalStorageChange);
-  };
-
-  const subscribeOnScreenSize = (): void => {
     window.addEventListener('resize', setResponsiveClass);
-  };
-
-  const unsubscribeFromScreenSize = (): void => {
-    window.removeEventListener('resize', setResponsiveClass);
-  };
-
-  const detachOrientationListener = (): void => {
-    if (orientationListenerActive) {
-      window.removeEventListener('resize', handleOrientationChange);
-    }
-    orientationListenerActive = false;
-  };
-
-  function syncOrientationSubscription(): void {
-    if (window.innerWidth > Breakpoint.LargeMobile) {
-      detachOrientationListener();
-      settingsStore.hideOrientationWarning();
-      return;
-    }
-
-    if (!orientationListenerActive) {
-      window.addEventListener('resize', handleOrientationChange);
-      orientationListenerActive = true;
-    }
-    handleOrientationChange();
-  }
-
-  const subscribeOnScreenOrientation = (): void => {
-    syncOrientationSubscription();
-  };
-
-  const unsubscribeFromScreenOrientation = (): void => {
-    detachOrientationListener();
-  };
-
-  const subscribeOnKeyboard = (): void => {
     window.addEventListener('keydown', handleGlobalKeydown);
+    updateOrientation();
   };
 
-  const unsubscribeFromKeyboard = (): void => {
+  /** Detach the listeners and invalidate the queued check even if the shell restarts immediately. */
+  const stop = (): void => {
+    pendingStorageCheck = undefined;
+    window.removeEventListener('localStorageUpdated', handleLocalStorageChange);
+    window.removeEventListener('resize', setResponsiveClass);
     window.removeEventListener('keydown', handleGlobalKeydown);
   };
 
-  return {
-    setResponsiveClass,
-    subscribeOnLocalStorage,
-    unsubscribeFromLocalStorage,
-    subscribeOnScreenSize,
-    unsubscribeFromScreenSize,
-    subscribeOnScreenOrientation,
-    unsubscribeFromScreenOrientation,
-    subscribeOnKeyboard,
-    unsubscribeFromKeyboard,
-  };
+  return { setResponsiveClass, start, stop };
 }

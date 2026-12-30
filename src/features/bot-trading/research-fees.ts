@@ -69,6 +69,9 @@ export interface ResearchFeeSettings {
   slippagePercent: string;
 }
 
+/** A single fee read for the market selected by the historical study. */
+export type StudyFeeRead = (bot: BotDefinition, settings: ResearchFeeSettings) => Promise<ResearchFeeSnapshot>;
+
 /** Historical simulations may use explicitly dated finalized state; live setup remains strict by default. */
 export interface ResearchFeeOptions {
   allowHistoricalFinalizedState?: boolean;
@@ -373,13 +376,15 @@ async function normalizeRouteFees(bot: BotDefinition, quote: FeeQuote, amountIn:
 /** Fresh, bounded, account-independent fee observation. No synthetic values or cached fee fallback. */
 export function createResearchFeeLoader(deps: ResearchFeeDependencies = { context: readFeeContext, now: Date.now }) {
   let generation = 0;
-  return {
-    /** Load the selected pair and tested notional, discarding late results after cancellation. */
-    async load(
+
+  /** Both study and ordinary requests quote the same selected pair and tested notional. */
+  const loadWith =
+    (readContext: ResearchFeeDependencies['context']) =>
+    async (
       bot: BotDefinition,
       settings: ResearchFeeSettings,
       options: ResearchFeeOptions = {}
-    ): Promise<ResearchFeeSnapshot> {
+    ): Promise<ResearchFeeSnapshot> => {
       const version = generation;
       const startedAt = deps.now();
       const monotonicStart = performance.now();
@@ -393,15 +398,13 @@ export function createResearchFeeLoader(deps: ResearchFeeDependencies = { contex
       try {
         return await Promise.race([
           (async () => {
-            const context = await deps.context(options.allowHistoricalFinalizedState === true);
+            const context = await readContext(options.allowHistoricalFinalizedState === true);
             if (version !== generation) throw new Error('bots.errors.stale');
             const quote = await context.quote(bot, amountCodec);
             const priceImpactPercent = observedPriceImpact(quote);
             const minimum = new FPNumber(fromCodec(quote.amountOutCodec, bot.assetOut.decimals), 36)
               .mul(new FPNumber('1', 36).sub(decimalRatio(slippage, new FPNumber('100', 36))))
               .value.toFixed(bot.assetOut.decimals, 1);
-            const feeCodec = await context.networkFee(bot, quote, amountCodec, toCodec(minimum, bot.assetOut.decimals));
-            if (codec(feeCodec) === 0n) throw new Error('bots.errors.quote');
             const { routeFees, swapFeePercent } = await normalizeRouteFees(bot, quote, bot.strategy.amount, context);
             const sellAmountIn = fromCodec(quote.amountOutCodec, bot.assetOut.decimals);
             const reverseBot: BotDefinition = {
@@ -410,7 +413,12 @@ export function createResearchFeeLoader(deps: ResearchFeeDependencies = { contex
               assetOut: bot.assetIn,
               strategy: { ...bot.strategy, amount: sellAmountIn },
             };
-            const sellQuote = await context.quote(reverseBot, quote.amountOutCodec);
+            // The reverse notional depends on the verified output, independently of the fee estimate.
+            const [feeCodec, sellQuote] = await Promise.all([
+              context.networkFee(bot, quote, amountCodec, toCodec(minimum, bot.assetOut.decimals)),
+              context.quote(reverseBot, quote.amountOutCodec),
+            ]);
+            if (codec(feeCodec) === 0n) throw new Error('bots.errors.quote');
             const sellPriceImpactPercent = observedPriceImpact(sellQuote);
             const sellMinimum = new FPNumber(fromCodec(sellQuote.amountOutCodec, bot.assetIn.decimals), 36)
               .mul(new FPNumber('1', 36).sub(decimalRatio(slippage, new FPNumber('100', 36))))
@@ -465,6 +473,51 @@ export function createResearchFeeLoader(deps: ResearchFeeDependencies = { contex
       } finally {
         if (timer !== undefined) clearTimeout(timer);
       }
+    };
+
+  return {
+    load: loadWith(deps.context),
+    /** Overlap a strict finalized state read with the first study. Quotes wait for the ranked market. */
+    prepareStudyFees(): StudyFeeRead {
+      const version = generation;
+      const startedAt = deps.now();
+      const started = performance.now();
+      // History can fail or the page can close before anyone consumes this promise.
+      const pending = deps.context(false).catch(() => null);
+      let consumed = false;
+      return loadWith(async () => {
+        if (consumed || version !== generation) throw new Error('bots.errors.stale');
+        consumed = true;
+        const remaining = FEE_TIMEOUT_MS - (performance.now() - started);
+        if (remaining <= 0) throw new Error('bots.errors.stale');
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+        let context: FeeContext | null;
+        try {
+          context = await Promise.race([
+            pending,
+            new Promise<null>((resolve) => {
+              timeout = setTimeout(() => resolve(null), remaining);
+            }),
+          ]);
+        } finally {
+          if (timeout !== undefined) clearTimeout(timeout);
+        }
+        const now = deps.now();
+        if (
+          !context ||
+          version !== generation ||
+          now < startedAt ||
+          performance.now() - started > FEE_TIMEOUT_MS ||
+          context.finalizedAt === undefined ||
+          !Number.isSafeInteger(context.finalizedAt) ||
+          context.finalizedAt <= 0 ||
+          context.finalizedAt > now + 30_000 ||
+          now - context.finalizedAt > FEE_VALIDITY_MS
+        )
+          throw new Error('bots.errors.stale');
+        context.assertCurrent();
+        return context;
+      });
     },
     /** Prevent pending results from reaching a disposed or reset workspace. */
     clear(): void {

@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { LiquiditySourceTypes, type QuotePayload } from '@/lib/substrate/liquidity-proxy';
+import { FPNumber } from '@/lib/substrate/math';
+import { TBCD, XOR, XST } from '@/lib/substrate/sdk/assets/consts';
 import { getBestResult, SwapModule } from '@/lib/substrate/sdk/swap';
+import { calcFiatDifference } from '@/utils/swap';
 
 describe('swap getBestResult', () => {
   it('selects the best result when DexId.XOR is absent from the candidate set', () => {
@@ -11,6 +15,36 @@ describe('swap getBestResult', () => {
 
     expect(result.dexId).toBe(2);
     expect(result.result.amount).toBe('200');
+  });
+});
+
+describe('SwapModule price impact', () => {
+  it('isolates trade size from the LP fee included in the XOR → TBCD route value change', () => {
+    const swap = new SwapModule({
+      dex: { getBaseAssetId: () => XOR.address, getSyntheticBaseAssetId: () => XST.address },
+    } as never);
+    const base = new FPNumber('59.4', XOR.decimals);
+    const target = new FPNumber('3.992590654572765311', TBCD.decimals);
+    const pool = { base: base.toCodecString(), target: target.toCodecString(), chameleon: '0' };
+    const payload: Partial<QuotePayload> = {
+      enabledAssets: { tbc: [], xst: {} },
+      lockedSources: [],
+      reserves: { xyk: { [TBCD.address]: pool }, tbc: {}, orderBook: {} },
+    };
+    const result = swap.getResult(XOR.address, TBCD.address, '1', false, payload as QuotePayload, [
+      LiquiditySourceTypes.XYKPool,
+    ]);
+    const output = FPNumber.fromCodecValue(result.amount, TBCD.decimals);
+
+    expect(result.fee).toBe(new FPNumber('0.006', XOR.decimals).toCodecString());
+    expect(output.toString()).toBe('0.065712407037873443');
+    expect(swap.getPriceImpact(XOR, TBCD, '1', output.toString(), result.amountWithoutImpact!, false)).toBe('-1.65');
+
+    // Match the fiat price ratio to the pool spot rate so only the LP fee separates these percentages.
+    const xorUsd = new FPNumber('4.1');
+    const tbcdUsd = xorUsd.mul(base).div(target);
+    const leg = result.distribution![0][0];
+    expect(calcFiatDifference(leg.income.mul(xorUsd), leg.outcome.mul(tbcdUsd))?.toFixed(2)).toBe('-2.24');
   });
 });
 

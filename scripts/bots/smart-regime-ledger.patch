@@ -1,0 +1,48 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -29,7 +29,7 @@
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
+ import { selectMargin } from '@/../scripts/bots/smart-margin-rule';
+-import { waitOpening, waitTiming } from '@/../scripts/bots/smart-wait-rule';
++import { regimeBid, regimeChoice } from '@/../scripts/bots/smart-regime-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+ import { type TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+@@ -2307,13 +2307,13 @@
+           const qualify = (q: bigint, priced: NonNullable<typeof ceiling>, sizeLimit: bigint) => {
+             const smart = priced.smart;
+             if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint' || !clockRisk) return;
+-            return waitOpening({
++            return regimeBid({
+               at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap: sizeLimit,
+               costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
+-            }, xs, trailing, clockRisk);
++            }, xs, trailing, clockRisk, terms, cap);
+           };
+-          let opening: ReturnType<typeof waitOpening>;
+-          let reference: ReturnType<typeof waitOpening>;
++          let opening: ReturnType<typeof regimeBid>;
++          let reference: ReturnType<typeof regimeBid>;
+           if (explore && clockRisk && cap < normalCap) {
+             const uncut = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, normalCap);
+             for (const q of uncut) {
+@@ -2360,7 +2360,17 @@
+             }
+           }
+           if (explore && checked && opening?.admitted) {
+-            opening = waitTiming(opening, xs, trailing, terms);
++            const pricedAgain = (q: bigint) => {
++              if (q > cap || q >= amount) return;
++              const repriced = checkBuy(q);
++              if (!repriced || repriced.out <= 0n) return;
++              return qualify(q, repriced, cap);
++            };
++            opening = regimeChoice(opening, xs, trailing, terms, initialOrder, regime.tailBps,
++              guard.impactBps > guard.limitBps, pricedAgain);
++            amount = BigInt(opening.input);
++            checked = checkBuy(amount);
++            if (!checked || checked.out !== BigInt(opening.minimum)) throw new Error('Regime quote changed');
+             if (!opening.admitted) checked = undefined;
+           }
+           if (opening) scenario?.observePatience?.(opening);

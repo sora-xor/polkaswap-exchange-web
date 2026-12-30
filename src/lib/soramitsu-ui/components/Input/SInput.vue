@@ -1,70 +1,20 @@
 <script setup lang="ts">
-import { computed, useAttrs, ref, watch } from 'vue';
+import { computed } from 'vue';
 
-defineOptions({
-  name: 'SInput',
-  inheritAttrs: false,
+import { useInput, type InputEvents, type InputProps } from './useInput';
+
+defineOptions({ name: 'SInput', inheritAttrs: false });
+
+const props = withDefaults(defineProps<InputProps & { prefix?: string; suffix?: string; clearable?: boolean }>(), {
+  type: 'text',
+  placeholder: '',
+  prefix: '',
+  suffix: '',
 });
-
-const props = withDefaults(
-  defineProps<{
-    modelValue?: string | number | null;
-    value?: string | number | null;
-    type?: string;
-    placeholder?: string;
-    disabled?: boolean;
-    readonly?: boolean;
-    prefix?: string;
-    suffix?: string;
-    maxlength?: number | string;
-    minlength?: number | string;
-    tabindex?: number | string;
-    autocomplete?: string;
-    clearable?: boolean;
-  }>(),
-  {
-    modelValue: undefined,
-    value: undefined,
-    type: 'text',
-    placeholder: '',
-    disabled: false,
-    readonly: false,
-    prefix: '',
-    suffix: '',
-    maxlength: undefined,
-    minlength: undefined,
-    tabindex: undefined,
-    autocomplete: undefined,
-    clearable: false,
-  }
-);
-
-const emit = defineEmits<{
-  (event: 'update:modelValue', value: string): void;
-  (event: 'change', value: string): void;
-  (event: 'focus', value: FocusEvent): void;
-  (event: 'blur', value: FocusEvent): void;
-}>();
-
-const attrs = useAttrs();
-const inputRef = ref<HTMLInputElement | HTMLTextAreaElement | null>(null);
-const internalValue = ref('');
-
-const hasModelValue = computed(() => props.modelValue !== undefined);
-
-const controlledValue = computed(() => {
-  const source = hasModelValue.value ? props.modelValue : props.value;
-  return source === null || source === undefined ? '' : String(source);
-});
-
-watch(
-  controlledValue,
-  (value) => {
-    internalValue.value = value;
-  },
-  { immediate: true }
-);
-
+const emit = defineEmits<InputEvents>();
+const { inputRef, draft, nativeAttrs, updateValue, handleInput, handleChange, focus, blur } = useInput<
+  HTMLInputElement | HTMLTextAreaElement
+>(props, emit);
 const isTextarea = computed(() => props.type === 'textarea');
 
 const normalizedIconClass = (icon: string): string => {
@@ -74,60 +24,20 @@ const normalizedIconClass = (icon: string): string => {
   return `s-icon-${icon}`;
 };
 
-const rootClasses = computed(() => [
-  's-input',
-  attrs.class,
-  {
-    'is-disabled': props.disabled,
-    'is-readonly': props.readonly,
-    's-input-textarea': isTextarea.value,
-  },
-]);
-
-const rootStyle = computed(() => attrs.style);
-
-const passThroughAttrs = computed(() => {
-  const { class: _class, style: _style, ...rest } = attrs;
-  return rest;
-});
-
-function updateValue(value: string): void {
-  internalValue.value = value;
-  emit('update:modelValue', value);
-}
-
-function handleInput(event: Event): void {
-  const target = event.target as HTMLInputElement | HTMLTextAreaElement;
-  updateValue(target.value);
-}
-
-function handleChange(event: Event): void {
-  const target = event.target as HTMLInputElement | HTMLTextAreaElement;
-  emit('change', target.value);
-}
-
 function clearValue(): void {
   if (props.disabled || props.readonly) return;
   updateValue('');
 }
 
-function focus(): void {
-  inputRef.value?.focus();
-}
-
-function blur(): void {
-  inputRef.value?.blur();
-}
-
-defineExpose({
-  focus,
-  blur,
-  inputRef,
-});
+defineExpose({ focus, blur, inputRef });
 </script>
 
 <template>
-  <div :class="rootClasses" :style="rootStyle">
+  <div
+    class="s-input"
+    :class="[$attrs.class, { 'is-disabled': disabled, 'is-readonly': props.readonly, 's-input-textarea': isTextarea }]"
+    :style="$attrs.style"
+  >
     <div class="s-input__content">
       <span v-if="$slots.left" class="s-input__left">
         <slot name="left" />
@@ -140,38 +50,14 @@ defineExpose({
       </span>
 
       <div class="s-input__input" :class="isTextarea ? 'el-textarea' : 'el-input'">
-        <textarea
-          v-if="isTextarea"
+        <component
+          :is="isTextarea ? 'textarea' : 'input'"
           ref="inputRef"
-          :value="internalValue"
-          class="el-textarea__inner"
+          :value="draft"
+          :class="isTextarea ? 'el-textarea__inner' : 'el-input__inner'"
+          :type="isTextarea ? undefined : type"
           :placeholder="placeholder"
-          :disabled="disabled"
-          :readonly="props.readonly"
-          :maxlength="maxlength"
-          :minlength="minlength"
-          :tabindex="tabindex"
-          :autocomplete="autocomplete"
-          v-bind="passThroughAttrs"
-          @input="handleInput"
-          @change="handleChange"
-          @focus="emit('focus', $event)"
-          @blur="emit('blur', $event)"
-        />
-        <input
-          v-else
-          ref="inputRef"
-          :value="internalValue"
-          class="el-input__inner"
-          :type="type"
-          :placeholder="placeholder"
-          :disabled="disabled"
-          :readonly="props.readonly"
-          :maxlength="maxlength"
-          :minlength="minlength"
-          :tabindex="tabindex"
-          :autocomplete="autocomplete"
-          v-bind="passThroughAttrs"
+          v-bind="nativeAttrs"
           @input="handleInput"
           @change="handleChange"
           @focus="emit('focus', $event)"
@@ -186,7 +72,7 @@ defineExpose({
       </span>
 
       <button
-        v-if="clearable && internalValue"
+        v-if="clearable && draft"
         class="s-input__clear"
         type="button"
         :disabled="disabled || props.readonly"

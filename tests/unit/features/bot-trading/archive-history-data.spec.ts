@@ -12,7 +12,8 @@ import { parseBotPrice } from '@/features/bot-trading/engine';
 import { botFixture } from './fixtures';
 
 // The global wallet stubs use short ids such as "xor"; validate the shipped chain ids here.
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
   VAL: { address: '0x0200040000000000000000000000000000000000000000000000000000000000', symbol: 'VAL', decimals: 18 },
   PSWAP: {
@@ -48,38 +49,36 @@ describe('bundled real SORA archive observations', () => {
     const suggest = vi.fn().mockRejectedValue(new Error('verified history reached the assistant'));
     const client = { suggest } as unknown as BotAiClient;
     // Fees are synthetic provider fixtures; this test's real evidence is the bundled history only.
-    const loadFees = vi.fn(
-      async (draft: BotDefinition): Promise<ResearchFeeSnapshot> => ({
-        networkFeeXor: '0.0001',
-        priceImpactPercent: '0',
-        sellPriceImpactPercent: '0',
-        networkFeeCodec: toCodec('0.0001', XOR.decimals),
-        swapFeePercent: '0.1',
-        sellNetworkFeeXor: '0.0001',
-        sellNetworkFeeCodec: toCodec('0.0001', XOR.decimals),
-        sellSwapFeePercent: '0.1',
-        queriedAt: data.endAt,
-        finalizedAt: data.endAt,
-        expiresAt: data.endAt + 300_000,
-        blockNumber: 123,
-        blockHash: `0x${'2'.repeat(64)}`,
-        genesisHash: options.genesisHash,
-        endpoint: 'wss://test.example',
-        denominator: options.currentDenominator,
-        amountIn: draft.strategy.amount,
-        amountOut: '1',
-        sellAmountIn: '1',
-        sellAmountOut: draft.strategy.amount,
-        assetInAddress: draft.assetIn.address,
-        assetOutAddress: draft.assetOut.address,
-        dexId: 0,
-        route: [],
-        routeFees: [],
-        sellDexId: 0,
-        sellRoute: [],
-        sellRouteFees: [],
-      })
-    );
+    const loadFees = vi.fn(async (draft: BotDefinition): Promise<ResearchFeeSnapshot> => ({
+      networkFeeXor: '0.0001',
+      priceImpactPercent: '0',
+      sellPriceImpactPercent: '0',
+      networkFeeCodec: toCodec('0.0001', XOR.decimals),
+      swapFeePercent: '0.1',
+      sellNetworkFeeXor: '0.0001',
+      sellNetworkFeeCodec: toCodec('0.0001', XOR.decimals),
+      sellSwapFeePercent: '0.1',
+      queriedAt: data.endAt,
+      finalizedAt: data.endAt,
+      expiresAt: data.endAt + 300_000,
+      blockNumber: 123,
+      blockHash: `0x${'2'.repeat(64)}`,
+      genesisHash: options.genesisHash,
+      endpoint: 'wss://test.example',
+      denominator: options.currentDenominator,
+      amountIn: draft.strategy.amount,
+      amountOut: '1',
+      sellAmountIn: '1',
+      sellAmountOut: draft.strategy.amount,
+      assetInAddress: draft.assetIn.address,
+      assetOutAddress: draft.assetOut.address,
+      dexId: 0,
+      route: [],
+      routeFees: [],
+      sellDexId: 0,
+      sellRoute: [],
+      sellRouteFees: [],
+    }));
     const research = createAutopilotResearch({
       loadHistory: async (_bot, settings) => {
         expect(settings.historyEndAt).toBe(data.endAt);

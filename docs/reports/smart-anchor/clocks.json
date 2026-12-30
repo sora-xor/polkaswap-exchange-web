@@ -1,0 +1,1902 @@
+[
+  {
+    "period": 6,
+    "invert": false,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 28,
+      "losingTrips": 0,
+      "open": 0,
+      "cashLoss": 1,
+      "markedLoss": 1,
+      "failed": 8,
+      "pending": 0,
+      "totalFeesXor": "3.834553848246156235",
+      "meanCashXor": "0.187058745997560609",
+      "meanMarkedXor": "0.187058745997560609",
+      "meanMarkedPerAcceptedXor": "0.261882244396584853",
+      "meanCashPerAcceptedXor": "0.261882244396584853",
+      "meanDrawdownBps": 259.07142857142856,
+      "worstDrawdownBps": 587
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 20,
+      "losingTrips": 0,
+      "open": 0,
+      "cashLoss": 0,
+      "markedLoss": 0,
+      "failed": 5,
+      "pending": 0,
+      "totalFeesXor": "2.669679713393326754",
+      "meanCashXor": "0.190004331933659977",
+      "meanMarkedXor": "0.190004331933659977",
+      "meanMarkedPerAcceptedXor": "0.266006064707123968",
+      "meanCashPerAcceptedXor": "0.266006064707123968",
+      "meanDrawdownBps": 208,
+      "worstDrawdownBps": 587
+    },
+    "delta": {
+      "meanCashXor": "0.002945585936099367",
+      "meanMarkedXor": "0.002945585936099367",
+      "cash": {
+        "wins": 2,
+        "ties": 8,
+        "losses": 4,
+        "leaveOneOutMinXor": "-0.004521723806485859",
+        "leaveOneOutMaxXor": "0.005684436456210733"
+      },
+      "marked": {
+        "wins": 2,
+        "ties": 8,
+        "losses": 4,
+        "leaveOneOutMinXor": "-0.004521723806485859",
+        "leaveOneOutMaxXor": "0.005684436456210733"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.014769035208073493",
+        "markedDeltaXor": "-0.014769035208073493",
+        "drawdownDeltaBps": -200,
+        "failuresDelta": -1,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.006740815504213482",
+        "markedDeltaXor": "-0.006740815504213482",
+        "drawdownDeltaBps": -2,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.032659470825348394",
+        "markedDeltaXor": "-0.032659470825348394",
+        "drawdownDeltaBps": -259,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.015782626404790632",
+        "markedDeltaXor": "0.015782626404790632",
+        "drawdownDeltaBps": -250,
+        "failuresDelta": -1,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.020395714351471442",
+        "markedDeltaXor": "-0.020395714351471442",
+        "drawdownDeltaBps": -4,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      }
+    ]
+  },
+  {
+    "period": 6,
+    "invert": true,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 12,
+      "losingTrips": 0,
+      "open": 2,
+      "cashLoss": 6,
+      "markedLoss": 6,
+      "failed": 7,
+      "pending": 0,
+      "totalFeesXor": "1.994089582649639976",
+      "meanCashXor": "-0.163410487071365595",
+      "meanMarkedXor": "-0.020975032633805421",
+      "meanMarkedPerAcceptedXor": "-0.02936504568732759",
+      "meanCashPerAcceptedXor": "-0.228774681899911833",
+      "meanDrawdownBps": 206.85714285714286,
+      "worstDrawdownBps": 593
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 11,
+      "losingTrips": 0,
+      "open": 1,
+      "cashLoss": 4,
+      "markedLoss": 4,
+      "failed": 5,
+      "pending": 0,
+      "totalFeesXor": "1.686799619880517998",
+      "meanCashXor": "-0.055928391516428311",
+      "meanMarkedXor": "0.01094289687647764",
+      "meanMarkedPerAcceptedXor": "0.015320055627068696",
+      "meanCashPerAcceptedXor": "-0.078299748122999635",
+      "meanDrawdownBps": 163.21428571428572,
+      "worstDrawdownBps": 582
+    },
+    "delta": {
+      "meanCashXor": "0.107482095554937284",
+      "meanMarkedXor": "0.031917929510283062",
+      "cash": {
+        "wins": 3,
+        "ties": 11,
+        "losses": 0,
+        "leaveOneOutMinXor": "0.009598941353054409",
+        "leaveOneOutMaxXor": "0.115749949059163229"
+      },
+      "marked": {
+        "wins": 2,
+        "ties": 11,
+        "losses": 1,
+        "leaveOneOutMinXor": "0.007674585775729877",
+        "leaveOneOutMaxXor": "0.034392462357629368"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.024765625",
+        "markedDeltaXor": "-0.000250997505218914",
+        "drawdownDeltaBps": -11,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "1.379963100179414652",
+        "markedDeltaXor": "0.347081398059474461",
+        "drawdownDeltaBps": -499,
+        "failuresDelta": -1,
+        "fillsDelta": -1
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": -101,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      }
+    ]
+  },
+  {
+    "period": 12,
+    "invert": false,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 22,
+      "losingTrips": 0,
+      "open": 2,
+      "cashLoss": 3,
+      "markedLoss": 3,
+      "failed": 5,
+      "pending": 0,
+      "totalFeesXor": "2.886701370666739186",
+      "meanCashXor": "0.002680786543483006",
+      "meanMarkedXor": "0.14511624098104318",
+      "meanMarkedPerAcceptedXor": "0.203162737373460452",
+      "meanCashPerAcceptedXor": "0.003753101160876209",
+      "meanDrawdownBps": 246.07142857142858,
+      "worstDrawdownBps": 593
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 17,
+      "losingTrips": 0,
+      "open": 1,
+      "cashLoss": 1,
+      "markedLoss": 1,
+      "failed": 3,
+      "pending": 0,
+      "totalFeesXor": "2.141737107614393759",
+      "meanCashXor": "0.086063949745645721",
+      "meanMarkedXor": "0.152935238138551673",
+      "meanMarkedPerAcceptedXor": "0.214109333393972342",
+      "meanCashPerAcceptedXor": "0.120489529643904009",
+      "meanDrawdownBps": 198.64285714285714,
+      "worstDrawdownBps": 593
+    },
+    "delta": {
+      "meanCashXor": "0.083383163202162714",
+      "meanMarkedXor": "0.007818997157508492",
+      "cash": {
+        "wins": 3,
+        "ties": 9,
+        "losses": 2,
+        "leaveOneOutMinXor": "-0.016353755026856665",
+        "leaveOneOutMaxXor": "0.109421914543015876"
+      },
+      "marked": {
+        "wins": 2,
+        "ties": 9,
+        "losses": 3,
+        "leaveOneOutMinXor": "-0.018278110604181197",
+        "leaveOneOutMaxXor": "0.028045120341080561"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.255120604228928397",
+        "markedDeltaXor": "-0.255120604228928397",
+        "drawdownDeltaBps": -49,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.024765625",
+        "markedDeltaXor": "-0.000250997505218914",
+        "drawdownDeltaBps": -11,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "1.379963100179414652",
+        "markedDeltaXor": "0.347081398059474461",
+        "drawdownDeltaBps": -499,
+        "failuresDelta": -1,
+        "fillsDelta": -1
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": -101,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.082264448709915579",
+        "markedDeltaXor": "-0.082264448709915579",
+        "drawdownDeltaBps": -4,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      }
+    ]
+  },
+  {
+    "period": 12,
+    "invert": true,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 17,
+      "losingTrips": 1,
+      "open": 1,
+      "cashLoss": 5,
+      "markedLoss": 5,
+      "failed": 11,
+      "pending": 0,
+      "totalFeesXor": "2.934792287682296911",
+      "meanCashXor": "-0.066766980497313656",
+      "meanMarkedXor": "-0.001167168309042727",
+      "meanMarkedPerAcceptedXor": "-0.001634035632659817",
+      "meanCashPerAcceptedXor": "-0.093473772696239118",
+      "meanDrawdownBps": 244.71428571428572,
+      "worstDrawdownBps": 683
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 13,
+      "losingTrips": 1,
+      "open": 1,
+      "cashLoss": 4,
+      "markedLoss": 4,
+      "failed": 9,
+      "pending": 0,
+      "totalFeesXor": "2.304285134589287328",
+      "meanCashXor": "-0.061309626735532507",
+      "meanMarkedXor": "0.004290185452738421",
+      "meanMarkedPerAcceptedXor": "0.00600625963383379",
+      "meanCashPerAcceptedXor": "-0.08583347742974551",
+      "meanDrawdownBps": 208.21428571428572,
+      "worstDrawdownBps": 683
+    },
+    "delta": {
+      "meanCashXor": "0.005457353761781148",
+      "meanMarkedXor": "0.005457353761781148",
+      "cash": {
+        "wins": 2,
+        "ties": 10,
+        "losses": 2,
+        "leaveOneOutMinXor": "-0.001816743071136249",
+        "leaveOneOutMaxXor": "0.008389417191560344"
+      },
+      "marked": {
+        "wins": 2,
+        "ties": 10,
+        "losses": 2,
+        "leaveOneOutMinXor": "-0.001816743071136249",
+        "leaveOneOutMaxXor": "0.008389417191560344"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.006740815504213482",
+        "markedDeltaXor": "-0.006740815504213482",
+        "drawdownDeltaBps": -2,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.032659470825348394",
+        "markedDeltaXor": "-0.032659470825348394",
+        "drawdownDeltaBps": -259,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.015782626404790632",
+        "markedDeltaXor": "0.015782626404790632",
+        "drawdownDeltaBps": -250,
+        "failuresDelta": -1,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      }
+    ]
+  },
+  {
+    "period": 24,
+    "invert": false,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 28,
+      "losingTrips": 0,
+      "open": 2,
+      "cashLoss": 3,
+      "markedLoss": 3,
+      "failed": 6,
+      "pending": 0,
+      "totalFeesXor": "3.636190740254617002",
+      "meanCashXor": "0.02268011479920838",
+      "meanMarkedXor": "0.162057191424617895",
+      "meanMarkedPerAcceptedXor": "0.226880067994465053",
+      "meanCashPerAcceptedXor": "0.031752160718891733",
+      "meanDrawdownBps": 239.21428571428572,
+      "worstDrawdownBps": 683
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 21,
+      "losingTrips": 0,
+      "open": 1,
+      "cashLoss": 1,
+      "markedLoss": 1,
+      "failed": 4,
+      "pending": 0,
+      "totalFeesXor": "2.674944860152350542",
+      "meanCashXor": "0.077956922398865889",
+      "meanMarkedXor": "0.143556734587136818",
+      "meanMarkedPerAcceptedXor": "0.200979428421991546",
+      "meanCashPerAcceptedXor": "0.109139691358412245",
+      "meanDrawdownBps": 192.42857142857142,
+      "worstDrawdownBps": 683
+    },
+    "delta": {
+      "meanCashXor": "0.055276807599657508",
+      "meanMarkedXor": "-0.018500456837481076",
+      "cash": {
+        "wins": 2,
+        "ties": 8,
+        "losses": 4,
+        "leaveOneOutMinXor": "-0.046622137983400733",
+        "leaveOneOutMaxXor": "0.092132813744962204"
+      },
+      "marked": {
+        "wins": 2,
+        "ties": 8,
+        "losses": 4,
+        "leaveOneOutMinXor": "-0.046622137983400733",
+        "leaveOneOutMaxXor": "0.01268037512035142"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.423851272289303534",
+        "markedDeltaXor": "-0.423851272289303534",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.255120604228928397",
+        "markedDeltaXor": "-0.255120604228928397",
+        "drawdownDeltaBps": -49,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.006740815504213482",
+        "markedDeltaXor": "-0.006740815504213482",
+        "drawdownDeltaBps": -2,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "1.379963100179414652",
+        "markedDeltaXor": "0.347081398059474461",
+        "drawdownDeltaBps": -499,
+        "failuresDelta": -1,
+        "fillsDelta": -1
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": -101,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.020395714351471442",
+        "markedDeltaXor": "-0.020395714351471442",
+        "drawdownDeltaBps": -4,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      }
+    ]
+  },
+  {
+    "period": 24,
+    "invert": true,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 15,
+      "losingTrips": 1,
+      "open": 1,
+      "cashLoss": 6,
+      "markedLoss": 6,
+      "failed": 8,
+      "pending": 0,
+      "totalFeesXor": "2.4166704083786811",
+      "meanCashXor": "-0.076265433616036789",
+      "meanMarkedXor": "-0.007607243615615201",
+      "meanMarkedPerAcceptedXor": "-0.010650141061861281",
+      "meanCashPerAcceptedXor": "-0.106771607062451505",
+      "meanDrawdownBps": 225.71428571428572,
+      "worstDrawdownBps": 669
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 11,
+      "losingTrips": 1,
+      "open": 1,
+      "cashLoss": 5,
+      "markedLoss": 5,
+      "failed": 7,
+      "pending": 0,
+      "totalFeesXor": "1.88637500327372397",
+      "meanCashXor": "-0.075701949288933772",
+      "meanMarkedXor": "-0.008830660896027821",
+      "meanMarkedPerAcceptedXor": "-0.012362925254438949",
+      "meanCashPerAcceptedXor": "-0.105982729004507281",
+      "meanDrawdownBps": 188.57142857142858,
+      "worstDrawdownBps": 669
+    },
+    "delta": {
+      "meanCashXor": "0.000563484327103017",
+      "meanMarkedXor": "-0.001223417280412619",
+      "cash": {
+        "wins": 2,
+        "ties": 11,
+        "losses": 1,
+        "leaveOneOutMinXor": "-0.001298218801581366",
+        "leaveOneOutMaxXor": "0.003119096261906971"
+      },
+      "marked": {
+        "wins": 1,
+        "ties": 11,
+        "losses": 2,
+        "leaveOneOutMinXor": "-0.002531574486966716",
+        "leaveOneOutMaxXor": "0.001194740684582439"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.024765625",
+        "markedDeltaXor": "-0.000250997505218914",
+        "drawdownDeltaBps": -11,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.032659470825348394",
+        "markedDeltaXor": "-0.032659470825348394",
+        "drawdownDeltaBps": -259,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.015782626404790632",
+        "markedDeltaXor": "0.015782626404790632",
+        "drawdownDeltaBps": -250,
+        "failuresDelta": -1,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      }
+    ]
+  },
+  {
+    "period": 48,
+    "invert": false,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 18,
+      "losingTrips": 1,
+      "open": 2,
+      "cashLoss": 4,
+      "markedLoss": 4,
+      "failed": 10,
+      "pending": 0,
+      "totalFeesXor": "2.950927895548825358",
+      "meanCashXor": "-0.068627363628472833",
+      "meanMarkedXor": "0.07380809080908734",
+      "meanMarkedPerAcceptedXor": "0.103331327132722276",
+      "meanCashPerAcceptedXor": "-0.096078309079861966",
+      "meanDrawdownBps": 281,
+      "worstDrawdownBps": 677
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 15,
+      "losingTrips": 1,
+      "open": 1,
+      "cashLoss": 2,
+      "markedLoss": 2,
+      "failed": 6,
+      "pending": 0,
+      "totalFeesXor": "2.226014649355218157",
+      "meanCashXor": "0.044944130310866867",
+      "meanMarkedXor": "0.111815418703772819",
+      "meanMarkedPerAcceptedXor": "0.156541586185281946",
+      "meanCashPerAcceptedXor": "0.062921782435213614",
+      "meanDrawdownBps": 223.07142857142858,
+      "worstDrawdownBps": 677
+    },
+    "delta": {
+      "meanCashXor": "0.1135714939393397",
+      "meanMarkedXor": "0.038007327894685479",
+      "cash": {
+        "wins": 4,
+        "ties": 9,
+        "losses": 1,
+        "leaveOneOutMinXor": "0.016156754997795473",
+        "leaveOneOutMaxXor": "0.123443842335294561"
+      },
+      "marked": {
+        "wins": 3,
+        "ties": 9,
+        "losses": 2,
+        "leaveOneOutMinXor": "0.014232399420470941",
+        "leaveOneOutMaxXor": "0.042067048133359246"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.014769035208073493",
+        "markedDeltaXor": "-0.014769035208073493",
+        "drawdownDeltaBps": -200,
+        "failuresDelta": -1,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.024765625",
+        "markedDeltaXor": "-0.000250997505218914",
+        "drawdownDeltaBps": -11,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "1.379963100179414652",
+        "markedDeltaXor": "0.347081398059474461",
+        "drawdownDeltaBps": -499,
+        "failuresDelta": -1,
+        "fillsDelta": -1
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": -101,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      }
+    ]
+  },
+  {
+    "period": 48,
+    "invert": true,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 29,
+      "losingTrips": 0,
+      "open": 1,
+      "cashLoss": 3,
+      "markedLoss": 3,
+      "failed": 5,
+      "pending": 0,
+      "totalFeesXor": "3.634943798962591109",
+      "meanCashXor": "0.034093339455579002",
+      "meanMarkedXor": "0.106103783913780082",
+      "meanMarkedPerAcceptedXor": "0.148545297479292115",
+      "meanCashPerAcceptedXor": "0.047730675237810602",
+      "meanDrawdownBps": 218.28571428571428,
+      "worstDrawdownBps": 566
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 20,
+      "losingTrips": 0,
+      "open": 0,
+      "cashLoss": 2,
+      "markedLoss": 2,
+      "failed": 3,
+      "pending": 0,
+      "totalFeesXor": "2.46206501696122969",
+      "meanCashXor": "0.098971908848523094",
+      "meanMarkedXor": "0.098971908848523094",
+      "meanMarkedPerAcceptedXor": "0.138560672387932332",
+      "meanCashPerAcceptedXor": "0.138560672387932332",
+      "meanDrawdownBps": 159.07142857142858,
+      "worstDrawdownBps": 552
+    },
+    "delta": {
+      "meanCashXor": "0.064878569392944092",
+      "meanMarkedXor": "-0.007131875065256988",
+      "cash": {
+        "wins": 1,
+        "ties": 9,
+        "losses": 4,
+        "leaveOneOutMinXor": "-0.037117221544845229",
+        "leaveOneOutMaxXor": "0.102374014988482671"
+      },
+      "marked": {
+        "wins": 1,
+        "ties": 9,
+        "losses": 4,
+        "leaveOneOutMinXor": "-0.037117221544845229",
+        "leaveOneOutMaxXor": "0.024824305571958431"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.422562223349057435",
+        "markedDeltaXor": "-0.422562223349057435",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.006906471557110716",
+        "markedDeltaXor": "-0.006906471557110716",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.032659470825348394",
+        "markedDeltaXor": "-0.032659470825348394",
+        "drawdownDeltaBps": -259,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "1.390823851584205284",
+        "markedDeltaXor": "0.382677629169390155",
+        "drawdownDeltaBps": -566,
+        "failuresDelta": -2,
+        "fillsDelta": -3
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.020395714351471442",
+        "markedDeltaXor": "-0.020395714351471442",
+        "drawdownDeltaBps": -4,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      }
+    ]
+  },
+  {
+    "period": 168,
+    "invert": false,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 14,
+      "losingTrips": 0,
+      "open": 2,
+      "cashLoss": 4,
+      "markedLoss": 4,
+      "failed": 8,
+      "pending": 0,
+      "totalFeesXor": "2.31314420161686992",
+      "meanCashXor": "-0.128855018981335963",
+      "meanMarkedXor": "0.005402983207356554",
+      "meanMarkedPerAcceptedXor": "0.007564176490299176",
+      "meanCashPerAcceptedXor": "-0.180397026573870348",
+      "meanDrawdownBps": 243.07142857142858,
+      "worstDrawdownBps": 683
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 12,
+      "losingTrips": 0,
+      "open": 2,
+      "cashLoss": 3,
+      "markedLoss": 3,
+      "failed": 7,
+      "pending": 0,
+      "totalFeesXor": "1.997284493313205432",
+      "meanCashXor": "-0.12227453564102461",
+      "meanMarkedXor": "0.01019656494015227",
+      "meanMarkedPerAcceptedXor": "0.014275190916213178",
+      "meanCashPerAcceptedXor": "-0.171184349897434455",
+      "meanDrawdownBps": 216.57142857142858,
+      "worstDrawdownBps": 683
+    },
+    "delta": {
+      "meanCashXor": "0.006580483340311352",
+      "meanMarkedXor": "0.004793581732795715",
+      "cash": {
+        "wins": 2,
+        "ties": 11,
+        "losses": 1,
+        "leaveOneOutMinXor": "-0.000607218909642184",
+        "leaveOneOutMaxXor": "0.009598941353054409"
+      },
+      "marked": {
+        "wins": 1,
+        "ties": 11,
+        "losses": 2,
+        "leaveOneOutMinXor": "-0.002531574486966716",
+        "leaveOneOutMaxXor": "0.007674585775729877"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.024765625",
+        "markedDeltaXor": "-0.000250997505218914",
+        "drawdownDeltaBps": -11,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.032659470825348394",
+        "markedDeltaXor": "-0.032659470825348394",
+        "drawdownDeltaBps": -259,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": -101,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      }
+    ]
+  },
+  {
+    "period": 168,
+    "invert": true,
+    "baseline": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 0,
+      "fills": 30,
+      "losingTrips": 1,
+      "open": 2,
+      "cashLoss": 4,
+      "markedLoss": 4,
+      "failed": 8,
+      "pending": 0,
+      "totalFeesXor": "4.045180738466146303",
+      "meanCashXor": "-0.0470099442151916",
+      "meanMarkedXor": "0.101582082124762632",
+      "meanMarkedPerAcceptedXor": "0.142214914974667684",
+      "meanCashPerAcceptedXor": "-0.06581392190126824",
+      "meanDrawdownBps": 261.42857142857144,
+      "worstDrawdownBps": 677
+    },
+    "candidate": {
+      "grants": 14,
+      "accepted": 10,
+      "refused": 4,
+      "idle": 2,
+      "fills": 20,
+      "losingTrips": 1,
+      "open": 0,
+      "cashLoss": 2,
+      "markedLoss": 2,
+      "failed": 4,
+      "pending": 0,
+      "totalFeesXor": "2.565560223931769794",
+      "meanCashXor": "0.14248339175699688",
+      "meanMarkedXor": "0.14248339175699688",
+      "meanMarkedPerAcceptedXor": "0.199476748459795632",
+      "meanCashPerAcceptedXor": "0.199476748459795632",
+      "meanDrawdownBps": 178,
+      "worstDrawdownBps": 677
+    },
+    "delta": {
+      "meanCashXor": "0.18949333597218848",
+      "meanMarkedXor": "0.040901309632234248",
+      "cash": {
+        "wins": 3,
+        "ties": 8,
+        "losses": 3,
+        "leaveOneOutMinXor": "0.097918738725478774",
+        "leaveOneOutMaxXor": "0.205638647535546935"
+      },
+      "marked": {
+        "wins": 3,
+        "ties": 8,
+        "losses": 3,
+        "leaveOneOutMinXor": "0.017348995137831154",
+        "leaveOneOutMaxXor": "0.045616465323288531"
+      }
+    },
+    "sessions": [
+      {
+        "start": "2026-03-22T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-05T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-04-19T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0.100020612589707326",
+        "markedDeltaXor": "0.100020612589707326",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": -1,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.014769035208073493",
+        "markedDeltaXor": "-0.014769035208073493",
+        "drawdownDeltaBps": -200,
+        "failuresDelta": -1,
+        "fillsDelta": -2
+      },
+      {
+        "start": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.006740815504213482",
+        "markedDeltaXor": "-0.006740815504213482",
+        "drawdownDeltaBps": -2,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "1.379963100179414652",
+        "markedDeltaXor": "0.347081398059474461",
+        "drawdownDeltaBps": -499,
+        "failuresDelta": -1,
+        "fillsDelta": -1
+      },
+      {
+        "start": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "0",
+        "markedDeltaXor": "0",
+        "drawdownDeltaBps": 0,
+        "failuresDelta": 0,
+        "fillsDelta": 0
+      },
+      {
+        "start": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "1.214828555905275161",
+        "markedDeltaXor": "0.167421889265856102",
+        "drawdownDeltaBps": -463,
+        "failuresDelta": -1,
+        "fillsDelta": -5
+      },
+      {
+        "start": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "cashDeltaXor": "-0.020395714351471442",
+        "markedDeltaXor": "-0.020395714351471442",
+        "drawdownDeltaBps": -4,
+        "failuresDelta": 0,
+        "fillsDelta": -2
+      }
+    ]
+  }
+]

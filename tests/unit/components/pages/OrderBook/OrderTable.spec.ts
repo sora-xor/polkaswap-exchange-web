@@ -1,186 +1,79 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { mount, flushPromises } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
-import dayjs from 'dayjs/esm';
-import durationPlugin from 'dayjs/esm/plugin/duration';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
 
-dayjs.extend(durationPlugin);
-
-import type { OrderData } from '@/types/orderBook';
-import type { LimitOrder } from '@sora-substrate/sdk/build/orderBook/types';
-
-const walletConstants = vi.hoisted(() => ({
-  PaginationButton: {
-    Prev: 'prev',
-    Next: 'next',
-    Last: 'last',
-    First: 'first',
-  },
-}));
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    WALLET_CONSTS: walletConstants,
-    INDEXER_TYPES: {
-      OrderStatus: {
-        Active: 'Active',
-        Aligned: 'Aligned',
-        Canceled: 'Canceled',
-        Expired: 'Expired',
-        Filled: 'Filled',
-        PartialFill: 'PartialFill',
-        Stop: 'Stop',
-      },
-    },
-    components: {
-      HistoryPagination: defineComponent({
-        name: 'HistoryPaginationStub',
-        emits: ['pagination-click'],
-        setup(_, { emit }) {
-          return () =>
-            h(
-              'button',
-              {
-                class: 'history-pagination-stub',
-                onClick: () => emit('pagination-click', walletConstants.PaginationButton.Prev),
-              },
-              'Pagination'
-            );
-        },
-      }),
-    },
-  });
-});
-
-vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => ({
-    assetsDataTable: {
-      'base-asset': {
-        address: 'base-asset',
-        symbol: 'BASE',
-        decimals: 18,
-        balance: {},
-      },
-      'quote-asset': {
-        address: 'quote-asset',
-        symbol: 'QUOTE',
-        decimals: 18,
-        balance: {},
-      },
-    },
-  }),
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({
-    percentFormat: new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 }),
-  }),
-}));
-
-vi.mock('@/composables/useFormattedAmount', () => ({
-  useFormattedAmount: () => ({
-    getFPNumberFiatAmountByFPNumber: (value: FPNumber) => value,
-  }),
-}));
-
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
-const createOrder = (overrides: Partial<OrderData> = {}): OrderData =>
-  ({
-    id: Math.random(),
-    orderBookId: { base: 'base-asset', quote: 'quote-asset', dexId: 0 },
-    originalAmount: FPNumber.fromNatural(10),
-    amount: FPNumber.fromNatural(4),
-    price: FPNumber.fromNatural(2),
-    side: 'Buy',
-    status: 'Filled',
-    time: Date.now(),
-    lifespan: 86_400_000,
-    ...overrides,
-  }) as unknown as OrderData;
-
-const TableStub = defineComponent({
-  name: 'STableStub',
-  props: {
-    data: { type: Array, default: () => [] },
-  },
-  emits: ['cell-click', 'selection-change', 'select'],
-  setup(props) {
-    return () =>
-      h('div', {
-        class: 'table-stub',
-        'data-length': props.data?.length ?? 0,
-      });
-  },
-});
-
-const mountComponent = async (options: { props?: Record<string, unknown> } = {}) => {
-  const module = await import('@/features/misc/components/order-book/Tables/OrderTable.vue');
-
-  return mount(module.default, {
-    props: {
-      orders: [],
-      ...options.props,
-    },
-    global: {
-      stubs: {
-        's-table': TableStub,
-        's-table-column': defineComponent({
-          name: 'STableColumnStub',
-          setup: () => () => null,
-        }),
-      },
-      directives: {
-        loading: {
-          created: () => undefined,
-          mounted: () => undefined,
-        },
-      },
-    },
-  });
-};
+import { fiat, order, table, tableStubs } from '@stubs/orderTable';
+import OrderTable from '@/features/misc/components/order-book/Tables/OrderTable.vue';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { OrderStatus } from '@/types/orderBook';
 
 describe('OrderTable.vue', () => {
-  it('emits mapped rows via sync event', async () => {
-    const order = createOrder();
-    vi.useFakeTimers();
-    const wrapper = await mountComponent({ props: { orders: [order] } });
-
-    await flushPromises();
-    vi.runAllTimers();
-    await flushPromises();
-    vi.useRealTimers();
-
-    const syncEvents = wrapper.emitted('sync');
-    expect(syncEvents?.[0]?.[0]).toHaveLength(1);
-    const firstRow = syncEvents?.[0]?.[0]?.[0] as LimitOrder & { pair: string; total: string; filled: string };
-    expect(firstRow.pair).toBe('BASE-QUOTE');
-    expect(firstRow.total).toBe('20');
-    expect(firstRow.filled).toBe('60%');
+  it('formats executed quantities separately from the original order and keeps small ticks', () => {
+    const precise = order(2, {
+      price: new FPNumber('1.00000001'),
+      amount: new FPNumber('1.234000001'),
+      status: OrderStatus.Aligned,
+    });
+    const wrapper = mount(OrderTable, { props: { orders: [order(1), precise] }, global: { stubs: tableStubs } });
+    const rows = wrapper.getComponent(table).props('data');
+    expect(rows[0]).toMatchObject({
+      pair: 'BASE-QUOTE',
+      total: '20',
+      filled: '60%',
+      amount: '6',
+      originalAmount: '10',
+    });
+    expect(rows[1]).toMatchObject({
+      price: '1.00000001',
+      amount: '8.765999999',
+      filled: '87.65%',
+      status: 'orderBook.orderStatus.canceled',
+    });
+    expect(rows[1].order.amount.toString()).toBe('1.234000001');
+    expect(fiat.mock.calls[1][0].toString()).toBe('10.0000001');
   });
 
-  it('emits page-updated after pagination change', async () => {
-    const manyOrders = Array.from({ length: 12 }, () => createOrder());
-    vi.useFakeTimers();
-    const wrapper = await mountComponent({ props: { orders: manyOrders } });
+  it('keeps fractional fills and quote totals for indivisible lots without rounding a partial fill up', () => {
+    const orders = [
+      order(1, { originalAmount: new FPNumber(3, 0), amount: new FPNumber(1, 0), price: new FPNumber('0.25') }),
+      order(2, { originalAmount: new FPNumber(100000, 0), amount: new FPNumber(1, 0) }),
+    ];
+    const wrapper = mount(OrderTable, { props: { orders }, global: { stubs: tableStubs } });
+    expect(wrapper.getComponent(table).props('data')).toMatchObject([
+      { filled: '66.66%', total: '0.75' },
+      { filled: '99.99%' },
+    ]);
+  });
 
-    await flushPromises();
-    vi.runAllTimers();
-    await flushPromises();
-    vi.useRealTimers();
+  it('keeps unavailable prices separate from a verified zero and ignores history selection', () => {
+    const missing = order(1, { orderBookId: { base: 'base', quote: 'missing', dexId: 0 } });
+    const wrapper = mount(OrderTable, {
+      props: { orders: [missing, order(2, { price: FPNumber.ZERO })] },
+      global: { stubs: tableStubs },
+    });
+    const grid = wrapper.getComponent(table);
+    const rows = grid.props('data');
+    expect(rows[0]).toMatchObject({ pair: 'BASE-missing', total: undefined });
+    expect(rows[1].total).toBe('0');
+    grid.vm.$emit('cell-click', rows[0]);
+    grid.vm.$emit('selection-change', rows);
+    expect(wrapper.emitted('selection-change')).toBeUndefined();
+    expect(wrapper.emitted('page-updated')).toBeUndefined();
+  });
 
-    // move to the next page
-    await (wrapper.vm as any).handlePagination(walletConstants.PaginationButton.Next);
-
-    const pageEvents = wrapper.emitted('page-updated');
-    expect(pageEvents?.at(-1)).toEqual([2, expect.any(Array)]);
-    const [, rows] = pageEvents?.at(-1) ?? [];
-    expect(rows).toHaveLength(2);
+  it('formats only the visible page and clamps it when orders disappear', async () => {
+    const orders = Array.from({ length: 12 }, (_, i) => order(i));
+    const wrapper = mount(OrderTable, { props: { orders }, global: { stubs: tableStubs } });
+    const pagination = wrapper.getComponent({ name: 'HistoryPagination' });
+    expect(fiat).toHaveBeenCalledTimes(10);
+    pagination.vm.$emit('pagination-click', 'next');
+    await wrapper.vm.$nextTick();
+    expect(pagination.props('currentPage')).toBe(2);
+    expect(wrapper.getComponent(table).props('data')).toHaveLength(2);
+    expect(fiat).toHaveBeenCalledTimes(12);
+    await wrapper.setProps({ orders: orders.slice(0, 4) });
+    expect(pagination.props('currentPage')).toBe(1);
+    expect(wrapper.getComponent(table).props('data')).toHaveLength(4);
+    await wrapper.setProps({ orders: [] });
+    expect(wrapper.text()).toContain('orderBook.orderTable.noOrders');
   });
 });

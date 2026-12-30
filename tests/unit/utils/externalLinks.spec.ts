@@ -5,6 +5,21 @@ import { isLocalhostHostname, toSafeExternalLink } from '@/utils/externalLinks';
 describe('externalLinks utility', () => {
   it('accepts https links', () => {
     expect(toSafeExternalLink('https://polkaswap.io')).toBe('https://polkaswap.io');
+    const url = 'https://example.org:8443/path?q=a%20b#account';
+    expect(toSafeExternalLink('  ' + url + '  ')).toBe(url);
+  });
+
+  it.each([
+    'https:example.org',
+    'https:///example.org',
+    'https://example.org\\other',
+    'https://exa\nmple.org',
+    'https://example.org/\u0000',
+    'https://user@example.org',
+    'https://user:pass@example.org',
+    'http://user@localhost:8080',
+  ])('rejects credentials and ambiguous URL syntax in %j', (value) => {
+    expect(toSafeExternalLink(value, { allowHttpLocalhost: true })).toBe('');
   });
 
   it('rejects non-string, blank, and malformed links', () => {

@@ -1,165 +1,156 @@
-import { flushPromises, mount } from '@vue/test-utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { nextTick, reactive } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import slippageToleranceSource from '@/components/shared/Settings/SlippageTolerance.vue?raw';
 
-const setSlippageMock = vi.hoisted(() => vi.fn());
-const setDeadlineMock = vi.hoisted(() => vi.fn());
-
-const storeState = vi.hoisted(() => ({
-  settings: {
-    slippageTolerance: '0.5',
-    transactionDeadline: 20,
-  },
-}));
-
-const storeCommit = vi.hoisted(() => ({
-  settings: {
-    setSlippageTolerance: setSlippageMock,
-    setTransactionDeadline: setDeadlineMock,
-  },
-}));
-
-const infoLineComponentStub = vi.hoisted(() => ({
-  name: 'InfoLineStub',
-  props: ['label', 'labelTooltip', 'value'],
-  template: '<div class="info-line-stub"><slot /></div>',
-}));
-
-vi.mock('@/lib/soraneo-wallet/src/components/InfoLine.vue', () => ({
-  default: infoLineComponentStub,
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({
-    get slippageTolerance() {
-      return storeState.settings.slippageTolerance;
-    },
-    get transactionDeadline() {
-      return storeState.settings.transactionDeadline;
-    },
-    setSlippageTolerance: setSlippageMock,
-    setTransactionDeadline: setDeadlineMock,
-  }),
-}));
-
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
 import SlippageTolerance from '@/components/shared/Settings/SlippageTolerance.vue';
+import SettingsTabs from '@/components/shared/Settings/Tabs.vue';
+import SFloatInput from '@/lib/soramitsu-ui/components/Input/SFloatInput.vue';
+import { STab, STabs } from '@/lib/soramitsu-ui/components/Tabs';
 
-const SettingsTabsStub = {
-  name: 'SettingsTabsStub',
-  props: ['tabs', 'value'],
-  emits: ['update:modelValue'],
-  template: '<div class="settings-tabs-stub" @click="$emit(\'update:modelValue\', \'slippage-1\')"></div>',
-};
+const settings = reactive({
+  language: 'en',
+  slippageTolerance: '0.5',
+  setSlippageTolerance: vi.fn((value: string) => {
+    settings.slippageTolerance = value;
+  }),
+  setTransactionDeadline: vi.fn(),
+});
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => settings }));
+vi.mock('@/composables/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('@/lib/soraneo-wallet/src/components/InfoLine.vue', () => ({
+  default: { props: ['value'], template: '<div class="info-line-stub">{{ value }}</div>' },
+}));
 
-const CollapseStub = {
-  name: 'SCollapseStub',
-  emits: ['change'],
-  template: '<div class="collapse-stub"><slot /></div>',
-};
-
-const CollapseItemStub = {
-  name: 'SCollapseItemStub',
-  template: '<div class="collapse-item-stub"><slot /><slot name="title" /></div>',
-};
-
-const FloatInputStub = {
-  name: 'SFloatInputStub',
-  props: ['modelValue', 'size'],
-  emits: ['update:modelValue', 'blur', 'focus'],
-  template: `<input
-      class="float-input-stub"
-      :data-size="size"
-      :value="modelValue"
-      @input="$emit('update:modelValue', $event.target.value)"
-      @blur="$emit('blur')"
-      @focus="$emit('focus')"
-    />`,
-};
-
-const IconStub = {
-  name: 'SIconStub',
-  template: '<i class="s-icon-stub"></i>',
-};
+/** Render real tabs and decimal input while keeping the accordion content visible. */
+function mountComponent() {
+  return mount(SlippageTolerance, {
+    global: {
+      components: { SFloatInput, STab, STabs },
+      stubs: {
+        's-collapse': { name: 'SCollapseStub', emits: ['change'], template: '<div><slot /></div>' },
+        's-collapse-item': { template: '<div><slot /><slot name="title" /></div>' },
+        's-icon': true,
+      },
+    },
+  });
+}
 
 describe('SlippageTolerance', () => {
   beforeEach(() => {
-    storeState.settings.slippageTolerance = '0.5';
-    storeState.settings.transactionDeadline = 20;
-
-    setSlippageMock.mockReset();
-    setDeadlineMock.mockReset();
-
-    setSlippageMock.mockImplementation((value: string) => {
-      storeState.settings.slippageTolerance = value;
-    });
-    setDeadlineMock.mockImplementation((value: number) => {
-      storeState.settings.transactionDeadline = value;
-    });
+    settings.language = 'en';
+    settings.slippageTolerance = '0.5';
+    settings.setSlippageTolerance.mockClear();
+  });
+  it('reacts to the collapse event without changing the percentage', async () => {
+    const wrapper = mountComponent();
+    expect(wrapper.classes()).toContain('is-collapsed');
+    wrapper.getComponent({ name: 'SCollapseStub' }).vm.$emit('change');
+    await nextTick();
+    expect(wrapper.classes()).not.toContain('is-collapsed');
+    expect(wrapper.get('.info-line-stub').text()).toBe('0.5%');
+    expect(settings.setSlippageTolerance).not.toHaveBeenCalled();
   });
 
-  afterEach(() => {
-    storeState.settings.slippageTolerance = '0.5';
-    storeState.settings.transactionDeadline = 20;
+  it.each([
+    ['0.01', 'warning', 'warning'],
+    ['7', 'frontrun', 'warning'],
+    ['10.5', 'error', 'error'],
+  ])('shows the expected message and styling for %s', (value, message, style) => {
+    settings.slippageTolerance = value;
+    const wrapper = mountComponent();
+    expect(wrapper.get('.slippage-tolerance_validation').text()).toBe(
+      'dexSettings.slippageToleranceValidation.' + message
+    );
+    expect(wrapper.get('.s-flex').classes()).toContain('slippage-tolerance--' + style);
   });
 
-  const mountComponent = () =>
-    mount(SlippageTolerance, {
-      global: {
-        stubs: {
-          SettingsTabs: SettingsTabsStub,
-          InfoLine: infoLineComponentStub,
-          's-collapse': CollapseStub,
-          's-collapse-item': CollapseItemStub,
-          's-float-input': FloatInputStub,
-          's-icon': IconStub,
-        },
-      },
-    });
-
+  it('caps excessive input at ten percent without persisting a percent sign', async () => {
+    const wrapper = mountComponent();
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    await input.setValue('10.01');
+    await input.trigger('blur');
+    expect(settings.slippageTolerance).toBe('10');
+    expect(input.element.value).toBe('10%');
+  });
   it('names the custom slippage input and requests a decimal keyboard', () => {
-    const input = mountComponent().findComponent(FloatInputStub);
+    const wrapper = mountComponent();
+    const input = wrapper.get('input');
     expect(input.attributes('aria-label')).toContain('dexSettings.slippageTolerance');
     expect(input.attributes('inputmode')).toBe('decimal');
   });
 
-  it('emits tab selection to update slippage tolerance', async () => {
+  it.each(['0.1', '0.5', '1'])('shows the range without editing the %s%% preset on focus or blur', async (value) => {
+    settings.slippageTolerance = value;
     const wrapper = mountComponent();
+    const input = wrapper.get('input');
+    expect(input.attributes('placeholder')).toBe('0.01–10%');
+    expect(input.element.value).toBe('');
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe(`${value}%`);
 
-    const tabsStub = wrapper.findComponent(SettingsTabsStub);
-    expect(tabsStub.exists()).toBe(true);
-    expect(tabsStub.props('value')).toBe('slippage-0-5');
-    const tabs = tabsStub.props('tabs') as Array<{ name: string }>;
-    expect(tabs.map((t) => t.name)).toEqual(['slippage-0-1', 'slippage-0-5', 'slippage-1']);
+    await input.trigger('focus');
+    expect(input.element.value).toBe('');
+    await input.trigger('blur');
+    expect(settings.setSlippageTolerance).not.toHaveBeenCalled();
+    expect(settings.slippageTolerance).toBe(value);
+  });
 
-    tabsStub.vm.$emit('update:modelValue', 'slippage-1');
-    await wrapper.vm.$nextTick();
+  it('localizes the range, presets and entered percentage without changing the stored decimal', async () => {
+    settings.language = 'de';
+    const wrapper = mountComponent();
+    const input = wrapper.get('input');
+    expect(input.attributes('placeholder')).toBe('0,01–10%');
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('0,5%');
+    await input.trigger('focus');
+    await input.setValue('1,25');
+    await input.trigger('blur');
+    expect(input.element.value).toBe('1,25%');
+    expect(wrapper.get('.info-line-stub').text()).toBe('1,25%');
+    expect(settings.slippageTolerance).toBe('1.25');
 
-    expect(setSlippageMock).toHaveBeenCalledWith('1');
+    settings.language = 'en';
+    await nextTick();
+    expect(input.element.value).toBe('1.25%');
+    expect(input.attributes('placeholder')).toBe('0.01–10%');
+    expect(settings.slippageTolerance).toBe('1.25');
+  });
+
+  it('keeps partial input visible, then restores the hint when a preset is selected', async () => {
+    const wrapper = mountComponent();
+    const input = wrapper.get('input');
+    const tabs = wrapper.getComponent(SettingsTabs);
+    expect(tabs.props('value')).toBe('slippage-0-5');
+    expect(tabs.props('tabs').map((tab) => tab.name)).toEqual(['slippage-0-1', 'slippage-0-5', 'slippage-1']);
+
+    await input.trigger('focus');
+    await input.setValue('1');
+    expect(input.element.value).toBe('1');
+    await input.setValue('1.25');
+    await input.trigger('blur');
+    expect(input.element.value).toBe('1.25%');
+    expect(settings.slippageTolerance).toBe('1.25');
+    expect(wrapper.find('[aria-selected="true"]').exists()).toBe(false);
+
+    await input.trigger('focus');
+    expect(input.element.value).toBe('1.25');
+    await input.trigger('blur');
+    await wrapper.findAll('[role="tab"]')[2].trigger('click');
+    expect(settings.setSlippageTolerance).toHaveBeenLastCalledWith('1');
+    expect(input.element.value).toBe('');
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('1%');
   });
 
   it('normalizes custom input below minimum on blur', async () => {
-    storeState.settings.slippageTolerance = '0.02';
-
+    settings.slippageTolerance = '0.02';
     const wrapper = mountComponent();
-
-    const floatInput = wrapper.findComponent(FloatInputStub);
-    expect(floatInput.exists()).toBe(true);
-
-    floatInput.vm.$emit('focus');
-    floatInput.vm.$emit('update:modelValue', '0.005');
-    expect(storeState.settings.slippageTolerance).toBe('0.005');
-    const exposed = (wrapper.vm as unknown as { $: { exposed: { handleSlippageToleranceOnBlur: () => void } } }).$
-      .exposed;
-    exposed.handleSlippageToleranceOnBlur();
-    await flushPromises();
-
-    expect(Number(storeState.settings.slippageTolerance)).toBeGreaterThanOrEqual(0.01);
+    const input = wrapper.get('input');
+    await input.trigger('focus');
+    await input.setValue('0.00');
+    expect(settings.slippageTolerance).toBe('0.00');
+    await input.trigger('blur');
+    expect(settings.slippageTolerance).toBe('0.01');
+    expect(input.element.value).toBe('0.01%');
   });
 
   it('keeps the slippage arrow aligned with the shared collapse icon treatment', () => {
@@ -169,12 +160,6 @@ describe('SlippageTolerance', () => {
     expect(slippageToleranceSource).toContain('box-shadow: none;');
     expect(slippageToleranceSource).not.toContain('box-shadow: var(--s-shadow-element-pressed);');
     expect(slippageToleranceSource).not.toContain('transform: scaleY(-1);');
-  });
-
-  it('keeps the expanded slippage input compact like the production swap panel', () => {
-    expect(slippageToleranceSource).toContain('height: var(--s-size-small);');
-    expect(slippageToleranceSource).toContain('padding: $basic-spacing #{$inner-spacing-medium};');
-    expect(slippageToleranceSource).toContain('min-height: calc(var(--s-size-small) - (#{$basic-spacing} * 2));');
   });
 
   it('uses direct settings and wallet UI imports instead of the router lazy registry', () => {

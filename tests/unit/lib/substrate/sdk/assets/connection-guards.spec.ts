@@ -1,7 +1,9 @@
+import { encodeAddress } from '@polkadot/util-crypto/address';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AssetsModule, getAssets } from '@/lib/substrate/sdk/assets';
 import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import type { AccountAsset, Asset } from '@/lib/substrate/sdk/assets/types';
 
 const zeroBalance = {
   free: '0',
@@ -83,10 +85,10 @@ class TestAssetsModule extends AssetsModule<void> {
     } as never;
   }
 
-  public override getAssetBalanceObservable(asset: { balance: typeof zeroBalance }) {
+  public override getAssetBalanceObservable(asset: AccountAsset | Asset) {
     return {
       subscribe: (next: (balance: typeof zeroBalance) => void) => {
-        next(asset.balance);
+        next('balance' in asset ? asset.balance : { ...zeroBalance });
 
         return { unsubscribe: () => undefined };
       },
@@ -1094,7 +1096,7 @@ describe('AssetsModule connection guards', () => {
 
 describe('AssetsModule execution history', () => {
   it('uses a caller-provided history id for direct transaction tracking', async () => {
-    const pair = { address: 'signer-address' };
+    const pair = { address: encodeAddress(new Uint8Array(32).fill(1), 42) };
     const submitExtrinsic = vi.fn().mockResolvedValue(undefined);
     const transferExtrinsic = { kind: 'transfer' };
     const assetsModule = new AssetsModule({
@@ -1112,7 +1114,7 @@ describe('AssetsModule execution history', () => {
 
     await assetsModule.simpleTransfer(
       { address: 'asset-a', symbol: 'A', decimals: 18 } as never,
-      'recipient-address',
+      encodeAddress(new Uint8Array(32).fill(2), 69),
       '1',
       'intent-1'
     );

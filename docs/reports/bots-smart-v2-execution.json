@@ -1,0 +1,128 @@
+{
+  "scope": "Exploratory sensitivity on the same paired hourly starts. Keep 0.5% admission, review and conservative marking. Settle eligible buys and sales at the uncut quote. Both swaps still incur impact, swap fees and network fees.",
+  "order": ["super-smart-orbit", "smart-v2"],
+  "windows": [
+    {
+      "hours": 168,
+      "latest": [
+        {
+          "policy": "super-smart-orbit",
+          "swaps": 2,
+          "drawdownPct": "3.02",
+          "spendableXor": "10.034346580633711388"
+        },
+        {
+          "policy": "smart-v2",
+          "swaps": 2,
+          "drawdownPct": "3.02",
+          "spendableXor": "10.034346580633711388"
+        }
+      ],
+      "allReviewed": [
+        {
+          "sessions": 5212,
+          "meanCashChangeXor": "0.471257831391037657",
+          "sumCashChangeXor": "2456.195817210088268536",
+          "meanDDPct": "4.053795088257866462",
+          "maxDDPct": "9.35",
+          "unsold": 0,
+          "idle": 200,
+          "cashLosses": 0,
+          "trips": 8397,
+          "losingTrips": 6,
+          "distinctLosingBuyHours": 1,
+          "feesXor": "1679.746167831544832844",
+          "poolFeesXor": "230.404415850935049264",
+          "higherCash": 0,
+          "lowerCash": 0,
+          "moreTrips": 0,
+          "fewerTrips": 0,
+          "higherDD": 0,
+          "lowerDD": 0
+        },
+        {
+          "sessions": 5212,
+          "meanCashChangeXor": "0.471713112886217289",
+          "sumCashChangeXor": "2458.568744362964514677",
+          "meanDDPct": "4.053879508825786646",
+          "maxDDPct": "9.35",
+          "unsold": 0,
+          "idle": 200,
+          "cashLosses": 0,
+          "trips": 8397,
+          "losingTrips": 6,
+          "distinctLosingBuyHours": 1,
+          "feesXor": "1679.746167831544832844",
+          "poolFeesXor": "230.520881485275052383",
+          "higherCash": 98,
+          "lowerCash": 0,
+          "moreTrips": 0,
+          "fewerTrips": 0,
+          "higherDD": 11,
+          "lowerDD": 0
+        }
+      ]
+    },
+    {
+      "hours": 336,
+      "latest": [
+        {
+          "policy": "super-smart-orbit",
+          "swaps": 12,
+          "drawdownPct": "3.35",
+          "spendableXor": "11.978118841487667341"
+        },
+        {
+          "policy": "smart-v2",
+          "swaps": 12,
+          "drawdownPct": "3.37",
+          "spendableXor": "12.195644001697876072"
+        }
+      ],
+      "allReviewed": [
+        {
+          "sessions": 4540,
+          "meanCashChangeXor": "1.105717159785736481",
+          "sumCashChangeXor": "5019.955905427243627073",
+          "meanDDPct": "4.667729074889867841",
+          "maxDDPct": "9.35",
+          "unsold": 0,
+          "idle": 0,
+          "cashLosses": 0,
+          "trips": 15270,
+          "losingTrips": 1,
+          "distinctLosingBuyHours": 1,
+          "feesXor": "3054.62950848966173604",
+          "poolFeesXor": "442.774465475007547645",
+          "higherCash": 0,
+          "lowerCash": 0,
+          "moreTrips": 0,
+          "fewerTrips": 0,
+          "higherDD": 0,
+          "lowerDD": 0
+        },
+        {
+          "sessions": 4540,
+          "meanCashChangeXor": "1.105798005189712915",
+          "sumCashChangeXor": "5020.322943561296636851",
+          "meanDDPct": "4.667751101321585903",
+          "maxDDPct": "9.35",
+          "unsold": 0,
+          "idle": 0,
+          "cashLosses": 0,
+          "trips": 15270,
+          "losingTrips": 1,
+          "distinctLosingBuyHours": 1,
+          "feesXor": "3054.62950848966173604",
+          "poolFeesXor": "442.809281597611382142",
+          "higherCash": 303,
+          "lowerCash": 0,
+          "moreTrips": 0,
+          "fewerTrips": 0,
+          "higherDD": 9,
+          "lowerDD": 0
+        }
+      ]
+    }
+  ]
+}

@@ -117,6 +117,8 @@
     "amountText": "Quantità",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "Asset nascosti",
+        "hide": "Nascondi l'asset",
         "receive": "Ricevi {symbol}",
         "remove": "Rimuovi l'asset",
         "select": "Seleziona una risorsa"
@@ -196,6 +198,10 @@
     },
     "backText": "Indietro",
     "balanceText": "Bilancia",
+    "blockArrivals": {
+        "description": "Ogni punto indica un blocco SORA v2 ricevuto qui. Onde più larghe indicano intervalli più lunghi tra gli arrivi.",
+        "label": "Arrivo dei blocchi"
+    },
     "blockNumberText": "Numero di blocco",
     "bots": {
         "above": "Vendi sopra la soglia",
@@ -348,6 +354,7 @@
         "backtestIntro": "Prova la strategia con candele storiche prima di una sessione reale.",
         "backtestNote": "I segnali usano candele chiuse e vengono eseguiti alla chiusura disponibile successiva, con commissioni e slittamento ipotizzati. I percorsi storici non sono riprodotti.",
         "below": "Compra sotto la soglia",
+        "bidInclusionDelay": "Blocco osservato prima della firma → blocco che include la transazione · {duration}",
         "browserNote": "Closing the page, going offline or browser sleep pauses trading; unlock again to resume.",
         "browserNotice": "Mantieni attivo il browser. Sospensione, ricaricamento, cambio portafoglio e scadenza interrompono la firma automatica.",
         "browserSession": "Sessione del browser",
@@ -675,7 +682,8 @@
             "trainingCandidate": "Risultato dell'allenamento",
             "unlockResume": "Sblocca campagna",
             "walletPassword": "Password del portafoglio",
-            "walletRequired": "Collega il portafoglio SORA integrato per approvare il trading dal vivo."
+            "walletRequired": "Collega il portafoglio SORA integrato per approvare il trading dal vivo.",
+            "memberNote": "Questo bot è attivo in una campagna. Metti in pausa o chiudi la campagna in «Scopri»."
         },
         "drawdown": "Calo massimo",
         "durationMinutes": "Durata della sessione (minuti)",
@@ -724,7 +732,8 @@
             "transaction": "Transazione fallita. Le commissioni di rete addebitate sono registrate.",
             "wallet": "Collega il portafoglio corretto e sblocca l’account esistente.",
             "elsewhere": "Questo bot è attivo in un'altra scheda di Polkaswap. Usa quella scheda o chiudila prima.",
-            "runEnded": "Questa sessione è terminata. Avvia invece una nuova sessione."
+            "runEnded": "Questa sessione è terminata. Avvia invece una nuova sessione.",
+            "noProgress": "I bot in questa scheda non avanzano da 3 minuti. Le operazioni e le vendite che chiudono una posizione potrebbero essere in ritardo. Controlla se nel portafoglio c’è una richiesta aperta e controlla la connessione. Se questo messaggio non scompare, ricarica la scheda e controlla se ci sono ordini non completati prima di fare altre operazioni."
         },
         "events": {
             "aiRequired": "In attesa di una proposta IA",
@@ -740,7 +749,10 @@
             "noAllocation": "Nessun token allocato per questa operazione",
             "noData": "In attesa dei dati di mercato",
             "noSignal": "Nessun segnale di trading",
+            "orderExpired": "L’ordine è scaduto prima di entrare in un blocco. Nessuno scambio e nessuna commissione.",
+            "orderPending": "Ordine inviato. In attesa che la rete lo finalizzi.",
             "paused": "Trading in pausa",
+            "quoteSkipped": "La quotazione non ha raggiunto l’obiettivo. Nessuno scambio e nessuna commissione.",
             "scheduled": "Acquisto programmato",
             "sessionPaused": "Sessione in pausa. Riprendi con dati aggiornati e consenso.",
             "started": "Sessione simulata avviata",
@@ -748,7 +760,8 @@
             "threshold": "Soglia di prezzo raggiunta",
             "trade": "Scambio",
             "warmup": "Raccolta di candele chiuse sufficienti",
-            "continued": "Sessione ripresa"
+            "continued": "Sessione ripresa",
+            "breakEven": "Posizione mantenuta: vendere ora porterebbe il bot sotto il suo budget iniziale."
         },
         "export": "Esporta",
         "externalSigning": "Il portafoglio esterno richiederà una firma per ogni operazione.",
@@ -1231,7 +1244,8 @@
                 "stepConfirm": "Spunta la casella e avvia. Il bot può fare scambi solo entro questi limiti.",
                 "stepPassword": "Inserisci la password del portafoglio",
                 "stepWallet": "Approva ogni scambio nel tuo portafoglio",
-                "title": "Avvia in reale il bot {symbol}"
+                "title": "Avvia in reale il bot {symbol}",
+                "untested": "Non testato su dati storici. Il bot usa solo prezzi in tempo reale e resta entro questi limiti."
             },
             "disclaimer": "Risultati simulati sui dati dei pool SORA nel periodo {start} – {end}, con le commissioni attuali ({fee} XOR di commissione di rete, {swap}% di commissione del pool) e uno slittamento di prezzo dello 0,5%. I risultati passati non garantiscono rendimenti futuri.",
             "drawdown": "Calo massimo",
@@ -1261,7 +1275,8 @@
             "marketStatus": {
                 "deploy": "Pronto",
                 "thin": "Pool troppo piccolo",
-                "watch": "Nessun bot"
+                "watch": "Nessun bot",
+                "live": "Solo in tempo reale"
             },
             "mesh": {
                 "summary": "Promosse: {robust} · scartate: {killed}",
@@ -1289,6 +1304,13 @@
                 "momentumBelow": "Variazione del prezzo su {window} h inferiore a {value}%",
                 "sell": "Vendi quando"
             },
+            "selection": {
+                "activity": "Meno di {min} operazioni",
+                "consistency": "Profitto in meno di {min} dei {total} periodi di addestramento",
+                "explanation": "Ogni strategia scartata viene conteggiata una sola volta, al primo controllo non superato sui dati precedenti.",
+                "profit": "Nessun profitto al netto delle commissioni",
+                "title": "Perché alcune strategie sono state scartate"
+            },
             "session": {
                 "label": "Durata",
                 "option": "{count} g",
@@ -1304,6 +1326,22 @@
             },
             "signalArchive": "In base ai prezzi salvati · {time}",
             "signalLive": "Verificato: {time}",
+            "smartSimulation": {
+                "carry": "Impatto persistente",
+                "cash": "Rendimento medio al netto delle commissioni",
+                "cost": "Commissioni medie",
+                "cycles": "Cicli di acquisto e vendita completati",
+                "delay": "Ritardi di esecuzione da {min} s a {max} min",
+                "failures": "Scambi falliti con addebito di commissioni",
+                "idle": "Sessioni inattive",
+                "liquidity": "La prima simulazione ripristina il pool a ogni osservazione. La seconda mantiene l’effetto delle operazioni finché le riserve non cambiano.",
+                "open": "Posizioni non vendute",
+                "ordinary": "Ripristino del pool",
+                "sample": "{sessions} sessioni del portafoglio di {days} giorni ciascuna, con un capitale iniziale di {capital} XOR per sessione. Le sessioni inattive sono conteggiate tra le {approved} sessioni approvate.",
+                "scope": "{scenarios} scenari su {starts} date di inizio. Il rendimento esclude i DAI invenduti.",
+                "through": "Dati fino al {date}",
+                "title": "Simulazione di Smart (versione precedente)"
+            },
             "status": {
                 "error": "Impossibile caricare i risultati dei test.",
                 "fees": "Verifica delle commissioni di rete attuali…",
@@ -1346,9 +1384,20 @@
                 "neutralAbove": "Il prezzo è a {value} rispetto alla media di {window} h. Il bot compra a {threshold} o più.",
                 "warmup": "Non ci sono ancora abbastanza prezzi recenti per verificare la regola.",
                 "unavailable": "I prezzi recenti non sono disponibili al momento."
+            },
+            "live": {
+                "title": "Nessun test su dati storici",
+                "pool": "Il pool ora contiene {xor} XOR e {token} {symbol}",
+                "note": "Questo pool è troppo nuovo per un test su dati storici. Il bot usa prezzi in tempo reale: compra {symbol} dopo un forte calo del prezzo e vende quando il prezzo risale.",
+                "dip": "Compra dopo un calo di",
+                "costs": "Ogni swap costa circa {fee} XOR, più {swap}% di commissione del pool.",
+                "roundTrip": "La soglia di vendita copre acquisto e vendita: circa {cost}% tra impatto sul prezzo e commissioni.",
+                "breakEven": "Vende solo se, al netto delle commissioni, il bot resta sopra il suo budget iniziale."
             }
         },
         "studio": {
+            "activeRangeTarget": "Al prezzo di riferimento, la quantità offerta all’acquisto deve coprire l’importo dell’ordine ed entrambe le commissioni, più il 15% se l’escursione giornaliera raggiunge il 15%. Vende l’intero lotto con un guadagno netto di almeno il 5%. Smette di acquistare quando il saldo in XOR supera di almeno il 10% quello iniziale. Le posizioni aperte possono perdere valore.",
+            "adaptiveTarget": "Solo i guadagni già incassati possono finanziare ordini più grandi. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Se il limite per ordine non supera 3 XOR e le due commissioni di rete ammontano al massimo al 12% dell’importo iniziale, ogni aumento può utilizzare fino al 70% dei guadagni, con un tetto del 45% dell’importo iniziale. Per le posizioni aperte con ordini maggiorati e mantenute da 12 a 24 ore, il bot può accettare un guadagno netto dell’1,5% in questo caso e del 2% negli altri. I controlli sul prezzo possono impedire un acquisto. I cali rispetto ai massimi possono superare le stime.",
             "botName": "{idea} · {symbol}",
             "calculating": "Calcolo in corso…",
             "chart": {
@@ -1371,7 +1420,17 @@
                 "summary": "Acquisti: {buys}, vendite: {sells} nelle due metà.",
                 "title": "Prezzo e operazioni"
             },
+            "costGuard": "Salta l’acquisto se i costi stimati superano la differenza tra i livelli di acquisto e di vendita.",
+            "curveTarget": "Il primo ordine può impiegare il 17,5% di capitale in più prima di ottenere un guadagno. Il bot lo consente solo se l’impatto sul prezzo non supera il 2,5%. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Sono possibili perdite.",
+            "dynamicMaximum": "Importo massimo per ordine",
+            "dynamicRange": "Ordine base {base} XOR · Massimo {max} XOR",
+            "dynamicRecoveryTarget": "Nei giorni tranquilli, al prezzo di riferimento può mancare fino al 6% dell’importo dell’ordine per coprire ordine e commissioni. Nelle prime 6 ore di ogni lotto, il bot punta al 25% netto se restano più di 24 ore e i guadagni precedenti sono inferiori al 30% del valore dell’ordine. Altrimenti il primo lotto punta al 10% netto per 18 ore, poi al pareggio. I successivi puntano al 12%, poi al 5%, al 3% o al pareggio. Smette di comprare 12 ore prima della fine. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine. I token invenduti possono perdere di più. La verifica di acquisto prevede almeno il 9% dell’importo dell’ordine per le commissioni. Si addebitano solo le commissioni effettive.",
+            "dynamicTarget": "Ogni aumento è limitato ai guadagni netti delle vendite concluse e non può superare il 50% dell’importo iniziale. I DAI invenduti non finanziano mai ordini più grandi. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Se mantiene per 12–24 ore una posizione aperta con un ordine maggiorato, il bot può accettare un guadagno del 2% al netto delle commissioni.",
+            "earlierTests": "Test precedenti di {days} giorni",
+            "edgeTarget": "Il primo ordine può impiegare il 15% di capitale in più prima di ottenere un guadagno. Il bot lo consente solo se l’impatto sul prezzo non supera il 2,5%. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Sono possibili perdite.",
             "fairness": "La prima metà serve a mettere a punto, la seconda a verificare. Se continui a cambiare le impostazioni finché la seconda metà non sembra buona, la verifica non è più equa. I risultati passati non garantiscono rendimenti futuri.",
+            "fixedTerms": "Crea un nuovo bot di simulazione per modificare queste impostazioni già verificate.",
+            "guardedTarget": "Il bot può ridurre gli ordini al 75% o al 50% dell’importo base o saltarli. Il budget di rischio dell’8% si calcola sul valore massimo del portafoglio e vale solo per i nuovi acquisti. Le perdite possono essere maggiori. Se la vendita è bloccata o non disponibile, la posizione viene valutata a zero. Solo le vendite concluse aumentano il saldo disponibile in XOR.",
             "idea": "Idea strategica",
             "intro": "Scegli un mercato e un’idea, poi metti a punto le sue regole sui dati storici dei pool SORA. Tutte le viste mostrano la stessa scelta: fai clic su una colonna del grafico 3D, trascina le linee sul grafico dei prezzi o filtra le linee nell’ultimo grafico.",
             "labImportInvalid": "Questa bozza di Strategy Studio non è valida oppure i metadati dei suoi token non sono disponibili. Riaprila da Studio prima di eseguire esperimenti.",
@@ -1386,9 +1445,15 @@
                 "title": "Risultati per impostazione"
             },
             "loading": "Caricamento dei dati storici dei pool…",
+            "lotCost": "Attende che il ricavo stimato della vendita copra l’acquisto e le due commissioni di rete. La vendita effettiva può comunque comportare una perdita in XOR.",
             "market": "Mercato",
+            "momentumTarget": "Nei giorni tranquilli, valutando il primo acquisto al massimo giornaliero, può mancare fino al 6% dell’importo dell’ordine per coprire ordine e commissioni. Il primo lotto punta al 10% netto per 18 ore, poi al pareggio. I successivi puntano al 12%, poi al 5% o al pareggio verso fine sessione. Smette di comprare 12 ore prima della fine. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine. I token invenduti possono perdere di più.",
             "newIdea": "Nuova",
             "openLab": "Apri nel Laboratorio di strategie",
+            "openLot": "Ancora aperta",
+            "orbitRecoveryTarget": "In caso di ribasso, Intelligente può comprare anche se all’ultimo prezzo di chiusura manca fino al 15% dell’importo dell’ordine per coprire i costi. Per un acquisto del genere a inizio sessione, può puntare a un guadagno netto del 2% da un’ora dopo l’acquisto fino a poco prima che siano trascorse 18 ore. Smette di comprare 12 ore prima della fine. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine. I token invenduti possono perdere di più. La verifica di acquisto prevede almeno il 9% dell’importo dell’ordine per le commissioni. Si addebitano solo le commissioni effettive.",
+            "orbitRisk": "Il bot può ridurre gli ordini al 75% o al 50% dell’importo base o saltarli. Solo per il primo ordine può anche usare il 97,5% o l’87,5% dell’importo base. Il budget di rischio dell’8% si calcola sul valore massimo del portafoglio e vale solo per i nuovi acquisti. Le perdite possono essere maggiori. Se la vendita è bloccata o non disponibile, la posizione viene valutata a zero. Solo le vendite concluse aumentano il saldo disponibile in XOR.",
+            "orbitTarget": "Il primo ordine può impiegare il 15%, il 17,5% o il 20% di capitale in più prima di ottenere un guadagno. Il bot lo consente solo se l’impatto sul prezzo non supera il 2,5%. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Sono possibili perdite.",
             "outcomes": {
                 "first": "Prima metà",
                 "holding": "Tempo in posizione",
@@ -1409,6 +1474,7 @@
                 "amount": "Importo ordine",
                 "average": "Media per vendere",
                 "buy": "Acquisto sotto la media",
+                "ceiling": "Massimo sopra la media",
                 "choppy": "Quota in una direzione",
                 "choppyWindow": "Oscillazione su",
                 "drop": "Entità del calo",
@@ -1427,14 +1493,33 @@
                 "percentile": "Ore più rare",
                 "pull": "Forza del ritorno",
                 "pullWindow": "Ritorno misurato su",
+                "rise": "Rialzo minimo in 24 ore",
                 "rsiWindow": "Movimenti su",
                 "sell": "Vendita sopra la media",
                 "window": "Media su"
             },
+            "positionOpen": "Detiene ancora {amount} {symbol}. Il risultato include il costo stimato della vendita.",
+            "positionPartial": "Saldo di {amount} {symbol}. Solo {quoted} {symbol} concorrono al valore del portafoglio.",
+            "positionUnpriced": "Detiene ancora {amount} {symbol}. I limiti del bot impediscono di vendere l’intera posizione, che viene quindi conteggiata come 0 XOR nel risultato.",
+            "quoteTarget": "Al prezzo medio del segnale, la quantità minima ricevuta all’acquisto deve coprire l’importo dell’ordine, entrambe le commissioni di rete e un margine del 10%. Al netto di entrambe le commissioni, la vendita deve rendere almeno il 5% in più dell’importo dell’ordine. La posizione può restare aperta e perdere valore.",
+            "rangeSwitchTarget": "Al prezzo di riferimento, la quantità offerta all’acquisto deve coprire l’importo dell’ordine ed entrambe le commissioni, con un margine aggiuntivo fino al 15% nei mercati deboli o più volatili. Vende l’intero lotto con un guadagno netto di almeno il 10%. Le posizioni aperte possono perdere valore.",
+            "reboundTarget": "Nei giorni tranquilli, al prezzo di riferimento può mancare fino al 6% dell’importo dell’ordine per coprire ordine e commissioni. Il primo lotto punta al 10% netto per 18 ore, poi al pareggio. I successivi puntano al 12%, poi al 5%, al 3% o al pareggio. Smette di comprare 12 ore prima della fine. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine. I token invenduti possono perdere di più. La verifica di acquisto prevede almeno il 9% dell’importo dell’ordine per le commissioni. Si addebitano solo le commissioni effettive. Gli acquisti simulati usano al massimo il 95% del limite di impatto sul prezzo.",
             "recipes": {
+                "active-range": {
+                    "idea": "Usa il quartile superiore dei prezzi recenti per acquistare più spesso. Quando l’intervallo si amplia, passa alle ultime 24 ore.",
+                    "name": "Intervallo attivo"
+                },
+                "base": {
+                    "idea": "Acquista una sola volta dopo un forte calo quando si attenua la pressione di vendita. Riconverte l’intera posizione in XOR se il prezzo sale di scatto o torna sopra la media.",
+                    "name": "Forte correzione"
+                },
                 "breakout": {
                     "idea": "Compra quando il prezzo segna un nuovo massimo e vende quando segna un nuovo minimo.",
                     "name": "Nuovo massimo"
+                },
+                "daily": {
+                    "idea": "Acquista una sola volta sotto la media dopo un rialzo nelle ultime 24 ore. Cerca di vendere se il prezzo sale di scatto o torna sopra la media.",
+                    "name": "Ripresa giornaliera"
                 },
                 "dip": {
                     "idea": "Compra quando il prezzo scende ben sotto la sua media recente e vende quando risale. I bot pronti all’uso seguono questa idea.",
@@ -1448,17 +1533,45 @@
                     "idea": "Compra i ribassi solo quando il prezzo, di recente, è tornato verso la sua media dopo ogni movimento.",
                     "name": "Mercato che rimbalza"
                 },
+                "exhaustion": {
+                    "idea": "Acquista una sola volta quando il prezzo è molto sotto la media e prevalgono i ribassi recenti. Riconverte l’intera posizione in XOR se il prezzo sale di scatto o torna sopra la media.",
+                    "name": "Sconto da ipervenduto"
+                },
+                "momentum-range": {
+                    "idea": "Dopo un breve rialzo, un primo acquisto a inizio sessione può usare il massimo giornaliero se il prezzo è inferiore al 110% del prezzo iniziale del periodo osservato e l’escursione giornaliera è sotto il 40%.",
+                    "name": "Intervallo con slancio"
+                },
+                "momentum-swing": {
+                    "idea": "Un rialzo di almeno il 3% in tre giorni può consentire il primo acquisto. Con oscillazioni più ampie, il prezzo deve essere vicino al massimo degli ultimi due giorni. Dopo forti guadagni può ricomprare con un margine minore verso fine sessione.",
+                    "name": "Swing con slancio"
+                },
                 "oversold": {
                     "idea": "Compra quando quasi ogni movimento recente del prezzo è stato al ribasso, poi vende quando il prezzo torna sopra la sua media.",
                     "name": "Rimbalzo da ipervenduto"
+                },
+                "patient": {
+                    "idea": "Acquista una sola volta molto sotto la media se le perdite superano i guadagni nelle ultime 48 ore. Cerca di vendere se il prezzo sale di scatto o torna sopra la media.",
+                    "name": "Acquisto paziente"
                 },
                 "peak": {
                     "idea": "Compra quando il prezzo è molto sotto il suo massimo recente e vende quando risale fino alla media.",
                     "name": "Molto sotto il massimo"
                 },
+                "quiet-range": {
+                    "idea": "Cerca sconti quando i prezzi restano in un intervallo ristretto per due giorni. Per il primo acquisto devono restare più di 24 ore. Mantiene un margine maggiore dopo forti guadagni.",
+                    "name": "Intervallo tranquillo"
+                },
+                "quiet-swing": {
+                    "idea": "Opera anche nei periodi tranquilli. Può comprare più tardi e accettare sconti minori dopo forti guadagni.",
+                    "name": "Swing tranquillo"
+                },
                 "range": {
                     "idea": "Compra i ribassi solo mentre il prezzo va avanti e indietro invece che in una sola direzione.",
                     "name": "Ribasso in mercato laterale"
+                },
+                "range-switch": {
+                    "idea": "Quando l’intervallo è ristretto, acquista sui cali sotto la media. Se il prezzo oscilla molto, usa la mediana o il quartile superiore delle ultime 24 ore.",
+                    "name": "Cambio di intervallo"
                 },
                 "rare-drop": {
                     "idea": "Compra solo quando il calo di quest’ora è tra i più forti delle ultime ore e il prezzo è ben sotto la sua media.",
@@ -1468,20 +1581,87 @@
                     "idea": "Compra al ribasso, poi vende quando il prezzo risale o appena fa un balzo veloce.",
                     "name": "Rimbalzo rapido"
                 },
+                "rebound-range": {
+                    "idea": "Nei giorni tranquilli verifica se il prezzo ha recuperato in due giorni prima di usare il massimo giornaliero. Per offerte aggiuntive sul primo acquisto devono restare più di 72 ore.",
+                    "name": "Intervallo di rimbalzo"
+                },
+                "rebound-swing": {
+                    "idea": "Consente offerte aggiuntive per il primo acquisto finché non restano 48 ore. Dopo forti guadagni può ricomprare con un margine minore verso fine sessione.",
+                    "name": "Swing di rimbalzo"
+                },
+                "rebound-target": {
+                    "idea": "Acquista sotto la media. Verifica se può vendere dopo un rialzo improvviso o un ritorno sopra la media.",
+                    "name": "Obiettivo di rimbalzo"
+                },
+                "recovery-range": {
+                    "idea": "Cerca segnali di ripresa dopo che i prezzi si sono stabilizzati. Quando resta poco tempo, lascia passare alcuni forti sconti. Dopo forti guadagni mantiene un margine maggiore.",
+                    "name": "Intervallo di ripresa"
+                },
+                "recovery-swing": {
+                    "idea": "Cerca segnali di ripresa dopo che i prezzi si sono stabilizzati. Dopo forti guadagni può comprare di nuovo con uno sconto minore.",
+                    "name": "Swing di ripresa"
+                },
+                "reserve-range": {
+                    "idea": "Usa i massimi recenti e i quartili superiori. Con un’escursione giornaliera del 12–20%, i movimenti in entrambe le direzioni possono ridurre al 2% il margine del primo acquisto.",
+                    "name": "Intervallo con riserva"
+                },
+                "reserve-swing": {
+                    "idea": "Segue le regole di «Intervallo con riserva». Se l’escursione giornaliera supera il 20% ma resta sotto il 50%, un massimo recente può consentire il primo acquisto con un margine dell’8%.",
+                    "name": "Swing con riserva"
+                },
+                "session-pulse": {
+                    "idea": "Usa i massimi recenti e i quartili superiori. Con un’escursione giornaliera del 12–20%, il primo acquisto richiede un margine del 2% al netto delle commissioni. I successivi richiedono il 5%.",
+                    "name": "Impulso di sessione"
+                },
+                "session-swing": {
+                    "idea": "Usa i massimi recenti e i quartili superiori. Con un’escursione giornaliera del 12–20% o un nuovo massimo in un intervallo più ampio, ogni acquisto richiede un margine del 5% al netto delle commissioni.",
+                    "name": "Swing di sessione"
+                },
+                "smart": {
+                    "idea": "Combina «Intervallo di ripresa» e «Swing di ripresa» in un unico bot di simulazione. A inizio sessione anche «Intervallo tranquillo» e «Intervallo con slancio» possono attivare un acquisto se entrambe lo segnalano. Le quattro strategie condividono saldo e budget per le commissioni.",
+                    "name": "Intelligente"
+                },
                 "steady-dip": {
                     "idea": "Come «Acquista al ribasso», ma salta i ribassi se il prezzo è sceso molto nell’ultima settimana.",
                     "name": "Ribasso in una settimana calma"
                 },
+                "super-smart": {
+                    "idea": "Combina quattro strategie. Dopo vendite in profitto può ricomprare con uno sconto minore. Verso la fine della sessione rende più severi i controlli sugli acquisti. Se il mercato sale, può ridurre al 5% l’obiettivo di guadagno per le vendite successive. Sono possibili perdite.",
+                    "name": "Superintelligente"
+                },
+                "super-smart-flex": {
+                    "idea": "Intelligente combina quattro strategie e adatta l’importo degli ordini alle condizioni di mercato e alle commissioni.",
+                    "name": "Intelligente (versione precedente)"
+                },
+                "swing-premium": {
+                    "idea": "Usa il quartile superiore dei prezzi recenti. Quando l’escursione giornaliera raggiunge il 12%, considera solo le ultime 24 ore. Dal 50% in poi, richiede uno sconto maggiore.",
+                    "name": "Premio sulle oscillazioni"
+                },
+                "swing-return": {
+                    "idea": "Usa il quartile superiore dei prezzi recenti. Quando l’escursione giornaliera raggiunge il 12%, considera solo le ultime 24 ore.",
+                    "name": "Rendimento dalle oscillazioni"
+                },
                 "trend": {
                     "idea": "Compra quando il prezzo sale sopra la sua media e vende quando torna sotto.",
                     "name": "Segui la tendenza"
+                },
+                "turn": {
+                    "idea": "Attende un calo, una fase laterale e un lieve rialzo prima di acquistare una sola volta. Riconverte l’intera posizione in XOR se il prezzo sale di scatto o torna sopra la media.",
+                    "name": "Inversione confermata"
+                },
+                "two-way": {
+                    "idea": "Acquista sotto la media se il prezzo è salito e sceso nelle ultime 24 ore. Ogni ora verifica se può vendere l’intera posizione.",
+                    "name": "Calo dopo oscillazioni"
                 }
             },
+            "recoveryTarget": "Nei giorni tranquilli, al prezzo di riferimento può mancare fino al 6% dell’importo dell’ordine per coprire ordine e commissioni. Nelle prime 6 ore di ogni lotto, il bot punta al 25% netto se restano più di 24 ore e i guadagni precedenti sono inferiori al 30% del valore dell’ordine. Altrimenti il primo lotto punta al 10% netto per 18 ore, poi al pareggio. I successivi puntano al 12%, poi al 5%, al 3% o al pareggio. Smette di comprare 12 ore prima della fine. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine. I token invenduti possono perdere di più. La verifica di acquisto prevede almeno il 9% dell’importo dell’ordine per le commissioni. Si addebitano solo le commissioni effettive. Gli acquisti simulati usano al massimo il 95% del limite di impatto sul prezzo.",
+            "reserveTarget": "Il primo lotto punta al 10% al netto delle commissioni e dopo 96 ore accetta il pareggio. I successivi puntano al 12%, poi al 5% dopo 60 ore. Nelle ultime 96 ore i criteri di rientro diventano più severi. A 36 ore dalla fine il bot accetta il pareggio. Smette di comprare 12 ore prima della fine. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine. I token invenduti possono perdere di più.",
             "result": {
                 "first": "Prima metà",
                 "second": "Seconda metà",
                 "title": "La tua strategia"
             },
+            "roundTripCost": "Costo stimato della riconversione allo stesso prezzo",
             "rule": {
                 "drawdownBelow": "Prezzo vs massimo {window} h inferiore a {value}%",
                 "efficiencyBelow": "Meno del {value}% dei movimenti su {window} h è andato in una direzione",
@@ -1490,12 +1670,59 @@
                 "rsiBelow": "I rialzi sono meno del {value}% dei movimenti su {window} h",
                 "sellAny": "Vendi quando vale una di queste condizioni"
             },
+            "saleMinimum": "Ricavo minimo della vendita",
+            "sessionMinimum": "Ricavo minimo iniziale della vendita",
+            "sessionTarget": "Smette di comprare 12 ore prima della fine. Punta a un guadagno netto del 12% dell’importo dell’ordine, poi del 5% dopo aver detenuto il lotto per 60 ore. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine. I token invenduti possono perdere di più.",
+            "shieldTarget": "Ogni aumento è limitato ai guadagni netti delle vendite concluse e non può superare il 50% dell’importo iniziale. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Nelle ultime 72 ore gli acquisti ripetuti sono soggetti a controlli aggiuntivi. Dopo aver mantenuto una posizione maggiorata per 12–24 ore, il bot può accettare un guadagno netto dell’1,5% se il limite per ordine non supera 3 XOR e le due commissioni di rete insieme non superano il 12% dell’importo iniziale. Negli altri casi può accettare il 2%. Sono possibili perdite.",
+            "skippedQuotes": "Quotazioni ignorate",
+            "smartDepthTarget": "Il primo acquisto può essere anche del 90% dell’importo base. Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne da un terzo a due terzi, poi provare a vendere il resto. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartEighteenSales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a 60%, poi provare a vendere il resto. Se l’impatto sul prezzo di una vendita totale supera il 5% ma non il 6%, Smart punta a vendere prima il 55%. Se l’impatto sul prezzo di una vendita totale superasse il 6%, Smart vende inizialmente fino al 60%. Se una riduzione del 5% della capacità di vendita stimata impedisse di vendere il 60%, Smart vende inizialmente fino al 55%. Restano validi i limiti di perdita. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse. Dalle 24 ore fino a prima delle 48 ore dall’acquisto, se la commissione d’acquisto non supera l’8,25% e la prima vendita riguarda meno della metà dei DAI, Smart può accettare solo su quella vendita una perdita fino al minore tra la commissione d’acquisto e il 15% del costo della quota venduta. Da 48 ore dopo l’acquisto, solo se la prima quota è inferiore alla metà dei DAI iniziali, Smart può accettare perdite cumulate, commissioni incluse, fino al 5% alla prima vendita, al 10% a quella intermedia e al 15% all’ultima. I limiti si calcolano sul costo di tutti i DAI venduti fino a quel momento. L’obiettivo del 15% per l’ultima vendita si applica solo trascorse 72 ore dall’acquisto. Se la prima vendita copre almeno il 50% ma meno del 55% dell’acquisto iniziale e la commissione di acquisto ha superato l’8,25%, Smart può accettare una perdita cumulativa fino al 5% della quota venduta, commissioni incluse. Vale da 60 ore dopo l’acquisto per la prima vendita e da 168 ore per l’ultima. Restano gli altri limiti. Se nella vendita di un acquisto successivo l’impatto sul prezzo è del 4–5% dopo l’arrotondamento per eccesso al punto base intero, Smart può ridurre l’obiettivo di guadagno netto alla frazione inutilizzata del limite di impatto del 5%. Con un impatto del 4,5%, l’obiettivo netto è quindi del 10%. Restano valide le regole di liquidazione. Nelle ultime 6 ore il regolamento può prevalere su questi obiettivi e consentire perdite fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartEighteenTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/800 di tale importo. Se l’ordine massimo superasse il normale limite di impatto sul prezzo o se il calo stimato in due ore fosse almeno del 16%, Smart regola il primo acquisto a incrementi di 1/160. Con un calo di questa entità, gli acquisti successivi procedono a incrementi di 1/80. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’86,67% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 4,78% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Senza una ripresa costante e con oltre 36 ore residue, l’obiettivo del 35% dura fino a 12 ore per gli acquisti successivi e fino a 24 ore per il primo se restano meno di 10 giorni e le due commissioni di rete ammontano a meno del 18% di quell’acquisto. Se restano più di 36 ore e le due commissioni di rete ammontano ad almeno il 18% del primo acquisto, Smart può puntare a un guadagno netto del 35% nelle prime 9 ore dopo quell’acquisto anche se il prezzo si riprende costantemente. In queste condizioni l’obiettivo di guadagno netto è del 3% a partire da 9 ore e fino a meno di 12 ore dall’acquisto, poi del 2% a partire da 12 ore e fino a meno di 18 ore. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Se i guadagni realizzati coprono meno del 10% di un acquisto successivo e restano più di 36 ore, Smart può invece puntare al 4% netto dalle 24 ore fino a prima delle 48 ore da tale acquisto. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. L’ultimo giorno, prima delle ultime 6 ore, un acquisto successivo coperto dai guadagni per meno del 25% può puntare al pareggio dalla dodicesima ora. Dopo un forte calo Smart può adattare i criteri d’acquisto o mantenere un importo maggiore per gli acquisti successivi, nel rispetto dei limiti di costo e rischio. Smart può anche adattarsi a commissioni elevate e cercare una ripresa vicino al minimo degli ultimi due giorni. In prossimità del minimo di due giorni o dopo un ritracciamento, Smart può stimare il recupero in base ai massimi della settimana e delle ultime 48 ore e mantenere acquisti successivi di importo maggiore coperti dai guadagni. I guadagni che coprono entrambe le commissioni e almeno il 20% di un acquisto successivo possono essere conteggiati in entrambe le verifiche di copertura dei costi basate sul quartile superiore se restano più di 7 giorni, l’impatto dell’ordine massimo non supera il 2,5% e il calo stimato in due ore non supera il 10%. Il regolamento finale può comportare una perdita fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "smartEightOpeningTarget": "Il primo ordine può impiegare il 7,5%, il 15%, il 17,5% o il 20% di capitale in più prima di ottenere un guadagno. Il bot lo consente solo se l’impatto sul prezzo non supera il 2,5%. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Sono possibili perdite.",
+            "smartEightTarget": "Smart può ridurre il primo acquisto al di sotto dell’importo base per accantonare fondi per la commissione di rete. Se il prezzo risale, può vendere questa posizione ridotta in pareggio dopo 6 ore. Se l’acquisto iniziale è maggiorato del 7,5%, Smart può incassare un guadagno dello 0,25% al netto delle commissioni. Se non può vendere l’intera posizione entro il limite di impatto sul prezzo, la prima vendita parziale da 1 a 6 ore dopo questo acquisto maggiorato può comportare una perdita fino all’importo di una commissione di vendita e comunque non oltre il 12,5% della parte venduta. Gli ordini successivi possono usare i guadagni residui al netto delle commissioni. Nelle ultime 6 ore può vendere con una perdita fino al 25% dell’importo dell’ordine.",
+            "smartElevenRisk": "Smart verifica se dopo un altro ordine simile resterebbe abbastanza liquidità per vendere. Può ridurre l’importo dell’acquisto o saltarlo. Gli altri trader possono comunque influire sul prezzo e anche gli scambi non riusciti possono comportare commissioni. Se uno scambio non riuscito ha comportato commissioni e il saldo in XOR senza posizioni aperte è inferiore a quello iniziale, Smart smette di acquistare fino alla fine della sessione. Può ancora vendere DAI.",
+            "smartElevenTarget": "Dopo l’acquisto e il pagamento della commissione, almeno l’80% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Dopo un calo può vendere una posizione ridotta in pareggio a partire dalla sesta ora. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Gli acquisti successivi possono anche utilizzare 8/9 o il 93,75% dell’importo base. Dopo un giorno, Smart può rivendere in pareggio se i guadagni precedenti coprono meno del 25% del nuovo acquisto. Il regolamento finale può comportare una perdita fino al 25% dell’ordine.",
+            "smartFifteenSales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a due terzi, poi provare a vendere il resto. Se l’impatto sul prezzo di una vendita totale supera il 5% ma non il 6%, Smart punta a vendere prima il 55%. Restano validi i limiti di perdita. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse. Dalle 24 ore fino a prima delle 48 ore dall’acquisto, se la commissione d’acquisto non supera l’8% e la prima vendita riguarda meno della metà dei DAI, Smart può accettare solo su quella vendita una perdita fino al minore tra la commissione d’acquisto e il 15% del costo della quota venduta. Da 48 ore dopo l’acquisto, solo se la prima quota è inferiore alla metà dei DAI iniziali, Smart può accettare perdite cumulate, commissioni incluse, fino al 5% alla prima vendita, al 10% a quella intermedia e al 15% all’ultima. I limiti si calcolano sul costo di tutti i DAI venduti fino a quel momento. L’obiettivo del 15% si applica solo trascorse 72 ore dall’acquisto. Nelle ultime 6 ore il regolamento può prevalere su questi obiettivi e consentire perdite fino al 25% dell’ordine. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartFifteenTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/80 di tale importo. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’86% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 5% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Senza una ripresa costante e con oltre 36 ore residue, l’obiettivo del 35% dura fino a 12 ore per gli acquisti successivi e fino a 24 ore per il primo se restano meno di 10 giorni e le due commissioni di rete ammontano a meno del 18% di quell’acquisto. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. L’ultimo giorno, prima delle ultime 6 ore, un acquisto successivo coperto dai guadagni per meno del 25% può puntare al pareggio dalla dodicesima ora. Dopo un forte calo Smart può adattare i criteri d’acquisto o mantenere un importo maggiore per gli acquisti successivi, nel rispetto dei limiti di costo e rischio. Il regolamento finale può comportare una perdita fino al 25% dell’ordine. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "smartFourteenSales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a due terzi, poi provare a vendere il resto. Se l’impatto sul prezzo di una vendita totale supera il 5% ma non il 6%, Smart punta a vendere prima il 55%. Restano validi i limiti di perdita. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse. Da 48 ore dopo l’acquisto, solo se la prima quota è inferiore alla metà dei DAI iniziali, Smart può accettare perdite cumulate, commissioni incluse, fino al 5% alla prima vendita, al 10% a quella intermedia e al 15% all’ultima. I limiti si calcolano sul costo di tutti i DAI venduti fino a quel momento. L’obiettivo del 15% si applica solo trascorse 72 ore dall’acquisto. Nelle ultime 6 ore il regolamento può prevalere su questi obiettivi e consentire perdite fino al 25% dell’ordine. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartFourteenTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/80 di tale importo. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’85,75% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 5% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. Il regolamento finale può comportare una perdita fino al 25% dell’ordine. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "smartLiquidTarget": "Il primo acquisto può essere anche del 90% dell’importo base. Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a due terzi, poi provare a vendere il resto. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartNineOpeningTarget": "Il primo ordine può impiegare il 15%, il 16⅔%, il 17,5% o il 20% di capitale in più prima di ottenere un guadagno. Il bot lo consente solo se l’impatto sul prezzo non supera il 2,5%. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Sono possibili perdite.",
+            "smartNineTarget": "Smart può ridurre il primo ordine per limitare l’esposizione. Dopo un calo può vendere una posizione ridotta in pareggio a partire dalla sesta ora. Per un primo ordine maggiorato del 16⅔% può puntare a un guadagno netto dello 0,25%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 1–6 ore dopo questo ordine maggiorato o 24–36 ore dopo un ordine ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Il regolamento finale può comportare una perdita fino al 25% dell’ordine. Dopo un giorno un nuovo ordine può conteggiare i guadagni precedenti per l’obiettivo dello 0,5%, coprendo entrambe le commissioni.",
+            "smartNineteenSales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a 60%, poi provare a vendere il resto. Se l’impatto sul prezzo di una vendita totale supera il 5% ma non il 6%, Smart punta a vendere prima il 55%. Se l’impatto sul prezzo di una vendita totale superasse il 6%, Smart vende inizialmente fino al 60%. Se una riduzione del 5% della capacità di vendita stimata impedisse di vendere il 60%, Smart vende inizialmente fino al 55%. In una vendita in tre parti, se vendere tutti i DAI rimasti spostasse il prezzo di oltre il 5% ma non più dell’8%, nella seconda vendita Smart punta a vendere metà del saldo residuo ridotta di tale percentuale, purché entrambe le parti rispettino il limite. Restano validi i limiti di perdita. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse. Dalle 24 ore fino a prima delle 48 ore dall’acquisto, se la commissione d’acquisto non supera l’8,25% e la prima vendita riguarda meno della metà dei DAI, Smart può accettare solo su quella vendita una perdita fino al minore tra la commissione d’acquisto e il 15% del costo della quota venduta. Da 48 ore dopo l’acquisto, solo se la prima quota è inferiore alla metà dei DAI iniziali, Smart può accettare perdite cumulate, commissioni incluse, fino al 5% alla prima vendita, al 10% a quella intermedia e al 15% all’ultima. I limiti si calcolano sul costo di tutti i DAI venduti fino a quel momento. L’obiettivo del 15% per l’ultima vendita si applica solo trascorse 72 ore dall’acquisto. Se la prima vendita copre almeno il 50% ma meno del 55% dell’acquisto iniziale e la commissione di acquisto ha superato l’8,25%, Smart può accettare una perdita cumulativa fino al 5% della quota venduta, commissioni incluse. Vale da 60 ore dopo l’acquisto per la prima vendita e da 168 ore per l’ultima. Restano gli altri limiti. Se nella vendita di un acquisto successivo l’impatto sul prezzo è del 4–5% dopo l’arrotondamento per eccesso al punto base intero, Smart può ridurre l’obiettivo di guadagno netto alla frazione inutilizzata del limite di impatto del 5%. Con un impatto del 4,5%, l’obiettivo netto è quindi del 10%. Restano valide le regole di liquidazione. Nelle ultime 6 ore il regolamento può prevalere su questi obiettivi e consentire perdite fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartNineteenTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/800 di tale importo. Se l’ordine massimo superasse il normale limite di impatto sul prezzo o se il calo stimato in due ore fosse almeno del 16%, Smart regola il primo acquisto a incrementi di 1/160. Con un calo di questa entità, gli acquisti successivi procedono a incrementi di 1/80. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’86,85% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 4,78% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Senza una ripresa costante e con oltre 36 ore residue, l’obiettivo del 35% dura fino a 12 ore per gli acquisti successivi e fino a 24 ore per il primo se restano meno di 10 giorni e le due commissioni di rete ammontano a meno del 18% di quell’acquisto.\n\nSe restano più di 36 ore e le due commissioni di rete ammontano ad almeno il 18% del primo acquisto, Smart può puntare a un guadagno netto del 35% nelle prime 9 ore dopo quell’acquisto anche se il prezzo si riprende costantemente. In queste condizioni l’obiettivo di guadagno netto è del 2,5% a partire da 9 ore e fino a meno di 12 ore dall’acquisto, poi del 2% a partire da 12 ore e fino a meno di 18 ore. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Se i guadagni realizzati coprono meno del 10% di un acquisto successivo e restano più di 36 ore, Smart può invece puntare al 4% netto dalle 24 ore fino a prima delle 48 ore da tale acquisto. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. L’ultimo giorno, prima delle ultime 6 ore, un acquisto successivo coperto dai guadagni per meno del 25% può puntare al pareggio dalla dodicesima ora. Dopo un forte calo Smart può adattare i criteri d’acquisto o mantenere un importo maggiore per gli acquisti successivi, nel rispetto dei limiti di costo e rischio. Smart può anche adattarsi a commissioni elevate e cercare una ripresa vicino al minimo degli ultimi due giorni.\n\nL’obiettivo scende dal 3% al 2,5% se le due commissioni di rete insieme raggiungono il 16% dell’importo dell’acquisto. Per la prima vendita, un’escursione giornaliera superiore al 22% esclude una ripresa stabile. Se la ripresa è stabile e restano più di 36 ore, il primo acquisto può avere un obiettivo del 10% a partire da 18 ore dall’acquisto e fino a poco meno di 36 ore. Dopo 6 ore, l’obiettivo di un acquisto successivo scende dal 35% al 30% se i guadagni coprono almeno il 25% dell’ordine. Se ne coprono almeno 1/3 ma meno di 1/2 e restano più di 72 ore, un acquisto successivo durante una ripresa stabile può puntare fino al 5% a partire da 60 ore e fino a poco meno di 96 ore.\n\nIn prossimità del minimo di due giorni o dopo un ritracciamento, Smart può stimare il recupero in base ai massimi della settimana e delle ultime 48 ore e mantenere acquisti successivi di importo maggiore coperti dai guadagni. I guadagni che coprono entrambe le commissioni e almeno il 20% di un acquisto successivo possono essere conteggiati in entrambe le verifiche di copertura dei costi basate sul quartile superiore se restano più di 7 giorni, l’impatto dell’ordine massimo non supera il 2,5% e il calo stimato in due ore non supera il 10%.\n\nIn una fase ribassista, se restano più di 120 ore, Smart può conteggiare fino a 1/8 dei guadagni precedenti per ciascun quartile se entrambi i massimi mantenuti nel tempo coprono i costi e i quartili differiscono al massimo dell’1%. L’impatto dell’ordine massimo sul prezzo non deve superare il 3,5%, il calo in due ore il 17,5% e il rischio di ritardo il 4%. Se restano più di 7 giorni, i guadagni coprono almeno 1/3 dell’ordine e il calo è del 10–15%, Smart può conteggiare 1/3 dei guadagni precedenti per il quartile inferiore e ridurre il massimo settimanale di almeno metà del calo.\n\nIl regolamento finale può comportare una perdita fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "smartOpeningTarget": "Il primo ordine può impiegare il 10%, il 15%, il 17,5% o il 20% di capitale in più prima di ottenere un guadagno. Il bot lo consente solo se l’impatto sul prezzo non supera il 2,5%. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Sono possibili perdite.",
+            "smartReboundTarget": "In un pool con forte volatilità e poca liquidità, Smart può ridurre un acquisto successivo al 97,5% dell’importo base. Dopo aver verificato le commissioni e i prezzi precedenti, può comprare durante un calo e chiudere alcune posizioni con un guadagno netto dello 0,5%. La ripresa del prezzo non è garantita.",
+            "smartRisk": "Il bot può ridurre gli ordini al 75% o al 50% dell’importo base o saltarli. Il primo acquisto può anche essere pari al 97,5% o all’87,5% dell’importo base. Un acquisto successivo può essere dell’87,5% se gli utili realizzati coprono l’acquisto ed entrambe le commissioni. A 4–5 giorni dalla fine, alcuni acquisti successivi di importo maggiore possono essere venduti con un utile netto dell’1% nelle prime 6 ore. Il budget di rischio dell’8% si calcola sul valore massimo del portafoglio e vale solo per i nuovi acquisti. Le perdite possono essere maggiori. Si conteggia solo la parte di DAI vendibile. Solo le vendite concluse aumentano il saldo disponibile in XOR.",
+            "smartRiskTarget": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può venderne metà e riprovare con il resto alla chiusura di un’ora successiva. A ogni parte si applica lo stesso limite di perdita, inclusa la sua quota di commissione di acquisto e una commissione di rete per ogni vendita. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartSevenOpeningTarget": "Il primo ordine può impiegare il 5%, il 15%, il 17,5% o il 20% di capitale in più prima di ottenere un guadagno. Il bot lo consente solo se l’impatto sul prezzo non supera il 2,5%. Gli aumenti successivi usano soltanto i guadagni già incassati. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. Sono possibili perdite.",
+            "smartSevenTarget": "Se l’acquisto iniziale è maggiorato del 5%, Smart può incassare un guadagno dello 0,25% al netto delle commissioni. Se non può vendere l’intera posizione entro il limite di impatto sul prezzo, la prima vendita parziale prima della scadenza può comportare una perdita fino all’importo di una commissione di vendita e comunque non oltre il 12,5% della parte venduta. Gli ordini successivi possono usare i guadagni residui al netto delle commissioni.",
+            "smartSeventeenTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/160 di tale importo. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’86,5% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 4,8% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Senza una ripresa costante e con oltre 36 ore residue, l’obiettivo del 35% dura fino a 12 ore per gli acquisti successivi e fino a 24 ore per il primo se restano meno di 10 giorni e le due commissioni di rete ammontano a meno del 18% di quell’acquisto. Se restano più di 36 ore e le due commissioni di rete ammontano ad almeno il 18% del primo acquisto, Smart può puntare a un guadagno netto del 35% nelle prime 9 ore dopo quell’acquisto anche se il prezzo si riprende costantemente. In queste condizioni l’obiettivo di guadagno netto è del 3% a partire da 9 ore e fino a meno di 12 ore dall’acquisto, poi del 2% a partire da 12 ore e fino a meno di 18 ore. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Se i guadagni realizzati coprono meno del 10% di un acquisto successivo e restano più di 36 ore, Smart può invece puntare al 4% netto dalle 24 ore fino a prima delle 48 ore da tale acquisto. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. L’ultimo giorno, prima delle ultime 6 ore, un acquisto successivo coperto dai guadagni per meno del 25% può puntare al pareggio dalla dodicesima ora. Dopo un forte calo Smart può adattare i criteri d’acquisto o mantenere un importo maggiore per gli acquisti successivi, nel rispetto dei limiti di costo e rischio. Smart può anche adattarsi a commissioni elevate e cercare una ripresa vicino al minimo degli ultimi due giorni. Il regolamento finale può comportare una perdita fino al 25% dell’ordine. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "smartSixteenSales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a due terzi, poi provare a vendere il resto. Se l’impatto sul prezzo di una vendita totale supera il 5% ma non il 6%, Smart punta a vendere prima il 55%. Restano validi i limiti di perdita. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse. Dalle 24 ore fino a prima delle 48 ore dall’acquisto, se la commissione d’acquisto non supera l’8,25% e la prima vendita riguarda meno della metà dei DAI, Smart può accettare solo su quella vendita una perdita fino al minore tra la commissione d’acquisto e il 15% del costo della quota venduta. Da 48 ore dopo l’acquisto, solo se la prima quota è inferiore alla metà dei DAI iniziali, Smart può accettare perdite cumulate, commissioni incluse, fino al 5% alla prima vendita, al 10% a quella intermedia e al 15% all’ultima. I limiti si calcolano sul costo di tutti i DAI venduti fino a quel momento. L’obiettivo del 15% per l’ultima vendita si applica solo trascorse 72 ore dall’acquisto. Se la prima vendita copre almeno il 50% ma meno del 55% dell’acquisto iniziale e la commissione di acquisto ha superato l’8,25%, Smart può accettare una perdita cumulativa fino al 5% della quota venduta, commissioni incluse. Vale da 60 ore dopo l’acquisto per la prima vendita e da 168 ore per l’ultima. Restano gli altri limiti. Nelle ultime 6 ore il regolamento può prevalere su questi obiettivi e consentire perdite fino al 25% dell’ordine. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartSixteenTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/80 di tale importo. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’86,25% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 5% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Senza una ripresa costante e con oltre 36 ore residue, l’obiettivo del 35% dura fino a 12 ore per gli acquisti successivi e fino a 24 ore per il primo se restano meno di 10 giorni e le due commissioni di rete ammontano a meno del 18% di quell’acquisto. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Se i guadagni realizzati coprono meno del 10% di un acquisto successivo e restano più di 36 ore, Smart può invece puntare al 4% netto dalle 24 ore fino a prima delle 48 ore da tale acquisto. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. L’ultimo giorno, prima delle ultime 6 ore, un acquisto successivo coperto dai guadagni per meno del 25% può puntare al pareggio dalla dodicesima ora. Dopo un forte calo Smart può adattare i criteri d’acquisto o mantenere un importo maggiore per gli acquisti successivi, nel rispetto dei limiti di costo e rischio. Smart può anche adattarsi a commissioni elevate e cercare una ripresa vicino al minimo degli ultimi due giorni. Il regolamento finale può comportare una perdita fino al 25% dell’ordine. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "smartTarget": "Per gli acquisti successivi, «Intelligente» usa «Swing di ripresa» se la somma delle due commissioni di rete non supera l’8% dell’importo dell’ordine. Altrimenti usa «Intervallo di ripresa».",
+            "smartTenLiquidity": "Smart regola l’importo del primo acquisto per ridurre il rischio che resti un saldo invenduto. Dopo una vendita parziale può vendere il resto quando i ricavi complessivi coprono l’ordine e tutte le commissioni. Restano validi i limiti di regolamento precedenti.",
+            "smartTenRisk": "Il bot può ridurre gli ordini al 75% o al 50% dell’importo base o saltarli. Il primo acquisto può anche essere pari all’87,5%, agli 8/9, al 90%, al 93,75% o al 96,25% dell’importo base. Un acquisto successivo può usare il 97,5%. Un acquisto successivo può essere dell’87,5% se gli utili realizzati coprono l’acquisto ed entrambe le commissioni. A 4–5 giorni dalla fine, alcuni acquisti successivi di importo maggiore possono essere venduti con un utile netto dell’1% nelle prime 6 ore. Il budget di rischio dell’8% si calcola sul valore massimo del portafoglio e vale solo per i nuovi acquisti. Le perdite possono essere maggiori. Si conteggia solo la parte di DAI vendibile. Solo le vendite concluse aumentano il saldo disponibile in XOR.",
+            "smartThirteenSales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a due terzi, poi provare a vendere il resto. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse. Da 48 ore dopo l’acquisto, solo se la prima quota è inferiore alla metà dei DAI iniziali, Smart può accettare perdite cumulate, commissioni incluse, fino al 5% alla prima vendita, al 10% a quella intermedia e al 15% all’ultima. I limiti si calcolano sul costo di tutti i DAI venduti fino a quel momento. Nelle ultime 6 ore il regolamento può prevalere su questi obiettivi e consentire perdite fino al 25% dell’ordine. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartThirteenTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/80 di tale importo. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’85% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 5% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. A partire da 6 ore e prima che siano trascorse 18 ore dal primo acquisto, Smart può vendere con un guadagno netto fino al 4% se le due commissioni di rete insieme superano il 12% di quell’acquisto. Restano validi gli obiettivi inferiori. Dopo un calo può vendere una posizione ridotta in pareggio a partire dalla sesta ora. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Dopo un giorno, Smart può rivendere in pareggio se i guadagni precedenti coprono meno del 25% di un acquisto successivo. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. Il regolamento finale può comportare una perdita fino al 25% dell’ordine.",
+            "smartTimingTarget": "Dopo un calo del prezzo, Smart può usare i prezzi dell’ora precedente per valutare un altro acquisto. Continua a verificare la liquidità, i costi e il rischio attuali. Il prezzo può continuare a scendere. Per alcuni acquisti successivi, Smart può rivendere con un guadagno netto del 9% dopo 12 ore o del 2,5% dopo 18 ore.",
+            "smartTwelveRisk": "Il budget di rischio dell’8% si calcola sul valore massimo del portafoglio e vale solo per i nuovi acquisti. Le perdite possono essere maggiori. Si conteggia solo la parte di DAI vendibile. Solo le vendite concluse aumentano il saldo disponibile in XOR. La ripresa del prezzo non è garantita.",
+            "smartTwelveSales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a due terzi, poi provare a vendere il resto. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartTwelveTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/80 di tale importo. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 15% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’82,5% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. A partire da 6 ore e prima che siano trascorse 18 ore dal primo acquisto, Smart può vendere con un guadagno netto fino al 4% se le due commissioni di rete insieme superano il 12% di quell’acquisto. Restano validi gli obiettivi inferiori. Dopo un calo può vendere una posizione ridotta in pareggio a partire dalla sesta ora. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Dopo un giorno, Smart può rivendere in pareggio se i guadagni precedenti coprono meno del 25% di un acquisto successivo. Il regolamento finale può comportare una perdita fino al 25% dell’ordine.",
+            "smartTwentyOneTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/1600 di tale importo. Se l’ordine massimo superasse il normale limite di impatto sul prezzo o se il calo stimato in due ore fosse almeno del 16%, Smart regola il primo acquisto a incrementi di 1/160. Con un calo di questa entità, gli acquisti successivi procedono a incrementi di 1/80. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’87,2% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 4,78% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Senza una ripresa costante e con oltre 36 ore residue, l’obiettivo del 35% dura fino a 12 ore per gli acquisti successivi e fino a 24 ore per il primo se restano meno di 10 giorni e le due commissioni di rete ammontano a meno del 18% di quell’acquisto.\n\nSe restano più di 36 ore e le due commissioni di rete ammontano ad almeno il 18% del primo acquisto, Smart può puntare a un guadagno netto del 35% nelle prime 9 ore dopo quell’acquisto anche se il prezzo si riprende costantemente. In queste condizioni l’obiettivo di guadagno netto è del 2,5% a partire da 9 ore e fino a meno di 12 ore dall’acquisto, poi del 2% a partire da 12 ore e fino a meno di 18 ore. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Se i guadagni realizzati coprono meno del 10% di un acquisto successivo e restano più di 36 ore, Smart può invece puntare al 4% netto dalle 24 ore fino a prima delle 48 ore da tale acquisto. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. L’ultimo giorno, prima delle ultime 6 ore, un acquisto successivo coperto dai guadagni per meno del 25% può puntare al pareggio dalla dodicesima ora. Dopo un forte calo Smart può adattare i criteri d’acquisto o mantenere un importo maggiore per gli acquisti successivi, nel rispetto dei limiti di costo e rischio. Smart può anche adattarsi a commissioni elevate e cercare una ripresa vicino al minimo degli ultimi due giorni.\n\nL’obiettivo scende dal 3% al 2,5% se le due commissioni di rete insieme raggiungono il 16% dell’importo dell’acquisto. Per la prima vendita, un’escursione giornaliera superiore al 22% esclude una ripresa stabile. Se la ripresa è stabile e restano più di 36 ore, il primo acquisto può avere un obiettivo del 10% a partire da 18 ore dall’acquisto e fino a poco meno di 36 ore. Dopo 6 ore, l’obiettivo di un acquisto successivo scende dal 35% al 30% se i guadagni coprono almeno il 25% dell’ordine. Se ne coprono almeno 1/3 ma meno di 1/2 e restano più di 72 ore, un acquisto successivo durante una ripresa stabile può puntare fino al 5% a partire da 60 ore e fino a poco meno di 96 ore.\n\nPer una prima vendita integrale da 6 a meno di 18 ore dopo l’acquisto, Smart punta a un guadagno netto pari a 3 volte il totale delle commissioni se restano almeno 72 ore, le commissioni raggiungono il 18% dell’acquisto e il massimo delle 24 ore è almeno 1,5 volte il minimo. Questo obiettivo aggiuntivo non si applica se le commissioni totali superano il 19%. In caso di ripresa stabile, una prima vendita integrale da 36 a meno di 96 ore dopo l’acquisto punta al 10% netto se restano almeno 96 ore.\n\nSe la prima vendita è integrale e avviene da 6 a meno di 24 ore dopo l’acquisto, restano almeno 240 ore, manca una ripresa stabile e le commissioni vanno dal 16% al 18% inclusi dell’acquisto, Smart può puntare a un guadagno netto pari al doppio della somma delle due commissioni. Il massimo delle 48 ore deve essere almeno 1,5 volte il minimo e oltre 1,05 volte il prezzo di chiusura. Per un acquisto successivo in fase di ripresa stabile, da 12 a meno di 24 ore, con oltre 72 ore residue, guadagni che coprono da 1/3 a meno di 1/2 dell’acquisto e commissioni pari ad almeno 1/6 dell’acquisto, Smart può puntare al 5% netto, ridotto in base all’impatto sul prezzo.\n\nIn prossimità del minimo di due giorni o dopo un ritracciamento, Smart può stimare il recupero in base ai massimi della settimana e delle ultime 48 ore e mantenere acquisti successivi di importo maggiore coperti dai guadagni. I guadagni che coprono entrambe le commissioni e almeno il 20% di un acquisto successivo possono essere conteggiati in entrambe le verifiche di copertura dei costi basate sul quartile superiore se restano più di 7 giorni, l’impatto dell’ordine massimo non supera il 2,5% e il calo stimato in due ore non supera il 10%.\n\nIn una fase ribassista, se restano più di 120 ore, Smart può conteggiare fino a 1/8 dei guadagni precedenti per ciascun quartile se entrambi i massimi mantenuti nel tempo coprono i costi e i quartili differiscono al massimo dell’1%. L’impatto dell’ordine massimo sul prezzo non deve superare il 3,5%, il calo in due ore il 17,5% e il rischio di ritardo il 4%. Se restano più di 7 giorni, i guadagni coprono almeno 1/3 dell’ordine e il calo è del 10–15%, Smart può conteggiare 1/3 dei guadagni precedenti per il quartile inferiore e ridurre il massimo settimanale di almeno metà del calo.\n\nIn una fase ribassista, al minimo degli ultimi due giorni e con più di 96 ore residue, un acquisto successivo può usare i guadagni precedenti se coprono il calo previsto. Smart sceglie l’importo minore tra i guadagni e la somma delle due commissioni e ne conteggia fino a 1/4 per il quartile inferiore e 1/8 per il minore dei due massimi mantenuti nel tempo. Il massimo settimanale deve coprire i costi dopo aver dedotto metà del calo. L’impatto dell’ordine massimo, il calo e il rischio di ritardo non devono superare rispettivamente il 4,5%, il 15% e il 3%. Questa regola del minimo di due giorni può valere anche quando restano più di 72 ore se i guadagni coprono almeno il 25% dell’ordine e il rischio di ritardo non supera il 2%.\n\nIn una fase ribassista con più di 120 ore residue e variazioni recenti del prezzo, un acquisto successivo può usare l’importo minore tra i guadagni precedenti e le commissioni totali. Al minimo delle 48 ore, i guadagni devono coprire il calo previsto e metà delle commissioni. Se l’impatto dell’ordine massimo, il calo e il rischio di ritardo non superano rispettivamente il 4%, il 5% e l’1,5%, questo importo può compensare i costi al minore dei due massimi mantenuti nel tempo. Il massimo settimanale, entrambi i quartili e il maggiore dei due massimi devono coprire i costi dopo aver dedotto l’intero calo.\n\nCon limiti del 3,5%, del 17,5% e del 4%, si può conteggiare fino a 1/8 di questo importo al minore dei due massimi mantenuti nel tempo se i quartili differiscono al massimo dell’1% e i guadagni coprono il doppio del rischio di ritardo ma sono inferiori a 1/4 dell’ordine. Il massimo settimanale resta soggetto a una prova di stress.\n\nIl regolamento finale può comportare una perdita fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "smartTwentySales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a 60%, poi provare a vendere il resto. Se l’impatto sul prezzo di una vendita totale supera il 5% ma non il 6%, Smart punta a vendere prima il 55%. Se l’impatto sul prezzo di una vendita totale superasse il 6%, Smart vende inizialmente fino al 60%. Se una riduzione del 5% della capacità di vendita stimata impedisse di vendere il 60%, Smart vende inizialmente fino al 55%. In una vendita in tre parti, se vendere tutti i DAI rimasti spostasse il prezzo di oltre il 5% ma non più dell’8%, Smart punta a vendere nella fase successiva la frazione (1 − i)/(2 + i) del saldo residuo, dove i indica tale impatto in forma decimale. Entrambe le parti devono rispettare il limite. Restano validi i limiti di perdita. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse.\n\nPrima che siano trascorse 24 ore, Smart può richiedere un guadagno netto fino al 2,5% sulla prima vendita di meno della metà dei DAI, senza superare l’obiettivo abituale. Se la commissione di acquisto supera l’8,25% ma non l’8,5%, la perdita su questa vendita può arrivare a una commissione di acquisto se il costo della parte venduta copre 5 commissioni di acquisto. Il limite di perdita in percentuale di tale costo sale dal 5% dopo 24 ore al 14% dopo 32 ore, resta invariato fino a 40 ore e poi scende al 5% dopo 48 ore.\n\nDalle 24 ore fino a prima delle 48 ore dall’acquisto, se la commissione d’acquisto non supera l’8,25% e la prima vendita riguarda meno della metà dei DAI, Smart può accettare solo su quella vendita una perdita fino al minore tra la commissione d’acquisto e il 15% del costo della quota venduta. Da 48 ore dopo l’acquisto, solo se la prima quota è inferiore alla metà dei DAI iniziali, Smart può accettare perdite cumulate, commissioni incluse, fino al 5% alla prima vendita, al 10% a quella intermedia e al 15% all’ultima. I limiti si calcolano sul costo di tutti i DAI venduti fino a quel momento. L’obiettivo del 15% per l’ultima vendita si applica solo trascorse 72 ore dall’acquisto. Se la prima vendita copre almeno il 50% ma meno del 55% dell’acquisto iniziale e la commissione di acquisto ha superato l’8,25%, Smart può accettare una perdita cumulativa fino al 5% della quota venduta, commissioni incluse. Vale da 60 ore dopo l’acquisto per la prima vendita e da 168 ore per l’ultima. Restano gli altri limiti.\n\nSe nella vendita di un acquisto successivo l’impatto sul prezzo è del 4–5% dopo l’arrotondamento per eccesso al punto base intero, Smart può ridurre l’obiettivo di guadagno netto alla frazione inutilizzata del limite di impatto del 5%. Con un impatto del 4,5%, l’obiettivo netto è quindi del 10%. Restano valide le regole di liquidazione.\n\nNelle ultime 6 ore il regolamento può prevalere su questi obiettivi e consentire perdite fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartTwentyTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/800 di tale importo. Se l’ordine massimo superasse il normale limite di impatto sul prezzo o se il calo stimato in due ore fosse almeno del 16%, Smart regola il primo acquisto a incrementi di 1/160. Con un calo di questa entità, gli acquisti successivi procedono a incrementi di 1/80. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’87,1% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 4,78% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Senza una ripresa costante e con oltre 36 ore residue, l’obiettivo del 35% dura fino a 12 ore per gli acquisti successivi e fino a 24 ore per il primo se restano meno di 10 giorni e le due commissioni di rete ammontano a meno del 18% di quell’acquisto.\n\nSe restano più di 36 ore e le due commissioni di rete ammontano ad almeno il 18% del primo acquisto, Smart può puntare a un guadagno netto del 35% nelle prime 9 ore dopo quell’acquisto anche se il prezzo si riprende costantemente. In queste condizioni l’obiettivo di guadagno netto è del 2,5% a partire da 9 ore e fino a meno di 12 ore dall’acquisto, poi del 2% a partire da 12 ore e fino a meno di 18 ore. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Se i guadagni realizzati coprono meno del 10% di un acquisto successivo e restano più di 36 ore, Smart può invece puntare al 4% netto dalle 24 ore fino a prima delle 48 ore da tale acquisto. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. L’ultimo giorno, prima delle ultime 6 ore, un acquisto successivo coperto dai guadagni per meno del 25% può puntare al pareggio dalla dodicesima ora. Dopo un forte calo Smart può adattare i criteri d’acquisto o mantenere un importo maggiore per gli acquisti successivi, nel rispetto dei limiti di costo e rischio. Smart può anche adattarsi a commissioni elevate e cercare una ripresa vicino al minimo degli ultimi due giorni.\n\nL’obiettivo scende dal 3% al 2,5% se le due commissioni di rete insieme raggiungono il 16% dell’importo dell’acquisto. Per la prima vendita, un’escursione giornaliera superiore al 22% esclude una ripresa stabile. Se la ripresa è stabile e restano più di 36 ore, il primo acquisto può avere un obiettivo del 10% a partire da 18 ore dall’acquisto e fino a poco meno di 36 ore. Dopo 6 ore, l’obiettivo di un acquisto successivo scende dal 35% al 30% se i guadagni coprono almeno il 25% dell’ordine. Se ne coprono almeno 1/3 ma meno di 1/2 e restano più di 72 ore, un acquisto successivo durante una ripresa stabile può puntare fino al 5% a partire da 60 ore e fino a poco meno di 96 ore.\n\nSe la prima vendita è integrale e avviene da 6 a meno di 24 ore dopo l’acquisto, restano almeno 240 ore, manca una ripresa stabile e le commissioni vanno dal 16% al 18% inclusi dell’acquisto, Smart può puntare a un guadagno netto pari al doppio della somma delle due commissioni. Il massimo delle 48 ore deve essere almeno 1,5 volte il minimo e oltre 1,05 volte il prezzo di chiusura. Per un acquisto successivo in fase di ripresa stabile, da 12 a meno di 24 ore, con oltre 72 ore residue, guadagni che coprono da 1/3 a meno di 1/2 dell’acquisto e commissioni pari ad almeno 1/6 dell’acquisto, Smart può puntare al 5% netto, ridotto in base all’impatto sul prezzo.\n\nIn prossimità del minimo di due giorni o dopo un ritracciamento, Smart può stimare il recupero in base ai massimi della settimana e delle ultime 48 ore e mantenere acquisti successivi di importo maggiore coperti dai guadagni. I guadagni che coprono entrambe le commissioni e almeno il 20% di un acquisto successivo possono essere conteggiati in entrambe le verifiche di copertura dei costi basate sul quartile superiore se restano più di 7 giorni, l’impatto dell’ordine massimo non supera il 2,5% e il calo stimato in due ore non supera il 10%.\n\nIn una fase ribassista, se restano più di 120 ore, Smart può conteggiare fino a 1/8 dei guadagni precedenti per ciascun quartile se entrambi i massimi mantenuti nel tempo coprono i costi e i quartili differiscono al massimo dell’1%. L’impatto dell’ordine massimo sul prezzo non deve superare il 3,5%, il calo in due ore il 17,5% e il rischio di ritardo il 4%. Se restano più di 7 giorni, i guadagni coprono almeno 1/3 dell’ordine e il calo è del 10–15%, Smart può conteggiare 1/3 dei guadagni precedenti per il quartile inferiore e ridurre il massimo settimanale di almeno metà del calo.\n\nIn una fase ribassista, al minimo degli ultimi due giorni e con più di 96 ore residue, un acquisto successivo può usare i guadagni precedenti se coprono il calo previsto. Smart sceglie l’importo minore tra i guadagni e la somma delle due commissioni e ne conteggia fino a 1/4 per il quartile inferiore e 1/8 per il minore dei due massimi mantenuti nel tempo. Il massimo settimanale deve coprire i costi dopo aver dedotto metà del calo. L’impatto dell’ordine massimo, il calo e il rischio di ritardo non devono superare rispettivamente il 4,5%, il 15% e il 3%.\n\nIl regolamento finale può comportare una perdita fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "smartTwentyTwoSales": "Solo le vendite possono superare il normale limite di impatto sul prezzo, fino al 5%. Se rivendere tutto il primo acquisto superasse il 5%, Smart può prima venderne fino a 60%, poi provare a vendere il resto. Se l’impatto sul prezzo di una vendita totale supera il 5% ma non il 6%, Smart punta a vendere prima il 55%. Se l’impatto sul prezzo di una vendita totale superasse il 6%, Smart vende inizialmente fino al 60%. Se una riduzione del 5% della capacità di vendita stimata impedisse di vendere il 60%, Smart vende inizialmente fino al 55%. In una vendita in tre parti, se vendere tutti i DAI rimasti spostasse il prezzo di oltre il 5% ma non più dell’8%, Smart punta a vendere nella fase successiva la frazione (1 − i)/(2 + i) del saldo residuo, dove i indica tale impatto in forma decimale. Entrambe le parti devono rispettare il limite. Restano validi i limiti di perdita. Se ha venduto meno della metà, può dividere il resto in due. Ognuna delle tre possibili vendite richiede una chiusura oraria distinta, una nuova quotazione e una commissione di rete. I ricavi precedenti contano per l’obiettivo. Nelle vendite parziali, Smart può puntare al pareggio sulla quota venduta finora, commissioni incluse.\n\nPrima che siano trascorse 24 ore, Smart può richiedere un guadagno netto fino al 2,5% sulla prima vendita di meno della metà dei DAI, senza superare l’obiettivo abituale. Se la commissione di acquisto supera l’8,25% ma non l’8,5%, la perdita su questa vendita può arrivare a una commissione di acquisto se il costo della parte venduta copre 5 commissioni di acquisto. Il limite di perdita in percentuale di tale costo sale dal 5% dopo 24 ore al 14% dopo 32 ore, resta invariato fino a 40 ore e poi scende al 5% dopo 48 ore.\n\nDalle 24 ore fino a prima delle 48 ore dall’acquisto, se la commissione d’acquisto non supera l’8,25% e la prima vendita riguarda meno della metà dei DAI, Smart può accettare solo su quella vendita una perdita fino al minore tra la commissione d’acquisto e il 15% del costo della quota venduta. Da 48 ore dopo l’acquisto, solo se la prima quota è inferiore alla metà dei DAI iniziali, Smart può accettare perdite cumulate, commissioni incluse, fino al 5% alla prima vendita, al 10% a quella intermedia e al 15% all’ultima. I limiti si calcolano sul costo di tutti i DAI venduti fino a quel momento. L’obiettivo del 15% per l’ultima vendita si applica solo trascorse 72 ore dall’acquisto. Se la prima vendita copre almeno il 50% ma meno del 55% dell’acquisto iniziale e la commissione di acquisto ha superato l’8,25%, Smart può accettare una perdita cumulativa fino al 5% della quota venduta, commissioni incluse. Vale da 60 ore dopo l’acquisto per la prima vendita e da 168 ore per l’ultima. Restano gli altri limiti.\n\nSe nella vendita di un acquisto successivo l’impatto sul prezzo è del 4–5% dopo l’arrotondamento per eccesso al punto base intero, Smart può limitare il guadagno netto richiesto al 20% moltiplicato per il cubo della frazione inutilizzata di tale intervallo. Con un impatto del 4,5%, l’obiettivo netto è quindi del 2,5%. Restano valide le regole di liquidazione.\n\nNelle ultime 6 ore il regolamento può prevalere su questi obiettivi e consentire perdite fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Ogni vendita deve coprire le proprie commissioni e almeno il 75% del prezzo d’acquisto della quota venduta. Alcuni DAI possono restare invenduti. Una vendita parziale o oltre il limite normale interrompe gli acquisti per il resto della sessione.",
+            "smartTwentyTwoTarget": "Smart acquista il 50–100% dell’importo base a incrementi di 1/25600 di tale importo. Se l’ordine massimo superasse il normale limite di impatto sul prezzo o se il calo stimato in due ore fosse almeno del 16%, Smart regola il primo acquisto a incrementi di 1/160. Con un calo di questa entità, gli acquisti successivi procedono a incrementi di 1/80. Con una base di 2 XOR acquista 1–2 XOR anche se il limite da approvare è di 3 XOR. La somma delle due commissioni di rete non può superare il 20% dell’acquisto. Dopo l’acquisto e il pagamento della commissione, almeno l’87,2% del valore massimo raggiunto dal portafoglio deve rimanere in XOR. Devono restare più di 24 ore per il primo acquisto e più di 12 per i successivi. La perdita stimata in caso di forte variazione in due ore non deve superare il 4,78% del valore massimo del portafoglio. Un controllo separato all’8% tiene conto degli altri operatori. Il controllo avviene prima dell’acquisto. Le perdite possono essere maggiori. La riserva per le commissioni resta separata. Gli acquisti utilizzano al massimo l’85% del limite di impatto sul prezzo. In assenza di una ripresa costante e con più di 36 ore residue, Smart può puntare a un guadagno netto del 35% nelle prime 6 ore dopo ogni acquisto, anche successivo. Il periodo sale a 9 ore se restano al massimo 10 giorni. Senza una ripresa costante e con oltre 36 ore residue, l’obiettivo del 35% dura fino a 12 ore per gli acquisti successivi e fino a 24 ore per il primo se restano meno di 10 giorni e le due commissioni di rete ammontano a meno del 18% di quell’acquisto.\n\nAl primo acquisto, Smart aumenta la riserva di liquidità del doppio della parte del rischio di ritardo stimato che supera il 2,5%, fino a un massimo del 5% del valore dell’ordine. Con un rischio di ritardo del 3,5%, conserva in XOR un ulteriore 2% del valore dell’ordine.\n\nSe restano più di 36 ore e le due commissioni di rete ammontano ad almeno il 18% del primo acquisto, Smart può puntare a un guadagno netto del 35% nelle prime 9 ore dopo quell’acquisto anche se il prezzo si riprende costantemente. In queste condizioni l’obiettivo di guadagno netto è del 2,5% a partire da 9 ore e fino a meno di 12 ore dall’acquisto, poi del 2% a partire da 12 ore e fino a meno di 18 ore. Altrimenti, trascorse 6 ore ma prima che ne passino 18, l’obiettivo netto del primo acquisto può essere del 3%. Se l’impatto sul prezzo impedisce la vendita totale, la prima vendita parziale può comportare una perdita 24–36 ore dopo un ordine iniziale ridotto del 3,75%. La perdita non supera né una commissione di vendita né il 12,5% della parte venduta. Da 36 ore dopo il primo acquisto e prima che ne trascorrano 60, se resta più di una settimana e la ripresa è costante, Smart può puntare a un guadagno netto del 10%. Se i guadagni precedenti coprono meno del 25% di un acquisto successivo, Smart può mirare al 5% netto tra le 24 ore incluse e le 48 escluse dopo tale acquisto, se restano più di 72 ore. Altrimenti può puntare al pareggio su quell’acquisto dalle 24 ore. Se i guadagni realizzati coprono meno del 10% di un acquisto successivo e restano più di 36 ore, Smart può invece puntare al 4% netto dalle 24 ore fino a prima delle 48 ore da tale acquisto. Da 60 ore dopo ogni acquisto successivo, Smart può puntare al pareggio al netto delle commissioni, a prescindere dai guadagni precedenti. L’ultimo giorno, prima delle ultime 6 ore, un acquisto successivo coperto dai guadagni per meno del 25% può puntare al pareggio dalla dodicesima ora. Dopo un forte calo Smart può adattare i criteri d’acquisto o mantenere un importo maggiore per gli acquisti successivi, nel rispetto dei limiti di costo e rischio. Smart può anche adattarsi a commissioni elevate e cercare una ripresa vicino al minimo degli ultimi due giorni.\n\nL’obiettivo scende dal 3% al 2,5% se le due commissioni di rete insieme raggiungono il 16% dell’importo dell’acquisto. Per la prima vendita, un’escursione giornaliera superiore al 22% esclude una ripresa stabile. Se la ripresa è stabile e restano più di 36 ore, il primo acquisto può avere un obiettivo del 10% a partire da 18 ore dall’acquisto e fino a poco meno di 36 ore. Dopo 6 ore, l’obiettivo di un acquisto successivo scende dal 35% al 30% se i guadagni coprono almeno il 25% dell’ordine. Se ne coprono almeno 1/3 ma meno di 1/2 e restano più di 72 ore, un acquisto successivo durante una ripresa stabile può puntare fino al 5% a partire da 60 ore e fino a poco meno di 96 ore.\n\nPer una prima vendita integrale da 6 a meno di 18 ore dopo l’acquisto, Smart punta a un guadagno netto pari a 3 volte il totale delle commissioni se restano almeno 72 ore, le commissioni raggiungono il 18% dell’acquisto e il massimo delle 24 ore è almeno 1,5 volte il minimo. Questo obiettivo aggiuntivo non si applica se le commissioni totali superano il 19%. In caso di ripresa stabile, una prima vendita integrale da 36 a meno di 96 ore dopo l’acquisto punta al 10% netto se restano almeno 96 ore.\n\nSe la prima vendita è integrale e avviene da 6 a meno di 24 ore dopo l’acquisto, restano almeno 240 ore, manca una ripresa stabile e le commissioni vanno dal 16% al 18% inclusi dell’acquisto, Smart può puntare a un guadagno netto pari al doppio della somma delle due commissioni. Il massimo delle 48 ore deve essere almeno 1,5 volte il minimo e oltre 1,05 volte il prezzo di chiusura. Per un acquisto successivo in fase di ripresa stabile, da 12 a meno di 24 ore, con oltre 72 ore residue, guadagni che coprono da 1/3 a meno di 1/2 dell’acquisto e commissioni pari ad almeno 1/6 dell’acquisto, Smart può puntare al 5% netto, ridotto in base all’impatto sul prezzo.\n\nIn prossimità del minimo di due giorni o dopo un ritracciamento, Smart può stimare il recupero in base ai massimi della settimana e delle ultime 48 ore e mantenere acquisti successivi di importo maggiore coperti dai guadagni. I guadagni che coprono entrambe le commissioni e almeno il 20% di un acquisto successivo possono essere conteggiati in entrambe le verifiche di copertura dei costi basate sul quartile superiore se restano più di 7 giorni, l’impatto dell’ordine massimo non supera il 2,5% e il calo stimato in due ore non supera il 10%.\n\nIn una fase ribassista, se restano più di 120 ore, Smart può conteggiare fino a 1/8 dei guadagni precedenti per ciascun quartile se entrambi i massimi mantenuti nel tempo coprono i costi e i quartili differiscono al massimo dell’1%. L’impatto dell’ordine massimo sul prezzo non deve superare il 3,5%, il calo in due ore il 17,5% e il rischio di ritardo il 4%. Se restano più di 7 giorni, i guadagni coprono almeno 1/3 dell’ordine e il calo è del 10–15%, Smart può conteggiare 1/3 dei guadagni precedenti per il quartile inferiore e ridurre il massimo settimanale di almeno metà del calo.\n\nIn una fase ribassista, al minimo degli ultimi due giorni e con più di 96 ore residue, un acquisto successivo può usare i guadagni precedenti se coprono il calo previsto. Smart sceglie l’importo minore tra i guadagni e la somma delle due commissioni e ne conteggia fino a 1/4 per il quartile inferiore e 1/8 per il minore dei due massimi mantenuti nel tempo. Il massimo settimanale deve coprire i costi dopo aver dedotto metà del calo. L’impatto dell’ordine massimo, il calo e il rischio di ritardo non devono superare rispettivamente il 4,5%, il 15% e il 3%. Questa regola del minimo di due giorni può valere anche quando restano più di 72 ore se i guadagni coprono almeno il 25% dell’ordine e il rischio di ritardo non supera il 2%.\n\nIn una fase ribassista con più di 120 ore residue e variazioni recenti del prezzo, un acquisto successivo può usare l’importo minore tra i guadagni precedenti e le commissioni totali. Al minimo delle 48 ore, i guadagni devono coprire il calo previsto e metà delle commissioni. Se l’impatto dell’ordine massimo, il calo e il rischio di ritardo non superano rispettivamente il 4%, il 5% e l’1,5%, questo importo può compensare i costi al minore dei due massimi mantenuti nel tempo. Il massimo settimanale, entrambi i quartili e il maggiore dei due massimi devono coprire i costi dopo aver dedotto l’intero calo.\n\nCon limiti del 3,5%, del 17,5% e del 4%, si può conteggiare fino a 1/8 di questo importo al minore dei due massimi mantenuti nel tempo se i quartili differiscono al massimo dell’1% e i guadagni coprono il doppio del rischio di ritardo ma sono inferiori a 1/4 dell’ordine. Il massimo settimanale resta soggetto a una prova di stress.\n\nSe restano più di 96 ore, la tendenza è entro ±5% e i quartili differiscono al massimo dell’1%, i guadagni che coprono 2/3 dell’acquisto successivo più l’intero ribasso stimato possono compensare i costi fino a 1/3 di tali guadagni al minore dei quartili e al minore dei massimi sostenuti. Il massimo settimanale deve coprire i costi da solo. I limiti per impatto, ribasso e rischio di ritardo sono rispettivamente 4%, 10% e 1,5%.\n\nSe restano più di 60 ore e il prezzo è al minimo di due giorni in una fase di ribasso, i guadagni devono coprire il rischio di ritardo e raggiungere almeno 1/4 delle commissioni totali. Senza contare i guadagni, il massimo settimanale deve coprire i costi dopo aver dedotto l’intero ribasso stimato e i due quartili ed entrambi i massimi sostenuti dopo averne dedotto la metà. I limiti sono 4,5%, 20% e 4%.\n\nIl regolamento finale può comportare una perdita fino al 25% dell’ordine. Nelle ultime 6 ore il limite di perdita per un acquisto successivo è del 20% se i guadagni netti precedenti coprono almeno il 20% di tale acquisto. Potresti ritrovarti con DAI invenduti e perdere di più.",
             "steps": {
                 "check": "Verifica la seconda metà",
                 "paper": "Provala in simulazione",
                 "pick": "Scegli un mercato e un’idea",
                 "tune": "Mettila a punto sulla prima metà"
             },
+            "superSmartTarget": "Il bot effettua controlli aggiuntivi sul primo acquisto se le commissioni di rete totali superano il 12% dell’importo dell’ordine e sugli acquisti successivi se i guadagni netti accumulati sono inferiori al 25% di tale importo. Per valutare lo sconto, «Intelligente» conta una sola volta ogni serie di prezzi di chiusura consecutivi identici. Ciò può anticipare gli acquisti o impedire nuovi acquisti a fine sessione se il mercato scende. Verifica anche i livelli di prezzo mantenuti per due chiusure orarie consecutive. Dopo un calo di almeno il 30% in 48 ore, rende più severi i criteri di acquisto.",
+            "swingPremiumTarget": "Al prezzo di riferimento, l’offerta di acquisto deve coprire l’importo dell’ordine ed entrambe le commissioni, più un margine fino al 20%. Vende l’intero lotto se il ricavo netto delle commissioni supera l’importo dell’ordine di almeno l’8%. In attesa di questo prezzo, la posizione può restare aperta in perdita.",
+            "swingReturnTarget": "Compra solo se al prezzo di riferimento l’offerta copre l’importo dell’ordine ed entrambe le commissioni. Di solito richiede un ulteriore 15%. Vende l’intero lotto se il ricavo netto delle commissioni supera l’importo dell’ordine di almeno il 2%. La posizione può restare aperta e perdere valore.",
             "title": "Crea il tuo bot",
             "units": {
                 "hours": "{value} h",
@@ -1503,7 +1730,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Saldo in XOR prima di vendere {symbol}"
         },
         "receiveToken": "Token negoziato",
         "research": {
@@ -1650,7 +1878,8 @@
             "validationNote": "Ogni test segue la finestra di addestramento con una candela di separazione e nuovo capitale. La ricerca dei parametri vede solo i dati di addestramento. Modificare ripetutamente le regole dopo aver visto i risultati può adattarle eccessivamente ai dati di test; riserva un nuovo periodo per la valutazione finale.",
             "validationTitle": "Validazione incrociata",
             "validationWalkForward": "Validazione progressiva",
-            "verifiedHistory": "Real market history"
+            "verifiedHistory": "Real market history",
+            "liveData": "Prezzi in tempo reale · non testato"
         },
         "resume": "Riprendi",
         "reusableCapital": "Capitale di trading riutilizzabile",
@@ -1854,6 +2083,48 @@
         "slippage": "Slittamento",
         "slowWindow": "Finestra lenta",
         "spendToken": "Token iniziale",
+        "smartLaunch": {
+            "depthRisk": "Smart può rivendere il primo acquisto in un massimo di tre parti. Ogni vendita comporta una commissione di rete.",
+            "impact": "Limite normale {normal}% · Vendita {sale}%",
+            "intro": "Intelligente combina quattro strategie e adatta l’importo degli ordini alle condizioni di mercato e alle commissioni.",
+            "risk": "Verso la scadenza, Intelligente può vendere in perdita fino al 25% dell’importo dell’ordine. Potresti ritrovarti con DAI invenduti e perdere di più.",
+            "splitRisk": "Smart può rivendere il primo acquisto in due parti pagando una commissione di rete aggiuntiva.",
+            "start": "Avvia trading automatico"
+        },
+        "smartPair": {
+            "activeBuys": "Intelligente attivo controlla il mercato ogni ora e mantiene una sola posizione. Valuta un ritorno alla media delle 48 ore. Se il quartile superiore delle ultime 48 chiusure supera la media, può usarlo con un limite più restrittivo per l’ordine. Per farlo, la media delle 24 ore deve essere pari o superiore a quella delle 48 ore e l’ultima chiusura deve essere pari ad almeno il 95% del minimo delle 45 ore che precedono le ultime 3 ore. La vendita prevista deve coprire i costi e un 3% in più. Gli ordini vanno da 1 a 8 XOR. Smette di comprare 2 giorni prima della fine.",
+            "activeIntro": "Intelligente compra {symbol} durante i cali e attende un rimbalzo. Più operazioni possono comportare più commissioni, più perdite e più token invenduti.",
+            "activeName": "Intelligente attivo",
+            "activeSells": "Intelligente attivo vende l’intera posizione quando il prezzo raggiunge o supera la soglia. La soglia è a metà strada tra la media delle 48 ore e il quartile superiore dello stesso periodo, entro un intervallo dallo 0 al 5% sopra la media. La vendita deve coprire l’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. Se l’impatto sul prezzo supera il 14%, attende.",
+            "buys": "Intelligente controlla il mercato una volta all’ora e tiene una sola posizione alla volta. Compra solo se un ritorno alla media delle 48 ore ripagherebbe l’ordine, tutte le commissioni e un 3% in più. Gli ordini vanno da 1 a 8 XOR, in base al calo e alla dimensione del pool. Smette di comprare 2 giorni prima della fine. I cali forti sono rari, quindi una sessione può finire senza operazioni.",
+            "checkedBuys": "Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Può acquistare se il prezzo scende di oltre il 2% in un’ora, si stabilizza dopo un brusco calo o non scende per 12 ore dopo due cali di almeno il 10% ciascuno. Può saltare l’acquisto se il prezzo cambia prima di ricevere la quotazione. Può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 2 giorni prima della fine.",
+            "checkedSells": "Intelligente vende l’intera posizione quando il prezzo raggiunge o supera una soglia fissata tra lo 0 e il 5% sopra la media delle 48 ore. Dopo un brusco rialzo, un nuovo massimo in un mercato volatile o il primo ribasso vicino a un massimo, può attendere e perdere l’occasione di vendere. La vendita deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. L’impatto sul prezzo non deve superare il 14%.",
+            "slowName": "Intelligente · esecuzione lenta",
+            "slowIntro": "Intelligente scambia XOR con {symbol} applicando regole di acquisto più rigide in caso di esecuzione lenta. Può saltare operazioni o lasciare token invenduti.",
+            "flexBuys": "Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Può acquistare se il prezzo scende di oltre il 2% in un’ora, si stabilizza dopo un brusco calo o non scende per 12 ore dopo due cali di almeno il 10% ciascuno. Può saltare l’acquisto se il prezzo cambia prima di ricevere la quotazione. Se la quotazione arriva in ritardo, Intelligente richiede un segnale più forte e più tempo per vendere. Può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 2 giorni prima della fine. Intelligente può anche acquistare su un rimbalzo o un nuovo minimo e spendere di più quando il prezzo sale in un intervallo ristretto.",
+            "flexSells": "Intelligente vende l’intera posizione. La vendita deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. L’impatto sul prezzo non deve superare il 14%. Può aspettare un prezzo più alto e perdere l’occasione di vendere. Negli ultimi 4 giorni può vendere sotto la media delle 48 ore se detiene la posizione da almeno 4 giorni.",
+            "freshSells": "Intelligente vende l’intera posizione. La vendita deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. L’impatto sul prezzo non deve superare il 14%. Può aspettare un prezzo più alto e perdere l’occasione di vendere. Se l’acquisto viene eseguito in ritardo, Intelligente controlla le quotazioni correnti anche nel corso dell’ora. Può vendere sotto la media delle 48 ore dopo un forte rimbalzo o verso la fine della sessione. Un nuovo ordine di vendita può essere firmato entro 30 secondi, anche se nel frattempo inizia l’ora successiva.",
+            "slowBuys": "Con un’esecuzione lenta, Intelligente acquista meno spesso sui ribassi. Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Richiede un segnale più forte anche se la quotazione arriva rapidamente. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 4 giorni prima della fine.",
+            "timedBuys": "Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Può acquistare se il prezzo scende di oltre il 2% in un’ora, si stabilizza dopo un brusco calo o non scende per 12 ore dopo due cali di almeno il 10% ciascuno. Può saltare l’acquisto se il prezzo cambia prima di ricevere la quotazione. Se la quotazione arriva in ritardo, Intelligente richiede un segnale più forte e più tempo per vendere. Può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 2 giorni prima della fine.",
+            "dayBuys": "Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Può acquistare se il prezzo scende di oltre il 2% in un’ora, si stabilizza dopo un brusco calo o non scende per 12 ore dopo due cali di almeno il 10% ciascuno. Può saltare l’acquisto se il prezzo cambia prima di ricevere la quotazione. Se la quotazione arriva in ritardo, Intelligente richiede un segnale più forte e più tempo per vendere. Può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Di solito smette di comprare 2 giorni prima della fine. Dopo un brusco calo del prezzo, Intelligente può effettuare il primo acquisto finché mancano più di 24 ore alla fine. Resta così meno tempo per vendere. Intelligente può anche acquistare su un rimbalzo o un nuovo minimo e spendere di più quando il prezzo sale in un intervallo ristretto. Può acquistare dopo due ribassi o una pausa vicino a un minimo. Intelligente può anche acquistare se il prezzo scende nel corso dell’ora.",
+            "dipBuys": "Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Può acquistare se il prezzo scende di oltre il 2% in un’ora, si stabilizza dopo un brusco calo o non scende per 12 ore dopo due cali di almeno il 10% ciascuno. Può saltare l’acquisto se il prezzo cambia prima di ricevere la quotazione. Se la quotazione arriva in ritardo, Intelligente richiede un segnale più forte e più tempo per vendere. Può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 2 giorni prima della fine. Intelligente può anche acquistare su un rimbalzo o un nuovo minimo e spendere di più quando il prezzo sale in un intervallo ristretto. Può acquistare dopo due ribassi o una pausa vicino a un minimo. Intelligente può anche acquistare se il prezzo scende nel corso dell’ora.",
+            "watchBuys": "Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Può acquistare se il prezzo scende di oltre il 2% in un’ora, si stabilizza dopo un brusco calo o non scende per 12 ore dopo due cali di almeno il 10% ciascuno. Può saltare l’acquisto se il prezzo cambia prima di ricevere la quotazione. Se la quotazione arriva in ritardo, Intelligente richiede un segnale più forte e più tempo per vendere. Può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 2 giorni prima della fine. Intelligente può anche acquistare su un rimbalzo o un nuovo minimo e spendere di più quando il prezzo sale in un intervallo ristretto. Può acquistare dopo due ribassi o una pausa vicino a un minimo.",
+            "watchSells": "Intelligente vende l’intera posizione. La vendita deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. L’impatto sul prezzo non deve superare il 14%. Può aspettare un prezzo più alto e perdere l’occasione di vendere. Se l’acquisto viene eseguito in ritardo, Intelligente controlla le quotazioni correnti anche nel corso dell’ora. Può vendere sotto la media delle 48 ore dopo un forte rimbalzo o verso la fine della sessione.",
+            "timedSells": "Intelligente vende l’intera posizione quando il prezzo raggiunge o supera una soglia fissata tra lo 0 e il 5% sopra la media delle 48 ore. Dopo un brusco rialzo, un nuovo massimo in un mercato volatile o il primo ribasso vicino a un massimo, può attendere e perdere l’occasione di vendere. Verso la fine della sessione può vendere prima o aspettare se il prezzo continua a salire. La vendita deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. L’impatto sul prezzo non deve superare il 14%.",
+            "choose": "Token da scambiare con XOR",
+            "classicName": "Intelligente classico",
+            "intro": "Intelligente compra {symbol} con XOR dopo un forte calo e lo vende quando il prezzo torna alla sua media delle 48 ore.",
+            "name": "Intelligente",
+            "patientBuys": "Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Può acquistare se il prezzo scende di oltre il 2% in un’ora, si stabilizza dopo un brusco calo o non scende per 12 ore dopo due cali di almeno il 10% ciascuno. Può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 2 giorni prima della fine.",
+            "patientSells": "Intelligente vende l’intera posizione quando il prezzo raggiunge o supera una soglia fissata tra lo 0 e il 5% sopra la media delle 48 ore. Dopo un brusco rialzo o il primo ribasso vicino a un massimo, può attendere e perdere l’occasione di vendere. La vendita deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. L’impatto sul prezzo non deve superare il 14%.",
+            "pullbackBuys": "Intelligente attivo mantiene una sola posizione. Ogni ora verifica se il prezzo è sceso di oltre il 2% rispetto alla chiusura precedente ed è inferiore alla media delle 48 ore. Evita i rialzi bruschi e riduce la stima del rimbalzo in caso di tendenza al ribasso. Dopo un calo di almeno il 10%, può stimare un prezzo fino al 15% sopra la media con un limite più restrittivo per l’ordine. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Gli ordini vanno da 1 a 8 XOR. Smette di comprare 2 giorni prima della fine.",
+            "recoveryBuys": "Intelligente attivo mantiene una sola posizione. Spende da 1 a 8 XOR quando il prezzo scende di oltre il 2% in un’ora e chiude sotto la media delle 48 ore. All’inizio della sessione, dopo un calo di almeno il 10% in prossimità di un massimo recente, può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 2 giorni prima della fine.",
+            "recoverySells": "Intelligente attivo vende l’intera posizione quando il prezzo raggiunge o supera una soglia fissata tra lo 0 e il 5% sopra la media delle 48 ore. Dopo un rialzo di almeno il 15% fino a un nuovo massimo, può attendere l’ora successiva e perdere l’occasione di vendere. La vendita deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. L’impatto sul prezzo non deve superare il 14%.",
+            "retestBuys": "Intelligente spende da 1 a 8 XOR per una sola posizione quando il prezzo è sotto la media delle 48 ore. Può acquistare se il prezzo scende di oltre il 2% in un’ora o se rimane invariato per un’ora dopo un calo di almeno il 10% ma inferiore al 15% nell’arco di 3 ore o meno. Può stimare un rimbalzo fino al 30% sopra la media. La vendita prevista deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Smette di comprare 2 giorni prima della fine.",
+            "retestSells": "Intelligente vende l’intera posizione quando il prezzo raggiunge o supera una soglia fissata tra lo 0 e il 5% sopra la media delle 48 ore. Dopo un rialzo di almeno il 15% in 1 o 2 ore, può attendere e perdere l’occasione di vendere. La vendita deve coprire l’importo dell’ordine, le commissioni e un 3% in più. Sono escluse le commissioni degli acquisti falliti. L’impatto sul prezzo non deve superare il 14%.",
+            "risk": "Non c’è uno stop-loss. Se il prezzo non risale prima della fine della sessione, il token resta a te e puoi perdere gran parte del suo valore.",
+            "sells": "Intelligente vende tutta la posizione in una volta, quando il prezzo è tornato alla media delle 48 ore e la vendita copre l’ordine, tutte le commissioni e un 3% in più. Una vendita che muoverebbe il prezzo di oltre il 14% deve aspettare. Le commissioni degli acquisti falliti non sono contate."
+        },
         "start": "Avvia",
         "startFlow": {
             "advanced": "Avanzate",
@@ -2179,8 +2450,43 @@
     "bridgeText": "Ponte",
     "bridgeTransaction": {
         "allowToken": "Consenti a {AppName} di utilizzare il tuo {tokenSymbol}",
+        "approvalDelay": {
+            "description": "I validatori del bridge attendono almeno {seconds} secondi prima di firmare un trasferimento in uscita.",
+            "title": "Ritardo di sicurezza"
+        },
         "approveToken": "Tieni presente che è necessario approvare il token solo una volta. Se la tua estensione ha più richieste di approvazione di token, assicurati di confermare solo l'ultima mentre rifiuti le altre.",
         "blocksLeft": "{count} blocchi rimasti...",
+        "failure": {
+            "balance": "Saldo disponibile insufficiente",
+            "browser": "Questo browser non può impedire invii duplicati",
+            "canceled": "La conferma nel portafoglio è stata annullata",
+            "checkBalance": "Controlla il saldo di token che puoi spendere e tieni da parte quanto basta per le commissioni di rete.",
+            "checkFee": "Controlla la commissione indicata qui e assicurati che il portafoglio usato per il pagamento contenga abbastanza token del tipo richiesto.",
+            "checkHistory": "Controlla la cronologia del ponte e l’attività del portafoglio. Se il trasferimento risulta in sospeso o completato, non inviarlo di nuovo.",
+            "claim": "Per questo trasferimento, verifica e conferma solo la richiesta di riscossione dei token su Ethereum. Non inviare di nuovo i token.",
+            "confirm": "Seleziona «Riprova», poi verifica e conferma la richiesta nel portafoglio.",
+            "connection": "Connessione alla rete non riuscita",
+            "fee": "Fondi insufficienti per la commissione di rete",
+            "limit": "È stato raggiunto il limite di trasferimento del ponte",
+            "liquidity": "La liquidità del ponte è insufficiente",
+            "locked": "Il portafoglio è bloccato",
+            "mismatch": "Il ponte non ha potuto verificare i dati della richiesta di riscossione",
+            "network": "Il portafoglio è connesso alla rete sbagliata",
+            "pending": "C’è già una richiesta aperta nel portafoglio",
+            "prompt": "Impossibile aprire la finestra di firma",
+            "reconnect": "Sblocca il portafoglio, ricollega l’account originale e controlla di nuovo il trasferimento.",
+            "request": "La richiesta di trasferimento tramite il ponte non è andata a buon fine",
+            "resolvePending": "Apri il portafoglio e completa o chiudi la richiesta in sospeso. Controlla l’attività del portafoglio prima di riprovare.",
+            "restore": "Riconnettiti e controlla la cronologia del ponte e l’attività del portafoglio prima di riprovare.",
+            "reverted": "La rete ha annullato la transazione",
+            "source": "La rete di origine ha rifiutato la transazione",
+            "support": "Non inviare di nuovo i token. Contatta l’assistenza fornendo l’hash della transazione o della richiesta.",
+            "switchNetwork": "Passa alla rete indicata per questo trasferimento e ricollega il portafoglio.",
+            "unknown": "Non è stato registrato alcun errore specifico",
+            "updateBrowser": "Apri Polkaswap in un browser aggiornato e controlla la cronologia del ponte prima di riprovare.",
+            "wait": "Attendi che torni disponibile della capacità e controlla di nuovo il limite del ponte.",
+            "wallet": "L’account per la firma non è disponibile"
+        },
         "for": " per ",
         "networkInfo": {
             "amount": "Quantità",
@@ -2239,6 +2545,19 @@
         "disclaimer": "L'accesso alla fotocamera è necessario per l'acquisizione di documenti in tempo reale per prevenire le frodi.",
         "title": "Consenti l'accesso alla fotocamera nelle impostazioni del browser"
     },
+    "burnActivity": {
+        "all": "Tutti i burn di XOR",
+        "campaignHistory": "Cronologia della campagna TONSWAP",
+        "count": "Operazioni di burn",
+        "coverage": "Blocchi blockchain finalizzati {from}–{to}",
+        "loading": "Caricamento dei record confermati di distruzione dei token…",
+        "rewardsUnavailable": "Le assegnazioni e le stime dei premi non sono disponibili finché la cronologia della campagna non viene verificata.",
+        "scope": "Attività",
+        "title": "Burn di XOR confermati",
+        "tonswap": "Di cui TONSWAP",
+        "unavailable": "I record confermati di distruzione dei token non sono disponibili.",
+        "xor": "XOR bruciati"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Conferma l’accesso a Nexus",
         "copySoraNetworkTxHash": "Copia l'hash tx della rete SORA",
@@ -2257,6 +2576,7 @@
             "backupInstruction": "Annota queste 24 parole inglesi esattamente come appaiono, nell’ordine indicato. Tienile private e offline. Chiunque le possieda può controllare questo account.",
             "backupTitle": "Annota le 24 parole di recupero",
             "campaignEnded": "La campagna di burn SOLSWAP è terminata. Puoi ancora copiare questo indirizzo, ma non puoi più usarlo qui per un burn.",
+            "chooseTargetWallet": "Scegli un portafoglio",
             "confirmDiscard": "Elimina le parole e l’indirizzo",
             "continue": "Continua",
             "continueToAddress": "Continua all’indirizzo",
@@ -2265,6 +2585,7 @@
             "discard": "Elimina questo account",
             "discardTitle": "Eliminare questo account incompleto?",
             "discardWarning": "Le parole e l’indirizzo saranno rimossi da questa pagina. Dopo averla chiusa, non potrai recuperarli qui.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Termina backup",
             "formatWarning": "Easy Wallets non può ancora ripristinare questo account SORA Nexus. Conserva tutte le 24 parole nell’ordine corretto e l’indirizzo esatto. Un portafoglio che usa un metodo di recupero diverso potrebbe mostrare un indirizzo differente. Le risorse inviate qui potrebbero essere inaccessibili finché non sarà disponibile un metodo di recupero compatibile.",
             "generate": "Crea un indirizzo SORA Nexus sulla rete principale Minamoto",
@@ -2275,7 +2596,11 @@
             "mismatch": "Le parole non corrispondono. Controlla il backup cartaceo e riprova.",
             "recoveryWarningTitle": "Prima di creare un indirizzo SORA Nexus sulla rete principale Minamoto",
             "showWords": "Rivedi le parole",
+            "soraWallet": "SORA Wallet",
             "step": "Passaggio {step} di 3",
+            "targetWalletBackup": "Portafoglio di destinazione: {wallet}",
+            "targetWalletHelp": "Scegli il portafoglio in cui intendi ripristinare le 24 parole. Polkaswap non può ripristinare gli account SORA Nexus e non ha confermato che una versione pubblicata di un portafoglio possa farlo. Prima del burn, ripristina le parole in quel portafoglio e controlla che mostri esattamente l’indirizzo che hai salvato. In caso contrario, non fare burn verso quell’indirizzo.",
+            "targetWalletLabel": "Portafoglio di destinazione",
             "title": "Crea un indirizzo SORA Nexus sulla rete principale Minamoto",
             "useForBurn": "Usa per il burn SOLSWAP",
             "verifyInstruction": "Inserisci le tre parole richieste dalla tua copia scritta. Questo controllo a campione non verifica tutte le parole.",
@@ -2287,6 +2612,18 @@
         "nexusRecipientRecoveryCheck": "Ho salvato e verificato questo indirizzo Nexus e so che per accedervi mi serve un software compatibile.",
         "nexusRecipientRecoveryWarning": "La distruzione di XOR è irreversibile. Verifica che questo indirizzo SORA Nexus corrisponda esattamente a quello che hai salvato; l’indirizzo registrato nella transazione non potrà essere modificato in seguito. Easy Wallets non può ancora ripristinare gli indirizzi creati qui.",
         "nexusRecipientWarning": "Il tuo account SORA Nexus è registrato pubblicamente in questa transazione di masterizzazione.",
+        "nexusRecovery": {
+            "addressLabel": "Indirizzo del destinatario SORA Nexus salvato",
+            "check": "Verifica indirizzo",
+            "clear": "Cancella",
+            "failed": "Le parole e l’indirizzo salvato non corrispondono, oppure il backup non è valido. Controlla entrambi e riprova.",
+            "intro": "Inserisci le 24 parole di questo strumento di burn e il destinatario esatto che hai salvato. La verifica avviene sul tuo dispositivo e non carica né salva le tue parole. Verifica solo l’indirizzo; saldi e richieste di riscatto sono separati.",
+            "legacy": "Questo indirizzo usa il precedente metodo di Polkaswap. Polkaswap non può ripristinarlo e una normale importazione delle 24 parole in un portafoglio produce un altro account. Conserva le parole e questo indirizzo esatto. Non usare questo indirizzo per nuovi burn finché un portafoglio che hai provato non riesce ad aprirlo.",
+            "matched": "Il tuo backup corrisponde a questo indirizzo SORA Nexus.",
+            "phraseLabel": "24 parole di recupero (uno spazio tra le parole)",
+            "standard": "Questo indirizzo usa il metodo standard di SORA Nexus Minamoto (BIP39 con SLIP-0010). Polkaswap non può ripristinare l’account e non ha confermato che una versione pubblicata di un portafoglio possa farlo. Ripristina le parole nel tuo portafoglio e confronta l’indirizzo completo prima di farvi affidamento.",
+            "title": "Verifica un indirizzo di burn salvato"
+        },
         "soraNetworkTxHashLabel": "Hash tx della rete SORA",
         "soraNexusXorLabel": "SORA NexusXOR",
         "soraV3XorAmountTitle": "QUANTO {tokenSymbol} VUOI?",
@@ -2396,8 +2733,22 @@
                 "return": "Ritorno alla campagna di ST",
                 "dismiss": "Respingere la guida",
                 "receiptError": "Impossibile scaricare la ricevuta. Riprova. La registrazione della distruzione dei tuoi token rimane invariata."
+            },
+            "burnMore": "Brucia ancora",
+            "more": "Come funziona",
+            "how": {
+                "enter": "Inserisci gli XOR che vuoi bruciare e controlla la stima di TS.",
+                "burn": "Bruciali. Gli XOR spariscono per sempre.",
+                "claim": "Riscatta i tuoi TS su tonswap.org al lancio con lo stesso portafoglio."
+            },
+            "steps": {
+                "sent": "Inviato",
+                "included": "In un blocco",
+                "final": "Definitivo",
+                "reserved": "TS riservati"
             }
-        }
+        },
+        "sent": "Burn inviato. I tuoi totali si aggiornano quando il blocco è definitivo."
     },
     "buttons": {
         "chooseAToken": "Seleziona un token",
@@ -2410,6 +2761,108 @@
     "cancelText": "Annulla",
     "changeAccountText": "Cambia account",
     "changeNetworkText": "Cambia rete nel portafoglio",
+    "chartStatistics": {
+        "above": "{hits} su {total} sopra {value}",
+        "analysis": "Analisi del grafico",
+        "anomalies": "Anomalie",
+        "anomalyHint": "Sui {count} valori precedenti, si sottrae il multiplo scelto dello scarto interquartile al primo quartile e lo si aggiunge al terzo. I punti fuori da questi limiti vengono segnalati.",
+        "averageLine": "Media mobile a 5 punti",
+        "beyondLimit": "Oltre il limite",
+        "change": "Variazione",
+        "closedHint": "Si contano solo gli intervalli conclusi in UTC. Se mancano dati, la finestra riparte.",
+        "days": "{count} giorni",
+        "deviation": "Deviazione standard",
+        "distribution": "Distribuzione",
+        "downShocks": "Shock al ribasso",
+        "downside": "Quota dei ribassi",
+        "downsideHint": "Ogni riga mostra la quota dei ribassi sul totale delle variazioni al quadrato. Se i valori restano costanti nella finestra, la quota non è definita.",
+        "fees": "Commissioni",
+        "fit": "Regressione lineare",
+        "fitHint": "R² indica la quota di variabilità spiegata dalla retta di regressione.",
+        "fitted": "Stimato",
+        "flagged": "Punti segnalati",
+        "highShift": "Volatilità più alta",
+        "horizontal": "Asse orizzontale",
+        "hours": "{count} ore",
+        "insufficient": "Nessuna finestra completa. Prova una finestra più breve o un altro indicatore.",
+        "joint": "Shock congiunti",
+        "jointExpected": "Attesi",
+        "jointHint": "Ogni variazione viene confrontata con la RMS precedente della propria metrica. Si contano solo gli intervalli con entrambi i valori di riferimento. Uno sfasamento positivo usa un valore successivo della seconda metrica.",
+        "jointMissing": "Scegli due metriche con dati storici che si sovrappongono nel tempo e intervalli della stessa durata.",
+        "lift": "Lift",
+        "liftHint": "Il lift è il rapporto tra il numero di shock congiunti osservati e quello atteso se le metriche fossero indipendenti. Un valore superiore a 1 indica più shock congiunti del previsto.",
+        "limits": "Limiti",
+        "linearHint": "Pearson misura la relazione lineare su una scala da −1 a +1.",
+        "linearScale": "Lineare",
+        "linked": "Collega grafici",
+        "linkHint": "Confronta i valori della stessa ora o dello stesso giorno nei diversi grafici.",
+        "logScale": "Log",
+        "logScaleHint": "La scala logaritmica comprime le variazioni ampie e ne conserva il segno. Valori e limiti restano nelle unità originali.",
+        "longestRuns": "Serie più lunghe",
+        "lowerLimit": "Sotto",
+        "lowShift": "Volatilità più bassa",
+        "madHint": "Il punteggio Z modificato confronta il livello attuale con le {count} rilevazioni precedenti. I punteggi superiori a +3,5 o inferiori a −3,5 sono segnalati. Se la mediana degli scarti assoluti dalla mediana è zero, il punteggio non è definito.",
+        "mean": "Media",
+        "median": "Mediana",
+        "modifiedZ": "Punteggio Z modificato",
+        "moveHint": "Le linee mostrano l’ampiezza del movimento come multiplo della RMS precedente. I cerchi vuoti indicano gli shock per i quali la RMS precedente era zero.",
+        "moveSize": "Ampiezza",
+        "nextFlag": "Anomalia successiva",
+        "noBaseline": "Dati precedenti insufficienti",
+        "noWindow": "Non ci sono finestre complete con variazioni in entrambi i grafici. Prova una finestra più breve o una coppia diversa.",
+        "observations": "Osservazioni",
+        "observed": "Osservato",
+        "offset": "Sfasamento temporale",
+        "oneDay": "1 giorno",
+        "oneHour": "1 ora",
+        "otherMoves": "Altri movimenti",
+        "outside": "{hits} su {total} fuori dall’intervallo {lower} – {upper}",
+        "p90": "90º percentile",
+        "paired": "Intervalli comuni",
+        "pairMissing": "Scegli grafici con lo stesso intervallo e almeno tre rilevazioni simultanee con valori che variano in entrambe le serie.",
+        "pairNote": "Si considerano solo le ore o i giorni già conclusi in UTC con entrambi i valori disponibili. La correlazione non implica causalità.",
+        "peak": "Picco",
+        "pearson": "r di Pearson",
+        "perDay": "al giorno",
+        "perHour": "all’ora",
+        "phiHint": "φ misura la correlazione tra i due indicatori di presenza di uno shock. Una regolarità temporale non dimostra un nesso causale.",
+        "priorRms": "RMS precedente",
+        "priorSigma": "σ precedente",
+        "rank": "Rango",
+        "rankHint": "Spearman confronta i ranghi e assegna il rango medio ai valori a pari merito.",
+        "rankWindowsHint": "Ogni riga indica la posizione della volatilità rispetto alle altre finestre della stessa durata in questo periodo. I valori uguali occupano la stessa posizione.",
+        "recentSigma": "σ recente",
+        "relationships": "Relazioni",
+        "rmse": "Radice dell’errore quadratico medio",
+        "rolling": "Correlazione mobile",
+        "rollingHint": "Ogni punto confronta gli ultimi {count} intervalli, incluso quello corrente. In presenza di dati mancanti o valori costanti, la correlazione non è definita.",
+        "runHint": "La lunghezza di una serie indica quanti confronti consecutivi sono stati segnalati nella stessa direzione. Se la σ precedente è zero, il rapporto non è definito.",
+        "sameDirection": "Stessa direzione",
+        "sampleNote": "Il calcolo si basa solo sulle osservazioni visualizzate. Tutte hanno lo stesso peso, incluse quelle degli intervalli parziali.",
+        "scatter": "Grafico a dispersione",
+        "shiftHint": "Ogni linea misura la dispersione di {count} variazioni consecutive. La linea tratteggiata usa la finestra precedente. Un cambiamento inizia quando la volatilità di una finestra supera quella dell’altra moltiplicata per il fattore scelto.",
+        "shifts": "Cambiamenti",
+        "shockHint": "Le prime {count} variazioni determinano la media quadratica (RMS). Ogni nuova variazione viene segnalata se la sua ampiezza, al rialzo o al ribasso, supera il multiplo scelto della RMS precedente. Al suo quadrato viene poi assegnato un peso di 1/{count}.",
+        "shocks": "Shock",
+        "shockShare": "Quota degli shock",
+        "shockShareHint": "Le fasce mostrano il contributo di ciascun gruppo alla media ponderata attuale dei quadrati delle variazioni. Se mancano dati, il calcolo riparte.",
+        "sigmaRatio": "Rapporto di volatilità",
+        "slope": "Pendenza",
+        "spearman": "ρ di Spearman",
+        "strongest": "Scostamenti maggiori",
+        "trendHint": "La retta mostra la tendenza lineare negli intervalli comuni. La fascia ombreggiata si estende su ciascun lato per una distanza pari alla radice dell’errore quadratico medio.",
+        "trends": "Tendenze",
+        "upperLimit": "Sopra",
+        "upShocks": "Shock al rialzo",
+        "variation": "Coefficiente di variazione",
+        "vertical": "Asse verticale",
+        "volatility": "Volatilità",
+        "volatilityHint": "σ misura la dispersione delle ultime {count} variazioni. La variazione percentuale non è definita se il valore iniziale è zero.",
+        "volatilityRank": "Percentile di volatilità",
+        "volume": "Volume",
+        "window": "Finestra",
+        "zScore": "Punteggio Z"
+    },
     "closeText": "Vicino",
     "code": {
         "allowanceError": "Verifica la disponibilità della videocamera e le autorizzazioni del browser per utilizzarla",
@@ -3142,6 +3595,7 @@
     "networkFeeText": "Fee del network",
     "networkFeeTooltipText": "La fees vengono utilizzate per garantire la crescita e le prestazioni stabili del sistema {Sora}.",
     "networkStatisticsText": "Statistiche di rete",
+    "networkVerifiedDays": "Giorni verificati nell’archivio",
     "newAccountsText": "Nuovi account",
     "nextText": "Il prossimo",
     "noDataText": "Nessun dato",
@@ -3472,6 +3926,7 @@
         "Explore/Tokens": "Token",
         "ForAgents": "Per gli agenti",
         "OrderBook": "Commercio",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "Polkamarkt",
         "Pool": "pool",
         "Rewards": "Ricompense",
@@ -3489,6 +3944,7 @@
     "pairIsNotCreated": "La token pair è ancora stata creata",
     "points": {
         "accountsText": "{amount} account",
+        "activityGuide": "Attività a punti",
         "bridgeVolume": "Volume del ponte",
         "complete": "Completato | Completa",
         "currently": "Attualmente",
@@ -3510,6 +3966,7 @@
             "titleProgress": "Governo",
             "titleTask": "Blocca XOR nelle votazioni di governance"
         },
+        "historyRequirement": "I punti e i progressi dell'account richiedono una cronologia dell'account verificata.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "Ripaga il debito KUSD durante le liquidazioni o la chiusura delle posizioni",
             "titleProgress": "Volume Kensetsu",
@@ -3545,6 +4002,7 @@
             "titleProgress": "Libro degli ordini",
             "titleTask": "Crea ordini limite"
         },
+        "personalUnavailable": "I tuoi punti e i tuoi progressi non saranno disponibili finché la cronologia del tuo account non sarà verificata.",
         "progress": "Progressi",
         "referralRewards": {
             "descriptionTask": "Riferisci account tramite il sistema di riferimento",
@@ -3695,7 +4153,11 @@
             "subtitle": "I mercati {count} corrispondono ai filtri attuali",
             "title": "Mercati",
             "trending": "Volume",
-            "viewMarket": "Visualizza mercato"
+            "viewMarket": "Visualizza mercato",
+            "all": "Tutti i mercati",
+            "onlyOpen": "Questo è l'unico mercato aperto al momento.",
+            "closesAround": "Chiude intorno al {date}",
+            "closed": "Mercati chiusi"
         },
         "metrics": {
             "closeBlock": "Chiudi blocco",
@@ -3736,7 +4198,7 @@
         "share": {
             "copied": "Copied",
             "copySummary": "Copy summary",
-            "downloadPng": "Download PNG",
+            "downloadPng": "Scarica PNG",
             "imageCopied": "PNG copied. Paste it into Telegram or X.",
             "imageDownloaded": "PNG downloaded. Attach it in Telegram or X.",
             "imageFailed": "Unable to prepare PNG. Try downloading it.",
@@ -3744,10 +4206,11 @@
             "kicker": "Market snapshot",
             "native": "Share",
             "preparing": "Preparing PNG...",
-            "shareImage": "Share image",
+            "shareImage": "Condividi immagine",
+            "telegram": "Condividi link su Telegram",
             "title": "Share this market",
             "tradeLink": "Trade link",
-            "x": "X"
+            "x": "Condividi link su X"
         },
         "sparkline": {
             "ariaLabel": "SÌ {yes} / NO {no}",
@@ -3755,7 +4218,7 @@
         },
         "status": {
             "active": "Attivo",
-            "closed": "Closed",
+            "closed": "Chiuso",
             "earlyReportLocked": "Early report locked"
         },
         "ticket": {
@@ -3817,11 +4280,30 @@
             },
             "walletNo": "Your NO",
             "walletYes": "Your YES",
-            "yourShares": "Le tue quote"
+            "yourShares": "Le tue quote",
+            "pricePerShare": "{price} per quota",
+            "ifRight": "Ricevi se vince {outcome}",
+            "ifRightNote": "Stima. Gli scambi successivi la cambiano.",
+            "getKusd": "Ottieni {symbol}",
+            "reportInstead": "Il risultato è già noto? Segnalalo"
         },
         "units": {
             "bytes": "byte",
             "shares": "azioni"
+        },
+        "how": {
+            "choose": "Scegli una domanda sul futuro.",
+            "pick": "Scegli {yes} o {no} e paga in {symbol}. Puoi rivendere prima che il mercato chiuda.",
+            "paid": "Se hai ragione, dividi i {symbol} del mercato con tutti gli altri che avevano ragione.",
+            "title": "Come funziona"
+        },
+        "future": {
+            "caption": "Ogni linea è un futuro possibile. {count} su 100 finiscono con {outcome}.",
+            "unknown": "Le probabilità di questo mercato non sono ancora disponibili.",
+            "pick": "Scegli {outcome}"
+        },
+        "history": {
+            "title": "Probabilità nel tempo"
         }
     },
     "pool": {
@@ -4118,15 +4600,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "Richiedi premi",
-            "confirm": "Conferma puntata",
-            "more": "Punta di più",
-            "remove": "Rimuovi il paletto",
-            "withdraw": "Ritirare"
+            "claim": "Riscatta ricompense",
+            "confirm": "Conferma staking",
+            "more": "Aggiungi allo staking",
+            "remove": "Avvia lo sblocco",
+            "withdraw": "Preleva"
         },
         "allWithdrawsDialog": {
-            "information": "Una volta annullati i token, è previsto un periodo obbligatorio di annullamento dello staking di 7 giorni. Dopo questo periodo, i tuoi token non verranno automaticamente restituiti al tuo portafoglio. È necessario completare il processo ritirando manualmente i token.",
-            "title": "Attività non impegnativa"
+            "information": "Al termine del periodo di sblocco, preleva i tuoi {XOR} per riportarli nel tuo wallet.",
+            "title": "Calendario degli sblocchi"
         },
         "claimRewardsDialog": {
             "checkRewards": "Controlla i premi per epoca e validatore",
@@ -4137,30 +4619,34 @@
             "controllerAccount": "Conto controllore"
         },
         "info": {
-            "minimumStake": "Puntata minima",
+            "minimumStake": "Importo minimo per lo staking",
             "nominators": "Nominatori",
             "rewarded": "Premiato",
-            "rewardToken": "Gettone ricompensa",
+            "rewardToken": "Token di ricompensa",
             "selectedValidators": "Validatori selezionati",
             "stakingBalance": "Saldo della puntata",
-            "totalLiquidityStaked": "Liquidità totale investita",
-            "unstaking": "Instabile",
-            "unstakingPeriod": "Periodo non impegnativo",
+            "totalLiquidityStaked": "Valore totale in staking",
+            "unstaking": "Sblocco in corso",
+            "unstakingPeriod": "Periodo di sblocco",
             "validators": "Validatori"
         },
         "newStake": {
-            "title": "Inizia a scommettere"
+            "title": "Inizia lo staking"
         },
         "overview": {
-            "description": "Metti in staking i token {XOR} su {Sora} Network come nominatore per convalidare le transazioni e guadagnare ricompense in token {VAL}.",
-            "title": "{Sora} Picchettamento"
+            "description": "Scegli i validatori e metti in staking i tuoi {XOR} per ottenere ricompense in {VAL}.",
+            "disconnected": "Account disconnesso",
+            "empty": "Nessun {XOR} in staking",
+            "ready": "Pronto per il prelievo",
+            "title": "Staking su {Sora} v2",
+            "unavailable": "Saldo in staking non disponibile"
         },
         "pendingRewardsDialog": {
             "information": "I validatori pagano i premi ogni 2-5 giorni. Puoi comunque pagarli tu stesso, soprattutto se i premi sono prossimi alla scadenza, ma pagherai la commissione.",
             "noPendingRewards": "Non ci sono premi in sospeso",
             "noSelectedRewards": "Seleziona i premi",
             "payout": "Pagamento",
-            "title": "Premi in sospeso"
+            "title": "Ricompense in sospeso"
         },
         "selectedValidators": "{count} ( {Max} {max} )",
         "selectValidatorsMode": {
@@ -4243,15 +4729,15 @@
             "return": "Ritorno",
             "search": "Ricerca...",
             "selectAll": "Seleziona tutto",
-            "staked": "Picchettato",
+            "staked": "In staking",
             "stakedTooltip": "XOR totale puntato con questo validatore, inclusa la puntata propria del validatore e la puntata nominata"
         },
         "withdraw": {
             "beingWithdrawn": "Essere ritirato",
             "countdownLeft": "rimaste",
-            "nextWithdrawal": "Prossimo ritiro",
+            "nextWithdrawal": "Prossimo prelievo",
             "seeAll": "Vedi tutto",
-            "withdrawable": "Estraibile"
+            "withdrawable": "Disponibile per il prelievo"
         },
         "withdrawDialog": {
             "showAllWithdraws": "Mostra tutti i prelievi",
@@ -4263,6 +4749,7 @@
     "swap": {
         "confirmSwap": "Conferma lo scambio",
         "errorFetching": "Errore durante il recupero dei dati",
+        "fiatValueChange": "Variazione del valore in valuta fiat",
         "insufficientAmount": "Quantità insufficiente di {tokenSymbol}",
         "insufficientLiquidity": "Liquidità insufficiente",
         "liquidityProviderFee": "Commissione del Liquidity Provider",
@@ -4279,7 +4766,9 @@
     },
     "swapText": "Scambia",
     "tokens": {
-        "assetId": "ID cespite"
+        "assetId": "ID cespite",
+        "assetOrder": "Prima i token nativi per ID dell’asset, poi gli altri per simbolo",
+        "rowOrderHint": "I numeri di riga seguono l’ordinamento attuale. Seleziona # per mostrare prima i token nativi per ID dell’asset e poi gli altri per simbolo."
     },
     "tooltips": {
         "accounts": "Gli account sono indirizzi digitali che contengono le risorse dell'utente sulla rete. Ogni account è associato a un indirizzo pubblico univoco e a una chiave privata che consente all'utente di accedere e gestire le proprie risorse.",
@@ -4292,6 +4781,17 @@
         "tvl": "{TVL} sta per Total Value Locked. Rappresenta i token bloccati nei pool nell'equivalente in dollari.",
         "velocity": "La velocità del token è il numero di volte in cui il token cambia account durante il periodo (mese) in media. Indica il livello di attività di negoziazione e liquidità.",
         "volume": "Il volume si riferisce alla quantità totale di attività che sono state negoziate o scambiate sulla rete in un determinato periodo di tempo. Il volume è una metrica importante per misurare la liquidità e l'attività complessiva della rete."
+    },
+    "tradeChart": {
+        "avgBuy": "Acquisto medio",
+        "avgClose": "Chiusura media",
+        "avgSell": "Vendita media",
+        "buy": "Acquisto",
+        "closeHint": "Media dei prezzi di chiusura visibili.",
+        "entry": "Ingresso",
+        "mySwaps": "I miei scambi",
+        "scope": "L’ingresso è il primo acquisto tra i tuoi ultimi 100 scambi indicizzati per questa coppia. I prezzi medi di acquisto e vendita sono ponderati per quantità.",
+        "sell": "Vendita"
     },
     "transaction": {
         "amount": "@:amountText",
@@ -4712,28 +5212,35 @@
             "reserved": "ETH mantenuto per i costi di rete stimati",
             "convert": "ETH disponibile per la conversione",
             "bridge": "Importo conservativo DAI per il ponte",
+            "bridgeEth": "ETH inviato a SORA",
             "conversionGas": "Riserva gas di conversione",
             "nativeSwapFee": "SORA commissione di swap riservata dall'output XOR",
             "provider": "Commissioni del fornitore della carta incluse nel budget USD",
             "details": "Vedi la ripartizione delle tariffe",
             "conversionFee": "Commissione del fornitore di conversione",
             "bridgeGas": "Omologazione DAI e riserva gas ponte",
+            "bridgeEthGas": "Riserva gas per il trasferimento tramite ponte",
             "bridgeFee": "Tariffa ponte DAI separata",
             "nativeTsFees": "SORA commissioni di swap e burn riservate dall'output XOR",
+            "priceImpact": "Impatto sul prezzo dello scambio su SORA",
             "existing": "Portafoglio esistente ETH, escluso da questo budget",
             "reserveExplanation": "Le riserve di rete utilizzano i dati tariffari attuali con un margine. Provengono dalla carta finanziata ETH; questa stima non richiede un saldo ETH esistente. Le riserve inutilizzate rimangono nel tuo portafoglio Ethereum.",
             "limits": "Questo controllo scade dopo 30 secondi. Si applicano comunque la disponibilità della carta, il preventivo finale del fornitore e le successive revisioni del portafoglio. L'elaborazione della carta può durare più a lungo di questa stima, quindi i prezzi e le commissioni verranno controllati nuovamente prima di ogni transazione; la consegna non è garantita da questa stima.",
             "bridgeExplanation": "Il normale trasferimento in entrata DAI non prevede commissioni DAI separate. L'approvazione di Ethereum e il trasferimento del gas sono riservati sopra; i tempi del ponte e le tariffe successive possono cambiare.",
+            "bridgeEthExplanation": "Il trasferimento di ETH a SORA non prevede una commissione ponte separata. Il relativo gas Ethereum è riservato sopra; i tempi del ponte possono cambiare.",
             "refresh": "Aggiorna il controllo dei costi",
             "errors": {
                 "wallet": "Collega gli account Ethereum e SORA desiderati sulla rete principale, quindi aggiorna questo controllo.",
                 "budget": "Il budget di questa carta non lascia abbastanza ETH dopo i costi stimati di conversione e ponte. Controlla l'importo prima di pagare.",
+                "budgetEth": "Il budget di questa carta non lascia abbastanza ETH dopo il gas stimato per il ponte. Controlla l'importo prima di pagare.",
                 "provider": "Il fornitore della carta non ha potuto indicare questo budget esatto di USD. Aggiorna o rivedi l'importo prima di pagare.",
                 "bridge": "Il ponte DAI in entrata o il relativo controllo dei costi correnti non sono disponibili. Aggiorna prima di pagare.",
+                "bridgeEth": "Il ponte ETH verso SORA o il relativo controllo dei costi correnti non sono disponibili. Aggiorna prima di pagare.",
                 "simulation": "Non è stato possibile simulare questa conversione per il tuo account. Aggiorna prima di pagare; nessuna transazione è stata inviata.",
                 "gas": "I costi attuali della rete Ethereum non sono disponibili. Aggiorna prima di pagare.",
                 "expired": "Questo controllo dei costi è scaduto. Aggiorna prima di pagare.",
                 "liquidity": "Il rimanente DAI attualmente non può superare il controllo nativo di liquidità e commissioni XOR. Controlla l'importo o aggiornalo prima di pagare.",
+                "liquidityEth": "L'ETH che arriva su SORA attualmente non può superare il controllo di liquidità e commissioni XOR. Controlla l'importo o aggiorna prima di pagare.",
                 "conversion": "Al momento non è possibile verificare la conversione da ETH a DAI entro il limite di impatto del prezzo del 5%. Aggiorna prima di pagare."
             },
             "netBurnable": "XOR stimati disponibili per la masterizzazione",
@@ -4986,7 +5493,7 @@
         "walletsDescription": "Il tuo XOR sarà conservato in questo SORA portafoglio. Mantieni l'accesso e proteggi le tue informazioni di ripristino.",
         "claimWallet": "SORA riceve il portafoglio",
         "createClaimWallet": "Crea o collega il tuo portafoglio SORA",
-        "swapDescription": "Il tuo importo DAI è stato compilato. Controlla l'ultimo preventivo e la tariffa di rete per ricevere XOR nel tuo portafoglio SORA.",
+        "swapDescription": "Il tuo importo {asset} è stato compilato. Controlla l'ultimo preventivo e la tariffa di rete per ricevere XOR nel tuo portafoglio SORA.",
         "initialEstimate": "Stima iniziale · aggiornata prima dello scambio",
         "receivingNotice": "XOR viene consegnato al tuo portafoglio SORA. Puoi trattenerlo, inviarlo o utilizzarlo dopo la conferma dello scambio.",
         "receivedTitle": "XOR ricevuto",
@@ -4998,7 +5505,7 @@
         "swapReceived": "Scambio confermato. XOR è stato ricevuto dal tuo SORA portafoglio.",
         "existingXor": "Visualizza i XOR esistenti nel mio portafoglio",
         "routes": {
-            "card": "Carta → ETH su Ethereum → DAI → trasferisci su SORA → XOR nel tuo portafoglio. Richiede Ethereum e portafogli SORA. MoonPay controlla l'idoneità, i controlli di identità, i minimi e le tariffe finali.",
+            "card": "Carta → ETH su Ethereum → trasferisci su SORA → scambia ETH con XOR nel tuo portafoglio. Ti serve solo un portafoglio SORA: un portafoglio Ethereum temporaneo in questa pagina invia per te l’ETH a SORA. MoonPay controlla l’idoneità, i controlli di identità, i minimi e le tariffe finali.",
             "ethereum": "ETH o USDT sulla rete principale di Ethereum → DAI → trasferisci su SORA → XOR nel tuo portafoglio. L'Ethereum esistente DAI salta la conversione. Conserva ETH per le tariffe di rete.",
             "ton": "Il TON nativo necessita innanzitutto di uno scambio TON-to-USDT esterno. USDT su TON → ETH su Ethereum tramite Symbiosis → DAI → trasferisci su SORA → XOR nel tuo portafoglio. Il fornitore gestisce il trasferimento TON e il suo recupero. Conserva TON e ETH per le tariffe di rete.",
             "sora": "DAI nel tuo portafoglio SORA → passa a XOR. La stima tiene conto della commissione di scambio SORA."
@@ -5014,6 +5521,7 @@
             "xorBudget": "XOR già nel tuo SORA portafoglio",
             "cardEth": "MoonPay attualmente stima che {eth} ETH sia stato consegnato. Conserva un po' di ETH per il gas; spenderlo in commissioni ridurrà l'eventuale importo XOR.",
             "method": "Questo è un piano indicativo, aggiornato ogni 30 secondi. Le stime includono una conversione conservativa e un buffer di slittamento. Gli importi del fornitore, il gas e le tariffe possono cambiare prima della revisione finale.",
+            "impact": "Impatto attuale sul prezzo {asset} → XOR: {impact}%. Il limite è del {limit}%.",
             "notice": "Questo percorso acquisisce XOR sulla rete principale SORA. Rivedi ogni transazione prima di firmare.",
             "reason": {
                 "fees-insufficient": "Questo importo non rimarrebbe spendibile XOR dopo la commissione di scambio. Prova una quantità maggiore.",
@@ -5025,7 +5533,8 @@
             "allowed": "Questa stima soddisfa il limite di impatto sul prezzo e rimane spendibile XOR dopo la commissione di scambio stimata. Tariffe e commissioni possono cambiare.",
             "feeReserve": "Commissione di scambio stimata: {fees} XOR. Importo spendibile conservativo: {spendable} XOR.",
             "feesUnavailable": "In attesa della tariffa di swap attuale dalla rete principale SORA.",
-            "feesInsufficient": "Questo importo non rimarrebbe spendibile XOR dopo la commissione di scambio. Aumenta l'importo DAI e controlla di nuovo; deve inoltre rimanere entro il limite del 5% di impatto sui prezzi."
+            "feesInsufficient": "Questo importo non rimarrebbe spendibile XOR dopo la commissione di scambio. Aumenta l'importo DAI e controlla di nuovo; deve inoltre rimanere entro il limite del 15% di impatto sui prezzi.",
+            "blocked": "L’impatto sul prezzo supera il 15%. Prova un importo più piccolo o attendi più liquidità."
         },
         "return": "Torna all'acquisto XOR",
         "resumeDescription": "Torna al piano di acquisto per rivedere il passaggio successivo. Ogni transazione necessita della tua approvazione.",
@@ -5060,25 +5569,134 @@
             "useUsdt": "Paga invece con USDT",
             "next": "Cosa succede dopo",
             "steps": {
+                "walletsCard": "Collega un wallet SORA. Puoi crearne uno nella schermata successiva. Non ti serve un wallet Ethereum.",
                 "walletsEthereum": "Collega un wallet Ethereum, come MetaMask, e un wallet SORA. Puoi creare un wallet SORA nella schermata successiva.",
                 "walletSora": "Collega il tuo wallet SORA.",
                 "walletsTon": "Collega i tuoi wallet TON, Ethereum e SORA.",
-                "card": "Paga con carta su MoonPay. MoonPay invia ETH al tuo wallet Ethereum.",
+                "card": "Paga con carta su MoonPay. MoonPay invia ETH a un portafoglio temporaneo in questa pagina.",
                 "ton": "Sposta i tuoi USDT da TON a Ethereum nell’app del fornitore.",
                 "convert": "Nel tuo wallet Ethereum, approva lo scambio in DAI e il trasferimento a SORA.",
+                "sendCard": "Questa pagina invia per te l’ETH a SORA.",
                 "transfer": "Nel tuo wallet Ethereum, approva il trasferimento dei tuoi DAI a SORA.",
                 "swap": "Nel tuo wallet SORA, approva lo scambio in XOR. I tuoi XOR arrivano in quel wallet."
             },
             "stepsNote": "Nulla viene inviato finché non lo approvi. I trasferimenti tra reti possono richiedere diversi minuti.",
+            "stepsNoteCard": "Nulla viene addebitato finché non paghi su MoonPay. I trasferimenti tra reti possono richiedere diversi minuti.",
             "otherWays": "Altri modi per pagare:",
             "inProgress": "Hai un acquisto in corso: {amount}."
         },
         "card": {
-            "description": "Paga con carta su MoonPay. MoonPay invia ETH al tuo wallet Ethereum e i passaggi successivi lo trasformano in XOR.",
+            "description": "Paga con carta su MoonPay. MoonPay invia ETH all’indirizzo Ethereum qui sotto e i passaggi successivi lo trasformano in XOR.",
             "copy": "Copia il tuo indirizzo Ethereum:",
             "paste": "Apri MoonPay. Quando chiede un indirizzo del wallet, incolla questo. Non usare il tuo indirizzo SORA.",
             "return": "Completa il pagamento su MoonPay, poi torna a questa pagina.",
             "open": "Copia l’indirizzo e apri MoonPay"
+        },
+        "run": {
+            "title": "Il tuo acquisto",
+            "temporaryMode": "Un portafoglio temporaneo in questa pagina riceve l’ETH e firma per te i passaggi su Ethereum.",
+            "ownMode": "Il tuo wallet Ethereum ti chiede di confermare ogni passaggio su Ethereum.",
+            "steps": {
+                "pay": {
+                    "title": "Paga con carta",
+                    "detail": "Controlla l’importo qui sotto, poi paga su MoonPay."
+                },
+                "receive": {
+                    "title": "MoonPay invia ETH",
+                    "detail": "In attesa di MoonPay. Di solito servono alcuni minuti, a volte di più.",
+                    "detailSaved": "In attesa di MoonPay. Di solito servono alcuni minuti, a volte di più. Puoi chiudere questa pagina: l’acquisto riprende quando torni."
+                },
+                "send": {
+                    "title": "Invia {asset} a SORA",
+                    "detail": "Questa pagina firma il trasferimento.",
+                    "detailOwn": "Conferma il trasferimento nel tuo wallet Ethereum."
+                },
+                "arrive": {
+                    "title": "{asset} arriva su SORA",
+                    "detail": "Di solito il ponte richiede diversi minuti."
+                },
+                "swap": {
+                    "title": "Scambia {asset} con XOR",
+                    "detail": "Conferma lo scambio qui sotto nel tuo wallet SORA."
+                }
+            },
+            "done": "Gli XOR sono nel tuo wallet SORA.",
+            "failures": {
+                "wallet": "Non è stato possibile aprire il portafoglio per l’acquisto. Riprova.",
+                "vault": "Non è stato possibile aprire il portafoglio per l’acquisto salvato in questo browser. Ripristinalo con la sua frase di recupero.",
+                "liquidity": "Al momento il mercato di XOR su SORA non può assorbire questo importo. Riprova più tardi.",
+                "bridge": "Il trasferimento a SORA si è interrotto. Riprova."
+            },
+            "retry": "Riprova",
+            "wallet": "Portafoglio per l’acquisto",
+            "savedFunds": "Un portafoglio temporaneo precedente contiene ancora {amount}.",
+            "useSaved": "Completa l’acquisto con questo",
+            "notSaved": "Questo browser non consente alla pagina di salvare il portafoglio per l’acquisto. Salva la sua frase di recupero prima di pagare.",
+            "walletNote": "I pagamenti con carta usano un portafoglio Ethereum temporaneo in questa pagina, quindi ti serve solo un wallet SORA.",
+            "ownWallet": "Usa invece il mio wallet Ethereum"
+        }
+    },
+    "temporaryWallet": {
+        "offerTitle": "Non hai un portafoglio Ethereum? Usane uno temporaneo",
+        "offerText": "Viene creato in questa pagina e resta attivo finché non chiudi la scheda. MoonPay invia il tuo ETH a questo portafoglio e qui approvi ogni passaggio successivo.",
+        "create": "Crea un portafoglio temporaneo",
+        "restore": "Ripristina un portafoglio temporaneo",
+        "backupTitle": "Salva la tua frase di recupero",
+        "backupText": "Questo portafoglio esiste solo in questa scheda del browser. Se la scheda si chiude prima che il tuo denaro arrivi su SORA, queste 12 parole sono l’unico modo per recuperarlo.",
+        "privateWarning": "Chiunque abbia queste parole può prendere il denaro in questo portafoglio. Non condividerle con nessuno.",
+        "phrase": "Frase di recupero",
+        "address": "Indirizzo del portafoglio",
+        "copyPhrase": "Copia frase",
+        "copied": "Copiato",
+        "download": "Scarica come file",
+        "confirmSaved": "Ho salvato la frase di recupero.",
+        "use": "Usa questo portafoglio",
+        "cancel": "Annulla",
+        "restoreTitle": "Ripristina un portafoglio temporaneo",
+        "restoreText": "Inserisci la frase di recupero di un portafoglio temporaneo che hai creato in questa pagina.",
+        "restoreWarning": "Non inserire qui la frase di recupero del tuo portafoglio principale.",
+        "restoreAction": "Ripristina portafoglio",
+        "invalidPhrase": "Queste parole non sono una frase di recupero valida. Controlla l’ortografia e l’ordine.",
+        "openTitle": "Il tuo portafoglio temporaneo è ancora aperto",
+        "useAgain": "Usalo di nuovo",
+        "showPhrase": "Mostra frase di recupero",
+        "hidePhrase": "Nascondi frase di recupero",
+        "close": "Chiudi portafoglio temporaneo",
+        "closeWarning": "Questo portafoglio contiene ancora {amount}. Senza la frase di recupero, quel denaro andrà perso quando chiudi il portafoglio.",
+        "closeWarningUnknown": "Non è stato possibile verificare il saldo. Se in questo portafoglio è rimasto del denaro, ti serve la frase di recupero per riaverlo.",
+        "closeConfirm": "Chiudi comunque",
+        "keepOpen": "Lascialo aperto",
+        "connectFailed": "Il portafoglio temporaneo non è riuscito a connettersi. Riprova.",
+        "active": "Portafoglio temporaneo in questa pagina",
+        "keepPageOpen": "Stai usando un portafoglio temporaneo. Tieni aperta questa pagina finché il tuo trasferimento a SORA non viene inviato. Se la pagina si chiude, ripristina il portafoglio con la sua frase di recupero.",
+        "leftover": "Di solito, dopo le commissioni di rete, rimane dell’ETH. Viene conservato in questo portafoglio. Per usarlo in seguito, importa la frase di recupero in qualsiasi app di portafoglio Ethereum.",
+        "file": {
+            "title": "Portafoglio Ethereum temporaneo di Polkaswap",
+            "created": "Data di creazione",
+            "path": "Percorso di derivazione",
+            "help": "Per aprire questo portafoglio in seguito, importa la frase di recupero in un’app di portafoglio Ethereum come MetaMask, oppure usa «Ripristina un portafoglio temporaneo» nella pagina Acquista XOR di Polkaswap."
+        },
+        "request": {
+            "title": "Portafoglio temporaneo",
+            "convert": "Scambia {amount} ETH con almeno {minimum} DAI",
+            "allowBridge": "Consenti al ponte SORA di spostare {amount} DAI",
+            "allowBridgeAll": "Consenti al ponte SORA di spostare qualsiasi importo di DAI da questo portafoglio",
+            "bridge": "Invia {amount} DAI a SORA",
+            "bridgeEth": "Invia {amount} ETH a SORA",
+            "send": "Invia {amount} ETH",
+            "contract": "Chiama un contratto",
+            "from": "Da",
+            "to": "A",
+            "soraAccount": "Account SORA",
+            "otherSoraAccount": "Questo account SORA non è quello connesso a Polkaswap. Approva solo se volevi davvero inviare fondi a questo account.",
+            "value": "ETH inviato",
+            "fee": "Commissione di rete",
+            "feeValue": "circa {estimate} ETH, al massimo {max} ETH",
+            "feeIncreased": "Le commissioni di rete sono aumentate. Controlla la nuova commissione, poi approva di nuovo.",
+            "note": "Nulla viene inviato finché non approvi.",
+            "approve": "Approva",
+            "reject": "Rifiuta",
+            "sending": "Invio in corso…"
         }
     }
 }

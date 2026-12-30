@@ -1,15 +1,16 @@
-import { Operation, FPNumber } from '@sora-substrate/sdk';
-import { BridgeTxStatus } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { EthCurrencyType, EthAssetKind } from '@sora-substrate/sdk/build/bridgeProxy/eth/consts';
+import { Operation, FPNumber } from '@/lib/substrate/sdk';
+import { BridgeTxStatus } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { EthCurrencyType, EthAssetKind } from '@/lib/substrate/sdk/bridgeProxy/eth/consts';
 import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
+import { hasTerminalHashiFailure } from '@/utils/bridge/eth/recovery';
 
 import { SmartContractType, KnownEthBridgeAsset, SmartContracts } from '@/consts/evm';
 import { asZeroValue } from '@/utils';
 import { ethBridgeApi } from '@/utils/bridge/eth/api';
 import ethersUtil from '@/utils/ethers-util';
 
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { EthHistory, EthApprovedRequest } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
+import type { RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { EthHistory, EthApprovedRequest } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
 import type { Subscription } from 'rxjs';
 
 type EthTxParams = {
@@ -51,7 +52,7 @@ export const isOutgoingTx = (tx: EthHistory): boolean => {
 
 export const isUnsignedFromPart = (tx: EthHistory): boolean => {
   if (isOutgoingTx(tx)) {
-    return !tx.blockId && !tx.txId;
+    return !tx.blockId && !tx.txId && !tx.hash && !tx.externalHash;
   } else {
     return !tx.externalHash;
   }
@@ -72,7 +73,7 @@ export const isUnsignedTx = (tx: EthHistory): boolean => {
 };
 
 export const isWaitingForAction = (tx: EthHistory): boolean => {
-  return tx.transactionState === ETH_BRIDGE_STATES.EVM_REJECTED && isUnsignedToPart(tx);
+  return tx.transactionState === ETH_BRIDGE_STATES.EVM_REJECTED && isUnsignedToPart(tx) && !hasTerminalHashiFailure(tx);
 };
 
 /**
@@ -114,9 +115,16 @@ const failedRequestStatuses = [BridgeTxStatus.Failed, BridgeTxStatus.Frozen, Bri
 const REQUEST_READY_POLL_INTERVAL_MS = 2_000;
 const INCOMING_REQUEST_MAX_POLL_INTERVAL_MS = 30_000;
 
+/** Retains the chain status so a terminal failure can be distinguished from a transient lookup failure. */
+export class HashiRequestFailure extends Error {
+  constructor(readonly status: BridgeTxStatus) {
+    super('[Bridge]: Transaction was failed or canceled');
+  }
+}
+
 const assertRequestStatusIsNotFailed = (status: unknown): void => {
   if (failedRequestStatuses.includes(status as BridgeTxStatus)) {
-    throw new Error('[Bridge]: Transaction was failed or canceled');
+    throw new HashiRequestFailure(status as BridgeTxStatus);
   }
 };
 
@@ -543,9 +551,7 @@ const gasLimit = {
   receiveBySidechainAssetId: BigInt(184000),
 };
 
-/**
- * It's in gwei.
- */
+/** Return the claim gas limit in gas units. The price in wei is applied separately. */
 const getEthBridgeOutgoingGasLimit = (assetEvmAddress: string, assetKind: EthAssetKind): bigint => {
   switch (assetKind) {
     case EthAssetKind.SidechainOwned:
@@ -567,6 +573,7 @@ const getEthBridgeIncomingGasLimit = (assetEvmAddress: string): bigint => {
     : gasLimit.sendERC20ToSidechain;
 };
 
+/** Estimate the Ethereum fee in wei, including approval gas for deposits with insufficient allowance. */
 export async function getEthNetworkFee(
   asset: RegisteredAccountAsset,
   assetKind: string,
@@ -574,7 +581,8 @@ export async function getEthNetworkFee(
   value: string,
   isOutgoing: boolean,
   soraAccount: string,
-  evmAccount: string
+  evmAccount: string,
+  expectedChainId?: number
 ) {
   let gasLimitTotal!: bigint;
 
@@ -604,7 +612,11 @@ export async function getEthNetworkFee(
       const signer = contract.runner;
       const tx = await contract[method].populateTransaction(...args);
 
-      txGasLimit = (await signer?.estimateGas?.(tx)) ?? BigInt(0);
+      const estimate = await signer?.estimateGas?.(tx);
+      if (typeof estimate !== 'bigint' || estimate <= 0n || estimate >= 2n ** 256n) {
+        throw new Error('Invalid Ethereum gas estimate');
+      }
+      txGasLimit = estimate;
     } catch {
       txGasLimit = getEthBridgeIncomingGasLimit(asset.externalAddress);
     }
@@ -612,7 +624,7 @@ export async function getEthNetworkFee(
     gasLimitTotal = txGasLimit + approveGasLimit;
   }
 
-  const gasPrice = await ethersUtil.getEvmGasPrice();
+  const gasPrice = await ethersUtil.getEvmGasPrice(expectedChainId);
 
   return ethersUtil.calcEvmFee(gasPrice, gasLimitTotal);
 }

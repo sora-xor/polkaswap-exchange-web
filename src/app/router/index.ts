@@ -1,36 +1,22 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 
+import { getWalletStore } from '@/adapters/wallet/store';
 import { setRouterLoading, syncRoute } from '@/adapters/router/navigation';
+import { createCachedImport } from '@/shared/asyncImport';
 import { PageNames } from '@/consts/navigation';
 import { createBeforeEachGuard } from './guards/navigation';
 import { registerDocumentTitleResolver, updateDocumentTitle } from '@/utils/documentTitle';
 
 import { routes } from './routes';
 
-type WalletStoreModule = typeof import('@/stores/wallet');
-type WalletAddressAdapterModule = typeof import('@/adapters/wallet/addresses');
-type WalletReferralAdapterModule = typeof import('@/adapters/wallet/referrals');
+const loadAddresses = createCachedImport(() => import('@/adapters/wallet/addresses'));
+const loadReferrals = createCachedImport(() => import('@/adapters/wallet/referrals'));
 
-let walletStoreModulePromise: Promise<WalletStoreModule> | null = null;
-let walletAddressAdapterModulePromise: Promise<WalletAddressAdapterModule> | null = null;
-let walletReferralAdapterModulePromise: Promise<WalletReferralAdapterModule> | null = null;
-
-const getWalletStore = async () => {
-  walletStoreModulePromise ??= import('@/stores/wallet');
-  const { useWalletStore } = await walletStoreModulePromise;
-  return useWalletStore();
-};
-
-const validateWalletAddress = async (address?: string | null): Promise<boolean> => {
-  walletAddressAdapterModulePromise ??= import('@/adapters/wallet/addresses');
-  const { isValidWalletAddress } = await walletAddressAdapterModulePromise;
-  return isValidWalletAddress(address);
-};
+const validateWalletAddress = async (address?: string | null): Promise<boolean> =>
+  (await loadAddresses()).isValidWalletAddress(address);
 
 const persistReferral = async (address: string): Promise<void> => {
-  walletReferralAdapterModulePromise ??= import('@/adapters/wallet/referrals');
-  const { persistReferralAddress } = await walletReferralAdapterModulePromise;
-  persistReferralAddress(address);
+  (await loadReferrals()).persistReferralAddress(address);
 };
 
 const router = createRouter({

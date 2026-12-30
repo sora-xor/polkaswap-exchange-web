@@ -1,0 +1,97 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -28,7 +28,8 @@
+ import {
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
+-import { exitSupport, profitableHurdle, type ResilienceEvent } from '@/../scripts/bots/smart-resilience-rule';
++import { openingArrival, type ArrivalEvent, type FirstOffer } from '@/../scripts/bots/smart-arrival-rule';
++import { exitSupport, profitableHurdle } from '@/../scripts/bots/smart-resilience-rule';
+ import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+@@ -212,7 +213,7 @@
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
+   patience?: boolean;
+-  observePatience?: (event: ResilienceEvent) => void;
++  observePatience?: (event: ArrivalEvent) => void;
+   observeRecovery?: (at: number, forecast: RecoveryForecast) => void;
+   auditFlipAt?: number;
+   observeOpportunity?: (event: ContinuationEvent) => void;
+@@ -2261,7 +2262,7 @@
+                   impactBps(net, poolX + net)
+                 ))) ||
+             (largerOpening && net * 40n > poolX + net) ||
+-            (out < minimum && !(explore && smart && 'floor' in smart && typeof smart.floor === 'bigint' && out >= smart.floor)) ||
++            (out < minimum && !explore) ||
+             (isRecoveryPolicy(policy) &&
+               (!pending.reference ||
+                 !acceptsRecoveryBid(
+@@ -2296,25 +2297,35 @@
+           const cap = bidCap(terms, xs, trailing, option);
+           const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap);
+           const ceiling = checked;
++          let opening: FirstOffer | undefined;
+           checked = undefined;
+           for (const q of sizes) {
+             if (q > cap || q > amount || (before && q !== amount)) continue;
+             const priced = q === amount ? ceiling : checkBuy(q);
+             if (!priced || priced.out <= 0n) continue;
+             if (patience && !trades) {
+-              // Each promise must be supported independently. Never sign the historical quote.
+-              const support = exitSupport(q, priced.out, terms.costs, xs, trailing, option?.fee ?? 0n,
+-                priced.out < priced.minimum, saleLimitBps);
+-              if (!support) continue;
+-              if (!option) scenario?.observePatience?.({
+-                at: quoteTime, action: 'opening', admitted: true, lagMs: 0, input: String(q), fee: String(fee),
+-                minimum: String(priced.out), target: String(priced.minimum), limit: String(cap), ...support,
+-              });
++              if (option) {
++                if (!exitSupport(q, priced.out, terms.costs, xs, trailing, option.fee, false, saleLimitBps)) continue;
++              } else {
++                const smart = priced.smart;
++                if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint') continue;
++                const offer = openingArrival({
++                  at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap,
++                  costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
++                }, xs, trailing);
++                if (!offer) continue;
++                if (!offer.admitted) {
++                  opening ??= offer;
++                  continue;
++                }
++                opening = offer;
++              }
+             }
+             amount = q;
+             checked = priced;
+             break;
+           }
++          if (opening) scenario?.observePatience?.(opening);
+           if (patience && checked && (option || trades) && history?.lastMs) {
+             const prior = trailingBid(amount, xs[501], trailing[501], terms.costs);
+             const admitted = (!before || !option) &&
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -10,7 +10,7 @@
+ import early from '@/../tests/fixtures/bot-trading/xorDaiSmartTiming20261216.json';
+ import middle from '@/../tests/fixtures/bot-trading/xorDaiSmartSix20261216.json';
+ import fourth from '@/../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
+-import type { ResilienceEvent } from '@/../scripts/bots/smart-resilience-rule';
++import type { ArrivalEvent } from '@/../scripts/bots/smart-arrival-rule';
+ import type { OpportunityReplay } from '@/../scripts/bots/smart-opportunity-ledger';
+ import type { OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
+ import { inventoryMetrics } from '@/../scripts/bots/smart-recovery-inventory';
+@@ -131,9 +131,9 @@
+             const at = firstSale.get(arm);
+             if (at !== undefined) production.byClose = new Map([[at, { failed: true }]]);
+           }
+-          const decisions: ResilienceEvent[] = [];
++          const decisions: ArrivalEvent[] = [];
+           const options = {
+-            ...(opportunity && trace && { observePatience: (e: ResilienceEvent) => decisions.push(e) }),
++            ...(opportunity && trace && { observePatience: (e: ArrivalEvent) => decisions.push(e) }),
+             production,
+             exitDepthPercent: BigInt(depth),
+             impactLimit: BigInt(check.impactLimit),

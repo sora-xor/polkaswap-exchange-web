@@ -31,7 +31,7 @@ The flags `sourceAcquisitionVerified`, `rawArtifactRetentionVerified`, `selectio
 Run the invented-evidence tests with:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-native-witness-join.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs exec vitest run --config vitest.config.mjs --project unit-scripts tests/unit/scripts/bots/accumulation-native-witness-join.spec.ts
 ```
 
 They exercise actual native and bridge verifiers over synthetic SCALE receipts, exact tuple/reference/slot joins, owned versus cloned results, missing/rejected records, retrospective availability, canonical journal tampering and bridge chronology. No market, model or source-artifact data is read. Standalone use requires the research aliases documented in `docs/bots-accumulation-runtime.md`.

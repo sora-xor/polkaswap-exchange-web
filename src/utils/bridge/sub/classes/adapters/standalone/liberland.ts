@@ -1,14 +1,14 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { BridgeAccountType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { SubNetworkId, LiberlandAssetType } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { BridgeAccountType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { SubNetworkId, LiberlandAssetType } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 
 import { ZeroStringValue } from '@/consts';
 
 import { SubAdapter } from '../substrate';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import type { RegisteredAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { LiberlandAssetId } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
+import type { CodecString } from '@/lib/substrate/sdk';
+import type { RegisteredAsset } from '@/lib/substrate/sdk/assets/types';
+import type { LiberlandAssetId } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
 
 const INTEGER_PATTERN = /^(0|[1-9]\d*)$/;
 const MAX_LIBERLAND_ASSET_ID = 4_294_967_295;
@@ -19,7 +19,7 @@ class InvalidLiberlandAssetIdError extends Error {}
  * Converts bridge registry metadata into the exact Liberland asset enum shape.
  * Blank metadata is valid only for the native LLD asset.
  */
-const getLiberlandAssetId = (asset: RegisteredAsset, nativeSymbol: string): LiberlandAssetId => {
+const getLiberlandAssetId = (asset: RegisteredAsset, nativeSymbol: string | undefined): LiberlandAssetId => {
   const { externalAddress, symbol } = asset;
   const normalized = typeof externalAddress === 'string' ? externalAddress.trim() : '';
 
@@ -53,7 +53,7 @@ const getLiberlandAssetId = (asset: RegisteredAsset, nativeSymbol: string): Libe
 /**
  * Returns null for native LLD and a number for a validated pallet-assets ID.
  */
-const getLiberlandAssetNumber = (asset: RegisteredAsset, nativeSymbol: string): number | null => {
+const getLiberlandAssetNumber = (asset: RegisteredAsset, nativeSymbol: string | undefined): number | null => {
   const assetId = getLiberlandAssetId(asset, nativeSymbol);
 
   return assetId === LiberlandAssetType.LLD ? null : assetId[LiberlandAssetType.Asset];
@@ -62,7 +62,10 @@ const getLiberlandAssetNumber = (asset: RegisteredAsset, nativeSymbol: string): 
 /**
  * Safely resolves optional balance metadata without querying LLD for an invalid asset.
  */
-const tryGetLiberlandAssetNumber = (asset: RegisteredAsset, nativeSymbol: string): number | null | undefined => {
+const tryGetLiberlandAssetNumber = (
+  asset: RegisteredAsset,
+  nativeSymbol: string | undefined
+): number | null | undefined => {
   try {
     return getLiberlandAssetNumber(asset, nativeSymbol);
   } catch (error) {

@@ -1,695 +1,603 @@
-import { PriceVariant, OrderBookStatus } from '@sora-substrate/liquidity-proxy';
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { LimitOrder } from '@sora-substrate/sdk/build/orderBook/types';
-import type { OrderBook, OrderBookPriceVolume } from '@sora-substrate/liquidity-proxy';
-import type { OrderBookStats } from '@/types/orderBook';
 import { flushPromises, mount } from '@vue/test-utils';
-import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { computed, defineComponent, h, reactive, ref } from 'vue';
+import { Subject, type Observable } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { computed, reactive, ref } from 'vue';
 
+import { formattedAmountStub, infoLineStub } from '@tests/stubs/walletComponents';
 import { LimitOrderType } from '@/consts';
+import { PriceVariant, OrderBookStatus, type OrderBook } from '@/lib/substrate/liquidity-proxy';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
+import { SwapModule } from '@/lib/substrate/sdk/swap';
+import type { SwapQuoteData } from '@/lib/substrate/sdk/swap/types';
 
-const storeRef = vi.hoisted(() => ({ value: null as any }));
+/** Keep asset identity and precision while the wallet and transaction provider stay offline. */
+function asset(address: string) {
+  return { address, symbol: address.toUpperCase(), decimals: 18 };
+}
 
-const walletApiMocks = vi.hoisted(() => {
-  const unsubscribe = vi.fn();
-  return {
-    unsubscribe,
-    placeLimitOrder: vi.fn(async () => undefined),
-    isOrderPlaceable: vi.fn(async () => true),
-    execute: vi.fn(async () => undefined),
-    getSwapQuoteObservable: vi.fn(() => ({
-      subscribe: (callback: (...args: unknown[]) => void) => {
-        callback({ quote: () => ({ result: { amount: '1' } }) });
-        return { unsubscribe };
-      },
-    })),
-  };
-});
+type Token = ReturnType<typeof asset>;
+type Submit = () => Promise<void>;
 
-const swapStore = vi.hoisted(() => ({
-  setLiquiditySource: vi.fn(),
-  selectDexId: vi.fn(),
-}));
-
-vi.mock('@/stores/swap', () => ({
-  useSwapStore: () => swapStore,
-}));
-
-const routerStoreStub = vi.hoisted(() => ({
-  prev: null as string | null,
-  navigate: vi.fn(),
-}));
-
-vi.mock('@/stores/router', () => ({
-  useRouterStore: () => routerStoreStub,
-}));
-
-const assetsStoreStub = vi.hoisted(() => ({
-  xor: { symbol: 'XOR', balance: { transferable: '0' } } as AccountAsset,
-}));
-
-vi.mock('@/stores/assets', () => ({
-  useAssetsStore: () => assetsStoreStub,
-}));
-
-const settingsStoreStub = vi.hoisted(() => ({
-  networkFees: {
-    OrderBookPlaceLimitOrder: '11',
-    Swap: '22',
-  } as Record<string, string>,
+const wallet = reactive({ address: 'active-account', soraNetwork: 'main' });
+const settings = reactive({
+  nodeIsConnected: true,
+  networkFees: { [Operation.OrderBookPlaceLimitOrder]: '11', [Operation.Swap]: '22' },
   slippageTolerance: '0.01',
-}));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => settingsStoreStub,
-}));
-
-const walletStoreStub = vi.hoisted(() => ({
-  currencySymbol: '$',
-  exchangeRate: 1,
-  currency: null,
-}));
-
-vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => walletStoreStub,
-}));
-
-const swapInternals: Record<string, any> = {};
-
-vi.mock('@/composables/useSwapAmounts', () => ({
-  useSwapAmounts: () => swapInternals,
-}));
-
-const resetSwapState = () => {
-  const tokenFrom = ref<AccountAsset | null>(null);
-  const tokenTo = ref<AccountAsset | null>(null);
-  const fromValue = ref('');
-  const toValue = ref('');
-
-  swapInternals.tokenFrom = tokenFrom;
-  swapInternals.tokenTo = tokenTo;
-  swapInternals.fromValue = fromValue;
-  swapInternals.toValue = toValue;
-  swapInternals.areTokensSelected = computed(() => Boolean(tokenFrom.value && tokenTo.value));
-  swapInternals.setTokenFromAddress = vi.fn((address: string) => {
-    tokenFrom.value = address ? ({ address, symbol: address.toUpperCase(), decimals: 18 } as AccountAsset) : null;
-  });
-  swapInternals.setTokenToAddress = vi.fn((address: string) => {
-    tokenTo.value = address ? ({ address, symbol: address.toUpperCase(), decimals: 18 } as AccountAsset) : null;
-  });
-  swapInternals.setFromValue = vi.fn((value: string) => {
-    fromValue.value = value;
-  });
-  swapInternals.setToValue = vi.fn((value: string) => {
-    toValue.value = value;
-  });
-};
-
-const internalConnect: Record<string, any> = {};
-
-vi.mock('@/composables/useInternalConnect', () => ({
-  useInternalConnect: () => internalConnect,
-}));
-
-const resetInternalConnect = () => {
-  internalConnect.isLoggedIn = ref(false);
-  internalConnect.connectSoraWallet = vi.fn();
-};
-
-const confirmDialog: Record<string, any> = {};
-
-vi.mock('@/composables/useConfirmDialog', () => ({
-  useConfirmDialog: () => ({
-    confirmDialogVisible: confirmDialog.confirmDialogVisible,
-    confirmOrExecute: confirmDialog.confirmOrExecute,
-    closeConfirmDialog: confirmDialog.closeConfirmDialog,
-  }),
-}));
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock();
 });
+const assets = reactive<{ xor: Token | null }>({ xor: null });
+const isLoggedIn = ref(false);
+const showAppAlert = vi.fn();
+const confirmOrExecute = vi.fn<(submit: Submit) => void>();
+const withNotifications = vi.fn((submit: Submit) => submit());
+const placeLimitOrder = vi.fn(async () => undefined);
+const isOrderPlaceable = vi.fn(async () => true);
+const execute = vi.fn<() => Promise<void>>();
+const getSwapQuoteObservable = vi.fn<() => Observable<SwapQuoteData> | null>();
+const hasInsufficientBalance = vi.fn((_asset: Token, _value: string, _fee: string) => false);
+const hasInsufficientXorForFee = vi.fn(() => false);
+const getMaxValue = vi.fn(() => '100');
 
-vi.mock('@/lib/soraneo-wallet/src/api', () => ({
-  api: {
-    orderBook: {
-      placeLimitOrder: walletApiMocks.placeLimitOrder,
-      isOrderPlaceable: walletApiMocks.isOrderPlaceable,
-    },
-    swap: {
-      execute: walletApiMocks.execute,
-      getSwapQuoteObservable: walletApiMocks.getSwapQuoteObservable,
-    },
-  },
-}));
-
-const resetConfirmDialog = () => {
-  confirmDialog.state = { handler: undefined as undefined | (() => Promise<void> | void) };
-  confirmDialog.confirmDialogVisible = ref(false);
-  confirmDialog.confirmOrExecute = vi.fn((handler: () => Promise<void> | void) => {
-    confirmDialog.state.handler = handler;
-    confirmDialog.confirmDialogVisible.value = true;
-  });
-  confirmDialog.closeConfirmDialog = vi.fn(() => {
-    confirmDialog.confirmDialogVisible.value = false;
-  });
+type OrderFields = {
+  baseValue: string;
+  quoteValue: string;
+  limitOrderType: LimitOrderType;
+  side: PriceVariant;
 };
 
-vi.mock('@/composables/useFormattedAmount', () => ({
-  useFormattedAmount: () => ({
-    getFPNumber: (value: string) => new FPNumber(value || '0'),
-    getFPNumberFromCodec: (value: string) => new FPNumber(value || '0'),
-    formatCodecNumber: (value: string) => value,
-    formatStringValue: (value: string) => value,
-    getStringFromCodec: (value: string) => value,
+/** The real order book composables bind these actions to writable computed values. */
+function createBook() {
+  const book = reactive({
+    baseAsset: asset('base') as Token | null,
+    quoteAsset: asset('quote') as Token | null,
+    baseAssetAddress: 'base',
+    dexId: 0,
+    asks: [[new FPNumber('2'), FPNumber.ONE]],
+    bids: [[FPNumber.ONE, FPNumber.ONE]],
+    userLimitOrders: [],
+    currentOrderBook: {
+      status: OrderBookStatus.Trade,
+      maxLotSize: new FPNumber('100'),
+      minLotSize: FPNumber.ONE,
+      stepLotSize: FPNumber.ONE,
+      tickSize: FPNumber.ONE,
+    },
+    orderBookStats: { price: new FPNumber('10'), priceChange: FPNumber.ONE, volume: new FPNumber('100') },
+    baseValue: '',
+    quoteValue: '',
+    amountSliderValue: 0,
+    side: PriceVariant.Buy,
+    limitOrderType: LimitOrderType.limit,
+    setBaseValue: (value: string) => {
+      book.baseValue = value;
+    },
+    setQuoteValue: (value: string) => {
+      book.quoteValue = value;
+    },
+    setAmountSliderValue: (value: number) => {
+      book.amountSliderValue = value;
+    },
+    setSide: (value: PriceVariant) => {
+      book.side = value;
+    },
+    setLimitOrderType: (value: LimitOrderType) => {
+      book.limitOrderType = value;
+    },
+    updateBalanceSubscription: vi.fn(),
+    updateOrderBooksStats: vi.fn(),
+  });
+  return book;
+}
+
+let book: ReturnType<typeof createBook>;
+const tokenFrom = ref<Token | null>(null);
+const tokenTo = ref<Token | null>(null);
+const fromValue = ref('');
+const toValue = ref('');
+
+vi.mock('@/stores/orderBook', () => ({ useOrderBookStore: () => book }));
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => settings }));
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => wallet }));
+vi.mock('@/stores/assets', () => ({ useAssetsStore: () => assets }));
+vi.mock('@/stores/swap', () => ({ useSwapStore: () => ({ setLiquiditySource: vi.fn(), selectDexId: vi.fn() }) }));
+vi.mock('@/composables/useInternalConnect', () => ({
+  useInternalConnect: () => ({ isLoggedIn, connectSoraWallet: vi.fn() }),
+}));
+vi.mock('@/composables/useNotification', () => ({ useNotification: () => ({ showAppAlert }) }));
+vi.mock('@/composables/useConfirmDialog', () => ({
+  useConfirmDialog: () => ({ confirmDialogVisible: ref(false), confirmOrExecute }),
+}));
+vi.mock('@/composables/useTransaction', () => ({ useTransaction: () => ({ withNotifications }) }));
+vi.mock('@/composables/useSwapAmounts', () => ({
+  useSwapAmounts: () => ({
+    tokenFrom,
+    tokenTo,
+    fromValue,
+    toValue,
+    areTokensSelected: computed(() => !!tokenFrom.value && !!tokenTo.value),
+    setTokenFromAddress: (address: string) => {
+      tokenFrom.value = address ? asset(address) : null;
+    },
+    setTokenToAddress: (address: string) => {
+      tokenTo.value = address ? asset(address) : null;
+    },
+    setFromValue: (value: string) => {
+      fromValue.value = value;
+    },
+    setToValue: (value: string) => {
+      toValue.value = value;
+    },
   }),
 }));
-
-const transaction: Record<string, any> = {};
-
-vi.mock('@/composables/useTransaction', () => ({
-  useTransaction: () => transaction,
-}));
-
-const resetTransaction = () => {
-  transaction.withNotifications = vi.fn(async (handler: () => Promise<void> | void) => {
-    await handler();
-  });
-};
-
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string, args: { amount: string; amount2: string }) =>
+      key === 'orderBook.tradingPair.total' ? `${args.amount} @ ${args.amount2}` : key,
   }),
 }));
-
-vi.mock('@/components/shared/Input/TokenInput.vue', () => ({
-  default: {
-    name: 'TokenInputStub',
-    template: '<div class="token-input-stub" />',
+vi.mock('@/lib/soraneo-wallet/src/api', () => ({
+  api: {
+    orderBook: { placeLimitOrder, isOrderPlaceable },
+    swap: { execute, getMinMaxValue: SwapModule.prototype.getMinMaxValue, getSwapQuoteObservable },
   },
 }));
-
-vi.mock('@/components/shared/PairTokenLogo.vue', () => ({
-  default: {
-    name: 'PairTokenLogoStub',
-    template: '<div class="pair-token-logo-stub" />',
-  },
+vi.mock('@/utils', async () => ({
+  asZeroValue: (await import('@/utils/asset-formatting')).asZeroValue,
+  getAssetBalance: (token: Token | null) => (token ? '100' : '0'),
+  getMaxValue,
+  hasInsufficientBalance,
+  hasInsufficientXorForFee,
+  isMaxButtonAvailable: () => true,
 }));
 
-vi.mock('@/features/misc/components/order-book/Popovers/PairListPopover.vue', () => ({
-  default: {
-    name: 'PairListPopoverStub',
-    emits: ['close'],
-    template: '<div class="pair-list-popover-stub" />',
-  },
-}));
-
-vi.mock('@/features/misc/components/order-book/Dialogs/PlaceOrder.vue', () => ({
-  default: {
-    name: 'PlaceOrderDialogStub',
-    props: ['visible'],
-    emits: ['update:visible', 'confirm'],
-    template: '<div class="place-order-dialog-stub" />',
-  },
-}));
-
-vi.mock('@/features/misc/components/order-book/TransactionDetails.vue', () => ({
-  default: {
-    name: 'PlaceTransactionDetailsStub',
-    template: '<div class="place-transaction-details-stub" />',
-  },
-}));
-
-vi.mock('@/components/shared/PriceChange.vue', () => ({
-  default: {
-    name: 'PriceChangeStub',
-    template: '<div class="price-change-stub" />',
-  },
-}));
-
-vi.mock('@/features/misc/components/order-book/common/ErrorButton.vue', () => ({
-  default: {
-    name: 'OrderBookErrorButtonStub',
-    template: '<div class="error-button-stub" />',
-  },
-}));
-
-vi.mock('@/composables/useOrderBook', () => ({
-  useOrderBook: () => ({
-    baseAsset: computed(() => storeRef.value?.getters?.orderBook?.baseAsset ?? null),
-    quoteAsset: computed(() => storeRef.value?.getters?.orderBook?.quoteAsset ?? null),
-    asks: computed(() => storeRef.value?.state?.orderBook?.asks ?? []),
-    bids: computed(() => storeRef.value?.state?.orderBook?.bids ?? []),
-    dexId: computed(() => storeRef.value?.state?.orderBook?.dexId ?? 0),
-    baseValue: computed({
-      get: () => storeRef.value?.state?.orderBook?.baseValue ?? '',
-      set: (value: string) => {
-        storeRef.value?.commit?.orderBook?.setBaseValue?.(value);
-      },
-    }),
-    quoteValue: computed({
-      get: () => storeRef.value?.state?.orderBook?.quoteValue ?? '',
-      set: (value: string) => {
-        storeRef.value?.commit?.orderBook?.setQuoteValue?.(value);
-      },
-    }),
-    limitOrderType: computed({
-      get: () => storeRef.value?.state?.orderBook?.limitOrderType ?? LimitOrderType.limit,
-      set: (value: LimitOrderType) => {
-        storeRef.value?.commit?.orderBook?.setLimitOrderType?.(value);
-      },
-    }),
-    side: computed({
-      get: () => storeRef.value?.state?.orderBook?.side ?? PriceVariant.Buy,
-      set: (value: PriceVariant) => {
-        storeRef.value?.commit?.orderBook?.setSide?.(value);
-      },
-    }),
-    amountSliderValue: computed({
-      get: () => storeRef.value?.state?.orderBook?.amountSliderValue ?? 0,
-      set: (value: number) => {
-        storeRef.value?.commit?.orderBook?.setAmountSliderValue?.(value);
-      },
-    }),
-    baseAssetAddress: computed(() => storeRef.value?.state?.orderBook?.baseAssetAddress ?? null),
-    currentOrderBook: computed(() => storeRef.value?.getters?.orderBook?.currentOrderBook ?? null),
-    orderBookStats: computed(() => storeRef.value?.getters?.orderBook?.orderBookStats ?? null),
-  }),
-}));
-
-vi.mock('@/composables/useOrderBookManagement', () => ({
-  useOrderBookManagement: () => ({
-    updateBalanceSubscription: async (reset = false) => {
-      await storeRef.value?.dispatch?.orderBook?.updateBalanceSubscription?.(reset);
-    },
-    updateOrderBooksStats: async () => {
-      await storeRef.value?.dispatch?.orderBook?.updateOrderBooksStats?.();
-    },
-  }),
-}));
-
-vi.mock('@/composables/useOrderBookUserOrders', () => ({
-  useOrderBookUserOrders: () => ({
-    userLimitOrders: computed(() => storeRef.value?.state?.orderBook?.userLimitOrders ?? []),
-  }),
-}));
-
-const utils: Record<string, any> = {};
-
-vi.mock('@/utils', () => utils);
-
-const resetUtils = () => {
-  utils.asZeroValue = vi.fn((value: string) => value === '' || value === '0');
-  utils.delay = vi.fn(async () => undefined);
-  utils.getAssetBalance = vi.fn(() => '100');
-  utils.getMaxValue = vi.fn(() => '100');
-  utils.hasInsufficientBalance = vi.fn(() => false);
-  utils.hasInsufficientXorForFee = vi.fn(() => false);
-  utils.isMaxButtonAvailable = vi.fn(() => true);
-};
-
-vi.mock('@/utils/orderBook', () => ({
-  getBookDecimals: () => 2,
-  MAX_ORDERS_PER_SIDE: 3,
-  MAX_ORDERS_PER_USER: 3,
-}));
-
-const SButtonStub = defineComponent({
-  name: 'SButtonStub',
-  props: {
-    disabled: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  emits: ['click'],
-  setup(props, { slots, emit }) {
-    return () =>
-      h(
-        'button',
-        {
-          class: ['s-button-stub', props.disabled ? 'is-disabled' : ''],
-          disabled: props.disabled,
-          onClick: () => {
-            if (!props.disabled) {
-              emit('click');
-            }
-          },
-        },
-        slots.default?.()
-      );
-  },
-});
-
-const STabsStub = defineComponent({
-  name: 'STabsStub',
-  props: {
-    modelValue: {
-      type: String,
-      default: '',
-    },
-  },
-  emits: ['update:modelValue', 'input', 'click'],
-  setup(_props, { slots }) {
-    return () => h('div', { class: 's-tabs-stub' }, slots.default?.());
-  },
-});
-
-const STabStub = defineComponent({
-  name: 'STabStub',
-  setup(_, { slots }) {
-    return () => h('div', { class: 's-tab-stub' }, [slots.label?.(), slots.default?.()]);
-  },
-});
-
-const STooltipStub = defineComponent({
-  name: 'STooltipStub',
-  setup(_, { slots }) {
-    return () => h('span', { class: 's-tooltip-stub' }, slots.default?.());
-  },
-});
-
-const SIconStub = defineComponent({
-  name: 'SIconStub',
-  setup() {
-    return () => h('span', { class: 's-icon-stub' });
-  },
-});
-
-const SPopoverPanelStub = defineComponent({
-  name: 'SPopoverPanelStub',
-  setup(_, { slots }) {
-    return () => h('div', { class: 'el-popover-stub' }, [slots.reference?.(), slots.default?.()]);
-  },
-});
-
-const globalStubs = {
-  's-button': SButtonStub,
-  's-tabs': STabsStub,
-  's-tab': STabStub,
-  's-tooltip': STooltipStub,
-  's-icon': SIconStub,
-  's-popover-panel': SPopoverPanelStub,
-};
-
-type StoreOverrides = {
-  orderBook?: Partial<{
-    asks: OrderBookPriceVolume[];
-    bids: OrderBookPriceVolume[];
-    baseAssetAddress: string;
-    amountSliderValue: number;
-    userLimitOrders: LimitOrder[];
-    dexId: number;
-    limitOrderType: LimitOrderType;
-    baseValue: string;
-    quoteValue: string;
-    side: PriceVariant;
-  }>;
-  currentOrderBook?: Partial<OrderBook>;
-  orderBookStats?: Partial<OrderBookStats>;
-  networkFee?: string;
-  slippageTolerance?: string;
-  prevRoute?: string | null;
-  baseAsset?: AccountAsset;
-  quoteAsset?: AccountAsset;
-  xorAsset?: AccountAsset;
-};
-
-const withDecimals = (value: FPNumber, decimals: number) => {
-  (value as unknown as { decimals: number }).decimals = decimals;
-  return value;
-};
-
-const createStoreMock = (overrides: StoreOverrides = {}) => {
-  const defaultAsk = [FPNumber.fromNatural(2), FPNumber.fromNatural(1)] as unknown as OrderBookPriceVolume;
-  const defaultBid = [FPNumber.fromNatural(1), FPNumber.fromNatural(1)] as unknown as OrderBookPriceVolume;
-
-  const orderBookState = reactive({
-    asks: overrides.orderBook?.asks ?? [defaultAsk],
-    bids: overrides.orderBook?.bids ?? [defaultBid],
-    baseAssetAddress: overrides.orderBook?.baseAssetAddress ?? 'base',
-    amountSliderValue: overrides.orderBook?.amountSliderValue ?? 0,
-    userLimitOrders: overrides.orderBook?.userLimitOrders ?? [],
-    dexId: overrides.orderBook?.dexId ?? 0,
-    limitOrderType: overrides.orderBook?.limitOrderType ?? LimitOrderType.limit,
-    baseValue: overrides.orderBook?.baseValue ?? '',
-    quoteValue: overrides.orderBook?.quoteValue ?? '',
-    side: overrides.orderBook?.side ?? PriceVariant.Buy,
-  });
-
-  const baseAsset = overrides.baseAsset ?? ({ address: 'base', symbol: 'BASE', decimals: 18 } as AccountAsset);
-  const quoteAsset = overrides.quoteAsset ?? ({ address: 'quote', symbol: 'QUOTE', decimals: 18 } as AccountAsset);
-
-  const maxLotSize = overrides.currentOrderBook?.maxLotSize ?? FPNumber.fromNatural(100);
-  const minLotSize = overrides.currentOrderBook?.minLotSize ?? FPNumber.fromNatural(1);
-  const stepLotSize = overrides.currentOrderBook?.stepLotSize ?? withDecimals(FPNumber.fromNatural(1), 2);
-  const tickSize = overrides.currentOrderBook?.tickSize ?? withDecimals(FPNumber.fromNatural(1), 2);
-  const currentOrderBook = {
-    status: overrides.currentOrderBook?.status ?? OrderBookStatus.Trade,
-    maxLotSize,
-    minLotSize,
-    stepLotSize,
-    tickSize,
-  } as unknown as OrderBook;
-
-  const orderBookStats =
-    overrides.orderBookStats ??
-    ({
-      price: FPNumber.fromNatural(10),
-      priceChange: FPNumber.fromNatural(1),
-      volume: FPNumber.fromNatural(100),
-    } as OrderBookStats);
-
-  const store = {
-    state: {
-      router: { prev: overrides.prevRoute ?? null },
-      wallet: {
-        settings: {
-          networkFees: {
-            [Operation.OrderBookPlaceLimitOrder]: overrides.networkFee ?? '1',
-          } as Record<string, string>,
-        },
-      },
-      settings: {
-        slippageTolerance: overrides.slippageTolerance ?? '0.01',
-      },
-      orderBook: orderBookState,
-    },
-    getters: {
-      assets: {
-        xor: overrides.xorAsset ?? ({ address: 'xor', symbol: 'XOR', decimals: 18 } as AccountAsset),
-      },
-      orderBook: {
-        baseAsset,
-        quoteAsset,
-        currentOrderBook,
-        orderBookStats,
-      },
-    },
-    commit: {
-      orderBook: {
-        setAmountSliderValue: vi.fn((value: number) => {
-          orderBookState.amountSliderValue = value;
-        }),
-        setLimitOrderType: vi.fn((value: LimitOrderType) => {
-          orderBookState.limitOrderType = value;
-        }),
-        setBaseValue: vi.fn((value: string) => {
-          orderBookState.baseValue = value;
-        }),
-        setQuoteValue: vi.fn((value: string) => {
-          orderBookState.quoteValue = value;
-        }),
-        setSide: vi.fn((value: PriceVariant) => {
-          orderBookState.side = value;
-        }),
-      },
-    },
-    dispatch: {
-      orderBook: {
-        updateBalanceSubscription: vi.fn(),
-        updateOrderBooksStats: vi.fn(),
-      },
-    },
-  };
-
-  return { store, orderBookState };
-};
-
-let buySellModulePromise: Promise<typeof import('@/features/misc/components/order-book/BuySell.vue')> | null = null;
-const mountedWrappers: Array<ReturnType<typeof mount>> = [];
-
-const loadBuySellModule = async () => {
-  if (!buySellModulePromise) {
-    buySellModulePromise = import('@/features/misc/components/order-book/BuySell.vue');
-  }
-  return buySellModulePromise;
-};
-
-const mountComponent = async (overrides: StoreOverrides = {}) => {
-  const { store, orderBookState } = createStoreMock(overrides);
-  storeRef.value = store;
-  const module = await loadBuySellModule();
-  const wrapper = mount(module.default, {
-    global: {
-      stubs: globalStubs,
-    },
-  });
-  mountedWrappers.push(wrapper);
-  await flushPromises();
-  return { wrapper, walletMocks: walletApiMocks, orderBookState };
-};
+const { default: BuySell } = await import('@/features/misc/components/order-book/BuySell.vue');
 
 beforeEach(() => {
-  setActivePinia(createPinia());
-  resetSwapState();
-  resetInternalConnect();
-  resetConfirmDialog();
-  resetTransaction();
-  resetUtils();
-  settingsStoreStub.networkFees = {
-    [Operation.OrderBookPlaceLimitOrder]: '11',
-    [Operation.Swap]: '22',
-  };
-  walletApiMocks.unsubscribe.mockClear();
-  walletApiMocks.placeLimitOrder.mockReset().mockResolvedValue(undefined);
-  walletApiMocks.isOrderPlaceable.mockReset().mockResolvedValue(true);
-  walletApiMocks.execute.mockReset().mockResolvedValue(undefined);
-  walletApiMocks.getSwapQuoteObservable.mockReset().mockImplementation(() => ({
-    subscribe: (callback: (...args: unknown[]) => void) => {
-      callback({ quote: () => ({ result: { amount: '1' } }) });
-      return { unsubscribe: walletApiMocks.unsubscribe };
-    },
-  }));
-  swapStore.setLiquiditySource.mockClear();
-  swapStore.selectDexId.mockClear();
+  vi.resetAllMocks();
+  getSwapQuoteObservable.mockReturnValue(null);
+  book = createBook();
+  assets.xor = asset('xor');
+  wallet.soraNetwork = 'main';
+  settings.nodeIsConnected = true;
+  isLoggedIn.value = true;
+  tokenFrom.value = tokenTo.value = null;
+  fromValue.value = toValue.value = '';
 });
 
-afterEach(() => {
-  mountedWrappers.splice(0).forEach((wrapper) => wrapper.unmount());
-  storeRef.value = null;
+/** Exercise real pair, quote and amount handling while stubbing child views. */
+async function mountComponent(fields: Partial<OrderFields> = {}, market: Partial<OrderBook> = {}) {
+  Object.assign(book, fields);
+  Object.assign(book.currentOrderBook, market);
+  const wrapper = mount(BuySell, {
+    global: {
+      stubs: {
+        TokenInput: {
+          name: 'TokenInputStub',
+          props: ['modelValue', 'withSlider'],
+          emits: ['update:modelValue', 'slide'],
+          template: '<div />',
+        },
+        PairTokenLogo: true,
+        PairListPopover: true,
+        PlaceConfirm: true,
+        PlaceTransactionDetails: true,
+        PriceChange: true,
+        Error: true,
+        FormattedAmount: formattedAmountStub,
+        InfoLine: infoLineStub,
+        's-tabs': true,
+        's-tab': true,
+        's-icon': true,
+        's-popover-panel': { template: '<div><slot name="reference" /><slot /></div>' },
+        's-button': { template: '<button class="s-button-stub"><slot /></button>' },
+      },
+    },
+  });
+  await flushPromises();
+  return wrapper;
+}
+
+/** Invoke the callback captured when the user opened the order review. */
+function confirm() {
+  expect(confirmOrExecute).toHaveBeenCalledOnce();
+  return confirmOrExecute.mock.calls[0][0]();
+}
+
+/** Pause confirmation at the price-level check so the form can change before it resolves. */
+async function startPendingConfirmation() {
+  const wrapper = await mountComponent({ baseValue: '1', quoteValue: '2' });
+  await wrapper.get('button').trigger('click');
+  const capacity = Promise.withResolvers<boolean>();
+  isOrderPlaceable.mockReturnValueOnce(capacity.promise);
+  const pending = confirm();
+  expect(isOrderPlaceable).toHaveBeenCalledOnce();
+  return { wrapper, capacity, pending };
+}
+
+/** An order-book stream quotes the total in quote-asset codec units. */
+const quote = (value: string): SwapQuoteData => ({
+  quote: () => ({ dexId: 0, result: { amount: new FPNumber(value).toCodecString(), fee: '0', rewards: [] } }),
+  isAvailable: true,
+  liquiditySources: [],
 });
 
 describe('BuySell.vue', () => {
-  it('selects the swap fee for market orders and the limit-order fee for limit orders', async () => {
-    const { wrapper, orderBookState } = await mountComponent({
-      orderBook: { limitOrderType: LimitOrderType.market },
-    });
-
-    expect((wrapper.vm as any).networkFee).toBe('22');
-    expect((wrapper.vm as any).isInsufficientXorForFee).toBe(false);
-    expect((wrapper.vm as any).isSliderAvailable).toBe(true);
-    expect(utils.hasInsufficientXorForFee).toHaveBeenCalledWith(assetsStoreStub.xor, '22');
-    expect(utils.getMaxValue).toHaveBeenCalledWith(expect.anything(), '22');
-
-    orderBookState.limitOrderType = LimitOrderType.limit;
+  it('invalidates a same-pair quote across network, connection and trading status changes', async () => {
+    const first = new Subject<SwapQuoteData>();
+    const second = new Subject<SwapQuoteData>();
+    const third = new Subject<SwapQuoteData>();
+    getSwapQuoteObservable.mockReturnValueOnce(first).mockReturnValueOnce(second).mockReturnValueOnce(third);
+    const wrapper = await mountComponent({ limitOrderType: LimitOrderType.market, baseValue: '2' });
+    first.next(quote('4'));
     await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+    wallet.soraNetwork = 'test';
+    await flushPromises();
+    expect(first.observed).toBe(false);
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+    second.next({ ...quote('4'), isAvailable: false });
+    await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+    second.next(quote('5'));
+    await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+    settings.nodeIsConnected = false;
+    await flushPromises();
+    expect(second.observed).toBe(false);
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+    settings.nodeIsConnected = true;
+    await flushPromises();
+    third.next(quote('6'));
+    await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+    book.currentOrderBook.status = OrderBookStatus.PlaceAndCancel;
+    await flushPromises();
+    expect(third.observed).toBe(false);
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+  });
 
-    expect((wrapper.vm as any).networkFee).toBe('11');
-    expect((wrapper.vm as any).isInsufficientXorForFee).toBe(false);
-    expect(utils.hasInsufficientXorForFee).toHaveBeenCalledWith(assetsStoreStub.xor, '11');
+  it('waits 300ms for a market price and removes the warning when a quote arrives', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const stream = new Subject<SwapQuoteData>();
+      getSwapQuoteObservable.mockReturnValue(stream);
+      const wrapper = await mountComponent({ limitOrderType: LimitOrderType.market, baseValue: '2' });
+      await vi.advanceTimersByTimeAsync(299);
+      expect(wrapper.text()).not.toContain('orderBook.error.marketNotAvailable.reason');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(wrapper.text()).toContain('orderBook.error.marketNotAvailable.reason');
+      expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+      stream.next(quote('4'));
+      await flushPromises();
+      expect(wrapper.text()).not.toContain('orderBook.error.marketNotAvailable.reason');
+      expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the market buy total and checks the exact slippage cap even across multiple price levels', async () => {
+    const stream = new Subject<SwapQuoteData>();
+    getSwapQuoteObservable.mockReturnValue(stream);
+    const cap = '4.000400000000000001';
+    hasInsufficientBalance.mockImplementation((_asset, value) => new FPNumber(value).gt(new FPNumber('4.0004')));
+    const wrapper = await mountComponent({ limitOrderType: LimitOrderType.market });
+    wrapper.findAllComponents({ name: 'TokenInputStub' })[1].vm.$emit('update:modelValue', '3');
+    await flushPromises();
+    stream.next(quote('4.000000000000000001'));
+    await flushPromises();
+    expect(wrapper.get('.order-book-total .total-line:last-child').text()).toContain('4.000000000000000001');
+    expect(hasInsufficientBalance).toHaveBeenLastCalledWith(expect.objectContaining({ address: 'quote' }), cap, '22');
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+    stream.next(quote('4'));
+    await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+    await wrapper.get('button').trigger('click');
+    await confirm();
+    expect(execute).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      '4',
+      '3',
+      '0.01',
+      true,
+      expect.anything(),
+      0
+    );
+  });
+
+  it('keeps the actual market sell proceeds and withdraws them on a failed quote stream', async () => {
+    const stream = new Subject<SwapQuoteData>();
+    getSwapQuoteObservable.mockReturnValue(stream);
+    const wrapper = await mountComponent({ limitOrderType: LimitOrderType.market, side: PriceVariant.Sell });
+    wrapper.findAllComponents({ name: 'TokenInputStub' })[1].vm.$emit('update:modelValue', '3');
+    await flushPromises();
+    stream.next(quote('4.5'));
+    await flushPromises();
+    expect(wrapper.get('.order-book-total .total-line:last-child').text()).toContain('4.5');
+    expect(hasInsufficientBalance).toHaveBeenLastCalledWith(expect.objectContaining({ address: 'base' }), '3', '22');
+    stream.error(new Error('Disconnected'));
+    await flushPromises();
+    expect(fromValue.value).toBe('');
+    expect(toValue.value).toBe('');
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+  });
+
+  it('withdraws the previous market order until a quote for the edited amount arrives', async () => {
+    tokenFrom.value = asset('quote');
+    tokenTo.value = asset('base');
+    const first = new Subject<SwapQuoteData>();
+    const second = new Subject<SwapQuoteData>();
+    getSwapQuoteObservable.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const wrapper = await mountComponent({ limitOrderType: LimitOrderType.market });
+    const amount = wrapper.findAllComponents({ name: 'TokenInputStub' })[1];
+    amount.vm.$emit('update:modelValue', '2');
+    await flushPromises();
+    first.next(quote('4'));
+    await flushPromises();
+    expect(book.quoteValue).toBe('2');
+    expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+
+    amount.vm.$emit('update:modelValue', '3');
+    await flushPromises();
+    expect(first.observed).toBe(false);
+    expect(book.quoteValue).toBe('');
+    expect(fromValue.value).toBe('');
+    expect(toValue.value).toBe('');
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+
+    second.next(quote('9'));
+    await flushPromises();
+    await wrapper.get('button').trigger('click');
+    execute.mockImplementationOnce(async () => {
+      second.next(quote('10'));
+    });
+    await confirm();
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({ address: 'quote' }),
+      expect.objectContaining({ address: 'base' }),
+      '9',
+      '3',
+      '0.01',
+      true,
+      expect.anything(),
+      0
+    );
+    expect(second.observed).toBe(false);
+  });
+
+  it.each(['price', 'network'])('discards a late price limit when only the %s changes', async (field) => {
+    const wrapper = await mountComponent({ baseValue: '1' });
+    const previous = Promise.withResolvers<boolean>();
+    isOrderPlaceable.mockReturnValueOnce(previous.promise);
+    const price = wrapper.findAllComponents({ name: 'TokenInputStub' })[0];
+    price.vm.$emit('update:modelValue', '2');
+    await flushPromises();
+    expect(isOrderPlaceable).toHaveBeenCalledOnce();
+    expect(isOrderPlaceable).toHaveBeenCalledWith('base', 'quote', PriceVariant.Buy, '2');
+    if (field === 'price') price.vm.$emit('update:modelValue', '3');
+    else wallet.soraNetwork = 'test';
+    await flushPromises();
+    expect(isOrderPlaceable).toHaveBeenCalledTimes(2);
+    previous.resolve(false);
+    await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+    expect(wrapper.text()).not.toContain('orderBook.error.singlePriceLimit.reason');
+  });
+
+  it.each(['baseAsset', 'quoteAsset'] as const)(
+    'blocks editing and confirmation while %s is unavailable',
+    async (field) => {
+      const wrapper = await mountComponent({ baseValue: '1', quoteValue: '2' });
+      await wrapper.get('button').trigger('click');
+      book[field] = null;
+      await flushPromises();
+      expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+      await confirm();
+      wrapper.findAllComponents({ name: 'TokenInputStub' })[1].vm.$emit('update:modelValue', '101');
+      await flushPromises();
+      expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+      expect(wrapper.text()).not.toContain('orderBook.error.outOfBounds.reason');
+      expect(isOrderPlaceable).not.toHaveBeenCalled();
+      expect(withNotifications).not.toHaveBeenCalled();
+      expect(placeLimitOrder).not.toHaveBeenCalled();
+    }
+  );
+
+  it('withdraws review if the node reconnects while checking the price level', async () => {
+    const { wrapper, capacity, pending } = await startPendingConfirmation();
+    settings.nodeIsConnected = false;
+    await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+    settings.nodeIsConnected = true;
+    await flushPromises();
+    capacity.resolve(true);
+    await pending;
+    expect(showAppAlert).toHaveBeenCalledWith('ux.swap.status.reviewChanged', 'errorText');
+    expect(placeLimitOrder).not.toHaveBeenCalled();
+    expect(withNotifications).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('ignores a price check that resolves to %s after leaving the order form', async (allowed) => {
+    const { wrapper, capacity, pending } = await startPendingConfirmation();
+    wrapper.unmount();
+    capacity.resolve(allowed);
+    await pending;
+    expect(showAppAlert).not.toHaveBeenCalled();
+    expect(withNotifications).not.toHaveBeenCalled();
+    expect(placeLimitOrder).not.toHaveBeenCalled();
+  });
+
+  it('does not sign an edited price during wallet preparation', async () => {
+    const wrapper = await mountComponent({ baseValue: '1', quoteValue: '2' });
+    withNotifications.mockImplementationOnce(async (handler: () => Promise<void>) => {
+      book.quoteValue = '7';
+      await handler();
+    });
+    await wrapper.get('button').trigger('click');
+    await expect(confirm()).rejects.toMatchObject({ key: 'ux.swap.status.reviewChanged' });
+    expect(placeLimitOrder).not.toHaveBeenCalled();
+    expect(book.quoteValue).toBe('7');
+  });
+
+  it('submits once when confirmation repeats during a pending price check', async () => {
+    const { capacity, pending } = await startPendingConfirmation();
+    await confirm();
+    expect(isOrderPlaceable).toHaveBeenCalledOnce();
+    expect(placeLimitOrder).not.toHaveBeenCalled();
+    capacity.resolve(true);
+    await pending;
+    expect(placeLimitOrder).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves the price tick independently of the base lot step when placing an order', async () => {
+    const wrapper = await mountComponent(
+      {},
+      { tickSize: new FPNumber('0.00000001'), stepLotSize: new FPNumber('0.1') }
+    );
+    const [price, amount] = wrapper.findAllComponents({ name: 'TokenInputStub' });
+    price.vm.$emit('update:modelValue', '0.00000001');
+    amount.vm.$emit('update:modelValue', '2.51');
+    await flushPromises();
+    expect(book.quoteValue).toBe('0.00000001');
+    expect(book.baseValue).toBe('2.5');
+    await wrapper.get('button').trigger('click');
+    await confirm();
+    expect(placeLimitOrder).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      '0.00000001',
+      '2.5',
+      PriceVariant.Buy
+    );
+  });
+
+  it('displays both the final price tick and the final lot unit in the order summary', async () => {
+    const wrapper = await mountComponent(
+      {
+        baseValue: '1.000000001',
+        quoteValue: '1.00000001',
+      },
+      { tickSize: new FPNumber('0.00000001'), stepLotSize: new FPNumber('0.000000001') }
+    );
+    expect(wrapper.text()).toContain('1.000000001 @ 1.00000001');
+  });
+
+  it('clears a previously valid order amount when the slider goes back to zero', async () => {
+    const wrapper = await mountComponent({ baseValue: '1', quoteValue: '2' });
+    wrapper.findAllComponents({ name: 'TokenInputStub' })[1].vm.$emit('slide', '0');
+    await flushPromises();
+    expect(book.baseValue).toBe('');
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined();
+  });
+
+  it.each(['0', '-2'])(
+    'blocks a nonpositive limit price of %s even when it is a multiple of the tick',
+    async (price) => {
+      const wrapper = await mountComponent({ baseValue: '1', quoteValue: price });
+      expect(wrapper.get('button[disabled]').text()).toBe('orderBook.setPrice');
+      expect(confirmOrExecute).not.toHaveBeenCalled();
+    }
+  );
+
+  it('selects the swap fee for market orders and the limit-order fee for limit orders', async () => {
+    const stream = new Subject<SwapQuoteData>();
+    getSwapQuoteObservable.mockReturnValue(stream);
+    const wrapper = await mountComponent({ limitOrderType: LimitOrderType.market, baseValue: '1' });
+    stream.next(quote('2'));
+    await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+    expect(wrapper.findAllComponents({ name: 'TokenInputStub' })[1].props('withSlider')).toBe(true);
+    expect(hasInsufficientXorForFee).toHaveBeenCalledWith(assets.xor, '22');
+    expect(getMaxValue).toHaveBeenCalledWith(expect.anything(), '22');
+
+    book.setLimitOrderType(LimitOrderType.limit);
+    book.setQuoteValue('2');
+    await flushPromises();
+    expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
+
+    expect(getMaxValue).toHaveBeenCalledWith(expect.anything(), '11');
+    expect(hasInsufficientXorForFee).toHaveBeenCalledWith(assets.xor, '11');
   });
 
   it('renders pair chooser and action button inside popover reference slots', async () => {
-    const { wrapper } = await mountComponent();
+    isLoggedIn.value = false;
+    const wrapper = await mountComponent();
 
     expect(wrapper.find('.order-book-choose-pair').exists()).toBe(true);
-    expect(wrapper.find('.s-button-stub').exists()).toBe(true);
+    expect(wrapper.get('.s-button-stub').text()).toBe('connectWalletText');
   });
 
   it('renders disabled action prompting to set price when limit order lacks a quote value', async () => {
-    internalConnect.isLoggedIn.value = true;
-    const { wrapper } = await mountComponent({
-      orderBook: {
-        baseValue: '0',
-        quoteValue: '',
-      },
+    const wrapper = await mountComponent({
+      baseValue: '0',
+      quoteValue: '',
     });
 
     const disabledButton = wrapper.find('button[disabled]');
     expect(disabledButton.exists()).toBe(true);
     expect(disabledButton.text()).toBe('orderBook.setPrice');
-    expect(confirmDialog.confirmOrExecute).not.toHaveBeenCalled();
-    expect(walletApiMocks.placeLimitOrder).not.toHaveBeenCalled();
+    expect(confirmOrExecute).not.toHaveBeenCalled();
+    expect(placeLimitOrder).not.toHaveBeenCalled();
   });
 
   it('renders a disabled stopped-book button when trading is unavailable', async () => {
-    internalConnect.isLoggedIn.value = true;
-    const { wrapper } = await mountComponent({
-      currentOrderBook: {
-        status: OrderBookStatus.Stop,
-      },
-      orderBook: {
+    const wrapper = await mountComponent(
+      {
         baseValue: '1',
         quoteValue: '1',
       },
-    });
+      { status: OrderBookStatus.Stop }
+    );
 
     const disabledButton = wrapper.find('button[disabled]');
     expect(disabledButton.exists()).toBe(true);
     expect(disabledButton.text()).toBe('orderBook.stop');
-    expect(confirmDialog.confirmOrExecute).not.toHaveBeenCalled();
+    expect(confirmOrExecute).not.toHaveBeenCalled();
   });
 
   it('executes place limit order when inputs are valid and confirmation is accepted', async () => {
-    internalConnect.isLoggedIn.value = true;
-    const { wrapper, orderBookState } = await mountComponent();
+    const wrapper = await mountComponent();
 
-    storeRef.value.commit.orderBook.setBaseValue('1');
-    storeRef.value.commit.orderBook.setQuoteValue('1');
+    book.setBaseValue('1');
+    book.setQuoteValue('1');
     await flushPromises();
 
-    expect(orderBookState.baseValue).toBe('1');
-    expect(orderBookState.quoteValue).toBe('1');
+    expect(book.baseValue).toBe('1');
+    expect(book.quoteValue).toBe('1');
 
-    expect(typeof walletApiMocks.placeLimitOrder).toBe('function');
-    expect(typeof walletApiMocks.isOrderPlaceable).toBe('function');
+    expect(book.limitOrderType).toBe(LimitOrderType.limit);
 
-    expect(orderBookState.limitOrderType).toBe(LimitOrderType.limit);
+    await wrapper.get('button').trigger('click');
 
-    await (wrapper.vm as unknown as { handleOrderPlacement: () => Promise<void> }).handleOrderPlacement();
+    expect(confirmOrExecute).toHaveBeenCalledTimes(1);
 
-    expect(confirmDialog.confirmOrExecute).toHaveBeenCalledTimes(1);
-    expect(typeof confirmDialog.state.handler).toBe('function');
+    await confirm();
 
-    await confirmDialog.state.handler?.();
-
-    expect(transaction.withNotifications).toHaveBeenCalledTimes(1);
+    expect(withNotifications).toHaveBeenCalledTimes(1);
+    expect(placeLimitOrder).toHaveBeenCalledWith(book.baseAsset, book.quoteAsset, '1', '1', PriceVariant.Buy);
   });
 
   it('does not start transaction notifications when the single-price limit blocks placement', async () => {
-    internalConnect.isLoggedIn.value = true;
-    const { wrapper, walletMocks } = await mountComponent();
-    const alertMock = vi.fn();
-    const appContext = (wrapper.vm as any).$?.appContext;
-    appContext.config.globalProperties.$alert = alertMock;
-    storeRef.value.commit.orderBook.setBaseValue('1');
-    storeRef.value.commit.orderBook.setQuoteValue('1');
+    const wrapper = await mountComponent();
+    book.setBaseValue('1');
+    book.setQuoteValue('1');
     await flushPromises();
-    walletMocks.isOrderPlaceable.mockClear().mockResolvedValue(false);
+    isOrderPlaceable.mockClear().mockResolvedValue(false);
 
-    await (wrapper.vm as unknown as { handleOrderPlacement: () => Promise<void> }).handleOrderPlacement();
-    await confirmDialog.state.handler?.();
+    await wrapper.get('button').trigger('click');
+    await confirm();
 
-    expect(walletMocks.isOrderPlaceable).toHaveBeenCalledTimes(1);
-    expect(alertMock).toHaveBeenCalledWith('orderBook.error.singlePriceLimit.reading', { title: 'errorText' });
-    expect(transaction.withNotifications).not.toHaveBeenCalled();
-    expect(walletMocks.placeLimitOrder).not.toHaveBeenCalled();
+    expect(isOrderPlaceable).toHaveBeenCalledTimes(1);
+    expect(showAppAlert).toHaveBeenCalledWith('orderBook.error.singlePriceLimit.reading', 'errorText');
+    expect(withNotifications).not.toHaveBeenCalled();
+    expect(placeLimitOrder).not.toHaveBeenCalled();
   });
 
   it('does not throw on unmount when XOR asset is unavailable', async () => {
-    const previousXor = assetsStoreStub.xor;
-    assetsStoreStub.xor = null as unknown as AccountAsset;
+    assets.xor = null;
 
-    const { wrapper } = await mountComponent();
+    const wrapper = await mountComponent();
 
     expect(() => wrapper.unmount()).not.toThrow();
-
-    assetsStoreStub.xor = previousXor;
   });
 });

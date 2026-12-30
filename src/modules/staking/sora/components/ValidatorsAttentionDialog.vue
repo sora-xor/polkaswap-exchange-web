@@ -18,7 +18,7 @@ import { computed } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
 
 import i18n from '@/lang';
-import router from '@/router';
+import router from '@/app/router';
 
 import { SoraStakingPageNames } from '../consts';
 import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
@@ -165,9 +165,8 @@ defineExpose({
 }
 
 :global(
-    .dialog-card.validators-attention-dialog
-      button.dialog-card__close.el-button.neumorphic.s-action:not(.s-primary)
-  ) {
+  .dialog-card.validators-attention-dialog button.dialog-card__close.el-button.neumorphic.s-action:not(.s-primary)
+) {
   box-shadow:
     -4px -4px 10px var(--validators-attention-shadow-light),
     4px 4px 12px var(--validators-attention-shadow-dark),
@@ -176,13 +175,11 @@ defineExpose({
 }
 
 :global(
-    .dialog-card.validators-attention-dialog
-      button.dialog-card__close.el-button.neumorphic.s-action:not(.s-primary):focus
-  ),
+  .dialog-card.validators-attention-dialog button.dialog-card__close.el-button.neumorphic.s-action:not(.s-primary):focus
+),
 :global(
-    .dialog-card.validators-attention-dialog
-      button.dialog-card__close.el-button.neumorphic.s-action:not(.s-primary):hover
-  ) {
+  .dialog-card.validators-attention-dialog button.dialog-card__close.el-button.neumorphic.s-action:not(.s-primary):hover
+) {
   box-shadow:
     -5px -5px 12px var(--validators-attention-shadow-light),
     5px 5px 14px var(--validators-attention-shadow-dark),
@@ -191,9 +188,9 @@ defineExpose({
 }
 
 :global(
-    .dialog-card.validators-attention-dialog
-      button.dialog-card__close.el-button.neumorphic.s-action:not(.s-primary):active
-  ) {
+  .dialog-card.validators-attention-dialog
+    button.dialog-card__close.el-button.neumorphic.s-action:not(.s-primary):active
+) {
   box-shadow:
     inset 3px 3px 7px var(--validators-attention-shadow-dark),
     inset -2px -2px 5px var(--validators-attention-shadow-light);

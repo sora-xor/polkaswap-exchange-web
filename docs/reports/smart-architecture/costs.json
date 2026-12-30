@@ -1,0 +1,340 @@
+{
+  "swap": "0.100020612589707326",
+  "withdraw": "1.000018925897073260",
+  "maker": {
+    "oneMinute": "0.028592",
+    "days14": "0.038592",
+    "days30": "0.050020"
+  },
+  "batchedSwapAtLeast": "1.496186",
+  "liquidityRoundTrip": "1.100039",
+  "pooled10": [
+    {
+      "trips": 1,
+      "pooled": "0.220045",
+      "direct": "0.200041"
+    },
+    {
+      "trips": 2,
+      "pooled": "0.240049",
+      "direct": "0.400082"
+    },
+    {
+      "trips": 4,
+      "pooled": "0.280057",
+      "direct": "0.800164"
+    }
+  ],
+  "separateSaleWithSweep": [
+    {
+      "trips": 1,
+      "perTrip": "0.300061"
+    },
+    {
+      "trips": 2,
+      "perTrip": "0.250051"
+    },
+    {
+      "trips": 4,
+      "perTrip": "0.225046"
+    }
+  ],
+  "shippedByPool": [
+    {
+      "pool": 65,
+      "lot1180": "20.98%",
+      "lot3000": "20.12%",
+      "lot5000": "24.88%"
+    },
+    {
+      "pool": 81,
+      "lot1180": "20.09%",
+      "lot3000": "17.95%",
+      "lot5000": "21.57%"
+    },
+    {
+      "pool": 100,
+      "lot1180": "19.40%",
+      "lot3000": "16.23%",
+      "lot5000": "18.88%"
+    },
+    {
+      "pool": 1000,
+      "lot1180": "16.67%",
+      "lot3000": "9.13%",
+      "lot5000": "7.36%"
+    }
+  ],
+  "table": [
+    {
+      "name": "shipped",
+      "status": "available today",
+      "note": "one wallet, two swaps, 50 bp signed limits",
+      "roundTrip": "0.200041",
+      "failedSale": "0.100020",
+      "failedBuy": "0.100020",
+      "drop": [
+        {
+          "lot": "1.000",
+          "clean": "18.48%",
+          "oneFailedSale": "24.76%",
+          "cleanInPool": "22.35%",
+          "oneFailedSaleInPool": "28.43%"
+        },
+        {
+          "lot": "1.179",
+          "clean": "16.36%",
+          "oneFailedSale": "22.01%",
+          "cleanInPool": "20.98%",
+          "oneFailedSaleInPool": "26.42%"
+        },
+        {
+          "lot": "2.000",
+          "clean": "11.08%",
+          "oneFailedSale": "14.94%",
+          "cleanInPool": "19.03%",
+          "oneFailedSaleInPool": "22.66%"
+        },
+        {
+          "lot": "3.000",
+          "clean": "8.30%",
+          "oneFailedSale": "11.08%",
+          "cleanInPool": "20.12%",
+          "oneFailedSaleInPool": "22.65%"
+        },
+        {
+          "lot": "8.000",
+          "clean": "4.57%",
+          "oneFailedSale": "5.72%",
+          "cleanInPool": "32.76%",
+          "oneFailedSaleInPool": "33.66%"
+        }
+      ]
+    },
+    {
+      "name": "separateSale",
+      "status": "app engineering, confirm on a local chain",
+      "note": "sale signed by an account holding less than one fee",
+      "roundTrip": "0.200041",
+      "failedSale": "0.000000",
+      "failedBuy": "0.100020",
+      "drop": [
+        {
+          "lot": "1.000",
+          "clean": "18.48%",
+          "oneFailedSale": "18.48%",
+          "cleanInPool": "22.35%",
+          "oneFailedSaleInPool": "22.35%"
+        },
+        {
+          "lot": "1.179",
+          "clean": "16.36%",
+          "oneFailedSale": "16.36%",
+          "cleanInPool": "20.98%",
+          "oneFailedSaleInPool": "20.98%"
+        },
+        {
+          "lot": "2.000",
+          "clean": "11.08%",
+          "oneFailedSale": "11.08%",
+          "cleanInPool": "19.03%",
+          "oneFailedSaleInPool": "19.03%"
+        },
+        {
+          "lot": "3.000",
+          "clean": "8.30%",
+          "oneFailedSale": "8.30%",
+          "cleanInPool": "20.12%",
+          "oneFailedSaleInPool": "20.12%"
+        },
+        {
+          "lot": "8.000",
+          "clean": "4.57%",
+          "oneFailedSale": "4.57%",
+          "cleanInPool": "32.76%",
+          "oneFailedSaleInPool": "32.76%"
+        }
+      ]
+    },
+    {
+      "name": "separateSaleTight",
+      "status": "app engineering, confirm on a local chain",
+      "note": "as above with a 5 bp signed limit on the sale",
+      "roundTrip": "0.200041",
+      "failedSale": "0.000000",
+      "failedBuy": "0.100020",
+      "drop": [
+        {
+          "lot": "1.000",
+          "clean": "18.12%",
+          "oneFailedSale": "18.12%",
+          "cleanInPool": "22.00%",
+          "oneFailedSaleInPool": "22.00%"
+        },
+        {
+          "lot": "1.179",
+          "clean": "15.98%",
+          "oneFailedSale": "15.98%",
+          "cleanInPool": "20.61%",
+          "oneFailedSaleInPool": "20.61%"
+        },
+        {
+          "lot": "2.000",
+          "clean": "10.67%",
+          "oneFailedSale": "10.67%",
+          "cleanInPool": "18.65%",
+          "oneFailedSaleInPool": "18.65%"
+        },
+        {
+          "lot": "3.000",
+          "clean": "7.88%",
+          "oneFailedSale": "7.88%",
+          "cleanInPool": "19.74%",
+          "oneFailedSaleInPool": "19.74%"
+        },
+        {
+          "lot": "8.000",
+          "clean": "4.14%",
+          "oneFailedSale": "4.14%",
+          "cleanInPool": "32.42%",
+          "oneFailedSaleInPool": "32.42%"
+        }
+      ]
+    },
+    {
+      "name": "restingSale",
+      "status": "hypothetical, needs a trading XOR/DAI order book",
+      "note": "swap in, 14-day limit order out",
+      "roundTrip": "0.138612",
+      "failedSale": "0.000000",
+      "failedBuy": "0.100020",
+      "drop": [
+        {
+          "lot": "1.000",
+          "clean": "13.14%",
+          "oneFailedSale": "13.14%",
+          "cleanInPool": "14.44%",
+          "oneFailedSaleInPool": "14.44%"
+        },
+        {
+          "lot": "1.179",
+          "clean": "11.49%",
+          "oneFailedSale": "11.49%",
+          "cleanInPool": "13.06%",
+          "oneFailedSaleInPool": "13.06%"
+        },
+        {
+          "lot": "2.000",
+          "clean": "7.51%",
+          "oneFailedSale": "7.51%",
+          "cleanInPool": "10.25%",
+          "oneFailedSaleInPool": "10.25%"
+        },
+        {
+          "lot": "3.000",
+          "clean": "5.46%",
+          "oneFailedSale": "5.46%",
+          "cleanInPool": "9.61%",
+          "oneFailedSaleInPool": "9.61%"
+        },
+        {
+          "lot": "8.000",
+          "clean": "2.78%",
+          "oneFailedSale": "2.78%",
+          "cleanInPool": "13.38%",
+          "oneFailedSaleInPool": "13.38%"
+        }
+      ]
+    },
+    {
+      "name": "restingBoth",
+      "status": "hypothetical, needs a trading XOR/DAI order book",
+      "note": "two 14-day limit orders",
+      "roundTrip": "0.077184",
+      "failedSale": "0.000000",
+      "failedBuy": "0.000000",
+      "drop": [
+        {
+          "lot": "1.000",
+          "clean": "7.16%",
+          "oneFailedSale": "7.16%",
+          "cleanInPool": "7.16%",
+          "oneFailedSaleInPool": "7.16%"
+        },
+        {
+          "lot": "1.179",
+          "clean": "6.14%",
+          "oneFailedSale": "6.14%",
+          "cleanInPool": "6.14%",
+          "oneFailedSaleInPool": "6.14%"
+        },
+        {
+          "lot": "2.000",
+          "clean": "3.72%",
+          "oneFailedSale": "3.72%",
+          "cleanInPool": "3.72%",
+          "oneFailedSaleInPool": "3.72%"
+        },
+        {
+          "lot": "3.000",
+          "clean": "2.51%",
+          "oneFailedSale": "2.51%",
+          "cleanInPool": "2.51%",
+          "oneFailedSaleInPool": "2.51%"
+        },
+        {
+          "lot": "8.000",
+          "clean": "0.96%",
+          "oneFailedSale": "0.96%",
+          "cleanInPool": "0.96%",
+          "oneFailedSaleInPool": "0.96%"
+        }
+      ]
+    },
+    {
+      "name": "halfFee",
+      "status": "hypothetical, needs governance",
+      "note": "multiplier halved",
+      "roundTrip": "0.100020",
+      "failedSale": "0.050010",
+      "failedBuy": "0.050010",
+      "drop": [
+        {
+          "lot": "1.000",
+          "clean": "11.07%",
+          "oneFailedSale": "14.94%",
+          "cleanInPool": "15.18%",
+          "oneFailedSaleInPool": "18.92%"
+        },
+        {
+          "lot": "1.179",
+          "clean": "9.83%",
+          "oneFailedSale": "13.22%",
+          "cleanInPool": "14.68%",
+          "oneFailedSaleInPool": "17.95%"
+        },
+        {
+          "lot": "2.000",
+          "clean": "6.84%",
+          "oneFailedSale": "9.01%",
+          "cleanInPool": "15.05%",
+          "oneFailedSaleInPool": "17.09%"
+        },
+        {
+          "lot": "3.000",
+          "clean": "5.34%",
+          "oneFailedSale": "6.84%",
+          "cleanInPool": "17.42%",
+          "oneFailedSaleInPool": "18.79%"
+        },
+        {
+          "lot": "8.000",
+          "clean": "3.39%",
+          "oneFailedSale": "3.98%",
+          "cleanInPool": "31.83%",
+          "oneFailedSaleInPool": "32.30%"
+        }
+      ]
+    }
+  ]
+}

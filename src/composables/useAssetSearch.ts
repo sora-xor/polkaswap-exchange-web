@@ -1,4 +1,4 @@
-import type { Asset, AccountAsset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset, AccountAsset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 
 export type SearchableAsset = Asset | AccountAsset | RegisteredAccountAsset;
 
@@ -22,13 +22,14 @@ export function filterAssetsByQuery<T extends SearchableAsset>(
   if (!query) return [...assets];
 
   const lowerQuery = query.trim().toLowerCase();
-  const addressField = options.useExternalAddress ? 'externalAddress' : 'address';
 
   return assets.filter((asset) => {
     const nameMatches = asset.name?.toLowerCase?.().includes?.(lowerQuery) ?? false;
     const symbolMatches = asset.symbol?.toLowerCase?.().includes?.(lowerQuery) ?? false;
-    const addressValue = (asset as Record<string, string | undefined>)[addressField];
-    const addressMatches = addressValue?.toLowerCase?.() === lowerQuery;
+    const externalAddress =
+      options.useExternalAddress && 'externalAddress' in asset ? asset.externalAddress : undefined;
+    const addressValue = options.useExternalAddress ? externalAddress : asset.address;
+    const addressMatches = typeof addressValue === 'string' && addressValue.toLowerCase() === lowerQuery;
 
     return nameMatches || symbolMatches || addressMatches;
   });

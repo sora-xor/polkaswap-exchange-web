@@ -1,106 +1,49 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useAccountActions } from '@/lib/soraneo-wallet/src/composables/useAccountActions';
 import { AccountActionTypes, AppWallet } from '@/lib/soraneo-wallet/src/consts';
 
-const accountActionsMocks = vi.hoisted(() => {
-  const apiMock = { name: 'sdk-api' };
+const { wallet, api, driveAccounts, accountUtils, settingsStorage, delay } = vi.hoisted(() => ({
+  wallet: {
+    renameAccount: vi.fn(),
+    logout: vi.fn(async () => undefined),
+    isConnectedAccount: vi.fn(),
+  },
+  api: { name: 'sdk-api' },
+  driveAccounts: { changeName: vi.fn(), getAccount: vi.fn(), delete: vi.fn() },
+  accountUtils: {
+    verifyAccountJson: vi.fn(),
+    exportAccountJson: vi.fn(),
+    exportAccount: vi.fn(),
+    deleteAccount: vi.fn(),
+  },
+  settingsStorage: { get: vi.fn(), set: vi.fn() },
+  delay: vi.fn(async () => undefined),
+}));
 
-  return {
-    apiMock,
-    renameAccountMock: vi.fn(),
-    logoutMock: vi.fn(async () => undefined),
-    isConnectedAccountMock: vi.fn(),
-    withLoadingMock: vi.fn(async (fn: () => unknown) => await fn()),
-    withAppNotificationMock: vi.fn(async (fn: () => unknown) => await fn()),
-    changeNameMock: vi.fn(),
-    getAccountMock: vi.fn(),
-    deleteGDriveAccountMock: vi.fn(),
-    verifyAccountJsonMock: vi.fn(),
-    exportAccountJsonMock: vi.fn(),
-    exportAccountMock: vi.fn(),
-    deleteAccountMock: vi.fn(),
-    settingsGetMock: vi.fn(),
-    settingsSetMock: vi.fn(),
-    delayMock: vi.fn(async () => undefined),
-  };
-});
-
-const loadAccountActions = async () => {
-  vi.resetModules();
-
-  vi.doMock('@/stores/wallet', () => ({
-    useWalletStore: () => ({
-      renameAccount: accountActionsMocks.renameAccountMock,
-      logout: accountActionsMocks.logoutMock,
-      isConnectedAccount: accountActionsMocks.isConnectedAccountMock,
-    }),
-  }));
-
-  vi.doMock('@/lib/soraneo-wallet/src/api', () => ({
-    api: accountActionsMocks.apiMock,
-  }));
-
-  vi.doMock('@/lib/soraneo-wallet/src/services/google/wallet', () => ({
-    GDriveWallet: {
-      accounts: {
-        changeName: accountActionsMocks.changeNameMock,
-        getAccount: accountActionsMocks.getAccountMock,
-        delete: accountActionsMocks.deleteGDriveAccountMock,
-      },
-    },
-  }));
-
-  vi.doMock('@/lib/soraneo-wallet/src/util', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@/lib/soraneo-wallet/src/util')>();
-
-    return {
-      ...actual,
-      delay: accountActionsMocks.delayMock,
-    };
-  });
-
-  vi.doMock('@/lib/soraneo-wallet/src/util/account', () => ({
-    verifyAccountJson: accountActionsMocks.verifyAccountJsonMock,
-    exportAccountJson: accountActionsMocks.exportAccountJsonMock,
-    exportAccount: accountActionsMocks.exportAccountMock,
-    deleteAccount: accountActionsMocks.deleteAccountMock,
-  }));
-
-  vi.doMock('@/lib/soraneo-wallet/src/util/storage', () => ({
-    settingsStorage: {
-      get: accountActionsMocks.settingsGetMock,
-      set: accountActionsMocks.settingsSetMock,
-    },
-  }));
-
-  vi.doMock('@/lib/soraneo-wallet/src/composables/useLoading', () => ({
-    useLoading: () => ({
-      loading: { value: false },
-      withLoading: accountActionsMocks.withLoadingMock,
-    }),
-  }));
-
-  vi.doMock('@/lib/soraneo-wallet/src/composables/useNotification', () => ({
-    useNotification: () => ({
-      withAppNotification: accountActionsMocks.withAppNotificationMock,
-    }),
-  }));
-
-  return import('@/lib/soraneo-wallet/src/composables/useAccountActions');
-};
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => wallet }));
+vi.mock('@/lib/soraneo-wallet/src/api', () => ({ api }));
+vi.mock('@/lib/soraneo-wallet/src/services/google/wallet', () => ({ GDriveWallet: { accounts: driveAccounts } }));
+vi.mock('@/lib/soraneo-wallet/src/util', () => ({ delay }));
+vi.mock('@/lib/soraneo-wallet/src/util/account', () => accountUtils);
+vi.mock('@/lib/soraneo-wallet/src/util/storage', () => ({ settingsStorage }));
+vi.mock('@/lib/soraneo-wallet/src/composables/useLoading', () => ({
+  useLoading: () => ({ withLoading: (fn: () => Promise<void>) => fn() }),
+}));
+vi.mock('@/lib/soraneo-wallet/src/composables/useNotification', () => ({
+  useNotification: () => ({ withAppNotification: (fn: () => Promise<void>) => fn() }),
+}));
 
 describe('useAccountActions', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    accountActionsMocks.settingsGetMock.mockReturnValue('true');
-    accountActionsMocks.isConnectedAccountMock.mockReturnValue(false);
-    accountActionsMocks.verifyAccountJsonMock.mockImplementation((_, json) => json);
+    vi.resetAllMocks();
+    settingsStorage.get.mockReturnValue('true');
+    wallet.isConnectedAccount.mockReturnValue(false);
   });
 
-  it('opens account dialogs and delegates logout directly from account actions', async () => {
-    const { useAccountActions } = await loadAccountActions();
+  it('opens account dialogs and delegates logout directly from account actions', () => {
     const actions = useAccountActions();
-    const account = { address: '0x1', name: 'Alice', source: AppWallet.Sora } as any;
+    const account = { address: '0x1', name: 'Alice', source: AppWallet.Sora };
 
     actions.handleAccountAction(AccountActionTypes.Rename, account);
     expect(actions.selectedAccount.value).toEqual(account);
@@ -110,102 +53,103 @@ describe('useAccountActions', () => {
     expect(actions.accountExportVisibility.value).toBe(true);
 
     actions.handleAccountAction(AccountActionTypes.Logout, account);
-    expect(accountActionsMocks.logoutMock).toHaveBeenCalledTimes(1);
+    expect(wallet.logout).toHaveBeenCalledTimes(1);
 
     actions.handleAccountAction(AccountActionTypes.Delete, account);
     expect(actions.accountDeleteVisibility.value).toBe(true);
   });
 
   it('deletes local accounts immediately when the delete popup is disabled', async () => {
-    const { useAccountActions } = await loadAccountActions();
     const actions = useAccountActions();
-    const account = { address: '0x2', source: AppWallet.PolkadotJS } as any;
+    const account = { address: '0x2', name: 'Alice', source: AppWallet.PolkadotJS };
 
-    accountActionsMocks.settingsGetMock.mockReturnValue('false');
+    settingsStorage.get.mockReturnValue('false');
 
     actions.handleAccountAction(AccountActionTypes.Delete, account);
     await Promise.resolve();
     await Promise.resolve();
 
-    expect(accountActionsMocks.deleteAccountMock).toHaveBeenCalledWith(accountActionsMocks.apiMock, '0x2');
+    expect(accountUtils.deleteAccount).toHaveBeenCalledWith(api, '0x2');
     expect(actions.accountDeleteVisibility.value).toBe(false);
   });
 
-  it('keeps the delete confirmation enabled when its persisted flag is corrupt', async () => {
-    accountActionsMocks.settingsGetMock.mockReturnValue('{');
-    const { useAccountActions } = await loadAccountActions();
+  it('keeps the delete confirmation enabled when its persisted flag is corrupt', () => {
+    settingsStorage.get.mockReturnValue('{');
     const actions = useAccountActions();
-    const account = { address: '0x2', source: AppWallet.PolkadotJS } as any;
+    const account = { address: '0x2', name: 'Alice', source: AppWallet.PolkadotJS };
 
     expect(() => actions.handleAccountAction(AccountActionTypes.Delete, account)).not.toThrow();
 
     expect(actions.accountDeleteVisibility.value).toBe(true);
-    expect(accountActionsMocks.deleteAccountMock).not.toHaveBeenCalled();
+    expect(accountUtils.deleteAccount).not.toHaveBeenCalled();
   });
 
-  it('renames Google Drive accounts and updates the connected wallet label', async () => {
-    const { useAccountActions } = await loadAccountActions();
+  it('leaves a disconnected local account label unchanged in the wallet', async () => {
     const actions = useAccountActions();
-    const account = { address: '0x3', name: 'Alice', source: AppWallet.GoogleDrive } as any;
-
-    accountActionsMocks.isConnectedAccountMock.mockReturnValue(true);
+    const account = { address: '0x3', name: 'Alice', source: AppWallet.Sora };
     actions.handleAccountAction(AccountActionTypes.Rename, account);
 
     await actions.handleAccountRename('Bob');
 
-    expect(accountActionsMocks.changeNameMock).toHaveBeenCalledWith('0x3', 'Bob');
-    expect(accountActionsMocks.renameAccountMock).toHaveBeenCalledWith({ address: '0x3', name: 'Bob' });
+    expect(wallet.renameAccount).not.toHaveBeenCalled();
+    expect(actions.accountRenameVisibility.value).toBe(false);
+  });
+
+  it('renames Google Drive accounts and updates the connected wallet label', async () => {
+    const actions = useAccountActions();
+    const account = { address: '0x3', name: 'Alice', source: AppWallet.GoogleDrive };
+
+    wallet.isConnectedAccount.mockReturnValue(true);
+    actions.handleAccountAction(AccountActionTypes.Rename, account);
+
+    await actions.handleAccountRename('Bob');
+
+    expect(driveAccounts.changeName).toHaveBeenCalledWith('0x3', 'Bob');
+    expect(wallet.renameAccount).toHaveBeenCalledWith({ address: '0x3', name: 'Bob' });
     expect(actions.accountRenameVisibility.value).toBe(false);
   });
 
   it('exports Google Drive accounts by verifying and downloading the restored json', async () => {
-    const { useAccountActions } = await loadAccountActions();
     const actions = useAccountActions();
-    const account = { address: '0x4', source: AppWallet.GoogleDrive } as any;
+    const account = { address: '0x4', name: 'Alice', source: AppWallet.GoogleDrive };
     const accountJson = { address: '0x4', encoded: 'raw' };
     const verifiedJson = { address: '0x4', encoded: 'verified' };
 
-    accountActionsMocks.getAccountMock.mockResolvedValue(accountJson);
-    accountActionsMocks.verifyAccountJsonMock.mockReturnValue(verifiedJson);
+    driveAccounts.getAccount.mockResolvedValue(accountJson);
+    accountUtils.verifyAccountJson.mockReturnValue(verifiedJson);
     actions.handleAccountAction(AccountActionTypes.Export, account);
 
     await actions.handleAccountExport('secret');
 
-    expect(accountActionsMocks.delayMock).toHaveBeenCalledWith(250);
-    expect(accountActionsMocks.verifyAccountJsonMock).toHaveBeenCalledWith(
-      accountActionsMocks.apiMock,
-      accountJson,
-      'secret'
-    );
-    expect(accountActionsMocks.exportAccountJsonMock).toHaveBeenCalledWith(verifiedJson);
+    expect(delay).toHaveBeenCalledWith(250);
+    expect(accountUtils.verifyAccountJson).toHaveBeenCalledWith(api, accountJson, 'secret');
+    expect(accountUtils.exportAccountJson).toHaveBeenCalledWith(verifiedJson);
     expect(actions.accountExportVisibility.value).toBe(false);
   });
 
   it('persists delete-popup preferences and removes connected Google Drive accounts', async () => {
-    const { useAccountActions } = await loadAccountActions();
     const actions = useAccountActions();
-    const account = { address: '0x5', source: AppWallet.GoogleDrive } as any;
+    const account = { address: '0x5', name: 'Alice', source: AppWallet.GoogleDrive };
 
-    accountActionsMocks.isConnectedAccountMock.mockReturnValue(true);
+    wallet.isConnectedAccount.mockReturnValue(true);
     actions.handleAccountAction(AccountActionTypes.Delete, account);
 
     await actions.handleAccountDelete(false);
 
-    expect(accountActionsMocks.settingsSetMock).toHaveBeenCalledWith('allowAccountDeletePopup', false);
-    expect(accountActionsMocks.logoutMock).toHaveBeenCalledTimes(1);
-    expect(accountActionsMocks.deleteGDriveAccountMock).toHaveBeenCalledWith('0x5');
+    expect(settingsStorage.set).toHaveBeenCalledWith('allowAccountDeletePopup', false);
+    expect(wallet.logout).toHaveBeenCalledTimes(1);
+    expect(driveAccounts.delete).toHaveBeenCalledWith('0x5');
     expect(actions.accountDeleteVisibility.value).toBe(false);
   });
 
   it('exports non-Google accounts through the sdk export helper', async () => {
-    const { useAccountActions } = await loadAccountActions();
     const actions = useAccountActions();
-    const account = { address: '0x6', source: AppWallet.PolkadotJS } as any;
+    const account = { address: '0x6', name: 'Alice', source: AppWallet.PolkadotJS };
 
     actions.handleAccountAction(AccountActionTypes.Export, account);
     await actions.handleAccountExport('password');
 
-    expect(accountActionsMocks.exportAccountMock).toHaveBeenCalledWith(accountActionsMocks.apiMock, {
+    expect(accountUtils.exportAccount).toHaveBeenCalledWith(api, {
       address: '0x6',
       password: 'password',
     });

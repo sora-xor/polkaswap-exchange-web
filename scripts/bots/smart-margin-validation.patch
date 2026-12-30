@@ -1,0 +1,11 @@
+--- a/smart-recovery-validation.ts
++++ b/smart-recovery-validation.ts
+@@ -28,7 +28,7 @@
+ const components = [
+   'nativeNow', 'nativeBoth', 'anchorNow', 'anchorBoth', 'costNone', 'costNow', 'costBoth', 'ruleNone', 'ruleNow',
+ ] as const;
+-const family = ['timing', ...components, 'patience', 'resilience', 'arrival', 'tempo', 'latency'] as const;
++const family = ['timing', ...components, 'patience', 'resilience', 'arrival', 'tempo', 'latency', 'margin'] as const;
+ const trials = [...previous, ...family] as const;
+ const scenarios = [
+   'direct',

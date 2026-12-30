@@ -75,7 +75,7 @@ describe('PointSystemV2 page styles', () => {
     const source = await readFile(pointSystemV2Path, 'utf8');
 
     expect(source).not.toContain('height: 350px;');
-    expect(source).toContain('min-height: 264px;');
+    expect(source).not.toContain('min-height: 264px;');
     expect(source).toContain('align-items: center;');
   });
 });

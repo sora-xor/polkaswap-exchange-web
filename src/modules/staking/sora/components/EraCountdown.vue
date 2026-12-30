@@ -1,80 +1,57 @@
 <template>
-  <span>{{ days }}D {{ hours }}H {{ minutes }}M {{ translationLabel }}</span>
+  <span v-if="estimate">≈ {{ estimate }} {{ translationKey ? t(translationKey) : '' }}</span>
+  <span v-else>{{ t('soraStaking.info.unstaking') }}</span>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useTranslation } from '@/composables/useTranslation';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
+import { useTranslation } from '@/composables/useTranslation';
 import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
+import { DAY_HOURS, ERA_HOURS } from '@/modules/staking/sora/consts';
 
 const props = defineProps<{
   translationKey?: string;
   targetEra?: number;
 }>();
 
-const { t } = useTranslation();
+const { t, language } = useTranslation();
 const { activeEra, activeEraStart } = useSoraStaking();
+const now = ref(Date.now());
+let interval: ReturnType<typeof setInterval>;
 
-const days = ref(0);
-const hours = ref(0);
-const minutes = ref(0);
+/** The active era provides a time estimate. Only the ledger can make a withdrawal available. */
+const estimate = computed(() => {
+  if (!activeEraStart.value || activeEra.value == null || props.targetEra == null) return '';
+  const remainingEras = props.targetEra - activeEra.value;
+  const target = activeEraStart.value + remainingEras * ERA_HOURS * 3_600_000;
+  const minutes = Math.ceil((target - now.value) / 60_000);
+  if (!Number.isFinite(minutes) || remainingEras <= 0 || minutes <= 0) return '';
 
-let interval: ReturnType<typeof setInterval> | null = null;
+  const hours = Math.floor(minutes / 60);
+  const parts = [
+    ['day', Math.floor(hours / DAY_HOURS)],
+    ['hour', hours % DAY_HOURS],
+    ['minute', minutes % 60],
+  ] as const;
 
-const translationLabel = computed(() => (props.translationKey ? t(props.translationKey) : ''));
-
-const calculateCountdown = () => {
-  if (!activeEra.value || !activeEraStart.value || !props.targetEra) {
-    days.value = 0;
-    hours.value = 0;
-    minutes.value = 0;
-    return;
-  }
-
-  const erasToTarget = props.targetEra - activeEra.value;
-  if (erasToTarget <= 0) {
-    days.value = 0;
-    hours.value = 0;
-    minutes.value = 0;
-    return;
-  }
-
-  const start = new Date(activeEraStart.value);
-  const targetDateTime = new Date(start.getTime() + erasToTarget * 6 * 3600000);
-  const diff = targetDateTime.getTime() - Date.now();
-
-  if (diff <= 0) {
-    days.value = 0;
-    hours.value = 0;
-    minutes.value = 0;
-    return;
-  }
-
-  days.value = Math.floor(diff / (1000 * 60 * 60 * 24));
-  hours.value = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  minutes.value = Math.floor((diff / (1000 * 60)) % 60);
-};
-
-watch([() => props.targetEra, activeEra, activeEraStart], calculateCountdown, { immediate: true });
+  return parts
+    .filter(([, value]) => value > 0)
+    .slice(0, 2)
+    .map(([unit, value]) =>
+      new Intl.NumberFormat(language.value.replace('_', '-'), {
+        style: 'unit',
+        unit,
+        unitDisplay: 'short',
+      }).format(value)
+    )
+    .join(' ');
+});
 
 onMounted(() => {
-  if (!interval) {
-    interval = setInterval(calculateCountdown, 10_000);
-  }
+  interval = setInterval(() => {
+    now.value = Date.now();
+  }, 10_000);
 });
-
-onBeforeUnmount(() => {
-  if (interval) {
-    clearInterval(interval);
-    interval = null;
-  }
-});
-
-defineExpose({
-  days,
-  hours,
-  minutes,
-  translationLabel,
-});
+onBeforeUnmount(() => clearInterval(interval));
 </script>

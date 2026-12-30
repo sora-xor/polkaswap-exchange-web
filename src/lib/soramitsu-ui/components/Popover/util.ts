@@ -1,3 +1,5 @@
+import { ref } from 'vue';
+import { eagerComputed } from '@vueuse/core';
 import type { Ref, BaseTransitionProps } from 'vue';
 
 /**

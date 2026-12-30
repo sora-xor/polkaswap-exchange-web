@@ -1,0 +1,3 @@
+floor {"lots":77,"starts":8,"meanXor":"0.037507615538792692","startMeanXor":"0.100787401562989816","without":["0.05989664192290388","0.141719132919615596"],"startsPositive":7}
+minute {"lots":77,"starts":8,"meanXor":"0.02967824971667203","startMeanXor":"0.093673366664787755","without":["0.053162616465613386","0.133884736278403333"],"startsPositive":7}
+limit {"lots":77,"starts":8,"meanXor":"-0.015620084893581939","startMeanXor":"0.052761014893545871","without":["0.014673334659461414","0.088873743629441669"],"startsPositive":5}

@@ -1,5 +1,6 @@
-import { getCurrentIndexer, type PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { gql } from '@urql/core';
+
+import { fetchSnapshotPage } from '@/indexer/queries/snapshotPage';
 
 import type { OCLH, SnapshotItem } from '@/types/chart';
 
@@ -23,17 +24,6 @@ const transformSnapshot = (item: OrderBookSnapshotEntity): SnapshotItem => {
   return { timestamp, price, volume };
 };
 
-const polkaswapOrderBookPriceFilter = (orderBookId: string, type: SnapshotTypes) => {
-  return {
-    orderBookId: {
-      equalTo: orderBookId,
-    },
-    type: {
-      equalTo: type,
-    },
-  };
-};
-
 const PolkaswapOrderBookPriceQuery = gql<ConnectionQueryResponse<OrderBookSnapshotEntity>>`
   query PolkaswapOrderBookPriceQuery($after: Cursor, $filter: OrderBookSnapshotFilter, $first: Int = 100) {
     data: orderBookSnapshots(after: $after, first: $first, filter: $filter, orderBy: [TIMESTAMP_DESC]) {
@@ -52,29 +42,13 @@ const PolkaswapOrderBookPriceQuery = gql<ConnectionQueryResponse<OrderBookSnapsh
   }
 `;
 
+/** Fetch a page of order book prices in descending timestamp order. */
 export async function fetchOrderBookPriceData(
   orderBookId: string,
   type: SnapshotTypes,
   first?: number,
   after?: string | null
 ): Promise<Nullable<ConnectionQueryResponseData<SnapshotItem>>> {
-  const polkaswapIndexer = getCurrentIndexer() as PolkaswapIndexer;
-  const filter = polkaswapOrderBookPriceFilter(orderBookId, type);
-  const data = await polkaswapIndexer.services.explorer.fetchEntities(PolkaswapOrderBookPriceQuery, {
-    filter,
-    first,
-    after,
-  });
-
-  if (!data) return null;
-
-  return {
-    ...data,
-    edges: data.edges.map((edge) => {
-      return {
-        ...edge,
-        node: transformSnapshot(edge.node),
-      };
-    }),
-  };
+  const filter = { orderBookId: { equalTo: orderBookId }, type: { equalTo: type } };
+  return fetchSnapshotPage(PolkaswapOrderBookPriceQuery, { filter, first, after }, transformSnapshot);
 }

@@ -3,6 +3,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
+  toValue,
   watch,
   type ComputedRef,
   type Ref,
@@ -14,11 +15,6 @@ import { useLoading } from '@/composables/useLoading';
 import { useSettingsStore } from '@/stores/settings';
 import { useWalletStore } from '@/stores/wallet';
 import type { AsyncFnWithoutArgs, FnWithoutArgs, Nullable } from '@/types/common';
-
-const NOOP_ASYNC: AsyncFnWithoutArgs = async () => undefined;
-const NOOP: FnWithoutArgs = () => undefined;
-
-const toBoolean = (value: unknown): boolean => Boolean(value);
 
 type ParentLoadingSource = Ref<boolean> | ComputedRef<boolean> | (() => boolean);
 
@@ -39,29 +35,6 @@ type UseSubscriptionsOptions = {
 
 type SubscriptionHandler<T> = Readonly<Ref<Array<T | undefined>>>;
 
-function resolveBooleanSource(source: BooleanSource | undefined, fallback: () => boolean): ComputedRef<boolean> {
-  if (source) {
-    return computed(() => source.value);
-  }
-
-  return computed(fallback);
-}
-
-const importMetaMode = typeof import.meta !== 'undefined' ? (import.meta as any)?.env?.MODE : undefined;
-const isTestEnvironment = importMetaMode === 'test' || process.env.NODE_ENV === 'test' || process.env.VITEST === 'true';
-
-function resolveParentLoading(source?: ParentLoadingSource): () => boolean {
-  if (!source) {
-    return () => false;
-  }
-
-  if (typeof source === 'function') {
-    return () => toBoolean(source());
-  }
-
-  return () => toBoolean(source.value);
-}
-
 /** Waits for current startup handlers and skips handlers from a superseded lifecycle. */
 async function runAsyncHandlers(
   handlers: SubscriptionHandler<AsyncFnWithoutArgs>,
@@ -70,16 +43,12 @@ async function runAsyncHandlers(
   const results = await Promise.allSettled(
     handlers.value.map((handler) =>
       Promise.resolve().then(() => {
-        if (isCurrent()) return (handler ?? NOOP_ASYNC)();
+        if (isCurrent()) return handler?.();
       })
     )
   );
   const failure = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
   if (failure) throw failure.reason;
-}
-
-function runHandlers(handlers: SubscriptionHandler<FnWithoutArgs>): Promise<unknown[]> {
-  return Promise.all(handlers.value.map((handler) => (handler ?? NOOP)()));
 }
 
 /**
@@ -147,117 +116,10 @@ function createSubscriptionLifecycle(
 }
 
 /**
- * Provides the subscription lifecycle previously handled by the DirectVueX mixin.
- * Components can pass an initial set of async subscription starters and reset callbacks,
- * while the composable manages login/connection watchers and loading state.
+ * Start subscriptions on mount after the wallet and parent are ready. Pass reset
+ * callbacks to invalidate previous subscriptions on account changes or navigation.
  */
 export function useSubscriptions(options: UseSubscriptionsOptions = {}) {
-  if (isTestEnvironment) {
-    const trackLogin = ref(options.trackLogin ?? true);
-    const trackAccount = ref(options.trackAccount ?? true);
-    const trackConnection = ref(options.trackConnection ?? true);
-    const startHandlers = ref<Array<AsyncFnWithoutArgs | undefined>>([...(options.startSubscriptions ?? [])]);
-    const resetHandlers = ref<Array<FnWithoutArgs | undefined>>([...(options.resetSubscriptions ?? [])]);
-    const parentLoadingResolver = resolveParentLoading(options.parentLoading);
-    const walletStore = useWalletStore();
-    const settingsStore = useSettingsStore();
-
-    const runStartHandlers = async (isCurrent: () => boolean) => {
-      if (!isCurrent()) return;
-      await runAsyncHandlers(startHandlers, isCurrent);
-    };
-
-    const runResetHandlers = async () => {
-      await runHandlers(resetHandlers);
-    };
-
-    const lifecycle = createSubscriptionLifecycle(runStartHandlers, runResetHandlers);
-    const loading = computed(() => lifecycle.pending.value);
-    const subscriptionsDataLoading = computed(() => loading.value || parentLoadingResolver());
-
-    if (options.autoStart ?? true) {
-      void lifecycle.update();
-    }
-
-    const passthrough = async <T>(handler?: AsyncFnWithoutArgs<T> | FnWithoutArgs<T>): Promise<T> => {
-      if (typeof handler !== 'function') {
-        return undefined as T;
-      }
-
-      return await handler();
-    };
-
-    const restartSubscriptions = async (value: boolean) => {
-      if (value) {
-        await lifecycle.update();
-      } else {
-        await lifecycle.reset();
-      }
-    };
-
-    const isLoggedIn = resolveBooleanSource(options.loginSource, () => walletStore.isLoggedIn);
-    const accountIdentity = computed(
-      () => options.accountSource?.value ?? `${walletStore.accountSource ?? ''}:${walletStore.address ?? ''}`
-    );
-    const nodeIsConnected = resolveBooleanSource(
-      options.connectionSource,
-      () => settingsStore.nodeIsConnected ?? false
-    );
-
-    const stopLoginWatcher = watch(isLoggedIn, (value) => {
-      if (!trackLogin.value) return;
-      void restartSubscriptions(value);
-    });
-
-    const stopAccountWatcher = watch(
-      accountIdentity,
-      (value, previous) => {
-        if (!trackLogin.value || !trackAccount.value) return;
-        if (!(value && previous) || value === previous) return;
-        void lifecycle.refresh();
-      },
-      { flush: 'sync' }
-    );
-
-    const stopConnectionWatcher = watch(nodeIsConnected, (value) => {
-      if (!trackConnection.value) return;
-      void restartSubscriptions(value);
-    });
-
-    onBeforeUnmount(() => {
-      stopLoginWatcher();
-      stopAccountWatcher();
-      stopConnectionWatcher();
-      void lifecycle.reset();
-    });
-
-    onBeforeRouteLeave(async (_to, _from, next) => {
-      await lifecycle.reset();
-      next();
-    });
-
-    return {
-      loading,
-      subscriptionsDataLoading,
-      setStartSubscriptions: (handlers: Array<AsyncFnWithoutArgs | undefined>) => {
-        startHandlers.value = [...handlers];
-      },
-      setResetSubscriptions: (handlers: Array<FnWithoutArgs | undefined>) => {
-        resetHandlers.value = [...handlers];
-      },
-      updateSubscriptions: lifecycle.update,
-      resetSubscriptions: lifecycle.reset,
-      restartSubscriptions,
-      trackLogin,
-      trackAccount,
-      trackConnection,
-      startHandlers,
-      resetHandlers,
-      withApi: passthrough,
-      withParentLoading: passthrough,
-    };
-  }
-
   const settingsStore = useSettingsStore();
   const walletStore = useWalletStore();
   const trackLogin = ref(options.trackLogin ?? true);
@@ -268,17 +130,17 @@ export function useSubscriptions(options: UseSubscriptionsOptions = {}) {
   const startHandlers = ref<Array<AsyncFnWithoutArgs | undefined>>([...(options.startSubscriptions ?? [])]);
   const resetHandlers = ref<Array<FnWithoutArgs | undefined>>([...(options.resetSubscriptions ?? [])]);
 
-  const parentLoadingResolver = resolveParentLoading(options.parentLoading);
-  const loadingApi = useLoading({ parentLoading: options.parentLoading });
+  const { parentLoading } = options;
+  const loadingApi = useLoading({ parentLoading });
   const { withApi, withParentLoading } = loadingApi;
   // A superseded startup must not keep the current account's loading flag set.
-  const startupLoadingApi = useLoading({ parentLoading: options.parentLoading });
+  const startupLoadingApi = useLoading({ parentLoading });
 
-  const isLoggedIn = resolveBooleanSource(options.loginSource, () => walletStore.isLoggedIn);
+  const isLoggedIn = options.loginSource ?? computed(() => walletStore.isLoggedIn);
   const accountIdentity = computed(
     () => options.accountSource?.value ?? `${walletStore.accountSource ?? ''}:${walletStore.address ?? ''}`
   );
-  const nodeIsConnected = resolveBooleanSource(options.connectionSource, () => settingsStore.nodeIsConnected ?? false);
+  const nodeIsConnected = options.connectionSource ?? computed(() => settingsStore.nodeIsConnected ?? false);
 
   const runStartSubscriptions = async (isCurrent: () => boolean): Promise<void> => {
     await startupLoadingApi.withApi(async () => {
@@ -290,74 +152,43 @@ export function useSubscriptions(options: UseSubscriptionsOptions = {}) {
   };
 
   const runResetSubscriptions = async (): Promise<void> => {
-    await runHandlers(resetHandlers);
+    await Promise.all(resetHandlers.value.map((handler) => handler?.()));
   };
 
   const lifecycle = createSubscriptionLifecycle(runStartSubscriptions, runResetSubscriptions);
   const loading = computed(() => loadingApi.loading.value || lifecycle.pending.value);
-  const subscriptionsDataLoading = computed(() => loading.value || lifecycle.pending.value || parentLoadingResolver());
+  const subscriptionsDataLoading = computed(() => loading.value || Boolean(toValue(parentLoading)));
   const updateSubscriptions = lifecycle.update;
   const resetSubscriptions = lifecycle.reset;
 
-  const restartSubscriptions = async (value: boolean): Promise<void> => {
-    if (value) {
-      await updateSubscriptions();
-    } else {
-      await resetSubscriptions();
-    }
-  };
+  const restartSubscriptions = (active: boolean): Promise<void> =>
+    active ? updateSubscriptions() : resetSubscriptions();
 
-  let stopLoginWatcher: WatchStopHandle | null = null;
-  let stopAccountWatcher: WatchStopHandle | null = null;
-  let stopConnectionWatcher: WatchStopHandle | null = null;
-
-  const registerWatchers = () => {
-    if (!stopLoginWatcher) {
-      stopLoginWatcher = watch(isLoggedIn, (value) => {
-        if (!trackLogin.value) return;
-        restartSubscriptions(value);
-      });
-    }
-
-    if (!stopAccountWatcher) {
-      stopAccountWatcher = watch(
+  const stopWatchers: WatchStopHandle[] = [];
+  onMounted(async () => {
+    stopWatchers.push(
+      watch(isLoggedIn, (value) => {
+        if (trackLogin.value) void restartSubscriptions(value);
+      }),
+      watch(
         accountIdentity,
         (value, previous) => {
-          if (!trackLogin.value || !trackAccount.value) return;
-          if (!(value && previous) || value === previous) return;
-          void lifecycle.refresh();
+          if (trackLogin.value && trackAccount.value && value && previous && value !== previous) {
+            void lifecycle.refresh();
+          }
         },
         { flush: 'sync' }
-      );
-    }
+      ),
+      watch(nodeIsConnected, (value) => {
+        if (trackConnection.value) void restartSubscriptions(value);
+      })
+    );
 
-    if (!stopConnectionWatcher) {
-      stopConnectionWatcher = watch(nodeIsConnected, (value) => {
-        if (!trackConnection.value) return;
-        restartSubscriptions(value);
-      });
-    }
-  };
-
-  const unregisterWatchers = () => {
-    stopLoginWatcher?.();
-    stopAccountWatcher?.();
-    stopConnectionWatcher?.();
-    stopLoginWatcher = null;
-    stopAccountWatcher = null;
-    stopConnectionWatcher = null;
-  };
-
-  onMounted(async () => {
-    registerWatchers();
-
-    if (autoStart) {
-      await updateSubscriptions();
-    }
+    if (autoStart) await updateSubscriptions();
   });
 
   onBeforeUnmount(() => {
-    unregisterWatchers();
+    for (const stop of stopWatchers) stop();
     void resetSubscriptions();
   });
 

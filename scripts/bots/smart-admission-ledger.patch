@@ -1,0 +1,26 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -236,4 +236,6 @@
+ export interface QuantExecutionScenario {
+   cohortOffset?: (close: number) => number;
++  /** Resume only a never-charged wallet at its next projected close. */
++  resumeWatch?: { watch: Watch; lotCap: bigint };
+   advanceWatch?: (opening: ReturnType<typeof screenOpening>, xs: readonly bigint[], ts: readonly bigint[],
+     terms: Parameters<typeof screenOpening>[3]) => boolean;
+@@ -1866,7 +1868,7 @@
+   // tokens than the whole-lot policy can sell would strand the position.
+   const lotScale = pow10(36 - market.asset.decimals);
+-  const lotCap = window
++  const lotCap = scenario?.resumeWatch?.lotCap ?? (window
+     ? ((units(QUANT_CAPITAL_XOR, 36) * SCALE) / market.closeUnits[from] + lotScale - 1n) / lotScale
+-    : 0n;
++    : 0n);
+   let skippedQuotes = 0;
+   let held = 0;
+@@ -1889,5 +1891,5 @@
+   const patience = enabled && scenario?.patience;
+   let option: FailedOpening | undefined;
+-  let watch: Watch | undefined;
++  let watch: Watch | undefined = scenario?.resumeWatch?.watch;
+   const screen = patience && (scenario?.unwindMode === 'screen' || scenario?.unwindMode === 'unwind');
+   const slice = patience && (scenario?.unwindMode === 'split' || scenario?.unwindMode === 'unwind');

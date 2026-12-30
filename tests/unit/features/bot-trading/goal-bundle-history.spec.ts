@@ -5,7 +5,8 @@ import { goalRawEvidenceDigest, goalRawBytesSha256 } from '@/features/bot-tradin
 import { readGoalQualificationHistory } from '../../../../scripts/bots/goal-qualification-history-reader';
 import type { GoalQualificationClockBlock } from '@/features/bot-trading/goal-qualification-clock';
 vi.unmock('@polkadot/util-crypto');
-vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets/consts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/substrate/sdk/assets/consts')>()),
   XOR: { address: '0x0200000000000000000000000000000000000000000000000000000000000000', symbol: 'XOR', decimals: 18 },
 }));
 const HOUR = 3600000,

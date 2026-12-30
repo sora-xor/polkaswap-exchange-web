@@ -1,0 +1,55 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -36,4 +36,6 @@
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+ import { nextOpening } from '@/../scripts/bots/smart-next-rule';
++import { balanceSale, type BalanceEvent } from '@/../scripts/bots/smart-balance-rule';
++import type { BalanceMode } from '@/../scripts/bots/smart-balance-validation';
+ import { remainderSale, type RemainderEvent } from '@/../scripts/bots/smart-remainder-rule';
+ import type { RemainderMode } from '@/../scripts/bots/smart-remainder-validation';
+@@ -233,4 +235,6 @@
+   replacementMode?: ReplacementMode;
+   remainderMode?: RemainderMode;
++  balanceMode?: BalanceMode;
++  observeBalance?: (event: BalanceEvent) => void;
+   observeRemainder?: (event: RemainderEvent) => void;
+   /** Independent post-score fork. Zero signs all retries, otherwise skip only this eligible timestamp. */
+@@ -1857,4 +1861,5 @@
+   let voluntarySplit = false;
+   let sizing: RemainderEvent | undefined;
++  let balance: BalanceEvent | undefined;
+   let firstTiming = scenario?.firstTiming;
+   let previousOffer: SaleOffer | undefined;
+@@ -2080,4 +2085,5 @@
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }),
++      ...(balance && balance.at === at && side === 'sell' && { balance }),
+       ...(sizing && sizing.at === at && side === 'sell' && { sizing }),
+       ...(calibration && { calibration }), action: wait ? 'wait' : 'submit', input: String(input),
+@@ -2682,4 +2688,26 @@
+           scenario.observeRemainder?.(sizing);
+         }
++        // One decision per purchase. A paid miss returns the next sizing decision
++        // to the original policy. The forecast never sees pending execution.
++        if (scenario?.balanceMode && !balance && !before && history && state && state.lagMs > 0 && !blocked && partial && !split &&
++            trades === 1 && out >= hurdle && expiresAt - timestamp > 6 * HOUR_MS && fee === exact.sellFeeCodec) {
++          balance = balanceSale(scenario.balanceMode, {
++            ...book, history, purchaseDelay, ordinaryBps: limit * 100n, at: quoteTime, ageMs: timestamp - openedAt, remainingMs: expiresAt - timestamp, lagMs: state.lagMs,
++            held: tokens, first: lot, credit: out, minimum: hurdle, wholeMinimum,
++            basis: costBasis, buyFee, maximum, failed: failedSinceSale, fee,
++            available: budget - fees, sellRate: capacityRate(exact.sellSwap),
++          }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1));
++          const chosen = BigInt(balance.selected);
++          const revised = quoteSale(book, 0n, chosen);
++          const target = smartPartialMinimum(wholeMinimum, amount, maximum, buyFee, fee, chosen, original,
++            timestamp - openedAt, policy) + failedSinceSale;
++          if (chosen < lot || !revised.partial || !revised.allowed || revised.lot !== chosen ||
++              chosen * 10000n > saleLimitBps * revised.denominator || revised.out < target ||
++              revised.out !== BigInt(balance.selectedCredit) || target !== BigInt(balance.selectedMinimum))
++            throw new Error('Staged resizing mismatch');
++          ({ lot, gross, net, out, partial, stressed, denominator } = revised);
++          originalTarget = hurdle = target;
++          scenario.observeBalance?.(balance);
++        }
+         scenario?.observeReplacement?.({ at: quoteTime, raw: originalTarget, hurdle, credit: out, blocked: !!blocked, partial });
+         if (blocked || out < hurdle) skippedQuotes++;

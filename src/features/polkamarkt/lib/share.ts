@@ -7,18 +7,37 @@ export type MarketShareTarget = 'telegram' | 'x';
 
 const POLKASWAP_URL = 'https://polkaswap.io/';
 
-const formatPrice = (value?: number): string =>
-  Number.isFinite(value) ? `${(value ?? 0).toFixed(2)} ${POLKAMARKT_COLLATERAL_ASSET.symbol}` : 'Not indexed';
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
-const formatUsd = (value?: number): string =>
-  Number.isFinite(value)
-    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
-        value ?? 0
-      )
-    : 'Not indexed';
+/** Format the same market values for the localized card, PNG and English share text. */
+export function formatMarketShareValues(market?: PolkamarktMarket, missing = 'Not indexed', blockLocale?: string) {
+  const probability = market?.probability;
+  const prices = yesNoPricesFromProbability(probability);
+  const yesWidth =
+    probability !== undefined && Number.isFinite(probability)
+      ? Math.max(0, Math.min(100, Math.round(probability)))
+      : 50;
 
-const formatBlock = (value?: number): string =>
-  Number.isFinite(value) ? Number(value).toLocaleString('en-US') : 'Not indexed';
+  const outcomes = (['YES', 'NO'] as const).map((outcome) => {
+    const no = outcome === 'NO';
+    const price = no ? prices.no : prices.yes;
+    return {
+      outcome,
+      percent: formatMarketProbability(probability, no, missing),
+      price: price === undefined ? missing : `${price.toFixed(2)} ${POLKAMARKT_COLLATERAL_ASSET.symbol}`,
+      width: `${no ? 100 - yesWidth : yesWidth}%`,
+    };
+  });
+  return {
+    outcomes,
+    liquidity: market && Number.isFinite(market.liquidity) ? usd.format(market.liquidity) : missing,
+    volume: market && Number.isFinite(market.volume) ? usd.format(market.volume) : missing,
+    closeBlock:
+      market?.closeBlock !== undefined && Number.isFinite(market.closeBlock)
+        ? market.closeBlock.toLocaleString(blockLocale)
+        : missing,
+  };
+}
 
 /**
  * Builds the absolute static-app URL for a selected Polkamarkt market.
@@ -36,17 +55,15 @@ export function buildPolkamarktTradeLink(market: Pick<PolkamarktMarket, 'chainId
  * Creates a compact text snapshot suitable for Telegram, social media, and chat apps.
  */
 export function buildMarketShareSnapshot(market: PolkamarktMarket, currentBlock?: number): string {
-  const prices = yesNoPricesFromProbability(market.probability);
-  const yesPercent = formatMarketProbability(market.probability, false, 'Not indexed');
-  const noPercent = formatMarketProbability(market.probability, true, 'Not indexed');
+  const { outcomes, liquidity, volume, closeBlock } = formatMarketShareValues(market, 'Not indexed', 'en-US');
   const status = getMarketDisplayStatus(market, currentBlock) ?? 'Active';
 
   return [
     market.title,
     `${market.category} · ${status}`,
-    `YES ${yesPercent} (${formatPrice(prices.yes)}) · NO ${noPercent} (${formatPrice(prices.no)})`,
-    `Liquidity ${formatUsd(market.liquidity)} · Volume ${formatUsd(market.volume)}`,
-    `Close block ${formatBlock(market.closeBlock)}`,
+    outcomes.map(({ outcome, percent, price }) => `${outcome} ${percent} (${price})`).join(' · '),
+    `Liquidity ${liquidity} · Volume ${volume}`,
+    `Close block ${closeBlock}`,
   ].join('\n');
 }
 

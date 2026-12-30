@@ -1479,6 +1479,228 @@ describe('beginner automatic trading setup', () => {
   });
 });
 
+describe('the review of a bot that has run before', () => {
+  type Edit = (bot: BotDefinition) => void;
+  const goal = {
+    title: 'Grow',
+    targetReturnPercent: '10',
+    maxLossPercent: '5',
+    durationMs: 86_400_000,
+    lossMetric: 'drawdown' as const,
+  };
+  const goalState = {
+    startedAt: 1_000,
+    baselineValue: '100',
+    lastValue: '100',
+    peakValue: '100',
+    returnPercent: '0',
+    outcome: 'active' as const,
+  };
+  const live = (): BotDefinition => ({
+    ...botFixture(),
+    id: 'old',
+    mode: 'live',
+    status: 'stopped',
+    goal: { ...goal },
+    goalState: { ...goalState },
+  });
+  /** Another bot, before the reviewed one in the list. */
+  const neighbour: BotDefinition = { ...botFixture(), id: 'neighbour' };
+  /** The page reads its list again: every record is another object, with what another window or a run has changed. */
+  const list = (f: ReturnType<typeof setup>, edit: Edit = () => undefined) => {
+    const listed = f.trading.bots.value.find((item) => item.id === 'old') ?? live();
+    const bot = JSON.parse(JSON.stringify(listed)) as BotDefinition;
+    edit(bot);
+    f.trading.bots.value = [{ ...neighbour }, bot];
+    return bot;
+  };
+  async function reviewed() {
+    const f = setup();
+    list(f);
+    await f.state.resume('old');
+    expect(f.state.stage.value).toBe('review');
+    return f;
+  }
+
+  it.each<[string, Edit]>([
+    ['the amount of a purchase', (bot) => void (bot.strategy.amount = '9')],
+    ['the time between purchases', (bot) => void (bot.strategy.intervalMs = 6_000)],
+    ['the limit of a purchase', (bot) => void (bot.policy.maxTradeCodec.in = '9000')],
+    ['the limit of a sale', (bot) => void (bot.policy.maxTradeCodec.out = '9000')],
+    ['the slippage', (bot) => void (bot.policy.slippagePercent = '4')],
+    ['the price impact', (bot) => void (bot.policy.maxPriceImpactPercent = '9')],
+    ['the fee budget', (bot) => void (bot.policy.feeBudgetCodec = '900')],
+    ['the allocation', (bot) => void (bot.portfolio.initial.in = '90000')],
+    ['the token that it buys', (bot) => void (bot.assetOut = { address: 'other', symbol: 'OTHER', decimals: 2 })],
+    ['the target of the goal', (bot) => void (bot.goal!.targetReturnPercent = '90')],
+    ['the loss limit of the goal', (bot) => void (bot.goal!.maxLossPercent = '50')],
+    ['the opening value of the goal', (bot) => void (bot.goalState!.baselineValue = '200')],
+  ])('refuses a press when the list shows another value for %s, and shows it then', async (_name, edit) => {
+    const f = await reviewed();
+    const shown = JSON.stringify(f.state.reviewBot.value);
+    const listed = list(f, edit);
+    await flushPromises();
+    expect(JSON.stringify(f.state.reviewBot.value)).toBe(shown);
+
+    const unlock = { password: 'secret' };
+    await f.state.start(unlock);
+    expect(f.trading.startBot).not.toHaveBeenCalled();
+    expect(unlock.password).toBe('');
+    expect(f.state.error.value).toBe('bots.errors.session');
+    expect(f.state.stage.value).toBe('review');
+    expect(f.state.busy.value).toBe(false);
+    expect(f.state.reviewBot.value).toEqual(listed);
+
+    await f.state.start({ password: 'secret' });
+    expect(f.trading.startBot).toHaveBeenCalledExactlyOnceWith('old', { password: 'secret' });
+    expect(f.state.error.value).toBe('');
+    expect(f.state.stage.value).toBe('running');
+  });
+
+  it.each<[string, Edit]>([
+    ['nothing', () => undefined],
+    ['its status and the end of its run', (bot) => Object.assign(bot, { status: 'paused', sessionExpiresAt: 9_000 })],
+    [
+      'its holdings, fees and trades',
+      (bot) => Object.assign(bot.portfolio, { holdings: { in: '9000', out: '400' }, feesPaidCodec: '20', trades: 3 }),
+    ],
+    [
+      'its log and its chart',
+      (bot) => {
+        bot.activity = [{ id: 'x', timestamp: 5_000, kind: 'status', message: 'bots.events.paused' }];
+        bot.equity = [{ timestamp: 5_000, value: '99', benchmark: '100' }];
+      },
+    ],
+    [
+      'its last look and its last trade',
+      (bot) => void (bot.state = { lastEvaluatedAt: 5_000, lastTradeAt: 4_000, previousSignal: 1 }),
+    ],
+    ['what it paid its provider', (bot) => void (bot.apiUsage = { inputTokens: 5, outputTokens: 6, requests: 7 })],
+    [
+      'the last and the highest value of its goal',
+      (bot) => Object.assign(bot.goalState!, { lastValue: '103', peakValue: '104', returnPercent: '3' }),
+    ],
+    [
+      'the account and the network, which a start fills in',
+      (bot) => Object.assign(bot, { account: 'b', network: 'c' }),
+    ],
+    ['a field without a value', (bot) => Object.assign(bot.strategy, { rules: undefined })],
+  ])('starts at the first press when the list shows another record with a change of %s', async (_name, edit) => {
+    const f = await reviewed();
+    list(f, edit);
+    await f.state.start({ password: 'secret' });
+    expect(f.trading.startBot).toHaveBeenCalledExactlyOnceWith('old', { password: 'secret' });
+    expect(f.state.error.value).toBe('');
+    expect(f.state.stage.value).toBe('running');
+  });
+
+  it('starts a bot without a goal at the first press', async () => {
+    const f = setup();
+    list(f, (bot) => {
+      delete bot.goal;
+      delete bot.goalState;
+    });
+    await f.state.resume('old');
+    expect(f.state.stage.value).toBe('review');
+    await f.state.start({ password: 'secret' });
+    expect(f.trading.startBot).toHaveBeenCalledOnce();
+    expect(f.state.error.value).toBe('');
+  });
+
+  it('hands the bot over in the turn of the press, so that the scheduler sees the list that was compared', async () => {
+    const f = await reviewed();
+    const pressed = f.state.start({ password: 'secret' });
+    expect(f.trading.startBot).toHaveBeenCalledOnce();
+    list(f, (bot) => void (bot.strategy.amount = '9'));
+    await pressed;
+    expect(f.trading.startBot).toHaveBeenCalledOnce();
+  });
+
+  it.each(['bots.errors.session', 'bots.errors.wallet'])(
+    'shows the bot as the list has it after the scheduler refused with %s, and keeps that copy',
+    async (reason) => {
+      const f = await reviewed();
+      let listed!: BotDefinition;
+      f.trading.startBot.mockImplementationOnce(async () => {
+        listed = list(f, (bot) => void (bot.strategy.amount = '9'));
+        throw new Error(reason);
+      });
+      await f.state.start({ password: 'secret' });
+      expect(f.state.error.value).toBe(reason);
+      expect(f.state.stage.value).toBe('review');
+      expect(f.state.reviewBot.value).toEqual(listed);
+      // Nothing that is done to the record in the list reaches the figures that the user reads.
+      f.trading.bots.value[1].strategy.amount = '7';
+      expect(f.state.reviewBot.value!.strategy.amount).toBe('9');
+      await f.state.start({ password: 'secret' });
+      expect(f.trading.startBot).toHaveBeenCalledOnce();
+      expect(f.state.reviewBot.value!.strategy.amount).toBe('7');
+    }
+  );
+
+  it.each<[string, (f: ReturnType<typeof setup>) => void, string, number]>([
+    ['the bot is gone', (f) => void (f.trading.bots.value = [{ ...neighbour }]), 'bots.errors.session', 0],
+    ['the bot is a paper bot now', (f) => void list(f, (bot) => void (bot.mode = 'paper')), 'bots.errors.session', 0],
+    [
+      'its goal has ended',
+      (f) => {
+        const ended = { outcome: 'loss' as const, completedAt: 5_000 };
+        f.trading.startBot.mockImplementationOnce(async () => {
+          list(f, (bot) => void Object.assign(bot.goalState!, ended));
+          throw new Error('bots.errors.goalComplete');
+        });
+      },
+      'bots.errors.goalComplete',
+      1,
+    ],
+  ])('closes with the reason when %s, and stops nothing', async (_name, change, reason, starts) => {
+    const f = await reviewed();
+    change(f);
+    await f.state.start({ password: 'secret' });
+    await flushPromises();
+    expect(f.trading.startBot).toHaveBeenCalledTimes(starts);
+    expect(f.trading.stopBot).not.toHaveBeenCalled();
+    expect(f.state.reviewBot.value).toBeNull();
+    expect(f.state.funding.value).toBeNull();
+    expect(f.state.error.value).toBe(reason);
+    expect(f.state.stage.value).toBe(f.trading.bots.value.length > 1 ? 'running' : 'welcome');
+    expect(f.state.busy.value).toBe(false);
+  });
+
+  it('stays closed when the user has cancelled a start that is refused later', async () => {
+    const f = await reviewed();
+    let refuse!: (reason: Error) => void;
+    f.trading.startBot.mockImplementationOnce(() => new Promise((_resolve, reject) => (refuse = reject)));
+    const pressed = f.state.start({ password: 'secret' });
+    f.state.cancel();
+    refuse(new Error('bots.errors.session'));
+    await pressed;
+    expect(f.state.reviewBot.value).toBeNull();
+    expect(f.state.stage.value).toBe('running');
+    expect(f.state.error.value).toBe('');
+  });
+
+  it('leaves the first start of a new draft to the scheduler, which compares that draft itself', async () => {
+    const f = setup();
+    await f.connect();
+    await f.state.research(f.input);
+    // A press that failed has stored the draft, and another window has edited the stored bot since.
+    f.trading.startBot.mockImplementationOnce(async () => {
+      f.trading.bots.value = [{ ...structuredClone(f.draft), policy: { ...f.draft.policy, slippagePercent: '4' } }];
+      throw new Error('bots.errors.wallet');
+    });
+    await f.state.start({ password: 'secret' });
+    expect(f.state.error.value).toBe('bots.errors.wallet');
+    expect(f.state.reviewBot.value).toEqual(f.draft);
+    await f.state.start({ password: 'secret' });
+    expect(f.trading.startBot).toHaveBeenCalledTimes(2);
+    expect(f.trading.startBot).toHaveBeenLastCalledWith('review', {
+      password: 'secret',
+      expectedConnection: 'wallet-one',
+    });
+  });
+});
+
 describe('unsigned opportunity watching', () => {
   const HOUR = 3_600_000;
   const completedThrough = Date.parse('2026-09-22T06:00:00Z');

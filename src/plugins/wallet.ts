@@ -1,4 +1,5 @@
 import { registerGlobalPinia, resolveGlobalPinia } from './pinia';
+import { createCachedImport } from '@/shared/asyncImport';
 import { createAsyncComponent } from '@/shared/ui/async';
 import type { Pinia } from 'pinia';
 import type { App, Component } from 'vue';
@@ -7,14 +8,8 @@ type WalletInstallContext = {
   pinia?: unknown;
 };
 
-type WalletPluginsModule = typeof import('@/lib/soraneo-wallet/src/plugins');
-
-let walletPluginsModulePromise: Promise<WalletPluginsModule> | null = null;
-
-const loadWalletPluginsModule = (): Promise<WalletPluginsModule> => {
-  walletPluginsModulePromise ??= import('@/lib/soraneo-wallet/src/plugins');
-  return walletPluginsModulePromise;
-};
+// The app already installs its own UI controls. The standalone installer imports all of them.
+const loadWalletPluginsModule = createCachedImport(() => import('@/lib/soraneo-wallet/src/plugins/runtime'));
 
 const isPiniaInstance = (value: unknown): value is Pinia => {
   return Boolean(value) && typeof value === 'object' && '_s' in (value as Record<string, unknown>);
@@ -90,7 +85,9 @@ const walletComponents = {
   ExtensionConnectionList: createAsyncComponent(
     () => import('@/lib/soraneo-wallet/src/components/Connection/List/Extension.vue')
   ),
-  ConnectionView: createAsyncComponent(() => import('@/lib/soraneo-wallet/src/components/Connection/ConnectionView.vue')),
+  ConnectionView: createAsyncComponent(
+    () => import('@/lib/soraneo-wallet/src/components/Connection/ConnectionView.vue')
+  ),
   PinIcon: createAsyncComponent(() => import('@/lib/soraneo-wallet/src/components/PinIcon.vue')),
 } satisfies Record<string, Component>;
 

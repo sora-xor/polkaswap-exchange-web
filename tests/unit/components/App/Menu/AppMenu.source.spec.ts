@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import appMenuSource from '@/components/App/Menu/AppMenu.vue?raw';
+import sidebarItemSource from '@/components/App/Menu/SidebarItemContent.vue?raw';
 
 describe('AppMenu source', () => {
+  it('keeps Info & Community and Faucet on the same icon and text columns as About', () => {
+    expect(appMenuSource).not.toContain('&.menu-item--small {');
+    expect(appMenuSource).not.toContain('& + .menu {');
+    expect(appMenuSource).toContain('font-size: var(--s-font-size-medium);');
+    expect(appMenuSource).toContain('padding-inline: $inner-spacing-medium;');
+    expect(sidebarItemSource).toMatch(/\.sidebar-item-content\s*\{[^}]*column-gap: \$inner-spacing-small;/);
+    expect(sidebarItemSource).toMatch(/& \+ span\s*\{[^}]*overflow-wrap: anywhere;/);
+  });
+
   it('keeps the collapse button aligned with the live sidebar lower edge', () => {
     expect(appMenuSource).toContain('border-style: none;');
     expect(appMenuSource).toContain(':aria-label="collapseTooltip"');
@@ -64,5 +74,14 @@ describe('AppMenu source', () => {
     expect(appMenuSource).toContain('transform: translateX(100%);');
     expect(appMenuSource).toContain('filter: drop-shadow(-32px 0px 64px rgba(0, 0, 0, 0.1));');
     expect(appMenuSource).toContain('padding-left: $inner-spacing-mini; // for shadow');
+  });
+
+  it('mirrors the selection rail and limits the mobile drawer transition to users who allow motion', () => {
+    expect(appMenuSource).toMatch(/\.sidebar-selection\s*\{[^}]+inset-inline-start:[^}]+pointer-events: none;/);
+    const motion = appMenuSource.split('@media (prefers-reduced-motion: no-preference)')[1];
+    expect(motion).toContain('visibility 0s linear var(--ps-motion-fast)');
+    expect(motion).toMatch(/&:not\(\.visible\)\s*\{[^}]+pointer-events: none;/);
+    expect(motion).toContain('transition: transform var(--ps-motion-fast) ease-in;');
+    expect(motion).toContain('transition: transform var(--ps-motion-panel) var(--ps-motion-ease);');
   });
 });

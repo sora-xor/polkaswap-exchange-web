@@ -1,16 +1,5 @@
 <template>
   <wallet-base :title="headerTitle" show-back :reset-focus="hasResetFocus" @back="handleBack">
-    <template v-if="!selectedTransaction" #actions>
-      <s-button
-        v-if="!isXor"
-        type="action"
-        :tooltip="t('asset.remove')"
-        :aria-label="t('asset.remove')"
-        @click="handleRemoveAsset"
-      >
-        <s-icon name="basic-eye-24" size="28"></s-icon>
-      </s-button>
-    </template>
     <template v-if="!selectedTransaction">
       <s-card class="asset-details" primary>
         <div class="asset-details-container s-flex">
@@ -75,67 +64,77 @@
             <span>{{ t('assets.balance.xorFullyRestricted', { symbol: asset.symbol }) }}</span>
           </div>
           <div class="asset-details-actions">
-            <s-button
+            <wallet-asset-action
               v-for="operation in operations"
               :key="operation.type"
               :class="['asset-details-action', operation.type]"
-              :tooltip="getOperationTooltip(operation)"
+              :icon="operation.icon"
               :disabled="isOperationDisabled(operation.type)"
-              type="action"
-              size="medium"
-              rounded
-              primary
               :aria-label="getOperationTooltip(operation)"
               @click="handleOperation(operation.type)"
-            >
-              <s-icon :name="operation.icon" size="24"></s-icon>
-            </s-button>
+            />
 
-            <qr-code-scan-button primary size="medium" @change="parseQrCodeValue"></qr-code-scan-button>
+            <qr-code-scan-button @change="parseQrCodeValue">
+              <template #trigger="{ expanded }">
+                <wallet-asset-action
+                  icon="basic-scan-24"
+                  :aria-label="t('code.upload')"
+                  aria-haspopup="menu"
+                  :aria-expanded="expanded"
+                />
+              </template>
+            </qr-code-scan-button>
 
-            <s-button
-              type="action"
-              primary
-              rounded
-              :tooltip="t('code.receive')"
+            <wallet-asset-action
+              icon="finance-receive-show-QR-24"
               :aria-label="t('code.receive')"
               @click="receiveByQrCode(asset)"
-            >
-              <s-icon name="finance-receive-show-QR-24" size="24"></s-icon>
-            </s-button>
+            />
           </div>
-          <transition name="fadeHeight">
-            <div v-if="wasBalanceDetailsClicked" id="asset-balance-breakdown" class="asset-details-balance-info">
-              <template v-for="balanceGroup in balanceTypes">
-                <div
-                  v-for="balanceType in Array.isArray(balanceGroup) ? balanceGroup : [balanceGroup]"
-                  :key="balanceType"
-                  class="balance s-flex p4"
-                >
-                  <div :class="['balance-label', { 'balance-label--total': balanceType === BalanceType.Total }]">
-                    <template v-if="Array.isArray(balanceGroup)"> - </template>
-                    {{ t(`assets.balance.${balanceType}`) }}
+          <s-button
+            v-if="canHideAsset(asset.address)"
+            class="asset-details-hide"
+            type="link"
+            size="small"
+            @click="handleHideAsset"
+          >
+            <template #icon><icon-eye-off aria-hidden="true" width="18" height="18" /></template>
+            {{ t('asset.hide') }}
+          </s-button>
+          <transition v-if="!isNft" name="fadeHeight">
+            <div v-show="wasBalanceDetailsClicked" id="asset-balance-breakdown" class="asset-details-breakdown">
+              <div class="asset-details-balance-info">
+                <template v-for="balanceGroup in balanceTypes">
+                  <div
+                    v-for="balanceType in Array.isArray(balanceGroup) ? balanceGroup : [balanceGroup]"
+                    :key="balanceType"
+                    class="balance s-flex p4"
+                  >
+                    <div :class="['balance-label', { 'balance-label--total': balanceType === BalanceType.Total }]">
+                      <template v-if="Array.isArray(balanceGroup)"> - </template>
+                      {{ t(`assets.balance.${balanceType}`) }}
+                    </div>
+                    <formatted-amount-with-fiat-value
+                      value-can-be-hidden
+                      value-class="balance-value"
+                      :value="formatBalance(balanceType)"
+                      :font-size-rate="FontSizeRate.MEDIUM"
+                      :font-weight-rate="FontWeightRate.SMALL"
+                      :asset-symbol="asset.symbol"
+                      :fiat-value="getSafeFiatBalance(balanceType)"
+                      fiat-format-as-value
+                      with-left-shift
+                    ></formatted-amount-with-fiat-value>
                   </div>
-                  <formatted-amount-with-fiat-value
-                    value-can-be-hidden
-                    value-class="balance-value"
-                    :value="formatBalance(balanceType)"
-                    :font-size-rate="FontSizeRate.MEDIUM"
-                    :font-weight-rate="FontWeightRate.SMALL"
-                    :asset-symbol="asset.symbol"
-                    :fiat-value="getSafeFiatBalance(balanceType)"
-                    fiat-format-as-value
-                    with-left-shift
-                  ></formatted-amount-with-fiat-value>
-                </div>
-              </template>
+                </template>
+              </div>
             </div>
           </transition>
         </div>
       </s-card>
-      <div v-if="isNft" class="asset-details-nft-container">
-        <transition name="fadeHeight">
-          <div v-if="wasNftDetailsClicked" class="info-line-container">
+      <transition v-if="isNft" name="fadeHeight">
+        <div v-show="wasNftDetailsClicked" class="asset-details-nft-container">
+          <div class="info-line-container">
             <info-line :label="t('createToken.nft.supply.quantity')" :value="balance"></info-line>
             <info-line
               v-button
@@ -146,8 +145,8 @@
               @click.stop="handleCopyNftLink"
             ></info-line>
           </div>
-        </transition>
-      </div>
+        </div>
+      </transition>
     </template>
     <wallet-transaction-details v-else></wallet-transaction-details>
     <wallet-history v-show="!selectedTransaction" :asset="asset"></wallet-history>
@@ -155,7 +154,7 @@
 </template>
 
 <script lang="ts">
-import { XOR, BalanceType } from '@sora-substrate/sdk/build/assets/consts';
+import { XOR, BalanceType } from '@/lib/substrate/sdk/assets/consts';
 import { computed, onMounted, ref } from 'vue';
 
 import { getWalletCurrentParams, type WalletNavigationTarget } from '@/platform/wallet/navigation';
@@ -166,6 +165,8 @@ import { useOperations } from '../composables/useOperations';
 import { useQrCodeParser } from '../composables/useQrCodeParser';
 import { api } from '../api';
 import { useWalletStore } from '@/stores/wallet';
+import { IconEyeOff } from '@/lib/soramitsu-ui/components/icons';
+import { canHideAsset } from '@/stores/wallet/assetVisibility';
 
 import { RouteNames } from '../consts';
 import { Operations } from '../types/common';
@@ -178,13 +179,14 @@ import InfoLine from './InfoLine.vue';
 import NftDetails from './NftDetails.vue';
 import QrCodeScanButton from './QrCode/QrCodeScanButton.vue';
 import TokenLogo from './TokenLogo.vue';
+import WalletAssetAction from './WalletAssetAction.vue';
 import WalletBase from './WalletBase.vue';
 import WalletHistory from './WalletHistory.vue';
 import WalletTransactionDetails from './WalletTransactionDetails.vue';
 
 import type { WalletPermissions } from '../consts';
-import type { CodecString, AccountHistory, HistoryItem } from '@sora-substrate/sdk';
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { CodecString, AccountHistory, HistoryItem } from '@/lib/substrate/sdk';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
 interface Operation {
   type: Operations;
@@ -193,6 +195,8 @@ interface Operation {
 
 export default {
   components: {
+    IconEyeOff,
+    WalletAssetAction,
     WalletBase,
     FormattedAmount,
     FormattedAmountWithFiatValue,
@@ -377,8 +381,10 @@ export default {
     const handleClickDetailedBalance = (): void => {
       wasBalanceDetailsClicked.value = !wasBalanceDetailsClicked.value;
     };
-    const handleRemoveAsset = (): void => {
-      api.assets.removeAccountAsset(asset.value.address);
+    /** Hide only the selected row. Its balance must still contribute to total ownership. */
+    const handleHideAsset = (): void => {
+      if (!canHideAsset(asset.value.address)) return;
+      walletStore.setAssetHidden(asset.value.address, true);
       handleBack();
     };
 
@@ -425,7 +431,8 @@ export default {
       handleCopyNftLink,
       formatBalance,
       handleBack,
-      handleRemoveAsset,
+      canHideAsset,
+      handleHideAsset,
     };
   },
 };
@@ -443,7 +450,7 @@ export default {
   &-container {
     flex-direction: column;
     align-items: center;
-    @include fadeHeight;
+    container-type: inline-size;
     .formatted-amount--fiat-value {
       + .asset-details-actions {
         margin-top: #{$basic-spacing-small};
@@ -451,8 +458,12 @@ export default {
       }
     }
   }
+  &-breakdown {
+    width: 100%;
+    @include fadeHeight;
+  }
   &-nft-container {
-    @include fadeHeight(50px, 0.1s);
+    @include fadeHeight(0.1s);
   }
   &-balance-label {
     margin-top: var(--s-basic-spacing);
@@ -522,9 +533,11 @@ export default {
     border-radius: var(--s-border-radius-mini);
     background-color: var(--s-color-utility-body);
 
+    // Noir defines the warning fill and warning text as the same orange, so pair the outline with the
+    // contrast-checked warning text token instead.
     &--restricted {
-      background-color: var(--s-color-status-warning-background);
-      color: var(--s-color-status-warning);
+      box-shadow: inset 0 0 0 1px var(--s-color-status-warning);
+      color: var(--s-color-status-warning-text);
     }
 
     &__label {
@@ -542,8 +555,9 @@ export default {
     margin-top: $basic-spacing;
     padding: $basic-spacing $basic-spacing-medium;
     border-radius: var(--s-border-radius-mini);
-    background-color: var(--s-color-status-warning-background);
-    color: var(--s-color-status-warning);
+    background-color: var(--s-color-utility-body);
+    box-shadow: inset 0 0 0 1px var(--s-color-status-warning);
+    color: var(--s-color-status-warning-text);
     line-height: var(--s-line-height-medium);
 
     .s-icon-lock-16 {
@@ -552,17 +566,36 @@ export default {
       color: currentColor;
     }
   }
+  &-hide {
+    margin-top: $basic-spacing-medium;
+  }
   &-actions {
-    margin-top: #{$basic-spacing-medium};
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px 8px;
+    width: 100%;
+    margin-top: $basic-spacing-medium;
 
-    & > *:not(:first-child) {
-      margin-left: $basic-spacing;
+    & > * {
+      flex: 1 1 auto;
+      min-width: 44px;
+      max-width: 96px;
+    }
+
+    @container (max-width: 383px) {
+      flex-wrap: wrap;
+
+      & > * {
+        flex: 0 0 calc((100% - 16px) / 3);
+      }
+    }
+
+    :deep(.qr-code-dropdown) {
+      width: 100%;
+      justify-content: center;
     }
   }
-}
-
-.info-line-container {
-  @include fadeHeight;
 }
 </style>
 

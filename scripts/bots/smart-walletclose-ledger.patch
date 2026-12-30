@@ -1,0 +1,25 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -236,4 +236,5 @@
+ export interface QuantExecutionScenario {
+   cohortOffset?: (close: number) => number;
++  walletExit?: (q: { at: number; cash: bigint; lot: bigint; fee: bigint; out: bigint; hurdle: bigint }) => boolean;
+   advanceWatch?: (opening: ReturnType<typeof screenOpening>, xs: readonly bigint[], ts: readonly bigint[],
+     terms: Parameters<typeof screenOpening>[3]) => boolean;
+@@ -2833,5 +2834,9 @@
+         }
+         scenario?.observeReplacement?.({ at: quoteTime, raw: originalTarget, hurdle, credit: out, blocked: !!blocked, partial });
+-        if (blocked || out < hurdle) skippedQuotes++;
++        // Keep the signed minimum intact. Only the internal profit target may change.
++        const sessionExit = !blocked && !partial && !stressed && !split && !before && lot === tokens &&
++          lot > 0n && out > 0n && out < hurdle && protectedExit &&
++          scenario?.walletExit?.({ at: quoteTime, cash: xor, lot, fee, out, hurdle });
++        if (blocked || (out < hurdle && !sessionExit)) skippedQuotes++;
+         else if (lot > 0n && (defer(i, quoteTime, 'sell', lot, fee, out, book, protectedExit, hurdle, originalTarget) ||
+             scenario?.reserveOutput?.({ at: quoteTime, side: 'sell', input: lot, minimum: out, fee,
+@@ -2839,4 +2844,5 @@
+           skippedQuotes++;
+         else if (lot > 0n) {
++          if (sessionExit) stopBuying = true;
+           const result = clock ? yield* settleProduction(i, clock, stress, 'sell', lot, fee, out, initial.lot) : undefined;
+           if (!clock || result) {

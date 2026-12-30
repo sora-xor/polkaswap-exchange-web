@@ -22,14 +22,6 @@ const props = withDefaults(
      * */
     total?: number
     /**
-     * item count of each page, two-way bound
-     * */
-    pageSize?: number | null
-    /**
-     * current page number, two-way bound
-     * */
-    currentPage?: number
-    /**
      * options of item count per page
      * */
     pageSizes?: number[]
@@ -40,8 +32,6 @@ const props = withDefaults(
   }>(),
   {
     total: 0,
-    pageSize: null,
-    currentPage: 1,
     pageSizes: () => [10, 50, 100],
     sizesLabel: 'Rows per page',
   },
@@ -52,8 +42,10 @@ const emit = defineEmits<{
   (event: 'click:next', value: number): void
 }>()
 
+/** Current page number, two-way bound. */
 const currentModel = defineModel<number>('currentPage', { default: 1 })
 const current = usePassiveModel(currentModel)
+/** Number of items per page, two-way bound. */
 const sizeModel = defineModel<number | null>('pageSize', { default: null })
 const size = usePassiveModel(sizeModel)
 const numericSize = computed({
@@ -206,26 +198,40 @@ function handlePrevClick() {
 </script>
 
 <template>
-  <div ref="pagination" class="s-pagination flex flex-wrap justify-between flex-row-reverse" data-testid="pagination">
+  <div
+    ref="pagination"
+    class="s-pagination flex flex-wrap justify-between flex-row-reverse"
+    data-testid="pagination"
+  >
     <div
       class="order-last flex"
       :class="{
         'basis-full justify-center mt-16px': shouldWrap,
       }"
     >
-      <div ref="paginationLeftPanel" class="flex">
+      <div
+        ref="paginationLeftPanel"
+        class="flex"
+      >
         <div class="s-pagination__sizes whitespace-nowrap mr-24px flex items-center">
           <div class="s-pagination__sizes-label sora-tpg-p4 mr-8px">
             {{ sizesLabel }}
           </div>
-          <SDropdown v-model="numericSize" size="sm" :options="sizeOptions" />
+          <SDropdown
+            v-model="numericSize"
+            size="sm"
+            :options="sizeOptions"
+          />
         </div>
 
         <div
           class="s-pagination__count whitespace-nowrap sora-tpg-p4 flex items-center"
           data-testid="pagination-progress"
         >
-          <slot name="progress" v-bind="{ firstItemNum, lastItemNum, total }">
+          <slot
+            name="progress"
+            v-bind="{ firstItemNum, lastItemNum, total }"
+          >
             {{ firstItemNum }}—{{ lastItemNum }} of {{ total }}
           </slot>
         </div>
@@ -238,9 +244,15 @@ function handlePrevClick() {
         'basis-full justify-center': shouldWrap,
       }"
     >
-      <div ref="paginationRightPanel" class="flex">
+      <div
+        ref="paginationRightPanel"
+        class="flex"
+      >
         <div class="s-pagination__pages flex items-center">
-          <template v-for="pageButton in pageButtons" :key="pageButton">
+          <template
+            v-for="pageButton in pageButtons"
+            :key="pageButton"
+          >
             <button
               class="s-pagination__button flex justify-center min-w-24px sora-tpg-h7"
               :class="{
@@ -255,12 +267,22 @@ function handlePrevClick() {
               @blur="toggleJumpButtonHover(pageButton, false)"
             >
               <template v-if="pageButton === 'jumpPrev'">
-                <IconChevronsLeft16 v-if="isJumpPrevButtonHovered" class="s-pagination__button-icon" />
-                <template v-else> … </template>
+                <IconChevronsLeft16
+                  v-if="isJumpPrevButtonHovered"
+                  class="s-pagination__button-icon"
+                />
+                <template v-else>
+                  …
+                </template>
               </template>
               <template v-else-if="pageButton === 'jumpNext'">
-                <IconChevronsRight16 v-if="isJumpNextButtonHovered" class="s-pagination__button-icon" />
-                <template v-else> … </template>
+                <IconChevronsRight16
+                  v-if="isJumpNextButtonHovered"
+                  class="s-pagination__button-icon"
+                />
+                <template v-else>
+                  …
+                </template>
               </template>
               <template v-else>
                 {{ pageButton }}

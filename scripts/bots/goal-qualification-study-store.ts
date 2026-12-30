@@ -37,6 +37,11 @@ const DAY = 86_400_000;
 const SHA = /^[0-9a-f]{64}$/;
 const SMALL_BYTES = 1024 * 1024;
 const EVIDENCE_BYTES = 32 * 1024 * 1024;
+const RAW_ENVELOPE_BYTES = 1024;
+const RAW_MAX_NODES = 800_000;
+const RAW_MAX_DEPTH = 24;
+const RAW_READ_BATCH = 4;
+const SMALL_RECEIPT_BYTES = 64 * 1024;
 type SelectionInput = Readonly<Omit<GoalQualificationSelection, 'sealSha256' | 'kind'>>;
 export interface GoalStudyEvidenceReceipt {
   name: string;
@@ -46,6 +51,13 @@ export interface GoalStudyEvidenceReceipt {
 export interface GoalStudyEvidenceSink {
   /** Request-scoped write-once storage; the returned digest covers the caller's exact detached own-data value. */
   retainEvidence(name: string, value: unknown): Promise<Readonly<GoalStudyEvidenceReceipt>>;
+  /** Prepare two private files together, publishing the second only after the first is durable. */
+  retainEvidencePair?(
+    firstName: string,
+    first: unknown,
+    secondName: string,
+    second: unknown
+  ): Promise<readonly [Readonly<GoalStudyEvidenceReceipt>, Readonly<GoalStudyEvidenceReceipt>]>;
 }
 type Producer = (
   request: Readonly<GoalQualificationEvaluationRequest>,
@@ -132,11 +144,13 @@ function snapshot<T>(value: T, maximumBytes = SMALL_BYTES): T {
   return freeze(JSON.parse(text) as T);
 }
 /** Preserve the checked canonical bytes beside detached frozen raw data; never trust caller serialization. */
-function rawSnapshotWithCanonical<T>(value: T, maximumBytes: number): { value: T; canonicalText: string } {
+function rawSnapshotWithCanonical<T>(value: T, maximumBytes: number) {
   let nodes = 0,
+    deepest = 0,
     stringBytes = 0;
   const visit = (item: unknown, depth: number): unknown => {
-    check(++nodes <= 800000 && depth <= 24, 'raw-structure-limit');
+    check(++nodes <= RAW_MAX_NODES && depth <= RAW_MAX_DEPTH, 'raw-structure-limit');
+    if (depth > deepest) deepest = depth;
     if (item === null || typeof item === 'boolean') return item;
     if (typeof item === 'number') {
       check(Number.isSafeInteger(item), 'raw-number');
@@ -175,13 +189,35 @@ function rawSnapshotWithCanonical<T>(value: T, maximumBytes: number): { value: T
   const result = visit(value, 0) as T,
     canonicalText = canonical(result);
   check(Buffer.byteLength(canonicalText) <= maximumBytes, 'record-too-large');
-  return { value: result, canonicalText };
+  return { value: result, canonicalText, nodes, deepest, stringBytes };
 }
-/** Raw RPC metadata may exceed the qualification digest's 100k per-string cap; it remains bounded own-data. */
-function rawSnapshot<T>(value: T, maximumBytes: number): T {
-  return rawSnapshotWithCanonical(value, maximumBytes).value;
+/** Reuse the validated payload bytes and account for the enclosing object and its four string fields. */
+function rawEnvelope(
+  requestSha256: string,
+  name: string,
+  sha256: string,
+  payload: ReturnType<typeof rawSnapshotWithCanonical>
+) {
+  const header = { kind: 'goal-study-raw-evidence-v1', name, requestSha256, sha256 };
+  // "value" sorts last. Only the detached payload's own canonical encoder supplies this JSON fragment.
+  const text = `${canonical(header).slice(0, -1)},"value":${payload.canonicalText}}`;
+  const bytes = Buffer.byteLength(text);
+  const strings = Object.values(header);
+  const { nodes, deepest, stringBytes } = payload;
+  return {
+    bytes,
+    /** Apply wrapper limits at publication, after reservation and before opening a temporary file. */
+    encode() {
+      check(nodes + strings.length + 1 <= RAW_MAX_NODES && deepest + 1 <= RAW_MAX_DEPTH, 'raw-structure-limit');
+      check(
+        strings.reduce((sum, item) => sum + Buffer.byteLength(item), stringBytes) <= EVIDENCE_BYTES,
+        'raw-string-limit'
+      );
+      check(bytes <= EVIDENCE_BYTES, 'record-too-large');
+      return text;
+    },
+  };
 }
-const rawDigest = (ownValue: unknown) => createHash('sha256').update(canonical(ownValue), 'utf8').digest('hex');
 function fields(value: object, expected: readonly string[]): void {
   check(
     Object.keys(value).length === expected.length && expected.every((key) => Object.hasOwn(value, key)),
@@ -222,13 +258,9 @@ async function ensureDirectory(directory: string): Promise<void> {
 async function writeOnce(
   directory: string,
   name: string,
-  value: unknown,
-  maximumBytes = SMALL_BYTES,
-  raw = false
-): Promise<void> {
-  const canonicalText = raw
-    ? rawSnapshotWithCanonical(value, maximumBytes).canonicalText
-    : canonical(snapshot(value, maximumBytes));
+  canonicalText: string,
+  mayPublish?: Promise<boolean>
+): Promise<boolean> {
   const body = `${canonicalText}\n`;
   const temporary = join(directory, `.pending-${randomUUID()}`);
   const handle = await open(temporary, 'wx', 0o600);
@@ -238,23 +270,29 @@ async function writeOnce(
   } finally {
     await handle.close();
   }
+  // A cancelled projection still needs cleanup. Only filesystem failures poison the store.
+  const publish = !mayPublish || (await mayPublish);
+  let linkFailure: { reason: unknown } | undefined;
   try {
-    await link(temporary, join(directory, name));
-  } finally {
-    let unlinkFailure: { reason: unknown } | undefined;
-    try {
-      await unlink(temporary);
-    } catch (reason) {
-      unlinkFailure = { reason };
-    }
-    // The final name and temporary-name removal become durable together before success.
-    try {
-      await syncDirectory(directory);
-    } catch (reason) {
-      if (!unlinkFailure) throw reason;
-    }
-    if (unlinkFailure) throw unlinkFailure.reason;
+    if (publish) await link(temporary, join(directory, name));
+  } catch (reason) {
+    linkFailure = { reason };
   }
+  // Always attempt both cleanup steps. The first cleanup failure takes precedence over a failed link.
+  let cleanupFailure: { reason: unknown } | undefined;
+  try {
+    await unlink(temporary);
+  } catch (reason) {
+    cleanupFailure = { reason };
+  }
+  try {
+    await syncDirectory(directory);
+  } catch (reason) {
+    cleanupFailure ??= { reason };
+  }
+  const failure = cleanupFailure ?? linkFailure;
+  if (failure) throw failure.reason;
+  return publish;
 }
 /** No symlink following, unbounded reads or automatic repair of malformed durable records. */
 async function readRecord<T>(
@@ -273,27 +311,52 @@ async function readRecord<T>(
   try {
     const info = await handle.stat();
     check(info.isFile() && info.size > 0 && info.size <= maximumBytes + 1, 'invalid-record-size');
-    const chunks: Buffer[] = [];
+    // Keep a spare byte for the EOF probe, even when the file is exactly at the limit.
+    const buffer = Buffer.alloc(info.size + 1);
     let length = 0;
     for (;;) {
-      const buffer = Buffer.alloc(64 * 1024);
-      const { bytesRead } = await handle.read(buffer, 0, buffer.length, null);
+      const { bytesRead } = await handle.read(buffer, length, Math.min(64 * 1024, buffer.length - length), null);
       if (!bytesRead) break;
       length += bytesRead;
-      check(length <= maximumBytes + 1, 'record-too-large');
-      chunks.push(buffer.subarray(0, bytesRead));
+      check(length <= info.size, 'record-too-large');
     }
-    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks));
+    check(length === info.size, 'incomplete-record');
+    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(buffer.subarray(0, length));
     check(text.endsWith('\n'), 'incomplete-record');
     const parsed = JSON.parse(text) as T,
-      value = raw ? rawSnapshot(parsed, maximumBytes) : copyGoalQualificationOwnData(parsed);
-    const serialized = canonical(value);
-    if (!raw) check(Buffer.byteLength(serialized) <= maximumBytes, 'record-too-large');
+      retained = raw ? rawSnapshotWithCanonical(parsed, maximumBytes) : undefined,
+      value = retained ? retained.value : copyGoalQualificationOwnData(parsed);
+    const serialized = retained ? retained.canonicalText : canonical(value);
+    if (!retained) check(Buffer.byteLength(serialized) <= maximumBytes, 'record-too-large');
     check(text === `${serialized}\n`, 'noncanonical-record');
     return value;
   } finally {
     await handle.close();
   }
+}
+/** Reopen each raw file and authenticate its complete envelope and detached payload on every replay. */
+async function verifyRawReceipt(directory: string, id: string, receipt: GoalStudyEvidenceReceipt): Promise<void> {
+  // The writer reserves 1 KiB for the envelope. A forged small receipt cannot trigger a 32 MiB read.
+  const limit = Math.min(EVIDENCE_BYTES, receipt.bytes + RAW_ENVELOPE_BYTES);
+  const raw = await readRecord<{
+    kind: string;
+    requestSha256: string;
+    name: string;
+    sha256: string;
+    value: unknown;
+  }>(directory, `${receipt.name}.json`, limit, true);
+  check(raw, 'raw-evidence-missing');
+  fields(raw, ['kind', 'requestSha256', 'name', 'sha256', 'value']);
+  const text = canonical(raw.value);
+  check(
+    raw.kind === 'goal-study-raw-evidence-v1' &&
+      raw.requestSha256 === id &&
+      raw.name === receipt.name &&
+      raw.sha256 === receipt.sha256 &&
+      createHash('sha256').update(text, 'utf8').digest('hex') === receipt.sha256 &&
+      Buffer.byteLength(text) === receipt.bytes,
+    'raw-evidence-corrupt'
+  );
 }
 function readPlan(
   input: Readonly<GoalQualificationPlan>,
@@ -531,7 +594,7 @@ async function openStudyStore(
     }
   } else await ensureDirectory(input.directory);
   const owner = snapshot({ kind: 'goal-study-owner-v1', pid: process.pid, token: randomUUID() });
-  await writeOnce(input.directory, 'owner.json', owner);
+  await writeOnce(input.directory, 'owner.json', canonical(owner));
   let closed = false,
     active = false,
     ioFailed = false;
@@ -563,14 +626,21 @@ async function openStudyStore(
       finish();
     }
   }
-  async function persist(directory: string, name: string, value: unknown, maximumBytes = SMALL_BYTES, raw = false) {
+  /** Encoding and I/O failures both prevent further publication in this store. */
+  async function publish(directory: string, name: string, encode: () => string, mayPublish?: Promise<boolean>) {
     check(!readOnly, 'read-only-study');
+    let published: boolean;
     try {
-      await writeOnce(directory, name, value, maximumBytes, raw);
+      published = await writeOnce(directory, name, encode(), mayPublish);
     } catch (error) {
       ioFailed = true;
       throw error;
     }
+    check(published, 'evidence-retention-failed');
+  }
+  /** Ordinary journal records retain their own-data validation and independent byte cap. */
+  function persist(directory: string, name: string, value: unknown, maximumBytes = SMALL_BYTES) {
+    return publish(directory, name, () => canonical(snapshot(value, maximumBytes)));
   }
   /** Verify the unchanged parent and the original exclusive claim on every lineage-sensitive operation. */
   async function continuationParent() {
@@ -906,8 +976,10 @@ async function openStudyStore(
     for (const receipt of value.rawEvidence) {
       fields(receipt, ['name', 'sha256', 'bytes']);
       check(
-        /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(receipt.name) &&
+        typeof receipt.name === 'string' &&
+          /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(receipt.name) &&
           receipt.name > previousName &&
+          typeof receipt.sha256 === 'string' &&
           SHA.test(receipt.sha256) &&
           Number.isSafeInteger(receipt.bytes) &&
           receipt.bytes > 0 &&
@@ -917,24 +989,23 @@ async function openStudyStore(
       previousName = receipt.name;
       rawBytes += receipt.bytes;
       check(rawBytes <= 512 * 1024 * 1024 && names.has(`${receipt.name}.json`), 'raw-byte-limit');
-      const raw = await readRecord<{
-        kind: string;
-        requestSha256: string;
-        name: string;
-        sha256: string;
-        value: unknown;
-      }>(rawDirectory, `${receipt.name}.json`, EVIDENCE_BYTES, true);
-      check(raw, 'raw-evidence-missing');
-      fields(raw, ['kind', 'requestSha256', 'name', 'sha256', 'value']);
-      check(
-        raw.kind === 'goal-study-raw-evidence-v1' &&
-          raw.requestSha256 === id &&
-          raw.name === receipt.name &&
-          raw.sha256 === receipt.sha256 &&
-          rawDigest(raw.value) === receipt.sha256 &&
-          Buffer.byteLength(canonical(raw.value)) === receipt.bytes,
-        'raw-evidence-corrupt'
-      );
+    }
+    // Only overlap small, independent records. Drain every open handle before reporting the first
+    // failure in manifest order or allowing disposal to release the store's ownership.
+    for (let start = 0; start < value.rawEvidence.length;) {
+      let end = start + 1;
+      if (value.rawEvidence[start].bytes <= SMALL_RECEIPT_BYTES) {
+        while (
+          end < value.rawEvidence.length &&
+          end < start + RAW_READ_BATCH &&
+          value.rawEvidence[end].bytes <= SMALL_RECEIPT_BYTES
+        )
+          end++;
+      }
+      const batch = value.rawEvidence.slice(start, end);
+      const results = await Promise.allSettled(batch.map((receipt) => verifyRawReceipt(rawDirectory, id, receipt)));
+      for (const result of results) if (result.status === 'rejected') throw result.reason;
+      start = end;
     }
     checkEvidenceBinding(request, value.evidence, protocol);
     return value;
@@ -1177,63 +1248,70 @@ async function openStudyStore(
         const rawEvidence: GoalStudyEvidenceReceipt[] = [],
           rawNames = new Set<string>();
         const rawWrites: Promise<Readonly<GoalStudyEvidenceReceipt>>[] = [];
-        const sink: GoalStudyEvidenceSink = Object.freeze({
-          retainEvidence(name: string, value: unknown) {
-            let ownValue: unknown, receipt: GoalStudyEvidenceReceipt;
-            let envelope: Readonly<{
-              kind: 'goal-study-raw-evidence-v1';
-              requestSha256: string;
-              name: string;
-              sha256: string;
-              value: unknown;
-            }>;
-            try {
-              check(sinkOpen && !closed && !ioFailed, 'evidence-sink-closed');
-              check(
-                typeof name === 'string' &&
-                  /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name) &&
-                  !rawNames.has(name) &&
-                  rawNames.size < 16000,
-                'evidence-name'
-              );
-              const retained = rawSnapshotWithCanonical(value, EVIDENCE_BYTES - 1024);
-              ownValue = retained.value;
-              receipt = {
-                name,
-                sha256: createHash('sha256').update(retained.canonicalText, 'utf8').digest('hex'),
-                bytes: Buffer.byteLength(retained.canonicalText),
-              };
-              check(rawBytes + receipt.bytes <= 512 * 1024 * 1024, 'raw-byte-limit');
-              envelope = Object.freeze({
-                kind: 'goal-study-raw-evidence-v1',
-                requestSha256: id,
-                name,
-                sha256: receipt.sha256,
-                value: ownValue,
-              });
-              if (maximumRawEvidenceBytesPerEpisode !== undefined) {
-                const fileBytes = Buffer.byteLength(canonical(envelope)) + 1;
-                check(rawFileBytes + fileBytes <= maximumRawEvidenceBytesPerEpisode, 'raw-file-byte-limit');
-                // Reserve before the first await so concurrent writes share the same finite allowance.
-                rawFileBytes += fileBytes;
-              }
-              rawNames.add(name);
-              rawBytes += receipt.bytes;
-            } catch (error) {
-              sinkFailed = true;
-              return Promise.reject(error);
+        /** Reserve a detached payload before starting any I/O. Only this sink creates publication dependencies. */
+        const retain = (name: string, value: unknown, mayPublish?: Promise<boolean>) => {
+          let receipt: GoalStudyEvidenceReceipt, envelope: ReturnType<typeof rawEnvelope>;
+          try {
+            check(sinkOpen && !closed && !ioFailed, 'evidence-sink-closed');
+            check(
+              typeof name === 'string' &&
+                /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name) &&
+                !rawNames.has(name) &&
+                rawNames.size < 16000,
+              'evidence-name'
+            );
+            const retained = rawSnapshotWithCanonical(value, EVIDENCE_BYTES - RAW_ENVELOPE_BYTES);
+            receipt = {
+              name,
+              sha256: createHash('sha256').update(retained.canonicalText, 'utf8').digest('hex'),
+              bytes: Buffer.byteLength(retained.canonicalText),
+            };
+            check(rawBytes + receipt.bytes <= 512 * 1024 * 1024, 'raw-byte-limit');
+            envelope = rawEnvelope(id, name, receipt.sha256, retained);
+            if (maximumRawEvidenceBytesPerEpisode !== undefined) {
+              const fileBytes = envelope.bytes + 1;
+              check(rawFileBytes + fileBytes <= maximumRawEvidenceBytesPerEpisode, 'raw-file-byte-limit');
+              // Reserve before the first await so concurrent writes share the same finite allowance.
+              rawFileBytes += fileBytes;
             }
-            const pending = (async () => {
-              await persist(rawDirectory, `${name}.json`, envelope, EVIDENCE_BYTES, true);
-              rawEvidence.push(receipt);
-              check(!closed, 'evidence-sink-closed');
-              return snapshot(receipt);
-            })();
-            rawWrites.push(pending);
-            void pending.catch(() => {
+            rawNames.add(name);
+            rawBytes += receipt.bytes;
+          } catch (error) {
+            sinkFailed = true;
+            return Promise.reject(error);
+          }
+          const pending = (async () => {
+            await publish(rawDirectory, `${name}.json`, envelope.encode, mayPublish);
+            rawEvidence.push(receipt);
+            check(!closed, 'evidence-sink-closed');
+            return snapshot(receipt);
+          })();
+          rawWrites.push(pending);
+          void pending.catch(() => {
+            sinkFailed = true;
+          });
+          return pending;
+        };
+        const sink: GoalStudyEvidenceSink = Object.freeze({
+          retainEvidence: (name: string, value: unknown) => retain(name, value),
+          retainEvidencePair(firstName: string, first: unknown, secondName: string, second: unknown) {
+            const raw = retain(firstName, first);
+            const mayPublish = raw.then(
+              () => !closed && !ioFailed,
+              () => false
+            );
+            const projection = sinkFailed ? undefined : retain(secondName, second, mayPublish);
+            const pair = Promise.allSettled([raw, projection]).then(([a, b]) => {
+              if (a.status === 'rejected') throw a.reason;
+              if (b.status === 'rejected') throw b.reason;
+              check(b.value, 'evidence-retention-failed');
+              return [a.value, b.value] as const;
+            });
+            // The producer may terminate before it awaits the two receipts.
+            void pair.catch(() => {
               sinkFailed = true;
             });
-            return pending;
+            return pair;
           },
         });
         try {

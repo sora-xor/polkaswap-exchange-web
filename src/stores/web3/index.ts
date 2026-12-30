@@ -1,13 +1,15 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { defineStore, type Pinia } from 'pinia';
-import { BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { SubNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
+import type { Raw } from 'vue';
+import { BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
 
 import type { AppWallet } from '@/consts';
 import { api as soraApi } from '@/lib/soraneo-wallet/src/api';
 import * as accountUtils from '@/lib/soraneo-wallet/src/util/account';
 import { EVM_NETWORKS, KnownEthBridgeAsset, SmartContracts, SmartContractType } from '@/consts/evm';
 import { SUB_NETWORKS } from '@/consts/sub';
+import { createCachedImport } from '@/shared/asyncImport';
 import { useWalletStore } from '@/stores/wallet';
 import web3Mutations from '@/stores/web3/mutations';
 import { initialState as createInitialWeb3State } from '@/stores/web3/state';
@@ -24,16 +26,14 @@ import {
   getProvidersList,
 } from '@/utils/connection/evm/providers';
 
-import type { EvmNetwork } from '@sora-substrate/sdk/build/bridgeProxy/evm/types';
-import type { SubNetwork } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
-import type { BridgeNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/types';
+import type { EvmNetwork } from '@/lib/substrate/sdk/bridgeProxy/evm/types';
+import type { SubNetwork } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
+import type { BridgeNetworkId } from '@/lib/substrate/sdk/bridgeProxy/types';
 
 type ExternalNetworkSelection = {
   id: BridgeNetworkId | SubNetwork;
   type: BridgeNetworkType;
 };
-type EthersUtilModule = typeof import('@/utils/ethers-util');
-type SubNetworksConnectorModule = typeof import('@/utils/bridge/sub/classes/adapter');
 const ASSET_NOT_REGISTERED_ERROR = 'Asset is not registered';
 
 type EvmProviderDiscoverySubscription = {
@@ -41,8 +41,10 @@ type EvmProviderDiscoverySubscription = {
   unsubscribe: VoidFunction;
 };
 
-type SubNetworkConnectionStore = Web3State & {
-  $pinia: Pinia;
+// Legacy consumers can supply a Pinia instance. Otherwise useStore resolves the active Pinia.
+type ScopedWeb3State = Web3State & { readonly $pinia?: Raw<Pinia> };
+
+type SubNetworkConnectionStore = ScopedWeb3State & {
   selectedNetworkData: Nullable<NetworkData>;
 };
 
@@ -184,35 +186,19 @@ const buildSelectedNetwork = (
   return networks[networkSelected]?.data ?? null;
 };
 
-const getAssetsStore = async (pinia: Pinia): Promise<ReturnType<typeof import('@/stores/assets').useAssetsStore>> => {
+const getAssetsStore = async (pinia?: Pinia): Promise<ReturnType<typeof import('@/stores/assets').useAssetsStore>> => {
   const { useAssetsStore } = await import('@/stores/assets');
   return useAssetsStore(pinia);
 };
 
-const getBridgeStore = async (pinia: Pinia): Promise<ReturnType<typeof import('@/stores/bridge').useBridgeStore>> => {
+const getBridgeStore = async (pinia?: Pinia): Promise<ReturnType<typeof import('@/stores/bridge').useBridgeStore>> => {
   const { useBridgeStore } = await import('@/stores/bridge');
   return useBridgeStore(pinia);
 };
 
-let ethersUtilModulePromise: Promise<EthersUtilModule> | null = null;
-let subNetworksConnectorModulePromise: Promise<SubNetworksConnectorModule> | null = null;
-
-/**
- * Loads EVM provider helpers only for bridge flows. Pulling `ethers` into the
- * base web3 store makes the app shell pay for EVM code before any bridge UI is used.
- */
-const loadEthersUtil = (): Promise<EthersUtilModule> => {
-  ethersUtilModulePromise ??= import('@/utils/ethers-util');
-  return ethersUtilModulePromise;
-};
-
-/**
- * Loads Substrate bridge adapter code only after bridge app metadata is needed.
- */
-const loadSubNetworksConnector = (): Promise<SubNetworksConnectorModule> => {
-  subNetworksConnectorModulePromise ??= import('@/utils/bridge/sub/classes/adapter');
-  return subNetworksConnectorModulePromise;
-};
+// Keep provider and adapter code out of the shell until a bridge flow needs it.
+const loadEthersUtil = createCachedImport(() => import('@/utils/ethers-util'));
+const loadSubNetworksConnector = createCachedImport(() => import('@/utils/bridge/sub/classes/adapter'));
 
 /**
  * Persists the bridge network choice behind the lazy EVM utility boundary.
@@ -227,12 +213,12 @@ const persistExternalNetworkSelection = async (
   ethersUtil.storeSelectedNetwork(networkId);
 };
 
-const resolveBridgeConnector = async (pinia: Pinia): Promise<Nullable<SubNetworksConnector>> => {
+const resolveBridgeConnector = async (pinia?: Pinia): Promise<Nullable<SubNetworksConnector>> => {
   const bridgeStore = await getBridgeStore(pinia);
   return bridgeStore.subBridgeConnector ?? null;
 };
 
-const resolveAutoselectedBridgeAssetAddress = async (pinia: Pinia): Promise<Nullable<string>> => {
+const resolveAutoselectedBridgeAssetAddress = async (pinia?: Pinia): Promise<Nullable<string>> => {
   const bridgeStore = await getBridgeStore(pinia);
   return bridgeStore.autoselectedAssetAddress ?? null;
 };
@@ -384,7 +370,7 @@ const connectSubNetwork = async (store: SubNetworkConnectionStore): Promise<void
   }
 };
 
-const updateProvidedEvmNetwork = async (store: Web3State & { $pinia: Pinia }, evmNetworkId?: number): Promise<void> => {
+const updateProvidedEvmNetwork = async (store: ScopedWeb3State, evmNetworkId?: number): Promise<void> => {
   let evmNetwork = evmNetworkId;
 
   if (evmNetwork == null) {
@@ -398,8 +384,7 @@ const updateProvidedEvmNetwork = async (store: Web3State & { $pinia: Pinia }, ev
 };
 
 const subscribeOnEvm = async (
-  store: Web3State & {
-    $pinia: Pinia;
+  store: ScopedWeb3State & {
     resetEvmProviderConnection: () => Promise<void>;
   }
 ): Promise<void> => {
@@ -430,7 +415,7 @@ const subscribeOnEvm = async (
   web3Mutations.setEvmProviderSubscription(store, subscription);
 };
 
-const autoselectBridgeAsset = async (pinia: Pinia): Promise<void> => {
+const autoselectBridgeAsset = async (pinia?: Pinia): Promise<void> => {
   const assetAddress = await resolveAutoselectedBridgeAssetAddress(pinia);
 
   if (assetAddress) {
@@ -445,7 +430,7 @@ const autoselectBridgeAsset = async (pinia: Pinia): Promise<void> => {
  * root-store module stays mounted only for old compatibility consumers.
  */
 export const useWeb3Store = defineStore('web3-legacy', {
-  state: (): Web3State => cloneWeb3State(),
+  state: (): ScopedWeb3State => cloneWeb3State(),
   getters: {
     selectedNetworkData(state): Nullable<NetworkData> {
       return buildSelectedNetwork(state, this.availableNetworks);
@@ -574,7 +559,7 @@ export const useWeb3Store = defineStore('web3-legacy', {
      * serialized and an already-attached adapter is retained.
      */
     async connectSelectedSubNetwork(): Promise<void> {
-      await connectSubNetwork(this as typeof this & SubNetworkConnectionStore);
+      await connectSubNetwork(this);
     },
     async disconnectExternalNetwork(): Promise<void> {
       const connector = await resolveBridgeConnector(this.$pinia);
@@ -626,10 +611,8 @@ export const useWeb3Store = defineStore('web3-legacy', {
         if (address && this.evmProviderLoading?.uuid === provider.uuid) {
           web3Mutations.setEvmAddress(this, address);
           web3Mutations.setEvmProvider(this, provider);
-          await updateProvidedEvmNetwork(this as typeof this & { $pinia: Pinia });
-          await subscribeOnEvm(
-            this as typeof this & { $pinia: Pinia; resetEvmProviderConnection: () => Promise<void> }
-          );
+          await updateProvidedEvmNetwork(this);
+          await subscribeOnEvm(this);
         }
       } finally {
         web3Mutations.setEvmProviderLoading(this);
@@ -723,6 +706,7 @@ export const useWeb3Store = defineStore('web3-legacy', {
         await Promise.allSettled([this.connectSelectedSubNetwork()]);
       }
     },
+    /** Restore only enabled catalog entries, using their typed IDs for bridge history. */
     async restoreSelectedNetwork(): Promise<void> {
       const { default: ethersUtil } = await loadEthersUtil();
       const rawType = ethersUtil.getSelectedBridgeType();
@@ -733,10 +717,11 @@ export const useWeb3Store = defineStore('web3-legacy', {
       const id = ethersUtil.getSelectedNetwork();
 
       if (type && id !== null && id !== undefined) {
-        const networkData = this.availableNetworks?.[type]?.[id];
+        const networks = this.availableNetworks[type];
+        const network = Object.hasOwn(networks, id) ? networks[id] : undefined;
 
-        if (!!networkData && !networkData.disabled) {
-          await this.selectExternalNetwork({ id, type });
+        if (network && !network.disabled) {
+          await this.selectExternalNetwork({ id: network.data.id, type });
           return;
         }
       }

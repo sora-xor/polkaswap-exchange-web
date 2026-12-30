@@ -49,7 +49,7 @@ its most recent build.
 Validation:
 
 ```sh
-node .yarn/releases/yarn-4.10.3.cjs test:unit tests/unit/features/bot-trading/archive-history.spec.ts tests/unit/features/bot-trading/archive-history-data.spec.ts tests/unit/scripts/bots/extract-archive-history.spec.ts
+node .yarn/releases/yarn-4.18.1.cjs test:unit tests/unit/features/bot-trading/archive-history.spec.ts tests/unit/features/bot-trading/archive-history-data.spec.ts tests/unit/scripts/bots/extract-archive-history.spec.ts
 ```
 
 The data test validates all shipped observations and precise XOR/VAL, reverse,

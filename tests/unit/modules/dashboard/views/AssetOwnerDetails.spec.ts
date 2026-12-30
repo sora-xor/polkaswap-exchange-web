@@ -1,303 +1,182 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { createPinia, setActivePinia } from 'pinia';
-import { ref } from 'vue';
-import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { nextTick, ref } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AssetOwnerDetails from '@/features/dashboard/pages/AssetOwnerDetailsPage.vue';
 import type { OwnedAsset } from '@/features/dashboard/types';
 
-vi.mock('@/components/shared/Widget/SupplyChart.vue', () => ({
-  __esModule: true,
-  __isTeleport: false,
-  default: { template: '<div />' },
-}));
+const balanceSubscribe = vi.fn((emit: (value: { transferable: string }) => void) => ({ emit, unsubscribe: vi.fn() }));
+const supplySubscribe = vi.fn((emit: (value: string) => void) => ({ emit, unsubscribe: vi.fn() }));
+const assets = ref<OwnedAsset[]>([]);
+const loggedIn = ref(true);
+const address = ref('account-1');
+const push = vi.fn();
+const back = vi.fn();
 
-vi.mock('@/components/shared/Widget/PriceChartWidget.vue', () => ({
-  __esModule: true,
-  __isTeleport: false,
-  default: { template: '<div />' },
-}));
-const balanceSubscribe = vi.fn((callback: (value: { transferable: string }) => void) => {
-  callback({ transferable: '100' });
-  return { unsubscribe: vi.fn() };
-});
-const supplySubscribe = vi.fn((callback: (value: { toString: () => string }) => void) => {
-  callback({ toString: () => '200' });
-  return { unsubscribe: vi.fn() };
-});
-
-const assetsRef = ref<OwnedAsset[]>([]);
-const loggedInRef = ref(true);
-const addressRef = ref('account-1');
-const screenBreakpointClassRef = ref('desktop');
-const routerPushMock = vi.fn();
-const routerBackMock = vi.fn();
-const startSubscriptionHandlers: Array<(() => Promise<void> | void) | undefined> = [];
-const resetSubscriptionHandlers: Array<(() => Promise<void> | void) | undefined> = [];
-const updateSubscriptionsMock = vi.fn(async () => {
-  for (const handler of startSubscriptionHandlers) {
-    await handler?.();
-  }
-});
-const resetSubscriptionsMock = vi.fn(async () => {
-  for (const handler of resetSubscriptionHandlers) {
-    await handler?.();
-  }
-});
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
+vi.mock('@/lib/soraneo-wallet/src/api', async () => {
   const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      TokenLogo: { template: '<div />' },
-      FormattedAmount: { template: '<div />' },
-      TokenAddress: { template: '<div />' },
-    },
-    POLKASWAP_TYPES: {
-      SnapshotTypes: {},
-    },
-    WALLET_CONSTS: {
-      TokenTabs: {
-        Token: 'token',
-        NonFungibleToken: 'nft',
-      },
-      IndexerType: {
-        POLKASWAP: 'POLKASWAP',
-      },
-    },
+  const { api } = createWalletMock();
+  return {
     api: {
-      assets: {
-        getAssetBalanceObservable: vi.fn(() => ({ subscribe: balanceSubscribe })),
-      },
-      apiRx: {
-        query: {
-          tokens: {
-            totalIssuance: vi.fn(() => ({ subscribe: supplySubscribe })),
-          },
-        },
-      },
+      ...api,
+      assets: { ...api.assets, getAssetBalanceObservable: () => ({ subscribe: balanceSubscribe }) },
+      apiRx: { query: { tokens: { totalIssuance: () => ({ subscribe: supplySubscribe }) } } },
     },
-  });
+  };
 });
-
-vi.mock('@/composables/useLoading', () => ({
-  useLoading: () => {
-    const run = async <T>(handler: () => T | Promise<T>) => await handler();
-    return {
-      withApi: run,
-      withLoading: run,
-      withChainApi: run,
-      withParentLoading: run,
-    };
-  },
-}));
-
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
-vi.mock('@/composables/useFormattedAmount', () => ({
-  useFormattedAmount: () => ({
-    formatCodecNumber: (value: string) => value,
-    getFiatAmountByCodecString: () => '10',
-  }),
-}));
-
-vi.mock('@/modules/dashboard/components/BurnDialog.vue', () => ({
-  default: { template: '<div />' },
-}));
-
-vi.mock('@/modules/dashboard/components/MintDialog.vue', () => ({
-  default: { template: '<div />' },
-}));
-
-vi.mock('@/modules/dashboard/components/SendTokenDialog.vue', () => ({
-  default: { template: '<div />' },
-}));
-
-vi.mock('@/shared/ui/async', () => ({
-  createAsyncComponent: () => ({
-    template: '<div />',
-  }),
-}));
 
 vi.mock('@/composables/useInternalConnect', () => ({
-  useInternalConnect: () => ({
-    isLoggedIn: loggedInRef,
-    soraAddress: addressRef,
-  }),
+  useInternalConnect: () => ({ isLoggedIn: loggedIn, soraAddress: address }),
 }));
-
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({
-    get screenBreakpointClass() {
-      return screenBreakpointClassRef.value;
+vi.mock('@/stores/wallet', () => ({
+  useWalletStore: () => ({
+    get address() {
+      return address.value;
     },
   }),
 }));
-
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => ({ screenBreakpointClass: 'desktop' }) }));
 vi.mock('@/stores/dashboard', () => ({
   useDashboardStore: () => ({
     get ownedAssets() {
-      return assetsRef.value;
+      return assets.value;
     },
-    subscribeOnOwnedAssets: vi.fn(async () => undefined),
-    reset: vi.fn(async () => undefined),
   }),
 }));
-
-vi.mock('@/composables/useSubscriptions', () => ({
-  useSubscriptions: (
-    options: {
-      startSubscriptions?: Array<(() => Promise<void> | void) | undefined>;
-      resetSubscriptions?: Array<(() => Promise<void> | void) | undefined>;
-    } = {}
-  ) => {
-    startSubscriptionHandlers.splice(0, startSubscriptionHandlers.length, ...(options.startSubscriptions ?? []));
-    resetSubscriptionHandlers.splice(0, resetSubscriptionHandlers.length, ...(options.resetSubscriptions ?? []));
-
-    return {
-      withApi: vi.fn(async (handler: () => unknown) => await handler()),
-      updateSubscriptions: updateSubscriptionsMock,
-      resetSubscriptions: resetSubscriptionsMock,
-    };
+vi.mock('@/composables/useLoading', () => ({
+  useLoading: () => {
+    const run = async (handler: () => unknown) => handler();
+    return { withApi: run, withParentLoading: run, loading: ref(false) };
   },
 }));
-
+vi.mock('@/utils', () => ({ waitUntil: async (ready: () => boolean) => ready() }));
 vi.mock('vue-router', () => ({
+  onBeforeRouteLeave: vi.fn(),
   useRoute: () => ({ params: { asset: '0x01' } }),
-  useRouter: () => ({
-    push: routerPushMock,
-    back: routerBackMock,
-  }),
+  useRouter: () => ({ push, back }),
+}));
+vi.mock('@/composables/useTranslation', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('@/composables/useFormattedAmount', () => ({
+  useFormattedAmount: () => ({ formatCodecNumber: (value: string) => value, getFiatAmountByCodecString: () => '10' }),
 }));
 
-vi.mock('@/utils', () => ({
-  waitUntil: async (handler: () => boolean) => {
-    const result = handler();
-    if (!result) {
-      return Promise.resolve();
-    }
-  },
+vi.mock('@/components/shared/Widget/SupplyChart.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/shared/ui/async', () => ({ createAsyncComponent: () => ({ template: '<div />' }) }));
+vi.mock('@/lib/soraneo-wallet/src/components/TokenLogo.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/lib/soraneo-wallet/src/components/TokenAddress.vue', () => ({ default: { template: '<div />' } }));
+vi.mock('@/lib/soraneo-wallet/src/components/FormattedAmount.vue', () => ({
+  default: { props: ['value'], template: '<span>{{ value }}</span>' },
+}));
+vi.mock('@/modules/dashboard/components/BurnDialog.vue', () => ({
+  default: { name: 'BurnDialog', props: ['visible'], template: '<div />' },
+}));
+vi.mock('@/modules/dashboard/components/MintDialog.vue', () => ({
+  default: { name: 'MintDialog', props: ['visible'], template: '<div />' },
+}));
+vi.mock('@/modules/dashboard/components/SendTokenDialog.vue', () => ({
+  default: { name: 'SendDialog', props: ['visible'], template: '<div />' },
 }));
 
-const globalStubs = {
-  's-row': { template: '<div><slot /></div>' },
-  SRow: { template: '<div><slot /></div>' },
-  's-col': { template: '<div><slot /></div>' },
-  SCol: { template: '<div><slot /></div>' },
-  's-card': { template: '<div><slot /></div>' },
-  's-button': { template: '<button @click="$emit(\'click\')"><slot /></button>' },
-  SButton: { template: '<button @click="$emit(\'click\')"><slot /></button>' },
-  's-icon': { template: '<i />' },
-  SIcon: { template: '<i />' },
-  's-divider': { template: '<hr />' },
-  SDivider: { template: '<hr />' },
-  's-tooltip': { template: '<span><slot /></span>' },
-  STooltip: { template: '<span><slot /></span>' },
-  StatsSupplyChart: { template: '<div />' },
-};
+/** Mount the actual subscription lifecycle with controllable wallet emissions. */
+const mountPage = () =>
+  mount(AssetOwnerDetails, { global: { stubs: { 's-card': { template: '<section><slot /></section>' } } } });
 
 describe('AssetOwnerDetails.vue', () => {
-  beforeEach(async () => {
-    setActivePinia(createPinia());
-    routerPushMock.mockClear();
-    routerBackMock.mockClear();
-    balanceSubscribe.mockClear();
-    supplySubscribe.mockClear();
-    assetsRef.value = [
-      {
-        address: '0x01',
-        name: 'Token',
-        symbol: 'TKN',
-        decimals: 18,
-        precision: 18,
-        isMintable: true,
-        balance: {} as any,
-      } as OwnedAsset,
-    ];
-    loggedInRef.value = true;
-    addressRef.value = 'account-1';
-    startSubscriptionHandlers.splice(0, startSubscriptionHandlers.length);
-    resetSubscriptionHandlers.splice(0, resetSubscriptionHandlers.length);
-    updateSubscriptionsMock.mockClear();
-    resetSubscriptionsMock.mockClear();
+  beforeEach(() => {
+    vi.clearAllMocks();
+    assets.value = [{ address: '0x01', name: 'Token', symbol: 'TKN', decimals: 18, isMintable: true, fiat: null }];
+    loggedIn.value = true;
+    address.value = 'account-1';
   });
 
-  it('clears account amounts immediately and ignores callbacks from replaced subscriptions', async () => {
-    const wrapper = mount(AssetOwnerDetails, {
-      props: { parentLoading: false },
-      global: { stubs: globalStubs },
-    });
+  it('renders all six unavailable metrics in their original order with a tooltip on each', () => {
+    const wrapper = mountPage();
+    const titles = wrapper.findAll('.asset-stats-card__title');
+    expect(titles.map((title) => title.text())).toEqual([
+      'HOLDERS',
+      'TOTAL TXNS',
+      'MINTED',
+      'MINT TXNS',
+      'BURNED',
+      'BURN TXNS',
+    ]);
+    for (const title of titles) {
+      expect(title.get('[content="COMING SOON..."]').attributes('placement')).toBe('top');
+    }
+    expect(wrapper.findAll('.asset-stats-card__value').map((cell) => cell.text())).toEqual(Array(6).fill('N/A'));
+  });
+
+  it('clears dialogs and amounts on account change and ignores replaced callbacks', async () => {
+    const wrapper = mountPage();
     await flushPromises();
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    const emitOldBalance = balanceSubscribe.mock.calls.at(-1)![0];
-    const emitOldSupply = supplySubscribe.mock.calls.at(-1)![0];
-    expect(exposed.formattedBalance.value).toBe('100');
-    exposed.openSendDialog();
+    const send = wrapper.get('.asset-balance button');
+    const dialog = wrapper.getComponent({ name: 'SendDialog' });
+    const oldBalance = balanceSubscribe.mock.results.at(-1)!.value;
+    const oldSupply = supplySubscribe.mock.results.at(-1)!.value;
+    expect(send.attributes('disabled')).toBeDefined();
+    oldBalance.emit({ transferable: '100' });
+    oldSupply.emit('200');
+    await nextTick();
+    expect(wrapper.get('.asset-balance .asset__value').text()).toBe('100');
+    expect(wrapper.get('.asset-supply .asset__value').text()).toBe('200');
+    await send.trigger('click');
+    expect(dialog.props('visible')).toBe(true);
 
-    addressRef.value = 'account-2';
-    await resetSubscriptionsMock();
-    expect(exposed.formattedBalance.value).toBe('—');
-    expect(exposed.fiatBalance.value).toBe('');
-    expect(exposed.formattedSupply.value).toBe('—');
-    expect(exposed.showSendDialog.value).toBe(false);
+    address.value = 'account-2';
+    expect(oldBalance.unsubscribe).toHaveBeenCalledOnce();
+    expect(oldSupply.unsubscribe).toHaveBeenCalledOnce();
+    await flushPromises();
+    expect(dialog.props('visible')).toBe(false);
+    expect(wrapper.get('.asset-balance .asset__value').text()).toBe('—');
+    expect(wrapper.get('.asset-balance__info').text()).not.toContain('10');
+    expect(wrapper.get('.asset-supply .asset__value').text()).toBe('—');
 
-    await updateSubscriptionsMock();
-    emitOldBalance({ transferable: '999' });
-    emitOldSupply({ toString: () => '999' });
-    expect(exposed.formattedBalance.value).toBe('100');
-    expect(exposed.formattedSupply.value).toBe('200');
+    const currentBalance = balanceSubscribe.mock.results.at(-1)!.value;
+    const currentSupply = supplySubscribe.mock.results.at(-1)!.value;
+    currentBalance.emit({ transferable: '300' });
+    currentSupply.emit('400');
+    oldBalance.emit({ transferable: '999' });
+    oldSupply.emit('999');
+    await nextTick();
+    expect(wrapper.get('.asset-balance .asset__value').text()).toBe('300');
+    expect(wrapper.get('.asset-supply .asset__value').text()).toBe('400');
+
     wrapper.unmount();
+    expect(currentBalance.unsubscribe).toHaveBeenCalledOnce();
+    expect(currentSupply.unsubscribe).toHaveBeenCalledOnce();
   });
 
-  it('redirects to asset list when user not logged in', async () => {
-    loggedInRef.value = false;
-
-    mount(AssetOwnerDetails, {
-      props: { parentLoading: false },
-      global: { stubs: globalStubs },
-    });
-
-    expect(routerPushMock).toHaveBeenCalledWith({ name: 'AssetOwner' });
+  it.each(['logged out', 'missing asset'])('redirects to the asset list when %s', async (reason) => {
+    if (reason === 'logged out') loggedIn.value = false;
+    else assets.value = [];
+    mountPage();
+    await flushPromises();
+    expect(push).toHaveBeenCalledExactlyOnceWith({ name: 'AssetOwner' });
+    expect(balanceSubscribe).not.toHaveBeenCalled();
+    expect(supplySubscribe).not.toHaveBeenCalled();
   });
 
-  it('opens send dialog via handler', async () => {
-    const wrapper = mount(AssetOwnerDetails, {
-      props: { parentLoading: false },
-      global: { stubs: globalStubs },
-    });
-
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    expect(exposed).toBeDefined();
-    expect(exposed.showSendDialog.value).toBe(false);
-
-    exposed.openSendDialog();
-    expect(exposed.showSendDialog.value).toBe(true);
+  it('keeps minting and liquidity disabled on a fixed non-divisible asset while allowing burns', async () => {
+    assets.value[0].decimals = 0;
+    assets.value[0].isMintable = false;
+    const wrapper = mountPage();
+    await flushPromises();
+    const [mint, burn] = wrapper.findAll('.asset-supply-actions button');
+    expect(mint.attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.asset-supply button').attributes('disabled')).toBeDefined();
+    await burn.trigger('click');
+    expect(wrapper.getComponent({ name: 'BurnDialog' }).props('visible')).toBe(true);
   });
 
-  it('navigates back when handleBack invoked', async () => {
-    const wrapper = mount(AssetOwnerDetails, {
-      props: { parentLoading: false },
-      global: { stubs: globalStubs },
-    });
-
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    exposed.handleBack();
-    expect(routerBackMock).toHaveBeenCalled();
-  });
-
-  it('navigates to add liquidity', async () => {
-    const wrapper = mount(AssetOwnerDetails, {
-      props: { parentLoading: false },
-      global: { stubs: globalStubs },
-    });
-
-    const exposed = (wrapper.vm as any).$?.exposed!;
-    exposed.goToAddLiquidity();
-    expect(routerPushMock).toHaveBeenCalledWith({
+  it('allows minting, navigation back and adding liquidity with XOR first', async () => {
+    const wrapper = mountPage();
+    await flushPromises();
+    await wrapper.get('.asset-supply-actions button').trigger('click');
+    expect(wrapper.getComponent({ name: 'MintDialog' }).props('visible')).toBe(true);
+    await wrapper.get('.asset-owner-details-back').trigger('click');
+    expect(back).toHaveBeenCalledOnce();
+    await wrapper.get('.asset-supply button').trigger('click');
+    expect(push).toHaveBeenCalledExactlyOnceWith({
       name: 'AddLiquidity',
       params: { first: 'XOR', second: '0x01' },
     });

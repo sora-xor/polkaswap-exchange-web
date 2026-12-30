@@ -51,6 +51,51 @@ async function create() {
   return { directory, owner, ref, empty: (await owner.snapshot()).head };
 }
 
+/** Populate more than one batch, then observe evidence reads through the real store's I/O boundary. */
+async function observeEvidenceReads(onRead: (name: string) => Promise<void>) {
+  const directory = await location();
+  const evidence = path.join(directory, 'evidence');
+  let armed = false;
+  const owner = await openAccumulationJournalStoreForTesting(directory, registration, null, {
+    ...fs,
+    lstat: (async (...args: Parameters<typeof fs.lstat>) => {
+      const file = String(args[0]);
+      if (armed && path.dirname(file) === evidence) await onRead(path.basename(file));
+      return fs.lstat(...args);
+    }) as typeof fs.lstat,
+  });
+  owners.push(owner);
+  const refs: AccumulationEvidenceReference[] = [];
+  for (let i = 0; i < 5; i++) {
+    refs.push(await owner.retainEvidence('synthetic', `mark-${i}`, Buffer.from(`invented-${i}`)));
+  }
+  const empty = (await owner.snapshot()).head;
+  armed = true;
+  return { directory, owner, empty, refs };
+}
+
+/** Build two windows of linked records sharing one artifact, then observe only the requested reread. */
+async function observePrefixReads(onRead: (entry: string) => Promise<void>) {
+  const directory = await location();
+  let armed = false;
+  const owner = await openAccumulationJournalStoreForTesting(directory, registration, null, {
+    ...fs,
+    lstat: (async (...args: Parameters<typeof fs.lstat>) => {
+      const entry = path.relative(directory, String(args[0])).split(path.sep).join('/');
+      if (armed && (entry.startsWith('records/') || entry.startsWith('evidence/'))) await onRead(entry);
+      return fs.lstat(...args);
+    }) as typeof fs.lstat,
+  });
+  owners.push(owner);
+  const ref = await owner.retainEvidence('synthetic', 'shared', Buffer.from('fixture'));
+  let prefix = await owner.snapshot();
+  for (let i = 0; i < 5; i++) {
+    prefix = await owner.append(prefix.head, record(prefix.head, [ref], i === 0 ? 'opening' : 'risk'));
+  }
+  armed = true;
+  return { directory, owner, prefix };
+}
+
 describe('cooperative accumulation journal storage', () => {
   it('creates, appends and reopens the exact prefix without claiming source authority', async () => {
     const { directory, owner, ref, empty } = await create();
@@ -71,6 +116,145 @@ describe('cooperative accumulation journal storage', () => {
     const { directory, owner } = await create();
     await expect(openStore(directory, registration, (await owner.snapshot()).head)).rejects.toThrow();
     expect((await owner.snapshot()).head.recordCount).toBe(0);
+  });
+  it('preserves the chain and rereads shared artifacts in windows of at most four files', async () => {
+    const seen: string[] = [];
+    let active = 0;
+    const peaks = { records: 0, evidence: 0 };
+    const { owner, prefix } = await observePrefixReads(async (entry) => {
+      seen.push(entry);
+      const kind = entry.startsWith('records/') ? 'records' : 'evidence';
+      peaks[kind] = Math.max(peaks[kind], ++active);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      active--;
+    });
+    expect(await owner.snapshot()).toEqual(prefix);
+    expect(peaks).toEqual({ records: 4, evidence: 4 });
+    expect(seen).toEqual([
+      ...[1, 2, 3, 4].map((n) => `records/00000${n}.json`),
+      ...Array(4).fill('evidence/shared.bytes'),
+      'records/000005.json',
+      'evidence/shared.bytes',
+    ]);
+  });
+  it('drains an in-flight record before quarantining a failed window and never starts the next one', async () => {
+    const entered = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const seen: string[] = [];
+    const { owner, directory } = await observePrefixReads(async (entry) => {
+      seen.push(entry);
+      if (entry === 'records/000001.json') await release.promise;
+      if (entry === 'records/000004.json') {
+        entered.resolve();
+        throw new Error('injected record read failure');
+      }
+    });
+    let settled = false;
+    const pending = owner.snapshot().finally(() => {
+      settled = true;
+    });
+    const failed = expect(pending).rejects.toMatchObject({ recoveryRequired: true });
+    try {
+      await entered.promise;
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(settled).toBe(false);
+      await expect(owner.close()).rejects.toThrow(/owner-unavailable/);
+    } finally {
+      release.resolve();
+      await failed;
+    }
+    expect(seen).toEqual([1, 2, 3, 4].map((n) => `records/00000${n}.json`));
+    await expect(owner.snapshot()).rejects.toThrow(/owner-unavailable/);
+    await owner.close();
+    expect(await fs.readdir(directory)).toContain('LOCK');
+  });
+  it('rejects a changed predecessor at the next window before reading its evidence', async () => {
+    const seen: string[] = [];
+    const { owner, directory } = await observePrefixReads(async (entry) => {
+      seen.push(entry);
+    });
+    const file = path.join(directory, 'records', '000005.json');
+    const last = JSON.parse(await fs.readFile(file, 'utf8'));
+    await fs.writeFile(file, canonical({ ...last, previousRecordSha256: 'f'.repeat(64) }) + '\n');
+    await expect(owner.snapshot()).rejects.toMatchObject({ recoveryRequired: true });
+    expect(seen.at(-1)).toBe('records/000005.json');
+    expect(seen.filter((entry) => entry.startsWith('evidence/'))).toHaveLength(4);
+    await expect(owner.snapshot()).rejects.toThrow(/owner-unavailable/);
+  });
+  it('rereads every artifact with at most four concurrent reads for size scans and reference verification', async () => {
+    const seen: string[] = [];
+    let active = 0,
+      peak = 0;
+    const { owner, refs, empty } = await observeEvidenceReads(async (name) => {
+      seen.push(name);
+      peak = Math.max(peak, ++active);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      active--;
+    });
+    await owner.retainEvidence('synthetic', 'extra', Buffer.from('extra'));
+    const names = refs.map((ref) => `${ref.artifactId}.bytes`);
+    expect(seen.sort()).toEqual(names);
+    expect(peak).toBe(4);
+    seen.length = 0;
+    peak = 0;
+    const line = record(empty, refs.reverse());
+    expect((await owner.append(empty, line)).journalJsonl).toBe(line);
+    const ordered = names.reverse();
+    expect(seen).toEqual([...ordered, ...ordered]); // Proposal and persisted prefix.
+    expect(peak).toBe(4);
+  });
+  it.each(['retain', 'append'])('drains a failed %s batch before releasing ownership or returning', async (mode) => {
+    const entered = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const seen: string[] = [];
+    const { owner, directory, empty, refs } = await observeEvidenceReads(async (name) => {
+      seen.push(name);
+      if (seen.length !== 1) throw new Error('injected evidence read failure');
+      entered.resolve();
+      await release.promise;
+    });
+    const operation =
+      mode === 'retain'
+        ? owner.retainEvidence('synthetic', 'extra', Buffer.from('extra'))
+        : owner.append(empty, record(empty, refs));
+    let settled = false;
+    const pending = operation.finally(() => {
+      settled = true;
+    });
+    const failed = expect(pending).rejects.toMatchObject({ recoveryRequired: true });
+    try {
+      await entered.promise;
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(seen).toHaveLength(4);
+      expect(settled).toBe(false);
+      await expect(owner.close()).rejects.toThrow(/owner-unavailable/);
+    } finally {
+      release.resolve();
+      await failed;
+    }
+    expect(seen).toHaveLength(4);
+    await expect(owner.snapshot()).rejects.toThrow(/owner-unavailable/);
+    await owner.close();
+    expect(await fs.readdir(directory)).toContain('LOCK');
+    expect(await fs.readdir(path.join(directory, 'records'))).toEqual([]);
+    expect(await fs.readdir(path.join(directory, 'evidence'))).not.toContain('extra.bytes');
+  });
+  it.each(['retain', 'append'])('validates all %s evidence names before reading any artifact', async (mode) => {
+    const seen: string[] = [];
+    const { owner, directory, empty, refs } = await observeEvidenceReads(async (name) => {
+      seen.push(name);
+    });
+    if (mode === 'retain') {
+      await fs.writeFile(path.join(directory, 'evidence', 'zzz.bad'), 'unexpected');
+      await expect(owner.retainEvidence('synthetic', 'extra', Buffer.from('x'))).rejects.toMatchObject({
+        recoveryRequired: true,
+      });
+    } else {
+      await expect(owner.append(empty, record(empty, [...refs, refs[0]]))).rejects.toMatchObject({
+        recoveryRequired: true,
+      });
+    }
+    expect(seen).toEqual([]);
   });
   it('does not accept creation before the new root entry is durably synced', async () => {
     const directory = await location();

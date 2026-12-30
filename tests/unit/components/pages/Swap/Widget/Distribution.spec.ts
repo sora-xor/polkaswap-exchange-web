@@ -1,61 +1,28 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { computed, defineComponent, h, ref } from 'vue';
+import { computed, defineComponent, h, reactive, ref, shallowRef } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { FPNumber } from '@/lib/substrate/math';
 
 import distributionSource from '@/features/swap/components/widgets/Distribution.vue?raw';
 
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { Distribution } from '@/lib/substrate/liquidity-proxy/types';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
-type DistributionEntry = {
-  input: string;
-  output: string;
-  income: string;
-  outcome: string;
-  market: LiquiditySourceTypes;
-};
-
-const distributionRef = ref<DistributionEntry[][]>([]);
+const distributionRef = shallowRef<Omit<Distribution, 'fee'>[][]>([]);
+const wallet = reactive({ fiatPriceObject: {} as Record<string, string> });
 const tokenFromRef = ref<AccountAsset | null>(null);
 const tokenToRef = ref<AccountAsset | null>(null);
 const fromValueRef = ref('');
 const toValueRef = ref('');
 const assetsByAddressRef = ref<Record<string, AccountAsset>>({});
 
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-
-  return createWalletMock({
-    components: {
-      TokenLogo: defineComponent({
-        name: 'TokenLogoStub',
-        template: '<span class="token-logo-stub"></span>',
-      }),
-      FormattedAmount: defineComponent({
-        name: 'FormattedAmountStub',
-        props: {
-          value: {
-            type: String,
-            default: '',
-          },
-        },
-        template: '<span class="formatted-amount-stub">{{ value }}<slot /></span>',
-      }),
-    },
-  });
-});
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => wallet }));
 
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
-  }),
-}));
-
-vi.mock('@/composables/useFormattedAmount', () => ({
-  useFormattedAmount: () => ({
-    formatStringValue: (value: string) => value,
-    getFPNumberFiatAmountByFPNumber: () => null,
   }),
 }));
 
@@ -70,19 +37,15 @@ vi.mock('@/features/swap/composables/useSwapAmounts', () => ({
 
 vi.mock('@/features/swap/stores/useSwapStore', () => ({
   useSwapStore: () => ({
-    distribution: distributionRef.value,
+    get distribution() {
+      return distributionRef.value;
+    },
   }),
 }));
 
 vi.mock('@/stores/assets', () => ({
   useAssetsStore: () => ({
     assetDataByAddress: (address?: string) => (address ? (assetsByAddressRef.value[address] ?? null) : null),
-  }),
-}));
-
-vi.mock('@/utils/swap', () => ({
-  calcFiatDifference: () => ({
-    toFixed: () => '1.23',
   }),
 }));
 
@@ -108,6 +71,11 @@ const mountWidget = async () => {
       stubs: {
         BaseWidget: BaseWidgetStub,
         ValueStatusWrapper: ValueStatusWrapperStub,
+        TokenLogo: true,
+        FormattedAmount: {
+          props: ['value'],
+          template: '<span>{{ value }}<slot /></span>',
+        },
       },
     },
   });
@@ -115,6 +83,7 @@ const mountWidget = async () => {
 
 describe('SwapDistributionWidget', () => {
   beforeEach(() => {
+    wallet.fiatPriceObject = {};
     distributionRef.value = [];
     tokenFromRef.value = {
       address: 'xor',
@@ -146,18 +115,58 @@ describe('SwapDistributionWidget', () => {
     const wrapper = await mountWidget();
     await flushPromises();
 
-    expect(wrapper.find('div.distribution').exists()).toBe(true);
+    expect(wrapper.find('ul.distribution').exists()).toBe(true);
     expect(wrapper.find('.distribution-path-source-name.el-skeleton__item').exists()).toBe(true);
     expect(wrapper.findAll('.el-skeleton__item').length).toBe(6);
     expect(wrapper.findAll('.distribution-path-source').length).toBe(1);
     expect(wrapper.text()).not.toContain('XYK Pool');
   });
 
-  it('renders resolved route rows without skeleton placeholders', async () => {
+  it('keeps the same observed list when a quote appears and clears', async () => {
+    fromValueRef.value = '';
+    toValueRef.value = '';
+    const wrapper = await mountWidget();
+    const list = wrapper.get('.distribution').element;
+
     distributionRef.value = [
       [
-        { input: 'xor', output: 'val', income: '60', outcome: '30', market: LiquiditySourceTypes.XYKPool },
-        { input: 'xor', output: 'val', income: '40', outcome: '20', market: LiquiditySourceTypes.OrderBook },
+        {
+          input: 'xor',
+          output: 'val',
+          income: FPNumber.ONE,
+          outcome: FPNumber.TWO,
+          market: LiquiditySourceTypes.XYKPool,
+        },
+      ],
+    ];
+    await flushPromises();
+    expect(wrapper.text()).toContain('XYK Pool');
+    expect(wrapper.get('.distribution').element).toBe(list);
+
+    distributionRef.value = [];
+    await flushPromises();
+    expect(wrapper.find('.el-skeleton__item').exists()).toBe(true);
+    expect(wrapper.get('.distribution').element).toBe(list);
+  });
+
+  it('labels the fiat value change of each source independently of the total trade impact', async () => {
+    wallet.fiatPriceObject = { xor: FPNumber.ONE.codec, val: FPNumber.TWO.codec };
+    distributionRef.value = [
+      [
+        {
+          input: 'xor',
+          output: 'val',
+          income: new FPNumber('60'),
+          outcome: new FPNumber('29.328'),
+          market: LiquiditySourceTypes.XYKPool,
+        },
+        {
+          input: 'xor',
+          output: 'val',
+          income: new FPNumber('40'),
+          outcome: new FPNumber('20'),
+          market: LiquiditySourceTypes.OrderBook,
+        },
       ],
     ];
 
@@ -170,14 +179,69 @@ describe('SwapDistributionWidget', () => {
       .filter(Boolean);
 
     expect(wrapper.find('ul.distribution').exists()).toBe(true);
-    expect(sourceNames).toEqual(['XYK Pool:', 'Order Book:']);
+    expect(sourceNames).toEqual(['XYK Pool', 'Order Book']);
+    const rows = wrapper.findAll('.distribution-path-source');
+    expect(rows[0].text()).toContain('swap.fiatValueChange');
+    expect(rows[0].get('.distribution-path-source-change').text()).toBe('-2.24%');
+    expect(rows[1].get('.distribution-path-source-change').text()).toBe('0%');
     expect(wrapper.findAll('.distribution-path-source').length).toBe(2);
     expect(wrapper.find('.el-skeleton__item').exists()).toBe(false);
   });
 
+  it('keeps the route but withdraws the percentage when a fiat price disappears', async () => {
+    distributionRef.value = [
+      [
+        {
+          input: 'xor',
+          output: 'val',
+          income: FPNumber.ONE,
+          outcome: FPNumber.TWO,
+          market: LiquiditySourceTypes.XYKPool,
+        },
+      ],
+    ];
+    wallet.fiatPriceObject = { xor: FPNumber.TWO.codec };
+    const wrapper = await mountWidget();
+    await flushPromises();
+
+    const row = wrapper.get('.distribution-path-source');
+    expect(row.text()).toContain('—');
+    expect(row.text()).not.toContain('%');
+    wallet.fiatPriceObject.val = new FPNumber('0.99').codec;
+    await flushPromises();
+    expect(row.text()).toContain('-1%');
+    delete wallet.fiatPriceObject.xor;
+    await flushPromises();
+    expect(row.text()).toContain('XYK Pool');
+    expect(row.text()).toContain('—');
+    expect(row.text()).not.toContain('%');
+  });
+
+  it('compares tiny fiat amounts before rounding and preserves a quoted zero price', async () => {
+    const amount = FPNumber.fromCodecValue('1');
+    distributionRef.value = [
+      [{ input: 'xor', output: 'val', income: amount, outcome: amount, market: LiquiditySourceTypes.XYKPool }],
+    ];
+    wallet.fiatPriceObject = { xor: '100', val: '98' };
+    const wrapper = await mountWidget();
+    await flushPromises();
+    expect(wrapper.get('.distribution-path-source-change').text()).toBe('-2%');
+    wallet.fiatPriceObject.val = '0';
+    await flushPromises();
+    expect(wrapper.get('.distribution-path-source-change').text()).toBe('-100%');
+  });
+
   it('falls back to skeleton layout when route assets are missing', async () => {
     distributionRef.value = [
-      [{ input: 'missing', output: 'val', income: '60', outcome: '30', market: LiquiditySourceTypes.XYKPool }],
+      [
+        {
+          input: 'missing',
+          output: 'val',
+          income: new FPNumber('60'),
+          outcome: new FPNumber('30'),
+          market: LiquiditySourceTypes.XYKPool,
+        },
+      ],
     ];
 
     const wrapper = await mountWidget();

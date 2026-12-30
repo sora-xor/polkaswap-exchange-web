@@ -103,6 +103,18 @@ describe('TokenSelectButton', () => {
     expect(wrapper.find('.token-logo-stub').exists()).toBe(true);
   });
 
+  it('replays the logo entrance only when the selected asset changes', async () => {
+    const wrapper = mountComponent({ token: { symbol: 'XOR', address: 'xor' } });
+    const button = wrapper.get('button').element;
+    const logo = wrapper.get('.token-logo-stub').element;
+
+    await wrapper.setProps({ token: { symbol: 'XOR', address: 'xor' } });
+    expect(wrapper.get('.token-logo-stub').element).toBe(logo);
+    await wrapper.setProps({ token: { symbol: 'VAL', address: 'val' } });
+    expect(wrapper.get('.token-logo-stub').element).not.toBe(logo);
+    expect(wrapper.get('button').element).toBe(button);
+  });
+
   it('renders the pair logo when two assets are selected', () => {
     const wrapper = mountComponent({
       tokens: [{ symbol: 'XOR' }, { symbol: 'VAL' }],

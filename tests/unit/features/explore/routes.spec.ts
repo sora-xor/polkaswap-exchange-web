@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PageNames } from '@/consts';
 import { exploreRoutes } from '@/features/explore';
+import { poolRoutes } from '@/features/pool';
 import routesSource from '@/features/explore/routes.ts?raw';
 
 describe('explore feature routes', () => {
@@ -20,12 +21,16 @@ describe('explore feature routes', () => {
     );
   });
 
+  it('shares the subscription containers with the pool routes', () => {
+    const children = exploreRoutes[0].children ?? [];
+    expect(children.find(({ path }) => path === 'demeter')?.component).toBe(poolRoutes[0].component);
+    expect(children.find(({ path }) => path === 'pools')?.component).toBe(poolRoutes[0].children?.[0].component);
+  });
+
   it('uses feature-local async page imports instead of legacy router helpers', () => {
     expect(routesSource).toContain("loadAsyncImportWithRetry(() => import('./pages/ExploreContainerPage.vue'))");
     expect(routesSource).toContain("loadAsyncImportWithRetry(() => import('./pages/ExploreTokensPage.vue'))");
-    expect(routesSource).toContain("loadAsyncImportWithRetry(() => import('./pages/DemeterDataContainerPage.vue'))");
     expect(routesSource).toContain("loadAsyncImportWithRetry(() => import('./pages/ExploreDemeterPage.vue'))");
-    expect(routesSource).toContain("loadAsyncImportWithRetry(() => import('./pages/PoolContainerPage.vue'))");
     expect(routesSource).toContain("loadAsyncImportWithRetry(() => import('./pages/ExplorePoolsPage.vue'))");
     expect(routesSource).toContain("loadAsyncImportWithRetry(() => import('./pages/ExploreBooksPage.vue'))");
     expect(routesSource).not.toContain('poolLazyView');

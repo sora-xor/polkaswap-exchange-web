@@ -1,0 +1,10 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -2567,5 +2567,6 @@
+                 ? nextOpening('next', decision, xs, trailing, terms)
+                 : decision;
+-              const early = !candidate.admitted && candidate.timing.action === 'watch' &&
++              const early = !candidate.admitted &&
++                (candidate.timing.action === 'watch' || candidate.timing.action === 'pass') &&
+                 candidate.timing.from === undefined && !history && !fees && !before && remainingMs > 25 * HOUR_MS &&
+                 scenario?.advanceWatch?.(candidate, xs, trailing, terms);

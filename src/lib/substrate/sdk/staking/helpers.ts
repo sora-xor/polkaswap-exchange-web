@@ -12,8 +12,7 @@ type RuntimeCallWithMetadata = {
 type StakingBondValue = string | number;
 type StakingPayee = string | { Account: string };
 type StakingBondParams =
-  | [value: StakingBondValue, payee: StakingPayee]
-  | [controller: string, value: StakingBondValue, payee: StakingPayee];
+  [value: StakingBondValue, payee: StakingPayee] | [controller: string, value: StakingBondValue, payee: StakingPayee];
 
 const DEFAULT_STAKING_BOND_ARGUMENTS = 3;
 

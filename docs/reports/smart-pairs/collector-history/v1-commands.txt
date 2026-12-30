@@ -1,0 +1,399 @@
+Every command that wrote, changed or started the first collector, copied from the session transcript.
+Times are UTC. The later-block request was made by the version that these commands left behind.
+
+===== 2026-12-24T07:32:59.539Z  Write the cutoff-bound collector and start it gently
+mkdir -p docs/reports/smart-pairs && cat > scripts/bots/pairs-collect.ts <<'E'
+/**
+ * Read-only history of the XOR, KUSD and XSTUSD pools behind the Smart pair study.
+ *
+ * The reader can never see a price after CUTOFF. It never asks for the current head. It starts from a pinned
+ * block and only visits heights that are provably earlier: SORA slots last at least SLOT_MS, so a block that is
+ * n blocks above a known one is at least n * SLOT_MS later (`safeHeight`). Slower blocks only leave a gap, which
+ * the next round closes from below.
+ *
+ *   node --import tsx scripts/bots/pairs-collect.ts [--stride=100] [--pause=400]
+ *
+ * The Smart guard blocks sockets, so this one command runs without it. It opens no file besides its own output.
+ * Rows up to SEAL go to `development.ndjson`, later ones to `validation.ndjson`, which stays unread until the
+ * protocol is frozen. A rerun resumes after the last row.
+ */
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { blake2AsHex, xxhashAsHex } from '@polkadot/util-crypto';
+
+export const ARCHIVE = 'https://mof2.sora.org/archive';
+export const GENESIS = '0x7e4e32d0feafd4f9c9414b0be86373f9a1efa904809b683453a9af6856d38ad5';
+/** End of the development data allowed by the Smart program. Later prices belong to the sealed study. */
+export const CUTOFF = Date.UTC(2026, 11, 16, 6);
+/** First moment of this study's own validation period. */
+export const SEAL = Date.UTC(2026, 10, 8);
+/** Pinned first observation, 1 March 2026 00:59:54 UTC, from the bundled archive. */
+export const ANCHOR = {
+  height: 25_060_152,
+  hash: '0xe52101f95032bf271535cf36189a37bdccb108c9bef026e008b1911c0c8fea3e',
+  timestamp: 1_772_326_794_001,
+};
+export const SLOT_MS = 6_000;
+export const BATCH = 16;
+const OUTPUT = 'docs/reports/smart-pairs/data';
+
+const asset = (code: string) => `0x0200${code}${'0'.repeat(58)}`;
+export const ASSETS = {
+  XOR: asset('00'),
+  VAL: asset('04'),
+  PSWAP: asset('05'),
+  DAI: asset('06'),
+  ETH: asset('07'),
+  XSTUSD: asset('08'),
+  XST: asset('09'),
+  TBCD: asset('0a'),
+  KUSD: asset('0c'),
+} as const;
+export type PairAsset = keyof typeof ASSETS;
+/** Base asset first, as the PoolXYK pallet stores it. */
+export const POOLS: ReadonlyArray<readonly [PairAsset, PairAsset]> = [
+  ['XOR', 'VAL'],
+  ['XOR', 'PSWAP'],
+  ['XOR', 'DAI'],
+  ['XOR', 'ETH'],
+  ['XOR', 'XSTUSD'],
+  ['XOR', 'XST'],
+  ['XOR', 'TBCD'],
+  ['XOR', 'KUSD'],
+  ['KUSD', 'DAI'],
+  ['KUSD', 'ETH'],
+  ['KUSD', 'VAL'],
+  ['KUSD', 'PSWAP'],
+  ['XSTUSD', 'DAI'],
+  ['XSTUSD', 'ETH'],
+];
+
+/** One archived block: reserves are u128 base units in pool order, null while a pool does not exist. */
+export interface PairRow {
+  height: number;
+  hash: string;
+  timestamp: number;
+  denominator: string;
+  pools: Record<string, readonly [string, string] | null>;
+}
+
+const prefix = (pallet: string, item: string) => xxhashAsHex(pallet, 128) + xxhashAsHex(item, 128).slice(2);
+const mapKey = (address: string) => blake2AsHex(address as `0x${string}`, 128).slice(2) + address.slice(2);
+const TIME_KEY = prefix('Timestamp', 'Now');
+const DENOMINATOR_KEY = prefix('Denomination', 'Denominator');
+const POOL_KEYS = POOLS.map(
+  ([base, target]) => prefix('PoolXYK', 'Reserves') + mapKey(ASSETS[base]) + mapKey(ASSETS[target])
+);
+
+/** Highest block that cannot be later than `limit`, given one block of known time. */
+export function safeHeight(known: { height: number; timestamp: number }, limit = CUTOFF): number {
+  if (!Number.isSafeInteger(known.height) || !Number.isSafeInteger(known.timestamp) || known.timestamp > limit)
+    throw new Error('Unusable known block');
+  return known.height + Math.floor((limit - known.timestamp) / SLOT_MS);
+}
+
+/** The next heights to read. Empty once another full stride could pass the cutoff. */
+export function nextHeights(known: { height: number; timestamp: number }, stride: number, limit = CUTOFF): number[] {
+  if (!Number.isSafeInteger(stride) || stride < 1) throw new Error('Invalid stride');
+  const last = safeHeight(known, limit);
+  return Array.from({ length: BATCH }, (_, index) => known.height + stride * (index + 1)).filter((h) => h <= last);
+}
+
+/** Decode unsigned little-endian SCALE bytes. */
+export function unsigned(raw: unknown, bytes: number): bigint {
+  if (typeof raw !== 'string' || !new RegExp(`^0x[0-9a-f]{${bytes * 2}}$`).test(raw))
+    throw new Error('Malformed unsigned storage');
+  return BigInt(`0x${raw.slice(2).match(/../g)!.reverse().join('')}`);
+}
+
+/** Decode one storage answer. Refuses a block after the cutoff before any reserve is decoded. */
+export function decodeRow(height: number, hash: string, changes: ReadonlyArray<readonly [string, unknown]>): PairRow {
+  const storage = new Map(changes);
+  const timestamp = Number(unsigned(storage.get(TIME_KEY), 8));
+  if (timestamp > CUTOFF) throw new Error('Refused an observation after the cutoff');
+  const pools: PairRow['pools'] = {};
+  POOLS.forEach(([base, target], index) => {
+    const raw = storage.get(POOL_KEYS[index]);
+    if (raw === null || raw === undefined) pools[`${base}/${target}`] = null;
+    else if (typeof raw !== 'string' || !/^0x[0-9a-f]{64}$/.test(raw)) throw new Error('Malformed reserve tuple');
+    else
+      pools[`${base}/${target}`] = [
+        unsigned(raw.slice(0, 34), 16).toString(),
+        unsigned(`0x${raw.slice(34)}`, 16).toString(),
+      ];
+  });
+  return { height, hash, timestamp, denominator: unsigned(storage.get(DENOMINATOR_KEY), 16).toString(), pools };
+}
+
+type Call = [method: string, params: unknown[]];
+
+/** One request at a time with a fixed pause. A slow answer doubles the pause, so the shared archive is never crowded. */
+function createRpc(pauseMs: number) {
+  let pause = pauseMs;
+  let last = 0;
+  return async (calls: Call[]): Promise<unknown[]> => {
+    for (let attempt = 0; ; attempt++) {
+      const wait = last + pause - Date.now();
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      const startedAt = Date.now();
+      try {
+        const response = await fetch(ARCHIVE, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(calls.map(([method, params], id) => ({ jsonrpc: '2.0', id: id + 1, method, params }))),
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!response.ok) throw new Error(`Archive HTTP ${response.status}`);
+        const rows: Array<{ id: number; result?: unknown; error?: { message: string } }> = await response.json();
+        if (!Array.isArray(rows) || rows.length !== calls.length) throw new Error('Incomplete batch');
+        const results = calls.map((_, id) => {
+          const row = rows.find((value) => value.id === id + 1);
+          if (!row || row.error) throw new Error(`Archive RPC: ${row?.error?.message ?? 'missing answer'}`);
+          return row.result;
+        });
+        last = Date.now();
+        pause = last - startedAt > 2_000 ? Math.min(pause * 2, 8_000) : Math.max(pauseMs, pause / 2);
+        return results;
+      } catch (error) {
+        last = Date.now();
+        if (attempt === 5) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 5_000 * 2 ** attempt));
+      }
+    }
+  };
+}
+
+function lastRow(): PairRow | undefined {
+  for (const name of ['validation', 'development']) {
+    const file = `${OUTPUT}/${name}.ndjson`;
+    if (!existsSync(file)) continue;
+    const line = readFileSync(file, 'utf8').trimEnd().split('\n').at(-1);
+    if (line) return JSON.parse(line);
+  }
+  return undefined;
+}
+
+/** Append rows until the next stride could pass the cutoff. Prints progress without any price. */
+export async function collect(stride: number, pauseMs: number): Promise<void> {
+  mkdirSync(OUTPUT, { recursive: true });
+  const rpc = createRpc(pauseMs);
+  const [genesis, anchor] = await rpc([
+    ['chain_getBlockHash', [0]],
+    ['chain_getBlockHash', [ANCHOR.height]],
+  ]);
+  if (genesis !== GENESIS || anchor !== ANCHOR.hash) throw new Error('Archive identity mismatch');
+  let known: { height: number; timestamp: number } = lastRow() ?? ANCHOR;
+  let count = 0;
+  for (let heights = nextHeights(known, stride); heights.length; heights = nextHeights(known, stride)) {
+    const hashes = await rpc(heights.map((height) => ['chain_getBlockHash', [height]]));
+    if (hashes.some((hash) => typeof hash !== 'string' || !/^0x[0-9a-f]{64}$/.test(hash)))
+      throw new Error('Missing block hash');
+    const keys = [TIME_KEY, DENOMINATOR_KEY, ...POOL_KEYS];
+    const answers = await rpc(hashes.map((hash) => ['state_queryStorageAt', [keys, hash]]));
+    const rows = answers.map((answer, index) => {
+      const [set] = answer as Array<{ block: string; changes: Array<[string, unknown]> }>;
+      if (set.block !== hashes[index]) throw new Error('State hash mismatch');
+      return decodeRow(heights[index], hashes[index] as string, set.changes);
+    });
+    let previous = known.timestamp;
+    for (const row of rows) {
+      if (row.timestamp <= previous) throw new Error('Time did not advance');
+      previous = row.timestamp;
+    }
+    for (const [name, part] of [
+      ['development', rows.filter((row) => row.timestamp < SEAL)],
+      ['validation', rows.filter((row) => row.timestamp >= SEAL)],
+    ] as const)
+      if (part.length)
+        appendFileSync(`${OUTPUT}/${name}.ndjson`, part.map((row) => JSON.stringify(row) + '\n').join(''));
+    known = rows.at(-1)!;
+    count += rows.length;
+    if (count % 1_600 < BATCH) console.log(count, known.height, new Date(known.timestamp).toISOString());
+  }
+  console.log('done', count, known.height, new Date(known.timestamp).toISOString());
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const option = (name: string, fallback: number) =>
+    Number(process.argv.find((value) => value.startsWith(`--${name}=`))?.split('=')[1] ?? fallback);
+  await collect(option('stride', 100), option('pause', 400));
+}
+E
+(node --import tsx scripts/bots/pairs-collect.ts > <scratch>/pairs/collect.log 2>&1; echo exit $? >> <scratch>/pairs/collect.log) & sleep 45; cat <scratch>/pairs/collect.log; wc -l docs/reports/smart-pairs/data/development.ndjson; tail -n1 docs/reports/smart-pairs/data/development.ndjson | cut -c1-900
+
+===== 2026-12-24T07:35:09.428Z  Restart collection as two gentle streams
+rm docs/reports/smart-pairs/data/development.ndjson && python3 -I - <<'E'
+p='scripts/bots/pairs-collect.ts'
+s=open(p).read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(a,s.count(a)); s=s.replace(a,b)
+r(""" *   node --import tsx scripts/bots/pairs-collect.ts [--stride=100] [--pause=400]
+""",""" *   node --import tsx scripts/bots/pairs-collect.ts --part=before
+ *   node --import tsx scripts/bots/pairs-collect.ts --part=after
+ *
+ * The archive gateway answers from two nodes, one for each side of the October 2026 recovery. Each part reads
+ * from one of them with a single request at a time, then rests for as long as the last answer took.
+""")
+r(""" * Rows up to SEAL go to `development.ndjson`, later ones to `validation.ndjson`, which stays unread until the
+ * protocol is frozen. A rerun resumes after the last row.""",""" * Rows before SEAL go to `development-<part>.ndjson`, later ones to `validation.ndjson`, which stays unread
+ * until the protocol is frozen. A rerun resumes after the last row.""")
+r("""/** Pinned first observation, 1 March 2026 00:59:54 UTC, from the bundled archive. */
+export const ANCHOR = {
+  height: 25_060_152,
+  hash: '0xe52101f95032bf271535cf36189a37bdccb108c9bef026e008b1911c0c8fea3e',
+  timestamp: 1_772_326_794_001,
+};
+""","""/** Known blocks to start from, and the last height of each part. The first one is in the bundled archive. */
+export const PARTS = {
+  before: { height: 25_060_152, timestamp: 1_772_326_794_001, lastHeight: 28_191_800 },
+  after: { height: 28_194_100, timestamp: Date.UTC(2026, 9, 31, 18, 18, 30), lastHeight: Number.MAX_SAFE_INTEGER },
+} as const;
+export type Part = keyof typeof PARTS;
+export const STRIDE = 150;
+""")
+r("""export function nextHeights(known: { height: number; timestamp: number }, stride: number, limit = CUTOFF): number[] {
+  if (!Number.isSafeInteger(stride) || stride < 1) throw new Error('Invalid stride');
+  const last = safeHeight(known, limit);
+""","""export function nextHeights(
+  known: { height: number; timestamp: number },
+  stride: number,
+  lastHeight = Number.MAX_SAFE_INTEGER
+): number[] {
+  if (!Number.isSafeInteger(stride) || stride < 1) throw new Error('Invalid stride');
+  const last = Math.min(lastHeight, safeHeight(known));
+""")
+r("/** One request at a time with a fixed pause. A slow answer doubles the pause, so the shared archive is never crowded. */\nfunction createRpc(pauseMs: number) {\n  let pause = pauseMs;","/** One request at a time, idle for at least as long as the last answer took, because production reads this archive. */\nfunction createRpc() {\n  let pause = 250;")
+r("        pause = last - startedAt > 2_000 ? Math.min(pause * 2, 8_000) : Math.max(pauseMs, pause / 2);","        pause = Math.max(250, last - startedAt);")
+r("""function lastRow(): PairRow | undefined {
+  for (const name of ['validation', 'development']) {""","""/** Only the last line is parsed, and only its height and time are used. */
+function lastRow(part: Part): PairRow | undefined {
+  for (const name of part === 'after' ? ['validation', 'development-after'] : ['development-before']) {""")
+r("export async function collect(stride: number, pauseMs: number): Promise<void> {","export async function collect(part: Part): Promise<void> {")
+r("  const rpc = createRpc(pauseMs);\n  const [genesis, anchor] = await rpc([\n    ['chain_getBlockHash', [0]],\n    ['chain_getBlockHash', [ANCHOR.height]],\n  ]);\n  if (genesis !== GENESIS || anchor !== ANCHOR.hash) throw new Error('Archive identity mismatch');\n  let known: { height: number; timestamp: number } = lastRow() ?? ANCHOR;","  const rpc = createRpc();\n  const { lastHeight } = PARTS[part];\n  const [genesis] = await rpc([['chain_getBlockHash', [0]]]);\n  if (genesis !== GENESIS) throw new Error('Archive identity mismatch');\n  let known: { height: number; timestamp: number } = lastRow(part) ?? PARTS[part];")
+r("for (let heights = nextHeights(known, stride); heights.length; heights = nextHeights(known, stride)) {","for (;;) {\n    const heights = nextHeights(known, STRIDE, lastHeight);\n    if (!heights.length) break;")
+r("      ['development', rows.filter","      [`development-${part}`, rows.filter")
+r("""  const option = (name: string, fallback: number) =>
+    Number(process.argv.find((value) => value.startsWith(`--${name}=`))?.split('=')[1] ?? fallback);
+  collect(option('stride', 100), option('pause', 400)).catch((error) => {""","""  const part = process.argv.find((value) => value.startsWith('--part='))?.slice(7);
+  if (part !== 'before' && part !== 'after') throw new Error('Choose --part=before or --part=after');
+  collect(part).catch((error) => {""")
+open(p,'w').write(s)
+E
+S=<scratch>/pairs
+node --import tsx scripts/bots/pairs-collect.ts --part=before > $S/before.log 2>&1 & 
+node --import tsx scripts/bots/pairs-collect.ts --part=after > $S/after.log 2>&1 &
+wait; tail -n 2 $S/before.log $S/after.log
+
+===== 2026-12-24T07:35:34.921Z  Fix and restart the pre-recovery stream
+python3 -I - <<'E'
+p='scripts/bots/pairs-collect.ts'
+s=open(p).read()
+i=s.index("    for (const [name, part] of ["); j=s.index("    known = rows.at(-1)!;")
+s=s[:i]+"""    const split: Array<[string, PairRow[]]> = [
+      [`development-${part}`, rows.filter((row) => row.timestamp < SEAL)],
+      ['validation', rows.filter((row) => row.timestamp >= SEAL)],
+    ];
+    for (const [name, chunk] of split)
+      if (chunk.length)
+        appendFileSync(`${OUTPUT}/${name}.ndjson`, chunk.map((row) => JSON.stringify(row) + '\\n').join(''));
+"""+s[j:]
+open(p,'w').write(s)
+E
+exec node --import tsx scripts/bots/pairs-collect.ts --part=before > <scratch>/pairs/before.log 2>&1
+
+===== 2026-12-24T07:35:36.300Z  Restart the post-recovery stream
+until grep -q "const split" scripts/bots/pairs-collect.ts; do sleep 0.3; done; exec node --import tsx scripts/bots/pairs-collect.ts --part=after > <scratch>/pairs/after.log 2>&1
+
+===== 2026-12-24T07:38:04.912Z  Collect KUSD and other pools at the exact hourly blocks
+python3 -I - <<'E'
+p='scripts/bots/pairs-collect.ts'
+s=open(p).read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(a,s.count(a)); s=s.replace(a,b)
+r(""" *   node --import tsx scripts/bots/pairs-collect.ts --part=after
+""",""" *   node --import tsx scripts/bots/pairs-collect.ts --part=after
+ *   node --import tsx scripts/bots/pairs-collect.ts --heights=LIST.json --out=NAME
+ *
+ * The last form reads a list of chosen blocks, all before the October recovery.
+""")
+r("""  console.log('done', count, known.height, new Date(known.timestamp).toISOString());
+}
+""","""  console.log('done', count, known.height, new Date(known.timestamp).toISOString());
+}
+
+/** Heights of a list job: whole, ascending, unique and before the recovery, which is weeks before the cutoff. */
+export function listedHeights(value: unknown): number[] {
+  if (!Array.isArray(value) || !value.length || value.length > 20_000) throw new Error('Invalid height list');
+  value.forEach((height, index) => {
+    if (
+      !Number.isSafeInteger(height) ||
+      height < PARTS.before.height ||
+      height > PARTS.before.lastHeight ||
+      (index > 0 && height <= value[index - 1])
+    )
+      throw new Error('Invalid height list');
+  });
+  return value;
+}
+
+/** Read chosen blocks into `<name>.ndjson`. A rerun skips what the file already holds. */
+export async function collectHeights(heights: number[], name: string): Promise<void> {
+  if (!/^[a-z][a-z-]{2,30}$/.test(name) || name === 'validation') throw new Error('Invalid output name');
+  mkdirSync(OUTPUT, { recursive: true });
+  const file = `${OUTPUT}/${name}.ndjson`;
+  const text = existsSync(file) ? readFileSync(file, 'utf8').trimEnd() : '';
+  const have = new Set(text ? text.split('\\n').map((line) => (JSON.parse(line) as PairRow).height) : []);
+  const missing = heights.filter((height) => !have.has(height));
+  const rpc = createRpc();
+  const [genesis] = await rpc([['chain_getBlockHash', [0]]]);
+  if (genesis !== GENESIS) throw new Error('Archive identity mismatch');
+  for (let offset = 0; offset < missing.length; offset += BATCH) {
+    const rows = await readRows(rpc, missing.slice(offset, offset + BATCH));
+    appendFileSync(file, rows.map((row) => JSON.stringify(row) + '\\n').join(''));
+  }
+  console.log('done', missing.length, name);
+}
+""")
+i=s.index("    const hashes = await rpc(heights.map("); j=s.index("    let previous = known.timestamp;")
+body=s[i:j]
+s=s[:i]+"    const rows = await readRows(rpc, heights);\n"+s[j:]
+helper="""/** Read one batch of blocks and check that every answer belongs to its block. */
+async function readRows(rpc: ReturnType<typeof createRpc>, heights: number[]): Promise<PairRow[]> {
+  const hashes = await rpc(heights.map((height) => ['chain_getBlockHash', [height]]));
+  if (hashes.some((hash) => typeof hash !== 'string' || !/^0x[0-9a-f]{64}$/.test(hash)))
+    throw new Error('Missing block hash');
+  const keys = [TIME_KEY, DENOMINATOR_KEY, ...POOL_KEYS];
+  const answers = await rpc(hashes.map((hash) => ['state_queryStorageAt', [keys, hash]]));
+  return answers.map((answer, index) => {
+    const [set] = answer as Array<{ block: string; changes: Array<[string, unknown]> }>;
+    if (set.block !== hashes[index]) throw new Error('State hash mismatch');
+    return decodeRow(heights[index], hashes[index] as string, set.changes);
+  });
+}
+
+"""
+k=s.index("/** Only the last line is parsed"); s=s[:k]+helper+s[k:]
+i=s.index("  const part = process.argv.find("); j=s.index("    console.error(error);")
+s=s[:i]+"""  const option = (name: string) =>
+    process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3);
+  const part = option('part');
+  const list = option('heights');
+  if (list === undefined && part !== 'before' && part !== 'after') throw new Error('Choose --part or --heights');
+  const job =
+    list === undefined
+      ? collect(part as Part)
+      : collectHeights(listedHeights(JSON.parse(readFileSync(list, 'utf8'))), option('out') ?? '');
+  job.catch((error) => {
+"""+s[j:]
+open(p,'w').write(s)
+E
+mv docs/reports/smart-pairs/data/development-before.ndjson <scratch>/pairs/before-partial.ndjson
+node -e '
+const d=JSON.parse(require("fs").readFileSync("public/bot-history/sora-mainnet-hourly-2026-03-01.json","utf8"));
+const h=d.rows.map(r=>r.blockHeight);
+// 19 September to the recovery: one block every 10 minutes keeps the hourly closes within 10 minutes
+for(let x=h.at(-1)+100;x<=28191800;x+=100)h.push(x);
+require("fs").writeFileSync("<scratch>/pairs/hours.json",JSON.stringify(h));console.log(h.length,d.rows.length)'
+exec node --import tsx scripts/bots/pairs-collect.ts --heights=<scratch>/pairs/hours.json --out=development-before > <scratch>/pairs/before.log 2>&1

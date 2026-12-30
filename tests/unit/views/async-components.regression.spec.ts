@@ -26,10 +26,10 @@ describe('feature page import regressions', () => {
     expect(stakingSource).not.toContain('/legacy/');
   });
 
-  it('uses the direct referral bonding page import', () => {
-    expect(referralProgramSource).toContain(
-      "import ReferralBonding from '@/features/referrals/pages/ReferralBondingPage.vue';"
-    );
+  it('opens the bonding routes without importing a second copy of their page', () => {
+    expect(referralProgramSource).toContain('PageNames.ReferralBonding');
+    expect(referralProgramSource).toContain('PageNames.ReferralUnbonding');
+    expect(referralProgramSource).not.toContain('ReferralBondingPage.vue');
     expect(referralProgramSource).not.toContain('defineAsyncComponent');
     expect(referralProgramSource).not.toContain('/legacy/');
   });

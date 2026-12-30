@@ -68,11 +68,17 @@ const gridCells: ComputedRef<MonthCell[]> = computed(() => {
 <template>
   <div class="s-date-picker-month-table">
     <div class="flex justify-between items-center sora-tpg-p2 s-date-picker-month-table__year-range-panel">
-      <button type="button" @click="changeYear(-1)">
+      <button
+        type="button"
+        @click="changeYear(-1)"
+      >
         <IconArrowsChevronLeft24 />
       </button>
       <p>{{ currentYear + deltaYear }}</p>
-      <button type="button" @click="changeYear(1)">
+      <button
+        type="button"
+        @click="changeYear(1)"
+      >
         <IconArrowsChevronRight24 />
       </button>
     </div>
@@ -81,9 +87,16 @@ const gridCells: ComputedRef<MonthCell[]> = computed(() => {
       @click="handleMonthTableClick"
       @keydown="handleMonthTableClick"
     >
-      <div v-for="(cell, idx) in gridCells" :key="idx" :class="getCellStyle(cell)">
+      <div
+        v-for="(cell, idx) in gridCells"
+        :key="idx"
+        :class="getCellStyle(cell)"
+      >
         <div>
-          <a class="cell" :month="cell.text">{{ `${months[cell.text]}` }}</a>
+          <a
+            class="cell"
+            :month="cell.text"
+          >{{ `${months[cell.text]}` }}</a>
         </div>
       </div>
     </div>

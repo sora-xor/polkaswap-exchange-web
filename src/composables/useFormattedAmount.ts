@@ -1,5 +1,5 @@
-import { FPNumber, type CodecString } from '@sora-substrate/sdk';
-import { BalanceType, XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { FPNumber, type CodecString } from '@/lib/substrate/sdk';
+import { BalanceType, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { computed } from 'vue';
 
 import pinia from '@/plugins/pinia';
@@ -8,12 +8,9 @@ import { getFiatPriceByAddress } from '@/utils/fiatPrice';
 
 import { useNumberFormatter } from './useNumberFormatter';
 
-import type { AccountAsset, Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountAsset, Asset } from '@/lib/substrate/sdk/assets/types';
 
-/**
- * Provides fiat conversion helpers equivalent to the wallet's
- * `FormattedAmountMixin` while being Composition API friendly.
- */
+/** Convert token amounts with the wallet's current fiat prices and each token's precision. */
 export function useFormattedAmount() {
   const numberFormatter = useNumberFormatter();
   const walletStore = useWalletStore(pinia);
@@ -55,18 +52,8 @@ export function useFormattedAmount() {
     return factory(numericAmount, asset.decimals).mul(FPNumber.fromCodecValue(price)).toLocaleString();
   };
 
-  const getFiatAmountByString = (amount: string, asset?: Nullable<Asset | AccountAsset>): Nullable<string> => {
-    if (!amount && amount !== '') return null;
-    if (!asset) return null;
-
-    const price = getAssetFiatPrice(asset);
-    if (!price) return null;
-
-    return numberFormatter
-      .getFPNumber(amount || '0', asset.decimals)
-      .mul(FPNumber.fromCodecValue(price))
-      .toLocaleString();
-  };
+  const getFiatAmountByString = (amount: string, asset?: Nullable<Asset | AccountAsset>): Nullable<string> =>
+    getFiatAmount(amount, asset);
 
   const getFPNumberFiatAmountByFPNumber = (
     amount: FPNumber,
@@ -80,14 +67,8 @@ export function useFormattedAmount() {
     return amount.mul(FPNumber.fromCodecValue(price));
   };
 
-  const getFiatAmountByFPNumber = (amount: FPNumber, asset: Nullable<Asset | AccountAsset> = XOR): Nullable<string> => {
-    if (!asset) return null;
-
-    const price = getAssetFiatPrice(asset);
-    if (!price) return null;
-
-    return amount.mul(FPNumber.fromCodecValue(price)).toLocaleString();
-  };
+  const getFiatAmountByFPNumber = (amount: FPNumber, asset: Nullable<Asset | AccountAsset> = XOR): Nullable<string> =>
+    getFPNumberFiatAmountByFPNumber(amount, asset)?.toLocaleString() ?? null;
 
   const getFiatAmountByCodecString = (
     amount: CodecString,

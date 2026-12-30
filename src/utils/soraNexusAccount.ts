@@ -226,7 +226,7 @@ function i105ChecksumDigits(canonical: Uint8Array): number[] {
   return result;
 }
 
-function readU16BE(bytes: Uint8Array, offset: number): Nullable<number> {
+function readU16BE(bytes: Uint8Array, offset: number): number | null {
   if (offset + 1 >= bytes.length) return null;
   return (bytes[offset]! << 8) | bytes[offset + 1]!;
 }

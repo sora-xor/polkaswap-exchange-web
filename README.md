@@ -5,7 +5,7 @@ Polkaswap Exchange Web is the Vue 3 + TypeScript client for the SORA network. It
 ## Requirements
 
 - Node 26.x (see `.nvmrc` and the `package.json` engine field). Use `nvm`, `fnm`, or another version manager to match the toolchain before installing dependencies.
-- Yarn 4.x (Berry). The repo pins the exact release via `.yarn/releases` and `.yarnrc.yml` (`yarnPath`). If no `yarn` command is installed, invoke the checked-in CLI with `node .yarn/releases/yarn-4.10.3.cjs`.
+- Yarn 4.x (Berry). The repo pins the exact release via `.yarn/releases` and `.yarnrc.yml` (`yarnPath`). If no `yarn` command is installed, invoke the checked-in CLI with `node .yarn/releases/yarn-4.18.1.cjs`.
 - `npm install` is not supported (the repo uses Yarn's `patch:` protocol for dependencies).
 - Modern browsers with WebAssembly enabled for runtime usage.
 
@@ -16,7 +16,13 @@ The IPFS bundle reads runtime configuration from `public/env.json`. Two keys are
 - `BASE_API_URL` — points to the target runtime (production, staging, etc.).
 - `DEFAULT_NETWORKS` — array of nodes that appear in the network selector. The first entry must be a trusted SORAMITSU node because its `genesisHash` is used to validate custom connections.
 - `POLKASWAP_INDEXER_ENDPOINT` — GraphQL endpoint for Polkaswap statistics and indexed history. Empty values disable indexer-backed features until an explicit endpoint is configured.
-- `SORAMETRICS_API_ENDPOINT` — optional Sorametrics REST API endpoint used for fiat prices and latest block display when the configured Polkaswap GraphQL indexer is unavailable. It is not a GraphQL replacement endpoint.
+- `SORAMETRICS_API_ENDPOINT` — optional direct HTTPS base for fallback fiat prices, the latest block display and Liberland bridge history hints. A path prefix is allowed. Omit credentials, query strings and fragments. Leave it empty to disable the feed. Requests omit credentials and referrers and reject redirects. The default deadline is 10 seconds per request. The client accepts up to 4 MiB for the token list and 1 MiB for recent blocks or each history page. Bridge settlement still requires independent verification.
+
+Production uses `https://pi.soramitsu.io/graphql` for live canonical statistics
+and history. On the Pi host, nginx routes requests to port `4039` and the
+read-only rollback service runs on port `4010`. Points, referral rewards, burn
+claims and TS estimates remain unavailable. The [stats API runbook](AGENTS.md#production-stats-api-deployment-target) and
+[November 8 recovery report](docs/reports/stats-restoration-2026-11-08.md) document the deployment.
 
 ```json
 {
@@ -54,6 +60,11 @@ Run `yarn test:e2e:agent:smoke` to verify the browser-native agent API against t
 
 ## Installation
 
+The chain SDK, fixed-point math, liquidity quoting, API connection, and runtime
+types are maintained directly in [`src/lib/substrate`](src/lib/substrate/README.md).
+Imports use `@/lib/substrate/**`; installing and building Polkaswap requires no
+separate SDK repository or published `@sora-substrate/*` packages.
+
 ```sh
 nvm use
 corepack enable
@@ -63,13 +74,14 @@ yarn install
 ### Known install warnings
 
 - `@open-web3/api-mobx` is patched via `scripts/postinstall/fix-peer-deps.js` to accept the shipped `@polkadot/api` version. Yarn may still print peer metadata warnings when upstream package metadata changes; this is expected.
-- `@polkadot/rpc-provider@16.5.4` is patched (`.yarn/patches/@polkadot-rpc-provider-npm-16.5.4-*.patch`) so that `WsProvider` does not keep subscription notifications forever. Upstream stores every notification that arrives after an unsubscribe in `#waitingForId` for the life of the connection; a tab that quotes repeatedly (bots, Swap) grew by about 0.5 MB per hour. The patch drops notifications for subscriptions the client closed in the last five minutes (at most 4,096 records) and caps notifications for unknown subscriptions at 256. Out-of-order notifications for pending subscriptions are still delivered. `tests/unit/lib/substrate/connection/ws-provider-subscriptions.spec.ts` covers it; re-create the patch when upgrading `@polkadot/api`.
+- `@polkadot/rpc-provider@16.5.6` is patched (`.yarn/patches/@polkadot-rpc-provider-npm-16.5.6-subscriptions-failed-calls.patch`) so that `WsProvider` does not keep subscription notifications forever. Upstream stores every notification that arrives after an unsubscribe in `#waitingForId` for the life of the connection; a tab that quotes repeatedly (bots, Swap) grew by about 0.5 MB per hour. The patch drops notifications for subscriptions the client closed in the last five minutes (at most 4,096 records) and caps notifications for unknown subscriptions at 256. Out-of-order notifications for pending subscriptions are still delivered. `tests/unit/lib/substrate/connection/ws-provider-subscriptions.spec.ts` covers it; re-create the patch when upgrading `@polkadot/api`.
+- The same patch, with `.yarn/patches/@polkadot-rpc-core-npm-16.5.6-failed-registries.patch`, stops polkadot-js from reusing a failed read. Upstream caches the promise of every read by block hash before it settles, and rpc-core does the same for a block's registry lookup. The app turns that cache's expiry off (see `src/lib/substrate/connection/index.ts`), so one read that failed, for example on a dropped connection, kept failing without a new request until the page was reloaded. Patched, a failure is shared only by the callers already waiting for it, and `null` for a header or block, which a node also answers while it does not know the block yet, is asked again. Successful reads are reused as before. `ws-provider-failed-calls.spec.ts` and `api-pinned-reads.spec.ts` in the same folder cover it. Re-create both patches when upgrading `@polkadot/api`, and restart a running dev server after installing so that Vite bundles the patched packages. `tools/community-store` still uses the earlier patch file, `@polkadot-rpc-provider-npm-16.5.6-subscription-bounds.patch`, so keep that file.
 - The app-owned source no longer imports the class-component stack directly, but the vendored Soraneo wallet/UI sources still require the Vue 3-compatible release lines: `vue-class-component@8.0.0-rc.1`, `vue-property-decorator@10.0.0-rc.3`, and `vuedraggable@4.1.0`. npm `latest` still points at Vue 2 lines for several of these packages, so do not replace them with the `latest` tag by default.
 - The vendored Soraneo wallet/UI bundles rely on browser helpers such as `vue-plugin-load-script`, `vue-observe-visibility`, `@urql/core`, `nft.storage`, `subscriptions-transport-ws`, `graphql`, and `@zxing/browser`. Keep these dependencies in `package.json` or `yarn build` will fail to resolve the wallet sources.
 
 ### Dependency security
 
-Run `yarn security:audit` to check the complete Yarn dependency graph, copied vendor packages, and the separate `scripts/ucan` lockfile. Findings and registry failures return a nonzero exit code; advisories are not suppressed. See [dependency maintenance](docs/security-dependencies.md) and the [October 24 security review](docs/reports/dependency-security-2026-10-24.md) for resolved advisories, compatibility pins, and validation evidence. The optional [Electron shell](electron/README.md) uses a sandboxed renderer without a Node/IPC preload bridge.
+Run `yarn security:audit` to check the Yarn graph, copied vendor packages, the separate `scripts/ucan` lockfile and the installed Picomatch fix. Open findings and registry failures return a nonzero exit code. See [dependency maintenance and Picomatch remediation](docs/security-dependencies.md) and the [November 18 security review](docs/reports/dependency-security-2026-11-18.md) for compatibility pins and validation evidence. The optional [Electron shell](electron/README.md) uses a sandboxed renderer without a Node/IPC preload bridge.
 
 ## Scripts
 
@@ -80,8 +92,9 @@ Run `yarn security:audit` to check the complete Yarn dependency graph, copied ve
 | `yarn build:vue3` | Compatibility alias for `yarn build`; kept for local release scripts that still reference the old migration name. |
 | `yarn preview` | Serve the last build locally to mirror the IPFS bundle. |
 | `yarn ci:nightly` | Legacy manual alias for `yarn test:translation && yarn build:vue3`; no CI or nightly job runs it. |
-| `yarn lint` | Run ESLint across the repo. |
+| `yarn lint` | Check app code, scripts and tests with ESLint. Skip bundled Yarn releases, generated builds and test reports. |
 | `yarn analyze:store` | Produce the Vuex-to-Pinia usage audit (`docs/reports/store-access-audit.*`). |
+| `yarn analyze:compat` | Report references to Vue compatibility modules and fail on entries outside the allow-list. |
 | `yarn test:unit` | Execute the Vitest unit suites (`tests/unit/**`). |
 | `yarn test:ipfs` | Serve the built `dist/` under an IPFS-style path and run a Playwright smoke check for runtime errors/blank pages. |
 | `yarn test:translation` | Ensure locale catalogs mirror `en.json` and detect missing keys. |
@@ -96,6 +109,7 @@ Run `yarn security:audit` to check the complete Yarn dependency graph, copied ve
 | `yarn lang:diff` | Show translation key/value changes vs. a Git ref (defaults to `origin/main`). |
 | `yarn lang:mt` | Machine-translate missing locales; see `scripts/lang/mt.ts` flags. |
 | `yarn kpi:report` | Generate the nightly KPI snapshot (`tmp/kpi-report.json` + `docs/status/kpi-history.md`). |
+| `yarn stats:status` | Check the public Stats head and Burn intervals using the endpoint in the published configuration. The result reports personal entitlement availability separately; add `--require-entitlements` to require it. This check does not establish completeness of rolling Stats periods. |
 | `yarn ipfs:publish` | Publish the static bundle to IPFS. Use together with `yarn ipfs:check` or `yarn ipfs:check:electron` for verification. |
 | `yarn sorafs:package` | Build the static bundle, swap in `public/env.taira.json`, and emit SoraFS artefacts under `artifacts/sorafs/<host>/<timestamp>/`. Defaults to `https://taira.sora.org`. |
 | `yarn sorafs:publish` | Run the SoraFS package flow and submit the manifest to the configured Torii endpoint. |
@@ -197,3 +211,7 @@ The [before-card cost review](docs/buy-xor-card-cost-review.md) checks the budge
 [Card continuation and wallet backup fixes](docs/buy-xor-followthrough-2026-09-25.md) cover edited checkout budgets, account-safe history responses, neutral recovery after reload and confirmed encrypted Google backup writes.
 
 [Buy XOR usability improvements](docs/buy-xor-usability-2026-09-26.md): wallet setup, cost summaries and receipt-based purchase progress.
+
+### Account migration requests
+
+The public Migration page was retired on 31 October 2026. See the [retirement report](docs/reports/deployment-2026-10-31-migration-removal.md) for the frontend changes and the retained private relay.

@@ -1,17 +1,12 @@
+import { createCachedImport } from '@/shared/asyncImport';
 import { app, TranslationConsts } from '@/consts/app';
 
-import type { Route, RouteLocationNormalizedLoaded } from 'vue-router';
+import type { RouteLocationNormalizedLoaded } from 'vue-router';
 
-type RouteLike = Pick<Route | RouteLocationNormalizedLoaded, 'name'>;
-type LangModule = typeof import('@/lang');
+type RouteLike = Pick<RouteLocationNormalizedLoaded, 'name'>;
 
 let documentTitleRouteResolver: (() => RouteLike | undefined) | null = null;
-let langModulePromise: Promise<LangModule> | null = null;
-
-const loadLang = (): Promise<LangModule> => {
-  langModulePromise ??= import('@/lang');
-  return langModulePromise;
-};
+const loadLang = createCachedImport(() => import('@/lang'));
 
 /**
  * Allows consumers to supply a lazy route resolver so title updates keep

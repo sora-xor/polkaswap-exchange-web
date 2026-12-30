@@ -31,7 +31,10 @@ const tabState: TabsPanelApi = reactive({
 provide(TABS_PANEL_API_KEY, tabState)
 </script>
 <template>
-  <div role="tablist" class="tabs-panel flex items-center justify-start">
+  <div
+    role="tablist"
+    class="tabs-panel flex items-center justify-start"
+  >
     <slot />
   </div>
 </template>

@@ -1,0 +1,112 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -34,8 +34,8 @@
+ import { probeBid } from '@/../scripts/bots/smart-bid-rule';
+ import { qualifiedOpening as sizeOpening } from '@/../scripts/bots/smart-qualified-rule';
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+-import { reboundOpening, reboundRetry } from '@/../scripts/bots/smart-rebound-rule';
+-import type { ReboundMode } from '@/../scripts/bots/smart-rebound-validation';
++import { horizonOpening, horizonSale } from '@/../scripts/bots/smart-horizon-rule';
++import type { HorizonMode } from '@/../scripts/bots/smart-horizon-validation';
+ import { screenOpening, partialPlan, type UnwindMode } from '@/../scripts/bots/smart-unwind-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+ import type { BidObservation } from '@/features/bot-trading/latency/observation';
+@@ -227,7 +227,7 @@
+   entryMode?: EntryMode;
+   unwindMode?: UnwindMode;
+   sizingMode?: SizingMode;
+-  reboundMode?: ReboundMode;
++  horizonMode?: HorizonMode;
+   /** Offline paired forks only. Override the first eligible decision and resume the normal policy. */
+   firstTiming?: 'now' | 'hour';
+   bidObservations?: readonly BidObservation[];
+@@ -1845,8 +1845,6 @@
+   let voluntarySplit = false;
+   let firstTiming = scenario?.firstTiming;
+   let previousOffer: SaleOffer | undefined;
+-  let missedSales = 0;
+-  let skippedRetry = false;
+   let purchaseDelay = 0;
+   let lastReceipt = 0;
+   let lastSuccess = 0;
+@@ -1984,10 +1982,7 @@
+       xor -= fee;
+       fees += fee;
+       failedFees += fee;
+-      if (side === 'sell') {
+-        failedSinceSale += fee;
+-        if (fee > 0n) missedSales++;
+-      }
++      if (side === 'sell') failedSinceSale += fee;
+       failedFills.push({
+         timestamp,
+         decisionAt,
+@@ -2024,7 +2019,7 @@
+     return state ? speedRepeat(state, book, capital) : proposed;
+   }
+ 
+-  /** Allow one unsigned skip after a paid sale failure, before looking up this inclusion. */
++  /** Preserve all signed sales. Only a separate diagnostic may reverse a sale. */
+   function defer(
+     i: number, at: number, side: 'buy' | 'sell', input: bigint, fee: bigint, minimum: bigint,
+     book: HistoricalPool, protectedExit = false, originalTarget?: bigint
+@@ -2040,19 +2035,9 @@
+         }, market.closeUnits.slice(i - 167, i + 1), history, at,
+         Math.min(24, Math.floor((expiresAt - HOUR_MS - at) / HOUR_MS)))
+       : undefined;
+-    const retry = scenario?.reboundMode && screen && state && history && missedSales && side === 'sell' &&
+-      !protectedExit && originalTarget !== undefined && minimum > basis + fee && input === tokens &&
+-      fee === exact.sellFeeCodec && fee > 0n && budget - fees >= 2n * fee && expiresAt - at > 6 * HOUR_MS
+-      ? reboundRetry(scenario.reboundMode, {
+-          ...book, held: input, minimum, target: originalTarget, basis, fee,
+-          available: budget - fees, sellRate: capacityRate(exact.sellSwap), lagMs: state.lagMs,
+-        }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1),
+-        expiresAt - at, missedSales, skippedRetry)
+-      : undefined;
+-    const wait = scenario?.reboundMode ? !!retry?.wait : !!score && scenario?.auditFlipAt === at;
+-    if (wait) skippedRetry = true;
++    const wait = !scenario?.horizonMode && !!score && scenario?.auditFlipAt === at;
+     scenario?.observeOpportunity?.({
+-      at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }), ...(retry && { rebound: retry }), action: wait ? 'wait' : 'submit', input: String(input),
++      at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }), action: wait ? 'wait' : 'submit', input: String(input),
+       fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
+       ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),
+     });
+@@ -2415,8 +2400,8 @@
+               watch = selected.watch;
+             } else {
+               const decision = screen ? screenOpening(choice.opening, xs, trailing, terms) : choice.opening;
+-              opening = scenario?.reboundMode && screen && !history && fees === 0n
+-                ? reboundOpening(scenario.reboundMode, decision, xs, trailing, terms)
++              opening = scenario?.horizonMode && screen && !history && fees === 0n
++                ? horizonOpening(scenario.horizonMode, decision, xs, trailing, terms)
+                 : decision;
+               watch = opening.admitted ? undefined : choice.watch;
+             }
+@@ -2588,7 +2573,17 @@
+           const current = { at: quoteTime, held: lot, minimum: out, cost: costBasis + failedSinceSale, fee };
+           hurdle = profitableHurdle(originalTarget, current, previousOffer, purchaseDelay, lastReceipt,
+             capacityRate(exact.slippage), state);
++          const horizon = scenario?.horizonMode && screen && state && out < hurdle && out > current.cost + fee &&
++            fee > 0n && fee === exact.sellFeeCodec && budget - fees >= 2n * fee && expiresAt - quoteTime > 6 * HOUR_MS
++            ? horizonSale(scenario.horizonMode, {
++                ...book, held: lot, minimum: out, target: hurdle, basis: current.cost, fee,
++                available: budget - fees, sellRate: capacityRate(exact.sellSwap), lagMs: state.lagMs,
++              }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1),
++              costBasis - buyFee, quoteTime - openedAt, expiresAt - quoteTime)
++            : undefined;
++          if (horizon?.advance) hurdle = out;
+           if (out < originalTarget && out > current.cost + fee) scenario?.observePatience?.({
++            ...(horizon && { horizon }),
+             at: quoteTime, action: 'advance', admitted: out >= hurdle, lagMs: purchaseDelay,
+             input: String(lot), fee: String(fee), minimum: String(out), target: String(originalTarget),
+             floor: String(current.cost + fee), ...(previousOffer && { prior: String(previousOffer.minimum) }),
+@@ -2644,8 +2639,6 @@
+             const receiptDenominator = result?.denominator ?? denominator;
+             const roundTrip = (split?.proceeds ?? 0n) + received - paid - costBasis;
+             failedSinceSale = 0n;
+-            missedSales = 0;
+-            skippedRetry = false;
+             if (stressed) stopBuying = true;
+             voluntarySplit = partial && (voluntary || voluntarySplit);
+             if (partial)

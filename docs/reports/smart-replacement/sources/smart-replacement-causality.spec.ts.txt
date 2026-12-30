@@ -1,0 +1,24 @@
+// @vitest-environment node
+/** Exercise the isolated development engine with each retry observation cut off at its signing book. */
+import { execFileSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { it } from 'vitest';
+import { createCalibrationSnapshot } from '../../../../scripts/bots/smart-calibrate-snapshot';
+import { MODES } from '../../../../scripts/bots/smart-replacement-validation';
+
+it.each(MODES)(
+  'keeps the %s replacement risk and order decisions unchanged when subsequent books and hidden settlement change',
+  (mode) => {
+    const cwd = createCalibrationSnapshot();
+    try {
+      execFileSync(
+        process.execPath,
+        ['--import', 'tsx', 'tests/unit/scripts/bots/fixtures/smart-replacement-causality.ts', mode],
+        { cwd }
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  },
+  240000
+);

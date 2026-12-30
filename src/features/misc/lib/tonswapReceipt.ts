@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 
 import type { TonswapBurnAllocation } from './tonswapBurn';
 
@@ -35,6 +35,10 @@ export function createTonswapReceipt(allocation: TonswapBurnAllocation): string 
       network: 'SORA mainnet',
       campaign: 'tonswap-xor-burn',
       signingSoraAddress: allocation.address,
+      ...(allocation.claimOwner ? { claimOwner: allocation.claimOwner } : {}),
+      ...(allocation.recoveryPolicyHash
+        ? { recoveryPolicyHash: allocation.recoveryPolicyHash, receiptId: allocation.receiptId }
+        : {}),
       transactionHash: allocation.txHash,
       blockHeight: allocation.blockHeight,
       extrinsicIndex: allocation.extrinsicIndex,

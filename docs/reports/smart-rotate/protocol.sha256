@@ -1,0 +1,5 @@
+03201f9893b6185708c481c7757751989c7ef898fe45311f08426ca3a5ce3c19  docs/reports/smart-rotate/protocol.md
+761519852f2f7063aeaa0be9dca1e347bd1e1b9d4a38fcec34e33d94d49e24ab  docs/reports/smart-cohort/evidence.sha256
+4e8cfb8ce9ad8ab46a65b2ace26a57534d6c9f7b16233cd4d4dda10e4c188dc2  scripts/bots/smart-rotate-clock.ts
+f7333ae216cdb1af7f5f18fe567cf9a9a5e4c5a39c67f41bad86681b1f77fdf2  scripts/bots/smart-rotate-equity.ts
+40becd6a2f19393c5b7186c29e846fe85fb277c14119b5df2a288266ef0ac40b  scripts/bots/smart-rotate-study.ts

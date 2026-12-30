@@ -3,6 +3,13 @@ import { describe, expect, it } from 'vitest';
 import priceChartSource from '@/components/shared/Widget/PriceChart.vue?raw';
 
 describe('PriceChart source', () => {
+  it('gives WebKit a definite chart height only in self-sizing cards such as Order Book', () => {
+    const standalone = priceChartSource.match(/&:not\(\.full\) \.charts-container \.chart\s*\{([^}]+)\}/)?.[1];
+    expect(standalone).toMatch(/\sheight:\s*260px/);
+    expect(standalone).toMatch(/flex:\s*none/);
+    expect(priceChartSource).toMatch(/&\.full \.charts-container \.chart\s*\{\s*min-height:/);
+  });
+
   it('uses direct shared component imports instead of the lazy registry', () => {
     expect(priceChartSource).not.toContain('lazyComponent(');
     expect(priceChartSource).not.toContain('Components.');

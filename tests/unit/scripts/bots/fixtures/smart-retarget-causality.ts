@@ -1,0 +1,122 @@
+/** Check every eligible delayed retry on both development calendars. The known
+ * grant length stays fixed as the market suffix is removed at a decision.
+ */
+import assert from 'node:assert/strict';
+import { quotedCredit } from '../../../../../scripts/bots/smart-cadence-audit';
+import { GrantHistory } from '../../../../../scripts/bots/smart-latency-history';
+import type { OpportunityEvent } from '../../../../../scripts/bots/smart-opportunity-rule';
+import { withRetargetLedger } from '../../../../../scripts/bots/smart-retarget-ledger';
+import type { retargetSale } from '../../../../../scripts/bots/smart-retarget-rule';
+import { MODES } from '../../../../../scripts/bots/smart-retarget-validation';
+import {
+  boundedMarket,
+  calendar,
+  HOUR,
+  HOURS,
+  panelDigest,
+  PRIOR,
+  units,
+  validationCandidate,
+} from '../../../../../scripts/bots/smart-validation-replay';
+import { comparisonPanels, smartTenForwardObservation } from '../../../../../scripts/bots/super-smart-compare';
+import { launchReview } from '../../../../../scripts/bots/super-smart-forward';
+
+type Decision = OpportunityEvent & { calibration?: ReturnType<typeof retargetSale> };
+type SaleTarget = { at: number; raw: bigint; hurdle: bigint; credit: bigint; blocked: boolean; partial: boolean };
+const mode = MODES.find((m) => m === process.argv[2]);
+assert(mode);
+withRetargetLedger((run) => {
+  const { older, recent } = comparisonPanels('smart-ten-forward');
+  assert.equal(recent.timestamps.at(-1), Date.UTC(2026, 11, 16, 6));
+  assert.equal(panelDigest(older), '25d017c90a6998335896b8b2acfa2b40ff790da020edf5168f8ec0895602e9e9');
+  assert.equal(panelDigest(recent), '15ab7fd830e7f29d67e2fa70ba7b3305a7686d11933121d7d2d7927db3510dcd');
+  const strategy = validationCandidate('smart-v22');
+  const rates = { ...smartTenForwardObservation().fees, slippagePercent: '0.5' };
+  const covered = new Set<bigint>();
+  const history = new GrantHistory();
+  const rate = units(rates.sellSwapFeePercent);
+  let accepted = 0;
+  for (const [panel, market] of Object.entries({ older, recent })) {
+    for (const { index, phase } of calendar(market)) {
+      const check = launchReview(boundedMarket(market, index - PRIOR, index + 1), strategy, rates);
+      if (check.rejection !== undefined) continue;
+      accepted++;
+      const start = market.timestamps[index];
+      const expiresAt = start + HOURS * HOUR;
+      for (const depth of [50n, 100n]) {
+        const chain = history.open(panel, phase, depth === 50n ? 'delayHalf' : 'delay', start);
+        const prefix = (through: number, change = false, silent = false) => {
+          const orders: Decision[] = [];
+          const targets: SaleTarget[] = [];
+          const end = index + 1 + (through - start) / HOUR;
+          const result = run(
+            boundedMarket(market, index - PRIOR, end),
+            strategy,
+            PRIOR,
+            PRIOR + end - index,
+            rates,
+            undefined,
+            {
+              production: {
+                grantHours: HOURS,
+                quoteMinute: 0,
+                inclusionMinutes: 60,
+                ...(change && {
+                  byClose: new Map([[through, { failed: true, inclusionMinutes: 0 as const, fillSlippageBps: 0n }]]),
+                }),
+              },
+              exitDepthPercent: depth,
+              fillSlippageBps: 50n,
+              impactLimit: BigInt(check.impactLimit),
+              conservativeMarks: true,
+              opportunity: true,
+              bidObservations: chain.history,
+              ...(!silent && {
+                observeOpportunity: (e: OpportunityEvent) => orders.push(e),
+                observeRetarget: (target: SaleTarget) => targets.push(target),
+              }),
+            }
+          );
+          return { orders, targets, result };
+        };
+        const whole = prefix(expiresAt - HOUR);
+        chain.close(whole.result);
+        const eligible = whole.orders.filter((e) => e.calibration);
+        if (!eligible.length) continue;
+        covered.add(depth);
+        assert.deepEqual(prefix(expiresAt - HOUR, false, true).result, whole.result, 'Observer affected the ledger');
+        for (const e of eligible) {
+          assert.equal(e.side, 'sell');
+          const i = market.timestamps.indexOf(e.at);
+          assert(i >= index && i < index + HOURS);
+          const credit = quotedCredit(
+            'sell',
+            BigInt(e.input),
+            (market.xorReserves[i] * depth) / 100n,
+            (market.tokenReserves[i] * depth) / 100n,
+            rate,
+            50n
+          );
+          assert.equal(credit, BigInt(e.minimum), 'Decision must use the visible whole-lot quote');
+          assert(e.originalTarget && credit >= BigInt(e.originalTarget));
+          const target = whole.targets.find((o) => o.at === e.at);
+          assert(target && !target.blocked && !target.partial && target.raw >= target.hurdle);
+          assert.equal(target.hurdle, BigInt(e.originalTarget));
+          assert.equal(target.credit, credit);
+          assert(credit > BigInt(e.calibration!.feeBasis) + BigInt(e.fee));
+          assert(whole.result.failedFills?.some((r) => r.side === 'sell' && r.timestamp < e.at));
+          assert.equal(e.calibration!.forecast.remainingMs, expiresAt - e.at);
+          const orders = whole.orders.filter((order) => order.at <= e.at);
+          const targets = whole.targets.filter((decision) => decision.at <= e.at);
+          for (const change of [false, true]) {
+            const cut = prefix(e.at, change);
+            assert.deepEqual(cut.targets, targets, 'Target admission depended on later books or hidden receipts');
+            assert.deepEqual(cut.orders, orders, 'Target or price forecast depended on later books or hidden receipts');
+          }
+        }
+      }
+    }
+  }
+  assert.equal(accepted, 117);
+  assert.deepEqual(covered, new Set([50n, 100n]));
+}, mode);

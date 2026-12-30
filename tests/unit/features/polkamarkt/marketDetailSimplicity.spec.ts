@@ -21,11 +21,11 @@ const market: PolkamarktMarket = {
 };
 
 describe('Polkamarkt detail simplicity', () => {
-  it('shows the short question and preserves the complete rules in a native disclosure before the chart', () => {
+  it('leaves the question to the hero and preserves the complete rules in a native disclosure before the chart', () => {
     const wrapper = shallowMount(MarketDetail, { props: { market } });
     const rules = wrapper.get('[data-testid="market-rules"]');
 
-    expect(wrapper.get('h1').text()).toBe('Will inflation exceed 3.7%?');
+    expect(wrapper.find('h1').exists()).toBe(false);
     expect(rules.element.tagName).toBe('DETAILS');
     expect(rules.get('summary').text()).toBe('polkamarkt.details.rules');
     expect(rules.attributes('open')).toBeUndefined();
@@ -35,7 +35,7 @@ describe('Polkamarkt detail simplicity', () => {
     );
   });
 
-  it('keeps volume, liquidity and the close block beside the status without duplicating curve quotes', () => {
+  it('keeps volume, liquidity and the close block together without duplicating curve quotes', () => {
     const wrapper = shallowMount(MarketDetail, {
       props: { market: { ...market, closeBlock: 99 }, currentBlock: 100 },
     });
@@ -46,7 +46,6 @@ describe('Polkamarkt detail simplicity', () => {
     expect(metrics.text()).toContain('$250');
     expect(metrics.text()).toContain('$1,000');
     expect(metrics.text()).toContain('99');
-    expect(wrapper.get('.market-detail__context').text()).toContain('polkamarkt.status.closed');
   });
 
   it('does not repeat a description that already matches the full rules', () => {
@@ -55,7 +54,7 @@ describe('Polkamarkt detail simplicity', () => {
     expect(wrapper.get('[data-testid="market-rules"]').findAll('p')).toHaveLength(1);
   });
 
-  it('always shows the DPM pricing curve immediately after the rules and before metrics and history', () => {
+  it('always shows the DPM pricing curve open, after the rules and the chance over time and before the metrics', () => {
     const wrapper = shallowMount(MarketDetail, {
       props: { market: { ...market, mechanism: 'DynamicPariMutuel' } },
     });
@@ -63,11 +62,14 @@ describe('Polkamarkt detail simplicity', () => {
 
     expect(curve.element.closest('details')).toBeNull();
     expect(curve.isVisible()).toBe(true);
-    expect(wrapper.get('[data-testid="market-rules"]').element.nextElementSibling).toBe(curve.element);
-    expect(curve.element.nextElementSibling).toBe(wrapper.get('.market-detail__metrics').element);
-    expect(wrapper.get('.market-detail__metrics').element.nextElementSibling?.tagName).toBe(
-      'MARKET-OUTCOME-CHART-STUB'
-    );
+    const history = wrapper.get('[data-testid="market-rules"]').element.nextElementSibling;
+    expect(history?.tagName).toBe('MARKET-OUTCOME-CHART-STUB');
+    const curveSection = wrapper.get('[data-testid="market-curve"]');
+    expect(history?.nextElementSibling).toBe(curveSection.element);
+    expect(curveSection.element.contains(curve.element)).toBe(true);
+    expect(curveSection.element.nextElementSibling).toBe(wrapper.get('.market-detail__metrics').element);
+    // How prices move is an explanation, so it may wait behind a disclosure; the curve itself may not.
+    expect(curveSection.get('details').text()).toContain('polkamarkt.curve.steps.buy');
   });
 
   it.each([false, true])('keeps the curve, current marker and financial metrics visible with compact=%s', (compact) => {
@@ -94,5 +96,27 @@ describe('Polkamarkt detail simplicity', () => {
     expect(wrapper.findAll('.pricing-curve__metric')).toHaveLength(4);
     expect(wrapper.get('.pricing-curve__metrics').text()).toContain('KUSD');
     expect(wrapper.find('details').exists()).toBe(false);
+  });
+
+  it('leaves space between the pricing curve border and both KUSD ticks', () => {
+    const wrapper = mount(PricingCurvePositionChart);
+    const labels = wrapper.findAll('.pricing-curve__axis-text').filter((label) => label.text().endsWith(' KUSD'));
+
+    expect(labels.map((label) => label.text())).toEqual(['0 KUSD', '1 KUSD']);
+    // The wider endpoint label measures just under 47 SVG units in 12px Sora.
+    for (const label of labels) {
+      expect(Number(label.attributes('x')) - 47).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  it('centers the demand title and unavailable marker on the 50% tick', () => {
+    const wrapper = mount(PricingCurvePositionChart);
+    const labels = wrapper.findAll('svg text');
+    const midpoint = labels.find((label) => label.text() === '50%')?.attributes('x');
+    const title = labels.find((label) => label.text() === 'polkamarkt.curve.xAxis');
+
+    expect(midpoint).toBeDefined();
+    expect(title?.attributes('x')).toBe(midpoint);
+    expect(wrapper.get('.pricing-curve__state-line').attributes('x1')).toBe(midpoint);
   });
 });

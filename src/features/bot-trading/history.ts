@@ -443,7 +443,7 @@ async function verifyDenomination(
     let low = 1;
     let high = header.number.toNumber();
     if (!Number.isSafeInteger(high) || high < low) return { verified: false };
-    let precedingHash: Awaited<ReturnType<typeof chain.rpc.chain.getBlockHash>> | undefined;
+    let precedingHash: typeof finalHash | undefined;
     for (let attempt = 0; low <= high && attempt < 40; attempt++) {
       const height = low + Math.floor((high - low) / 2);
       const hash = await chain.rpc.chain.getBlockHash(height);

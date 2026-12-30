@@ -3,6 +3,8 @@ import {
   botRunState,
   continuesOnItsOwn,
   LISTED_RUN_STATES,
+  manualPauseId,
+  nextStatusTime,
   pausedByUser,
   runHasTimeLeft,
   runWasInterrupted,
@@ -39,6 +41,13 @@ function interrupted(overrides: Partial<BotDefinition> = {}): BotDefinition {
 const manual = { id: 'pause', kind: 'status' as const, timestamp: 2, message: 'bots.events.paused' };
 
 describe('bot run continuity', () => {
+  it('identifies the latest manual pause only for a run paused by its owner', () => {
+    const activity = [{ ...manual, id: 'second' }, manual];
+    expect(manualPauseId(interrupted({ activity }))).toBe('second');
+    expect(manualPauseId(interrupted({ activity, status: 'running' }))).toBeUndefined();
+    expect(manualPauseId(interrupted())).toBeUndefined();
+  });
+
   it('shows a bot as running only while this tab or another tab runs it', () => {
     expect(botRunState(interrupted(), context({ active: new Set(['bot-1']) }))).toBe('running');
     expect(botRunState(interrupted({ status: 'running' }), context({ elsewhere: new Set(['bot-1']) }))).toBe(
@@ -74,6 +83,22 @@ describe('bot run continuity', () => {
     expect(runWasInterrupted(interrupted())).toBe(true);
     // The pagehide write may not land: the record still says running, with an old manual pause event.
     expect(runWasInterrupted(interrupted({ status: 'running', activity: [manual] }))).toBe(true);
+  });
+
+  it('gives a new status entry a time after every older one, also when the clock was set back', () => {
+    const at = (timestamp: unknown, kind: 'status' | 'error' = 'status') =>
+      ({ id: `${kind}-${timestamp}`, kind, timestamp, message: 'bots.events.sessionPaused' }) as typeof manual;
+    expect(nextStatusTime([], NOW)).toBe(NOW);
+    expect(nextStatusTime([at(NOW - 1)], NOW)).toBe(NOW);
+    expect(nextStatusTime([at(NOW)], NOW)).toBe(NOW + 1);
+    expect(nextStatusTime([at(NOW + 600_000), at(1)], NOW)).toBe(NOW + 600_001);
+    // An entry logged after the clock was set back stands first, but a merge sorts it below the later time.
+    expect(nextStatusTime([at(5), at(NOW + 600_000)], NOW)).toBe(NOW + 600_001);
+    // Only status entries say who paused the bot.
+    expect(nextStatusTime([at(NOW + 600_000, 'error'), at(1)], NOW)).toBe(NOW);
+    for (const unusable of [Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER, 1.5, '9999999', undefined])
+      expect(nextStatusTime([at(unusable), at(NOW + 5)], NOW)).toBe(NOW + 6);
+    expect(nextStatusTime([at(Number.NaN)], NOW)).toBe(NOW);
   });
 
   it('continues interrupted paper bots on their own', () => {

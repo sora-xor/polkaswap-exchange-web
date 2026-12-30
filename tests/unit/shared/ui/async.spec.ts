@@ -31,11 +31,18 @@ describe('shared async UI helpers', () => {
   });
 
   it('identifies retryable async component import failures', () => {
+    expect(isRetryableAsyncComponentError(new ReferenceError("Cannot access 'default' before initialization."))).toBe(
+      true
+    );
     expect(
       isRetryableAsyncComponentError(new TypeError('Failed to fetch dynamically imported module: https://cdn/app.js'))
     ).toBe(true);
     expect(isRetryableAsyncComponentError('ChunkLoadError: Loading chunk 7 failed.')).toBe(true);
+    expect(isRetryableAsyncComponentError(new Error('Unable to preload CSS for https://cdn/app.css'))).toBe(true);
+    expect(isRetryableAsyncComponentError('Request failed with status of 429')).toBe(true);
+    expect(isRetryableAsyncComponentError('net::ERR_ABORTED')).toBe(true);
     expect(isRetryableAsyncComponentError(new Error('Network timeout'))).toBe(false);
+    expect(isRetryableAsyncComponentError('other error')).toBe(false);
     expect(isRetryableAsyncComponentError({ message: 'Loading chunk 7 failed.' })).toBe(false);
   });
 
@@ -110,11 +117,14 @@ describe('shared async UI helpers', () => {
     expect(attempts).toBe(3);
   });
 
-  it('clamps max attempts to one and surfaces the original failure', async () => {
-    const failure = new Error('permanent failure');
+  it.each([
+    { maxAttempts: 0, error: 'Loading chunk 42 failed.' },
+    { maxAttempts: 3, error: 'Network timeout' },
+  ])('surfaces $error on the first attempt with maxAttempts=$maxAttempts', async ({ maxAttempts, error }) => {
+    const failure = new Error(error);
     const loader = vi.fn().mockRejectedValue(failure);
 
-    await expect(loadAsyncImportWithRetry(loader, { maxAttempts: 0, retryDelayMs: 0 })).rejects.toBe(failure);
+    await expect(loadAsyncImportWithRetry(loader, { maxAttempts, retryDelayMs: 0 })).rejects.toBe(failure);
     expect(loader).toHaveBeenCalledTimes(1);
   });
 
@@ -134,6 +144,8 @@ describe('shared async UI helpers', () => {
 
     expect(defineAsyncComponentMock).toHaveBeenCalledTimes(1);
     expect(options.loader).toBe(loader);
+    await expect(options.loader()).resolves.toEqual({ default: { name: 'AsyncBoundary' } });
+    expect(loader).toHaveBeenCalledTimes(1);
     expect(options.delay).toBe(0);
     expect(options.suspensible).toBe(false);
 
@@ -157,6 +169,11 @@ describe('shared async UI helpers', () => {
     retry.mockClear();
     options.onError(transientError, retry, fail, 9);
 
+    expect(retry).not.toHaveBeenCalled();
+    expect(fail).toHaveBeenCalledTimes(1);
+
+    fail.mockClear();
+    options.onError(new Error('Network timeout'), retry, fail, 1);
     expect(retry).not.toHaveBeenCalled();
     expect(fail).toHaveBeenCalledTimes(1);
   });

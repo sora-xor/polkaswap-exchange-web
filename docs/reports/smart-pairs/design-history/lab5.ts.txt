@@ -1,0 +1,5 @@
+
+import { score, line, header, write, type V } from './pairs-tmp-lab';
+const VAR: [string, V][] = [['shipped rule', { window: 48 }], ['margin 1%', { window: 48, margin: 100n }], ['margin 2%', { window: 48, margin: 200n }], ['margin 4%', { window: 48, margin: 400n }], ['margin 6%', { window: 48, margin: 600n }], ['pool 6%', { window: 48, share: 600n }], ['pool 9%', { window: 48, share: 900n }], ['pool 15%', { window: 48, share: 1500n }]];
+const n = process.env.PAIR!; for (const [l, v] of VAR) console.log(line(n, l, score(n, v)));
+console.log('blocks needed', write());

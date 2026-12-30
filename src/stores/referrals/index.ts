@@ -1,15 +1,14 @@
+import type { PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
 import { defineStore } from 'pinia';
 
 import { api } from '@/lib/soraneo-wallet/src/api';
+import { createCachedImport } from '@/shared/asyncImport';
 import { useWalletStore } from '@/stores/wallet';
 import storage from '@/utils/storage';
 
 import type { Subscription } from 'rxjs';
 import type { ReferrerRewards } from '@/indexer/queries/referrals';
 
-type ReferralsQueriesModule = typeof import('@/indexer/queries/referrals');
-
-let referralsQueriesModulePromise: Promise<ReferralsQueriesModule> | null = null;
 const referrerGenerations = new WeakMap<object, number>();
 const referrerRequestGenerations = new WeakMap<object, number>();
 const rewardsGenerations = new WeakMap<object, number>();
@@ -36,13 +35,7 @@ const isCurrentAccount = (): (() => boolean) => {
     );
 };
 
-/**
- * Loads indexer-backed referral reward queries only when rewards are requested.
- */
-const loadReferralsQueries = (): Promise<ReferralsQueriesModule> => {
-  referralsQueriesModulePromise ??= import('@/indexer/queries/referrals');
-  return referralsQueriesModulePromise;
-};
+const loadReferralsQueries = createCachedImport(() => import('@/indexer/queries/referrals'));
 
 type ReferralsState = {
   referrer: string;
@@ -150,7 +143,7 @@ export const useReferralsStore = defineStore('referrals-legacy', {
       }
     },
     /** Loads rewards only while the initiating account and request remain current. */
-    async getAccountReferralRewards(): Promise<void> {
+    async getAccountReferralRewards(indexer?: PolkaswapIndexer): Promise<void> {
       this.referralRewards = null;
       this.invitedUsers = [];
       const generation = nextGeneration(rewardsGenerations, this);
@@ -163,7 +156,7 @@ export const useReferralsStore = defineStore('referrals-legacy', {
 
       const { getReferralRewards } = await loadReferralsQueries();
       if (!isCurrent()) return;
-      const data = await getReferralRewards(address);
+      const data = await getReferralRewards(address, indexer).catch(() => null);
 
       if (data && isCurrent()) {
         this.referralRewards = data;

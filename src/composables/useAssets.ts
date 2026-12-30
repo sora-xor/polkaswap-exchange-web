@@ -6,7 +6,7 @@ import { filterAssetsByQuery, type AssetSearchOptions } from '@/composables/useA
 import type { Nullable } from '@/types/common';
 import { sortAssets } from '@/utils/asset-sort';
 
-import type { AccountAsset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
+import type { AccountAsset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
 
 type AssetBalanceCandidate = AccountAsset | RegisteredAccountAsset;
 
@@ -31,8 +31,6 @@ export type UseAssetsOptions = {
    */
   searchOptions?: AssetSearchOptions;
 };
-
-type RegisteredAssetsMap = Record<string, RegisteredAccountAsset>;
 
 /**
  * Shared asset helpers that wrap the wallet Pinia stores and expose
@@ -104,7 +102,7 @@ export function useAssets(options: UseAssetsOptions = {}) {
   };
 
   const registeredAssets = computed<RegisteredAccountAsset[]>(() => {
-    const entries = (assetsStore.registeredAssets ?? {}) as RegisteredAssetsMap;
+    const entries = assetsStore.registeredAssets ?? {};
     return getAssetsWithBalances(Object.keys(entries));
   });
 

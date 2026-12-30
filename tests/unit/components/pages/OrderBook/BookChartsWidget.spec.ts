@@ -1,26 +1,9 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
+
+import { book, expectWidget } from '@stubs/orderBook';
+import BookChartsWidget from '@/features/misc/components/order-book/BookChartsWidget.vue';
 import bookChartsWidgetSource from '@/features/misc/components/order-book/BookChartsWidget.vue?raw';
-
-const usePiniaTelemetryMock = vi.fn();
-const orderBookStoreStub = { $id: 'order-book-store' };
-
-vi.mock('@/composables/usePiniaTelemetry', () => ({
-  usePiniaTelemetry: (...args: unknown[]) => usePiniaTelemetryMock(...args),
-}));
-
-vi.mock('@/stores/orderBook', () => ({
-  useOrderBookStore: () => orderBookStoreStub,
-}));
-
-vi.mock('@/composables/useOrderBook', () => ({
-  useOrderBook: () => ({
-    baseAsset: { value: { address: 'addr-1', symbol: 'AAA' } },
-    quoteAsset: { value: { address: 'addr-2', symbol: 'BBB' } },
-    dexId: { value: 0 },
-    orderBookId: { value: 'orderbook-1' },
-  }),
-}));
 
 vi.mock('@/indexer/queries/orderBook/orderBook', () => ({
   subscribeOnOrderBookUpdates: vi.fn(async () => undefined),
@@ -37,27 +20,18 @@ vi.mock('@/components/shared/Widget/PriceChart.vue', () => ({
 }));
 
 describe('BookChartsWidget.vue', () => {
-  it('emits telemetry metadata for charts widget', async () => {
-    usePiniaTelemetryMock.mockClear();
+  it('uses DEX zero for the chart and the store ID for telemetry', () => {
+    const wrapper = mount(BookChartsWidget);
+    expect(wrapper.get('.price-chart-stub').attributes('request-entity-id')).toBe('0-addr-1-addr-2');
+    expectWidget('book-charts');
+    wrapper.unmount();
+  });
 
-    const module = await import('@/features/misc/components/order-book/BookChartsWidget.vue');
-    mount(module.default, {
-      global: {
-        stubs: {
-          'price-chart-widget': { template: '<div><slot /></div>' },
-        },
-      },
-    });
-
-    expect(usePiniaTelemetryMock).toHaveBeenCalledTimes(1);
-    const [, targets, options] = usePiniaTelemetryMock.mock.calls[0];
-    expect(targets).toEqual([{ store: orderBookStoreStub, storeId: 'orderBook' }]);
-    expect(options?.metadata?.()).toEqual({
-      widget: 'book-charts',
-      orderBookId: 'orderbook-1',
-      baseAsset: 'AAA',
-      quoteAsset: 'BBB',
-    });
+  it('uses the chart ID for telemetry before the store has a serialized ID', () => {
+    book.orderBookId = '';
+    const wrapper = mount(BookChartsWidget);
+    expectWidget('book-charts', '0-addr-1-addr-2');
+    wrapper.unmount();
   });
 
   it('uses the shared price chart widget directly', () => {

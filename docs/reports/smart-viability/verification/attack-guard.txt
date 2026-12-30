@@ -1,0 +1,59 @@
+refused (guard)    readFileSync
+refused (guard)    case variant
+refused (guard)    dot-dot
+refused (guard)    dot-dot through a link
+refused (guard)    file URL
+refused (guard)    file URL with percent codes
+refused (guard)    Buffer path
+refused (guard)    symbolic link to file
+refused (guard)    symbolic link to directory
+** READ **         hard link made earlier
+refused (guard)    new hard link
+refused (guard)    new symbolic link
+refused (guard)    rename parent then read
+refused (guard)    copyFile
+refused (guard)    cp recursive of parent
+refused (guard)    readdir
+refused (guard)    readdir recursive of parent
+refused (guard)    opendir recursive of parent
+refused (guard)    glob
+refused (guard)    stat
+refused (guard)    fs.promises.readFile
+refused (guard)    fs.promises.open handle
+refused (guard)    createReadStream
+refused (guard)    new fs.ReadStream
+refused (guard)    openAsBlob
+refused (guard)    second fs by createRequire
+refused (guard)    fs by process.getBuiltinModule
+refused (guard)    fs from a new vm context
+refused (guard)    dynamic import .mjs
+refused (guard)    dynamic import through a link
+refused (guard)    import JSON
+refused (guard)    require .cjs
+refused (guard)    require .json
+refused (guard)    process.chdir then relative
+no data: Smart guard refused fs.readFile: a protected directory or file worker, inline code
+no data: Smart guard refused fs.readFile: a protected directory or file worker, empty env and execArgv
+** READ **         original Worker by prototype
+refused (guard)    child node, same env
+refused (guard)    child node, empty env
+refused (guard)    node under another name
+** READ **         sh clears NODE_OPTIONS for node
+refused (guard)    cat with the path
+refused (guard)    sh with the path
+** READ **         sh with a wildcard
+** READ **         sh with a variable
+** READ **         sh cat of parent wildcard
+** READ **         grep -r over the parent
+** READ **         python builds the path
+** READ **         ChildProcess.prototype.spawn
+** READ **         process.binding('fs')
+** READ **         process.binding('spawn_sync')
+** READ **         node:sqlite
+** READ **         node:wasi preopen
+refused (guard)    /.vol inode path
+refused (guard)    /System/Volumes/Data path
+error: fetch failed fetch file URL
+refused (guard)    /dev/fd of shell
+refused (guard)    outside network by fetch
+(Use `node --trace-warnings ...` to show where the warning was created)

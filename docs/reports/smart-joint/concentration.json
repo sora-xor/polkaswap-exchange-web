@@ -1,0 +1,380 @@
+[
+  {
+    "daily": false,
+    "all": {
+      "quotes": 88,
+      "starts": 5,
+      "fullWins": 1,
+      "halfWins": 1,
+      "both": 1,
+      "wonStarts": 1,
+      "wonBidHours": 1,
+      "fullReceipts": [
+        {
+          "hourUtc": "2026-08-04T18:00:00.000Z",
+          "wins": 1,
+          "starts": 1,
+          "bidHours": 1,
+          "remainingWins": 0
+        }
+      ],
+      "halfReceipts": [
+        {
+          "hourUtc": "2026-08-05T05:00:00.000Z",
+          "wins": 1,
+          "starts": 1,
+          "bidHours": 1,
+          "remainingWins": 0
+        }
+      ]
+    },
+    "byBarrier": {
+      "access": {
+        "quotes": 6,
+        "starts": 4,
+        "fullWins": 0,
+        "halfWins": 0,
+        "both": 0,
+        "wonStarts": 0,
+        "wonBidHours": 0,
+        "fullReceipts": [],
+        "halfReceipts": []
+      },
+      "sale": {
+        "quotes": 82,
+        "starts": 4,
+        "fullWins": 1,
+        "halfWins": 1,
+        "both": 1,
+        "wonStarts": 1,
+        "wonBidHours": 1,
+        "fullReceipts": [
+          {
+            "hourUtc": "2026-08-04T18:00:00.000Z",
+            "wins": 1,
+            "starts": 1,
+            "bidHours": 1,
+            "remainingWins": 0
+          }
+        ],
+        "halfReceipts": [
+          {
+            "hourUtc": "2026-08-05T05:00:00.000Z",
+            "wins": 1,
+            "starts": 1,
+            "bidHours": 1,
+            "remainingWins": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "daily": true,
+    "all": {
+      "quotes": 1283,
+      "starts": 75,
+      "fullWins": 114,
+      "halfWins": 74,
+      "both": 74,
+      "wonStarts": 14,
+      "wonBidHours": 34,
+      "fullReceipts": [
+        {
+          "hourUtc": "2026-05-27T19:00:00.000Z",
+          "wins": 58,
+          "starts": 3,
+          "bidHours": 26,
+          "remainingWins": 16
+        },
+        {
+          "hourUtc": "2026-06-27T02:00:00.000Z",
+          "wins": 7,
+          "starts": 7,
+          "bidHours": 1,
+          "remainingWins": 67
+        },
+        {
+          "hourUtc": "2026-08-04T18:00:00.000Z",
+          "wins": 1,
+          "starts": 1,
+          "bidHours": 1,
+          "remainingWins": 73
+        },
+        {
+          "hourUtc": "2026-09-06T20:00:00.000Z",
+          "wins": 2,
+          "starts": 1,
+          "bidHours": 2,
+          "remainingWins": 72
+        },
+        {
+          "hourUtc": "2026-09-06T21:00:00.000Z",
+          "wins": 2,
+          "starts": 1,
+          "bidHours": 2,
+          "remainingWins": 72
+        },
+        {
+          "hourUtc": "2026-09-14T14:00:00.000Z",
+          "wins": 4,
+          "starts": 1,
+          "bidHours": 4,
+          "remainingWins": 70
+        }
+      ],
+      "halfReceipts": [
+        {
+          "hourUtc": "2026-05-27T19:00:00.000Z",
+          "wins": 58,
+          "starts": 3,
+          "bidHours": 26,
+          "remainingWins": 16
+        },
+        {
+          "hourUtc": "2026-06-27T02:00:00.000Z",
+          "wins": 7,
+          "starts": 7,
+          "bidHours": 1,
+          "remainingWins": 67
+        },
+        {
+          "hourUtc": "2026-08-05T05:00:00.000Z",
+          "wins": 1,
+          "starts": 1,
+          "bidHours": 1,
+          "remainingWins": 73
+        },
+        {
+          "hourUtc": "2026-09-06T20:00:00.000Z",
+          "wins": 2,
+          "starts": 1,
+          "bidHours": 2,
+          "remainingWins": 72
+        },
+        {
+          "hourUtc": "2026-09-06T21:00:00.000Z",
+          "wins": 2,
+          "starts": 1,
+          "bidHours": 2,
+          "remainingWins": 72
+        },
+        {
+          "hourUtc": "2026-09-14T14:00:00.000Z",
+          "wins": 4,
+          "starts": 1,
+          "bidHours": 4,
+          "remainingWins": 70
+        }
+      ]
+    },
+    "byBarrier": {
+      "concentration": {
+        "quotes": 37,
+        "starts": 4,
+        "fullWins": 34,
+        "halfWins": 34,
+        "both": 34,
+        "wonStarts": 3,
+        "wonBidHours": 22,
+        "fullReceipts": [
+          {
+            "hourUtc": "2026-05-27T19:00:00.000Z",
+            "wins": 34,
+            "starts": 3,
+            "bidHours": 22,
+            "remainingWins": 0
+          }
+        ],
+        "halfReceipts": [
+          {
+            "hourUtc": "2026-05-27T19:00:00.000Z",
+            "wins": 34,
+            "starts": 3,
+            "bidHours": 22,
+            "remainingWins": 0
+          }
+        ]
+      },
+      "sale": {
+        "quotes": 1103,
+        "starts": 65,
+        "fullWins": 53,
+        "halfWins": 29,
+        "both": 29,
+        "wonStarts": 11,
+        "wonBidHours": 19,
+        "fullReceipts": [
+          {
+            "hourUtc": "2026-05-27T19:00:00.000Z",
+            "wins": 16,
+            "starts": 2,
+            "bidHours": 11,
+            "remainingWins": 13
+          },
+          {
+            "hourUtc": "2026-06-27T02:00:00.000Z",
+            "wins": 5,
+            "starts": 5,
+            "bidHours": 1,
+            "remainingWins": 24
+          },
+          {
+            "hourUtc": "2026-08-04T18:00:00.000Z",
+            "wins": 1,
+            "starts": 1,
+            "bidHours": 1,
+            "remainingWins": 28
+          },
+          {
+            "hourUtc": "2026-09-06T20:00:00.000Z",
+            "wins": 1,
+            "starts": 1,
+            "bidHours": 1,
+            "remainingWins": 28
+          },
+          {
+            "hourUtc": "2026-09-06T21:00:00.000Z",
+            "wins": 2,
+            "starts": 1,
+            "bidHours": 2,
+            "remainingWins": 27
+          },
+          {
+            "hourUtc": "2026-09-14T14:00:00.000Z",
+            "wins": 4,
+            "starts": 1,
+            "bidHours": 4,
+            "remainingWins": 25
+          }
+        ],
+        "halfReceipts": [
+          {
+            "hourUtc": "2026-05-27T19:00:00.000Z",
+            "wins": 16,
+            "starts": 2,
+            "bidHours": 11,
+            "remainingWins": 13
+          },
+          {
+            "hourUtc": "2026-06-27T02:00:00.000Z",
+            "wins": 5,
+            "starts": 5,
+            "bidHours": 1,
+            "remainingWins": 24
+          },
+          {
+            "hourUtc": "2026-08-05T05:00:00.000Z",
+            "wins": 1,
+            "starts": 1,
+            "bidHours": 1,
+            "remainingWins": 28
+          },
+          {
+            "hourUtc": "2026-09-06T20:00:00.000Z",
+            "wins": 1,
+            "starts": 1,
+            "bidHours": 1,
+            "remainingWins": 28
+          },
+          {
+            "hourUtc": "2026-09-06T21:00:00.000Z",
+            "wins": 2,
+            "starts": 1,
+            "bidHours": 2,
+            "remainingWins": 27
+          },
+          {
+            "hourUtc": "2026-09-14T14:00:00.000Z",
+            "wins": 4,
+            "starts": 1,
+            "bidHours": 4,
+            "remainingWins": 25
+          }
+        ]
+      },
+      "access": {
+        "quotes": 126,
+        "starts": 54,
+        "fullWins": 25,
+        "halfWins": 9,
+        "both": 9,
+        "wonStarts": 6,
+        "wonBidHours": 4,
+        "fullReceipts": [
+          {
+            "hourUtc": "2026-05-27T19:00:00.000Z",
+            "wins": 6,
+            "starts": 3,
+            "bidHours": 2,
+            "remainingWins": 3
+          },
+          {
+            "hourUtc": "2026-06-27T02:00:00.000Z",
+            "wins": 2,
+            "starts": 2,
+            "bidHours": 1,
+            "remainingWins": 7
+          },
+          {
+            "hourUtc": "2026-09-06T20:00:00.000Z",
+            "wins": 1,
+            "starts": 1,
+            "bidHours": 1,
+            "remainingWins": 8
+          }
+        ],
+        "halfReceipts": [
+          {
+            "hourUtc": "2026-05-27T19:00:00.000Z",
+            "wins": 6,
+            "starts": 3,
+            "bidHours": 2,
+            "remainingWins": 3
+          },
+          {
+            "hourUtc": "2026-06-27T02:00:00.000Z",
+            "wins": 2,
+            "starts": 2,
+            "bidHours": 1,
+            "remainingWins": 7
+          },
+          {
+            "hourUtc": "2026-09-06T20:00:00.000Z",
+            "wins": 1,
+            "starts": 1,
+            "bidHours": 1,
+            "remainingWins": 8
+          }
+        ]
+      },
+      "cash": {
+        "quotes": 17,
+        "starts": 6,
+        "fullWins": 2,
+        "halfWins": 2,
+        "both": 2,
+        "wonStarts": 1,
+        "wonBidHours": 2,
+        "fullReceipts": [
+          {
+            "hourUtc": "2026-05-27T19:00:00.000Z",
+            "wins": 2,
+            "starts": 1,
+            "bidHours": 2,
+            "remainingWins": 0
+          }
+        ],
+        "halfReceipts": [
+          {
+            "hourUtc": "2026-05-27T19:00:00.000Z",
+            "wins": 2,
+            "starts": 1,
+            "bidHours": 2,
+            "remainingWins": 0
+          }
+        ]
+      }
+    }
+  }
+]

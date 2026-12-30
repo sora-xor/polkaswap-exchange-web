@@ -15,6 +15,7 @@ const files = {
   mintDialog: path.join(dashboardRoot, 'components', 'MintDialog.vue'),
   createTokenDialog: path.join(dashboardRoot, 'components', 'CreateTokenDialog.vue'),
   sendTokenDialog: path.join(dashboardRoot, 'components', 'SendTokenDialog.vue'),
+  submission: path.join(repoRoot, 'src/lib/soraneo-wallet/src/composables/useAssetSubmission.ts'),
 } as const;
 
 const readSource = async (filePath: string): Promise<string> => readFile(filePath, 'utf8');
@@ -37,6 +38,7 @@ describe('dashboard store migration', () => {
       mintDialogSource,
       createTokenDialogSource,
       sendTokenDialogSource,
+      submissionSource,
     ] = await Promise.all(Object.values(files).map(readSource));
 
     expect(assetOwnerSource).toContain("from '@/stores/dashboard'");
@@ -44,9 +46,15 @@ describe('dashboard store migration', () => {
     expect(assetOwnerDetailsSource).toContain("from '@/stores/dashboard'");
     expect(assetOwnerDetailsSource).not.toContain("from '@/utils/app-store'");
 
-    for (const source of [burnDialogSource, mintDialogSource, createTokenDialogSource, sendTokenDialogSource]) {
-      expect(source).toContain("from '@/stores/settings'");
-      expect(source).toContain("from '@/stores/assets'");
+    expect(sendTokenDialogSource).toContain("from '@/stores/settings'");
+    expect(sendTokenDialogSource).toContain("from '@/stores/assets'");
+    expect(burnDialogSource).toContain("from '@/stores/assets'");
+    for (const source of [burnDialogSource, mintDialogSource, createTokenDialogSource]) {
+      expect(source).toContain("from '@/lib/soraneo-wallet/src/composables/useAssetSubmission'");
+      expect(source).toContain('useAssetSubmission(');
     }
+    expect(submissionSource).toContain("from '@/stores/wallet'");
+    expect(submissionSource).toContain('wallet.networkFees');
+    expect(submissionSource).toContain('wallet.accountAssetsAddressTable');
   });
 });

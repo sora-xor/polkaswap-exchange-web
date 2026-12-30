@@ -1,14 +1,16 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 
 import type { Nullable } from '@/types/common';
 
-import type { Collateral, Vault } from '@sora-substrate/sdk/build/kensetsu/types';
+import type { Collateral, Vault } from '@/lib/substrate/sdk/kensetsu/types';
 
 export type VaultMetricsInput = {
   vault: Vault;
   collateral: Nullable<Collateral>;
   averageCollateralPrice: FPNumber;
   borrowTax: number;
+  /** Cards tax the full limit. The detail view taxes the unused capacity. */
+  borrowTaxBasis?: 'maxSafeDebt' | 'remainingCapacity';
 };
 
 export type VaultMetrics = {
@@ -27,6 +29,7 @@ export function calculateVaultMetrics({
   collateral,
   averageCollateralPrice,
   borrowTax,
+  borrowTaxBasis = 'maxSafeDebt',
 }: VaultMetricsInput): VaultMetrics {
   const zero = FPNumber.ZERO;
   const riskParams = collateral?.riskParams;
@@ -34,28 +37,24 @@ export function calculateVaultMetrics({
   const collateralVolume = averageCollateralPrice.mul(vault.lockedAmount);
   const ratio = riskParams?.liquidationRatioReversed ?? 0;
   const maxSafeDebt = collateralVolume.mul(ratio).div(FPNumber.HUNDRED);
-  const maxSafeDebtWithoutTax = maxSafeDebt.sub(maxSafeDebt.mul(borrowTax));
 
-  const ltvCoefficient = maxSafeDebt.isZero() ? null : vault.debt.div(maxSafeDebt);
-  const isFiniteLtv = Boolean(ltvCoefficient?.isFinity());
-  const ltv = isFiniteLtv ? ltvCoefficient!.mul(FPNumber.HUNDRED) : null;
-  const adjustedLtv = isFiniteLtv ? ltvCoefficient!.mul(ratio) : null;
+  const coefficient = maxSafeDebt.isZero() ? null : vault.debt.div(maxSafeDebt);
+  const ltvCoefficient = coefficient?.isFinity() ? coefficient : null;
 
-  const totalHardCap = riskParams?.hardCap ?? zero;
-  const currentDebtSupply = collateral?.debtSupply ?? zero;
-
-  let totalAvailable = totalHardCap.sub(currentDebtSupply);
-  totalAvailable = totalAvailable.sub(totalAvailable.mul(borrowTax));
-
-  const availableCoeff = maxSafeDebtWithoutTax.sub(vault.debt);
-  let available = totalAvailable.lt(availableCoeff) ? totalAvailable : availableCoeff;
-  available = !available.isFinity() || available.isLteZero() ? zero : available.dp(2);
+  /** Subtract the tax at the input amount's precision before rounding availability. */
+  const afterTax = (amount: FPNumber) => amount.sub(amount.mul(borrowTax));
+  const totalAvailable = afterTax((riskParams?.hardCap ?? zero).sub(collateral?.debtSupply ?? zero));
+  const capacity =
+    borrowTaxBasis === 'remainingCapacity'
+      ? afterTax(maxSafeDebt.sub(vault.debt))
+      : afterTax(maxSafeDebt).sub(vault.debt);
+  const available = totalAvailable.lt(capacity) ? totalAvailable : capacity;
 
   return {
     maxSafeDebt,
-    ltvCoefficient: isFiniteLtv ? ltvCoefficient! : null,
-    ltv,
-    adjustedLtv,
-    available,
+    ltvCoefficient,
+    ltv: ltvCoefficient?.mul(FPNumber.HUNDRED) ?? null,
+    adjustedLtv: ltvCoefficient?.mul(ratio) ?? null,
+    available: !available.isFinity() || available.isLteZero() ? zero : available.dp(2),
   };
 }

@@ -1,23 +1,20 @@
 import { Theme } from '@/consts/theme';
 import pinia from '@/plugins/pinia';
+import { createCachedImport } from '@/shared/asyncImport';
 import { useWalletStore } from '@/stores/wallet';
 import { updatePipTheme } from './pipTheme';
 import { shouldLoadTelegramMiniApp } from './telegramLaunch';
 
-type TelegramModule = typeof import('./telegram');
+type TelegramService = typeof import('./telegram').tmaSdkService;
 
 let prefersDarkScheme: MediaQueryList | null = null;
-let telegramModulePromise: Promise<TelegramModule> | null = null;
+const loadTelegramModule = createCachedImport(() => import('./telegram'));
 
-const loadTelegramModule = (): Promise<TelegramModule> => {
-  telegramModulePromise ??= import('./telegram');
-  return telegramModulePromise;
-};
-
-const withTelegramModule = (callback: (module: TelegramModule) => void): void => {
+/** Synchronize the theme only when the Telegram integration is active. */
+const withTelegramTheme = (sync: (service: TelegramService) => void): void => {
   if (!shouldLoadTelegramMiniApp()) return;
   void loadTelegramModule()
-    .then(callback)
+    .then(({ tmaSdkService }) => sync(tmaSdkService))
     .catch((error) => {
       console.warn('[TMA]: Telegram theme sync skipped', error);
     });
@@ -32,9 +29,7 @@ export const applyTheme = (isDark: boolean): void => {
   const walletStore = useWalletStore(pinia);
   void walletStore.setTheme(nextTheme);
   updatePipTheme();
-  withTelegramModule(({ tmaSdkService }) => {
-    tmaSdkService.updateTheme();
-  });
+  withTelegramTheme((service) => service.updateTheme());
 };
 
 export const detectSystemTheme = (isTMA: boolean): void => {
@@ -47,13 +42,8 @@ export const detectSystemTheme = (isTMA: boolean): void => {
   applyTheme(systemPrefersDark);
 
   if (isTMA) {
-    const webApp = window.Telegram.WebApp;
-    const colorScheme = webApp.colorScheme;
-    applyTheme(colorScheme === 'dark');
-
-    withTelegramModule(({ tmaSdkService }) => {
-      tmaSdkService.listenForThemeChanges(applyTheme);
-    });
+    applyTheme(window.Telegram.WebApp.colorScheme === 'dark');
+    withTelegramTheme((service) => service.listenForThemeChanges(applyTheme));
   }
 };
 
@@ -64,8 +54,6 @@ export const removeThemeListeners = (isTMA: boolean): void => {
   }
 
   if (isTMA) {
-    withTelegramModule(({ tmaSdkService }) => {
-      tmaSdkService.removeThemeListener();
-    });
+    withTelegramTheme((service) => service.removeThemeListener());
   }
 };

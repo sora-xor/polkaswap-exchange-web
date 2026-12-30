@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, shallowReactive } from 'vue';
 import { FPNumber } from '@/lib/substrate/math';
 import { installPolkaswapAgentApi } from '@/features/agent-trading';
 import type { PolkaswapAgentApi } from '@/features/agent-trading/types';
@@ -6,25 +6,43 @@ import { api as walletApi } from '@/lib/soraneo-wallet/src/api';
 import { getAssetBalance } from '@/lib/substrate/sdk/assets';
 import { KnownAssets, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { addCodec, codec, fromCodec, percent, toCodec } from './amounts';
-import { sameBotAccount } from './account-identity';
+import { currentPairSale } from './pair-policy';
+import { watchesPairDip, PAIR_HOUR_MS, watchesPairSale } from './pair-rule';
+import { isDynamicPolicy, isLivePolicy, isPairPolicy, isSmartPolicy, usesDepthExits } from './quote-target';
+import { botAccountKey, sameBotAccount } from './account-identity';
 import { createBotAiClient, type AiConnection, type BotAiClient } from './ai';
 import {
+  acceptsPaperQuote,
   applyPaperFill,
+  checksSaleMinimum,
   copyStrategyConfig,
   decimalRatio,
   evaluateStrategy,
+  isLiveSmart,
   parseBotPrice,
-  requiredStrategyCandles,
+  recordEquityPoint,
+  canResumePairSale,
+  requiredSmartCloses,
   ruleCloseConsumed,
   runBacktest,
-  valuePortfolio,
+  validateStrategy,
 } from './engine';
 import { fetchBotHistory } from './history';
 import { fetchLiquidBotAssets } from './eligible-assets';
-import { fetchBotMarketSnapshot } from './market';
-import { readHistoryIdentity } from './playground-history';
+import { fetchBotMarketSnapshot, maySplitPlan, paperLiquidation, paperSaleMinimum } from './market';
+import { liquidationMark, partialInput, usesGuardedMarks, type LiquidationMark } from './liquidation';
+import { createPlaygroundHistoryLoader, readHistoryIdentity } from './playground-history';
 import { createBotLiveExecutor } from './live';
-import { continuesOnItsOwn, runHasTimeLeft, type BotRunContext } from './run-continuity';
+import { BotFlagged, faultReason } from './execution-faults';
+import {
+  continuesOnItsOwn,
+  nextStatusTime,
+  manualPauseId,
+  pausedByUser,
+  runHasTimeLeft,
+  runWasInterrupted,
+  type BotRunContext,
+} from './run-continuity';
 import { acquireRunLock } from './run-lock';
 import {
   createDiscoveryCampaign,
@@ -41,10 +59,11 @@ import {
   passesDiscoveryGate,
   type DiscoveryFinalist,
 } from './discovery';
-import { createPlaygroundHistoryLoader } from './playground-history';
 import { compareResearchResult, createResearchBot, runResearch } from './research';
 import {
-  assertQuote,
+  consentIdentity,
+  reviewedSettings,
+  passesPaperQuotePolicy,
   pendingOrder,
   proposalInput,
   validatePolicy,
@@ -52,7 +71,13 @@ import {
   EXTENDED_SESSION_MAX_MS,
 } from './policy';
 import {
+  boundActivity,
   createBotStorage,
+  flagBotRecord,
+  type BotControl,
+  type BotFlagOptions,
+  type BotFlagResult,
+  type BotPauseBy,
   type BotStorage,
   type DiscoveryCampaignStorage,
   type GoalEnabledBotStorage,
@@ -76,6 +101,7 @@ import type {
   BotCandle,
   BotDefinition,
   BotGoal,
+  BotGoalState,
   BotHistory,
   BotOrder,
   BotResearchSnapshot,
@@ -86,6 +112,89 @@ import type {
 export const EQUITY_POINTS = 1000;
 /** Between new hourly closes, a rules bot is quoted and revalued at most this often. */
 export const REVALUE_INTERVAL_MS = 60_000;
+/** While an order is not final, its account is reconciled with the finalized chain at most this often. */
+export const PENDING_RECONCILE_MS = 30_000;
+/**
+ * The ledger may fail to answer this many times in one run of failures before the failure counts. The run must also
+ * have lasted for `PENDING_RECONCILE_MS`: a few ticks in a row can fall into the same short disturbance.
+ */
+export const ORDER_READ_ATTEMPTS = 3;
+/** Failed reads further apart than this do not belong together: the later one starts a new run of failures. */
+export const UNREAD_GAP_MS = 60_000;
+/** A normal order is final or provably expired within about ten minutes. A longer wait needs the user. */
+export const PENDING_ATTENTION_MS = 30 * 60_000;
+/** A tick that completes no step for this long may be stuck, for example behind an open wallet prompt. */
+export const NO_PROGRESS_MS = 180_000;
+/**
+ * Reconcile errors of the scan time, the wallet lease, the connection, or a ledger that could not be read or written.
+ * They say nothing about the order.
+ */
+const UNANSWERED_RECONCILES = new Set([
+  'bots.errors.pending',
+  'bots.errors.busy',
+  'bots.errors.network',
+  'bots.errors.session',
+  'bots.errors.storage',
+]);
+/** Only the app's own checks can reject an order. A raw RPC or socket error is an unanswered read. */
+const rejectsOrder = (failure: unknown): boolean =>
+  failure instanceof Error && failure.message.startsWith('bots.errors.') && !UNANSWERED_RECONCILES.has(failure.message);
+/**
+ * A check rejected an order that was already sent, and its owner's record does not say so yet. It concerns the order
+ * and not the run, so the tick never drops it.
+ */
+class OrderRejected extends Error {
+  constructor(
+    message: string,
+    readonly orderId: string
+  ) {
+    super(message);
+    this.name = 'OrderRejected';
+  }
+}
+/** A ledger list could not be read just now, so what it holds is not known. This says nothing about the bot. */
+class LedgerUnread extends Error {}
+/**
+ * Another tab paused, stopped, changed or deleted a paper bot while this tab worked on it. That tab's record stands:
+ * the work is dropped without a word.
+ */
+class DecidedElsewhere extends Error {}
+/** The key of the bot list among the runs of failed ledger reads. Order lists use the network and account. */
+const BOT_LIST = 'bots';
+/** What one paid answer cost, and the time of the evaluation it was asked for. A suggestion belongs to none. */
+interface AnswerCost {
+  usage: BotDefinition['apiUsage'];
+  evaluatedAt?: number;
+}
+/** What could not be stored about a bot: the user's Pause or Stop, a fault of its own, the end of its goal. */
+interface HeldDecision {
+  pause?: true;
+  fault?: { failure: unknown; options: BotFlagOptions };
+  ended?: { goal: BotGoal; state: BotGoalState };
+}
+/** Who controls this record and until when. The ledger compares it with the record that a save would replace. */
+const controlOf = (bot: BotDefinition): BotControl => ({
+  mode: bot.mode,
+  status: bot.status,
+  pausedByUser: pausedByUser(bot),
+  pauseId: manualPauseId(bot),
+  sessionExpiresAt: bot.sessionExpiresAt,
+});
+/** Whether a stored record still has this control state. A bot that is gone never has. */
+const hasControl = (stored: BotDefinition | undefined, control: BotControl): stored is BotDefinition =>
+  stored !== undefined && JSON.stringify(controlOf(stored)) === JSON.stringify(control);
+/** The provider, model and endpoint that a bot names, for a comparison. */
+const providerNames = (bot: BotDefinition): string => JSON.stringify([bot.provider, bot.model, bot.endpoint]);
+/** Whether `seen` is a later look at the same active run of a drawdown goal as `stored`, with a higher peak. */
+const raisesPeak = (stored: BotGoalState | undefined, seen: BotGoalState): boolean =>
+  stored?.outcome === 'active' &&
+  stored.startedAt === seen.startedAt &&
+  stored.baselineValue === seen.baselineValue &&
+  stored.peakValue !== undefined &&
+  seen.peakValue !== undefined &&
+  new FPNumber(seen.peakValue, 36).gt(new FPNumber(stored.peakValue, 36));
+/** A campaign's bots pause, stop and close with their campaign. The one message outside errors and events. */
+const CAMPAIGN_MEMBER = 'bots.discovery.memberNote';
 
 /** One equity point per minute, or wider for long sessions so that `EQUITY_POINTS` cover the whole session. */
 export function equitySpacingMs(sessionDurationMs: number): number {
@@ -114,6 +223,7 @@ export interface BacktestOptions {
   sellSwapFeePercent?: string;
   priceImpactPercent?: string;
   sellPriceImpactPercent?: string;
+  sellAmountIn?: string;
   /** Already verified March-onward observations from the shared research history loader. */
   history?: BotHistory;
 }
@@ -173,8 +283,8 @@ export function livePriceSmaCandles(history: BotHistory, quote: BotCandle, now: 
   return [...completed, quote];
 }
 
-/** Require a current, contiguous completed-hour signal window for the qualified episode protocol. */
-function goalEpisodeSignalCandles(history: BotHistory, strategy: StrategyConfig, now: number): BotCandle[] {
+/** Require a current, contiguous window for hourly lots and qualified episodes, including both repeat windows. */
+function completedSignalCandles(history: BotHistory, required: number, now: number): BotCandle[] {
   const hour = 3_600_000;
   const boundary = Math.floor(now / hour) * hour;
   const completed: BotCandle[] = [];
@@ -195,7 +305,7 @@ function goalEpisodeSignalCandles(history: BotHistory, strategy: StrategyConfig,
     previous = candle.timestamp;
   }
   if (completed.at(-1)?.timestamp !== boundary) throw new Error('bots.errors.stale');
-  if (completed.length < requiredStrategyCandles(strategy)) throw new Error('bots.errors.history');
+  if (completed.length < required) throw new Error('bots.errors.history');
   return completed;
 }
 
@@ -291,8 +401,17 @@ function copyResearchSnapshot(snapshot: BotResearchSnapshot, now: number): BotRe
   const goalEpisodes = validateGoalResearchSnapshot(snapshot);
   if (
     snapshot.version !== 1 ||
-    !['demo', 'historical', 'imported'].includes(snapshot.source) ||
+    !['demo', 'historical', 'imported', 'live'].includes(snapshot.source) ||
     !['none', 'holdout', 'walk-forward'].includes(snapshot.validation) ||
+    // A live-only record claims nothing: no validation, optimisation, trades or result.
+    (snapshot.source === 'live' &&
+      (snapshot.validation !== 'none' ||
+        snapshot.optimized ||
+        snapshot.trades !== 0 ||
+        snapshot.returnPercent !== '0' ||
+        snapshot.drawdownPercent !== '0' ||
+        snapshot.qualification !== undefined ||
+        goalEpisodes !== undefined)) ||
     (snapshot.valuationAsset !== undefined && !['input', 'output'].includes(snapshot.valuationAsset)) ||
     ![snapshot.testedAt, snapshot.startAt, snapshot.endAt].every((time) => Number.isSafeInteger(time) && time >= 0) ||
     snapshot.startAt > snapshot.endAt ||
@@ -503,6 +622,7 @@ export function createBotDefinition(draft: BotDraft, assets: BotAsset[], now: nu
 export function createPaperBotFromTemplate(template: BotDefinition, assets: BotAsset[], now: number): BotDefinition {
   assertLegacyGoalRecords(template);
   if (template.mode !== 'paper') throw new Error('bots.errors.config');
+  if (template.strategy.positionMode !== undefined) validateStrategy(template);
   const assetIn = assets.find((asset) => asset.address === template.assetIn.address);
   const assetOut = assets.find((asset) => asset.address === template.assetOut.address);
   if (
@@ -592,7 +712,8 @@ export function validateBotDefinition(bot: BotDefinition): void {
     bot.endpoint.length > 2048
   )
     throw new Error('bots.errors.config');
-  copyStrategyConfig(s);
+  if (s.positionMode !== undefined) validateStrategy(bot);
+  else copyStrategyConfig(s);
   if (!codec(toCodec(s.amount, bot.assetIn.decimals))) throw new Error('bots.errors.amount');
   // Composed rules have their own validated thresholds; the unused legacy carrier can be empty.
   const threshold = s.kind === 'rules' && s.threshold === '' ? '0' : toCodec(s.threshold, 36);
@@ -604,6 +725,19 @@ export function validateBotDefinition(bot: BotDefinition): void {
       throw new Error('bots.errors.config');
     codec(value);
   }
+}
+
+/** A quote target needs both network fees and sell costs for marking its remaining position. */
+function requireTargetFees(strategy: StrategyConfig, research?: BotResearchSnapshot): void {
+  if (
+    strategy.exitFloor === 'quote-target' &&
+    (research?.networkFeeXor === undefined ||
+      research.sellNetworkFeeXor === undefined ||
+      research.sellPriceImpactPercent === undefined ||
+      research.sellSwapFeePercent === undefined ||
+      (isDynamicPolicy(strategy.quotePolicy) && research.feeObservation?.amountIn !== strategy.amount))
+  )
+    throw new Error('bots.errors.quote');
 }
 
 /** Coordinate the feature. Only bot IDs explicitly started in this tab can ever execute. */
@@ -666,13 +800,39 @@ export function createBotTradingController(deps: ControllerDependencies) {
   const runLocks = new Map<string, () => void>();
   let continuingRuns = false;
   const sessionVersions = new Map<string, number>();
-  const providers = new Map<string, BotAiClient>();
-  const histories = new Map<string, { loadedAt: number; history: BotHistory }>();
+  /** The AI connections of this tab, with what the stored bot named when it was connected: see `providerOf`. */
+  const providers = new Map<string, { client: BotAiClient; names: string }>();
+  const histories = new Map<string, { loadedAt: number; history: BotHistory; contiguousCloses?: number }>();
   const observations = new Map<string, BotCandle[]>();
   // Session-local scheduling evidence never changes stored execution/receipt timestamps.
-  const cadence = new Map<string, { evaluated?: number; filled?: number; checkedAt?: number }>();
+  // `awaiting` is the trade count before an order that was sent but is not final yet.
+  const cadence = new Map<string, { evaluated?: number; filled?: number; checkedAt?: number; awaiting?: number }>();
   // When each running session last quoted and recorded its value.
   const valuedAt = new Map<string, number>();
+  type PendingCheck = { at: number; failures: Map<string, OrderRejected> };
+  // Last reconciliation of each account's pending orders, with failures their owners have not reported yet.
+  const pendingChecks = new Map<string, PendingCheck>();
+  /** The check that an account has in progress. A start can begin during a tick: then both wait for the same one. */
+  const checksInProgress = new Map<string, Promise<PendingCheck>>();
+  /** Runs of failed ledger reads, by list: when each run began, when a read failed last, and how many failed. */
+  const unreadRuns = new Map<string, { first: number; last: number; count: number }>();
+  /** Turns in a row of a bot's run that ended at a ledger read without an answer: see `noteUnreadTurn`. */
+  const unreadTurns = shallowReactive(new Map<string, { first: number; last: number }>());
+  /**
+   * Bots that this tab must not continue by itself, because a decision about them could not be stored and their
+   * record may still read `running`. `continueRuns` tries again to store it. A manual Start or Continue replaces
+   * what was held when it began, and Delete ends it. This is kept in memory only: it is gone after a reload, and
+   * other tabs do not know it.
+   */
+  const held = new Map<string, HeldDecision>();
+  /**
+   * What the last price of a bot showed of its drawdown goal, where that was a new peak: see `observe`. The next check
+   * of the goal stores it, whatever kept the ledger from it before: a fall is measured from every peak that was seen.
+   * It is dropped by the first check that finds the record with that peak, a higher one, or another run of the goal.
+   */
+  const unstoredPeaks = new Map<string, BotGoalState>();
+  // Runs that the scheduler ended itself in the bot's current turn, with the session version it left behind.
+  const endedByTick = new Map<string, number>();
   let latestFinalizedBlock: number | undefined;
   const nodeContext = () => {
     const node = deps.agent.status().node;
@@ -711,6 +871,17 @@ export function createBotTradingController(deps: ControllerDependencies) {
   let subscribing = false;
   let assetsAt = 0;
   let lastTick = deps.now();
+  /** How many sleeps `markAwake` has recorded. A start that spans one is refused, whoever noticed the sleep. */
+  let sleepsRecorded = 0;
+  /** How often this page lost its connection or was closed. A campaign start compares it, as `sleepsRecorded`. */
+  let interruptions = 0;
+  /**
+   * When the running tick last completed a step. Between ticks: since when an operation of the page has kept ticks from
+   * the bots that run here, otherwise undefined. Unlike `lastTick` no sign of life.
+   */
+  let progressAt: number | undefined;
+  /** The bots waited that long, for `NO_PROGRESS_MS`. Only a warning: nothing is ended or repeated. */
+  const noProgress = ref(false);
   let disposed = false;
   const selectedBot = computed(() => bots.value.find((bot) => bot.id === selectedId.value) ?? null);
   const walletConnected = computed(() => status.value.wallet.connected);
@@ -723,6 +894,20 @@ export function createBotTradingController(deps: ControllerDependencies) {
   const syncActiveIds = () => {
     for (const id of goalSessions) if (!deps.goalRuntime?.active(id)) goalSessions.delete(id);
     sessionActiveIds.value = [...sessions, ...goalSessions];
+    if (!sessions.size) noProgress.value = false;
+  };
+  /** Whether this tab already runs the bot, or is starting it. */
+  const runsHere = (id: string) => sessions.has(id) || goalSessions.has(id) || pendingStarts.has(id);
+  /** The running tick completed a step. Called outside a tick it only withdraws the warning. */
+  const noteProgress = () => {
+    if (ticking) progressAt = deps.now();
+    noProgress.value = false;
+  };
+  /** Wait for a read of the tick and note its answer. */
+  const noted = async <T>(read: Promise<T>): Promise<T> => {
+    const answer = await read;
+    noteProgress();
+    return answer;
   };
   const rememberGoal = (bot: BotDefinition) => {
     if (hasGoalExecutionMarker(bot)) goalIds.add(bot.id);
@@ -766,17 +951,155 @@ export function createBotTradingController(deps: ControllerDependencies) {
 
   const setError = (failure: unknown) => {
     const message = failure instanceof Error ? failure.message : '';
-    error.value = /^bots\.(errors|events)\.[a-zA-Z]+$/.test(message) ? message : 'bots.errors.operation';
+    error.value =
+      message === CAMPAIGN_MEMBER || /^bots\.(errors|events)\.[a-zA-Z]+$/.test(message)
+        ? message
+        : 'bots.errors.operation';
+  };
+  /**
+   * Read a ledger list for a bot's turn. A read that fails says nothing about the bot: it throws `LedgerUnread`, and
+   * the turn ends without storing anything. The failure itself is thrown once the list stays unreadable: from the
+   * `ORDER_READ_ATTEMPTS`th failure of a run that began at least `PENDING_RECONCILE_MS` ago. A read that succeeds
+   * ends the run, and so does a gap of more than `UNREAD_GAP_MS` or a clock that was set back.
+   */
+  const readLedger = async <T>(key: string, read: () => Promise<T>): Promise<T> => {
+    try {
+      const answer = await read();
+      unreadRuns.delete(key);
+      return answer;
+    } catch (failure) {
+      const now = deps.now();
+      const previous = unreadRuns.get(key);
+      const run =
+        previous && now >= previous.last && now - previous.last <= UNREAD_GAP_MS
+          ? { ...previous, last: now, count: previous.count + 1 }
+          : { first: now, last: now, count: 1 };
+      unreadRuns.set(key, run);
+      if (run.count >= ORDER_READ_ATTEMPTS && now - run.first >= PENDING_RECONCILE_MS) throw failure;
+      throw new LedgerUnread(faultReason(failure), { cause: failure });
+    }
+  };
+  /** Pass over a list that could not be read just now. Any other failure is thrown again. */
+  const passUnread = (failure: unknown): undefined => {
+    if (!(failure instanceof LedgerUnread)) throw failure;
+  };
+  /**
+   * A turn of this bot ended because the ledger did not answer. One read that fails in every tick, while others
+   * succeed, never makes a run of failures in `readLedger`, and the bot does nothing without a word. So such turns are
+   * timed as well, with the same rules for a gap and for a clock that was set back, and only for a warning.
+   */
+  const noteUnreadTurn = (id: string) => {
+    const now = deps.now();
+    const run = unreadTurns.get(id);
+    const goesOn = run && now >= run.last && now - run.last <= UNREAD_GAP_MS;
+    unreadTurns.set(id, { first: goesOn ? run.first : now, last: now });
+  };
+  /** Whether the turns of a bot have ended that way for `NO_PROGRESS_MS`. With the gap rule that takes at least four. */
+  const turnsUnread = computed(() => [...unreadTurns.values()].some((run) => run.last - run.first >= NO_PROGRESS_MS));
+  /** Every bot as stored. A successful read ends the run of failures of this list, wherever it was made. */
+  const listBots = async (): Promise<BotDefinition[]> => {
+    const stored = await deps.storage.listBots();
+    unreadRuns.delete(BOT_LIST);
+    return stored;
   };
   const refresh = async () => {
-    bots.value = (await deps.storage.listBots()).map(rememberGoal);
+    bots.value = (await listBots()).map(rememberGoal);
     discoveryCampaigns.value = deps.storage.listCampaigns ? await deps.storage.listCampaigns() : [];
     syncActiveIds();
   };
-  const find = async (id: string) => {
-    const bot = (await deps.storage.listBots()).find((item) => item.id === id);
+  const pick = (stored: BotDefinition[], id: string) => {
+    const bot = stored.find((item) => item.id === id);
     if (!bot) throw new Error('bots.errors.config');
     return rememberGoal(bot);
+  };
+  const find = async (id: string) => pick(await listBots(), id);
+  /** The bot's record in its own turn: see `readLedger`. A bot that is gone is an answer, not a failed read. */
+  const findInTurn = async (id: string) => pick(await readLedger(BOT_LIST, listBots), id);
+  /**
+   * The bot's record at a read that follows a use which the next tick cannot repeat: an hourly close that the ledger
+   * already holds as consumed, a paid answer of a provider, or a price that a goal has yet to be checked against.
+   * Ending the turn there without a word would lose the signal, ask and pay again, or miss a limit that the price
+   * crossed only then. So the read is tried once more at once, and a second failure is thrown as it is: it flags the
+   * bot like any failure of its turn, and the user is told.
+   */
+  const findAfterUse = async (id: string) => pick(await listBots().catch(listBots), id);
+  /**
+   * The bot's record after its price was read. A goal has yet to be checked against that price, so with a goal the
+   * read is tried once more at once. If that fails too, only a price that ends the goal flags the bot. Any other one
+   * ends the turn as `findInTurn` does, and the next observation replaces what the goal keeps of a price. What must
+   * not get lost of it, `observe` has noted.
+   */
+  const findAfterPrice = async (bot: BotDefinition) => {
+    if (!bot.goal) return findInTurn(bot.id);
+    const stored = await listBots()
+      .catch(() => readLedger(BOT_LIST, listBots))
+      .catch((failure) => {
+        throw failure instanceof LedgerUnread && held.get(bot.id)?.ended ? failure.cause : failure;
+      });
+    return pick(stored, bot.id);
+  };
+  /**
+   * Save a paper bot only while its stored record has the control state that this work began with. Throws
+   * `DecidedElsewhere` when the ledger refuses because that has changed. A record that still has it was refused for
+   * another reason, which is thrown as it is, and so is a refusal whose cause cannot be read, also not the second time.
+   * A ledger that knows nothing of `expected` saves as before.
+   */
+  const savePaper = async (bot: BotDefinition, expected: BotControl, reviewed?: BotDefinition): Promise<void> => {
+    try {
+      await deps.storage.saveBot(bot, { expected, reviewed });
+    } catch (failure) {
+      if (!(failure instanceof Error) || failure.message !== 'bots.errors.stale') throw failure;
+      const records = await listBots()
+        .catch(listBots)
+        .catch(() => {
+          throw failure;
+        });
+      const stored = records.find((item) => item.id === bot.id);
+      if (hasControl(stored, expected)) throw failure;
+      throw new DecidedElsewhere(failure.message);
+    }
+  };
+  /** Count the usage of one answer into these counters. */
+  const countUsage = (counters: BotDefinition['apiUsage'], usage: BotDefinition['apiUsage']) => {
+    counters.requests += usage.requests;
+    counters.inputTokens += usage.inputTokens;
+    counters.outputTokens += usage.outputTokens;
+  };
+  /** Count a cost into a fresh record that is saved whole next. Its time counts only for a run that is still open. */
+  const addCost = (bot: BotDefinition, { usage, evaluatedAt }: AnswerCost) => {
+    countUsage(bot.apiUsage, usage);
+    if (evaluatedAt !== undefined && bot.status === 'running') bot.state.lastEvaluatedAt = evaluatedAt;
+  };
+  /**
+   * Add what a paid answer cost to the stored record. Nothing else of the record is written. False when the bot is no
+   * longer stored. A ledger without `addUsage` gets the sum in a fresh record, saved whole.
+   */
+  const storeCost = async (id: string, cost: AnswerCost): Promise<boolean> => {
+    if (deps.storage.addUsage) return deps.storage.addUsage(id, cost.usage, { evaluatedAt: cost.evaluatedAt });
+    const bot = (await listBots()).find((item) => item.id === id);
+    if (!bot) return false;
+    // A run that has ended keeps its end and still gets the cost, so this names the state just read.
+    const control = controlOf(bot);
+    addCost(bot, cost);
+    await (bot.mode === 'paper' ? savePaper(bot, control) : deps.storage.saveBot(bot));
+    return true;
+  };
+  /** Give up the AI connection of a bot in this tab. */
+  const disconnectProvider = (id: string) => {
+    providers.get(id)?.client.disconnect();
+    providers.delete(id);
+    providerConnectedIds.value = [...providers.keys()];
+  };
+  /**
+   * The AI connection of this stored bot. Another tab can stop the bot and choose another provider, model or endpoint,
+   * and the client here keeps the ones that it was made with. It is not asked then, but given up: the page offers to
+   * connect again only without one.
+   */
+  const providerOf = (bot: BotDefinition): BotAiClient => {
+    const connection = providers.get(bot.id);
+    if (connection?.names === providerNames(bot)) return connection.client;
+    if (connection) disconnectProvider(bot.id);
+    throw new Error('bots.errors.provider');
   };
   const event = (bot: BotDefinition, message: string, kind: 'status' | 'error' | 'hold' | 'trade' = 'status') => {
     const latest = bot.activity[0];
@@ -785,17 +1108,26 @@ export function createBotTradingController(deps: ControllerDependencies) {
       latest.timestamp = deps.now();
       return;
     }
-    bot.activity.unshift({ id: crypto.randomUUID(), timestamp: deps.now(), kind, message });
-    bot.activity = bot.activity.slice(0, 200);
+    // A status entry never sorts below an older one, also after the clock was set back: the newest one tells who
+    // paused the bot.
+    const timestamp = kind === 'status' ? nextStatusTime(bot.activity, deps.now()) : deps.now();
+    bot.activity.unshift({ id: crypto.randomUUID(), timestamp, kind, message });
+    bot.activity = boundActivity(bot.activity);
   };
-  const revoke = (id: string): Promise<void> => {
+  /** Forget when the scheduler last worked on a bot. The next run then takes its cooldown from the ledger. */
+  const forgetClocks = (id: string) => {
+    cadence.delete(id);
+    valuedAt.delete(id);
+    unreadTurns.delete(id);
+  };
+  /** End a session. `keepVersion` leaves a pause or stop of the user that is still saving its result in force. */
+  const revoke = (id: string, keepVersion = false): Promise<void> => {
     sessions.delete(id);
     goalSessions.delete(id);
     runLocks.get(id)?.();
     runLocks.delete(id);
-    cadence.delete(id);
-    valuedAt.delete(id);
-    sessionVersions.set(id, (sessionVersions.get(id) ?? 0) + 1);
+    forgetClocks(id);
+    if (!keepVersion) sessionVersions.set(id, (sessionVersions.get(id) ?? 0) + 1);
     syncActiveIds();
     let stopped: Promise<void>;
     try {
@@ -821,6 +1153,69 @@ export function createBotTradingController(deps: ControllerDependencies) {
     void stopped.catch(setError);
     return stopped;
   };
+  /** End a run in the bot's own turn. If the write that follows fails, the tick knows that nobody else says why. */
+  const endOwnRun = (id: string) => {
+    void revoke(id);
+    endedByTick.set(id, sessionVersions.get(id)!);
+  };
+  /**
+   * Record a fault of a live bot's own, whatever ended its run. `flagBotRecord` holds the rules: only an open run or
+   * a pause by the session becomes `attention`, and the reason is logged once. Storage does it in one transaction.
+   * Without that method, or when it fails, the same rules are applied to a fresh read, which is then saved. Shows the
+   * reason on the page, unless the ledger had nothing to add. Returns what was stored: nothing for `unchanged`, such
+   * as an order that is finished or a reason already logged, and nothing for `failed`, when storage did not work.
+   * A cost that the ledger has not taken yet goes along with the flag, or with a record that is saved whole instead.
+   */
+  const flagFault = async (
+    id: string,
+    failure: unknown,
+    options: BotFlagOptions = {},
+    unstored?: AnswerCost
+  ): Promise<BotFlagResult | 'failed'> => {
+    const reason = faultReason(failure);
+    const byHand = async () => {
+      const ledger = {
+        bots: await deps.storage.listBots(),
+        orders: options.pendingOrderId === undefined ? [] : await deps.storage.listOrders(id),
+      };
+      const bot = ledger.bots.find((item) => item.id === id);
+      // Before the flag, which ends the run in this record.
+      if (bot && unstored) addCost(bot, unstored);
+      const result = flagBotRecord(ledger, id, reason, options);
+      if (result !== 'unchanged') await deps.storage.saveBot(bot!);
+      return result;
+    };
+    try {
+      const flag = unstored ? { ...options, cost: unstored } : options;
+      const result = await (deps.storage.flagBot?.(id, reason, flag).catch(byHand) ?? byHand());
+      if (result !== 'unchanged') setError(failure);
+      return result;
+    } catch {
+      setError(failure);
+      return 'failed';
+    }
+  };
+  /** Keep this tab from continuing the bot until the decision is stored. A pause and a fault are kept side by side. */
+  const hold = (id: string, decision: HeldDecision) => {
+    held.set(id, { ...held.get(id), ...decision });
+  };
+  /** This part of what was held is stored, or the record no longer allows it. The stored record decides again. */
+  const release = (id: string, part: keyof HeldDecision) => {
+    const rest = { ...held.get(id) };
+    delete rest[part];
+    if (rest.pause || rest.fault || rest.ended) held.set(id, rest);
+    else held.delete(id);
+  };
+  /** Record a fault in the bot's own turn, as `flagFault` does. One that could not be stored is held in this tab. */
+  const raiseFault = async (id: string, failure: unknown, options: BotFlagOptions = {}, unstored?: AnswerCost) => {
+    const result = await flagFault(id, failure, options, unstored);
+    if (result === 'failed') {
+      hold(id, { fault: { failure, options } });
+      // The run may have been continued while the ledger was asked. The held fault ends that one as well.
+      if (sessions.has(id)) void revoke(id);
+    }
+    return result;
+  };
   let activeOperations = 0;
   const guard = async <T>(action: () => Promise<T>, interruption = false): Promise<T> => {
     if (busy.value && !interruption) throw new Error('bots.errors.busy');
@@ -836,34 +1231,55 @@ export function createBotTradingController(deps: ControllerDependencies) {
       busy.value = --activeOperations > 0;
     }
   };
+  /** Single-lot rules depend on a complete sequence of closed hourly pool marks. */
+  const needsHourlyLotHistory = (bot: BotDefinition) =>
+    isLiveSmart(bot) ||
+    (bot.mode === 'paper' && bot.strategy.kind === 'rules' && bot.strategy.positionMode === 'round-trip');
   const history = async (bot: BotDefinition, force = false): Promise<BotHistory> => {
     assertLegacyGoalRecords(bot);
     const context = syncContext();
     if (bot.network !== 'paper' && bot.network !== deps.agent.status().node.genesisHash)
       throw new Error('bots.errors.network');
     let cached = histories.get(bot.id);
-    if (!cached || force || Math.floor(deps.now() / 3_600_000) !== Math.floor(cached.loadedAt / 3_600_000)) {
-      const days = Math.max(14, Math.ceil(requiredStrategyCandles(bot.strategy) / 24));
+    const required = requiredSmartCloses(bot);
+    // Returning to cash can increase the required window within the same hour.
+    if (
+      !cached ||
+      force ||
+      (cached.contiguousCloses !== undefined && cached.contiguousCloses < required) ||
+      Math.floor(deps.now() / 3_600_000) !== Math.floor(cached.loadedAt / 3_600_000)
+    ) {
+      const days = Math.max(14, Math.ceil(required / 24));
       const goalEpisodes = bot.research && validateGoalResearchSnapshot(bot.research);
       cached = {
         loadedAt: deps.now(),
         history: await deps.history(bot, {
           days,
           interval: 'hour',
-          ...(goalEpisodes ? { basis: 'xor-pool' as const } : {}),
+          // Rules decide on the exact same-block pool reserves their research used. Indexed USD
+          // prices are gated separately and can be missing for a deep pool (ETH in October 2026).
+          ...(goalEpisodes || bot.strategy.kind === 'rules' ? { basis: 'xor-pool' as const } : {}),
         }),
       };
       assertContext(context);
-      if (goalEpisodes) {
-        // A close may not be indexed on the first request after an hour boundary.
-        // Return its original evidence for normal rejection, but never retain it
-        // across an explicit restart once the indexer has published the close.
+      if (
+        isLiveSmart(bot) &&
+        (cached.history.identity?.genesisHash !== bot.network ||
+          cached.history.identity.denominator !== bot.smartDenominator)
+      )
+        throw new Error('bots.errors.denomination');
+      if (goalEpisodes || needsHourlyLotHistory(bot)) {
+        // A close may not yet be indexed. Keep the original evidence for goal
+        // rejection, but let a round trip retry without consuming a signal.
         try {
           if (!cached.history.denominationVerified) throw new Error('bots.errors.denomination');
-          goalEpisodeSignalCandles(cached.history, bot.strategy, deps.now());
+          const at = deps.now();
+          const resumedSale = canResumePairSale(bot, cached.history.candles, at, cached.history.missing);
+          cached.contiguousCloses = completedSignalCandles(cached.history, resumedSale ? 2 : required, at).length;
           histories.set(bot.id, cached);
         } catch {
           histories.delete(bot.id);
+          if (!goalEpisodes) return { ...cached.history, candles: [] };
         }
       } else histories.set(bot.id, cached);
     }
@@ -889,12 +1305,31 @@ export function createBotTradingController(deps: ControllerDependencies) {
       ];
     return { candle, candles };
   };
-  const addEquity = (bot: BotDefinition, candle: BotCandle) => {
-    const point = {
-      timestamp: deps.now(),
-      value: valuePortfolio(bot, candle),
-      benchmark: valuePortfolio(bot, candle, bot.portfolio.initial),
-    };
+  /** A held lot needs a new sale plan whenever the current tick did not already request one. */
+  const markHolding = async (bot: BotDefinition, held: bigint): Promise<LiquidationMark> => {
+    try {
+      const request = {
+        assetIn: { address: bot.assetOut.address },
+        assetOut: { address: bot.assetIn.address },
+        amount: fromCodec(held.toString(), bot.assetOut.decimals),
+        side: 'input' as const,
+        slippageTolerance: bot.policy.slippagePercent,
+        quoteTimeoutMs: 5000,
+      };
+      const plan = await deps.agent.planSwap(request);
+      if (maySplitPlan(bot, plan, deps.agent.status().node, deps.now())) {
+        const portion = partialInput(bot, plan.quote.priceImpact.replace(/^-/, ''));
+        const amount = fromCodec(portion.toString(), bot.assetOut.decimals);
+        const split = await deps.agent.planSwap({ ...request, amount });
+        return paperLiquidation(bot, split, deps.agent.status().node, deps.now(), plan);
+      }
+      return paperLiquidation(bot, plan, deps.agent.status().node, deps.now());
+    } catch {
+      return liquidationMark(held);
+    }
+  };
+  const addEquity = (bot: BotDefinition, candle?: BotCandle, mark?: LiquidationMark) => {
+    const point = recordEquityPoint(bot, deps.now(), candle, undefined, mark);
     valuedAt.set(bot.id, point.timestamp);
     const spacing = equitySpacingMs(bot.policy.sessionDurationMs);
     const last = bot.equity.at(-1);
@@ -976,51 +1411,359 @@ export function createBotTradingController(deps: ControllerDependencies) {
     }
   };
 
+  /**
+   * Store what a look at a bot's goal has found. One failed write must not cost a finished goal its result: it is tried
+   * once more, and an end is held until the ledger has answered. False is an answer: this run of the goal is over by
+   * now, and nothing is left to be stored.
+   */
+  const storeGoal = async (id: string, goal: BotGoal, state: BotGoalState): Promise<boolean> => {
+    const ended = state.outcome !== 'active';
+    const write = () => deps.storage.saveGoalProgress(id, goal, state);
+    if (ended) hold(id, { ended: { goal, state } });
+    const known = await write().catch(write);
+    if (ended) release(id, 'ended');
+    return known;
+  };
+  /**
+   * A bot's price for its turn or its start, with a note of what the goal must not lose of it: a new peak, or the end.
+   * It is made at once. A Pause, a lost connection or a read without an answer can come before `checkGoal`, which then
+   * never sees this price, and the next one may be a better one.
+   */
+  const observe = async (bot: BotDefinition) => {
+    const observation = await market(bot);
+    const { goal } = bot;
+    let seen: BotGoalState | undefined;
+    try {
+      seen = evaluateBotGoal(bot, deps.now(), observation.candle);
+    } catch {
+      /* `checkGoal` meets the same fault and raises it. */
+    }
+    if (goal && seen && seen.outcome !== 'active') hold(bot.id, { ended: { goal, state: seen } });
+    else if (seen && raisesPeak(bot.goalState, seen)) unstoredPeaks.set(bot.id, seen);
+    return observation;
+  };
   /** Persist goal progress before requesting a decision; completed goals revoke authority without liquidation. */
   const checkGoal = async (bot: BotDefinition, candle?: BotCandle, persistActive = true): Promise<boolean> => {
     assertLegacyGoalRecords(bot);
     if (!bot.goal) return false;
-    const previous = JSON.stringify(bot.goalState);
+    const previous = bot.goalState;
+    const seen = unstoredPeaks.get(bot.id);
+    // Together with the value it was seen at. Next to the older value of the record, it would read as a fall.
+    if (seen && raisesPeak(bot.goalState, seen)) bot.goalState = { ...seen };
+    else unstoredPeaks.delete(bot.id);
     const state = evaluateBotGoal(bot, deps.now(), candle);
     if (!state) return false;
     bot.goalState = state;
     const completed = state.outcome !== 'active';
     if (completed) {
-      revoke(bot.id);
+      // Without a session here, a pause or stop by the user may still be saving its result. It stays in force.
+      if (sessions.has(bot.id)) endOwnRun(bot.id);
+      else void revoke(bot.id, true);
       if (!['idle', 'stopped'].includes(bot.status)) bot.status = 'paused';
     }
-    if (completed || (persistActive && previous !== JSON.stringify(state))) {
+    if (completed || (persistActive && JSON.stringify(previous) !== JSON.stringify(state))) {
+      if (!(await storeGoal(bot.id, bot.goal, state))) throw new Error('bots.errors.stale');
+    } else if (!persistActive && raisesPeak(previous, state)) {
+      // A start must protect an existing drawdown limit in every window before asking the wallet.
+      // A failed write refuses this start. The ledger retains the observation for the next successful write.
       if (!(await deps.storage.saveGoalProgress(bot.id, bot.goal, state))) throw new Error('bots.errors.stale');
     }
     return completed;
+  };
+
+  /**
+   * Store a pause once, while `due` says that it still applies. The user may pause any run that would continue by
+   * itself, the session only a `running` one; every other record stays as it is. Where the ledger offers `pauseBot`,
+   * it decides in the transaction that writes, so nothing stored in between is replaced. Otherwise the record is
+   * saved whole: `known`, if given, or a fresh read.
+   */
+  const storePause = async (id: string, by: BotPauseBy, due: () => boolean, known?: BotDefinition): Promise<void> => {
+    if (deps.storage.pauseBot) {
+      if (due()) {
+        if (by === 'user' && known && (pausedByUser(known) || (known.mode === 'paper' && known.status === 'idle')))
+          await deps.storage.pauseBot(id, by, true);
+        else await deps.storage.pauseBot(id, by);
+      }
+      return;
+    }
+    const bot = known ?? (await find(id));
+    if (!due() || !(by === 'user' ? runWasInterrupted(bot) : bot.status === 'running')) return;
+    bot.status = 'paused';
+    event(bot, by === 'user' ? 'bots.events.paused' : 'bots.events.sessionPaused');
+    await deps.storage.saveBot(bot);
+  };
+  /**
+   * Save the user's pause, so that nothing continues the run by itself. Does nothing once a later pause or stop
+   * replaced this one. A fill or goal update can replace the record after it was read: then reads it again and saves
+   * once more. A second failure is thrown, and the bot stays held.
+   *
+   * An order that is taken back at this moment logs its release as a session pause. Stored between the read and
+   * the save, that entry is the newer one, and the run would continue by itself. So the record is looked at once
+   * more and, if it does not show the user's pause, marked again. The pause is stored by then, so a failure of that
+   * look alone is not reported. Only a full save can need it: without `pauseBot` the bot stays held until the record
+   * was seen.
+   */
+  const saveUserPause = async (bot: BotDefinition, version: number | undefined): Promise<void> => {
+    const due = () => sessionVersions.get(bot.id) === version;
+    await storePause(bot.id, 'user', due, bot).catch(() => storePause(bot.id, 'user', due));
+    const seen = await storePause(bot.id, 'user', due).then(
+      () => true,
+      () => false
+    );
+    if (due() && (seen || deps.storage.pauseBot)) release(bot.id, 'pause');
+    await refresh();
+  };
+  /**
+   * Try once more to store what is held, before anything is continued. Counts as an operation of the page, so that
+   * no manual start can begin meanwhile and then be paused or flagged by the decision that it replaces.
+   */
+  const storeHeld = async (): Promise<void> => {
+    if (!held.size) return;
+    activeOperations++;
+    busy.value = true;
+    try {
+      for (const id of [...held.keys()]) {
+        try {
+          if (held.get(id)?.pause) {
+            await storePause(id, 'user', () => held.has(id));
+            release(id, 'pause');
+          }
+          const fault = held.get(id)?.fault;
+          if (fault && (await flagFault(id, fault.failure, fault.options)) !== 'failed') release(id, 'fault');
+          const ended = held.get(id)?.ended;
+          if (ended) {
+            // The answer may be that this run of the goal is over by now. Then the stored record decides again.
+            await deps.storage.saveGoalProgress(id, ended.goal, ended.state);
+            release(id, 'ended');
+          }
+        } catch {
+          /* Still held. The next check tries again. */
+        }
+      }
+      await refresh().catch(() => undefined);
+    } finally {
+      busy.value = --activeOperations > 0;
+    }
+  };
+  const accountKey = (bot: BotDefinition) => `${bot.network}:${botAccountKey(bot.account)}`;
+  /** Unfinished orders of every bot that shares this live bot's account and network. */
+  const accountPendingOrders = async (bot: BotDefinition): Promise<BotOrder[]> => {
+    const orders = await readLedger(accountKey(bot), () => deps.storage.listOrders());
+    return orders.filter(
+      (order) => sameBotAccount(order.account, bot.account) && order.network === bot.network && pendingOrder(order)
+    );
+  };
+  /** The oldest of these orders that the bot owns and has not finished meanwhile. */
+  const oldestOpenOrder = async (id: string, orders: BotOrder[]): Promise<BotOrder | undefined> => {
+    // If this read fails, every order counts as open: the ledger checks the order once more when it is flagged.
+    const open = await deps.storage.listOrders(id).then(
+      (stored) => new Set(stored.filter(pendingOrder).map((order) => order.id)),
+      () => undefined
+    );
+    return orders
+      .filter((order) => order.botId === id && (!open || open.has(order.id)))
+      .reduce<BotOrder | undefined>(
+        (oldest, order) => (oldest && !(order.createdAt < oldest.createdAt) ? oldest : order),
+        undefined
+      );
+  };
+  /**
+   * Reconcile the bots that own these orders. A check that rejects an order is recorded for the owner at once and
+   * ends its session in this tab: kept for the owner's next turn, it was lost when the run ended before that.
+   * Returns the rejections that could not be recorded, by owner. One of `former`, an earlier check's, stays among them
+   * while its order is still open and this check records nothing for its owner. `progress` is called after each owner.
+   * Throws `LedgerUnread` when the bot list did not answer: then no owner was checked.
+   */
+  const reconcileOwners = async (
+    orders: BotOrder[],
+    progress?: () => void,
+    former = new Map<string, OrderRejected>()
+  ): Promise<Map<string, OrderRejected>> => {
+    const owners = new Set(orders.map((order) => order.botId));
+    const failures = new Map([...former].filter(([, { orderId }]) => orders.some((order) => order.id === orderId)));
+    if (!owners.size) return failures;
+    for (const owner of await readLedger(BOT_LIST, listBots)) {
+      // Exact goals reconcile through their own runtime.
+      if (!owners.has(owner.id) || hasGoalExecutionMarker(owner)) continue;
+      const version = sessionVersions.get(owner.id);
+      try {
+        await deps.live.reconcile(owner);
+      } catch (failure) {
+        const order = rejectsOrder(failure) ? await oldestOpenOrder(owner.id, orders) : undefined;
+        const result = order && (await flagFault(owner.id, failure, { pendingOrderId: order.id }));
+        if (order) failures.delete(owner.id);
+        if (order && result === 'failed') failures.set(owner.id, new OrderRejected(faultReason(failure), order.id));
+        else if ((result === 'flagged' || result === 'logged') && sessions.has(owner.id)) {
+          // A run that began during the check has reconciled this order itself.
+          if (sessionVersions.get(owner.id) === version) void revoke(owner.id);
+        }
+      }
+      progress?.();
+    }
+    return failures;
+  };
+  /**
+   * Reconcile the bots that own unfinished orders of this live bot's account and network, at most once per
+   * `PENDING_RECONCILE_MS` and account. Ticks and automatic starts share that limit, and a check in progress: two at
+   * once would each publish what they found, and the later one would drop a rejection that only the other was told.
+   * Only the caller that began the check hears of its `progress`. Returns the orders that are still unfinished, or
+   * undefined when there were none to begin with. Throws `OrderRejected` when a check rejected the bot's own order,
+   * which is still unfinished, and that could not be recorded yet; another bot's rejection is kept for that bot.
+   *
+   * A failed read of the order list, or of the bot list that names the owners, is no answer: throws `LedgerUnread`,
+   * and nothing may rely on there being no open order. The check then does not count as done.
+   */
+  const checkPendingOrders = async (bot: BotDefinition, progress?: () => void): Promise<BotOrder[] | undefined> => {
+    const key = accountKey(bot);
+    let pending = await accountPendingOrders(bot);
+    if (!pending.length) {
+      pendingChecks.delete(key);
+      return undefined;
+    }
+    let check = pendingChecks.get(key);
+    const elapsed = check ? deps.now() - check.at : PENDING_RECONCILE_MS;
+    if (!check || elapsed < 0 || elapsed >= PENDING_RECONCILE_MS) {
+      let running = checksInProgress.get(key);
+      if (!running) {
+        running = reconcileOwners(pending, progress, check?.failures)
+          .then((failures) => {
+            // Counted from the end: a slow scan must not take every tick from the other bots.
+            const done = { at: deps.now(), failures };
+            pendingChecks.set(key, done);
+            return done;
+          })
+          .finally(() => checksInProgress.delete(key));
+        checksInProgress.set(key, running);
+      }
+      check = await running;
+      pending = await accountPendingOrders(bot);
+    }
+    const rejected = check.failures.get(bot.id);
+    check.failures.delete(bot.id);
+    // One that was kept from an earlier check says nothing any more once its order is finished.
+    if (rejected && pending.some((order) => order.id === rejected.orderId)) throw rejected;
+    return pending;
+  };
+  /**
+   * Whether a pending order of this live bot's account and network holds it back for the current tick. Stays true
+   * when the check settles it, so the next tick starts from the new ledger. Throws `LedgerUnread` when the ledger did
+   * not answer, and for every waiting bot once an order of the account has been pending for `PENDING_ATTENTION_MS`.
+   */
+  const awaitsPendingOrder = async (bot: BotDefinition): Promise<boolean> => {
+    // An order released by this check no longer counts towards the limit below.
+    const pending = await checkPendingOrders(bot, noteProgress);
+    if (!pending) return false;
+    const now = deps.now();
+    // An unusable or future creation time never passes the limit.
+    if (pending.some((order) => Number.isSafeInteger(order.createdAt) && now - order.createdAt >= PENDING_ATTENTION_MS))
+      throw new Error('bots.errors.pending');
+    return true;
+  };
+
+  /**
+   * Records that the scheduler is awake at `now`. More than 60 s since the last record means the browser slept:
+   * the bots that need this tab are paused, and missed intervals are never replayed. Returns whether it slept.
+   */
+  const markAwake = (now: number) => {
+    const suspended = now - lastTick > 60_000;
+    lastTick = now;
+    if (suspended) {
+      sleepsRecorded += 1;
+      pauseLegacySessions();
+    }
+    return suspended;
+  };
+  /**
+   * Whether the computer slept since the last sign of life, in the middle of a tick. The tick asks after a bot's
+   * reads, before it evaluates the bot, again before it hands an order to the executor, and when a step of the
+   * bot fails. The executor asks through its watch, up to the moment it sends. An order after a sleep then does
+   * not depend on the timer or a block noticing the sleep first, and a failure after a sleep pauses the bot
+   * like the others instead of flagging it. A sleep pauses the bots as in `markAwake`. An awake page is not
+   * recorded here, so the progress of a tick or of an order is no sign of life.
+   */
+  const sleptDuringTick = () => {
+    const now = deps.now();
+    return now - lastTick > 60_000 && markAwake(now);
+  };
+
+  /**
+   * The one-second timer's look at `progressAt`, for the warning only. `previous` is the time of its last look:
+   * after more than a minute, or on a clock that went back, the computer slept and the count starts again. Returns
+   * the time of this look.
+   */
+  const watchProgress = (previous: number): number => {
+    const now = deps.now();
+    if (progressAt !== undefined && (now < previous || now - previous > 60_000)) progressAt = now;
+    noProgress.value = progressAt !== undefined && sessions.size > 0 && now - progressAt >= NO_PROGRESS_MS;
+    return now;
   };
 
   /** Single scheduler; missed intervals are never replayed after a sleeping browser wakes. */
   const tick = async (height?: number) => {
     if (disposed) return;
     const now = deps.now();
-    const suspended = now - lastTick > 60_000;
-    lastTick = now;
-    if (suspended) pauseLegacySessions();
-    if (ticking || busy.value) return;
+    const suspended = markAwake(now);
+    if (ticking) return;
+    if (busy.value) {
+      // The bots that run here wait too, such as for a start that waits for the wallet. The warning counts from the
+      // first tick that could not run, and the next one that runs ends it.
+      progressAt = sessions.size ? (progressAt ?? now) : undefined;
+      return;
+    }
     ticking = true;
+    noteProgress();
     try {
       const context = syncContext();
       const block = Number.isSafeInteger(height) && height! > 0 ? height : undefined;
+      /** Where the block clock of something that happens now begins. Without a block, the time in the ledger counts. */
+      const newestBlock = () => (block === undefined ? undefined : (latestFinalizedBlock ?? block));
       if (block !== undefined) {
         if (latestFinalizedBlock !== undefined && block < latestFinalizedBlock) return;
         latestFinalizedBlock = block;
       }
       status.value = deps.agent.status();
       await recordActiveCampaignMarks(now);
+      noteProgress();
       for (const id of [...sessions]) {
+        noteProgress();
+        endedByTick.delete(id);
         const version = sessionVersions.get(id);
         const currentSession = () => sessions.has(id) && sessionVersions.get(id) === version;
-        let bot = await find(id);
+        const unreadBefore = unreadTurns.get(id);
+        // Without an answer from the ledger the bot keeps its session, and its turn comes again in the next tick.
+        const stored = await readLedger(BOT_LIST, listBots).catch(passUnread);
+        if (!stored) {
+          noteUnreadTurn(id);
+          continue;
+        }
+        if (!stored.some((item) => item.id === id)) {
+          // Another tab deleted it. That says nothing about the other bots.
+          void revoke(id);
+          setError(new Error('bots.errors.config'));
+          continue;
+        }
+        let bot = pick(stored, id);
+        /** The run that this turn belongs to. */
+        const run = { mode: bot.mode, endsAt: bot.sessionExpiresAt };
+        /** Save this bot in its turn. What another tab decided about a paper bot meanwhile is not replaced. */
+        const save = (record: BotDefinition) =>
+          run.mode === 'paper'
+            ? savePaper(record, {
+                mode: 'paper',
+                status: 'running',
+                pausedByUser: false,
+                sessionExpiresAt: run.endsAt,
+              })
+            : deps.storage.saveBot(record);
+        let liquidation: LiquidationMark | undefined;
         if (hasGoalExecutionMarker(bot)) {
           void revoke(id);
           continue;
         }
+        // Paused or stopped while this tick worked on another bot: that action saves the record.
+        if (!currentSession()) continue;
+        /** What an answer of this turn cost, until the ledger has it. */
+        let unstored: AnswerCost | undefined;
         try {
           if (await checkGoal(bot)) continue;
           if (
@@ -1033,13 +1776,25 @@ export function createBotTradingController(deps: ControllerDependencies) {
                 !status.value.wallet.connected ||
                 !status.value.node.connected))
           ) {
-            revoke(id);
+            endOwnRun(id);
             // Another tab paused, stopped or flagged it: keep that record and its reason.
             if (bot.status !== 'running') continue;
-            bot.status = 'paused';
-            event(bot, 'bots.events.sessionPaused');
-            await deps.storage.saveBot(bot);
+            // One write can fail: try once more, as the page's own pauses do.
+            const due = () => endedByTick.get(id) === sessionVersions.get(id);
+            await storePause(id, 'session', due, bot).catch(() => storePause(id, 'session', due));
             continue;
+          }
+          if (bot.mode === 'live') {
+            // Wait before any evaluation, so an hourly close stays available until the order is resolved.
+            if (await awaitsPendingOrder(bot)) continue;
+            // A fill may have settled since the first read. Its old trade time would allow a second purchase.
+            bot = await findInTurn(id);
+            if (!currentSession() || bot.status !== 'running') continue;
+            const { awaiting, ...clock } = cadence.get(id) ?? {};
+            if (awaiting !== undefined) {
+              // A fill confirmed late starts the block cooldown now.
+              cadence.set(id, bot.portfolio.trades > awaiting ? { ...clock, filled: newestBlock() } : clock);
+            }
           }
           const goalEpisodes = bot.research ? validateGoalResearchSnapshot(bot.research) : undefined;
           const lastBlock = cadence.get(id) ?? {};
@@ -1057,15 +1812,56 @@ export function createBotTradingController(deps: ControllerDependencies) {
           )
             continue;
           if (goalEpisodes) cadence.set(id, { ...lastBlock, checkedAt: now });
+          const roundTrip = !goalEpisodes && needsHourlyLotHistory(bot);
+          const ordinaryRules =
+            bot.strategy.kind === 'rules' &&
+            !bot.strategy.positionMode &&
+            !goalEpisodes &&
+            !bot.goal &&
+            !bot.goalState &&
+            !bot.discoveryCampaignId;
+          const guarded = usesGuardedMarks(bot);
+          const guardedHourly = roundTrip && guarded;
+          if (
+            (roundTrip || ordinaryRules) &&
+            lastBlock.checkedAt !== undefined &&
+            now - lastBlock.checkedAt < REVALUE_INTERVAL_MS
+          )
+            continue;
           const blockFill =
             !goalEpisodes &&
             block !== undefined &&
             bot.strategy.intervalMs % 6000 === 0 &&
             lastBlock.filled !== undefined;
           const fillDue = !blockFill || block! - lastBlock.filled! >= bot.strategy.intervalMs / 6000;
-          if (!fillDue && bot.strategy.kind === 'ai') continue;
-          // Hourly rules act only on a new completed close. Until this hour's history brings one, an evaluation
-          // can only hold, so quote and revalue at most once a minute rather than on every block.
+          if (!fillDue && (bot.strategy.kind === 'ai' || guardedHourly)) continue;
+          // Without a block clock the time of the last fill counts. The engine holds every other strategy by it, but a
+          // provider's answer replaces what the engine decides. A paper fill is as old as its evaluation.
+          if (
+            !blockFill &&
+            bot.strategy.kind === 'ai' &&
+            bot.mode === 'live' &&
+            now - bot.state.lastTradeAt < bot.strategy.intervalMs
+          )
+            continue;
+          // A fast block can cross the UTC boundary before the last fill's cooldown ends.
+          // Keep the newer close available until both the block and time checks pass.
+          if (guardedHourly && bot.state.lastTradeAt > 0 && now - bot.state.lastTradeAt < bot.strategy.intervalMs)
+            continue;
+          // Watch eligible dips and delayed purchases throughout the hour. Use the existing
+          // minute valuation cadence, without delaying the first check of the next hour.
+          if (
+            bot.state.lastEvaluatedAt >= now - (now % PAIR_HOUR_MS) &&
+            now - bot.state.lastEvaluatedAt < REVALUE_INTERVAL_MS &&
+            ((watchesPairDip(bot.strategy.quotePolicy) && !bot.portfolio.openLotPrincipalCodec) ||
+              (bot.portfolio.openLotPrincipalCodec &&
+                watchesPairSale(
+                  bot.strategy.quotePolicy,
+                  bot.mode === 'live' ? bot.portfolio.openLotBlockTime : bot.state.lastTradeAt
+                )))
+          )
+            continue;
+          // Ordinary hourly rules only revalue after consuming a close.
           const hourlyHistory =
             !goalEpisodes && bot.strategy.kind === 'rules' ? currentHourHistory(id, now) : undefined;
           const lastValued = valuedAt.get(id);
@@ -1079,113 +1875,231 @@ export function createBotTradingController(deps: ControllerDependencies) {
           const livePriceSignal =
             !goalEpisodes && bot.strategy.kind === 'sma' && bot.strategy.signalTiming === 'live-price';
           // A cold history request may take longer than a quote's lifetime. Price the forming hour afterwards.
-          const liveHistory = livePriceSignal || goalEpisodes ? await history(bot) : null;
-          let observation = await market(bot);
-          if (!currentSession() || (await find(id)).status !== 'running') continue;
+          const liveHistory = livePriceSignal || goalEpisodes || guarded ? await noted(history(bot)) : null;
+          if (isLiveSmart(bot)) {
+            await assertReviewDenomination({ genesisHash: bot.network, denominator: bot.smartDenominator! });
+            if (!currentSession() || (await findInTurn(id)).status !== 'running') continue;
+            assertContext(context);
+          }
+          let observation = await noted(observe(bot));
+          if (!currentSession() || (await findAfterPrice(bot)).status !== 'running') continue;
           if (await checkGoal(bot, observation.candle)) continue;
           // Windowed signals retain hourly history; only an explicit SMA opt-in adds the current forming hour.
-          const historical = liveHistory ?? (['sma', 'rules'].includes(bot.strategy.kind) ? await history(bot) : null);
+          const historical =
+            liveHistory ?? (['sma', 'rules'].includes(bot.strategy.kind) ? await noted(history(bot)) : null);
           // Pause, Stop and expiry must also win before starting a paid provider request.
-          if ((await find(id)).status !== 'running' || !currentSession()) continue;
+          if ((await findInTurn(id)).status !== 'running' || !currentSession()) continue;
           assertContext(context);
+          // The reads above can outlast a sleep. Pause here, before the checks below flag a run that ended or prices
+          // that aged meanwhile, and before the evaluation uses up the bot's signal. A read that itself fails after a
+          // sleep does not get here: its error flags the bot.
+          if (sleptDuringTick()) continue;
           if (deps.now() >= bot.sessionExpiresAt) throw new Error('bots.errors.session');
           if (historical && !historical.denominationVerified) throw new Error('bots.errors.denomination');
           const candles = goalEpisodes
-            ? goalEpisodeSignalCandles(historical!, bot.strategy, deps.now())
+            ? completedSignalCandles(historical!, requiredSmartCloses(bot), deps.now())
             : historical && livePriceSignal
               ? livePriceSmaCandles(historical, observation.candle, deps.now())
               : (historical?.candles ?? observation.candles);
-          if (!candles.length || deps.now() - candles[candles.length - 1].timestamp > 7_200_000)
+          const evaluatedAt = deps.now();
+          /**
+           * The block that the next interval counts from, as `lastEvaluatedAt` below is its time. Without a block that
+           * time counts: an older block here would make the next evaluation due too early.
+           */
+          const evaluatedBlock = bot.strategy.kind === 'ai' ? newestBlock() : block;
+          /**
+           * Start the block clock. Only once no read can end the turn without a word before its order: such a turn is
+           * evaluated again by the next tick.
+           */
+          const noteEvaluated = () => cadence.set(id, { ...cadence.get(id), evaluated: evaluatedBlock });
+          // A pending read can cross the hour boundary. Retry without consuming
+          // the old close or pausing an open position while waiting for the new one.
+          if (roundTrip && candles.at(-1)?.timestamp !== Math.floor(evaluatedAt / 3_600_000) * 3_600_000) {
+            cadence.set(id, { ...lastBlock, checkedAt: evaluatedAt });
+            // Missing hourly evidence blocks trading. We can still price an existing guarded lot.
+            if (guarded && (lastValued === undefined || evaluatedAt - lastValued >= REVALUE_INTERVAL_MS)) {
+              const held = codec(bot.portfolio.holdings[bot.assetOut.address] ?? '0');
+              if (held > 0n) {
+                liquidation = await markHolding(bot, held);
+                if ((await findInTurn(id)).status !== 'running' || !currentSession()) continue;
+                assertContext(context);
+                addEquity(bot, observation.candle, liquidation);
+                await save(bot);
+              }
+            }
+            continue;
+          }
+          if (!candles.length || evaluatedAt - candles[candles.length - 1].timestamp > 7_200_000)
             throw new Error('bots.errors.stale');
           const signalTimestamp = candles.at(-1)!.timestamp;
+          // The first read of an hour may precede publication of its close. Retry on the next valuation
+          // instead of trading the previous hour or retaining it as this hour's signal history.
+          if (ordinaryRules && signalTimestamp < Math.floor(evaluatedAt / 3_600_000) * 3_600_000) {
+            histories.delete(id);
+            cadence.set(id, { ...lastBlock, checkedAt: evaluatedAt });
+            continue;
+          }
           if (goalEpisodes && signalTimestamp <= bot.state.lastEvaluatedAt) continue;
-          if (!bot.equity.length) addEquity(bot, observation.candle);
-          const evaluatedAt = deps.now();
+          if (!bot.equity.length && (!guarded || !bot.portfolio.trades)) addEquity(bot, observation.candle);
           const decision = evaluateStrategy(
-            blockFill
+            // Guarded lots verify purchase and partial-sale times against the actual last fill.
+            blockFill && !guardedHourly
               ? {
                   ...bot,
                   state: { ...bot.state, lastTradeAt: fillDue ? 0 : evaluatedAt },
                 }
               : bot,
             candles,
-            evaluatedAt
+            evaluatedAt,
+            undefined,
+            observation.candle.guardedImpactPercent,
+            observation.candle.pool,
+            historical?.missing
           );
           // Admission uses finalized block evidence; actual execution timestamps remain authoritative in storage.
           decision.state.lastTradeAt = bot.state.lastTradeAt;
           // The consumed hour survives pause/reload; fresh valuation checks have a separate session clock.
-          decision.state.lastEvaluatedAt = goalEpisodes ? signalTimestamp : now;
+          // The tick's start keeps the cadence. A tick that waited across the hour, for example behind another
+          // bot's order, began before the close consumed here. The executor refuses a Smart decision that is
+          // older than its close, so such an evaluation keeps its own time. So does one that asks a provider: another
+          // bot's order can use up most of the interval first, and the answer would be paid for again right after it.
+          const consumedClose = decision.state.lastRuleObservationAt ?? 0;
+          const ownTime = bot.strategy.kind === 'ai' || now < consumedClose;
+          decision.state.lastEvaluatedAt = goalEpisodes ? signalTimestamp : ownTime ? evaluatedAt : now;
           bot.state = decision.state;
-          if (block !== undefined) cadence.set(id, { ...cadence.get(id), evaluated: block });
           const tradesBefore = bot.portfolio.trades;
           let proposal = decision.proposal;
-          if (goalEpisodes) {
+          // From the first use that the next tick cannot repeat until the order: see `findAfterUse`.
+          let used = false;
+          const findNow = () => (used ? findAfterUse(id) : findInTurn(id));
+          if (goalEpisodes || (bot.strategy.exitFloor === 'quote-target' && proposal.action !== 'hold')) {
             // Consume the causal signal before quoting, even if its eventual fill is rejected.
             // Execution uses today's fresh quote; replay's next-close price remains an hourly approximation.
-            await deps.storage.saveBot(bot);
-            if (!currentSession() || (await find(id)).status !== 'running') continue;
+            await save(bot);
+            used = true;
+            if (!currentSession() || (await findNow()).status !== 'running') continue;
           }
           if (bot.strategy.kind === 'ai') {
-            const client = providers.get(id);
-            if (!client) throw new Error('bots.errors.provider');
-            const ai = await client.propose(bot, candles);
+            const ai = await noted(providerOf(bot).propose(bot, candles));
             proposal = ai.proposal;
-            bot.apiUsage.requests += ai.usage.requests;
-            bot.apiUsage.inputTokens += ai.usage.inputTokens;
-            bot.apiUsage.outputTokens += ai.usage.outputTokens;
+            used = true;
+            // The answer is paid for, whatever becomes of it and of the run. Later saves of this turn carry the sum too.
+            countUsage(bot.apiUsage, ai.usage);
+            const cost = { usage: ai.usage, evaluatedAt: bot.state.lastEvaluatedAt };
+            unstored = cost;
+            const known = await storeCost(id, cost).catch(() => storeCost(id, cost));
+            unstored = undefined;
+            if (!known) throw new Error('bots.errors.config');
           }
           // User controls win over a response which arrives after Pause/Stop.
-          if (!currentSession() || (await find(id)).status !== 'running') continue;
+          if (!currentSession() || (await findNow()).status !== 'running' || !currentSession()) continue;
+          // A paper bot is read again before its fill.
+          if (bot.mode === 'live' || proposal.action === 'hold') noteEvaluated();
           assertContext(context);
           if (await checkGoal(bot)) continue;
           if (deps.now() >= bot.sessionExpiresAt) throw new Error('bots.errors.session');
           if (bot.goal && bot.strategy.kind === 'ai' && proposal.action !== 'hold') {
             // A provider request can outlive its input prices. Revalue before obtaining an executable trade quote.
-            observation = await market(bot);
-            if (!currentSession() || (await find(id)).status !== 'running') continue;
+            observation = await noted(observe(bot));
+            if (!currentSession() || (await findNow()).status !== 'running') continue;
             assertContext(context);
             if (await checkGoal(bot, observation.candle)) continue;
           }
           if (proposal.action === 'hold') {
             event(bot, proposal.reason, 'hold');
           } else if (bot.mode === 'paper') {
-            const { input, output, inputCodec } = proposalInput(bot, proposal);
-            const plan = await deps.agent.planSwap({
+            const { input, output } = proposalInput(bot, proposal);
+            const request = {
               assetIn: { address: input.address },
               assetOut: { address: output.address },
               amount: proposal.amount,
-              side: 'input',
+              side: 'input' as const,
               slippageTolerance: bot.policy.slippagePercent,
-            });
-            assertQuote(bot, proposal, plan.quote);
+            };
+            const whole = await deps.agent.planSwap(request);
+            const split = proposal.action === 'sell' && maySplitPlan(bot, whole, deps.agent.status().node, deps.now());
+            if (split) {
+              const fullSaleImpactPercent = whole.quote.priceImpact.replace(/^-/, '');
+              const portion = partialInput(bot, fullSaleImpactPercent);
+              proposal = { ...proposal, amount: fromCodec(portion.toString(), input.decimals), fullSaleImpactPercent };
+            }
+            const { inputCodec } = proposalInput(bot, proposal);
+            const plan = split ? await deps.agent.planSwap({ ...request, amount: proposal.amount }) : whole;
+            if (guarded && proposal.action === 'sell') {
+              liquidation = paperLiquidation(
+                bot,
+                plan,
+                deps.agent.status().node,
+                deps.now(),
+                split ? whole : undefined
+              );
+              if (liquidation.status === 'unavailable') throw new Error('bots.errors.quote');
+            }
+            // A fully verified critical impact is a rejected paper offer. It can never
+            // fill, but the next hour may have enough depth. Other critical failures pause.
+            const blockedImpact = guarded && percent(plan.quote.priceImpact.replace(/^-/, '')).gt(percent('14.99'));
+            const withinLimits =
+              (liquidation ? liquidation.status === 'quoted' : passesPaperQuotePolicy(bot, proposal, plan.quote)) &&
+              !blockedImpact;
             if (
+              (bot.strategy.exitFloor === 'quote-target' && !Number.isSafeInteger(plan.expiresAt)) ||
               plan.expiresAt <= deps.now() ||
-              plan.warnings.some((w) => w.severity === 'critical') ||
+              plan.warnings.some(
+                (w) => w.severity === 'critical' && !(blockedImpact && w.code === 'HIGH_PRICE_IMPACT')
+              ) ||
               plan.fees.some((f) => f.source === 'unavailable')
             )
               throw new Error('bots.errors.quote');
             const fee = plan.fees.find((f) => f.asset.address === bot.policy.feeAsset.address);
             if (!fee || !codec(fee.amountCodec)) throw new Error('bots.errors.quote');
-            if (!currentSession() || (await find(id)).status !== 'running') continue;
+            if (!currentSession() || (await findNow()).status !== 'running') continue;
             assertContext(context);
             if (await checkGoal(bot)) continue;
-            if (deps.now() >= bot.sessionExpiresAt) throw new Error('bots.errors.session');
+            let executedAt = deps.now();
+            if (executedAt >= bot.sessionExpiresAt) throw new Error('bots.errors.session');
             const fill = {
               inputAsset: input.address,
               inputCodec,
               outputAsset: output.address,
-              outputCodec: plan.quote.minMaxCodec,
+              // The public pool cannot reflect an earlier virtual sale. Use the same reduced payout as its mark.
+              outputCodec:
+                withinLimits && guarded && proposal.action === 'sell' && usesDepthExits(bot.strategy.quotePolicy)
+                  ? paperSaleMinimum(bot, plan.quote)
+                  : plan.quote.minMaxCodec,
+              ...(split ? { fullSaleImpactPercent: whole.quote.priceImpact.replace(/^-/, '') } : {}),
               feeAsset: fee.asset.address,
               feeCodec: fee.amountCodec,
+              ...(isSmartPolicy(bot.strategy.quotePolicy) || isPairPolicy(bot.strategy.quotePolicy)
+                ? { priceImpactPercent: plan.quote.priceImpact.replace(/^-/, '') }
+                : {}),
             };
-            if (bot.goal?.lossMetric === 'drawdown') {
-              observation = await market(bot);
-              if (!currentSession() || (await find(id)).status !== 'running') continue;
+            if (bot.strategy.exitFloor === 'quote-target' && plan.expiresAt <= executedAt)
+              throw new Error('bots.errors.quote');
+            // Match the live clock, including the short deadline on a freshly checked monitored sale.
+            const currentClose = (at: number) =>
+              !guardedHourly ||
+              signalTimestamp === Math.floor(at / 3_600_000) * 3_600_000 ||
+              (proposal.action === 'sell' && currentPairSale(bot, decision.quoteReference?.pair, at));
+            const acceptsAt = (at: number) =>
+              currentClose(at) &&
+              (!split || maySplitPlan(bot, whole, deps.agent.status().node, at)) &&
+              acceptsPaperQuote(bot, fill, decision.quoteReference, undefined, {
+                at,
+                expiresAt: bot.sessionExpiresAt,
+                saleTrend: decision.saleTrend,
+                recoveredDip: decision.recoveredDip,
+                reboundRoom: decision.reboundRoom,
+                openingDayWide: decision.openingDayWide,
+              });
+            let accepted = withinLimits && acceptsAt(executedAt);
+            if (accepted && bot.goal?.lossMetric === 'drawdown') {
+              observation = await noted(observe(bot));
+              if (!currentSession() || (await findAfterUse(id)).status !== 'running') continue;
               assertContext(context);
               if (await checkGoal(bot, observation.candle)) continue;
               if (plan.expiresAt <= deps.now()) throw new Error('bots.errors.quote');
               // The same conservative success and failed-fee projections guard paper and live fills.
-              const authoritative = await find(id);
+              const authoritative = await findNow();
               if (!currentSession() || authoritative.status !== 'running') continue;
               if (
                 JSON.stringify(authoritative.portfolio) !== JSON.stringify(bot.portfolio) ||
@@ -1198,56 +2112,264 @@ export function createBotTradingController(deps: ControllerDependencies) {
               if (admission.goalState) bot.goalState = admission.goalState;
               if (admission.rejection) {
                 if (admission.goalState?.outcome !== 'active' && admission.goalState)
-                  await deps.storage.saveGoalProgress(id, bot.goal, admission.goalState);
+                  await storeGoal(id, bot.goal, admission.goalState);
                 throw new Error(admission.rejection);
               }
               assertContext(context);
-              if (plan.expiresAt <= deps.now()) throw new Error('bots.errors.quote');
-              if (deps.now() >= bot.sessionExpiresAt) throw new Error('bots.errors.session');
+              // The asynchronous admission check may have crossed the last permitted entry time.
+              executedAt = deps.now();
+              if (plan.expiresAt <= executedAt) throw new Error('bots.errors.quote');
+              if (executedAt >= bot.sessionExpiresAt) throw new Error('bots.errors.session');
+              accepted = acceptsAt(executedAt);
             }
-            bot.portfolio = applyPaperFill(bot, fill);
-            bot.state.lastTradeAt = deps.now();
-            event(bot, proposal.reason, 'trade');
+            // Every read before the fill has its answer, and the session was looked at after the last one.
+            noteEvaluated();
+            if (!accepted) {
+              if (!currentClose(executedAt)) liquidation = undefined;
+              proposal = {
+                action: 'hold',
+                amount: '0',
+                reason: withinLimits ? 'bots.events.quoteSkipped' : 'bots.flow.budgetSkipped',
+              };
+              event(bot, proposal.reason, 'hold');
+            } else {
+              bot.portfolio = applyPaperFill(bot, fill, undefined, executedAt);
+              bot.state.lastTradeAt = executedAt;
+              event(bot, proposal.reason, 'trade');
+              if (split) {
+                // The original reverse quote cannot give credit to the unsold remainder.
+                liquidation = undefined;
+                await save(bot);
+              }
+            }
           } else {
             // Save signal state before handing off; reload the authoritative finalized ledger afterwards.
             event(bot, proposal.reason, 'hold');
             await deps.storage.saveBot(bot);
-            await deps.live.execute(bot, proposal);
-            bot = await find(id);
+            // Once more, for a sleep since the evaluation: the timer or a block may notice it only after this call.
+            // A pause or stop during the save above has ended this run as well.
+            if (sleptDuringTick() || !currentSession()) continue;
+            const paidBefore = bot.portfolio.feesPaidCodec;
+            const logged = new Set(bot.activity.map((item) => item.id));
+            // The executor asks whether this run still stands. A run that anything ended here, or that a sleep
+            // ends on that call, is withdrawn: the executor then only releases what it reserved. It also reports
+            // its own steps, for the warning about a tick that makes no progress.
+            noteProgress();
+            await deps.live.execute(bot, proposal, {
+              withdrawn: () => !currentSession() || sleptDuringTick(),
+              progress: noteProgress,
+            });
+            noteProgress();
+            let unsettled: boolean;
+            try {
+              const orders = await readLedger(accountKey(bot), () => deps.storage.listOrders(id));
+              unsettled = orders.some(pendingOrder);
+              bot = await findInTurn(id);
+            } catch (failure) {
+              // An order may have been sent, and nobody knows whether it is final. Leave it to the next tick, as an
+              // unsettled one: that waits while the order is open, and takes the cooldown from the fresh record.
+              if (currentSession()) cadence.set(id, { ...cadence.get(id), awaiting: tradesBefore });
+              throw failure;
+            }
+            if (unsettled) {
+              // The order was sent and is not final. Keep the session; later ticks wait for it.
+              if (!currentSession()) continue;
+              if (bot.status !== 'running') {
+                revoke(id);
+                continue;
+              }
+              cadence.set(id, { ...cadence.get(id), awaiting: tradesBefore });
+              // Settled between the two reads: the ledger already logs the result.
+              if (bot.portfolio.trades !== tradesBefore || bot.portfolio.feesPaidCodec !== paidBefore) continue;
+              event(bot, 'bots.events.orderPending', 'hold');
+              await deps.storage.saveBot(bot);
+              continue;
+            }
+            if (isLiveSmart(bot) || (proposal.action === 'sell' && checksSaleMinimum(bot))) {
+              if (bot.status !== 'running') {
+                if (
+                  bot.status === 'stopped' &&
+                  bot.portfolio.stressedExit &&
+                  !codec(bot.portfolio.holdings[bot.assetOut.address])
+                ) {
+                  addEquity(bot, observation.candle);
+                  await deps.storage.saveBot(bot);
+                }
+                // A pause or stop during the order already ended this session and is still saving its result.
+                if (!currentSession()) continue;
+                revoke(id);
+                continue;
+              }
+              // A valid quote can miss the strategy target without placing any order.
+              // The ledger already logs an order it declined after signing.
+              if (
+                bot.portfolio.trades === tradesBefore &&
+                bot.portfolio.feesPaidCodec === paidBefore &&
+                !bot.activity.some((item) => item.message === 'bots.events.quoteSkipped' && !logged.has(item.id))
+              ) {
+                // After a sleep the executor's own reads refuse the order first. That says nothing about the quote.
+                if (sleptDuringTick()) continue;
+                event(bot, 'bots.events.quoteSkipped', 'hold');
+              }
+            }
           }
           if (!currentSession()) continue;
-          if (block !== undefined && bot.portfolio.trades > tradesBefore)
-            cadence.set(id, { ...cadence.get(id), filled: latestFinalizedBlock ?? block });
+          if (bot.portfolio.trades > tradesBefore) cadence.set(id, { ...cadence.get(id), filled: newestBlock() });
           const revalueFill = bot.goal && proposal.action !== 'hold';
           if (revalueFill) {
             // Persist the fill before any fallible market read or terminal goal pause. Live holdings are already finalized.
-            await deps.storage.saveBot(bot);
-            observation = await market(bot);
-            if (!currentSession() || (await find(id)).status !== 'running') continue;
+            await save(bot);
+            observation = await noted(observe(bot));
+            if (!currentSession() || (await findAfterUse(id)).status !== 'running') continue;
             assertContext(context);
           }
-          addEquity(bot, observation.candle);
-          await deps.storage.saveBot(bot);
+          if (guarded && !liquidation) {
+            const held = codec(bot.portfolio.holdings[bot.assetOut.address] ?? '0');
+            if (held > 0n) {
+              // A pause during the unsigned reverse quote must not roll back a completed paper buy.
+              if (proposal.action === 'buy') await save(bot);
+              if (!currentSession()) continue;
+              liquidation = await markHolding(bot, held);
+              // The goal of a guarded bot does not depend on the price seen above, so this read may go unanswered.
+              if ((await findInTurn(id)).status !== 'running' || !currentSession()) continue;
+              assertContext(context);
+            }
+          }
+          addEquity(bot, observation.candle, liquidation);
+          if (bot.portfolio.stressedExit && !codec(bot.portfolio.holdings[bot.assetOut.address])) {
+            bot.status = 'stopped';
+            endOwnRun(id);
+          }
+          await save(bot);
+          noteProgress();
           // The goal reducer writes only progress/status, so both fill and refreshed chart must already be durable.
           if (revalueFill) await checkGoal(bot, observation.candle);
         } catch (failure) {
-          if (!currentSession()) continue;
-          revoke(id);
-          bot = await find(id);
-          if (failure instanceof Error && failure.message === 'bots.errors.goalComplete' && (await checkGoal(bot)))
+          // Look for a sleep first, also when this run is already over: it pauses the other bots as well. A sleep
+          // that this failure is the first to meet, such as a read that it cut off, ends this run on that call.
+          sleptDuringTick();
+          // The ledger did not answer. Nothing is known about the bot, so nothing is stored and its session stays.
+          if (failure instanceof LedgerUnread) {
+            noteUnreadTurn(id);
             continue;
+          }
+          // Before the status changes: the time of the evaluation is stored only for a run that is still open.
+          if (unstored)
+            await storeCost(id, unstored).then(
+              () => (unstored = undefined),
+              () => undefined
+            );
+          const standing = currentSession();
+          if (failure instanceof DecidedElsewhere) {
+            if (standing) void revoke(id);
+            continue;
+          }
+          if (failure instanceof BotFlagged && failure.logged) {
+            // The executor has stored the status and the reason.
+            if (standing) void revoke(id);
+            setError(failure);
+            continue;
+          }
+          if (failure instanceof OrderRejected) {
+            // An order that was finished just now leaves the run as it is. Otherwise the run ends, also when the
+            // reason could not be stored: the page shows it, and the next check of the order reports it again.
+            const result = await raiseFault(id, failure, { pendingOrderId: failure.orderId });
+            // `raiseFault` has ended the run itself if the reason was not stored. If it was, only this line ends it.
+            if (result !== 'unchanged' && currentSession()) void revoke(id);
+            continue;
+          }
+          const endedHere = !standing && endedByTick.has(id) && endedByTick.get(id) === sessionVersions.get(id);
+          if (!standing && !endedHere) {
+            // Whoever ended the run stores its status, and so does the pause for a sleep: the failure is dropped.
+            // Only the executor can say that the bot has a fault of its own. It may have stored the status without the
+            // reason, or nothing at all, so the ledger decides from the stored record what is still missing.
+            if (failure instanceof BotFlagged) {
+              setError(failure);
+              await raiseFault(id, failure);
+            }
+            continue;
+          }
+          if (standing) void revoke(id);
+          const executorFault = failure instanceof BotFlagged;
+          /** Flag a live bot in one transaction. The reason is shown in any case. */
+          const flagLive = async () => {
+            const result = await raiseFault(id, failure, executorFault ? {} : { onlyRunning: true }, unstored);
+            if (result === 'unchanged') setError(failure);
+          };
+          try {
+            const records = await listBots();
+            if (!executorFault && !records.some((item) => item.id === id)) {
+              // Another tab deleted it during this turn, and the ledger refuses a late save of it. The page shows what
+              // the first read of a turn would show.
+              setError(new Error('bots.errors.config'));
+              continue;
+            }
+            bot = pick(records, id);
+            if (
+              bot.mode !== run.mode ||
+              (!executorFault && bot.status === 'running' && bot.sessionExpiresAt !== run.endsAt)
+            ) {
+              // Another tab has stopped the run, and may have switched the bot to the other mode and started it again.
+              // This failure says nothing about that run. A fault of the executor may: it can concern an order.
+              setError(failure);
+              continue;
+            }
+            if (endedHere && bot.status !== 'running') {
+              // The tick ended this run itself and could not store that. Someone else has stored an end since: keep it.
+              // The check of the status below covers this too. The two would differ only for a finished goal or a fault
+              // of the executor, and neither can follow an end by the tick.
+              setError(failure);
+              continue;
+            }
+            if (failure instanceof Error && failure.message === 'bots.errors.goalComplete' && (await checkGoal(bot)))
+              continue;
+          } catch {
+            // The record could not be read, or a finished goal not be stored. That does not decide about this failure,
+            // and it says nothing about the other bots. The ledger still flags a live bot if its record allows it.
+            // Nothing is written for a paper bot: its record is not known.
+            if (bot.mode === 'live') await flagLive();
+            else setError(failure);
+            continue;
+          }
+          if (!executorFault && bot.status !== 'running') {
+            // Another tab has paused, stopped or flagged the bot since. That stays; only the page shows this failure.
+            setError(failure);
+            continue;
+          }
+          // The executor may have stored `attention` without its reason. A pause or a stop gets no sample.
+          const sample =
+            ['running', 'attention'].includes(bot.status) &&
+            usesGuardedMarks(bot) &&
+            codec(bot.portfolio.holdings[bot.assetOut.address] ?? '0') > 0n;
+          if (sample) addEquity(bot, undefined, liquidation?.status === 'blocked' ? liquidation : undefined);
+          if (bot.mode === 'live') {
+            // The sample is saved with the status as it was read, so it decides nothing. The ledger then flags the
+            // bot in one transaction: a pause or a stop that another tab stores meanwhile is never replaced.
+            if (sample) await deps.storage.saveBot(bot).catch(() => undefined);
+            await flagLive();
+            continue;
+          }
+          if (unstored) addCost(bot, unstored);
           bot.status = 'attention';
-          setError(failure);
-          event(bot, error.value, 'error');
-          await deps.storage.saveBot(bot);
+          event(bot, faultReason(failure), 'error');
+          // The page shows the reason even if this cannot be stored, unless another tab has just decided about the
+          // bot. The other bots go on.
+          const refused = await save(bot).catch((reason) => reason);
+          if (!(refused instanceof DecidedElsewhere)) setError(failure);
+        } finally {
+          // A turn that was not noted now got past the ledger, or ended before the read that keeps failing.
+          if (unreadTurns.get(id) === unreadBefore) unreadTurns.delete(id);
         }
       }
-      await refresh();
+      // A page that could not be refreshed keeps the list that it has until the next tick.
+      await readLedger(BOT_LIST, refresh).catch(passUnread);
     } catch (failure) {
       for (const id of [...sessions]) revoke(id);
       setError(failure);
     } finally {
       ticking = false;
+      progressAt = undefined;
+      noProgress.value = false;
       if (blockQueued && !disposed) {
         blockQueued = false;
         const nextBlock = queuedBlock;
@@ -1272,23 +2394,36 @@ export function createBotTradingController(deps: ControllerDependencies) {
         void stopped.then(refresh).catch(setError);
         continue;
       }
-      void find(id)
-        .then(async (bot) => {
+      const store = () =>
+        find(id).then(async (bot) => {
           if (sessionVersions.get(id) !== version) return;
           if (hasGoalExecutionMarker(bot)) {
             await revoke(id);
             await refresh();
             return;
           }
+          // Only an open run needs this. A pause by the user, a flag or a failed first start must stay as it is.
+          // The ledger checks that itself, on the record as it is when it writes.
+          if (deps.storage.pauseBot) {
+            await deps.storage.pauseBot(id, 'session');
+            return;
+          }
+          if (!runWasInterrupted(bot)) return;
           bot.status = 'paused';
           event(bot, 'bots.events.sessionPaused');
           return deps.storage.saveBot(bot);
-        })
-        .catch(setError);
+        });
+      // A fill can replace the record after it was read, and one write can fail: read again and save once more.
+      void store().catch(store).catch(setError);
     }
     for (const id of campaignIds) void deps.live.stopCampaign(id).catch(setError);
   };
   const pauseAll = () => pauseSessions([...sessions, ...goalSessions, ...pendingStarts]);
+  /** The page went offline or is being closed. Counted first: a campaign start in flight has no session to pause yet. */
+  const interrupt = () => {
+    interruptions += 1;
+    pauseAll();
+  };
   const pauseLegacySessions = () => pauseSessions([...sessions, ...pendingStarts].filter((id) => !isGoalId(id)));
   /** Rebind subscriptions after a connection change; stale subscription callbacks cannot schedule work. */
   const bindBlocks = async () => {
@@ -1310,6 +2445,9 @@ export function createBotTradingController(deps: ControllerDependencies) {
             latestFinalizedBlock = block;
           }
           if (ticking) {
+            // A tick can wait more than a minute for an order. Without this record the one-second timer would
+            // take that wait for a sleeping browser and pause the bots.
+            markAwake(deps.now());
             blockQueued = true;
             queuedBlock = block;
           } else void tick(block);
@@ -1543,24 +2681,126 @@ export function createBotTradingController(deps: ControllerDependencies) {
       balances,
     };
   };
+  /** What the user approved, as stored. Undefined for settings that cannot be read: they equal nothing. */
+  const approvedSettings = (bot: BotDefinition): string | undefined => {
+    try {
+      return consentIdentity(bot);
+    } catch {
+      return undefined;
+    }
+  };
+  /**
+   * What the page shows of a bot for the decision to start it, with its mode. The account and the network are left
+   * out: a start fills them in itself. The run of a goal is part of it, since a goal goes on over a Stop and its
+   * opening value decides where the loss limit ends the next run.
+   */
+  const shownSettings = (bot: BotDefinition): string => {
+    let settings: string | undefined;
+    try {
+      settings = reviewedSettings(bot);
+    } catch {
+      /* Only the mode is compared then. The checks of the start refuse such settings. */
+    }
+    return JSON.stringify([bot.mode, settings]);
+  };
+  /** The same without the run of the goal: what a review of a bot that has never run shows of it. */
+  const settingsOf = (bot: BotDefinition): string => shownSettings({ ...bot, goalState: undefined });
+  /** The run of a goal that a page shows: when it began, and with what. */
+  const shownGoalRun = (bot: BotDefinition | undefined): string =>
+    JSON.stringify([bot?.goalState?.startedAt, bot?.goalState?.baselineValue]);
+  /** A bot whose settings and goal stay as they are until it is stopped. */
+  const mustStopFirst = (bot: BotDefinition): boolean =>
+    bot.status === 'running' || (bot.mode === 'live' && !['idle', 'stopped'].includes(bot.status));
+  /**
+   * An edit or a new run of a goal that the ledger did not take. Another tab may have started the bot since it was
+   * read: the page then shows the bot as it is stored, and the message says that it has to be stopped first.
+   */
+  const refusedChange = async (id: string, failure: unknown): Promise<never> => {
+    const stored = await refresh().then(
+      () => bots.value.find((item) => item.id === id),
+      () => undefined
+    );
+    throw stored && mustStopFirst(stored) ? new Error('bots.errors.stopToEdit') : failure;
+  };
+  /** Everything that an edit can change in a stored bot. A paper start stores the whole record, so it compares it all. */
+  const editedSettings = (bot: BotDefinition): string =>
+    JSON.stringify([approvedSettings(bot), bot.name, providerNames(bot)]);
   /** Start or continue one bot in this tab. `startBot` runs it as a user action; `continueRuns` runs it quietly. */
-  const start = async (id: string, options: BotStartOptions): Promise<void> => {
+  const start = async (id: string, options: BotStartOptions, automatic = false): Promise<void> => {
+    // The `catch` below ends the bot's session. A second start that fails must not end the run that stands.
+    syncActiveIds();
+    if (runsHere(id)) throw new Error('bots.errors.busy');
     pendingStarts.add(id);
     try {
       const version = sessionVersions.get(id);
+      const heldFault = held.get(id)?.fault;
+      const sleepsBefore = sleepsRecorded;
+      /**
+       * A start that spans a sleep is refused, whoever noticed the sleep. As after any sleep the bots that need this
+       * tab are paused; an exact goal that already runs is left to its own runtime. The silence stays unrecorded, so
+       * a start is refused until the next block or tick.
+       */
       const assertStarting = () => {
-        if (deps.now() - lastTick > 60_000) pauseAll();
-        if (disposed || sessionVersions.get(id) !== version || document.hidden) throw new Error('bots.errors.session');
+        const silent = deps.now() - lastTick > 60_000;
+        if (silent) pauseLegacySessions();
+        if (
+          silent ||
+          sleepsRecorded !== sleepsBefore ||
+          disposed ||
+          sessionVersions.get(id) !== version ||
+          document.hidden
+        )
+          throw new Error('bots.errors.session');
       };
       if (document.hidden) throw new Error('bots.errors.hidden');
       if (options.expectedConnection && options.expectedConnection !== readConnectionIdentity())
         throw new Error('bots.errors.session');
+      // The end of a goal that could not be stored is not the user's to replace, as a held Pause or fault is: the
+      // page could not show it, and the next price may be a better one. A start by hand stores it first, and the
+      // record that is read below decides. While the ledger does not answer, the start fails and the end stays held.
+      const ended = automatic ? undefined : held.get(id)?.ended;
+      // What the page showed when the user pressed, taken before anything is read: the page reads its list again at
+      // the end of every tick, and that read may end while this start reads the record.
+      const shown = automatic ? undefined : bots.value.find((item) => item.id === id);
+      const shownBefore = shown && shownSettings(shown);
+      const shownEnd = shown?.sessionExpiresAt;
+      if (ended)
+        await storeGoal(id, ended.goal, ended.state).catch((failure: unknown) => {
+          // The ledger has answered, and does not take this for the end of the goal: a target without a final order
+          // in the run that is stored by now, for one. Then it is no result, and this start looks at a fresh price as
+          // any other does. It would be refused for ever otherwise.
+          if (!(failure instanceof Error) || failure.message !== 'bots.errors.goal') throw failure;
+          release(id, 'ended');
+        });
       const bot = await find(id);
+      // Before the account and the network are filled in below: the comparison is of stored records.
+      const approved = approvedSettings(bot);
+      // The page asks for a start, and for the consent to a live run, by the mode and the settings that it shows.
+      // Another tab may have changed them since, an order limit for one: then the user decides again on what the page
+      // shows after this refusal. What a run changes itself, its log and its holdings, may differ.
+      if (shown && shownBefore !== shownSettings(bot)) throw new Error('bots.errors.session');
+      // A Continue goes on until the end that the page shows. Another tab may have stopped the bot and started it
+      // again since: that run ends later. A run that was only stopped has no end, and is told below that it has ended.
+      if (shown && options.continueRun && bot.sessionExpiresAt && shownEnd !== bot.sessionExpiresAt)
+        throw new Error('bots.errors.session');
+      // A first start names the review that the user confirmed, the Autopilot's for one, and that review shows its own
+      // draft. A press that failed has stored the draft already, and another tab may have edited the stored bot
+      // since. The opening of the goal, which that press may have stored too, is no edit.
+      const draft = options.expectedConnection ? liveReviews.get(id)?.bot : undefined;
+      if (draft && settingsOf(draft) !== settingsOf(bot)) throw new Error('bots.errors.session');
+      const settings = editedSettings(bot);
+      const control = controlOf(bot);
+      const reviewed = bot.mode === 'paper' ? copy(bot) : undefined;
       if (bot.discoveryCampaignId) throw new Error('bots.errors.policy');
+      if (automatic && !runWasInterrupted(bot)) throw new Error('bots.errors.session');
+      if (bot.portfolio.stressedExit && !codec(bot.portfolio.holdings[bot.assetOut.address]))
+        throw new Error('bots.errors.session');
       if (options.continueRun) {
         // Exact goals resume through their own runtime; a run with no time left needs a new start.
         if (isGoalId(id) || hasGoalExecutionMarker(bot)) throw new Error('bots.errors.policy');
-        if (!runHasTimeLeft(bot, deps.now())) throw new Error('bots.errors.runEnded');
+        // Older mode changes left the previous deadline on idle records. Only an open run can continue.
+        if (!['running', 'paused', 'attention'].includes(bot.status) || !runHasTimeLeft(bot, deps.now()))
+          throw new Error('bots.errors.runEnded');
       }
       if (isGoalId(id) || hasGoalExecutionMarker(bot)) {
         assertStarting();
@@ -1581,13 +2821,13 @@ export function createBotTradingController(deps: ControllerDependencies) {
         sessionVersions.set(id, (sessionVersions.get(id) ?? 0) + 1);
         goalSessions.add(id);
         syncActiveIds();
-        lastTick = deps.now();
         await refresh();
         return;
       }
       validateBotDefinition(bot);
+      requireTargetFees(bot.strategy, bot.research);
       if (await checkGoal(bot)) throw new Error('bots.errors.goalComplete');
-      if (bot.strategy.kind === 'ai' && !providers.has(id)) throw new Error('bots.errors.provider');
+      if (bot.strategy.kind === 'ai') providerOf(bot);
       if (deps.lockRun && !runLocks.has(id)) {
         const release = await deps.lockRun(id);
         if (!release) throw new Error('bots.errors.elsewhere');
@@ -1604,6 +2844,24 @@ export function createBotTradingController(deps: ControllerDependencies) {
       if (bot.network !== 'paper' && bot.network !== ready.node.genesisHash) throw new Error('bots.errors.network');
       bot.network = ready.node.genesisHash;
       if (bot.mode === 'live') {
+        if (isLiveSmart(bot)) {
+          if (options.continueRun) {
+            if (!['running', 'paused', 'attention'].includes(bot.status)) throw new Error('bots.errors.session');
+          } else {
+            // Only a newly reviewed, unchanged draft can grant a fresh 14-day window.
+            const review = liveReviews.get(id);
+            if (
+              !review ||
+              review.identity !== options.expectedConnection ||
+              review.expiresAt <= deps.now() ||
+              JSON.stringify(review.bot) !== JSON.stringify(bot)
+            )
+              throw new Error('bots.errors.session');
+          }
+          await assertReviewDenomination({ genesisHash: bot.network, denominator: bot.smartDenominator! });
+          assertStarting();
+          assertContext(context);
+        }
         // A paper record can become live without the simple-flow review.
         // Bind its retained study after resolving the real network, before any wallet authority.
         const goalEvidence = bot.research && validateGoalResearchSnapshot(bot.research);
@@ -1616,8 +2874,30 @@ export function createBotTradingController(deps: ControllerDependencies) {
         if (bot.account !== 'paper' && !sameBotAccount(bot.account, ready.wallet.address))
           throw new Error('bots.errors.wallet');
         bot.account = ready.wallet.address;
-        await deps.live.reconcile(bot);
-        if (bot.goal) bot.portfolio = (await find(id)).portfolio;
+        // The allocation refuses any pending order of the account. Resolve the other bots' orders too if possible.
+        // Automatic starts share one limited check, or every interrupted bot would repeat the same scan.
+        if (automatic) await checkPendingOrders(bot);
+        else {
+          await deps.live.reconcile(bot);
+          await reconcileOwners((await accountPendingOrders(bot)).filter((order) => order.botId !== id));
+        }
+        // Refuse here while this bot's own order is open: it could still settle after the read below.
+        if ((await deps.storage.listOrders(id)).some(pendingOrder)) throw new Error('bots.errors.pending');
+        // A recovered fill changes the holdings, the open lot, its actual age and the cooldown.
+        const reconciled = await find(id);
+        // A pause, a stop or a flag stored since the first read wins. The copies below would otherwise join the old
+        // status with the new log, and the executor could no longer tell that anything had changed.
+        if (!hasControl(reconciled, control)) throw new Error('bots.errors.session');
+        // The same goes for a setting that another tab saved: the executor compares only with what it reads itself,
+        // which would already be the new setting, and the start would store the old one over it.
+        if (approved === undefined || approvedSettings(reconciled) !== approved) throw new Error('bots.errors.session');
+        if (isLiveSmart(bot) && consentIdentity(reconciled) !== consentIdentity(bot))
+          throw new Error('bots.errors.session');
+        if (automatic && !runWasInterrupted(reconciled)) throw new Error('bots.errors.session');
+        bot.portfolio = reconciled.portfolio;
+        bot.state = reconciled.state;
+        bot.activity = reconciled.activity;
+        if (isLiveSmart(bot)) validateBotDefinition(bot);
         assertStarting();
         assertContext(context);
         if (options.expectedConnection) {
@@ -1629,35 +2909,51 @@ export function createBotTradingController(deps: ControllerDependencies) {
           assertStarting();
         }
         if (bot.goal) {
-          const observation = await market(bot);
+          const { candle } = await observe(bot);
           assertStarting();
-          if (await checkGoal(bot, observation.candle, false)) throw new Error('bots.errors.goalComplete');
+          if (await checkGoal(bot, candle, false)) throw new Error('bots.errors.goalComplete');
+          assertStarting();
+          assertContext(context);
         }
         if (options.continueRun) await deps.live.authorize(bot, options.password, { endsAt: bot.sessionExpiresAt });
         else await deps.live.authorize(bot, options.password);
+        if (isLiveSmart(bot)) liveReviews.delete(id);
       } else {
         if (bot.goal) {
-          const observation = await market(bot);
+          const { candle } = await observe(bot);
           assertStarting();
-          if (await checkGoal(bot, observation.candle, false)) throw new Error('bots.errors.goalComplete');
+          if (await checkGoal(bot, candle, false)) throw new Error('bots.errors.goalComplete');
         }
+        // Another tab may have decided about the bot or edited it while this start waited. This copy would replace
+        // both. The ledger also compares the stored control state and settings atomically at the final write.
+        const current = (await listBots()).find((item) => item.id === id);
+        if (!hasControl(current, control)) throw new DecidedElsewhere('bots.errors.stale');
+        if (editedSettings(current) !== settings) throw new Error('bots.errors.session');
         bot.status = 'running';
         if (options.continueRun) event(bot, 'bots.events.continued');
         else {
           bot.sessionExpiresAt = deps.now() + bot.policy.sessionDurationMs;
           event(bot, 'bots.events.started');
         }
-        await deps.storage.saveBot(bot);
+        await savePaper(bot, control, reviewed);
       }
       assertStarting();
       assertContext(context);
+      // An earlier Pause, Stop or fault that could not be stored: a start by hand replaces what was held when it
+      // began. A turn that failed may have come to hold the bot while this start was waiting. That fault refuses it,
+      // and an automatic start is refused by anything held.
+      const fault = held.get(id)?.fault;
+      if ((automatic && held.has(id)) || (fault && fault !== heldFault)) throw new Error('bots.errors.session');
+      held.delete(id);
       sessionVersions.set(id, (sessionVersions.get(id) ?? 0) + 1);
       sessions.add(id);
+      // No sign of life: recorded as one, a start would hide a sleep from an order of another bot in progress.
       syncActiveIds();
-      lastTick = deps.now();
-      await refresh();
+      // The run is stored and has begun. A page that could not be refreshed keeps its list until the next tick.
+      await refresh().catch(() => undefined);
     } catch (failure) {
-      await revoke(id).catch(() => undefined);
+      // A pause or stop may be what made this start fail. It still has to save its result.
+      await revoke(id, true).catch(() => undefined);
       throw failure;
     } finally {
       pendingStarts.delete(id);
@@ -1681,6 +2977,12 @@ export function createBotTradingController(deps: ControllerDependencies) {
     externalWallet,
     providerConnectedIds,
     sessionActiveIds,
+    /**
+     * For `NO_PROGRESS_MS` the scheduler works on something without completing a step, such as a wallet prompt, or an
+     * operation of the page keeps it from working, such as a start, or the turns of a bot end at a ledger read without
+     * an answer.
+     */
+    noProgress: computed(() => noProgress.value || turnsUnread.value),
     connectionIdentity,
     discoveryCampaigns,
     /** Recheck a complete sealed checkpoint and form one unsigned, memory-only campaign review. */
@@ -1788,12 +3090,17 @@ export function createBotTradingController(deps: ControllerDependencies) {
     /** One password unlocks only the unchanged reviewed set, after fresh funding and finalized cap checks. */
     startDiscoveryCampaign: (reviewId: string, password: string): Promise<void> =>
       guard(async () => {
+        const sleepsBefore = sleepsRecorded;
+        const interruptionsBefore = interruptions;
+        /** Offline now, or offline or closed at any time since this start began. */
+        const interrupted = () => !navigator.onLine || interruptions !== interruptionsBefore;
         const review = discoveryCampaignReviews.get(reviewId);
         if (
           !review ||
           review.expiresAt <= deps.now() ||
           review.identity !== readConnectionIdentity() ||
           document.hidden ||
+          interrupted() ||
           !password
         )
           throw new Error('bots.errors.session');
@@ -1844,14 +3151,62 @@ export function createBotTradingController(deps: ControllerDependencies) {
           );
           await managed.createCampaign(campaign, copy(review.bots), funding.balances);
         }
-        await deps.live.authorizeCampaign(reviewId, password);
-        const active = (await managed.listCampaigns()).find((item) => item.id === reviewId);
-        if (!active || active.status !== 'running') throw new Error('bots.errors.session');
-        for (const id of active.botIds) if (active.progress[id].outcome === 'active') sessions.add(id);
-        syncActiveIds();
-        lastTick = deps.now();
-        discoveryCampaignReviews.delete(reviewId);
-        await refresh();
+        const versions = review.bots.map((bot) => sessionVersions.get(bot.id));
+        let authorized = false;
+        try {
+          if (interrupted()) throw new Error('bots.errors.session');
+          await deps.live.authorizeCampaign(reviewId, password);
+          authorized = true;
+          // The last read comes before the members enter the scheduler. A pause of this tab finds a member's
+          // campaign through the page's list, which does not know a new campaign before this read.
+          await refresh();
+          const active = discoveryCampaigns.value.find((item) => item.id === reviewId);
+          if (!active || active.status !== 'running') throw new Error('bots.errors.session');
+          // As in `start`: a start that spans a sleep is refused, whoever noticed the sleep first, and so is
+          // one that ends in a hidden or closed tab, or that lost its connection or its page on the way, however
+          // briefly. The start is no sign of life either: recorded as one, it would hide the sleep from a tick
+          // that is working on another bot's order. The silence stays unrecorded, so the next tick, block or
+          // look of the executor pauses the bots as after any sleep.
+          if (
+            disposed ||
+            document.hidden ||
+            interrupted() ||
+            deps.now() - lastTick > 60_000 ||
+            sleepsRecorded !== sleepsBefore
+          )
+            throw new Error('bots.errors.session');
+          // Paused meanwhile: the list read above may be older than that.
+          if (review.bots.some((bot, index) => sessionVersions.get(bot.id) !== versions[index]))
+            throw new Error('bots.errors.session');
+          // Nothing is awaited from here on, so no pause can fall between these checks and the sessions.
+          for (const id of active.botIds) {
+            if (active.progress[id].outcome !== 'active') continue;
+            sessionVersions.set(id, (sessionVersions.get(id) ?? 0) + 1);
+            sessions.add(id);
+            // As after a manual start: what an earlier run left behind does not count for this one.
+            held.delete(id);
+            forgetClocks(id);
+          }
+          for (const bot of review.bots) unreadRuns.delete(accountKey(bot));
+          syncActiveIds();
+          discoveryCampaignReviews.delete(reviewId);
+        } catch (failure) {
+          // The members are not in the scheduler yet, so nothing else would take a new grant back. A campaign
+          // that was created above stays, paused, and is shown.
+          const takeBack = () => deps.live.stopCampaign(reviewId);
+          const kept =
+            authorized &&
+            (await takeBack()
+              .catch(takeBack)
+              .then(
+                () => false,
+                () => true
+              ));
+          await refresh().catch(() => undefined);
+          // The grant may still stand. That matters more to the user than why the start was refused.
+          if (kept) throw new Error('bots.errors.storage');
+          throw failure;
+        }
       }),
     /** Revoke the complete signing grant immediately and durably pause every member bot. */
     pauseDiscoveryCampaign: (id: string): Promise<void> => {
@@ -1859,6 +3214,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
       if (campaign)
         for (const botId of campaign.botIds) {
           sessions.delete(botId);
+          forgetClocks(botId);
           sessionVersions.set(botId, (sessionVersions.get(botId) ?? 0) + 1);
         }
       syncActiveIds();
@@ -1874,6 +3230,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
       if (visible)
         for (const botId of visible.botIds) {
           sessions.delete(botId);
+          forgetClocks(botId);
           sessionVersions.set(botId, (sessionVersions.get(botId) ?? 0) + 1);
         }
       syncActiveIds();
@@ -2000,7 +3357,15 @@ export function createBotTradingController(deps: ControllerDependencies) {
         try {
           if (deps.storage.listCampaigns && deps.storage.pauseCampaign) {
             for (const campaign of await deps.storage.listCampaigns())
-              if (campaign.status === 'running') await deps.storage.pauseCampaign(campaign.id);
+              if (campaign.status === 'running') {
+                await deps.storage.pauseCampaign(campaign.id);
+                try {
+                  // Another tab may still hold this grant's signer.
+                  deps.live.notifyCampaignPaused?.(campaign.id, campaign.grant?.id);
+                } catch {
+                  /* Best effort: the stored pause already refuses every further order. */
+                }
+              }
           }
           await refresh();
           selectedId.value ||= bots.value[0]?.id ?? '';
@@ -2008,7 +3373,9 @@ export function createBotTradingController(deps: ControllerDependencies) {
           await refreshAssets();
           initialized = true;
           void bindBlocks();
+          let watchedAt = deps.now();
           timer = setInterval(() => {
+            watchedAt = watchProgress(watchedAt);
             status.value = copy(deps.agent.status());
             syncActiveIds();
             void bindBlocks();
@@ -2016,8 +3383,8 @@ export function createBotTradingController(deps: ControllerDependencies) {
             else if (deps.now() - lastTick > 60_000) pauseLegacySessions();
             if (deps.eligibleAssets && deps.now() - assetsAt >= 30_000) void refreshAssets();
           }, 1_000);
-          window.addEventListener('pagehide', pauseAll);
-          window.addEventListener('offline', pauseAll);
+          window.addEventListener('pagehide', interrupt);
+          window.addEventListener('offline', interrupt);
           document.addEventListener('visibilitychange', visibility);
           if (selectedId.value && status.value.node.connected) void api.selectBot(selectedId.value);
         } catch (failure) {
@@ -2074,6 +3441,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
           validateBotDefinition(bot);
         }
         const research = settings?.research ? copyResearchSnapshot(settings.research, bot.createdAt) : undefined;
+        requireTargetFees(bot.strategy, research);
         const preserveTestedTrigger = research?.source === 'historical' || research?.source === 'imported';
         const dip = settings?.thresholdPercent;
         if (bot.strategy.kind === 'threshold' && !preserveTestedTrigger) {
@@ -2116,20 +3484,27 @@ export function createBotTradingController(deps: ControllerDependencies) {
       options: { sessionDurationMs?: number } = {}
     ) =>
       guard(async () => {
-        // Longer than a day is reserved for walk-forward rule studies, whose positions take days to unwind.
+        // A new live Smart run has a fixed duration, spend and pair enforced again at authorization.
+        const smart = template.strategy.exitFloor === 'quote-target' && isLivePolicy(template.strategy.quotePolicy);
+        if (template.strategy.exitFloor === 'quote-target' && !smart) throw new Error('bots.errors.strategy');
         const sessionDurationMs = options.sessionDurationMs ?? 24 * 60 * 60_000;
         const extended = sessionDurationMs > SESSION_MAX_MS;
+        const extendable =
+          smart ||
+          research?.validation === 'walk-forward' ||
+          (research?.source === 'live' && research.validation === 'none');
         if (
           !Number.isSafeInteger(sessionDurationMs) ||
           sessionDurationMs < 60 * 60_000 ||
           sessionDurationMs > EXTENDED_SESSION_MAX_MS ||
-          (extended && (template.strategy.kind !== 'rules' || research?.validation !== 'walk-forward'))
+          (extended && (template.strategy.kind !== 'rules' || !extendable))
         )
           throw new Error('bots.errors.policy');
         if (!research || research.source === 'demo' || template.strategy.kind === 'ai')
           throw new Error('bots.errors.config');
         const bot = createPaperBotFromTemplate(template, assets.value, deps.now());
         bot.research = copyResearchSnapshot(research, bot.createdAt);
+        if (smart) requireTargetFees(bot.strategy, bot.research);
         // Copy only original capital, never simulated holdings or profits. XOR reserve is already included once.
         bot.portfolio.initial = Object.fromEntries(
           [bot.assetIn, bot.assetOut, bot.policy.feeAsset].map((asset) => [
@@ -2160,7 +3535,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
         const candle = await deps.market(deps.agent, bot, deps.now());
         if (identity !== readConnectionIdentity()) throw new Error('bots.errors.session');
         // Episode evidence binds both directions to one training-frozen policy.
-        if (!goalEvidence) {
+        if (!goalEvidence && !smart) {
           const capital = new FPNumber(fromCodec(bot.portfolio.initial[bot.assetIn.address], bot.assetIn.decimals), 36);
           bot.policy.maxTradeCodec[bot.assetOut.address] = toCodec(
             decimalRatio(capital, parseBotPrice(candle.close)).value.toFixed(bot.assetOut.decimals, 0),
@@ -2172,14 +3547,17 @@ export function createBotTradingController(deps: ControllerDependencies) {
         bot.mode = 'live';
         bot.account = ready.wallet.address;
         bot.network = ready.node.genesisHash;
+        if (smart) bot.smartDenominator = denomination.denominator;
         validateBotDefinition(bot);
         await assertReviewDenomination(denomination);
         if (identity !== readConnectionIdentity()) throw new Error('bots.errors.session');
+        const expiresAt = (smart ? bot.research.feeObservation!.queriedAt : deps.now()) + 300_000;
+        if (expiresAt <= deps.now()) throw new Error('bots.errors.stale');
         liveReviews.set(bot.id, {
           bot: copy(bot),
           identity,
           denomination: copy(denomination),
-          expiresAt: deps.now() + 300_000,
+          expiresAt,
         });
         return copy(bot);
       }),
@@ -2221,13 +3599,34 @@ export function createBotTradingController(deps: ControllerDependencies) {
     },
     updateBot: (edited: BotDefinition) =>
       guard(async () => {
-        const current = await find(edited.id);
+        let current = await find(edited.id);
         if (current.discoveryCampaignId) throw new Error('bots.errors.policy');
+        if (mustStopFirst(current)) throw new Error('bots.errors.stopToEdit');
+        // The saved review and the principal of an open lot must remain bound to the same terms.
         if (
-          current.status === 'running' ||
-          (current.mode === 'live' && !['idle', 'stopped'].includes(current.status))
+          (current.strategy.exitFloor === 'quote-target' || edited.strategy.exitFloor === 'quote-target') &&
+          (current.mode !== edited.mode ||
+            JSON.stringify(current.strategy) !== JSON.stringify(edited.strategy) ||
+            JSON.stringify(current.policy) !== JSON.stringify(edited.policy) ||
+            JSON.stringify(current.goal) !== JSON.stringify(edited.goal))
+        )
+          throw new Error('bots.errors.policy');
+        const goal = edited.goal ? copyBotGoal(edited.goal) : undefined;
+        // The end of a goal leaves a paper bot paused, with the result. An edit of the goal removes the result, and
+        // nothing would then tell the run from one that a sleep has paused: it would go on by itself. So the bot is
+        // stopped first, as for a new run of the goal, and waits for a Start.
+        if (
+          JSON.stringify(goal) !== JSON.stringify(current.goal) &&
+          current.goalState &&
+          current.goalState.outcome !== 'active' &&
+          !['idle', 'stopped'].includes(current.status)
         ) {
-          throw new Error('bots.errors.stopToEdit');
+          revoke(current.id);
+          await deps.storage.stopBot(current.id);
+          current = await find(edited.id);
+          // Another tab may have begun a new run of the goal in that moment, and started it. Its state would be the
+          // one that the save below expects, and the ledger would take the edit for that run.
+          if (mustStopFirst(current)) return refusedChange(current.id, new Error('bots.errors.stopToEdit'));
         }
         const next = copy(current);
         next.name = edited.name;
@@ -2244,7 +3643,6 @@ export function createBotTradingController(deps: ControllerDependencies) {
         next.provider = edited.provider;
         next.model = edited.model;
         next.endpoint = edited.endpoint;
-        const goal = edited.goal ? copyBotGoal(edited.goal) : undefined;
         if (JSON.stringify(goal) !== JSON.stringify(current.goal)) {
           next.goal = goal;
           delete next.goalState;
@@ -2261,18 +3659,21 @@ export function createBotTradingController(deps: ControllerDependencies) {
           next.equity = [];
           next.activity = [];
           next.status = 'idle';
+          next.sessionExpiresAt = 0;
           delete next.goalState;
           // Runs longer than a day come only from a reviewed start in that mode.
           delete next.extendedSession;
           next.policy.sessionDurationMs = Math.min(next.policy.sessionDurationMs, SESSION_MAX_MS);
         }
         validateBotDefinition(next);
-        if (next.provider !== current.provider || next.model !== current.model || next.endpoint !== current.endpoint) {
-          providers.get(next.id)?.disconnect();
-          providers.delete(next.id);
-          providerConnectedIds.value = [...providers.keys()];
-        }
-        await deps.storage.saveBot(next);
+        if (isDynamicPolicy(next.strategy.quotePolicy)) requireTargetFees(next.strategy, next.research);
+        // Another tab may have started the bot since it was read. The ledger keeps the settings of a run, so it has to
+        // refuse this edit instead of taking it for the save of a running bot.
+        await deps.storage
+          .saveBot(next, { expected: controlOf(current) })
+          .catch((failure) => refusedChange(next.id, failure));
+        // Only now: an edit that was not stored leaves the bot with the names that this connection was made for.
+        if (providerNames(next) !== providerNames(current)) disconnectProvider(next.id);
         histories.delete(next.id);
         cadence.delete(next.id);
         await refresh();
@@ -2280,17 +3681,45 @@ export function createBotTradingController(deps: ControllerDependencies) {
     /** Deliberately begin a new goal from current holdings on the next Start; never sell or reset the portfolio. */
     resetGoal: (id: string) =>
       guard(async () => {
-        const bot = await find(id);
+        // The run of the goal that the page showed when the user pressed, taken before anything is read.
+        const listed = bots.value.find((item) => item.id === id);
+        const shown = shownGoalRun(listed);
+        let bot = await find(id);
         if (!bot.goal) throw new Error('bots.errors.goal');
-        if (bot.status === 'running' || (bot.mode === 'live' && !['idle', 'stopped'].includes(bot.status)))
-          throw new Error('bots.errors.stopToEdit');
+        if (mustStopFirst(bot)) throw new Error('bots.errors.stopToEdit');
+        // The user gives up the run that the page shows. Another tab may have begun a new one since, and paused it:
+        // then the page shows that one first, and the user decides about it.
+        if (listed && shown !== shownGoalRun(bot)) {
+          await refresh().catch(() => undefined);
+          throw new Error('bots.errors.session');
+        }
         revoke(id);
+        // The end of a goal pauses its bot, and the ledger takes a new run only for a bot that is stopped.
+        if (!['idle', 'stopped'].includes(bot.status)) {
+          await deps.storage.stopBot(id);
+          bot = await find(id);
+        }
         delete bot.goalState;
         bot.status = 'idle';
-        await deps.storage.saveBot(bot, { resetGoal: true });
+        await deps.storage.saveBot(bot, { resetGoal: true }).catch((failure) => refusedChange(id, failure));
         await refresh();
       }),
-    startBot: (id: string, options: BotStartOptions = {}) => guard(() => start(id, options)),
+    /**
+     * Start or continue a run. After a refusal refresh the list and report the failure to the caller. A paper bot
+     * that another tab decided about meanwhile stays as that tab left it.
+     */
+    startBot: (id: string, options: BotStartOptions = {}) =>
+      guard(async () => {
+        try {
+          await start(id, options);
+        } catch (failure) {
+          // Whatever refused the start, the page then shows the bots as they are stored. The reason may be something
+          // that another tab stored, the end of a goal for one, and the next press is decided on that.
+          await refresh().catch(() => undefined);
+          if (failure instanceof DecidedElsewhere) throw new Error('bots.errors.session');
+          throw failure;
+        }
+      }),
     /** Re-read saved bots, for example after another tab paused or stopped one. Grants nothing. */
     async reload(): Promise<void> {
       if (initialized && !disposed) await refresh();
@@ -2299,15 +3728,18 @@ export function createBotTradingController(deps: ControllerDependencies) {
      * Continue interrupted runs that need no secret (see `run-continuity.ts`): paper bots, and live
      * bots whose external wallet approves every swap. Each keeps its saved end time. A failure leaves
      * the bot as it was and is not shown as a page error; the caller tries again on the next trigger.
-     * Resolves the IDs that are running again.
+     * A Pause, a Stop, a fault or the end of a goal that could not be stored is stored first, and its bot is not
+     * continued until that succeeds. Resolves the IDs that are running again.
      */
     async continueRuns(elsewhere: ReadonlySet<string> = new Set()): Promise<string[]> {
       if (continuingRuns || disposed || !initialized || busy.value || document.hidden) return [];
-      const current = deps.agent.status();
-      if (!current.node.connected) return [];
       continuingRuns = true;
       const continued: string[] = [];
       try {
+        // Needs no node, so it comes before the look at the connection.
+        await storeHeld();
+        const current = deps.agent.status();
+        if (!current.node.connected) return [];
         const context: BotRunContext = {
           now: deps.now(),
           active: new Set([...sessions, ...goalSessions, ...pendingStarts]),
@@ -2321,14 +3753,19 @@ export function createBotTradingController(deps: ControllerDependencies) {
         const waiting = (await deps.storage.listBots()).filter((bot) => continuesOnItsOwn(bot, context));
         for (const bot of waiting) {
           if (disposed || busy.value || document.hidden) break;
+          // Started here since the list was read, or the stored record misses a decision against running it.
+          if (runsHere(bot.id) || held.has(bot.id)) continue;
           // The same one-operation-at-a-time rule as guard, without replacing the page's error.
           activeOperations++;
           busy.value = true;
           try {
-            await start(bot.id, { continueRun: true });
+            await start(bot.id, { continueRun: true }, true);
             continued.push(bot.id);
-          } catch {
-            /* The bot keeps its saved state; the next focus, reconnect or timer tries again. */
+          } catch (failure) {
+            // The bot keeps its saved state; the next focus, reconnect or timer tries again. A rejection of its order
+            // is told only once, so it is stored now, or held.
+            if (failure instanceof OrderRejected)
+              await raiseFault(bot.id, failure, { pendingOrderId: failure.orderId });
           } finally {
             busy.value = --activeOperations > 0;
           }
@@ -2338,55 +3775,85 @@ export function createBotTradingController(deps: ControllerDependencies) {
       }
       return continued;
     },
+    /** Pause a run. From the click on, this tab does not continue the bot by itself unless the pause is stored. */
     pauseBot: (id: string) => {
+      // As in stopBot: a campaign's bots pause with their campaign, and the refusal comes before the session ends.
+      if (bots.value.find((bot) => bot.id === id)?.discoveryCampaignId)
+        return guard(async () => {
+          throw new Error(CAMPAIGN_MEMBER);
+        }, true);
       const goal = isGoalId(id);
       const stopped = revoke(id);
+      // A start in flight fails by itself now. Listed any longer, a session pause would cancel this decision.
+      pendingStarts.delete(id);
       const version = sessionVersions.get(id);
+      // An exact goal is paused by its own runtime and never continues by itself.
+      if (!goal) hold(id, { pause: true });
       return guard(async () => {
         await stopped;
         const bot = await find(id);
         if (sessionVersions.get(id) !== version) return;
         if (hasGoalExecutionMarker(bot) || goal) {
+          release(id, 'pause');
           if (!goal) await revoke(id);
           await refresh();
           return;
         }
-        bot.status = 'paused';
-        event(bot, 'bots.events.paused');
-        await deps.storage.saveBot(bot);
-        await refresh();
+        await saveUserPause(bot, version);
       }, true);
     },
     stopBot: (id: string) => {
+      // A campaign's bots stop with their campaign. Refuse before the session ends: a member whose run ended
+      // here would stay stored as running, with no reason for its end.
+      if (bots.value.find((bot) => bot.id === id)?.discoveryCampaignId)
+        return guard(async () => {
+          throw new Error(CAMPAIGN_MEMBER);
+        }, true);
       const goal = isGoalId(id);
       const stopped = revoke(id);
+      // As in pauseBot: a session pause must not cancel this decision.
+      pendingStarts.delete(id);
       const version = sessionVersions.get(id);
-      providers.get(id)?.disconnect();
-      providers.delete(id);
-      providerConnectedIds.value = [...providers.keys()];
+      // Until the stop, or at least the pause that comes before it, is stored: see pauseBot.
+      if (!goal) hold(id, { pause: true });
+      disconnectProvider(id);
       return guard(async () => {
         await stopped;
         const bot = await find(id);
-        if (bot.discoveryCampaignId) throw new Error('bots.errors.policy');
+        if (bot.discoveryCampaignId) {
+          // A member never continues by itself, and a pause of its own would not follow its campaign.
+          release(id, 'pause');
+          throw new Error(CAMPAIGN_MEMBER);
+        }
         if (hasGoalExecutionMarker(bot) || goal) {
+          release(id, 'pause');
           if (!goal) await revoke(id);
           await refresh();
           return;
         }
-        if (bot.mode === 'live') await deps.live.reconcile(bot);
+        if (bot.mode === 'live') {
+          // An unreachable node or an unresolved order refuses the stop below. Save the user's decision first,
+          // or the run, still stored as running, would later continue on its own. The stop itself does not need it.
+          await saveUserPause(bot, version).catch(() => undefined);
+          await deps.live.reconcile(bot);
+        }
         if (sessionVersions.get(id) !== version) return;
         await deps.storage.stopBot(id);
+        release(id, 'pause');
         await refresh();
       }, true);
     },
     deleteBot: (id: string) =>
       guard(async () => {
-        if ((await find(id)).discoveryCampaignId) throw new Error('bots.errors.policy');
+        const bot = await find(id);
+        if (bot.discoveryCampaignId) throw new Error('bots.errors.policy');
+        // Storage refuses a live bot that is not idle or stopped. Refuse before the session ends: a run ended
+        // here and then not deleted would have no stored reason for its end.
+        if (bot.mode === 'live' && !['idle', 'stopped'].includes(bot.status)) throw new Error('bots.errors.pending');
         revoke(id);
-        providers.get(id)?.disconnect();
-        providers.delete(id);
-        providerConnectedIds.value = [...providers.keys()];
+        disconnectProvider(id);
         await deps.storage.deleteBot(id);
+        held.delete(id);
         await refresh();
         selectedId.value = bots.value[0]?.id ?? '';
       }),
@@ -2397,6 +3864,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
         const data = options.history ?? (await deps.history(bot, { days: options.days, interval: options.interval }));
         assertContext(context);
         backtestResult.value = runBacktest(bot, data, {
+          interval: options.interval,
           slippagePercent: options.slippagePercent,
           feeCodec: toCodec(options.feeAmount, bot.policy.feeAsset.decimals),
           swapFeePercent: options.swapFeePercent,
@@ -2407,6 +3875,7 @@ export function createBotTradingController(deps: ControllerDependencies) {
           sellSwapFeePercent: options.sellSwapFeePercent,
           priceImpactPercent: options.priceImpactPercent,
           sellPriceImpactPercent: options.sellPriceImpactPercent,
+          sellAmountIn: options.sellAmountIn,
         });
         chartCandles.value = data.candles;
       }),
@@ -2415,8 +3884,8 @@ export function createBotTradingController(deps: ControllerDependencies) {
         const bot = await find(id);
         if (bot.discoveryCampaignId) throw new Error('bots.errors.policy');
         if (bot.status === 'running') throw new Error('bots.errors.stopToEdit');
-        providers.get(id)?.disconnect();
-        providers.set(id, deps.ai(bot.provider, connection));
+        providers.get(id)?.client.disconnect();
+        providers.set(id, { client: deps.ai(bot.provider, connection), names: providerNames(bot) });
         providerConnectedIds.value = [...providers.keys()];
       }),
     /** Transfer an already connected, model-reviewed memory client without handling its raw credential again. */
@@ -2437,22 +3906,25 @@ export function createBotTradingController(deps: ControllerDependencies) {
           bot.endpoint !== configuration.endpoint
         )
           throw new Error('bots.errors.provider');
-        const previous = providers.get(id);
+        const previous = providers.get(id)?.client;
         if (previous && previous !== client) previous.disconnect();
-        providers.set(id, client);
+        providers.set(id, { client, names: providerNames(bot) });
         providerConnectedIds.value = [...providers.keys()];
       }),
     suggestStrategy: (id: string) =>
       guard(async () => {
+        const read = await find(id);
+        if (read.discoveryCampaignId) throw new Error('bots.errors.policy');
+        providerOf(read);
+        const { candles } = await market(read);
+        // The prices can take a while. Another tab may have named another provider or model since, and the question
+        // costs money: the connection is compared with the bot as it is stored now.
         const bot = await find(id);
-        if (bot.discoveryCampaignId) throw new Error('bots.errors.policy');
-        const client = providers.get(id);
-        if (!client) throw new Error('bots.errors.provider');
-        const result = await client.suggest(bot, (await market(bot)).candles);
-        bot.apiUsage.requests += result.usage.requests;
-        bot.apiUsage.inputTokens += result.usage.inputTokens;
-        bot.apiUsage.outputTokens += result.usage.outputTokens;
-        await deps.storage.saveBot(bot);
+        const client = providerOf(bot);
+        const result = await client.suggest(bot, candles);
+        // Only the cost is stored. The rest of this copy is as old as the question.
+        const store = () => storeCost(id, { usage: result.usage });
+        if (!(await store().catch(store))) throw new Error('bots.errors.config');
         await refresh();
         return result.strategy;
       }),
@@ -2484,15 +3956,15 @@ export function createBotTradingController(deps: ControllerDependencies) {
       deps.goalRuntime?.dispose();
       deps.goalApplication?.dispose();
       deps.live.dispose();
-      providers.forEach((client) => client.disconnect());
+      providers.forEach(({ client }) => client.disconnect());
       providers.clear();
       providerConnectedIds.value = [];
       if (timer) clearInterval(timer);
       subscriptionVersion++;
       unsubscribeBlocks?.();
       unsubscribeBlocks = undefined;
-      window.removeEventListener('pagehide', pauseAll);
-      window.removeEventListener('offline', pauseAll);
+      window.removeEventListener('pagehide', interrupt);
+      window.removeEventListener('offline', interrupt);
       document.removeEventListener('visibilitychange', visibility);
     },
   };

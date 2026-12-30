@@ -23,56 +23,69 @@
             <address-book-input
               v-model="multisigAddresses[index]"
               exclude-connected
-              :is-valid="validAddress(address)"
+              :is-valid="!!signers[index + 1]"
               :prop-placeholder="t('mst.enterAddress')"
               :on-remove="() => removeAddress(index)"
               :can-remove="multisigAddresses.length > 1"
             />
 
             <p v-if="isDuplicateAddress(index)" class="error-message">{{ t('mst.addressEntered') }}</p>
-            <p v-if="!validAddress(multisigAddresses[index]) && multisigAddresses[index] != ''" class="error-message">
+            <p v-if="address && !signers[index + 1]" class="error-message">
               {{ t('mst.incorrectFormatAddress') }}
             </p>
           </div>
         </div>
       </s-scrollbar>
       <div class="add-multisig-address">
-        <s-button type="secondary" :tooltip="t('mst.addAddr')" :aria-label="t('mst.addAddr')" @click="addAddress">
+        <s-button
+          type="secondary"
+          :disabled="!canAddAddress"
+          :tooltip="t('mst.addAddr')"
+          :aria-label="t('mst.addAddr')"
+          @click="addAddress"
+        >
           <s-icon name="plus-16" size="14"></s-icon>
         </s-button>
         <p>{{ t('mst.addAddress') }}</p>
       </div>
       <p class="multisig-title-data">{{ t('mst.thresholdNumber').toUpperCase() }}</p>
-      <s-input v-model="amountOfThreshold" placeholder="1" type="number" class="threshold-amount">
+      <s-input
+        v-model="amountOfThreshold"
+        placeholder="2"
+        type="number"
+        min="2"
+        :max="totalNumberOfAddresses"
+        class="threshold-amount"
+      >
         <template #suffix> /{{ totalNumberOfAddresses }} </template>
       </s-input>
       <s-tabs v-model="mstDurationTrxModel" type="rounded" class="multisig-duration-trx">
         <s-tab v-for="duration in durations" :key="duration" :label="duration" :name="duration"></s-tab>
       </s-tabs>
-      <s-button :type="isButtonEnabled() ? 'primary' : 'tertiary'" :disabled="!isButtonEnabled()" @click="handleClick">
+      <s-button :type="canReview ? 'primary' : 'tertiary'" :disabled="!canReview" @click="handleClick">
         {{ t('mst.setupDetails').toUpperCase() }}
       </s-button>
     </div>
-    <multisig-create-dialog
-      v-model:visible="mstDialogVisibility"
-      :mst-data="mstData"
-      :threshold="amountOfThreshold ?? undefined"
-      @back="handleBackFromMSTDialog"
-      @close="handleClose"
-    ></multisig-create-dialog>
   </dialog-base>
+  <multisig-create-dialog
+    v-model:visible="mstDialogVisibility"
+    :mst-data="mstData"
+    @back="handleBackFromMSTDialog"
+    @close="handleClose"
+  ></multisig-create-dialog>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useDialogVisibility } from '@/composables/useDialog';
 import { useTranslation } from '@/composables/useTranslation';
 import { mstTrxDeadline } from '@/consts/mst';
 import { useWalletStore } from '@/stores/wallet';
-import type { MSTData } from '@/types/mst';
-import { validateAddress } from '@/util';
+import { formatAccountAddress } from '@/util';
 
+import { api } from '../../api';
+import type { MSTData } from '../../types/mst';
 import AccountCard from '../Account/AccountCard.vue';
 import AddressBookInput from '../AddressBook/Input.vue';
 import DialogBase from '../DialogBase.vue';
@@ -81,8 +94,6 @@ import FormattedAddress from '../shared/FormattedAddress.vue';
 import MultisigCreateDialog from './MultisigCreateDialog.vue';
 
 defineOptions({ name: 'CreateMstWalletDialog' });
-
-const props = withDefaults(defineProps<{}>(), {});
 
 const emit = defineEmits<{
   (event: 'close'): void;
@@ -97,11 +108,11 @@ const { isVisible, setVisible, closeDialog } = useDialogVisibility(visibleModel,
 });
 
 const durations = Object.keys(mstTrxDeadline);
-const mstDurationTrxModel = ref<string>('7D');
+const mstDurationTrxModel = ref<keyof typeof mstTrxDeadline>('7D');
 const showHeader = ref(true);
 const multisigName = ref('');
 const multisigAddresses = ref<string[]>(['']);
-const amountOfThreshold = ref<number | null>(null);
+const amountOfThreshold = ref('');
 const mstDialogVisibility = ref(false);
 const mstData = ref<MSTData>({
   addresses: [],
@@ -110,74 +121,39 @@ const mstData = ref<MSTData>({
   duration: 0,
 });
 
-const account = computed(() => walletStore.account);
-const accountAddress = computed(() => account.value.address);
-
+const accountAddress = computed(() => walletStore.account?.address ?? '');
 const totalNumberOfAddresses = computed(() => multisigAddresses.value.length + 1);
+const maxSignatories = computed(() =>
+  api.connected ? api.api.consts.multisig?.maxSignatories?.toNumber() : undefined
+);
+const canAddAddress = computed(
+  () => maxSignatories.value == null || totalNumberOfAddresses.value < maxSignatories.value
+);
+const signers = computed(() =>
+  [accountAddress.value, ...multisigAddresses.value].map((address) => formatAccountAddress(address, false))
+);
 
-const normalizeThreshold = (value: unknown) => {
-  if (value === null || value === '') {
-    return;
-  }
-
-  const numValue = Number(value);
-  if (Number.isNaN(numValue)) {
-    amountOfThreshold.value = null;
-    return;
-  }
-
-  if (numValue > totalNumberOfAddresses.value) {
-    amountOfThreshold.value = totalNumberOfAddresses.value;
-  } else if (numValue < 1) {
-    amountOfThreshold.value = 1;
-  } else {
-    amountOfThreshold.value = numValue;
-  }
-};
-
-watch(amountOfThreshold, (value) => {
-  normalizeThreshold(value);
-});
-
-const initializeMultisigAddresses = () => {
-  multisigAddresses.value = [''];
-};
-
-onMounted(() => {
-  initializeMultisigAddresses();
-});
-
-const validAddress = (address: string) => validateAddress(address);
-
-const hasDuplicateAddresses = () => {
-  const addresses = multisigAddresses.value.map((addr) => addr.trim()).filter((addr) => addr !== '');
-  if (addresses.includes(accountAddress.value.trim())) {
-    return true;
-  }
-  return new Set(addresses).size !== addresses.length;
-};
-
+/** SS58 prefixes can differ even when two signers have the same public key. */
 const isDuplicateAddress = (index: number) => {
-  const address = multisigAddresses.value[index].trim();
-  if (!address) return false;
-  if (address === accountAddress.value.trim()) {
-    return true;
-  }
-  const occurrences = multisigAddresses.value.filter((addr, i) => addr.trim() === address && i !== index).length;
-  return occurrences > 0;
+  const address = signers.value[index + 1];
+  return !!address && signers.value.indexOf(address) !== signers.value.lastIndexOf(address);
 };
 
-const isButtonEnabled = () => {
-  const isMultisigNameFilled = multisigName.value.trim() !== '';
-  const areAllAddressesFilled = multisigAddresses.value.every((addr) => addr.trim() !== '');
-  const isThresholdSet = amountOfThreshold.value !== null && amountOfThreshold.value > 0;
-  const areAllAddressesValid = multisigAddresses.value.every((addr) => validAddress(addr));
-  const noDuplicateAddresses = !hasDuplicateAddresses();
-
+/** The SDK submits asMulti, which requires at least two approvals. Never lower the user's choice on removal. */
+const canReview = computed(() => {
+  const threshold = Number(amountOfThreshold.value);
+  const count = totalNumberOfAddresses.value;
   return (
-    isMultisigNameFilled && areAllAddressesFilled && isThresholdSet && noDuplicateAddresses && areAllAddressesValid
+    walletStore.isMSTAvailable &&
+    multisigName.value.trim() !== '' &&
+    /^\d+$/.test(amountOfThreshold.value) &&
+    threshold >= 2 &&
+    threshold <= count &&
+    (maxSignatories.value == null || count <= maxSignatories.value) &&
+    signers.value.every(Boolean) &&
+    new Set(signers.value).size === count
   );
-};
+});
 
 const removeAddress = (index: number) => {
   if (multisigAddresses.value.length <= 1) return;
@@ -197,14 +173,14 @@ const handleBackFromMSTDialog = () => {
   mstDialogVisibility.value = false;
 };
 
+/** Snapshot the signer list and threshold together for the confirmation step. */
 const handleClick = () => {
-  const selectedDuration = mstTrxDeadline[mstDurationTrxModel.value] || 0;
-
+  if (!canReview.value || !isVisible.value) return;
   mstData.value = {
     addresses: [accountAddress.value, ...multisigAddresses.value],
-    multisigName: multisigName.value,
-    threshold: amountOfThreshold.value ?? 0,
-    duration: selectedDuration,
+    multisigName: multisigName.value.trim(),
+    threshold: Number(amountOfThreshold.value),
+    duration: mstTrxDeadline[mstDurationTrxModel.value],
   };
 
   closeDialog();
@@ -212,6 +188,7 @@ const handleClick = () => {
 };
 
 const addAddress = () => {
+  if (!canAddAddress.value) return;
   multisigAddresses.value.push('');
 };
 </script>

@@ -1,0 +1,22 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -236,4 +236,6 @@
+ export interface QuantExecutionScenario {
+   cohortOffset?: (close: number) => number;
++  advanceWatch?: (opening: ReturnType<typeof screenOpening>, xs: readonly bigint[], ts: readonly bigint[],
++    terms: Parameters<typeof screenOpening>[3]) => boolean;
+   reserveOutput?: (draft: { at: number; side: 'buy' | 'sell'; input: bigint; minimum: bigint; fee: bigint;
+     sold: bigint; quoteX: bigint; quoteT: bigint }) => boolean;
+@@ -2563,7 +2565,11 @@
+             } else {
+               const decision = screen ? screenOpening(choice.opening, xs, trailing, terms) : choice.opening;
+-              opening = scenario?.replacementMode && scenario.replacementMode !== 'replacementScreen' && screen && !history && fees === 0n
++              const candidate = scenario?.replacementMode && scenario.replacementMode !== 'replacementScreen' && screen && !history && fees === 0n
+                 ? nextOpening('next', decision, xs, trailing, terms)
+                 : decision;
++              const early = !candidate.admitted && candidate.timing.action === 'watch' &&
++                candidate.timing.from === undefined && !history && !fees && !before && remainingMs > 25 * HOUR_MS &&
++                scenario?.advanceWatch?.(candidate, xs, trailing, terms);
++              opening = early ? { ...candidate, admitted: true } : candidate;
+               watch = opening.admitted ? undefined : choice.watch;
+             }

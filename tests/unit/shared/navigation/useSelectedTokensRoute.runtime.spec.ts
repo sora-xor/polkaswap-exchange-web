@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DAI, XOR, XSTUSD } from '@sora-substrate/sdk/build/assets/consts';
+import { DAI, XOR, XSTUSD } from '@/lib/substrate/sdk/assets/consts';
 
 import { PageNames } from '@/consts';
 import { useSelectedTokensRoute } from '@/shared/navigation/useSelectedTokensRoute';
 
-type RouteParams = Record<string, string | undefined>;
+type RouteParams = Record<string, string | string[] | undefined>;
 type RouteUpdateTarget = { name?: string; params: RouteParams; query?: Record<string, string> };
 type RouteUpdateHandler = (
   to: RouteUpdateTarget,
@@ -75,16 +75,43 @@ describe('useSelectedTokensRoute runtime behavior', () => {
     expect(mocks.router.replace).toHaveBeenCalledWith({ name: PageNames.Swap, params: undefined });
   });
 
+  it('resolves the same pair on entry and on an incoming route update', async () => {
+    const params = { first: 'local', second: 'XOR' };
+    mocks.route.params = params;
+    mocks.walletStore.assets = [{ address: mocks.quoteAssetAddress, symbol: 'LOCAL' }];
+    const change = vi.fn();
+    const route = useSelectedTokensRoute(change);
+
+    expect(route.parseCurrentRoute()).toBe(true);
+    expect(route.firstRouteAddress.value).toBe(mocks.quoteAssetAddress);
+    expect(route.secondRouteAddress.value).toBe(XOR.address);
+    await mocks.routeUpdateHandler?.({ name: PageNames.Swap, params }, {}, vi.fn());
+    expect(change).toHaveBeenCalledExactlyOnceWith(
+      { firstAddress: route.firstRouteAddress.value, secondAddress: route.secondRouteAddress.value },
+      {}
+    );
+  });
+
+  it('rejects repeated token params on both entry and navigation', async () => {
+    const params = { first: ['XOR'], second: 'DAI' };
+    mocks.route.params = params;
+    const change = vi.fn();
+    const next = vi.fn();
+    const route = useSelectedTokensRoute(change);
+
+    expect(route.isValidRoute.value).toBe(false);
+    await mocks.routeUpdateHandler?.({ name: PageNames.Swap, params }, {}, next);
+    expect(next).toHaveBeenCalledWith({ name: PageNames.Swap, params: undefined });
+    expect(change).not.toHaveBeenCalled();
+  });
+
   it('updates route params from selected tokens using stable route symbols', () => {
     const routeSync = useSelectedTokensRoute(vi.fn());
 
-    routeSync.updateRouteAfterSelectTokens(undefined, { address: DAI.address, symbol: DAI.symbol } as any);
+    routeSync.updateRouteAfterSelectTokens(undefined, DAI);
     expect(mocks.router.replace).not.toHaveBeenCalled();
 
-    routeSync.updateRouteAfterSelectTokens(
-      { address: XOR.address, symbol: XOR.symbol } as any,
-      { address: DAI.address, symbol: DAI.symbol } as any
-    );
+    routeSync.updateRouteAfterSelectTokens(XOR, DAI);
 
     expect(mocks.router.replace).toHaveBeenCalledWith({
       name: PageNames.Swap,
@@ -95,10 +122,7 @@ describe('useSelectedTokensRoute runtime behavior', () => {
   it('retains only the campaign flag after the user chooses their funding pair', () => {
     mocks.route.query = { campaign: 'tonswap', acquire: 'XOR' };
     const routeSync = useSelectedTokensRoute(vi.fn());
-    routeSync.updateRouteAfterSelectTokens(
-      { address: DAI.address, symbol: DAI.symbol } as any,
-      { address: XOR.address, symbol: XOR.symbol } as any
-    );
+    routeSync.updateRouteAfterSelectTokens(DAI, XOR);
     expect(mocks.router.replace).toHaveBeenCalledWith({
       name: PageNames.Swap,
       params: { first: 'DAI', second: 'XOR' },
@@ -111,10 +135,7 @@ describe('useSelectedTokensRoute runtime behavior', () => {
 
     const routeSync = useSelectedTokensRoute(vi.fn());
 
-    routeSync.updateRouteAfterSelectTokens(
-      { address: XOR.address, symbol: XOR.symbol } as any,
-      { address: DAI.address, symbol: DAI.symbol } as any
-    );
+    routeSync.updateRouteAfterSelectTokens(XOR, DAI);
 
     expect(mocks.router.replace).not.toHaveBeenCalled();
   });
@@ -124,10 +145,7 @@ describe('useSelectedTokensRoute runtime behavior', () => {
     const next = vi.fn();
     const routeSync = useSelectedTokensRoute(onTokensChange);
 
-    routeSync.updateRouteAfterSelectTokens(
-      { address: XOR.address, symbol: XOR.symbol } as any,
-      { address: DAI.address, symbol: DAI.symbol } as any
-    );
+    routeSync.updateRouteAfterSelectTokens(XOR, DAI);
 
     await mocks.routeUpdateHandler?.({ name: PageNames.Swap, params: { first: 'XOR', second: 'DAI' } }, {}, next);
 
@@ -230,7 +248,7 @@ describe('useSelectedTokensRoute runtime behavior', () => {
     mocks.route.name = PageNames.AddLiquidity;
     mocks.walletStore.assetsDataTable = {
       [XSTUSD.address]: { address: XSTUSD.address, symbol: XSTUSD.symbol },
-      [XOR.address]: { address: XOR.address, symbol: XOR.symbol },
+      [XOR.address]: XOR,
     };
 
     useSelectedTokensRoute(onTokensChange);

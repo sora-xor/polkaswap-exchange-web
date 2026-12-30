@@ -1,0 +1,46 @@
+diff --git a/bundle.js b/bundle.js
+index a769fff5041cbe795d33e751aab975da8ddf538b..3387c09c8129172746e5d3d5241bfadec6f1e1a2 100644
+--- a/bundle.js
++++ b/bundle.js
+@@ -121,9 +121,17 @@ export class RpcCore {
+      * @description Sets a registry swap (typically from Api)
+      */
+     setRegistrySwap(registrySwap) {
+-        this.#getBlockRegistry = memoize(registrySwap, {
++        // Polkaswap patch: a failed registry lookup is shared with the callers waiting for it and never reused.
++        const getBlockRegistry = memoize((blockHash) => {
++            const registry = registrySwap(blockHash);
++            registry.catch(() => {
++                getBlockRegistry.unmemoize(blockHash);
++            });
++            return registry;
++        }, {
+             getInstanceId: () => this.#instanceId
+         });
++        this.#getBlockRegistry = getBlockRegistry;
+     }
+     /**
+      * @description Sets a function to resolve block hash from block number
+diff --git a/cjs/bundle.js b/cjs/bundle.js
+index f1db04b743755a563b3e1a21f655fd88be51058a..66c4ab5329d94ab19680553e7c56576566809b6e 100644
+--- a/cjs/bundle.js
++++ b/cjs/bundle.js
+@@ -126,9 +126,17 @@ class RpcCore {
+      * @description Sets a registry swap (typically from Api)
+      */
+     setRegistrySwap(registrySwap) {
+-        this.#getBlockRegistry = (0, util_2.memoize)(registrySwap, {
++        // Polkaswap patch: a failed registry lookup is shared with the callers waiting for it and never reused.
++        const getBlockRegistry = (0, util_2.memoize)((blockHash) => {
++            const registry = registrySwap(blockHash);
++            registry.catch(() => {
++                getBlockRegistry.unmemoize(blockHash);
++            });
++            return registry;
++        }, {
+             getInstanceId: () => this.#instanceId
+         });
++        this.#getBlockRegistry = getBlockRegistry;
+     }
+     /**
+      * @description Sets a function to resolve block hash from block number

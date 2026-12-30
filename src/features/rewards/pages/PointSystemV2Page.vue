@@ -11,13 +11,13 @@
         <div class="points__header">
           <div class="points__header-heading">
             <h2>{{ t('points.title') }}</h2>
-            <h3 v-if="!loading && isLoggedIn">{{ formattedTotalPoints }}</h3>
+            <h3 v-if="showPoints">{{ formattedTotalPoints }}</h3>
           </div>
         </div>
       </template>
-      <div class="points__main s-flex-row">
+      <div class="points__main s-flex-column">
         <div v-if="!isLoggedIn" class="points__connect s-flex-column">
-          <span class="points__connect-title d2">{{ t('points.loginText') }}</span>
+          <span class="points__connect-title d2">{{ t('points.historyRequirement') }}</span>
           <s-button
             class="points__connect-action s-typography-button--medium"
             type="primary"
@@ -26,7 +26,38 @@
             {{ t('connectWalletText') }}
           </s-button>
         </div>
-        <div v-else v-loading="loading" :class="['points__content', { 'points__content--loading': loading }]">
+        <p
+          v-else-if="!showPoints"
+          :data-testid="checkingPoints ? 'points-loading' : 'points-unavailable'"
+          role="status"
+        >
+          {{ t(checkingPoints ? 'mst.loading' : 'points.personalUnavailable') }}
+        </p>
+        <a
+          v-if="!showPoints || categoryPoints === pointSystemCategory.tasks"
+          class="points__soratopia s-flex"
+          rel="nofollow noopener"
+          target="_blank"
+          href="https://t.me/soratopia_bot/app"
+        >
+          <span class="points__soratopia-container s-flex">
+            <span class="points__soratopia-action">{{ t('points.openTelegram') }}</span>
+            <span class="points__soratopia-text">Soratopia</span>
+          </span>
+        </a>
+        <section v-if="!showPoints" aria-labelledby="points-activities">
+          <h3 id="points-activities">{{ t('points.activityGuide') }}</h3>
+          <ul class="points__activity-list">
+            <li v-for="(activity, name) in categoriesPointSystem" :key="name">
+              <router-link v-if="activity.activityPath" :to="activity.activityPath">
+                {{ t(`points.${name}.titleProgress`) }}
+              </router-link>
+              <strong v-else>{{ t(`points.${name}.titleProgress`) }}</strong>
+              <p>{{ t(`points.${name}.${name === 'firstTxAccount' ? 'titleTask' : 'descriptionTask'}`) }}</p>
+            </li>
+          </ul>
+        </section>
+        <div v-else class="points__content">
           <s-tabs v-model="categoryPoints" type="rounded" class="points__tabs">
             <s-tab :label="t('points.yourTasks').toUpperCase()" name="tasks">
               <s-scrollbar
@@ -34,17 +65,6 @@
                 :wrap-style="{ padding: '0', margin: '0', overflowY: 'auto' }"
               >
                 <div class="points__task-list">
-                  <a
-                    class="points__soratopia s-flex"
-                    rel="nofollow noopener"
-                    target="_blank"
-                    href="https://t.me/soratopia_bot/app"
-                  >
-                    <div class="points__soratopia-container s-flex">
-                      <button class="points__soratopia-action">{{ t('points.openTelegram') }}</button>
-                      <span class="points__soratopia-text">{{ t('points.toEarnPoints') }}</span>
-                    </div>
-                  </a>
                   <task-card
                     v-for="(pointsForCategory, categoryName) in pointsForCards"
                     :key="categoryName"
@@ -84,69 +104,58 @@
 </template>
 
 <script lang="ts" setup>
-import { BalanceType, XOR, KUSD, VXOR } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 
-import { pointSystemCategory } from '@/consts/pointSystem';
-import { fetchAccountMeta } from '@/indexer/queries/pointSystem';
-import type { ReferrerRewards } from '@/indexer/queries/referrals';
-import { LogoSize } from '@/lib/soraneo-wallet/src/consts';
-import { useAssetsStore } from '@/stores/assets';
-import { usePoolStore } from '@/stores/pool';
-import { useReferralsStore } from '@/stores/referrals';
-import { useWalletStore } from '@/stores/wallet';
-import type { Nullable } from '@/types/common';
-import { AccountPointSystems, CalculateCategoryPointResult, CategoryPoints } from '@/types/pointSystem';
-import { convertFPNumberToNumber } from '@/utils';
-import { pointsService } from '@/utils/pointSystem';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
-import { useInternalConnect } from '@/composables/useInternalConnect';
-import { useLoading } from '@/composables/useLoading';
 import { useTranslation } from '@/composables/useTranslation';
-
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
-import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import { categoriesPointSystem, pointSystemCategory } from '@/consts/pointSystem';
 import FirstTxCard from '@/features/rewards/components/point-system/FirstTxCard.vue';
 import PointCard from '@/features/rewards/components/point-system/PointCard.vue';
 import TaskCard from '@/features/rewards/components/point-system/TaskCard.vue';
+import { useRewardAccount } from '@/features/rewards/composables/useRewardAccount';
+import { requireEntitlements } from '@/indexer/queries/capabilities';
+import { fetchOwnedPointMetadata } from '@/indexer/queries/pointOwnership';
+import type { ReferrerRewards } from '@/indexer/queries/referrals';
+import type { PolkaswapIndexer } from '@/lib/soraneo-wallet/src/services/indexer';
+import { BalanceType, XOR, KUSD, VXOR } from '@/lib/substrate/sdk/assets/consts';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
+import { useAssetsStore } from '@/stores/assets';
+import { usePoolStore } from '@/stores/pool';
+import { useReferralsStore } from '@/stores/referrals';
+import type { Nullable } from '@/types/common';
+import type { AccountPointSystems, CalculateCategoryPointResult, CategoryPoints } from '@/types/pointSystem';
+import { convertFPNumberToNumber } from '@/utils';
+import { pointsService } from '@/utils/pointSystem';
 
-type PolkadotJsAccount = {
-  address: string;
-};
+defineOptions({ name: 'PointSystemV2Page' });
 
-defineOptions({
-  name: 'PointSystemV2Page',
-  components: {
-    FormattedAmount: WalletComponentFormattedAmount,
-    TokenLogo: WalletComponentTokenLogo,
-    PointCard,
-    TaskCard,
-    FirstTxCard,
-  },
-});
 const categoryPoints = ref(pointSystemCategory.tasks);
 const pointsForCards = ref<Record<string, CalculateCategoryPointResult> | null>(null);
-const accountPointSystems = ref<AccountPointSystems | null>(null);
+// Keep the metadata paired with the exact indexer and wallet request that admitted it.
+const snapshot = shallowRef<{
+  metadata: AccountPointSystems;
+  indexer: PolkaswapIndexer;
+  isCurrent: () => boolean;
+} | null>(null);
 
 const { t } = useTranslation();
-const { loading, withApi, withLoading } = useLoading();
 const { getFPNumberFromCodec, getFPNumberFiatAmountByFPNumber } = useFormattedAmount();
-const { connectSoraWallet, isLoggedIn } = useInternalConnect();
 const poolStore = usePoolStore();
 const referralsStore = useReferralsStore();
-const walletStore = useWalletStore();
 const assetsStore = useAssetsStore();
 
+const { loading, isLoggedIn, connectSoraWallet, walletStore } = useRewardAccount({
+  load: loadPoints,
+  reset: resetAccount,
+});
 const referralRewards = computed(() => referralsStore.referralRewards as Nullable<ReferrerRewards>);
-const accountAssets = computed(() => walletStore.accountAssets as Array<AccountAsset>);
-const accountLiquidity = computed(() => poolStore.accountLiquidity as Array<AccountLiquidity>);
-const account = computed(() => walletStore.account as Nullable<PolkadotJsAccount>);
-const accountIdentity = computed(() => `${walletStore.accountSource ?? ''}:${account.value?.address ?? ''}`);
-let dataGeneration = 0;
-let liquidityGeneration = 0;
-const getAsset = (addr?: string) => assetsStore.assetDataByAddress(addr) as Nullable<AccountAsset>;
+const accountAssets = computed(() => walletStore.accountAssets);
+const accountLiquidity = computed(() => poolStore.accountLiquidity);
+
+/** Only show totals and cards together, after the current account passes verification. */
+const showPoints = computed(() => isLoggedIn.value && snapshot.value !== null && pointsForCards.value !== null);
+/** Rechecking an account after a balance change clears the cards but retains its metadata. */
+const checkingPoints = computed(() => loading.value || (snapshot.value !== null && pointsForCards.value === null));
 
 const totalPoints = computed(() => {
   if (!pointsForCards.value) return 0;
@@ -166,8 +175,8 @@ const getFiatNumberByCodec = (amount: Nullable<string>, asset: Nullable<AccountA
 
 const getTotalLiquidityFiatValue = (): number =>
   accountLiquidity.value.reduce((total, liquidity) => {
-    const firstAsset = getAsset(liquidity.firstAddress);
-    const secondAsset = getAsset(liquidity.secondAddress);
+    const firstAsset = assetsStore.assetDataByAddress(liquidity.firstAddress);
+    const secondAsset = assetsStore.assetDataByAddress(liquidity.secondAddress);
 
     const firstValue = getFiatNumberByCodec(liquidity.firstBalance, firstAsset);
     const secondValue = getFiatNumberByCodec(liquidity.secondBalance, secondAsset);
@@ -184,151 +193,104 @@ const getCurrentFiatBalanceForToken = (assetSymbol: string): number => {
  * Builds the numeric snapshot used to calculate category points.
  */
 const getPointsForCategories = (pointSystems: AccountPointSystems): CategoryPoints => {
-  const firstTxAccount = pointSystems.createdAt.timestamp ?? 0;
-
-  const liquidityProvision = getTotalLiquidityFiatValue();
-  const XORHoldings = getCurrentFiatBalanceForToken(XOR.symbol);
-  const VXORHoldings = getCurrentFiatBalanceForToken(VXOR.symbol);
-  const KUSDHoldings = getCurrentFiatBalanceForToken(KUSD.symbol);
-  const referralRewardsValue = convertFPNumberToNumber(referralRewards.value?.rewards);
-
-  const points = pointSystems.points.reduce(
-    (acc, era) => {
-      const eraCoefficient = pointsService.getEraCoefficient(era.version);
-
-      const depositVolumeBridges =
-        convertFPNumberToNumber(era.bridge.incomingUSD) + convertFPNumberToNumber(era.bridge.outgoingUSD);
-      const networkFeeSpent = convertFPNumberToNumber(era.fees.amountUSD);
-      const XORBurned = convertFPNumberToNumber(era.burned.amountUSD);
-      const kensetsuVolumeRepaid = convertFPNumberToNumber(era.kensetsu.amountUSD);
-      const orderbookVolume = convertFPNumberToNumber(era.orderBook.amountUSD);
-      const governanceLockedXOR = convertFPNumberToNumber(era.governance.amountUSD);
-      const nativeXorStaking = convertFPNumberToNumber(era.staking.amountUSD);
-
-      acc.depositVolumeBridges += depositVolumeBridges * eraCoefficient;
-      acc.networkFeeSpent += networkFeeSpent * eraCoefficient;
-      acc.XORBurned += XORBurned * eraCoefficient;
-      acc.kensetsuVolumeRepaid += kensetsuVolumeRepaid * eraCoefficient;
-      acc.orderbookVolume += orderbookVolume * eraCoefficient;
-      acc.governanceLockedXOR += governanceLockedXOR * eraCoefficient;
-      acc.nativeXorStaking += nativeXorStaking * eraCoefficient;
-
-      return acc;
-    },
-    {
-      depositVolumeBridges: 0,
-      networkFeeSpent: 0,
-      XORBurned: 0,
-      kensetsuVolumeRepaid: 0,
-      orderbookVolume: 0,
-      governanceLockedXOR: 0,
-      nativeXorStaking: 0,
-    }
-  );
-
-  return {
-    firstTxAccount,
-    liquidityProvision,
-    XORHoldings,
-    VXORHoldings,
-    KUSDHoldings,
-    referralRewards: referralRewardsValue,
-    ...points,
+  const totals: CategoryPoints = {
+    firstTxAccount: pointSystems.createdAt.timestamp ?? 0,
+    liquidityProvision: getTotalLiquidityFiatValue(),
+    XORHoldings: getCurrentFiatBalanceForToken(XOR.symbol),
+    VXORHoldings: getCurrentFiatBalanceForToken(VXOR.symbol),
+    KUSDHoldings: getCurrentFiatBalanceForToken(KUSD.symbol),
+    referralRewards: convertFPNumberToNumber(pointSystems.recoveryReferralRewards ?? referralRewards.value?.rewards),
+    depositVolumeBridges: 0,
+    networkFeeSpent: 0,
+    XORBurned: 0,
+    kensetsuVolumeRepaid: 0,
+    orderbookVolume: 0,
+    governanceLockedXOR: 0,
+    nativeXorStaking: 0,
   };
+
+  for (const era of pointSystems.points) {
+    const weight = pointsService.getEraCoefficient(era.version);
+    totals.depositVolumeBridges +=
+      (convertFPNumberToNumber(era.bridge.incomingUSD) + convertFPNumberToNumber(era.bridge.outgoingUSD)) * weight;
+    totals.networkFeeSpent += convertFPNumberToNumber(era.fees.amountUSD) * weight;
+    totals.XORBurned += convertFPNumberToNumber(era.burned.amountUSD) * weight;
+    totals.kensetsuVolumeRepaid += convertFPNumberToNumber(era.kensetsu.amountUSD) * weight;
+    totals.orderbookVolume += convertFPNumberToNumber(era.orderBook.amountUSD) * weight;
+    totals.governanceLockedXOR += convertFPNumberToNumber(era.governance.amountUSD) * weight;
+    totals.nativeXorStaking += convertFPNumberToNumber(era.staking.amountUSD) * weight;
+  }
+  return totals;
 };
 
-/**
- * Clears cached point metadata and rendered cards when the active account is unavailable.
- */
-const resetPointData = (): void => {
-  accountPointSystems.value = null;
+let scoringGeneration = 0;
+
+/** Recheck the selected indexer before scoring each new wallet snapshot. */
+async function updatePointsForCards() {
+  const run = ++scoringGeneration;
+  const current = snapshot.value;
   pointsForCards.value = null;
-};
+  if (!current || !current.isCurrent()) return;
 
-/**
- * Recalculates visible cards from the current account metadata and wallet snapshots.
- */
-const updatePointsForCards = (): void => {
-  if (!accountPointSystems.value || !isLoggedIn.value) {
-    pointsForCards.value = null;
+  const isCurrent = () => run === scoringGeneration && current.isCurrent() && current === snapshot.value;
+  try {
+    await requireEntitlements(current.indexer);
+  } catch {
+    if (isCurrent()) snapshot.value = null;
     return;
   }
+  if (isCurrent())
+    pointsForCards.value = pointsService.calculateCategoryPoints(getPointsForCategories(current.metadata));
+}
 
-  pointsForCards.value = pointsService.calculateCategoryPoints(getPointsForCategories(accountPointSystems.value));
-};
+/** Load metadata for the selected account before starting any scoring. */
+async function loadPoints(accountAddress: string, isCurrent: () => boolean) {
+  const session = await requireEntitlements().catch(() => null);
+  if (!session || !isCurrent()) return;
+  const metadata = await fetchOwnedPointMetadata(accountAddress, session.indexer);
+  if (!isCurrent() || !metadata) return;
 
-/**
- * Loads the point system snapshot for the active account.
- */
-const initData = async (): Promise<void> => {
-  const generation = ++dataGeneration;
-  const identity = accountIdentity.value;
-  const accountAddress = account.value?.address;
-  const isCurrent = () => generation === dataGeneration && identity === accountIdentity.value && isLoggedIn.value;
-
-  resetPointData();
-  if (!isLoggedIn.value || !accountAddress) return;
-
-  await referralsStore.getAccountReferralRewards();
+  // Recovery referral history is already bound to the admitted owner and policy.
+  if (metadata.recoveryReferralRewards === undefined) await referralsStore.getAccountReferralRewards(session.indexer);
   if (!isCurrent()) return;
 
-  const metadata = await fetchAccountMeta(accountAddress);
-  if (!isCurrent()) return;
+  snapshot.value = { metadata, indexer: session.indexer, isCurrent };
+  await updatePointsForCards();
+}
 
-  accountPointSystems.value = metadata;
-  updatePointsForCards();
-};
+let liquidityGeneration = 0;
 
-/**
- * Starts long-lived liquidity subscriptions without holding the page-level loading overlay open.
- */
-const subscribeAccountLiquidity = async (): Promise<void> => {
+/** Subscribe separately so a long-lived stream never blocks the points read. */
+async function subscribeAccountLiquidity() {
   const generation = ++liquidityGeneration;
   await poolStore.subscribeOnAccountLiquidityList();
   if (generation !== liquidityGeneration) return;
   await poolStore.subscribeOnAccountLiquidityUpdates();
-};
+}
 
-onMounted(() => {
-  void subscribeAccountLiquidity().catch(console.error);
-  void withApi(initData);
-});
+/** Cancel any unfinished subscription before discarding its account. */
+function stopLiquidity() {
+  liquidityGeneration += 1;
+  void poolStore.unsubscribeAccountLiquidityListAndUpdates();
+}
 
-watch(
-  [isLoggedIn, accountIdentity],
-  () => {
-    dataGeneration += 1;
-    resetPointData();
-    liquidityGeneration += 1;
-    void poolStore.unsubscribeAccountLiquidityListAndUpdates();
-    if (isLoggedIn.value) {
-      void subscribeAccountLiquidity().catch(console.error);
-      void withLoading(initData);
-    }
-  },
-  { flush: 'sync' }
-);
+/** Drop personal data synchronously before subscribing for the next wallet. */
+function resetAccount() {
+  snapshot.value = null;
+  pointsForCards.value = null;
+  stopLiquidity();
+  if (isLoggedIn.value) void subscribeAccountLiquidity().catch(console.error);
+}
+
+onMounted(() => void subscribeAccountLiquidity().catch(console.error));
+onBeforeUnmount(stopLiquidity);
 
 watch([accountLiquidity, accountAssets, referralRewards, () => walletStore.fiatPriceObject], updatePointsForCards, {
   deep: true,
 });
-
-onBeforeUnmount(() => {
-  dataGeneration += 1;
-  liquidityGeneration += 1;
-  void poolStore.unsubscribeAccountLiquidityListAndUpdates();
-});
 </script>
 
 <style lang="scss">
-.container .points .el-loading-mask {
-  backdrop-filter: blur(2px);
-  background-color: rgba(255, 255, 255, 0.08);
-  border-radius: inherit;
-  margin-left: calc(0px - $inner-spacing-small);
-  width: calc(100% + $inner-spacing-big);
-}
-
 .points__tabs {
   .el-tabs__header {
     margin-bottom: $inner-spacing-small;
@@ -417,7 +379,29 @@ $points-card-min-width: 258px;
     overflow-y: auto;
     padding-right: $inner-spacing-mini;
   }
+  &__activity-list {
+    display: grid;
+    gap: $inner-spacing-small;
+    grid-template-columns: #{'repeat(auto-fit, minmax(min(100%, 16rem), 1fr))'};
+    list-style: none;
+    margin: $inner-spacing-small 0 0;
+    padding: 0;
+
+    li {
+      border-top: 1px solid var(--s-color-base-border-secondary);
+      padding-top: $inner-spacing-small;
+    }
+    a {
+      color: var(--s-color-theme-accent);
+      text-decoration: underline;
+    }
+    p {
+      color: var(--s-color-base-content-secondary);
+      margin: $inner-spacing-mini 0 0;
+    }
+  }
   &__main {
+    gap: $inner-spacing-medium;
     margin-top: 0;
     padding: 0 $inner-spacing-medium $inner-spacing-medium;
   }
@@ -472,10 +456,6 @@ $points-card-min-width: 258px;
   &__content {
     min-width: 0;
     width: 100%;
-
-    &--loading {
-      min-height: $scrollbar-loader-height;
-    }
   }
   &__task-list {
     display: flex;
@@ -508,7 +488,6 @@ $points-card-min-width: 258px;
     box-sizing: border-box;
     box-shadow: var(--s-shadow-element-pressed);
     gap: $inner-spacing-medium;
-    min-height: 264px;
     padding: $inner-spacing-big $inner-spacing-medium;
     justify-content: center;
     width: 100%;
@@ -589,7 +568,6 @@ $points-card-min-width: 258px;
     }
 
     &__connect {
-      min-height: 252px;
       padding: $inner-spacing-big $inner-spacing-small;
 
       &-title {

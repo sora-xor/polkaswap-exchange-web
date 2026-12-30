@@ -1,0 +1,15 @@
+0b35ef4f3d662946f8711d2507e50ca74df997cba026948e89ac59b75d01c5d5  docs/reports/smart-dual-margin/README.md
+9ed5b5201137bab08af6c92de29095ceed54c79985d07994fcf85c952e8ffdf3  docs/reports/smart-dual-margin/protocol.md
+6bbaa5cba88660a455f5942e37b723268e7124813183fea6bf7ae44e64f7805c  docs/reports/smart-dual-margin/protocol.sha256
+6610eb925ec625a499342ed8c5b8e61fdb56b8a0826af3a9c0285afbab720d2f  docs/reports/smart-dual-margin/replay.ndjson.gz
+17a3b4519d69d8d8c2de8e636701f7e380850b24b6029ec32061b3856d584b64  docs/reports/smart-dual-margin/summary.json
+e172830ccf2b93c2787c287806b76091842caee6dad43bd6a93a735e1baf375b  scripts/bots/smart-dual-margin-audit.ts
+50583aa2b2b06ec83c6c6e5be5b151282d4704d31f6eba246786e31dfa59622d  scripts/bots/smart-dual-margin-metrics.ts
+fa0f39843467260cdb5d43a95164314c00b796db9a9036c309b2527296356237  scripts/bots/smart-dual-margin-model.ts
+4a22f1d852a254abfeddaafd398b47f7dd1da0978b8d525c819b261e56aba012  scripts/bots/smart-dual-margin-report.ts
+c745dd9f31373f0c4327d0e7541aa3898fc13918d250f1a29156255ecee095b1  scripts/bots/smart-dual-margin-study.ts
+b5dd338d19750ab9f713aea81f0b6a6b621885ce6d9baa308f36cadc2ea0f477  tests/unit/scripts/bots/fixtures/smart-dual-margin-replay.ts
+97de4b3ed9a99dfb79b65e03dab7ac9acf50b0bb3eecc794f9a74eeef280814f  tests/unit/scripts/bots/smart-dual-margin-metrics.spec.ts
+1cef5affaa2c147c698eb1f7a565301549bebe58572dd3158c50be15d5930057  tests/unit/scripts/bots/smart-dual-margin-model.spec.ts
+1bd7b7b75db3aa95f701273304dd7eb10b8ce0949fe9e167c161274c4c305055  tests/unit/scripts/bots/smart-dual-margin-report.spec.ts
+03054742f67909f8c41f93cda7c08f383c7ea7c66ecb6912ea08cfffe5e62f5b  tests/unit/scripts/bots/smart-dual-margin-study.spec.ts

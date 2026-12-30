@@ -1,0 +1,1802 @@
+{
+  "margin": [
+    {
+      "scenario": "direct",
+      "daily": false,
+      "scheduled": 14,
+      "accepted": 10,
+      "refused": 4,
+      "transitions": {
+        "idle": {
+          "idle": 4,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 6,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 0,
+        "later": 0,
+        "same": 6,
+        "gained": 0,
+        "lost": 0,
+        "neither": 4
+      },
+      "baseline": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 0,
+        "failedHours": 0,
+        "feeOnly": 0,
+        "feeOnlyHours": 0,
+        "totalFeesXor": "2.596574703108530933",
+        "feeOnlyXor": "0"
+      },
+      "candidate": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 0,
+        "failedHours": 0,
+        "feeOnly": 0,
+        "feeOnlyHours": 0,
+        "totalFeesXor": "2.596574703108530933",
+        "feeOnlyXor": "0"
+      },
+      "feeOnlyGained": 0,
+      "feeOnlyAvoided": 0,
+      "totalCashDeltaXor": "0",
+      "meanCashDeltaXor": "0",
+      "changedStarts": 0,
+      "changedHours": 0,
+      "groups": []
+    },
+    {
+      "scenario": "direct",
+      "daily": true,
+      "scheduled": 177,
+      "accepted": 117,
+      "refused": 60,
+      "transitions": {
+        "idle": {
+          "idle": 49,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 3,
+          "failed": 0,
+          "filled": 65,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 0,
+        "later": 3,
+        "same": 62,
+        "gained": 0,
+        "lost": 3,
+        "neither": 49
+      },
+      "baseline": {
+        "submitted": 68,
+        "quoteHours": 16,
+        "failedFirst": 0,
+        "failedHours": 0,
+        "feeOnly": 0,
+        "feeOnlyHours": 0,
+        "totalFeesXor": "29.413887064674195378",
+        "feeOnlyXor": "0"
+      },
+      "candidate": {
+        "submitted": 65,
+        "quoteHours": 15,
+        "failedFirst": 0,
+        "failedHours": 0,
+        "feeOnly": 0,
+        "feeOnlyHours": 0,
+        "totalFeesXor": "28.551459915851859304",
+        "feeOnlyXor": "0"
+      },
+      "feeOnlyGained": 0,
+      "feeOnlyAvoided": 0,
+      "totalCashDeltaXor": "-0.168676059568866288",
+      "meanCashDeltaXor": "-0.000952972087959696",
+      "changedStarts": 6,
+      "changedHours": 3,
+      "groups": [
+        {
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "omit": {
+            "removed": 3,
+            "removedCashDeltaXor": "-0.144476638561796831",
+            "kept": 174,
+            "meanCashDeltaXor": "-0.000139077132224537"
+          },
+          "omitEither": {
+            "removed": 3,
+            "removedCashDeltaXor": "-0.144476638561796831",
+            "kept": 174,
+            "meanCashDeltaXor": "-0.000139077132224537"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-05-22T01:00:00.000Z",
+              "phase": 9,
+              "timing": "lost",
+              "baseline": "filled",
+              "candidate": "idle",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.049316322595777385"
+            },
+            {
+              "startUtc": "2026-05-23T01:00:00.000Z",
+              "phase": 8,
+              "timing": "lost",
+              "baseline": "filled",
+              "candidate": "idle",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.047580157983009723"
+            },
+            {
+              "startUtc": "2026-05-24T01:00:00.000Z",
+              "phase": 7,
+              "timing": "lost",
+              "baseline": "filled",
+              "candidate": "idle",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.047580157983009723"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-06-06T01:00:00.000Z",
+          "omit": {
+            "removed": 2,
+            "removedCashDeltaXor": "0.081706402386454628",
+            "kept": 175,
+            "meanCashDeltaXor": "-0.001430756925458976"
+          },
+          "omitEither": {
+            "removed": 2,
+            "removedCashDeltaXor": "0.081706402386454628",
+            "kept": 175,
+            "meanCashDeltaXor": "-0.001430756925458976"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-05T01:00:00.000Z",
+              "phase": 9,
+              "timing": "later",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.040853201193227314"
+            },
+            {
+              "startUtc": "2026-06-06T01:00:00.000Z",
+              "phase": 8,
+              "timing": "later",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.040853201193227314"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-07-24T05:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.105905823393524085",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.00035664906917808"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.105905823393524085",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.00035664906917808"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-24T01:00:00.000Z",
+              "phase": 2,
+              "timing": "later",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.105905823393524085"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "delay",
+      "daily": false,
+      "scheduled": 14,
+      "accepted": 10,
+      "refused": 4,
+      "transitions": {
+        "idle": {
+          "idle": 4,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 1,
+          "filled": 0,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 5,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 0,
+        "later": 0,
+        "same": 6,
+        "gained": 0,
+        "lost": 0,
+        "neither": 4
+      },
+      "baseline": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 1,
+        "failedHours": 1,
+        "feeOnly": 1,
+        "feeOnlyHours": 1,
+        "totalFeesXor": "1.271670498238114167",
+        "feeOnlyXor": "0.100020612589707326"
+      },
+      "candidate": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 1,
+        "failedHours": 1,
+        "feeOnly": 1,
+        "feeOnlyHours": 1,
+        "totalFeesXor": "1.271670498238114167",
+        "feeOnlyXor": "0.100020612589707326"
+      },
+      "feeOnlyGained": 0,
+      "feeOnlyAvoided": 0,
+      "totalCashDeltaXor": "0",
+      "meanCashDeltaXor": "0",
+      "changedStarts": 0,
+      "changedHours": 0,
+      "groups": []
+    },
+    {
+      "scenario": "delay",
+      "daily": true,
+      "scheduled": 177,
+      "accepted": 117,
+      "refused": 60,
+      "transitions": {
+        "idle": {
+          "idle": 52,
+          "failed": 1,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 3,
+          "failed": 10,
+          "filled": 0,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 51,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 0,
+        "later": 1,
+        "same": 60,
+        "gained": 1,
+        "lost": 3,
+        "neither": 52
+      },
+      "baseline": {
+        "submitted": 64,
+        "quoteHours": 14,
+        "failedFirst": 13,
+        "failedHours": 3,
+        "feeOnly": 13,
+        "feeOnlyHours": 3,
+        "totalFeesXor": "12.631591201219501343",
+        "feeOnlyXor": "1.300267963666195238"
+      },
+      "candidate": {
+        "submitted": 62,
+        "quoteHours": 14,
+        "failedFirst": 11,
+        "failedHours": 3,
+        "feeOnly": 11,
+        "feeOnlyHours": 3,
+        "totalFeesXor": "12.431549976040086691",
+        "feeOnlyXor": "1.100226738486780586"
+      },
+      "feeOnlyGained": 1,
+      "feeOnlyAvoided": 3,
+      "totalCashDeltaXor": "0.200041225179414652",
+      "meanCashDeltaXor": "0.00113017641344302",
+      "changedStarts": 5,
+      "changedHours": 3,
+      "groups": [
+        {
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "omit": {
+            "removed": 3,
+            "removedCashDeltaXor": "0.300061837769121978",
+            "kept": 174,
+            "meanCashDeltaXor": "-0.000574831106837398"
+          },
+          "omitEither": {
+            "removed": 3,
+            "removedCashDeltaXor": "0.300061837769121978",
+            "kept": 174,
+            "meanCashDeltaXor": "-0.000574831106837398"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-05-22T01:00:00.000Z",
+              "phase": 9,
+              "timing": "lost",
+              "baseline": "failed",
+              "candidate": "idle",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.100020612589707326"
+            },
+            {
+              "startUtc": "2026-05-23T01:00:00.000Z",
+              "phase": 8,
+              "timing": "lost",
+              "baseline": "failed",
+              "candidate": "idle",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.100020612589707326"
+            },
+            {
+              "startUtc": "2026-05-24T01:00:00.000Z",
+              "phase": 7,
+              "timing": "lost",
+              "baseline": "failed",
+              "candidate": "idle",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.100020612589707326"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-06-09T14:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.100020612589707326",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001704896805506374"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.100020612589707326",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001704896805506374"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-07T01:00:00.000Z",
+              "phase": 7,
+              "timing": "gained",
+              "baseline": "idle",
+              "candidate": "failed",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": true,
+              "cashDeltaXor": "-0.100020612589707326"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-07-24T05:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "0",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001136597870337583"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "0",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001136597870337583"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-24T01:00:00.000Z",
+              "phase": 2,
+              "timing": "later",
+              "baseline": "failed",
+              "candidate": "failed",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": true,
+              "cashDeltaXor": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "delayHalf",
+      "daily": false,
+      "scheduled": 14,
+      "accepted": 10,
+      "refused": 4,
+      "transitions": {
+        "idle": {
+          "idle": 4,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 1,
+          "filled": 0,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 5,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 0,
+        "later": 0,
+        "same": 6,
+        "gained": 0,
+        "lost": 0,
+        "neither": 4
+      },
+      "baseline": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 1,
+        "failedHours": 1,
+        "feeOnly": 1,
+        "feeOnlyHours": 1,
+        "totalFeesXor": "1.574030379233160107",
+        "feeOnlyXor": "0.100020612589707326"
+      },
+      "candidate": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 1,
+        "failedHours": 1,
+        "feeOnly": 1,
+        "feeOnlyHours": 1,
+        "totalFeesXor": "1.574030379233160107",
+        "feeOnlyXor": "0.100020612589707326"
+      },
+      "feeOnlyGained": 0,
+      "feeOnlyAvoided": 0,
+      "totalCashDeltaXor": "0",
+      "meanCashDeltaXor": "0",
+      "changedStarts": 0,
+      "changedHours": 0,
+      "groups": []
+    },
+    {
+      "scenario": "delayHalf",
+      "daily": true,
+      "scheduled": 177,
+      "accepted": 117,
+      "refused": 60,
+      "transitions": {
+        "idle": {
+          "idle": 52,
+          "failed": 1,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 3,
+          "failed": 10,
+          "filled": 0,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 51,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 0,
+        "later": 1,
+        "same": 60,
+        "gained": 1,
+        "lost": 3,
+        "neither": 52
+      },
+      "baseline": {
+        "submitted": 64,
+        "quoteHours": 14,
+        "failedFirst": 13,
+        "failedHours": 3,
+        "feeOnly": 13,
+        "feeOnlyHours": 3,
+        "totalFeesXor": "16.407038607384426203",
+        "feeOnlyXor": "1.300267963666195238"
+      },
+      "candidate": {
+        "submitted": 62,
+        "quoteHours": 14,
+        "failedFirst": 11,
+        "failedHours": 3,
+        "feeOnly": 11,
+        "feeOnlyHours": 3,
+        "totalFeesXor": "16.206997382205011551",
+        "feeOnlyXor": "1.100226738486780586"
+      },
+      "feeOnlyGained": 1,
+      "feeOnlyAvoided": 3,
+      "totalCashDeltaXor": "0.200041225179414652",
+      "meanCashDeltaXor": "0.00113017641344302",
+      "changedStarts": 5,
+      "changedHours": 3,
+      "groups": [
+        {
+          "quoteUtc": "2026-06-03T04:00:00.000Z",
+          "omit": {
+            "removed": 3,
+            "removedCashDeltaXor": "0.300061837769121978",
+            "kept": 174,
+            "meanCashDeltaXor": "-0.000574831106837398"
+          },
+          "omitEither": {
+            "removed": 3,
+            "removedCashDeltaXor": "0.300061837769121978",
+            "kept": 174,
+            "meanCashDeltaXor": "-0.000574831106837398"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-05-22T01:00:00.000Z",
+              "phase": 9,
+              "timing": "lost",
+              "baseline": "failed",
+              "candidate": "idle",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.100020612589707326"
+            },
+            {
+              "startUtc": "2026-05-23T01:00:00.000Z",
+              "phase": 8,
+              "timing": "lost",
+              "baseline": "failed",
+              "candidate": "idle",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.100020612589707326"
+            },
+            {
+              "startUtc": "2026-05-24T01:00:00.000Z",
+              "phase": 7,
+              "timing": "lost",
+              "baseline": "failed",
+              "candidate": "idle",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.100020612589707326"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-06-09T14:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.100020612589707326",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001704896805506374"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.100020612589707326",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001704896805506374"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-07T01:00:00.000Z",
+              "phase": 7,
+              "timing": "gained",
+              "baseline": "idle",
+              "candidate": "failed",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": true,
+              "cashDeltaXor": "-0.100020612589707326"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-07-24T05:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "0",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001136597870337583"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "0",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001136597870337583"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-24T01:00:00.000Z",
+              "phase": 2,
+              "timing": "later",
+              "baseline": "failed",
+              "candidate": "failed",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": true,
+              "cashDeltaXor": "0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "confirm": [
+    {
+      "scenario": "direct",
+      "daily": false,
+      "scheduled": 14,
+      "accepted": 10,
+      "refused": 4,
+      "transitions": {
+        "idle": {
+          "idle": 4,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 6,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 1,
+        "later": 0,
+        "same": 5,
+        "gained": 0,
+        "lost": 0,
+        "neither": 4
+      },
+      "baseline": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 0,
+        "failedHours": 0,
+        "feeOnly": 0,
+        "feeOnlyHours": 0,
+        "totalFeesXor": "2.596751167913244266",
+        "feeOnlyXor": "0"
+      },
+      "candidate": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 0,
+        "failedHours": 0,
+        "feeOnly": 0,
+        "feeOnlyHours": 0,
+        "totalFeesXor": "2.596574703108530933",
+        "feeOnlyXor": "0"
+      },
+      "feeOnlyGained": 0,
+      "feeOnlyAvoided": 0,
+      "totalCashDeltaXor": "-0.029088164300937928",
+      "meanCashDeltaXor": "-0.002077726021495566",
+      "changedStarts": 1,
+      "changedHours": 1,
+      "groups": [
+        {
+          "quoteUtc": "2026-07-22T07:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.029088164300937928",
+            "kept": 13,
+            "meanCashDeltaXor": "0"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.029088164300937928",
+            "kept": 13,
+            "meanCashDeltaXor": "0"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-12T01:00:00.000Z",
+              "phase": 0,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029088164300937928"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "direct",
+      "daily": true,
+      "scheduled": 177,
+      "accepted": 117,
+      "refused": 60,
+      "transitions": {
+        "idle": {
+          "idle": 52,
+          "failed": 0,
+          "filled": 1,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 64,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 10,
+        "later": 0,
+        "same": 54,
+        "gained": 1,
+        "lost": 0,
+        "neither": 52
+      },
+      "baseline": {
+        "submitted": 64,
+        "quoteHours": 16,
+        "failedFirst": 0,
+        "failedHours": 0,
+        "feeOnly": 0,
+        "feeOnlyHours": 0,
+        "totalFeesXor": "28.118074685089822753",
+        "feeOnlyXor": "0"
+      },
+      "candidate": {
+        "submitted": 65,
+        "quoteHours": 15,
+        "failedFirst": 0,
+        "failedHours": 0,
+        "feeOnly": 0,
+        "feeOnlyHours": 0,
+        "totalFeesXor": "28.551459915851859304",
+        "feeOnlyXor": "0"
+      },
+      "feeOnlyGained": 0,
+      "feeOnlyAvoided": 0,
+      "totalCashDeltaXor": "0.340217062765598023",
+      "meanCashDeltaXor": "0.001922130298110723",
+      "changedStarts": 11,
+      "changedHours": 3,
+      "groups": [
+        {
+          "quoteUtc": "2026-06-04T04:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.000297275585493098",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001934740558813017"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.000297275585493098",
+            "kept": 176,
+            "meanCashDeltaXor": "0.001934740558813017"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-04T01:00:00.000Z",
+              "phase": 10,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.000297275585493098"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-06-09T14:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "0.603763084109327175",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.001497420575816642"
+          },
+          "omitEither": {
+            "removed": 3,
+            "removedCashDeltaXor": "0.603763084109327175",
+            "kept": 174,
+            "meanCashDeltaXor": "-0.001514632306573156"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-07T01:00:00.000Z",
+              "phase": 7,
+              "timing": "gained",
+              "baseline": "idle",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.603763084109327175"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-07-22T07:00:00.000Z",
+          "omit": {
+            "removed": 9,
+            "removedCashDeltaXor": "-0.263248745758236054",
+            "kept": 168,
+            "meanCashDeltaXor": "0.00359205838407044"
+          },
+          "omitEither": {
+            "removed": 11,
+            "removedCashDeltaXor": "-0.263248745758236054",
+            "kept": 166,
+            "meanCashDeltaXor": "0.003635336195926711"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-12T01:00:00.000Z",
+              "phase": 0,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029088164300937928"
+            },
+            {
+              "startUtc": "2026-07-13T01:00:00.000Z",
+              "phase": 13,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029088164300937928"
+            },
+            {
+              "startUtc": "2026-07-14T01:00:00.000Z",
+              "phase": 12,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029088164300937928"
+            },
+            {
+              "startUtc": "2026-07-15T01:00:00.000Z",
+              "phase": 11,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029088164300937928"
+            },
+            {
+              "startUtc": "2026-07-16T01:00:00.000Z",
+              "phase": 10,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029088164300937928"
+            },
+            {
+              "startUtc": "2026-07-17T01:00:00.000Z",
+              "phase": 9,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029088164300937928"
+            },
+            {
+              "startUtc": "2026-07-18T01:00:00.000Z",
+              "phase": 8,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029088164300937928"
+            },
+            {
+              "startUtc": "2026-07-19T01:00:00.000Z",
+              "phase": 7,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029815797825835279"
+            },
+            {
+              "startUtc": "2026-07-20T01:00:00.000Z",
+              "phase": 6,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "filled",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.029815797825835279"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "delay",
+      "daily": false,
+      "scheduled": 14,
+      "accepted": 10,
+      "refused": 4,
+      "transitions": {
+        "idle": {
+          "idle": 4,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 1,
+          "filled": 1,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 4,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 1,
+        "later": 0,
+        "same": 5,
+        "gained": 0,
+        "lost": 0,
+        "neither": 4
+      },
+      "baseline": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 2,
+        "failedHours": 2,
+        "feeOnly": 2,
+        "feeOnlyHours": 2,
+        "totalFeesXor": "1.156126011473884575",
+        "feeOnlyXor": "0.200041225179414652"
+      },
+      "candidate": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 1,
+        "failedHours": 1,
+        "feeOnly": 1,
+        "feeOnlyHours": 1,
+        "totalFeesXor": "1.271670498238114167",
+        "feeOnlyXor": "0.100020612589707326"
+      },
+      "feeOnlyGained": 0,
+      "feeOnlyAvoided": 1,
+      "totalCashDeltaXor": "0.121798683214918714",
+      "meanCashDeltaXor": "0.008699905943922765",
+      "changedStarts": 1,
+      "changedHours": 1,
+      "groups": [
+        {
+          "quoteUtc": "2026-07-22T07:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "0.121798683214918714",
+            "kept": 13,
+            "meanCashDeltaXor": "0"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "0.121798683214918714",
+            "kept": 13,
+            "meanCashDeltaXor": "0"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-12T01:00:00.000Z",
+              "phase": 0,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "delay",
+      "daily": true,
+      "scheduled": 177,
+      "accepted": 117,
+      "refused": 60,
+      "transitions": {
+        "idle": {
+          "idle": 55,
+          "failed": 1,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 9,
+          "filled": 12,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 1,
+          "filled": 39,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 13,
+        "later": 0,
+        "same": 48,
+        "gained": 1,
+        "lost": 0,
+        "neither": 55
+      },
+      "baseline": {
+        "submitted": 61,
+        "quoteHours": 12,
+        "failedFirst": 21,
+        "failedHours": 3,
+        "feeOnly": 21,
+        "feeOnlyHours": 3,
+        "totalFeesXor": "11.060190881696891124",
+        "feeOnlyXor": "2.100432864383853846"
+      },
+      "candidate": {
+        "submitted": 62,
+        "quoteHours": 14,
+        "failedFirst": 11,
+        "failedHours": 3,
+        "feeOnly": 11,
+        "feeOnlyHours": 3,
+        "totalFeesXor": "12.431549976040086691",
+        "feeOnlyXor": "1.100226738486780586"
+      },
+      "feeOnlyGained": 2,
+      "feeOnlyAvoided": 12,
+      "totalCashDeltaXor": "1.297314472768823185",
+      "meanCashDeltaXor": "0.007329460298128944",
+      "changedStarts": 14,
+      "changedHours": 4,
+      "groups": [
+        {
+          "quoteUtc": "2026-06-04T04:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "0.232020701224196745",
+            "kept": 176,
+            "meanCashDeltaXor": "0.006052805520139922"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "0.232020701224196745",
+            "kept": 176,
+            "meanCashDeltaXor": "0.006052805520139922"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-04T01:00:00.000Z",
+              "phase": 10,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.232020701224196745"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-06-09T14:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.100020612589707326",
+            "kept": 176,
+            "meanCashDeltaXor": "0.007939403894082559"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.100020612589707326",
+            "kept": 176,
+            "meanCashDeltaXor": "0.007939403894082559"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-07T01:00:00.000Z",
+              "phase": 7,
+              "timing": "gained",
+              "baseline": "idle",
+              "candidate": "failed",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": true,
+              "cashDeltaXor": "-0.100020612589707326"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-07-22T07:00:00.000Z",
+          "omit": {
+            "removed": 11,
+            "removedCashDeltaXor": "1.339785515364105854",
+            "kept": 166,
+            "meanCashDeltaXor": "-0.000255849654188449"
+          },
+          "omitEither": {
+            "removed": 11,
+            "removedCashDeltaXor": "1.339785515364105854",
+            "kept": 166,
+            "meanCashDeltaXor": "-0.000255849654188449"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-12T01:00:00.000Z",
+              "phase": 0,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-13T01:00:00.000Z",
+              "phase": 13,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-14T01:00:00.000Z",
+              "phase": 12,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-15T01:00:00.000Z",
+              "phase": 11,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-16T01:00:00.000Z",
+              "phase": 10,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-17T01:00:00.000Z",
+              "phase": 9,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-18T01:00:00.000Z",
+              "phase": 8,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-19T01:00:00.000Z",
+              "phase": 7,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-20T01:00:00.000Z",
+              "phase": 6,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-21T01:00:00.000Z",
+              "phase": 5,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            },
+            {
+              "startUtc": "2026-07-22T01:00:00.000Z",
+              "phase": 4,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121798683214918714"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-07-24T19:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.174471131229772088",
+            "kept": 176,
+            "meanCashDeltaXor": "0.008362418204537473"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.174471131229772088",
+            "kept": 176,
+            "meanCashDeltaXor": "0.008362418204537473"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-24T01:00:00.000Z",
+              "phase": 2,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "failed",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": true,
+              "cashDeltaXor": "-0.174471131229772088"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "delayHalf",
+      "daily": false,
+      "scheduled": 14,
+      "accepted": 10,
+      "refused": 4,
+      "transitions": {
+        "idle": {
+          "idle": 4,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 1,
+          "filled": 1,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 4,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 1,
+        "later": 0,
+        "same": 5,
+        "gained": 0,
+        "lost": 0,
+        "neither": 4
+      },
+      "baseline": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 2,
+        "failedHours": 2,
+        "feeOnly": 2,
+        "feeOnlyHours": 2,
+        "totalFeesXor": "1.2585961536048153",
+        "feeOnlyXor": "0.200041225179414652"
+      },
+      "candidate": {
+        "submitted": 6,
+        "quoteHours": 6,
+        "failedFirst": 1,
+        "failedHours": 1,
+        "feeOnly": 1,
+        "feeOnlyHours": 1,
+        "totalFeesXor": "1.574030379233160107",
+        "feeOnlyXor": "0.100020612589707326"
+      },
+      "feeOnlyGained": 0,
+      "feeOnlyAvoided": 1,
+      "totalCashDeltaXor": "-0.103213293701263086",
+      "meanCashDeltaXor": "-0.007372378121518791",
+      "changedStarts": 1,
+      "changedHours": 1,
+      "groups": [
+        {
+          "quoteUtc": "2026-07-22T07:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.103213293701263086",
+            "kept": 13,
+            "meanCashDeltaXor": "0"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.103213293701263086",
+            "kept": 13,
+            "meanCashDeltaXor": "0"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-12T01:00:00.000Z",
+              "phase": 0,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.103213293701263086"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "delayHalf",
+      "daily": true,
+      "scheduled": 177,
+      "accepted": 117,
+      "refused": 60,
+      "transitions": {
+        "idle": {
+          "idle": 55,
+          "failed": 1,
+          "filled": 0,
+          "pending": 0
+        },
+        "failed": {
+          "idle": 0,
+          "failed": 9,
+          "filled": 12,
+          "pending": 0
+        },
+        "filled": {
+          "idle": 0,
+          "failed": 1,
+          "filled": 39,
+          "pending": 0
+        },
+        "pending": {
+          "idle": 0,
+          "failed": 0,
+          "filled": 0,
+          "pending": 0
+        }
+      },
+      "timing": {
+        "earlier": 13,
+        "later": 0,
+        "same": 48,
+        "gained": 1,
+        "lost": 0,
+        "neither": 55
+      },
+      "baseline": {
+        "submitted": 61,
+        "quoteHours": 12,
+        "failedFirst": 21,
+        "failedHours": 3,
+        "feeOnly": 21,
+        "feeOnlyHours": 3,
+        "totalFeesXor": "12.746814450709612192",
+        "feeOnlyXor": "2.100432864383853846"
+      },
+      "candidate": {
+        "submitted": 62,
+        "quoteHours": 14,
+        "failedFirst": 11,
+        "failedHours": 3,
+        "feeOnly": 11,
+        "feeOnlyHours": 3,
+        "totalFeesXor": "16.206997382205011551",
+        "feeOnlyXor": "1.100226738486780586"
+      },
+      "feeOnlyGained": 2,
+      "feeOnlyAvoided": 12,
+      "totalCashDeltaXor": "-2.716731092101506917",
+      "meanCashDeltaXor": "-0.015348763232211903",
+      "changedStarts": 14,
+      "changedHours": 4,
+      "groups": [
+        {
+          "quoteUtc": "2026-06-04T04:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "0.207872514977440372",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.0166170659493122"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "0.207872514977440372",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.0166170659493122"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-04T01:00:00.000Z",
+              "phase": 10,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.207872514977440372"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-06-09T14:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.100020612589707326",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.014867673179044315"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.100020612589707326",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.014867673179044315"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-06-07T01:00:00.000Z",
+              "phase": 7,
+              "timing": "gained",
+              "baseline": "idle",
+              "candidate": "failed",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": true,
+              "cashDeltaXor": "-0.100020612589707326"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-07-22T07:00:00.000Z",
+          "omit": {
+            "removed": 11,
+            "removedCashDeltaXor": "-2.698043888988391024",
+            "kept": 166,
+            "meanCashDeltaXor": "-0.000112573512729613"
+          },
+          "omitEither": {
+            "removed": 11,
+            "removedCashDeltaXor": "-2.698043888988391024",
+            "kept": 166,
+            "meanCashDeltaXor": "-0.000112573512729613"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-12T01:00:00.000Z",
+              "phase": 0,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.103213293701263086"
+            },
+            {
+              "startUtc": "2026-07-13T01:00:00.000Z",
+              "phase": 13,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.068094686655609257"
+            },
+            {
+              "startUtc": "2026-07-14T01:00:00.000Z",
+              "phase": 12,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.106511888250286085"
+            },
+            {
+              "startUtc": "2026-07-15T01:00:00.000Z",
+              "phase": 11,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-1.475061837769121978"
+            },
+            {
+              "startUtc": "2026-07-16T01:00:00.000Z",
+              "phase": 10,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-0.07677726771662015"
+            },
+            {
+              "startUtc": "2026-07-17T01:00:00.000Z",
+              "phase": 9,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "-1.475061837769121978"
+            },
+            {
+              "startUtc": "2026-07-18T01:00:00.000Z",
+              "phase": 8,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121335384574726302"
+            },
+            {
+              "startUtc": "2026-07-19T01:00:00.000Z",
+              "phase": 7,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121335384574726302"
+            },
+            {
+              "startUtc": "2026-07-20T01:00:00.000Z",
+              "phase": 6,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121335384574726302"
+            },
+            {
+              "startUtc": "2026-07-21T01:00:00.000Z",
+              "phase": 5,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121335384574726302"
+            },
+            {
+              "startUtc": "2026-07-22T01:00:00.000Z",
+              "phase": 4,
+              "timing": "earlier",
+              "baseline": "failed",
+              "candidate": "filled",
+              "baselineFeeOnly": true,
+              "candidateFeeOnly": false,
+              "cashDeltaXor": "0.121335384574726302"
+            }
+          ]
+        },
+        {
+          "quoteUtc": "2026-07-24T19:00:00.000Z",
+          "omit": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.126539105500848939",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.014716999923867374"
+          },
+          "omitEither": {
+            "removed": 1,
+            "removedCashDeltaXor": "-0.126539105500848939",
+            "kept": 176,
+            "meanCashDeltaXor": "-0.014716999923867374"
+          },
+          "starts": [
+            {
+              "startUtc": "2026-07-24T01:00:00.000Z",
+              "phase": 2,
+              "timing": "earlier",
+              "baseline": "filled",
+              "candidate": "failed",
+              "baselineFeeOnly": false,
+              "candidateFeeOnly": true,
+              "cashDeltaXor": "-0.126539105500848939"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

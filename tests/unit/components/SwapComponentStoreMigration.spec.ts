@@ -198,11 +198,10 @@ describe('Swap component store migration', () => {
     expect(priceChartSource).toContain('settingsStore.currencySymbol');
   });
 
-  it('keeps migrated swap async boundaries off the global component registry', async () => {
+  it('keeps swap form details and async boundaries off the global component registry', async () => {
     const sources = await Promise.all([
       readSource(files.featureSwapConfirm),
       readSource(files.featureSwapDistributionWidget),
-      readSource(files.featureSwapTransactionDetails),
       readSource(files.featureSwapTransactionDetailsWidget),
       readSource(files.featureSwapFormWidget),
       readSource(files.featureSwapTransactionsWidget),
@@ -212,6 +211,11 @@ describe('Swap component store migration', () => {
     for (const source of sources) {
       expect(source).toContain("from '@/shared/ui/async'");
       expect(source).toContain('createAsyncComponent(');
+    }
+
+    const details = await readSource(files.featureSwapTransactionDetails);
+    expect(details).toContain("from '@/components/shared/TransactionDetails.vue'");
+    for (const source of [...sources, details]) {
       expect(source).not.toContain("from '@/router'");
       expect(source).not.toContain('lazyComponent(');
       expect(source).not.toContain('Components.');
@@ -286,8 +290,8 @@ describe('Swap component store migration', () => {
     ]);
 
     expect(sharedStatusActionBadgeSource).toContain('<s-card shadow="always" size="small" border-radius="small"');
-    expect(formWidgetSource).toContain("import('@/shared/ui/StatusActionBadge.vue')");
-    expect(formWidgetSource).not.toContain("import('@/features/swap/components/StatusActionBadge.vue')");
+    expect(formWidgetSource).toContain("import SwapStatusActionBadge from '@/shared/ui/StatusActionBadge.vue'");
+    expect(formWidgetSource).not.toContain('@/features/swap/components/StatusActionBadge.vue');
   });
 
   it('removes obsolete swap legacy page and widget wrappers', async () => {

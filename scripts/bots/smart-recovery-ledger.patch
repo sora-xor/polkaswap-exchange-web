@@ -1,0 +1,341 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -23,7 +23,8 @@
+ import {
+   compareContinuation, settledClock, forecastMs, type ClockHistory, type ContinuationEvent,
+ } from '@/../scripts/bots/smart-continuation-rule';
+-import { trappedOpening, type TrapForecast } from '@/../scripts/bots/smart-trapped-model';
++import { openingSize } from '@/../scripts/bots/smart-opening-size';
++import { recoverySizes, recoveryOrder, type RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+ import { retainsCash } from './resilient-order';
+@@ -205,6 +206,7 @@
+ /** Optional paper checks. A two-hour quote cannot reuse a proposal made before a fill. */
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
++  observeRecovery?: (at: number, forecast: RecoveryForecast) => void;
+   auditFlipAt?: number;
+   observeOpportunity?: (event: ContinuationEvent) => void;
+   /** Mutually exclusive with the historical next-close and intrahour delay experiments. */
+@@ -1801,12 +1803,12 @@
+   let missedCloses = 0;
+   const enabled = scenario?.opportunity;
+   if (enabled && (!clock || policy !== 'smart-v22' || saleLimitBps !== 500n || market.asset.decimals !== 18 ||
+-      exact.slippage.numerator * 200n !== exact.slippage.denominator || from < 167))
++      exact.slippage.numerator * 200n !== exact.slippage.denominator || from < 502))
+     throw new Error('bots.errors.policy');
+   let history: ClockHistory | undefined;
+   let state: CadenceState | undefined;
+   let preferred: bigint | undefined;
+-  let trap: TrapForecast | undefined;
++  let recovery: RecoveryForecast | undefined;
+   let lastReceipt = 0;
+   let lastSuccess = 0;
+   let pendingSwap = false;
+@@ -1967,7 +1969,7 @@
+   }
+ 
+   /** Preserve the launch sale fee. The entry quote cannot predict a later sale fee. */
+-  function principalAtBook(i: number, x: bigint, t: bigint, proposed: bigint, reference: QuoteReference, fee: bigint) {
++  function principalAtBook(x: bigint, t: bigint, proposed: bigint, reference: QuoteReference, fee: bigint) {
+     if (!enabled || !proposed || (trades && !state)) return proposed;
+     const book = {
+       x, t, base: initialOrder, preferred: proposed, reference, available: budget - fees,
+@@ -1976,11 +1978,7 @@
+         sellRate: capacityRate(exact.sellSwap), slip: capacityRate(exact.slippage),
+       },
+     };
+-    if (!trades) {
+-      const proposal = trappedOpening(book, market.xorReserves.slice(i - 167, i + 1), market.tokenReserves.slice(i - 167, i + 1));
+-      trap = proposal.forecast;
+-      return proposal.amount;
+-    }
++    if (!trades) return openingSize(book);
+     return state ? speedRepeat(state, book, capital) : proposed;
+   }
+ 
+@@ -2004,7 +2002,7 @@
+     const wait = !!score && scenario?.auditFlipAt === at;
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }), action: wait ? 'wait' : 'submit', input: String(input),
+-      fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred), ...(trap && { trap }) }),
++      fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred), ...(recovery && { recovery }) }),
+       ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),
+     });
+     return wait;
+@@ -2075,7 +2073,7 @@
+           exact.feeCodec
+         );
+         preferred = amount;
+-        amount = principalAtBook(i, x, t, amount, reference, exact.feeCodec);
++        amount = principalAtBook(x, t, amount, reference, exact.feeCodec);
+       }
+     }
+     if (guarded && amount <= 0n) return;
+@@ -2133,7 +2131,7 @@
+       lagMs: forecastMs(history, quoteTime),
+     } : undefined;
+     preferred = undefined;
+-    trap = undefined;
++    recovery = undefined;
+     const pending: PendingOrder | undefined = fresh ? propose(i, fresh.x, 0n, fresh.t) : lag === 2 ? delayed : next;
+     delayed = next;
+     next = undefined;
+@@ -2153,124 +2151,150 @@
+       const executionSellX = quote || fresh ? (poolX * depth) / 100n : sellX;
+       const executionSellT = quote || fresh ? (poolT * depth) / 100n : sellT;
+       const priorTrades = trades;
+-      const amount = pending.amount;
++      let amount = pending.amount;
+       if (
+         pending.side === 'buy' &&
+         (!single || (tokens === 0n && fees + fee + exact.sellFeeCodec <= budget)) &&
+         xor - (budget - fees) >= amount
+       ) {
+-        const net = keep(amount, exact.swap);
+-        const quoted = (net * poolT) / (poolX + net);
+-        const out = keep(quoted, exact.slippage);
+-        const received = fill === undefined ? out : keep(quoted, settlement);
+         const remainingMs = expiresAt - timestamp;
+-        // The price comes from the signal. The clock and settled XOR come from the execution hour.
+-        const settledGain = trades ? xor - capital : undefined;
+-        const smart =
+-          isSmartPolicy(policy) && pending.reference
+-            ? smartEntryQuote(
+-                pending.reference,
+-                remainingMs,
+-                market.asset.decimals,
++        // Evaluate the original approved quote first and apply all its checks to each smaller lot.
++        const checkBuy = (amount: bigint) => {
++          const net = keep(amount, exact.swap);
++          const quoted = (net * poolT) / (poolX + net);
++          const out = keep(quoted, exact.slippage);
++          const received = fill === undefined ? out : keep(quoted, settlement);
++          // The price comes from the signal. The clock and settled XOR come from the execution hour.
++          const settledGain = trades ? xor - capital : undefined;
++          const smart =
++            isSmartPolicy(policy) && pending.reference
++              ? smartEntryQuote(
++                  pending.reference,
++                  remainingMs,
++                  market.asset.decimals,
++                  amount,
++                  fee,
++                  exact.sellFeeCodec,
++                  settledGain,
++                  exact.slippage,
++                  maximum
++                )
++              : undefined;
++          const minimum =
++            smart?.minimum ??
++            (pending.reference
++              ? minimumEntryOutput(
++                  pending.reference.price36,
++                  market.asset.decimals,
++                  amount,
++                  fee,
++                  exact.sellFeeCodec,
++                  pending.reference.bufferPercent,
++                  trades && isReservePolicy(policy) ? { policy, remainingMs, settledGain: xor - capital } : undefined,
++                  isMomentumPolicy(policy) ? { reference: pending.reference, remainingMs } : undefined
++                )
++              : 0n);
++          // The actual review may set a lower cap. Reject fills even the widest review cannot admit.
++          const exceedsImpact =
++            rebound &&
++            net * 10_000n >
++              limit * BigInt(bidImpactLimit(policy, amount, fee + exact.sellFeeCodec, settledGain)) * (poolX + net);
++          const totalFees = fee + exact.sellFeeCodec;
++          const reviewedFees = exact.feeCodec + exact.sellFeeCodec;
++          const largerOpening = requiresLowImpact(policy, maximum, amount, trades === 0);
++          const changedSize =
++            clock &&
++            fee !== exact.feeCodec &&
++            ((!usesFrontierRules(policy) && !guardedFeesFit(amount, initialOrder, totalFees)) ||
++              !pending.reference ||
++              superSmartOrder(maximum, pending.reference, settledGain, totalFees, fee) !== amount ||
++              (largerOpening && !validOpeningIncrease(amount, maximum, totalFees, policy)) ||
++              (!largerOpening &&
++                amount > initialOrder &&
++                adaptiveRepeats(policy, maximum, reviewedFees) !== adaptiveRepeats(policy, maximum, totalFees)));
++          if (
++            exceedsImpact ||
++            changedSize ||
++            (enabled && (!trades || state) && (before || fee !== exact.feeCodec) && (!pending.reference ||
++              principalAtBook(poolX, poolT, amount, pending.reference, fee) !== amount)) ||
++            (usesFrontierRules(policy) &&
++              !frontierQuoteFits(
+                 amount,
+                 fee,
+                 exact.sellFeeCodec,
+-                settledGain,
+-                exact.slippage,
+-                maximum
+-              )
+-            : undefined;
+-        const minimum =
+-          smart?.minimum ??
+-          (pending.reference
+-            ? minimumEntryOutput(
+-                pending.reference.price36,
+-                market.asset.decimals,
++                pending.reference?.budget,
++                pending.reference?.regime,
++                impactBps(net, poolX + net),
++                policy,
++                trades === 0
++              )) ||
++            (policy === 'smart-v12' && !retainsCash(amount, fee, pending.reference?.budget)) ||
++            (usesCrowdRules(policy) &&
++              !fitsCrowdedExit(
+                 amount,
+                 fee,
+                 exact.sellFeeCodec,
+-                pending.reference.bufferPercent,
+-                trades && isReservePolicy(policy) ? { policy, remainingMs, settledGain: xor - capital } : undefined,
+-                isMomentumPolicy(policy) ? { reference: pending.reference, remainingMs } : undefined
+-              )
+-            : 0n);
+-        // The actual review may set a lower cap. Reject fills even the widest review cannot admit.
+-        const exceedsImpact =
+-          rebound &&
+-          net * 10_000n >
+-            limit * BigInt(bidImpactLimit(policy, amount, fee + exact.sellFeeCodec, settledGain)) * (poolX + net);
+-        const totalFees = fee + exact.sellFeeCodec;
+-        const reviewedFees = exact.feeCodec + exact.sellFeeCodec;
+-        const largerOpening = requiresLowImpact(policy, maximum, amount, trades === 0);
+-        const changedSize =
+-          clock &&
+-          fee !== exact.feeCodec &&
+-          ((!usesFrontierRules(policy) && !guardedFeesFit(amount, initialOrder, totalFees)) ||
+-            !pending.reference ||
+-            superSmartOrder(maximum, pending.reference, settledGain, totalFees, fee) !== amount ||
+-            (largerOpening && !validOpeningIncrease(amount, maximum, totalFees, policy)) ||
+-            (!largerOpening &&
+-              amount > initialOrder &&
+-              adaptiveRepeats(policy, maximum, reviewedFees) !== adaptiveRepeats(policy, maximum, totalFees)));
+-        if (
+-          exceedsImpact ||
+-          changedSize ||
+-          (enabled && (!trades || state) && (before || fee !== exact.feeCodec) && (!pending.reference ||
+-            principalAtBook(i, poolX, poolT, amount, pending.reference, fee) !== amount)) ||
+-          (usesFrontierRules(policy) &&
+-            !frontierQuoteFits(
+-              amount,
+-              fee,
+-              exact.sellFeeCodec,
+-              pending.reference?.budget,
+-              pending.reference?.regime,
+-              impactBps(net, poolX + net),
+-              policy,
+-              trades === 0
+-            )) ||
+-          (policy === 'smart-v12' && !retainsCash(amount, fee, pending.reference?.budget)) ||
+-          (usesCrowdRules(policy) &&
+-            !fitsCrowdedExit(
+-              amount,
+-              fee,
+-              exact.sellFeeCodec,
+-              pending.reference?.budget,
+-              pending.reference?.regime,
+-              impactBps(net, poolX + net),
+-              trades === 0,
+-              budget - fees
+-            )) ||
+-          (guarded &&
+-            (!pending.reference?.budget ||
+-              !pending.reference.regime ||
+-              !fitsGuardedBudget(
+-                amount,
+-                fee + exact.sellFeeCodec,
+-                pending.reference.budget,
+-                pending.reference.regime,
+-                impactBps(net, poolX + net)
+-              ))) ||
+-          (largerOpening && net * 40n > poolX + net) ||
+-          out < minimum ||
+-          (isRecoveryPolicy(policy) &&
+-            (!pending.reference ||
+-              !acceptsRecoveryBid(
+-                pending.reference,
+-                remainingMs,
+-                market.asset.decimals,
+-                amount,
+-                fee,
+-                exact.sellFeeCodec,
+-                out,
+-                settledGain,
+-                maximum
+-              ))) ||
+-          (window && (received > lotCap || (usesTimingRules(policy) && quoted > lotCap))) ||
+-          quotePhase(policy, remainingMs, trades === 0) !== 'regular'
+-        )
+-          skippedQuotes++;
+-        else if (out > 0n && defer(i, quoteTime, 'buy', amount, fee, out, candidatePool)) skippedQuotes++;
+-        else if (out > 0n) {
++                pending.reference?.budget,
++                pending.reference?.regime,
++                impactBps(net, poolX + net),
++                trades === 0,
++                budget - fees
++              )) ||
++            (guarded &&
++              (!pending.reference?.budget ||
++                !pending.reference.regime ||
++                !fitsGuardedBudget(
++                  amount,
++                  fee + exact.sellFeeCodec,
++                  pending.reference.budget,
++                  pending.reference.regime,
++                  impactBps(net, poolX + net)
++                ))) ||
++            (largerOpening && net * 40n > poolX + net) ||
++            out < minimum ||
++            (isRecoveryPolicy(policy) &&
++              (!pending.reference ||
++                !acceptsRecoveryBid(
++                  pending.reference,
++                  remainingMs,
++                  market.asset.decimals,
++                  amount,
++                  fee,
++                  exact.sellFeeCodec,
++                  out,
++                  settledGain,
++                  maximum
++                ))) ||
++            (window && (received > lotCap || (usesTimingRules(policy) && quoted > lotCap))) ||
++            quotePhase(policy, remainingMs, trades === 0) !== 'regular'
++          )
++            return;
++          return { net, out, received, smart };
++        };
++        let checked = checkBuy(amount);
++        if (enabled && checked && checked.out > 0n && pending.reference?.regime && pending.reference.budget) {
++          const { regime, budget: guard } = pending.reference;
++          const terms = {
++            x: poolX, t: poolT, available: budget - fees, ceiling: amount, maximum, lotCap,
++            opening: !trades, gain: trades ? xor - capital : 0n, limitBps: limit * 100n, remainingMs,
++            costs: { buyFee: fee, sellFee: exact.sellFeeCodec, buyRate: capacityRate(exact.swap),
++              sellRate: capacityRate(exact.sellSwap), slip: capacityRate(exact.slippage) },
++          };
++          // A competing prequote is coupled to the original requested input. Do not resize it in place.
++          const sizes = recoverySizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak)
++            .filter(q => q === amount || (!before && q < amount && (checkBuy(q)?.out ?? 0n) > 0n));
++          const selected = recoveryOrder(terms, sizes, market.xorReserves.slice(i - 502, i + 1),
++            market.tokenReserves.slice(i - 502, i + 1), history?.count ?? 0, history?.totalMs ?? 0, capital);
++          recovery = selected.forecast;
++          scenario?.observeRecovery?.(quoteTime, recovery);
++          if (selected.amount !== amount) {
++            amount = selected.amount;
++            checked = amount ? checkBuy(amount) : undefined;
++          }
++        }
++        if (!checked || !checked.out || defer(i, quoteTime, 'buy', amount, fee, checked.out, candidatePool)) skippedQuotes++;
++        else {
++          const { net, out, received, smart } = checked;
+           const result = clock ? settleProduction(i, clock, stress, 'buy', net, fee, out, net) : undefined;
+           if (!clock || result) {
+             const credited = result?.received ?? received;

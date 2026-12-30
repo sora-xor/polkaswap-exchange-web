@@ -2,7 +2,7 @@ import { assert } from '@polkadot/util';
 import { Messages } from '../logger';
 import type { Api } from '../api';
 import { Country } from './types';
-import { NumberLike } from '@sora-substrate/math';
+import { NumberLike } from '@/lib/substrate/math';
 import { PrestoAssets, PrestoSymbols, Role } from './consts';
 
 export class PrestoModule<T> {
@@ -187,7 +187,7 @@ export class PrestoModule<T> {
     if (isInvestor) return Role.Investor;
 
     const managerData = await this.root.api.query.presto.managers();
-    let managers = [];
+    const managers: string[] = [];
 
     for (const chunk of managerData.entries()) {
       managers.push(chunk[1].toString());

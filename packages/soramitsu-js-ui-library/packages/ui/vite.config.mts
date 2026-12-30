@@ -50,8 +50,11 @@ const vueCompilerTransforms = {
 
 export default defineConfig({
   test: {
-    include: ['src/**/*.spec.ts'],
+    include: ['src/**/*.spec.ts', 'test/environment/**/*.spec.ts'],
     environment: 'happy-dom',
+    // Vitest keeps existing Node globals. Let Happy DOM provide both storage objects before Vue imports run.
+    execArgv: ['--no-experimental-webstorage'],
+    setupFiles: ['./test/environment/storage.ts'],
   },
   define: {
     'import.meta.vitest': 'undefined',

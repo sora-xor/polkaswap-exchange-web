@@ -49,7 +49,7 @@ import { getCssVariableValue } from '../../util';
 import AssetListItem from '../AssetListItem.vue';
 
 import type { WhitelistIdsBySymbol } from '../../types/common';
-import type { Asset, Whitelist } from '@sora-substrate/sdk/build/assets/types';
+import type { Asset, Whitelist } from '@/lib/substrate/sdk/assets/types';
 
 const props = defineProps<{
   selectAssets: Asset[];
@@ -119,11 +119,10 @@ function assetNatureText(asset: Asset): string {
   return t('addAsset.unknown');
 }
 
+/** Confirm the complete selection once; keep the review available on a partial failure. */
 async function handleAddAssets(): Promise<void> {
-  emit('add');
-  props.selectAssets.forEach((asset: Asset) => {
-    addAccountAsset(asset);
-  });
+  if (!isConfirmed.value || loading.value || !props.selectAssets.length) return;
+  if (await addAccountAsset(props.selectAssets)) emit('add');
 }
 </script>
 

@@ -1,4 +1,4 @@
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 import { LiquiditySourceTypes, Consts, Errors, SwapVariant } from '../../consts';
 import { LiquidityAggregator } from './liquidityAggregator/liquidityAggregator';
 import { LiquidityRegistry } from './liquidityRegistry';
@@ -335,7 +335,7 @@ export const newSmartSplit = (
 
   const aggregationResult = aggregator.aggregateLiquidity(amount);
 
-  const rewards = [];
+  const rewards: LPRewardsInfo[] = [];
 
   for (const [source, [income, outcome]] of aggregationResult.swapInfo.entries()) {
     const sourceRewards = LiquidityRegistry.checkRewards(source)(

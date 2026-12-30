@@ -12,33 +12,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
-
-const props = withDefaults(
-  defineProps<{
-    hint?: string;
-    title?: string;
-    disabled?: boolean;
-    withHint?: boolean;
-    modelValue?: boolean;
-  }>(),
-  {
-    hint: '',
-    title: '',
-    disabled: false,
-    withHint: false,
-    modelValue: false,
-  }
-);
-
-const emit = defineEmits<{
-  (event: 'update:modelValue', value: boolean): void;
+defineProps<{
+  hint?: string;
+  title?: string;
+  disabled?: boolean;
+  withHint?: boolean;
 }>();
-
-const model = computed({
-  get: () => props.modelValue,
-  set: (value: boolean) => emit('update:modelValue', value),
-});
+const model = defineModel<boolean>({ default: false });
 </script>
 
 <style lang="scss" scoped>

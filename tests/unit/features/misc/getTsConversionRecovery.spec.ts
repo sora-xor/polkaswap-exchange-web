@@ -33,7 +33,7 @@ const fixture = () => {
   };
   const client = {
     getNetwork: vi.fn(async () => ({ chainId: 1n })),
-    send: vi.fn(async (method: string) => (method === 'eth_chainId' ? '0x1' : [account])),
+    send: vi.fn(async (method: string): Promise<unknown> => (method === 'eth_chainId' ? '0x1' : [account])),
     getTransaction: vi.fn(async (hash: string) => transaction(hash)),
     getTransactionReceipt: vi.fn(async (hash: string) => ({
       hash,
@@ -169,6 +169,13 @@ describe('explicit Ethereum conversion replacement recovery', () => {
     expect((await verify()).state).toBe('failed');
     client.getBlock.mockResolvedValueOnce({ hash: original, number: 100 });
     expect((await verify()).state).toBe('unavailable');
+  });
+  it('recovers over WalletConnect, which reports the chain as a number', async () => {
+    const { client, capture } = fixture();
+    client.send.mockImplementation(async (method) => (method === 'eth_chainId' ? 2 : [account]));
+    expect(await capture()).toBe(false);
+    client.send.mockImplementation(async (method) => (method === 'eth_chainId' ? 1 : [account]));
+    expect(await capture()).toBe(true);
   });
   it('fails closed after wallet/context changes and when storage is denied', async () => {
     const { client, storage, capture, verify } = fixture();

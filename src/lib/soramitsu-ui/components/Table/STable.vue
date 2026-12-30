@@ -1,9 +1,19 @@
 <script setup lang="ts" generic="DataType extends TableRow">
-import { toRaw } from 'vue';
-import type { CSSProperties, ShallowRef } from 'vue';
-import type { MaybeElementRef } from '@vueuse/core';
-import { not } from '@vueuse/math';
-import { findLast } from 'lodash-es';
+import {
+  computed,
+  getCurrentInstance,
+  onScopeDispose,
+  provide,
+  ref,
+  shallowReactive,
+  shallowRef,
+  toRaw,
+  toRefs,
+  watch,
+  type CSSProperties,
+} from 'vue';
+import { useElementSize } from '@vueuse/core';
+import { findLast, get } from 'lodash-es';
 import { IconArrowTop16 } from '@soramitsu-ui/ui/components/icons';
 import { TABLE_DEFAULT_ADAPT_BREAKPOINT, TABLE_CARDS_GRID_DEFAULT_BREAKPOINTS } from './consts';
 import { useColumnSort } from './use-column-sort';
@@ -26,7 +36,6 @@ import {
   isDefaultColumn,
   isDetailsColumn,
   isExpandColumn,
-  isRecord,
   isSelectionColumn,
   getDefaultCellValue,
   getCellTooltipContent,
@@ -34,11 +43,11 @@ import {
 import type { TableActionColumnApi, TableColumnApi } from './api';
 import { TABLE_API_KEY } from './api';
 import { useTableHeights } from './use-table-heights';
-import STableCellDefault from '@soramitsu-ui/ui/components/Table/STableCellDefault.vue';
-import STableCellSelection from '@soramitsu-ui/ui/components/Table/STableCellSelection.vue';
-import STableCellExpand from '@soramitsu-ui/ui/components/Table/STableCellExpand.vue';
-import STableCellDetails from '@soramitsu-ui/ui/components/Table/STableCellDetails.vue';
-import STableCard from '@soramitsu-ui/ui/components/Table/STableCard.vue';
+import STableCellDefault from './STableCellDefault.vue';
+import STableCellSelection from './STableCellSelection.vue';
+import STableCellExpand from './STableCellExpand.vue';
+import STableCellDetails from './STableCellDetails.vue';
+import STableCard from './STableCard.vue';
 
 // vue can't infer Object prop type from CSSProperties and logs warnings and this helps
 type CSSObject = Partial<CSSProperties>;
@@ -143,7 +152,7 @@ const props = withDefaults(
      * */
     selectOnIndeterminate?: boolean;
     /**
-     * Table width when it becomes card grid
+     * Width at which rows become cards. A non-positive value keeps the table layout.
      * */
     adaptBreakpoint?: number;
     /**
@@ -211,252 +220,135 @@ const emit = defineEmits<{
 }>();
 
 const columns: (TableColumnApi | TableActionColumnApi)[] = shallowReactive([]);
-const { data, selectOnIndeterminate, fit, showHeader, height, maxHeight, expandRowKeys, currentRowKey } = toRefs(props);
-const rowKeys = shallowReactive(new Map<DataType, unknown>());
-const keyRows = shallowReactive(new Map<unknown, DataType>());
+const { data, fit, height, maxHeight, expandRowKeys, currentRowKey, rowKey } = toRefs(props);
 const activeExpandColumn = computed(() => findLast(columns, isExpandColumn));
 const activeSelectionColumn = computed(() => findLast(columns, isSelectionColumn));
 
-const tableWrapper: MaybeElementRef = ref(null);
-const tableSizes = reactive({
-  height: 0,
-  width: 0,
-});
-watchOnce(
-  tableWrapper,
-  () => {
-    if (!tableWrapper.value || !(tableWrapper.value instanceof HTMLElement)) {
-      return;
-    }
-
-    const { width, height } = tableWrapper.value.getBoundingClientRect();
-    tableSizes.width = width;
-    tableSizes.height = height;
-  },
-  { immediate: true }
+const tableWrapper = ref<HTMLElement | null>(null);
+const headerWrapper = ref<HTMLElement | null>(null);
+const { width, height: tableHeight } = useElementSize(tableWrapper);
+const { height: headerHeight } = useElementSize(headerWrapper);
+// A disabled breakpoint must not insert a header during the first ResizeObserver delivery.
+const isAdapted = computed(() => props.adaptBreakpoint > 0 && width.value <= props.adaptBreakpoint);
+const cardsGridColumnNumber = computed(
+  () => props.cardGridBreakpoints.find(({ test }) => test(width.value))?.value ?? 1
 );
-useResizeObserver(tableWrapper, (entries) => {
-  setTimeout(() => {
-    tableSizes.width = entries[0].contentRect.width;
-    tableSizes.height = entries[0].contentRect.height;
-  });
-});
-
-const isAdapted = eagerComputed(() => {
-  return tableSizes.width <= props.adaptBreakpoint;
-});
-
-const cardsGridColumnNumber = eagerComputed(() => {
-  return props.cardGridBreakpoints.find((x) => x.test(tableSizes.width))?.value ?? 1;
-});
-
-const headerWrapper: MaybeElementRef = ref(null);
-const headerHeight = ref(0);
-useResizeObserver(headerWrapper, (entries) => {
-  setTimeout(() => {
-    headerHeight.value = entries[0].contentRect.height;
-  });
-});
-whenever(not(showHeader), () => {
-  headerHeight.value = 0;
-});
-
-const { columnsWidths, columnsWidthsSum } = useFlexColumns(columns, toRef(tableSizes, 'width'), fit);
+const { columnsWidths, columnsWidthsSum } = useFlexColumns(columns, width, fit);
 const { tableHeightStyles, bodyHeightStyles } = useTableHeights({
   propHeight: height,
   propMaxHeight: maxHeight,
   headerHeight,
-  tableHeight: toRef(tableSizes, 'height'),
+  tableHeight,
 });
+
 const { expandedRows, toggleRowExpanded } = useColumnExpand<DataType>();
-const { sortState, sortedData, sortExplicitly, handleSortChange, getNextOrder, applyCurrentSort, clearSort } =
+const { sortState, sortedData, sortExplicitly, handleSortChange, getNextOrder, clearSort } =
   useColumnSort<DataType>(data);
 const { selectedRows, isAllSelected, isSomeSelected, toggleAllSelection, toggleRowSelection } = useRowSelect<DataType>(
   sortedData,
-  reactive({ selectOnIndeterminate })
+  props
 );
+const currentRow = shallowRef<DataType | null>(null);
 
-const currentRow: ShallowRef<DataType | null> = shallowRef(null);
-
-function isCurrentRow(row: DataType) {
-  return currentRow.value === toRaw(row);
+/** Resolve the same row identity for rendering, selection and expansion. */
+function getRowKey(row: DataType): unknown {
+  const key = rowKey.value;
+  return typeof key === 'function' ? key(row) : key ? get(row, key) : undefined;
 }
 
-function setCurrentRow(row: DataType | null) {
+const rowsByKey = computed(() => {
+  const rows = new Map<unknown, DataType>();
+  const source = data.value;
+  if (rowKey.value) {
+    for (const row of source) {
+      const key = getRowKey(row);
+      if (key != null) rows.set(key, row);
+    }
+  }
+  return rows;
+});
+
+/** Clear the current row when no row is provided. */
+function setCurrentRow(row: DataType | null = null) {
   currentRow.value = toRaw(row);
 }
 
-watch([keyRows, currentRowKey], () => {
-  setCurrentRow(keyRows.get(currentRowKey.value) ?? null);
-});
-
-const isSortedOnce = ref(false);
-
-if (props.defaultSort) {
-  watchOnce(toRef(sortState, 'column'), () => {
-    isSortedOnce.value = true;
-  });
-}
-
-if (props.defaultExpandAll) {
-  data.value.forEach((row) => toggleRowExpanded(row));
-}
-
-watch([data, columns], () => {
-  if (props.defaultSort && !isSortedOnce.value) {
-    sort(props.defaultSort);
-
-    return;
-  }
-
-  applyCurrentSort();
-});
+watch([rowsByKey, currentRowKey], ([rows, key]) => setCurrentRow(rows.get(key) ?? null), { immediate: true });
 
 watch(
-  data,
-  () => {
-    rowKeys.clear();
-    keyRows.clear();
-
-    if (props.rowKey) {
-      data.value.forEach((row) => {
-        const key = getRowKey(row);
-        rowKeys.set(row, key);
-        keyRows.set(key, row);
-      });
+  [rowsByKey, expandRowKeys],
+  ([rows, keys]) => {
+    expandedRows.clear();
+    for (const key of keys) {
+      const row = rows.get(key);
+      if (row) toggleRowExpanded(row, true);
     }
   },
   { immediate: true }
 );
 
-watch([keyRows, expandRowKeys], () => {
-  expandedRows.clear();
+if (props.defaultExpandAll) {
+  for (const row of data.value) toggleRowExpanded(row, true);
+}
 
-  expandRowKeys.value.forEach((key) => {
-    const row = keyRows.get(key);
-
-    if (row) {
-      toggleRowExpanded(row, true);
-    }
-  });
-});
-
-let storedSelectedRowsKeys: unknown[] = [];
-watch(keyRows, () => {
+// Carry selection across a refresh only for rows still present under the same key definition.
+watch([rowsByKey, rowKey], ([rows, key], [, previousKey]) => {
+  const reserve = key && key === previousKey && activeSelectionColumn.value?.reserveSelection;
+  const keys = reserve ? Array.from(selectedRows, getRowKey) : [];
   selectedRows.clear();
-
-  if (activeSelectionColumn.value?.reserveSelection) {
-    const newStoredSelectedRowsKeys: typeof storedSelectedRowsKeys = [];
-
-    storedSelectedRowsKeys.forEach((key) => {
-      const row = keyRows.get(key);
-
-      if (row) {
-        toggleRowSelection(row);
-        newStoredSelectedRowsKeys.push(key);
-      }
-    });
-
-    storedSelectedRowsKeys = newStoredSelectedRowsKeys;
+  for (const key of keys) {
+    const row = rows.get(key);
+    if (row) toggleRowSelection(row, true);
   }
 });
 
 function manualToggleAllSelection() {
-  if (activeSelectionColumn.value) {
-    toggleAllSelection(activeSelectionColumn.value.selectable);
-    storedSelectedRowsKeys = [...selectedRows].map((row) => rowKeys.get(row));
-  }
+  const column = activeSelectionColumn.value;
+  if (column) toggleAllSelection(column.selectable);
 }
 
-function manualToggleRowSelection(row: DataType, value?: boolean) {
-  toggleRowSelection(row, value);
-  storedSelectedRowsKeys = [...selectedRows].map((row) => rowKeys.get(row));
-}
-
-function manualClearSelection() {
-  selectedRows.clear();
-  storedSelectedRowsKeys = [];
-}
-
+/** Remove this specific column even when sibling columns have come and gone. */
 function register(column: TableColumnApi | TableActionColumnApi) {
-  const index = columns.push(column);
-
+  columns.push(column);
   onScopeDispose(() => {
-    columns.splice(index, 1);
+    const index = columns.indexOf(column);
+    if (index >= 0) columns.splice(index, 1);
+    if (sortState.column === column) clearSort();
   });
 }
 
-const api = readonly({ register });
-provide(TABLE_API_KEY, api);
+provide(TABLE_API_KEY, { register });
 
 function getColumnByProp(prop: string) {
-  return columns.filter(isDefaultColumn).find((column) => column.prop === prop);
+  return columns.find((column): column is TableColumnApi => isDefaultColumn(column) && column.prop === prop);
 }
 
+if (props.defaultSort) {
+  const { prop, order } = props.defaultSort;
+  watch(
+    () => getColumnByProp(prop),
+    (column) => {
+      if (column) sortExplicitly(column, order);
+    },
+    { once: true }
+  );
+}
+
+/** Apply the requested order if the column is mounted. */
 function sort({ prop, order }: { prop: string; order: TableColumnSortOrder }) {
   const column = getColumnByProp(prop);
-
-  if (column) {
-    sortExplicitly(column, order);
-  }
+  if (column) sortExplicitly(column, order);
 }
 
 defineExpose({
-  /**
-   * used in multiple selection Table, clear user selection
-   * */
-  clearSelection: manualClearSelection,
-  /**
-   * used in multiple selection Table, toggle if a certain row is selected.
-   * With the second parameter, you can directly set if this row is selected
-   * */
-  toggleRowSelection: manualToggleRowSelection,
-  /**
-   * used in multiple selection Table, toggle the selected state of all rows
-   * */
+  clearSelection: () => selectedRows.clear(),
+  toggleRowSelection,
   toggleAllSelection: manualToggleAllSelection,
-  /**
-   * used in expandable Table or tree Table, toggle if a certain row is expanded.
-   * With the second parameter, you can directly set if this row is expanded or collapsed
-   * */
   toggleRowExpansion: toggleRowExpanded,
-  /**
-   * sort Table manually. Property prop is used to set sort column, property order is used to set sort order
-   * */
   sort,
-  /**
-   * clear sorting, restore data to the original order
-   * */
   clearSort,
-  /**
-   * used in single selection Table, set a certain row selected.
-   * If called without any parameter, it will clear selection.
-   * */
   setCurrentRow,
 });
-
-function getRowKey(row: DataType) {
-  if (typeof props.rowKey === 'string') {
-    if (props.rowKey.includes('.')) {
-      return row[props.rowKey];
-    }
-
-    let keys = props.rowKey.split('.');
-    let current: unknown = row;
-
-    for (let key of keys) {
-      if (isRecord(current) && key in current) {
-        current = current[key];
-      }
-    }
-
-    return current;
-  }
-
-  if (typeof props.rowKey === 'function') {
-    return props.rowKey(row);
-  }
-}
 
 function getStyleOrClass<T extends object | string>(prop: T | (() => T), args?: undefined): T | undefined;
 function getStyleOrClass<T extends object | string, S>(prop: T | ((args: S) => T), args: S): T | undefined;
@@ -469,33 +361,22 @@ function getStyleOrClass<T extends object | string, S>(prop: T | ((args: S) => T
 }
 
 function isRowSelectable(row: DataType, index: number) {
-  return !!(
-    activeSelectionColumn?.value &&
-    (!activeSelectionColumn.value.selectable || activeSelectionColumn.value.selectable(row, index))
-  );
+  const column = activeSelectionColumn.value;
+  return !!column && (!column.selectable || column.selectable(row, index));
 }
 
 function getTemplateRowKey(row: DataType, rowIndex: number): number | string | symbol {
-  const res = props.rowKey ? rowKeys.get(row) : rowIndex;
-  if (typeof res === 'string' || typeof res === 'number' || typeof res === 'symbol') {
-    return res;
-  }
-
-  return JSON.stringify(res);
+  const key = getRowKey(row) ?? rowIndex;
+  return typeof key === 'string' || typeof key === 'number' || typeof key === 'symbol' ? key : JSON.stringify(key);
 }
 
 function getSortIconStateClasses(column: TableColumnApi) {
-  let order = null;
-
-  if (column === sortState.column) {
-    order = sortState.order;
-  }
-
-  if (order !== null) {
-    return ['s-table__sort-icon_active', order === 'ascending' ? 's-table__sort-icon_asc' : 's-table__sort-icon_desc'];
-  }
-
-  return [getNextOrder(column, order) === 'ascending' ? 's-table__sort-icon_asc' : 's-table__sort-icon_desc'];
+  const order = column === sortState.column ? sortState.order : null;
+  const direction = order ?? getNextOrder(column, null);
+  return [
+    order && 's-table__sort-icon_active',
+    direction === 'ascending' ? 's-table__sort-icon_asc' : 's-table__sort-icon_desc',
+  ];
 }
 
 function handleSortClick(column: TableColumnApi) {
@@ -505,20 +386,16 @@ function handleSortClick(column: TableColumnApi) {
   emit('sort-change', payload);
 }
 
-function handleAllSelect() {
-  manualToggleAllSelection();
-  const selectedArray = [...selectedRows];
-  emit('select-all', selectedArray);
-  emit('change:selection', selectedArray);
-  emit('selection-change', selectedArray);
-}
+/** Publish both event names from the same selection snapshot. */
+function handleRowSelect(row?: DataType) {
+  if (row) toggleRowSelection(row);
+  else manualToggleAllSelection();
 
-function handleRowSelect(row: DataType) {
-  manualToggleRowSelection(row);
-  const selectedArray = [...selectedRows];
-  emit('select', selectedArray, row);
-  emit('change:selection', selectedArray);
-  emit('selection-change', selectedArray);
+  const selected = [...selectedRows];
+  if (row) emit('select', selected, row);
+  else emit('select-all', selected);
+  emit('change:selection', selected);
+  emit('selection-change', selected);
 }
 
 function handleRowExpand(row: DataType) {
@@ -537,78 +414,78 @@ function handleCellMouseEvent(ctx: {
   column: TableColumnApi | TableActionColumnApi;
   event: MouseEvent;
 }) {
-  if (!ctx.event.target) {
-    return;
-  }
+  const { column, event } = ctx;
+  if (!event.target) return;
 
   const rawRow = toRaw(ctx.row);
+  const cellArgs: TableCellEventData<DataType> = [rawRow, column, event.target, event];
+  const rowArgs: TableRowEventData<DataType> = [rawRow, column, event];
 
-  switch (ctx.event.type) {
+  switch (event.type) {
     case 'mouseleave': {
-      emit('mouse-leave:cell', rawRow, ctx.column, ctx.event.target, ctx.event);
-      emit('cell-mouse-leave', rawRow, ctx.column, ctx.event.target, ctx.event);
+      emit('mouse-leave:cell', ...cellArgs);
+      emit('cell-mouse-leave', ...cellArgs);
       break;
     }
     case 'mouseenter': {
-      emit('mouse-enter:cell', rawRow, ctx.column, ctx.event.target, ctx.event);
-      emit('cell-mouse-enter', rawRow, ctx.column, ctx.event.target, ctx.event);
+      emit('mouse-enter:cell', ...cellArgs);
+      emit('cell-mouse-enter', ...cellArgs);
       break;
     }
     case 'click': {
-      if (!isAdapted.value && isExpandColumn(ctx.column)) {
+      if (!isAdapted.value && isExpandColumn(column)) {
         handleRowExpand(rawRow);
         break;
       }
 
-      if (!isAdapted.value && isDetailsColumn(ctx.column)) {
+      if (!isAdapted.value && isDetailsColumn(column)) {
         handleRowDetails(rawRow);
         break;
       }
 
-      const oldCurrentRow = currentRow;
+      const oldCurrentRow = currentRow.value;
       setCurrentRow(rawRow);
 
-      emit('click:cell', rawRow, ctx.column, ctx.event.target, ctx.event);
-      emit('cell-click', rawRow, ctx.column, ctx.event.target, ctx.event);
-      emit('click:row', rawRow, ctx.column, ctx.event);
-      emit('row-click', rawRow, ctx.column, ctx.event);
-      emit('change:current', currentRow.value, oldCurrentRow.value);
-      emit('current-change', currentRow.value, oldCurrentRow.value);
+      emit('click:cell', ...cellArgs);
+      emit('cell-click', ...cellArgs);
+      emit('click:row', ...rowArgs);
+      emit('row-click', ...rowArgs);
+      emit('change:current', rawRow, oldCurrentRow);
+      emit('current-change', rawRow, oldCurrentRow);
       break;
     }
     case 'dblclick': {
-      emit('dblclick:cell', rawRow, ctx.column, ctx.event.target, ctx.event);
-      emit('cell-dblclick', rawRow, ctx.column, ctx.event.target, ctx.event);
-      emit('dblclick:row', rawRow, ctx.column, ctx.event);
-      emit('row-dblclick', rawRow, ctx.column, ctx.event);
+      emit('dblclick:cell', ...cellArgs);
+      emit('cell-dblclick', ...cellArgs);
+      emit('dblclick:row', ...rowArgs);
+      emit('row-dblclick', ...rowArgs);
       break;
     }
     case 'contextmenu': {
-      emit('contextmenu:row', rawRow, ctx.column, ctx.event);
-      emit('row-contextmenu', rawRow, ctx.column, ctx.event);
+      emit('contextmenu:row', ...rowArgs);
+      emit('row-contextmenu', ...rowArgs);
       break;
     }
   }
 }
 
 function handleHeaderMouseEvent(ctx: { column: TableColumnApi | TableActionColumnApi; event: MouseEvent }) {
-  if (!ctx.event.target) {
-    return;
-  }
+  const { column, event } = ctx;
+  if (!event.target) return;
 
-  switch (ctx.event.type) {
+  switch (event.type) {
     case 'click': {
-      if (!isAdapted.value && isDefaultColumn(ctx.column) && ctx.column.sortable) {
-        handleSortClick(ctx.column);
+      if (!isAdapted.value && isDefaultColumn(column) && column.sortable) {
+        handleSortClick(column);
       }
 
-      emit('click:header', ctx.column, ctx.event);
-      emit('header-click', ctx.column, ctx.event);
+      emit('click:header', column, event);
+      emit('header-click', column, event);
       break;
     }
     case 'contextmenu': {
-      emit('contextmenu:header', ctx.column, ctx.event);
-      emit('header-contextmenu', ctx.column, ctx.event);
+      emit('contextmenu:header', column, event);
+      emit('header-contextmenu', column, event);
       break;
     }
   }
@@ -675,7 +552,7 @@ const hasClickRowHandler = computed(
                 data-testid="table-header-selection-checkbox"
                 :disabled="!data.length"
                 :checked="isSomeSelected ? (isAllSelected ? true : 'mixed') : false"
-                @select="handleAllSelect()"
+                @select="handleRowSelect()"
               />
             </th>
           </tr>
@@ -696,7 +573,6 @@ const hasClickRowHandler = computed(
           :row="{ data: row, index: rowIndex }"
           :columns="columns"
           :active-expand-column="activeExpandColumn"
-          :active-selection-column="activeSelectionColumn"
           :expanded="expandedRows.has(row)"
           :selectable="isRowSelectable(row, rowIndex)"
           :selected="selectedRows.has(row)"
@@ -715,7 +591,7 @@ const hasClickRowHandler = computed(
               class="s-table__tr"
               :class="[
                 getStyleOrClass(rowClassName, { row, rowIndex }),
-                { 's-table__tr_current': highlightCurrentRow && isCurrentRow(row) },
+                { 's-table__tr_current': highlightCurrentRow && currentRow === toRaw(row) },
               ]"
               :style="getStyleOrClass(rowStyle, { row, rowIndex })"
               data-testid="table-row"

@@ -1,0 +1,71 @@
+{
+  "control: one quiet start": [],
+  "control: two quiet starts": [],
+  "reserved: book one millisecond into the interval": [
+    "order: Recorded before the line above",
+    "freeze: Observed before the protocol was frozen",
+    "reserved: Observation inside reserve"
+  ],
+  "reserved: book at its last millisecond": [
+    "reserved: Observation inside reserve"
+  ],
+  "reserved: book one millisecond after it": [],
+  "reserved: launch whose history reaches one close into it": [
+    "reserved: History overlaps reserve",
+    "order: Launch before its schedule"
+  ],
+  "reserved: the same observation, with no interval configured": [
+    "config: The reserved intervals do not cover the reserve of the program",
+    "reserved: Observation inside reserve"
+  ],
+  "reserved: launch that declares only two hours of history": [
+    "missing: History must begin 502 hours before the launch",
+    "order: Launch before its schedule"
+  ],
+  "score: 45 XOR gained by a start without one offer": [
+    "mismatch: Score of the challenger differs from its receipts"
+  ],
+  "score: only one of the two books": [
+    "missing: Start s1 is neither scored nor void"
+  ],
+  "starts: an approved start is never scored": [
+    "missing: Start s1 is neither scored nor void"
+  ],
+  "starts: a scheduled start is left out": [
+    "missing: Scheduled start 2 is absent or late",
+    "missing: Scheduled start 3 is absent"
+  ],
+  "chain: last start cut off the end": [
+    "tail: The file differs from its declared length or last line"
+  ],
+  "chain: one line removed from the middle": [
+    "chain: Broken link to the line before",
+    "missing: No hourly count for hour 3"
+  ],
+  "second pass: a start is given up halfway and the study goes on": [
+    "order: Only the last record may follow a start that ended with the study"
+  ],
+  "second pass: a purchase of hour 5 is written down in hour 201, after its sale is known": [
+    "late: offer recorded more than 30 seconds after the decision",
+    "late: Offer quoted on a book older than 30 seconds",
+    "late: The outcome was known before the offer was recorded"
+  ],
+  "control: a start is lost to a gap and the study goes on": [],
+  "control: one lot, quoted and settled in its hours": [],
+  "third pass: a sale of hour 205 is quoted on the book of hour 100": [
+    "late: Offer quoted on a book older than 30 seconds"
+  ],
+  "third pass: a sale of hour 10 is filled in hour 300, though an order lives 414 seconds": [
+    "late: Outcome after the end of the order life"
+  ],
+  "third pass: DAI is sold an hour before its purchase is filled": [
+    "order: The session sells DAI that it does not hold yet",
+    "late: Outcome after the end of the order life"
+  ],
+  "third pass: the same within one order life": [
+    "order: The session sells DAI that it does not hold yet"
+  ],
+  "third pass: the last start is called unfinished 29 hours after its horizon": [
+    "order: A start that reached its horizon must be scored"
+  ]
+}

@@ -10,8 +10,14 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div class="s-table-cell-default h-full flex flex-col justify-center px-16px" :title="tooltip">
-    <div class="s-table-cell-default__content" :class="{ 's-table-cell-default__content_has-tooltip': tooltip }">
+  <div
+    class="s-table-cell-default h-full flex flex-col justify-center px-16px"
+    :title="tooltip"
+  >
+    <div
+      class="s-table-cell-default__content"
+      :class="{ 's-table-cell-default__content_has-tooltip': tooltip }"
+    >
       <slot />
     </div>
   </div>

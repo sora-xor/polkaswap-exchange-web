@@ -12,6 +12,7 @@ const MAX_RECORD = 384 * 1024;
 const MAX_RECORDS = 512;
 const MAX_ARTIFACT = 2 * 1024 * 1024;
 const MAX_EVIDENCE = 64 * 1024 * 1024;
+const READ_BATCH = 4;
 const SHA = /^[a-f0-9]{64}$/;
 const ID = /^[a-zA-Z0-9_-]{1,96}$/;
 const EMPTY_SHA = digest(new Uint8Array());
@@ -325,19 +326,29 @@ export class AccumulationJournalStore {
     );
     const names = (await this.io.readdir(path.join(this.directory, 'records'))).sort();
     check(names.length === head.recordCount, 'incomplete-or-orphan-record');
+    for (let index = 0; index < names.length; index++)
+      check(names[index] === `${String(index + 1).padStart(6, '0')}.json`, 'record-sequence');
     const lines: Buffer[] = [];
     let previous: string | null = null,
       length = 0;
-    for (let index = 0; index < names.length; index++) {
-      check(names[index] === `${String(index + 1).padStart(6, '0')}.json`, 'record-sequence');
-      const bytes = await this.readFile(`records/${names[index]}`, MAX_RECORD);
-      length += bytes.length;
-      check(length <= MAX_JOURNAL, 'journal-bound');
-      const record = object(decode(bytes));
-      this.checkRecord(record, index + 1, previous);
-      await this.verifyReferences(record.evidence);
-      previous = digest(bytes);
-      lines.push(bytes);
+    // Drain the immutable reads before checking their chain in order. A single evidence
+    // queue per window bounds open files even when several records have many references.
+    for (let start = 0; start < names.length; start += READ_BATCH) {
+      const batch = names.slice(start, start + READ_BATCH);
+      const results = await Promise.allSettled(batch.map((name) => this.readFile(`records/${name}`, MAX_RECORD)));
+      const files: { name: string; sha256: string }[] = [];
+      for (const result of results) {
+        if (result.status === 'rejected') throw result.reason;
+        const bytes = result.value;
+        length += bytes.length;
+        check(length <= MAX_JOURNAL, 'journal-bound');
+        const record = object(decode(bytes));
+        this.checkRecord(record, lines.length + 1, previous);
+        files.push(...this.referenceFiles(record.evidence));
+        previous = digest(bytes);
+        lines.push(bytes);
+      }
+      await this.readEvidenceFiles(files);
     }
     const bytes = Buffer.concat(lines);
     check(previous === head.headSha256 && digest(bytes) === head.prefixSha256, 'prefix-mismatch');
@@ -377,10 +388,30 @@ export class AccumulationJournalStore {
     object(record.input);
     object(record.result);
   }
-  private async verifyReferences(raw: Json): Promise<void> {
+  /** Reread validated names in bounded batches. Drain all handles before propagating the first error in input order. */
+  private async readEvidenceFiles(files: readonly { name: string; sha256: string | null }[]): Promise<number> {
+    let total = 0;
+    for (let start = 0; start < files.length; start += READ_BATCH) {
+      const batch = files.slice(start, start + READ_BATCH);
+      const results = await Promise.allSettled(
+        batch.map(async ({ name, sha256 }) => {
+          const bytes = await this.readFile(`evidence/${name}`, MAX_ARTIFACT);
+          if (sha256 !== null) check(digest(bytes) === sha256, 'evidence-mismatch');
+          return bytes.length;
+        })
+      );
+      for (const result of results) {
+        if (result.status === 'rejected') throw result.reason;
+        total += result.value;
+      }
+    }
+    return total;
+  }
+  /** Validate each record independently. Repeated artifacts across records must be checked each time. */
+  private referenceFiles(raw: Json): { name: string; sha256: string }[] {
     check(Array.isArray(raw) && raw.length > 0 && raw.length <= 16, 'evidence-count');
     const ids = new Set<string>();
-    for (const value of raw) {
+    return raw.map((value) => {
       const ref = object(value);
       exactKeys(ref, ['purpose', 'artifactId', 'sha256']);
       check(
@@ -394,11 +425,8 @@ export class AccumulationJournalStore {
         'evidence-reference'
       );
       ids.add(ref.artifactId);
-      check(
-        digest(await this.readFile(`evidence/${ref.artifactId}.bytes`, MAX_ARTIFACT)) === ref.sha256,
-        'evidence-mismatch'
-      );
-    }
+      return { name: `${ref.artifactId}.bytes`, sha256: ref.sha256 };
+    });
   }
 
   /** Read the entire immutable prefix, verifying the caller-owned expected head. */
@@ -426,13 +454,13 @@ export class AccumulationJournalStore {
     this.busy = true;
     try {
       await this.readSnapshot();
-      let total = 0;
       const entries = await this.io.readdir(path.join(this.directory, 'evidence'));
       check(entries.length < 4096, 'artifact-count');
-      for (const name of entries) {
+      const files = entries.map((name) => {
         check(/^[a-zA-Z0-9_-]{1,96}\.bytes$/.test(name), 'artifact-name');
-        total += (await this.readFile(`evidence/${name}`, MAX_ARTIFACT)).length;
-      }
+        return { name, sha256: null };
+      });
+      const total = await this.readEvidenceFiles(files);
       check(total + retained.length <= MAX_EVIDENCE, 'evidence-total-bound');
       await this.writeExclusive(`evidence/${artifactId}.bytes`, retained);
       await this.syncDirectory(path.join(this.directory, 'evidence'));
@@ -461,7 +489,7 @@ export class AccumulationJournalStore {
     this.busy = true;
     try {
       const before = await this.readSnapshot();
-      await this.verifyReferences(record.evidence);
+      await this.readEvidenceFiles(this.referenceFiles(record.evidence));
       const prefix = Buffer.concat([Buffer.from(before.journalJsonl), bytes]);
       check(prefix.length <= MAX_JOURNAL, 'journal-bound');
       const next: AccumulationJournalHead = {

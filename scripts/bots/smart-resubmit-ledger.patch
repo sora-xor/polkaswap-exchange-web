@@ -1,0 +1,54 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -36,4 +36,6 @@
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+ import { nextOpening } from '@/../scripts/bots/smart-next-rule';
++import { resubmitSale } from '@/../scripts/bots/smart-resubmit-rule';
++import type { ResubmitMode } from '@/../scripts/bots/smart-resubmit-validation';
+ import { balanceSale, type BalanceEvent } from '@/../scripts/bots/smart-balance-rule';
+ import type { BalanceMode } from '@/../scripts/bots/smart-balance-validation';
+@@ -236,4 +238,5 @@
+   remainderMode?: RemainderMode;
+   balanceMode?: BalanceMode;
++  resubmitMode?: ResubmitMode;
+   observeBalance?: (event: BalanceEvent) => void;
+   observeRemainder?: (event: RemainderEvent) => void;
+@@ -1866,4 +1869,5 @@
+   const missedSales: { at: number; quotedAt: number; minimum: bigint }[] = [];
+   let waitedForLot = false;
++  let consideredRemainder = false;
+   let purchaseDelay = 0;
+   let lastReceipt = 0;
+@@ -2072,5 +2076,19 @@
+         })
+       : undefined;
+-    const wait = scenario?.replacementForkAt === undefined
++    // Only the first legal retry of the final balance can be deferred.
++    // The prior receipt and the original signed quote are both known here.
++    const resubmit = scenario?.resubmitMode && split && !split.canSplitAgain && !voluntarySplit &&
++      !consideredRemainder && !waitedForLot && missedSales.length === 1 && screen && state && state.lagMs > 0 &&
++      history && side === 'sell' && originalTarget !== undefined && input === tokens && fee === exact.sellFeeCodec &&
++      fee > 0n && budget - fees >= 2n * fee && expiresAt - at > 6 * HOUR_MS
++      ? resubmitSale(scenario.resubmitMode, {
++          ...book, at, lagMs: state.lagMs, held: input, minimum, target: originalTarget, available: budget - fees,
++          fee, failed: failedSinceSale, basis: costBasis, buyFee, original: split.original,
++          first: split.firstInput, proceeds: split.proceeds, maximum, ageMs: at - openedAt,
++          remainingMs: expiresAt - at, sellRate: capacityRate(exact.sellSwap), miss: missedSales[0],
++        }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1))
++      : undefined;
++    if (resubmit) consideredRemainder = true;
++    const wait = resubmit ? resubmit.wait : scenario?.replacementForkAt === undefined
+       ? calibration?.wait ?? false
+       : !!calibration && !waitedForLot && scenario.replacementForkAt === at;
+@@ -2078,4 +2096,5 @@
+       missedSales.length = 0;
+       waitedForLot = false;
++      consideredRemainder = false;
+     }
+     if (wait) {
+@@ -2085,4 +2104,5 @@
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }),
++      ...(resubmit && { resubmit }),
+       ...(balance && balance.at === at && side === 'sell' && { balance }),
+       ...(sizing && sizing.at === at && side === 'sell' && { sizing }),

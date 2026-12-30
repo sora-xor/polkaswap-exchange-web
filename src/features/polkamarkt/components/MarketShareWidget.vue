@@ -23,28 +23,37 @@
         <strong>{{ market.title }}</strong>
 
         <div class="market-share__outcomes">
-          <div class="market-share__outcome market-share__outcome--yes">
-            <span>{{ t('polkamarkt.outcomes.yes') }}</span>
-            <strong>{{ yesPercent }}</strong>
-            <small>{{ yesPrice }}</small>
-          </div>
-          <div class="market-share__outcome">
-            <span>{{ t('polkamarkt.outcomes.no') }}</span>
-            <strong>{{ noPercent }}</strong>
-            <small>{{ noPrice }}</small>
+          <div
+            v-for="side in outcomes"
+            :key="side.outcome"
+            class="market-share__outcome"
+            :data-polkamarkt-outcome="side.outcome"
+          >
+            <span>{{ side.label }}</span>
+            <strong>{{ side.percent }}</strong>
+            <small>{{ side.price }}</small>
           </div>
         </div>
 
         <div class="market-share__split" :aria-label="splitLabel">
-          <span class="market-share__split-yes" :style="{ width: yesSplitWidth }" />
-          <span class="market-share__split-no" :style="{ width: noSplitWidth }" />
+          <span
+            v-for="side in outcomes"
+            :key="side.outcome"
+            class="market-share__split-segment"
+            :data-polkamarkt-outcome="side.outcome"
+            :style="{ width: side.width }"
+          />
         </div>
 
         <div class="market-share__chart-header">
-          <span class="market-share__chart-pill market-share__chart-pill--yes">
-            {{ t('polkamarkt.outcomes.yes') }} {{ yesPercent }}
+          <span
+            v-for="side in outcomes"
+            :key="side.outcome"
+            class="market-share__chart-pill"
+            :data-polkamarkt-outcome="side.outcome"
+          >
+            {{ side.label }} {{ side.percent }}
           </span>
-          <span class="market-share__chart-pill"> {{ t('polkamarkt.outcomes.no') }} {{ noPercent }} </span>
         </div>
 
         <div class="market-share__chart" data-testid="market-share-chart">
@@ -64,31 +73,21 @@
               />
             </g>
             <path
-              v-if="chartPath"
+              v-for="line in series"
+              :key="line.outcome"
               class="market-share__chart-line"
-              data-testid="market-share-chart-line"
-              :d="chartPath"
-              fill="none"
-            />
-            <path
-              v-if="chartNoPath"
-              class="market-share__chart-line market-share__chart-line--no"
-              data-testid="market-share-chart-no-line"
-              :d="chartNoPath"
+              :data-polkamarkt-outcome="line.outcome"
+              :data-testid="line.outcome === 'YES' ? 'market-share-chart-line' : 'market-share-chart-no-line'"
+              :d="line.path"
               fill="none"
             />
             <circle
-              v-if="currentChartPoint"
+              v-for="line in series"
+              :key="line.outcome + '-dot'"
               class="market-share__chart-dot"
-              :cx="currentChartPoint.x"
-              :cy="currentChartPoint.y"
-              r="5"
-            />
-            <circle
-              v-if="currentNoChartPoint"
-              class="market-share__chart-dot market-share__chart-dot--no"
-              :cx="currentNoChartPoint.x"
-              :cy="currentNoChartPoint.y"
+              :data-polkamarkt-outcome="line.outcome"
+              :cx="line.current.x"
+              :cy="line.current.y"
               r="5"
             />
           </svg>
@@ -105,17 +104,9 @@
         </div>
 
         <dl>
-          <div>
-            <dt>{{ t('polkamarkt.metrics.liquidity') }}</dt>
-            <dd>{{ liquidity }}</dd>
-          </div>
-          <div>
-            <dt>{{ t('polkamarkt.metrics.volume') }}</dt>
-            <dd>{{ volume }}</dd>
-          </div>
-          <div>
-            <dt>{{ t('polkamarkt.metrics.closeBlock') }}</dt>
-            <dd>{{ closeBlock }}</dd>
+          <div v-for="metric in metrics" :key="metric.label">
+            <dt>{{ metric.label }}</dt>
+            <dd>{{ metric.value }}</dd>
           </div>
         </dl>
       </div>
@@ -125,56 +116,48 @@
       <button v-if="!compact" type="button" data-testid="market-share-copy" @click="copySnapshot">
         {{ copied ? t('polkamarkt.share.copied') : t('polkamarkt.share.copySummary') }}
       </button>
-      <button type="button" :disabled="sharing" data-testid="market-share-native" @click="shareImage">
+      <button type="button" :disabled="sharing" data-testid="market-share-native" @click="exportPng('share')">
         {{ sharing ? t('polkamarkt.share.preparing') : t('polkamarkt.share.shareImage') }}
       </button>
-      <button type="button" :disabled="sharing" data-testid="market-share-png" @click="downloadPng">
+      <button type="button" :disabled="sharing" data-testid="market-share-png" @click="exportPng('download')">
         {{ t('polkamarkt.share.downloadPng') }}
       </button>
       <a
-        :href="telegramUrl"
+        v-for="target in shareTargets"
+        :key="target"
+        :href="buildMarketShareUrl(target, snapshot, tradeLink)"
         target="_blank"
         rel="nofollow noopener noreferrer"
-        data-testid="market-share-telegram"
-        :aria-disabled="sharing ? 'true' : undefined"
-        @click.prevent="sharePlatform('telegram')"
+        :data-testid="`market-share-${target}`"
+        @click="shareStatus = ''"
       >
-        {{ t('social.telegram') }}
-      </a>
-      <a
-        :href="xUrl"
-        target="_blank"
-        rel="nofollow noopener noreferrer"
-        data-testid="market-share-x"
-        :aria-disabled="sharing ? 'true' : undefined"
-        @click.prevent="sharePlatform('x')"
-      >
-        {{ t('polkamarkt.share.x') }}
+        {{ t(`polkamarkt.share.${target}`) }}
       </a>
     </div>
     <p
       v-if="shareStatus"
-      :class="['market-share__status', `market-share__status--${shareStatusTone}`]"
+      :class="['market-share__status', `market-share__status--${shareStatus === 'imageFailed' ? 'error' : 'success'}`]"
       data-testid="market-share-status"
     >
-      {{ shareStatus }}
+      {{ t(`polkamarkt.share.${shareStatus}`) }}
     </p>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 import polkamarktLogoUrl from '@/assets/img/polkamarkt/pm_logo.svg?url';
 import { useTranslation } from '@/composables/useTranslation';
-import { POLKAMARKT_COLLATERAL_ASSET } from '../consts';
-import { formatMarketProbability, getMarketDisplayStatus, yesNoPricesFromProbability } from '../lib/markets';
+import { getMarketDisplayStatus } from '../lib/markets';
 import {
   buildMarketShareSnapshot,
   buildMarketShareText,
   buildMarketShareUrl,
   buildPolkamarktTradeLink,
+  formatMarketShareValues,
 } from '../lib/share';
+import '../outcomes.css';
 
 import type { MarketHistoryPoint, PolkamarktMarket } from '../types';
 
@@ -189,89 +172,42 @@ const props = defineProps<{
 const { t } = useTranslation();
 const copied = ref(false);
 const sharing = ref(false);
-const shareStatus = ref('');
-const shareStatusTone = ref<'success' | 'error'>('success');
+type ShareStatus = '' | 'imageShared' | 'imageDownloaded' | 'imageCopied' | 'imageFailed';
+const shareStatus = ref<ShareStatus>('');
+const shareTargets = ['telegram', 'x'] as const;
 
 const currentHref = computed(() => props.baseUrl ?? (typeof window === 'undefined' ? '' : window.location.href));
 const tradeLink = computed(() => (props.market ? buildPolkamarktTradeLink(props.market, currentHref.value) : ''));
-const prices = computed(() => yesNoPricesFromProbability(props.market?.probability));
 const marketStatus = computed(() => {
   const status = getMarketDisplayStatus(props.market, props.currentBlock);
   if (status?.toLowerCase() === 'closed') return t('polkamarkt.status.closed');
   if (status?.toLowerCase() === 'early report locked') return t('polkamarkt.status.earlyReportLocked');
   return status || t('polkamarkt.status.active');
 });
-const yesSplit = computed(() =>
-  Number.isFinite(props.market?.probability)
-    ? Math.max(0, Math.min(100, Math.round(props.market?.probability ?? 0)))
-    : undefined
-);
-const noSplit = computed(() => (yesSplit.value === undefined ? undefined : 100 - yesSplit.value));
-const yesSplitWidth = computed(() => `${yesSplit.value ?? 50}%`);
-const noSplitWidth = computed(() => `${noSplit.value ?? 50}%`);
 const snapshot = computed(() => (props.market ? buildMarketShareSnapshot(props.market, props.currentBlock) : ''));
-const shareText = computed(() =>
-  props.market ? buildMarketShareText(props.market, tradeLink.value, props.currentBlock) : ''
-);
-const telegramUrl = computed(() => buildMarketShareUrl('telegram', snapshot.value, tradeLink.value));
-const xUrl = computed(() => buildMarketShareUrl('x', snapshot.value, tradeLink.value));
 
 const SHARE_IMAGE_WIDTH = 1337;
 const SHARE_IMAGE_HEIGHT = 753;
+// The PNG always has a dark plot, regardless of the viewer's app theme.
+const SNAPSHOT_OUTCOME_COLORS = { YES: '#54df96', NO: '#ff7272' } as const;
 const CHART_WIDTH = 640;
 const CHART_HEIGHT = 180;
 const CHART_PADDING = 24;
 const chartGridValues = [25, 50, 75] as const;
-type PlatformShareTarget = 'telegram' | 'x';
-type NativeFileShareResult = 'shared' | 'aborted' | 'unsupported';
-
-const formatPrice = (value?: number): string =>
-  Number.isFinite(value)
-    ? `${(value ?? 0).toFixed(2)} ${POLKAMARKT_COLLATERAL_ASSET.symbol}`
-    : t('polkamarkt.notIndexed');
-const formatUsd = (value?: number): string =>
-  Number.isFinite(value)
-    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
-        value ?? 0
-      )
-    : t('polkamarkt.notIndexed');
-
-const yesPercent = computed(() =>
-  formatMarketProbability(props.market?.probability, false, t('polkamarkt.notIndexed'))
+const values = computed(() => formatMarketShareValues(props.market, t('polkamarkt.notIndexed')));
+const outcomes = computed(() =>
+  values.value.outcomes.map((side) => ({
+    ...side,
+    label: side.outcome === 'YES' ? t('polkamarkt.outcomes.yes') : t('polkamarkt.outcomes.no'),
+    color: SNAPSHOT_OUTCOME_COLORS[side.outcome],
+  }))
 );
-const noPercent = computed(() => formatMarketProbability(props.market?.probability, true, t('polkamarkt.notIndexed')));
-const yesPrice = computed(() => formatPrice(prices.value.yes));
-const noPrice = computed(() => formatPrice(prices.value.no));
-const liquidity = computed(() => formatUsd(props.market?.liquidity));
-const volume = computed(() => formatUsd(props.market?.volume));
-const closeBlock = computed(() =>
-  Number.isFinite(props.market?.closeBlock)
-    ? Number(props.market?.closeBlock).toLocaleString()
-    : t('polkamarkt.notIndexed')
-);
-const splitLabel = computed(
-  () => `${t('polkamarkt.outcomes.yes')} ${yesPercent.value}, ${t('polkamarkt.outcomes.no')} ${noPercent.value}`
-);
-const imageFileName = computed(
-  () => `polkamarkt-market-${props.market?.chainId ?? props.market?.id ?? 'snapshot'}.png`
-);
-
-const chartPoints = computed(() => {
-  const source =
-    props.history?.length && props.history.some((point) => Number.isFinite(point.probability))
-      ? props.history
-      : props.market?.probability === undefined
-        ? []
-        : [{ id: 'current', probability: props.market.probability }];
-
-  return [...source]
-    .filter((point) => Number.isFinite(point.probability))
-    .sort((left, right) => {
-      const timestampDiff = (left.timestamp ?? 0) - (right.timestamp ?? 0);
-      if (timestampDiff !== 0) return timestampDiff;
-      return String(left.id).localeCompare(String(right.id));
-    });
-});
+const splitLabel = computed(() => outcomes.value.map(({ label, percent }) => `${label} ${percent}`).join(', '));
+const metrics = computed(() => [
+  { label: t('polkamarkt.metrics.liquidity'), value: values.value.liquidity },
+  { label: t('polkamarkt.metrics.volume'), value: values.value.volume },
+  { label: t('polkamarkt.metrics.closeBlock'), value: values.value.closeBlock },
+]);
 
 const chartX = (index: number, count: number): number =>
   count <= 1 ? CHART_WIDTH - CHART_PADDING : CHART_PADDING + (index / (count - 1)) * (CHART_WIDTH - CHART_PADDING * 2);
@@ -287,25 +223,27 @@ const chartGridLabelStyle = (value: (typeof chartGridValues)[number]): Record<st
   top: chartPercent(chartY(value) - 6, CHART_HEIGHT),
 });
 
-const chartCoordinates = computed(() =>
-  chartPoints.value.map((point, index) => ({
-    x: chartX(index, chartPoints.value.length),
-    y: chartY(point.probability),
-    probability: point.probability,
-  }))
-);
+// The plot uses the same ordered observations and endpoints in the preview and exported image.
+const series = computed(() => {
+  const probabilities = (props.history ?? [])
+    .filter((point) => Number.isFinite(point.probability))
+    .sort((a, b) => (a.timestamp ?? 0) - (b.timestamp ?? 0) || String(a.id).localeCompare(String(b.id)))
+    .map((point) => point.probability);
+  const current = props.market?.probability;
+  if (!probabilities.length && current !== undefined && Number.isFinite(current)) probabilities.push(current);
+  if (!probabilities.length) return [];
 
-const chartNoCoordinates = computed(() =>
-  chartPoints.value.map((point, index) => ({
-    x: chartX(index, chartPoints.value.length),
-    y: chartY(100 - point.probability),
-    probability: 100 - point.probability,
-  }))
-);
+  return outcomes.value.map(({ outcome, color }) => {
+    const points = probabilities.map((probability, index) => ({
+      x: chartX(index, probabilities.length),
+      y: chartY(outcome === 'YES' ? probability : 100 - probability),
+    }));
+    return { outcome, color, points, current: points[points.length - 1], path: buildChartPath(points) };
+  });
+});
 
 /** Builds a compact SVG path for the indexed probability history line. */
 function buildChartPath(coordinates: Array<{ x: number; y: number }>): string {
-  if (!coordinates.length) return '';
   if (coordinates.length === 1) {
     const point = coordinates[0];
     return `M ${CHART_PADDING} ${point.y} L ${CHART_WIDTH - CHART_PADDING} ${point.y}`;
@@ -316,112 +254,39 @@ function buildChartPath(coordinates: Array<{ x: number; y: number }>): string {
     .join(' ');
 }
 
-const chartPath = computed(() => buildChartPath(chartCoordinates.value));
-const chartNoPath = computed(() => buildChartPath(chartNoCoordinates.value));
-const currentChartPoint = computed(() => chartCoordinates.value.at(-1));
-const currentNoChartPoint = computed(() => chartNoCoordinates.value.at(-1));
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
+onBeforeUnmount(() => clearTimeout(copyTimer));
 
-async function writeClipboard(text: string): Promise<void> {
-  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
-  if (typeof document === 'undefined') return;
-
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.setAttribute('readonly', 'true');
-  textarea.style.position = 'fixed';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand('copy');
-  document.body.removeChild(textarea);
-}
-
+/** Copy the text with the trade URL, including the fallback for browsers without Clipboard API support. */
 async function copySnapshot(): Promise<void> {
-  await writeClipboard(shareText.value);
+  if (!props.market) return;
+  const text = buildMarketShareText(props.market, tradeLink.value, props.currentBlock);
+  if (typeof navigator.clipboard?.writeText === 'function') {
+    await navigator.clipboard.writeText(text);
+  } else {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.readOnly = true;
+    textarea.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(textarea);
+    try {
+      textarea.select();
+      document.execCommand('copy');
+    } finally {
+      textarea.remove();
+    }
+  }
   copied.value = true;
-  window.setTimeout(() => {
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
     copied.value = false;
   }, 1_500);
 }
 
-function setShareStatus(message: string, tone: 'success' | 'error' = 'success'): void {
-  shareStatus.value = message;
-  shareStatusTone.value = tone;
-}
-
-async function runShareAction(action: () => Promise<void>): Promise<void> {
-  if (sharing.value) return;
-
-  sharing.value = true;
-  shareStatus.value = '';
-  try {
-    await action();
-  } catch {
-    setShareStatus(t('polkamarkt.share.imageFailed'), 'error');
-  } finally {
-    sharing.value = false;
-  }
-}
-
-function canShareFile(file: File): boolean {
-  if (typeof navigator === 'undefined') return false;
-
-  try {
-    return Boolean(navigator.canShare?.({ files: [file] }));
-  } catch {
-    return false;
-  }
-}
-
-function isShareAbort(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError';
-}
-
-async function tryNativeFileShare(file: File): Promise<NativeFileShareResult> {
-  if (typeof navigator === 'undefined' || !navigator.share || !props.market || !canShareFile(file))
-    return 'unsupported';
-
-  try {
-    await navigator.share({
-      title: props.market.title,
-      text: snapshot.value,
-      url: tradeLink.value,
-      files: [file],
-    });
-    return 'shared';
-  } catch (error) {
-    return isShareAbort(error) ? 'aborted' : 'unsupported';
-  }
-}
-
-async function writeImageClipboard(blob: Blob): Promise<boolean> {
-  if (typeof navigator === 'undefined' || !navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
-    return false;
-
-  try {
-    await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function prepareImageFallback(blob: Blob): Promise<void> {
-  if (await writeImageClipboard(blob)) {
-    setShareStatus(t('polkamarkt.share.imageCopied'));
-    return;
-  }
-
-  downloadBlob(blob);
-  setShareStatus(t('polkamarkt.share.imageDownloaded'));
-}
-
-function roundedRect(
+/** Fill a rounded panel on browsers with and without Canvas roundRect. */
+function fillPanel(
   context: CanvasRenderingContext2D,
+  color: string,
   x: number,
   y: number,
   width: number,
@@ -439,6 +304,8 @@ function roundedRect(
   context.lineTo(x, y + radius);
   context.quadraticCurveTo(x, y, x + radius, y);
   context.closePath();
+  context.fillStyle = color;
+  context.fill();
 }
 
 const SHARE_CARD_FONT = 'Sora, Arial, sans-serif';
@@ -508,64 +375,31 @@ function wrapCanvasText(context: CanvasRenderingContext2D, text: string, maxWidt
     }
 
     if (line) lines.push(line);
-    line = context.measureText(word).width > maxWidth ? truncateCanvasText(context, word, maxWidth) : word;
+    line = truncateCanvasText(context, word, maxWidth);
   }
 
   if (line) lines.push(line);
   return lines;
 }
 
-/** Draws wrapped canvas text without letting long market questions escape the share-card bounds. */
-function drawFittedWrappedText(
-  context: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  weight: number,
-  size: number,
-  minSize: number,
-  lineHeight: number,
-  maxLines: number
-): number {
-  let selectedSize = size;
-  let selectedLines: string[] = [];
-
-  for (let fontSize = size; fontSize >= minSize; fontSize -= 2) {
-    setCanvasFont(context, weight, fontSize);
-    const lines = wrapCanvasText(context, text, maxWidth);
-    selectedSize = fontSize;
-    selectedLines = lines;
-    if (lines.length <= maxLines) break;
+/** Keep the question inside the three-line area above the graph. Return the next text baseline. */
+function drawTitle(context: CanvasRenderingContext2D, title: string): number {
+  const width = 828;
+  let lines: string[] = [];
+  for (let size = 40; size >= 30; size -= 2) {
+    setCanvasFont(context, 800, size);
+    lines = wrapCanvasText(context, title, width);
+    if (lines.length <= 3) break;
   }
-
-  setCanvasFont(context, weight, selectedSize);
-  const visibleLines = selectedLines.slice(0, maxLines);
-  if (selectedLines.length > maxLines) {
-    visibleLines[maxLines - 1] = truncateCanvasText(
-      context,
-      [visibleLines[maxLines - 1], ...selectedLines.slice(maxLines)].join(' '),
-      maxWidth
-    );
-  }
-
-  visibleLines.forEach((line, index) => {
-    context.fillText(line, x, y + index * lineHeight);
-  });
-
-  return y + visibleLines.length * lineHeight;
-}
-
-function existingLogoElement(): HTMLImageElement | undefined {
-  if (typeof document === 'undefined') return undefined;
-  const image = document.querySelector<HTMLImageElement>('.market-share__logo');
-  return image?.complete && image.naturalWidth > 0 ? image : undefined;
+  if (lines.length > 3) lines.splice(2, lines.length, truncateCanvasText(context, lines.slice(2).join(' '), width));
+  lines.forEach((line, index) => context.fillText(line, 72, 218 + index * 44));
+  return 218 + lines.length * 44;
 }
 
 /** Loads the Polkamarkt SVG mark for the generated PNG while falling back to a drawn mark if unavailable. */
 function loadPolkamarktLogoImage(): Promise<HTMLImageElement | undefined> {
-  const existing = existingLogoElement();
-  if (existing) return Promise.resolve(existing);
+  const existing = document.querySelector<HTMLImageElement>('.market-share__logo');
+  if (existing?.complete && existing.naturalWidth > 0) return Promise.resolve(existing);
   if (typeof Image === 'undefined') return Promise.resolve(undefined);
   if (logoImagePromise) return logoImagePromise;
 
@@ -586,277 +420,181 @@ function loadPolkamarktLogoImage(): Promise<HTMLImageElement | undefined> {
   return logoImagePromise;
 }
 
-function drawLogoMark(
-  context: CanvasRenderingContext2D,
-  image: HTMLImageElement | undefined,
-  x: number,
-  y: number,
-  size: number
-): void {
-  context.fillStyle = '#f7edf4';
-  roundedRect(context, x, y, size, size, 26);
-  context.fill();
-
+/** Use the same brand mark as the preview or a text badge if the image failed to load. */
+function drawLogoMark(context: CanvasRenderingContext2D, image?: HTMLImageElement): void {
+  fillPanel(context, '#f7edf4', 72, 68, 86, 86, 26);
   if (image) {
-    const logoWidth = size - 14;
-    const logoHeight = logoWidth * (793 / 1133);
-    context.drawImage(image, x + 7, y + (size - logoHeight) / 2, logoWidth, logoHeight);
-    return;
+    const height = 72 * (793 / 1133);
+    context.drawImage(image, 79, 68 + (86 - height) / 2, 72, height);
+  } else {
+    fillPanel(context, '#e3242d', 88, 88, 54, 46, 16);
+    context.fillStyle = '#ffffff';
+    drawFittedText(context, 'PM', 100, 122, 30, 800, 22);
   }
-
-  context.fillStyle = '#e3242d';
-  roundedRect(context, x + 16, y + 20, size - 32, size - 40, 16);
-  context.fill();
-  context.fillStyle = '#ffffff';
-  drawFittedText(context, 'PM', x + 28, y + 54, size - 56, 800, 22, 16);
 }
 
-function drawCanvasLine(
-  context: CanvasRenderingContext2D,
-  coordinates: Array<{ x: number; y: number }>,
-  left: number,
-  top: number,
-  width: number,
-  height: number,
-  strokeStyle: string
-): void {
-  if (!coordinates.length) return;
-  context.strokeStyle = strokeStyle;
-  context.lineWidth = 7;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  context.beginPath();
-  coordinates.forEach((point, index) => {
-    const x = left + (point.x / CHART_WIDTH) * width;
-    const y = top + (point.y / CHART_HEIGHT) * height;
-    if (index === 0) context.moveTo(x, y);
-    else context.lineTo(x, y);
-  });
-  context.stroke();
-}
-
-function drawCanvasTrendChart(
-  context: CanvasRenderingContext2D,
-  left: number,
-  top: number,
-  width: number,
-  height: number
-): void {
-  context.fillStyle = '#2f104a';
-  roundedRect(context, left, top, width, height, 24);
-  context.fill();
-
+/** Draw the plot using the SVG coordinates, keeping YES on top where series cross. */
+function drawCanvasTrendChart(context: CanvasRenderingContext2D, top: number, lines: typeof series.value): void {
+  const left = 72;
+  const width = 828;
+  const height = 214;
+  fillPanel(context, '#2f104a', left, top, width, height, 24);
   context.strokeStyle = 'rgba(247, 237, 244, 0.18)';
   context.lineWidth = 2;
   context.fillStyle = '#d8c7d9';
   setCanvasFont(context, 700, 22);
-
+  context.setLineDash([6, 10]);
   for (const value of chartGridValues) {
     const y = top + ((100 - value) / 100) * height;
-    context.setLineDash([6, 10]);
     context.beginPath();
     context.moveTo(left + 28, y);
     context.lineTo(left + width - 86, y);
     context.stroke();
-    context.setLineDash([]);
     context.fillText(`${value}%`, left + width - 70, y + 7);
   }
-
-  drawCanvasLine(context, chartNoCoordinates.value, left + 20, top + 12, width - 100, height - 24, '#f7edf4');
-  drawCanvasLine(context, chartCoordinates.value, left + 20, top + 12, width - 100, height - 24, '#f8087b');
-
-  const currentYes = chartCoordinates.value.at(-1);
-  const currentNo = chartNoCoordinates.value.at(-1);
-  if (currentNo) {
-    context.fillStyle = '#f7edf4';
+  context.setLineDash([]);
+  context.lineWidth = 7;
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  const x = (point: number) => left + 20 + (point / CHART_WIDTH) * (width - 100);
+  const y = (point: number) => top + 12 + (point / CHART_HEIGHT) * (height - 24);
+  for (const { outcome, color, points, current } of [...lines].reverse()) {
+    context.strokeStyle = color;
     context.beginPath();
-    context.arc(
-      left + 20 + (currentNo.x / CHART_WIDTH) * (width - 100),
-      top + 12 + (currentNo.y / CHART_HEIGHT) * (height - 24),
-      10,
-      0,
-      Math.PI * 2
-    );
-    context.fill();
-  }
-  if (currentYes) {
-    context.fillStyle = '#f8087b';
+    points.forEach((point, index) => {
+      if (index === 0) context.moveTo(x(point.x), y(point.y));
+      else context.lineTo(x(point.x), y(point.y));
+    });
+    context.stroke();
+    context.fillStyle = color;
     context.beginPath();
-    context.arc(
-      left + 20 + (currentYes.x / CHART_WIDTH) * (width - 100),
-      top + 12 + (currentYes.y / CHART_HEIGHT) * (height - 24),
-      12,
-      0,
-      Math.PI * 2
-    );
+    context.arc(x(current.x), y(current.y), outcome === 'YES' ? 12 : 10, 0, Math.PI * 2);
     context.fill();
   }
 }
 
-function drawOutcomeCard(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  label: string,
-  percent: string,
-  price: string,
-  color: string
-): void {
-  context.fillStyle = color;
-  roundedRect(context, x, y, width, 112, 24);
-  context.fill();
+// Keep the image, text and filename tied to the same market while the logo and PNG load.
+const card = computed(() => {
+  const market = props.market;
+  if (!market) return;
+  return {
+    title: market.title,
+    category: `${market.category} · ${marketStatus.value}`,
+    kicker: t('polkamarkt.share.kicker').toUpperCase(),
+    filename: `polkamarkt-market-${market.chainId ?? market.id ?? 'snapshot'}.png`,
+    text: snapshot.value,
+    url: tradeLink.value,
+    outcomes: outcomes.value,
+    metrics: metrics.value,
+    series: series.value,
+  };
+});
+type ShareCard = NonNullable<typeof card.value>;
 
-  context.fillStyle = '#f7edf4';
-  drawFittedText(context, `${label} ${percent}`, x + 24, y + 48, width - 48, 800, 32, 20);
-  drawFittedText(context, price, x + 24, y + 84, width - 48, 700, 24, 16);
-}
-
-async function drawShareImage(context: CanvasRenderingContext2D): Promise<void> {
-  if (!props.market) return;
-  const logoImage = await loadPolkamarktLogoImage();
-
-  context.clearRect(0, 0, SHARE_IMAGE_WIDTH, SHARE_IMAGE_HEIGHT);
-  context.fillStyle = '#2f104a';
-  context.fillRect(0, 0, SHARE_IMAGE_WIDTH, SHARE_IMAGE_HEIGHT);
-
-  context.fillStyle = '#5a2d72';
-  roundedRect(context, 34, 34, SHARE_IMAGE_WIDTH - 68, SHARE_IMAGE_HEIGHT - 68, 36);
-  context.fill();
-
-  const brandX = 196;
-  drawLogoMark(context, logoImage, 72, 68, 86);
-
-  context.fillStyle = '#f7edf4';
-  drawFittedText(context, 'Polkamarkt', brandX, 98, 340, 800, 36, 24);
-  context.fillStyle = '#f8087b';
-  drawFittedText(context, t('polkamarkt.share.kicker').toUpperCase(), brandX, 132, 340, 800, 22, 16);
-
-  context.fillStyle = '#f7edf4';
-  const titleBottom = drawFittedWrappedText(context, props.market.title, 72, 218, 828, 800, 40, 30, 44, 3);
-
-  context.fillStyle = '#d8c7d9';
-  drawFittedText(context, `${props.market.category} · ${marketStatus.value}`, 72, titleBottom + 18, 828, 600, 24, 16);
-
-  const graphLabelY = Math.max(titleBottom + 58, 342);
-  const graphTop = graphLabelY + 18;
-  const graphLeft = 72;
-  const graphWidth = 828;
-  const graphHeight = 214;
-  context.fillStyle = '#d8c7d9';
-  drawFittedText(
-    context,
-    `${t('polkamarkt.outcomes.yes')} / ${t('polkamarkt.outcomes.no')}`,
-    graphLeft,
-    graphLabelY,
-    graphWidth,
-    700,
-    24,
-    16
-  );
-  drawCanvasTrendChart(context, graphLeft, graphTop, graphWidth, graphHeight);
-
-  const sideLeft = 940;
-  drawOutcomeCard(
-    context,
-    sideLeft,
-    176,
-    312,
-    t('polkamarkt.outcomes.yes'),
-    yesPercent.value,
-    yesPrice.value,
-    '#f8087b'
-  );
-  drawOutcomeCard(context, sideLeft, 312, 312, t('polkamarkt.outcomes.no'), noPercent.value, noPrice.value, '#704480');
-
-  context.fillStyle = '#3a1557';
-  roundedRect(context, sideLeft, 456, 312, 156, 22);
-  context.fill();
-  context.fillStyle = '#d8c7d9';
-  drawFittedText(context, t('polkamarkt.metrics.liquidity'), sideLeft + 24, 492, 132, 600, 21, 15);
-  drawFittedText(context, t('polkamarkt.metrics.volume'), sideLeft + 24, 536, 132, 600, 21, 15);
-  drawFittedText(context, t('polkamarkt.metrics.closeBlock'), sideLeft + 24, 580, 132, 600, 21, 15);
-  context.fillStyle = '#f7edf4';
-  drawFittedText(context, liquidity.value, sideLeft + 164, 492, 124, 800, 23, 15);
-  drawFittedText(context, volume.value, sideLeft + 164, 536, 124, 800, 23, 15);
-  drawFittedText(context, closeBlock.value, sideLeft + 164, 580, 124, 800, 23, 15);
-
-  context.fillStyle = '#f7edf4';
-  drawFittedText(context, tradeLink.value, 72, 696, 860, 700, 23, 15);
-}
-
-async function createPngBlob(): Promise<Blob> {
+/** Render the static card at the exact dimensions used by social previews. */
+async function createPng(data: ShareCard): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = SHARE_IMAGE_WIDTH;
   canvas.height = SHARE_IMAGE_HEIGHT;
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Unable to create Polkamarkt share image.');
+  const failed = new Error('Unable to create Polkamarkt share image.');
+  if (!context) throw failed;
 
-  await drawShareImage(context);
+  const logo = await loadPolkamarktLogoImage();
+  context.fillStyle = '#2f104a';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  fillPanel(context, '#5a2d72', 34, 34, canvas.width - 68, canvas.height - 68, 36);
+  drawLogoMark(context, logo);
 
-  return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error('Unable to create Polkamarkt share image.'));
-    }, 'image/png');
+  context.fillStyle = '#f7edf4';
+  drawFittedText(context, 'Polkamarkt', 196, 98, 340, 800, 36, 24);
+  context.fillStyle = '#f8087b';
+  drawFittedText(context, data.kicker, 196, 132, 340, 800, 22);
+  context.fillStyle = '#f7edf4';
+  const titleBottom = drawTitle(context, data.title);
+  context.fillStyle = '#d8c7d9';
+  drawFittedText(context, data.category, 72, titleBottom + 18, 828, 600, 24);
+  const graphLabelY = Math.max(titleBottom + 58, 342);
+  drawFittedText(context, data.outcomes.map((side) => side.label).join(' / '), 72, graphLabelY, 828, 700, 24);
+  drawCanvasTrendChart(context, graphLabelY + 18, data.series);
+
+  const sideLeft = 940;
+  for (const [index, side] of data.outcomes.entries()) {
+    const y = 176 + index * 136;
+    fillPanel(context, side.color, sideLeft, y, 312, 112, 24);
+    context.fillStyle = '#2f104a';
+    drawFittedText(context, `${side.label} ${side.percent}`, sideLeft + 24, y + 48, 264, 800, 32, 20);
+    drawFittedText(context, side.price, sideLeft + 24, y + 84, 264, 700, 24);
+  }
+  fillPanel(context, '#3a1557', sideLeft, 456, 312, 156, 22);
+  for (const [index, metric] of data.metrics.entries()) {
+    const y = 492 + index * 44;
+    context.fillStyle = '#d8c7d9';
+    drawFittedText(context, metric.label, sideLeft + 24, y, 132, 600, 21, 15);
+    context.fillStyle = '#f7edf4';
+    drawFittedText(context, metric.value, sideLeft + 164, y, 124, 800, 23, 15);
+  }
+  drawFittedText(context, data.url, 72, 696, 860, 700, 23, 15);
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(failed)), 'image/png');
   });
 }
 
-function createPngFile(blob: Blob): File {
-  return new File([blob], imageFileName.value, { type: 'image/png' });
-}
-
-function downloadBlob(blob: Blob): void {
-  const url = URL.createObjectURL(blob);
+/** An explicit download skips sharing and clipboard access. Always release the local URL. */
+function downloadPng(blob: Blob, filename: string): ShareStatus {
   const link = document.createElement('a');
-  link.href = url;
-  link.download = imageFileName.value;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  const url = URL.createObjectURL(blob);
+  try {
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    return 'imageDownloaded';
+  } finally {
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 }
 
-async function downloadPng(): Promise<void> {
-  await runShareAction(async () => {
-    const blob = await createPngBlob();
-    downloadBlob(blob);
-    setShareStatus(t('polkamarkt.share.imageDownloaded'));
-  });
-}
-
-function openPlatformShare(target: PlatformShareTarget): void {
-  const url = target === 'telegram' ? telegramUrl.value : xUrl.value;
-  window.open(url, '_blank', 'noopener,noreferrer');
-}
-
-async function sharePlatform(target: PlatformShareTarget): Promise<void> {
-  await runShareAction(async () => {
-    const blob = await createPngBlob();
-    const nativeResult = await tryNativeFileShare(createPngFile(blob));
-    if (nativeResult === 'shared') {
-      setShareStatus(t('polkamarkt.share.imageShared'));
-      return;
+/** Stop on user cancellation. Otherwise try the device, image clipboard, then a download. */
+async function sharePng(blob: Blob, data: ShareCard): Promise<ShareStatus> {
+  if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+    try {
+      const files = [new File([blob], data.filename, { type: 'image/png' })];
+      if (navigator.canShare({ files })) {
+        await navigator.share({ title: data.title, text: data.text, url: data.url, files });
+        return 'imageShared';
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return '';
     }
-    if (nativeResult === 'aborted') return;
-
-    await prepareImageFallback(blob);
-    openPlatformShare(target);
-  });
+  }
+  if (typeof navigator.clipboard?.write === 'function' && typeof ClipboardItem !== 'undefined') {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+      return 'imageCopied';
+    } catch {
+      // A denied clipboard permission still allows a download.
+    }
+  }
+  return downloadPng(blob, data.filename);
 }
 
-async function shareImage(): Promise<void> {
-  await runShareAction(async () => {
-    const blob = await createPngBlob();
-    const nativeResult = await tryNativeFileShare(createPngFile(blob));
-    if (nativeResult === 'shared') {
-      setShareStatus(t('polkamarkt.share.imageShared'));
-      return;
-    }
-    if (nativeResult === 'aborted') return;
-
-    await prepareImageFallback(blob);
-  });
+/** A single in-flight render serves both image actions. */
+async function exportPng(action: 'share' | 'download'): Promise<void> {
+  const data = card.value;
+  if (sharing.value || !data) return;
+  sharing.value = true;
+  shareStatus.value = '';
+  try {
+    const blob = await createPng(data);
+    shareStatus.value = action === 'share' ? await sharePng(blob, data) : downloadPng(blob, data.filename);
+  } catch {
+    shareStatus.value = 'imageFailed';
+  } finally {
+    sharing.value = false;
+  }
 }
 </script>
 
@@ -986,7 +724,6 @@ async function shareImage(): Promise<void> {
     span,
     small {
       display: block;
-      color: var(--s-color-base-content-secondary);
       font-size: var(--s-font-size-mini);
       font-weight: 600;
     }
@@ -994,14 +731,9 @@ async function shareImage(): Promise<void> {
     strong {
       display: block;
       margin-top: $inner-spacing-tiny;
-      color: var(--s-color-base-content-primary);
       font-size: var(--s-heading5-font-size);
       line-height: var(--s-line-height-small);
       overflow-wrap: anywhere;
-    }
-
-    &--yes strong {
-      color: var(--s-color-theme-accent);
     }
   }
 
@@ -1013,17 +745,9 @@ async function shareImage(): Promise<void> {
     background: var(--s-color-base-border-secondary);
   }
 
-  &__split-yes,
-  &__split-no {
+  &__split-segment {
     min-width: 0;
-  }
-
-  &__split-yes {
-    background: var(--s-color-theme-accent);
-  }
-
-  &__split-no {
-    background: var(--s-color-base-content-secondary);
+    background: currentColor;
   }
 
   &__chart-header {
@@ -1034,19 +758,13 @@ async function shareImage(): Promise<void> {
 
   &__chart-pill {
     min-width: 0;
-    border: 1px solid var(--s-color-base-border-secondary);
+    border: 1px solid currentColor;
     border-radius: var(--s-border-radius-mini);
-    color: var(--s-color-base-content-secondary);
     font-size: var(--s-font-size-mini);
     font-weight: 800;
     line-height: 28px;
     padding: 0 $inner-spacing-small;
     overflow-wrap: anywhere;
-
-    &--yes {
-      border-color: var(--s-color-theme-accent);
-      color: var(--s-color-theme-accent);
-    }
   }
 
   &__chart {
@@ -1084,25 +802,14 @@ async function shareImage(): Promise<void> {
   }
 
   &__chart-line {
-    stroke: var(--s-color-theme-accent);
+    stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 5;
-
-    &--no {
-      stroke: var(--s-color-base-content-secondary);
-      stroke-width: 4;
-    }
   }
 
   &__chart-dot {
-    fill: var(--s-color-theme-accent);
-    filter: drop-shadow(0 0 8px rgba(248, 8, 123, 0.36));
-
-    &--no {
-      fill: var(--s-color-base-content-secondary);
-      filter: none;
-    }
+    fill: currentColor;
   }
 
   &__actions {
@@ -1131,8 +838,7 @@ async function shareImage(): Promise<void> {
         color: var(--s-color-theme-accent);
       }
 
-      &:disabled,
-      &[aria-disabled='true'] {
+      &:disabled {
         cursor: progress;
         opacity: 0.62;
       }

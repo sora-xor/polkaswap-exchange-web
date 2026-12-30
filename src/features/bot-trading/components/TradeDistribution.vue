@@ -58,8 +58,7 @@
     </p>
     <div class="distribution-flow" data-testid="distribution-flow">
       <div>
-        <strong>{{ t('bots.tradeFlow.title') }}</strong
-        ><span>{{ flowStatus }}</span>
+        <strong>{{ t('bots.tradeFlow.title') }}</strong><span>{{ flowStatus }}</span>
       </div>
       <div class="flow-actions">
         <button
@@ -74,8 +73,9 @@
           :disabled="!insights.count || reducedMotion || paused || calculating"
           @click="toggleReplay"
         >
-          <span aria-hidden="true">{{ flowMode === 'replay' ? '↘' : '↻' }}</span
-          >{{ t(flowMode === 'replay' ? 'bots.tradeFlow.finish' : 'bots.tradeFlow.replay') }}
+          <span aria-hidden="true">{{ flowMode === 'replay' ? '↘' : '↻' }}</span>{{
+            t(flowMode === 'replay' ? 'bots.tradeFlow.finish' : 'bots.tradeFlow.replay')
+          }}
         </button>
       </div>
     </div>
@@ -231,8 +231,9 @@
           <strong>{{ gate.skippedHere }}</strong>
         </li>
         <li v-if="decisionSummary.unexplainedSkippedCount" data-testid="flow-skip-reason-unknown">
-          <span>{{ t('bots.tradeFlow.unknownReason') }}</span
-          ><strong>{{ decisionSummary.unexplainedSkippedCount }}</strong>
+          <span>{{ t('bots.tradeFlow.unknownReason') }}</span><strong>{{
+            decisionSummary.unexplainedSkippedCount
+          }}</strong>
         </li>
       </ul>
       <p>{{ t('bots.tradeFlow.reasonNote') }}</p>
@@ -268,22 +269,22 @@
       :aria-label="t(`bots.uxResults.view.${visibility}`)"
     >
       <div>
-        <span>{{ t('bots.insights.median') }}</span
-        ><strong :title="statistics.median ?? ''" :class="pnlClass(statistics.median)"
+        <span>{{ t('bots.insights.median') }}</span><strong
+          :title="statistics.median ?? ''"
+          :class="pnlClass(statistics.median)"
           >{{ formatPnl(statistics.median) }} <small>{{ symbol }}</small></strong
         >
       </div>
       <div>
-        <span>{{ t('bots.insights.middle50') }}</span
-        ><strong :title="`${statistics.q1 ?? '—'} → ${statistics.q3 ?? '—'}`"
+        <span>{{ t('bots.insights.middle50') }}</span><strong
+          :title="`${statistics.q1 ?? '—'} → ${statistics.q3 ?? '—'}`"
           ><span :class="pnlClass(statistics.q1)">{{ formatPnl(statistics.q1) }}</span> →
           <span :class="pnlClass(statistics.q3)">{{ formatPnl(statistics.q3) }}</span>
           <small>{{ symbol }}</small></strong
         >
       </div>
       <div>
-        <span>{{ t('bots.insights.observedPositive') }}</span
-        ><strong
+        <span>{{ t('bots.insights.observedPositive') }}</span><strong
           >{{ statistics.winRatePercent === null ? '—' : `${statistics.winRatePercent}%` }}
           <small>{{ statistics.profitCount }}/{{ statistics.count }}</small></strong
         >
@@ -358,8 +359,9 @@
       :aria-label="t('bots.decisionReview.follow')"
     >
       <header>
-        <strong>{{ t(`bots.decisionReview.status.${decisionKind(focusedTrade)}`) }}</strong
-        ><time>{{ formatDecisionTime(focusedTrade.signalTimestamp ?? focusedTrade.timestamp) }}</time>
+        <strong>{{ t(`bots.decisionReview.status.${decisionKind(focusedTrade)}`) }}</strong><time>{{
+          formatDecisionTime(focusedTrade.signalTimestamp ?? focusedTrade.timestamp)
+        }}</time>
       </header>
       <p v-if="focusedTrade.action">{{ t(`bots.decisionReview.action.${focusedTrade.action}`) }}</p>
       <p v-if="focusedTrade.reason" class="decision-reason" data-testid="decision-recorded-reason">
@@ -395,28 +397,31 @@
     <p :id="instructionsId" class="distribution-instructions" :class="{ 'sr-only': compact }">
       {{ t('bots.insights.binHint') }}
     </p>
-    <table class="sr-only" data-testid="distribution-bin-data">
-      <caption>
-        {{
-          t('bots.insights.title')
-        }}
-      </caption>
-      <tbody>
-        <tr
-          v-for="bin in insights.bins"
-          :key="bin.index"
-          :data-bin="bin.index"
-          :data-count="bin.count"
-          :data-selected-count="bin.selectedCount"
-          :data-excluded-count="bin.excludedCount"
-        >
-          <th>{{ binRange(bin) }}</th>
-          <td>{{ bin.count }}</td>
-          <td>{{ bin.selectedCount }}</td>
-          <td>{{ bin.excludedCount }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- A native table's intrinsic width can exceed 1px. Clip its wrapper so the table stays accessible. -->
+    <div class="sr-only">
+      <table data-testid="distribution-bin-data">
+        <caption>
+          {{
+            t('bots.insights.title')
+          }}
+        </caption>
+        <tbody>
+          <tr
+            v-for="bin in insights.bins"
+            :key="bin.index"
+            :data-bin="bin.index"
+            :data-count="bin.count"
+            :data-selected-count="bin.selectedCount"
+            :data-excluded-count="bin.excludedCount"
+          >
+            <th>{{ binRange(bin) }}</th>
+            <td>{{ bin.count }}</td>
+            <td>{{ bin.selectedCount }}</td>
+            <td>{{ bin.excludedCount }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <span class="sr-only" role="status" aria-live="polite">{{ description }}</span>
   </section>
 </template>

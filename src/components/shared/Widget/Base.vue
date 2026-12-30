@@ -50,11 +50,9 @@
 </template>
 
 <script lang="ts" setup>
-import isEqual from 'lodash/fp/isEqual';
-import { computed, getCurrentInstance, onBeforeUnmount, onMounted, provide, reactive, ref, useSlots } from 'vue';
+import { capitalize, computed, onBeforeUnmount, onMounted, provide, ref, useSlots } from 'vue';
 
 import type { Size } from '@/types/layout';
-import { capitalize as capitalizeUtil } from '@/utils';
 import { OVERLAY_TARGET_KEY } from '@/lib/soramitsu-ui/composables/overlayTarget';
 
 const props = withDefaults(
@@ -71,277 +69,162 @@ const props = withDefaults(
     pipDisabled?: boolean;
     onResize?: (id: string, size: Size) => void;
   }>(),
-  {
-    id: '',
-    primaryTitle: false,
-    title: '',
-    tooltip: '',
-    full: false,
-    delimeter: false,
-    extensive: false,
-    flat: false,
-    loading: false,
-    pipDisabled: false,
-    onResize: () => {},
-  }
+  { id: '' }
 );
 
 const slots = useSlots();
-const instance = getCurrentInstance();
-
-const container = ref<any>(null);
+const container = ref<{ $el: HTMLElement } | null>(null);
 const content = ref<HTMLElement | null>(null);
-
-const pipOpened = ref(false);
-const pipWindow = ref<Window | null>(null);
-const pipOverlayTarget = ref<HTMLElement | null>(null);
-
-const size = reactive<Size>({
-  width: 0,
-  height: 0,
-});
-
-const hasHeader = computed(() => Boolean(props.title) || Boolean(slots.title));
-const hasContent = computed(() => Boolean(slots.default));
+const hasHeader = computed(() => !!(props.title || slots.title));
+const hasContent = computed(() => !!slots.default);
 const shadow = computed(() => (props.flat ? 'never' : 'always'));
 
-const capitalize = capitalizeUtil;
+let contentObserver: ResizeObserver | undefined;
+let resizeFrame: number | undefined;
+let size: Size = { width: 0, height: 0 };
 
-provide(OVERLAY_TARGET_KEY, pipOverlayTarget);
-
-const isPipAvailable = computed(() => {
-  if (props.pipDisabled || pipOpened.value) return false;
-  if (typeof window === 'undefined') return false;
-  return 'documentPictureInPicture' in window;
-});
-
-let resizeAnimationFrame: number | null = null;
-
-const requestResizeFrame = (callback: FrameRequestCallback): number => {
-  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-    return window.requestAnimationFrame(callback);
-  }
-
-  return window.setTimeout(() => callback(Date.now()), 16);
-};
-
-const cancelResizeFrame = (frameId: number): void => {
-  if (typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
-    window.cancelAnimationFrame(frameId);
-    return;
-  }
-
-  window.clearTimeout(frameId);
-};
-
-const handleContentResize = (): void => {
-  if (resizeAnimationFrame !== null) return;
-
-  resizeAnimationFrame = requestResizeFrame(() => {
-    resizeAnimationFrame = null;
-    const currentSize = getRequiredWidgetSize();
-    if (!isEqual(currentSize)(size)) {
-      props.onResize?.(props.id, currentSize);
-      updateSize(currentSize);
-    }
-  });
-};
-
-let contentObserver: ResizeObserver | null = null;
-let mutationObserver: MutationObserver | null = null;
-
-function getElementSize(el?: Element | null): Size {
-  if (!el) {
-    return { width: 0, height: 0 };
-  }
-  const { width, height } = el.getBoundingClientRect();
-  return {
-    width: Math.floor(width),
-    height: Math.floor(height),
-  };
-}
-
-function isElement(value: unknown): value is Element {
-  return typeof Element !== 'undefined' && value instanceof Element;
-}
-
-function resolveContainerElement(): Element | undefined {
-  const el = container.value;
-  const candidate = el?.$el ?? el ?? instance?.proxy?.$el;
-  return isElement(candidate) ? candidate : undefined;
-}
-
-function getWidgetSize(): Size {
-  return getElementSize(resolveContainerElement());
-}
-
+/** Measure the children before rounding so a fractional footer cannot force another grid row. */
 function getRequiredWidgetSize(): Size {
-  const widgetSize = getWidgetSize();
-  const containerEl = resolveContainerElement() as HTMLElement | undefined;
-  const contentEl = content.value;
+  const root = container.value?.$el;
+  if (!root) return size;
 
-  if (!containerEl || !contentEl) return widgetSize;
+  const rect = root.getBoundingClientRect();
+  const width = Math.floor(rect.width);
+  const body = content.value;
+  if (!body) return { width, height: Math.floor(rect.height) };
 
-  const containerRect = containerEl.getBoundingClientRect();
-  const contentRect = contentEl.getBoundingClientRect();
-  const contentOffsetTop = Math.max(0, contentRect.top - containerRect.top);
-  const intrinsicContentHeight = Array.from(contentEl.children).reduce((height, child) => {
-    const childEl = child as HTMLElement;
-    const childRect = childEl.getBoundingClientRect();
-    const childOffsetTop = Math.max(0, childRect.top - contentRect.top);
-    const childHeight = Math.max(Math.ceil(childRect.height), childEl.scrollHeight);
-    return Math.max(height, Math.ceil(childOffsetTop + childHeight));
-  }, 0);
-  const resolvedContentHeight = intrinsicContentHeight || Math.ceil(contentEl.scrollHeight);
-  const requiredHeight = Math.ceil(contentOffsetTop + resolvedContentHeight);
+  const top = body.getBoundingClientRect().top;
+  let height = 0;
+  for (const child of body.children) {
+    const bounds = child.getBoundingClientRect();
+    // scrollHeight is integer-rounded even when a flex child fits exactly.
+    const extent =
+      child.scrollHeight > child.clientHeight ? Math.max(bounds.height, child.scrollHeight) : bounds.height;
+    height = Math.max(height, Math.max(0, bounds.top - top) + extent);
+  }
+  const required = Math.max(0, top - rect.top) + (height || body.scrollHeight);
+  return { width, height: Math.max(1, Math.round(required)) };
+}
 
-  return {
-    width: widgetSize.width,
-    height: Math.max(1, requiredHeight),
+/** Coalesce all child observations into a single measurement before the next paint. */
+function handleContentResize(): void {
+  if (resizeFrame !== undefined) return;
+
+  const measure = () => {
+    resizeFrame = undefined;
+    const next = getRequiredWidgetSize();
+    if (next.width === size.width && next.height === size.height) return;
+    size = next;
+    props.onResize?.(props.id, next);
   };
+  resizeFrame = window.requestAnimationFrame?.(measure) ?? window.setTimeout(measure, 16);
 }
 
-function updateSize(newSize: Size): void {
-  size.width = newSize.width;
-  size.height = newSize.height;
-}
+type PictureInPictureAPI = { requestWindow(options: Size): Promise<Window> };
+const pictureInPicture =
+  typeof window === 'undefined'
+    ? undefined
+    : (window as Window & { documentPictureInPicture?: PictureInPictureAPI }).documentPictureInPicture;
+const pipOverlayTarget = ref<HTMLElement | null>(null);
+provide(OVERLAY_TARGET_KEY, pipOverlayTarget);
+const pipOpened = computed(() => !!pipOverlayTarget.value);
+const isPipAvailable = computed(() => !!pictureInPicture && !props.pipDisabled && !pipOpened.value);
+let pipWindow: Window | null = null;
+let opening = false;
+let originalParent: Node | null = null;
+let headObserver: MutationObserver | undefined;
 
-function createContentObserver(): void {
-  if (!hasContent.value || typeof ResizeObserver === 'undefined') return;
-
-  destroyContentObserver();
-  contentObserver = new ResizeObserver(() => handleContentResize());
-  if (content.value) {
-    contentObserver.observe(content.value);
-    Array.from(content.value.children).forEach((child) => {
-      contentObserver?.observe(child);
-    });
-  }
-}
-
-function destroyContentObserver(): void {
-  contentObserver?.disconnect();
-  contentObserver = null;
-}
-
-function createMutationObserver(): void {
-  if (typeof MutationObserver === 'undefined') return;
-
-  destroyMutationObserver();
-  const config: MutationObserverInit = { childList: true };
-
-  mutationObserver = new MutationObserver((mutationList) => {
-    const pip = pipWindow.value;
-    if (!pip) return;
-
-    mutationList.forEach((mutation) => {
-      Array.from(mutation.addedNodes).forEach((node) => {
-        pip.document.head.appendChild(node.cloneNode(true));
-      });
-    });
-  });
-
-  mutationObserver.observe(document.head, config);
-}
-
-function destroyMutationObserver(): void {
-  mutationObserver?.disconnect();
-  mutationObserver = null;
-}
-
+/** Restore the card on both native pagehide and explicit close, including component teardown. */
 function closePip(): void {
-  if (pipOpened.value && pipWindow.value) {
-    pipOverlayTarget.value = null;
-    destroyMutationObserver();
-    pipWindow.value.close();
-    pipOpened.value = false;
-    pipWindow.value = null;
-  }
+  const pip = pipWindow;
+  if (!pip) return;
+  pipWindow = null;
+  pipOverlayTarget.value = null;
+  headObserver?.disconnect();
+  headObserver = undefined;
+  const root = container.value?.$el;
+  if (root && originalParent) originalParent.appendChild(root);
+  originalParent = null;
+  pip.close();
 }
 
+/** Move the live card, its styles and overlay target into a separate browser window. */
 async function openPip(): Promise<void> {
-  if (!isPipAvailable.value) return;
+  const root = container.value?.$el;
+  if (!root || opening || !isPipAvailable.value || !pictureInPicture?.requestWindow) return;
 
+  opening = true;
   try {
-    const rootElement = instance?.proxy?.$el as HTMLElement | undefined;
-    if (!rootElement) return;
-
-    const requestWindow = (window as any).documentPictureInPicture?.requestWindow?.bind(
-      (window as any).documentPictureInPicture
-    );
-    if (!requestWindow) return;
-
-    const pip: Window = await requestWindow({
-      width: rootElement.clientWidth,
-      height: rootElement.clientHeight,
-    });
-
-    pipOpened.value = true;
-    pipWindow.value = pip;
-
-    const originalParent = rootElement.parentNode as HTMLElement | null;
-
-    const allStyles = Array.from(document.styleSheets)
-      .map((styleSheet) => {
-        try {
-          return Array.from(styleSheet.cssRules ?? [])
-            .map((rule) => rule.cssText)
-            .join('\n');
-        } catch {
-          // Accessing cssRules can throw a SecurityError for cross-origin stylesheets.
-          return '';
-        }
-      })
-      .join('\n');
-    const style = pip.document.createElement('style');
-    style.textContent = allStyles;
-    pip.document.head.appendChild(style);
-
-    const pipHtml = pip.document.documentElement;
-    const originalHtml = document.documentElement;
-    Array.from(originalHtml.attributes).forEach((attribute) => {
-      pipHtml.setAttribute(attribute.nodeName, attribute.nodeValue ?? '');
-    });
-
-    const overlayTarget = pip.document.createElement('div');
-    overlayTarget.setAttribute('data-widget-pip-overlay-root', '');
-
-    pip.document.body.appendChild(rootElement);
-    pip.document.body.appendChild(overlayTarget);
-    pipOverlayTarget.value = overlayTarget;
-    createMutationObserver();
-
-    pip.addEventListener('pagehide', () => {
-      closePip();
-      if (originalParent) {
-        originalParent.appendChild(rootElement);
+    const pip = await pictureInPicture.requestWindow({ width: root.clientWidth, height: root.clientHeight });
+    if (!container.value) {
+      pip.close();
+      return;
+    }
+    pipWindow = pip;
+    originalParent = root.parentNode;
+    const doc = pip.document;
+    const style = doc.createElement('style');
+    style.textContent = Array.from(document.styleSheets, (sheet) => {
+      try {
+        return Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n');
+      } catch {
+        // Cross-origin stylesheets may disallow reading cssRules.
+        return '';
       }
-    });
+    }).join('\n');
+    doc.head.appendChild(style);
+
+    for (const { name, value } of document.documentElement.attributes) {
+      doc.documentElement.setAttribute(name, value);
+    }
+    const overlay = doc.createElement('div');
+    overlay.setAttribute('data-widget-pip-overlay-root', '');
+    doc.body.append(root, overlay);
+    pipOverlayTarget.value = overlay;
+
+    if (typeof MutationObserver !== 'undefined') {
+      headObserver = new MutationObserver((mutations) => {
+        for (const { addedNodes } of mutations) {
+          for (const node of addedNodes) doc.head.appendChild(node.cloneNode(true));
+        }
+      });
+      headObserver.observe(document.head, { childList: true });
+    }
+    pip.addEventListener(
+      'pagehide',
+      () => {
+        if (pip === pipWindow) closePip();
+      },
+      { once: true }
+    );
   } catch (error) {
+    closePip();
     console.error('Error during PiP handling:', error);
+  } finally {
+    opening = false;
   }
 }
 
 onMounted(() => {
-  createContentObserver();
-  updateSize(getRequiredWidgetSize());
+  if (content.value && typeof ResizeObserver !== 'undefined') {
+    contentObserver = new ResizeObserver(handleContentResize);
+    contentObserver.observe(content.value);
+    for (const child of content.value.children) contentObserver.observe(child);
+  }
+  // With cached fonts, the first measurement can also be the last.
+  handleContentResize();
 });
 
 onBeforeUnmount(() => {
-  destroyContentObserver();
-  destroyMutationObserver();
-  if (resizeAnimationFrame !== null) {
-    cancelResizeFrame(resizeAnimationFrame);
-    resizeAnimationFrame = null;
+  contentObserver?.disconnect();
+  if (resizeFrame !== undefined) {
+    if (window.cancelAnimationFrame) window.cancelAnimationFrame(resizeFrame);
+    else window.clearTimeout(resizeFrame);
   }
   closePip();
 });
 
-defineExpose({
-  openPip,
-  closePip,
-  pipOpened,
-});
+defineExpose({ openPip, closePip, pipOpened });
 </script>
 
 <style lang="scss">
@@ -404,16 +287,11 @@ $left: $inner-spacing-medium;
 
   &.flat {
     border: 1px solid var(--s-color-base-border-secondary);
-
-    &.s-border-radius-small {
-      border-radius: unset;
-    }
   }
 
-  &.pip {
-    &.s-border-radius-small {
-      border-radius: unset;
-    }
+  &.flat.s-border-radius-small,
+  &.pip.s-border-radius-small {
+    border-radius: unset;
   }
 
   &-block {

@@ -1,0 +1,55 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -36,6 +36,6 @@
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+ import { nextOpening } from '@/../scripts/bots/smart-next-rule';
+-import { relapseSale } from '@/../scripts/bots/smart-relapse-rule';
+-import type { RelapseMode } from '@/../scripts/bots/smart-relapse-validation';
++import { revisitSale } from '@/../scripts/bots/smart-revisit-rule';
++import type { RevisitMode } from '@/../scripts/bots/smart-revisit-validation';
+ import { screenOpening, partialPlan, type UnwindMode } from '@/../scripts/bots/smart-unwind-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+@@ -229,5 +229,7 @@
+   unwindMode?: UnwindMode;
+   sizingMode?: SizingMode;
+-  relapseMode?: RelapseMode;
++  revisitMode?: RevisitMode;
++  /** Independent post-score fork. Zero signs all retries, otherwise skip only this eligible timestamp. */
++  revisitForkAt?: number;
+   /** Offline paired forks only. Override the first eligible decision and resume the normal policy. */
+   firstTiming?: 'now' | 'hour';
+@@ -1988,5 +1990,5 @@
+       if (side === 'sell') {
+         failedSinceSale += fee;
+-        if (scenario?.relapseMode) missedSales.push({ at: timestamp, quotedAt, minimum });
++        if (scenario?.revisitMode) missedSales.push({ at: timestamp, quotedAt, minimum });
+       }
+       failedFills.push({
+@@ -2042,14 +2044,16 @@
+         Math.min(24, Math.floor((expiresAt - HOUR_MS - at) / HOUR_MS)))
+       : undefined;
+-    const calibration = scenario?.relapseMode && missedSales.length > 0 && screen && state && state.lagMs > 0 && history &&
++    const calibration = scenario?.revisitMode && missedSales.length > 0 && screen && state && state.lagMs > 0 && history &&
+       !protectedExit && side === 'sell' && originalTarget !== undefined && minimum > basis + fee &&
+       input === tokens && fee === exact.sellFeeCodec && fee > 0n && budget - fees >= 2n * fee &&
+       expiresAt - at > 6 * HOUR_MS
+-      ? relapseSale(scenario.relapseMode, {
++      ? revisitSale(scenario.revisitMode, {
+           ...book, held: input, minimum, target: originalTarget, basis, fee,
+           available: budget - fees, sellRate: capacityRate(exact.sellSwap), lagMs: state.lagMs,
+-        }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1), waitedForLot, missedSales, at)
++        }, market.xorReserves.slice(i - 502, i + 1), market.tokenReserves.slice(i - 502, i + 1), waitedForLot, missedSales, at, expiresAt)
+       : undefined;
+-    const wait = calibration?.wait ?? false;
++    const wait = scenario?.revisitForkAt === undefined
++      ? calibration?.wait ?? false
++      : !!calibration && !waitedForLot && scenario.revisitForkAt === at;
+     if (side === 'buy') {
+       missedSales.length = 0;
+@@ -2425,5 +2429,5 @@
+             } else {
+               const decision = screen ? screenOpening(choice.opening, xs, trailing, terms) : choice.opening;
+-              opening = scenario?.relapseMode && scenario.relapseMode !== 'relapseScreen' && screen && !history && fees === 0n
++              opening = scenario?.revisitMode && scenario.revisitMode !== 'revisitScreen' && screen && !history && fees === 0n
+                 ? nextOpening('next', decision, xs, trailing, terms)
+                 : decision;

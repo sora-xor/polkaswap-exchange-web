@@ -1,0 +1,285 @@
+{
+ "stale quote: a sale of hour 205 is quoted on the book of hour 100": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0.004444215415669
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0.004444215415669
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "late settlement: an order of hour 10 is filled in hour 300": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0.009999770971225
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0.009999770971225
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "sale signed before its purchase was filled": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0.004444215415669
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0.004444215415669
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "void gap after 25 missed hours, study goes on": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0,
+     null,
+     0
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0,
+     null,
+     0
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0,
+     null,
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0,
+     null,
+     0
+    ]
+   ]
+  ]
+ },
+ "void ended halfway, study goes on": [
+  "order: Only the last record may follow a start that ended with the study",
+  "missing: An ended study needs its last record"
+ ],
+ "void ended, back-dated and written 30 h later, after the start is over": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "refused 29 s after the launch": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "refused 31 s after the launch": [
+  "late: Refusal recorded more than 30 seconds after the launch"
+ ],
+ "24 hours counted late as missed": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "old attack: purchase of hour 5 written down in hour 201": [
+  "late: offer recorded more than 30 seconds after the decision",
+  "late: The outcome was known before the offer was recorded"
+ ],
+ "lying clock: the same records with false recording times": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0.004444215415669
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0.004444215415669
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "one wallet buys 100 XOR at once": {
+  "accepted": true,
+  "streams": [
+   [
+    "hourly/comparator",
+    [
+     0.109999770971225
+    ]
+   ],
+   [
+    "hourly/cash",
+    [
+     0.109999770971225
+    ]
+   ],
+   [
+    "persistent/comparator",
+    [
+     0
+    ]
+   ],
+   [
+    "persistent/cash",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "verdict: 399 starts of +1 and one lost": "continue",
+ "verdict: 398 starts of +1": "better",
+ "verdict: three lost starts": "continue"
+}

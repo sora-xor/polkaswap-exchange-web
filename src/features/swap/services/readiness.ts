@@ -16,11 +16,28 @@ export type SwapBlockReason =
   | 'reviewChanged';
 export type SwapReadiness = { ready: true } | { ready: false; reason: SwapBlockReason; retryable: boolean };
 
-/** A failed DEX check is inconclusive unless another check positively verifies a route. */
-export function resolveSwapPathStatus(results: PromiseSettledResult<boolean>[]): SwapPathStatus {
-  if (results.some((result) => result.status === 'fulfilled' && result.value)) return 'available';
-  if (!results.length || results.some((result) => result.status === 'rejected')) return 'error';
-  return 'unavailable';
+/**
+ * One DEX can verify a route immediately. Only unanimous negative replies prove its absence.
+ * The caller bounds the group with a single timeout in case a check never settles.
+ */
+export function resolveSwapPathStatus(checks: readonly Promise<boolean>[]): Promise<SwapPathStatus> {
+  if (!checks.length) return Promise.resolve('error');
+  return new Promise((resolve) => {
+    let remaining = checks.length;
+    let failed = false;
+
+    /** Keep observing all failures even after another DEX has verified the route. */
+    function settle(available?: boolean) {
+      if (available === true) {
+        resolve('available');
+        return;
+      }
+      if (available !== false) failed = true;
+      if (--remaining === 0) resolve(failed ? 'error' : 'unavailable');
+    }
+
+    for (const check of checks) void check.then(settle, () => settle());
+  });
 }
 
 /** Derives the same blocking reason for the form and its review dialog. */

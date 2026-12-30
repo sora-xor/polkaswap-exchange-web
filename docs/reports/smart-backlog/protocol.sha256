@@ -1,0 +1,5 @@
+3a3dee11c4d0d423745d6e8ff773ea4ead5e96df43ee93bbf3c589e7a4b61e0b  docs/reports/smart-backlog/protocol.md
+d267e8777b7916e1cd3feef007074cb5fb70063bd8d9392dd89a6b6ae57aaa13  docs/reports/smart-queue/evidence.sha256
+00368bc25b3a4ad327c4db3b9f0384e91ac6cf606fa27ca7c0a3a104dc8822b3  docs/reports/smart-queue/replay.ndjson.gz
+9262236dadba92fe4a22924a7c5b199f21313e61ac3123bcc57f58c118239755  scripts/bots/smart-backlog-model.ts
+79dc42a26c2e573beb107350af7ab781b37ba4311fe0fc0ea33979fe19171b8c  scripts/bots/smart-backlog-study.ts

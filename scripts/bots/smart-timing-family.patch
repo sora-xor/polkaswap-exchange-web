@@ -1,0 +1,111 @@
+--- a/smart-recovery-validation.ts
++++ b/smart-recovery-validation.ts
+@@ -1,10 +1,9 @@
+ /**
+- * Development-only sensitivity for timingValidation(csv). All earlier decisions
++ * Supplementary component analysis for timingFamily(supplied). All earlier decisions
+  * were designed on reused history. Neither the selector nor the sign flips can
+  * turn their results into independent evidence or authorize a release.
+  */
+ import assert from 'node:assert/strict';
+-import { readFileSync } from 'node:fs';
+ import { fromCodec, toCodec } from '@/features/bot-trading/amounts';
+ 
+ // Bind the frozen settings and exact codecs without importing any market fixtures.
+@@ -26,7 +25,11 @@
+ const previous = [
+   'cadence', 'opportunity', 'continuation', 'speed', 'opening', 'opening/loss', 'trapped', 'recovery', 'anchor',
+ ] as const;
+-const trials = [...previous, 'timing'] as const;
++const components = [
++  'nativeNow', 'nativeBoth', 'anchorNow', 'anchorBoth', 'costNone', 'costNow', 'costBoth', 'ruleNone', 'ruleNow',
++] as const;
++const family = ['timing', ...components] as const;
++const trials = [...previous, ...family] as const;
+ const scenarios = [
+   'direct',
+   'delay',
+@@ -161,7 +164,7 @@
+   }
+   const summarize = (rows: typeof folds) =>
+     scenarios.map((scenario) => {
+-      const score = (policy: 'v22' | 'timing' | 'selected') => {
++      const score = (policy: Policy | 'selected') => {
+         const values = rows.map(
+           ({ index, selected }) => outcomes[policy === 'selected' ? selected : policy][scenario][index]
+         );
+@@ -174,7 +177,10 @@
+           worstDrawdownBps: Math.max(...values.map((v) => Number(v.drawdownBps))),
+         };
+       };
+-      return { scenario, v22: score('v22'), timing: score('timing'), selected: score('selected') };
++      return {
++        scenario, v22: score('v22'), selected: score('selected'),
++        ...Object.fromEntries(family.map((arm) => [arm, score(arm)])),
++      };
+     });
+   assert(folds.length >= 4);
+   return {
+@@ -209,6 +215,7 @@
+   }
+   const vectors = new Map<string, { d: bigint[]; norm: bigint; score: bigint }>();
+   const targets: {
++    trial: Trial;
+     scenario: Scenario;
+     metric: Metric;
+     column: { score: bigint };
+@@ -235,8 +242,9 @@
+           score: d.reduce((s, v) => s + v, 0n),
+         };
+         vectors.set(key, column);
+-        if (trial === 'timing')
++        if (family.some((arm) => arm === trial))
+           targets.push({
++            trial,
+             scenario,
+             metric,
+             column,
+@@ -273,29 +281,26 @@
+     blockSizes: blocks.map((b) => b.length),
+     assignments,
+     distinctVectors: vectors.size,
+-    timing: targets.map(({ scenario, metric, active, raw, adjusted }) => ({
+-      scenario,
+-      metric,
+-      nonzeroBlocks: active,
+-      raw: raw / assignments,
+-      familyMax: adjusted / assignments,
+-    })),
++    ...Object.fromEntries(family.map((arm) => [
++      arm,
++      targets.filter((t) => t.trial === arm).map(({ scenario, metric, active, raw, adjusted }) => ({
++        scenario,
++        metric,
++        nonzeroBlocks: active,
++        raw: raw / assignments,
++        familyMax: adjusted / assignments,
++      })),
++    ])),
+   };
+ }
+ 
+-/** Pair timing with all archived comparators before applying any sensitivity check. */
+-export function timingValidation(csv: string, supplied?: Readonly<Record<(typeof previous)[number], string>>) {
+-  const current = parse(csv, 'timing');
++/** Use the same timing controls for the complete archived and supplementary menu. */
++export function timingFamily(supplied: Readonly<Record<Trial, string>>) {
++  const current = parse(supplied.timing, 'timing');
+   const outcomes = { v22: current.baseline, timing: current.treatments } as Record<Policy, Outcomes>;
+   const profiles = new Map<string, Trial[]>();
+   for (const trial of trials) {
+-    const data =
+-      trial === 'timing'
+-        ? current
+-        : parse(
+-            supplied ? supplied[trial] : readFileSync('docs/reports/smart-' + trial + '/grants.csv', 'utf8'),
+-            trial
+-          );
++    const data = trial === 'timing' ? current : parse(supplied[trial], trial);
+     assert.deepEqual(data.controls, current.controls, 'Different v22 controls for ' + trial);
+     outcomes[trial] = data.treatments;
+     const names = profiles.get(data.profile) ?? [];

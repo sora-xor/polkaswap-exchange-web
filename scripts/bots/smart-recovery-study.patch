@@ -1,0 +1,93 @@
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -12,7 +12,8 @@
+ import fourth from '@/../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
+ import type { OpportunityReplay } from '@/../scripts/bots/smart-opportunity-ledger';
+ import type { OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
+-import { trappedMetrics } from '@/../scripts/bots/smart-trapped-metrics';
++import { inventoryMetrics } from '@/../scripts/bots/smart-recovery-inventory';
++import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { executionResult } from '@/../scripts/bots/smart-execution';
+ import { executionBootstrap, executionMetrics, type ExecutionRow } from '@/../scripts/bots/smart-execution-metrics';
+ import { smartIntrahour } from '@/../scripts/bots/smart-intrahour';
+@@ -99,7 +100,7 @@
+ 
+ /** Each arm triggers the failure at its own first eligible sale, never another policy's date. */
+ function collect(run: OpportunityReplay, data: ReturnType<typeof history>) {
+-  const durations: string[] = [];
++  const durations: { startUtc: string; phase: number; scenario: string; arm: string; metrics: ReturnType<typeof inventoryMetrics> }[] = [];
+   const rows: RecordRow[] = [];
+   const { panels, rates, pools } = data;
+   const strategy = validationCandidate('smart-v22');
+@@ -136,11 +137,18 @@
+             fillSlippageBps: haircut,
+           };
+           const last = PRIOR + HOURS;
++          let firstVeto: { at: number; forecast: RecoveryForecast } | undefined;
++          let vetoes = 0;
++          const observeRecovery = (at: number, forecast: RecoveryForecast) => {
++            if (!forecast.veto) return;
++            firstVeto ??= { at, forecast };
++            vetoes++;
++          };
+           const replay = opportunity
+             ? run(window, strategy, PRIOR, last, rates, undefined, {
+                 ...options,
+                 opportunity,
+-                ...(events && { observeOpportunity: (event: OpportunityEvent) => events.push(event) }),
++                ...(events && { observeRecovery, observeOpportunity: (event: OpportunityEvent) => events.push(event) }),
+               })
+             : replayQuantCandidate(window, strategy, PRIOR, last, rates, undefined, options);
+           if (trace && !opportunity) {
+@@ -164,16 +172,14 @@
+               scenario,
+               arm,
+               events,
++              ...(vetoes && { vetoes, firstVeto }),
+               fills: replay.fills,
+               failed: replay.failedFills,
+               heldDai: outcome(replay).heldDai,
+             });
+           }
+-          if (labels.has(scenario) || scenario.startsWith('quote')) {
+-            const d = trappedMetrics(replay, startMs + HOURS * HOUR);
+-            durations.push([new Date(startMs).toISOString(), phase, scenario, arm, d.episodes, d.unresolved,
+-              d.exposedMs, d.blockedMs, d.partialMs, d.longestMs].join(','));
+-          }
++          durations.push({ startUtc: new Date(startMs).toISOString(), phase, scenario, arm,
++            metrics: inventoryMetrics(replay, startMs + HOURS * HOUR) });
+           return executionResult(replay);
+         };
+         const row = {
+@@ -202,7 +208,14 @@
+         for (const [i, scenario] of depthNames.entries()) {
+           const depth = i + 10;
+           const already = ({ 14: 'thin', 25: 'quarter', 50: 'half', 100: 'direct' } as Record<number, string>)[depth];
+-          if (already) rows.push({ ...local.get(already)!, scenario });
++          if (already) {
++            rows.push({ ...local.get(already)!, scenario });
++            if (check.rejection === undefined) {
++              const matches = durations.filter(r=>r.startUtc===new Date(startMs).toISOString() && r.scenario===already);
++              assert.equal(matches.length,2);
++              durations.push(...matches.map(r=>({...r,scenario})));
++            }
++          }
+           else record(scenario, depth);
+         }
+         if (panel === 'recent')
+@@ -335,11 +348,12 @@
+ }
+ 
+ /** Return the paired rows and traces for the caller to verify before writing any results. */
+-export function runOpportunityStudy(run: OpportunityReplay, previous: OpportunityReplay) {
++export function runOpportunityStudy(run: OpportunityReplay, previous: OpportunityReplay, opening: OpportunityReplay) {
+   const data = history();
+   const { rows, traces, durations } = collect(run, data);
+   const prior = collect(previous, data);
++  const best = collect(opening, data);
+   const csv = exportRows(rows);
+   const { rates, quarterSha256, hourly } = data;
+-  return { csv, traces, durations, priorCsv: exportRows(prior.rows), priorDurations: prior.durations, summary: { rates, quarterSha256, hourly, ...summarize(rows) } };
+-}
++  return { csv, traces, durations, openingCsv: exportRows(best.rows), openingDurations: best.durations, priorCsv: exportRows(prior.rows), priorDurations: prior.durations, summary: { rates, quarterSha256, hourly, ...summarize(rows) } };
++}

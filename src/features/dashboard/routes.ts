@@ -1,9 +1,7 @@
 import { loadAsyncImportWithRetry } from '@/shared/ui/async';
+import { DashboardPageNames } from './consts';
 
 import type { RouteRecordRaw } from 'vue-router';
-
-const DASHBOARD_ASSET_OWNER_ROUTE_NAME = 'AssetOwner';
-const DASHBOARD_ASSET_OWNER_DETAILS_ROUTE_NAME = 'AssetOwnerDetails';
 
 export const dashboardRoutes: RouteRecordRaw[] = [
   {
@@ -12,12 +10,12 @@ export const dashboardRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: '',
-        name: DASHBOARD_ASSET_OWNER_ROUTE_NAME,
+        name: DashboardPageNames.AssetOwner,
         component: () => loadAsyncImportWithRetry(() => import('./pages/AssetOwnerPage.vue')),
       },
       {
         path: ':asset',
-        name: DASHBOARD_ASSET_OWNER_DETAILS_ROUTE_NAME,
+        name: DashboardPageNames.AssetOwnerDetails,
         component: () => loadAsyncImportWithRetry(() => import('./pages/AssetOwnerDetailsPage.vue')),
         meta: {
           requiresAuth: true,

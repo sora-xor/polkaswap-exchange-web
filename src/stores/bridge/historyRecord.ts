@@ -1,4 +1,4 @@
-import type { IBridgeTransaction } from '@sora-substrate/sdk';
+import type { IBridgeTransaction } from '@/lib/substrate/sdk';
 
 import type { BridgeHistoryState } from '@/stores/bridge/types';
 import type { Nullable } from '@/types/common';
@@ -100,10 +100,10 @@ export const buildBridgeHistoryRecord = (
       return buffer;
     }
 
-    const transaction = { ...buffer[duplicateKey], ...item };
+    const transaction = Object.assign({}, buffer[duplicateKey], item);
 
     delete buffer[duplicateKey];
-    buffer[transaction.id] = transaction;
+    buffer[item.id] = transaction;
 
     return buffer;
   }, {});

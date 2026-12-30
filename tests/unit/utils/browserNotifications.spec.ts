@@ -39,15 +39,34 @@ describe('browser notification utilities', () => {
     expect(getBrowserNotificationPermission()).toBe('default');
   });
 
-  it('does not show the prompt overlay or request again when permission is already granted', async () => {
-    const requestPermission = vi.fn();
+  it.each(['granted', 'denied'] as const)(
+    'skips the prompt and overlay when permission is already %s',
+    async (permission) => {
+      const requestPermission = vi.fn();
+      const setPromptVisibility = vi.fn();
+      installNotificationMock(permission, requestPermission);
+
+      await expect(requestBrowserNotificationPermission(setPromptVisibility)).resolves.toBe(permission);
+
+      expect(requestPermission).not.toHaveBeenCalled();
+      expect(setPromptVisibility).not.toHaveBeenCalled();
+    }
+  );
+
+  it('clears the overlay and checks the live permission if the request rejects', async () => {
     const setPromptVisibility = vi.fn();
-    installNotificationMock('granted', requestPermission);
+    const pending = Promise.withResolvers<NotificationPermission>();
+    installNotificationMock(
+      'default',
+      vi.fn(() => pending.promise)
+    );
 
-    await expect(requestBrowserNotificationPermission(setPromptVisibility)).resolves.toBe('granted');
+    const result = requestBrowserNotificationPermission(setPromptVisibility);
+    installNotificationMock('denied');
+    pending.reject(new Error('Permission request failed'));
 
-    expect(requestPermission).not.toHaveBeenCalled();
-    expect(setPromptVisibility).not.toHaveBeenCalled();
+    await expect(result).resolves.toBe('denied');
+    expect(setPromptVisibility.mock.calls).toEqual([[true], [false]]);
   });
 
   it('shows the prompt overlay only while requesting default permission', async () => {

@@ -9,8 +9,8 @@ import type { StakingState } from '@/stores/staking/types';
 import { useWalletStore } from '@/stores/wallet';
 
 import type { Nullable } from '@/types/common';
-import type { NumberLike } from '@sora-substrate/math';
-import type { CodecString } from '@sora-substrate/sdk';
+import type { NumberLike } from '@/lib/substrate/math';
+import type { CodecString } from '@/lib/substrate/sdk';
 import type {
   AccountStakingLedger,
   ActiveEra,
@@ -20,7 +20,7 @@ import type {
   StashNominatorsInfo,
   ValidatorInfo,
   ValidatorInfoFull,
-} from '@sora-substrate/sdk/build/staking/types';
+} from '@/lib/substrate/sdk/staking/types';
 import type { Subscription } from 'rxjs';
 
 const buildInitialState = (): StakingState => ({
@@ -45,6 +45,7 @@ const buildInitialState = (): StakingState => ({
   currentEraTotalStake: null,
   currentEraTotalStakeUpdates: null,
   stakingInfo: null,
+  bondSubmitted: false,
   controller: null,
   controllerUpdates: null,
   payee: null,
@@ -55,13 +56,16 @@ const buildInitialState = (): StakingState => ({
   accountLedgerUpdates: null,
 });
 
-const unsubscribe = (subscription: Nullable<Subscription>): null => {
+const unsubscribe = (subscription: Nullable<Pick<Subscription, 'unsubscribe'>>): null => {
   subscription?.unsubscribe();
   return null;
 };
 
 type StakingRequestKey =
   | 'stakingInfo'
+  | 'minNominatorBond'
+  | 'unbondPeriod'
+  | 'validatorsInfo'
   | 'pendingRewards'
   | 'activeEra'
   | 'currentEra'
@@ -180,6 +184,7 @@ export const useStakingStore = defineStore('staking-legacy', {
       this.resetNominationsUpdates();
       this.resetAccountLedgerUpdates();
       this.stakingInfo = null;
+      this.bondSubmitted = false;
       this.pendingRewards = null;
       this.controller = null;
       this.payee = null;
@@ -197,7 +202,7 @@ export const useStakingStore = defineStore('staking-legacy', {
     setShowValidatorsFilterDialog(value: boolean): void {
       this.showValidatorsFilterDialog = value;
     },
-    setValidatorsType(value: ValidatorsListMode): void {
+    setValidatorsType(value: ValidatorsListMode.RECOMMENDED | ValidatorsListMode.SELECT): void {
       this.newStakeValidatorsMode = value;
     },
     setWannabeValidators(validators: ValidatorInfo[]): void {
@@ -228,6 +233,8 @@ export const useStakingStore = defineStore('staking-legacy', {
     resetActiveEraUpdates(): void {
       invalidateRequest(this, 'activeEra');
       this.activeEraUpdates = unsubscribe(this.activeEraUpdates);
+      this.activeEra = null;
+      this.activeEraStart = null;
     },
     setCurrentEra(value: number): void {
       this.currentEra = value;
@@ -235,6 +242,8 @@ export const useStakingStore = defineStore('staking-legacy', {
     resetCurrentEraUpdates(): void {
       invalidateRequest(this, 'currentEra');
       this.currentEraUpdates = unsubscribe(this.currentEraUpdates);
+      this.currentEra = null;
+      this.totalNominators = null;
     },
     setCurrentEraTotalStake(value: string): void {
       this.currentEraTotalStake = value;
@@ -242,6 +251,7 @@ export const useStakingStore = defineStore('staking-legacy', {
     resetCurrentEraTotalStakeUpdates(): void {
       invalidateRequest(this, 'currentEraTotalStake');
       this.currentEraTotalStakeUpdates = unsubscribe(this.currentEraTotalStakeUpdates);
+      this.currentEraTotalStake = null;
     },
     setMaxNominations(value: Nullable<number>): void {
       this.maxNominations = value;
@@ -274,7 +284,14 @@ export const useStakingStore = defineStore('staking-legacy', {
       this.nominationsUpdates = unsubscribe(this.nominationsUpdates);
     },
     setAccountLedger(value: Nullable<AccountStakingLedger>): void {
+      const removed = this.accountLedger !== null && value === null;
       this.accountLedger = value;
+      if (value) this.bondSubmitted = false;
+      // Only a live removal invalidates the snapshot. An initial null may precede the first bond.
+      if (removed) {
+        this.stakingInfo = null;
+        void this.getStakingInfo().catch(() => undefined);
+      }
     },
     resetAccountLedgerUpdates(): void {
       invalidateRequest(this, 'accountLedger');
@@ -290,46 +307,52 @@ export const useStakingStore = defineStore('staking-legacy', {
 
       await this.getStakingInfo();
     },
-    async getNominateNetworkFee(): Promise<CodecString> {
-      if (!(await waitForStakingApiReady())) return ZeroStringValue as CodecString;
+    async getNominateNetworkFee(): Promise<Nullable<CodecString>> {
+      if (!(await waitForStakingApiReady())) return null;
 
       return await api.staking.getNominateNetworkFee({
         validators: this.selectedValidators.map((validator) => validator.address),
       });
     },
     async bondAndNominate(): Promise<void> {
+      const isCurrent = ownRequest(this, 'stakingInfo');
       if (!(await waitForStakingApiReady())) {
         throw new Error(StakingApiNotReadyError);
       }
+      if (!isCurrent()) throw new Error('Staking account changed');
 
       const controller = this.controller || this.stash;
 
       if (!this.payee) throw new Error('Payee is not set');
 
       const selectedValidators = this.selectedValidators.map((validator) => validator.address);
+      const amount = this.stakeAmount;
+      const payee = this.payee;
 
       await api.staking.bondAndNominate({
         controller,
-        value: this.stakeAmount,
-        payee: this.payee,
+        value: amount,
+        payee,
         validators: selectedValidators,
       });
 
+      if (!isCurrent()) return;
+      this.bondSubmitted = !this.accountLedger;
       this.setStakingInfo({
         myValidators: selectedValidators,
-        payee: this.payee,
+        payee,
         controller,
         redeemAmount: ZeroStringValue,
-        activeStake: this.stakeAmount,
-        totalStake: this.stakeAmount,
+        activeStake: amount,
+        totalStake: amount,
         unbond: {
           unlocking: [],
           sum: ZeroStringValue,
         },
       } as MyStakingInfo);
     },
-    async getBondAndNominateNetworkFee(): Promise<CodecString> {
-      if (!(await waitForStakingApiReady())) return ZeroStringValue as CodecString;
+    async getBondAndNominateNetworkFee(): Promise<Nullable<CodecString>> {
+      if (!(await waitForStakingApiReady())) return null;
 
       const controller = this.controller || this.stash;
 
@@ -364,8 +387,8 @@ export const useStakingStore = defineStore('staking-legacy', {
       }
       await api.staking.payout(args);
     },
-    async getPayoutNetworkFee(args: { payouts: Payouts; payee?: string }): Promise<CodecString> {
-      if (!(await waitForStakingApiReady())) return ZeroStringValue as CodecString;
+    async getPayoutNetworkFee(args: { payouts: Payouts; payee?: string }): Promise<Nullable<CodecString>> {
+      if (!(await waitForStakingApiReady())) return null;
 
       return await api.staking.getPayoutNetworkFee(args);
     },
@@ -375,19 +398,24 @@ export const useStakingStore = defineStore('staking-legacy', {
       const stash = this.stash;
       if (!(await waitForStakingApiReady()) || !isCurrent()) return;
 
+      // The SDK returns an empty position for invalid input. Never offer a new bond for it.
+      if (!api.validateAddress(stash)) return;
       const value = await api.staking.getMyStakingInfo(stash);
       if (isCurrent()) this.setStakingInfo(value);
     },
     async getValidatorsInfo(): Promise<void> {
+      const isCurrent = ownRequest(this, 'validatorsInfo', false);
+      this.setValidatorsInfo([]);
       const indexedValidators = await getValidatorsInfoFromIndexer();
+      if (!isCurrent()) return;
       if (indexedValidators?.length) {
         this.setValidatorsInfo(indexedValidators);
         return;
       }
 
-      if (!(await waitForStakingApiReady())) return;
-
-      this.setValidatorsInfo(await api.staking.getValidatorsInfo());
+      if (!(await waitForStakingApiReady()) || !isCurrent()) return;
+      const validators = await api.staking.getValidatorsInfo();
+      if (isCurrent()) this.setValidatorsInfo(validators);
     },
     /** Refreshes the selected account without accepting a previous account's response. */
     async getPendingRewards(): Promise<void> {
@@ -399,13 +427,16 @@ export const useStakingStore = defineStore('staking-legacy', {
       if (isCurrent()) this.setPendingRewards(value);
     },
     async getMinNominatorBond(): Promise<void> {
-      if (!(await waitForStakingApiReady())) return;
-
-      this.setMinNominatorBond(await api.staking.getMinNominatorBond());
+      const isCurrent = ownRequest(this, 'minNominatorBond', false);
+      this.minNominatorBond = null;
+      if (!(await waitForStakingApiReady()) || !isCurrent()) return;
+      const minimum = await api.staking.getMinNominatorBond();
+      if (isCurrent()) this.setMinNominatorBond(minimum);
     },
     async getUnbondPeriod(): Promise<void> {
-      if (!(await waitForStakingApiReady())) return;
-
+      const isCurrent = ownRequest(this, 'unbondPeriod', false);
+      this.unbondPeriod = null;
+      if (!(await waitForStakingApiReady()) || !isCurrent()) return;
       this.setUnbondPeriod(api.staking.getUnbondPeriod());
     },
     async getMaxNominations(): Promise<void> {
@@ -532,7 +563,13 @@ export const useStakingStore = defineStore('staking-legacy', {
       if (!(await waitForStakingApiReady()) || !isCurrent()) return;
 
       const payload = await subscribeWithInitialValue(api.staking.getAccountLedgerObservable(stash), (value) => {
-        if (isCurrent()) this.setAccountLedger(value);
+        if (!isCurrent()) return;
+        // This query is controller-keyed. A different stash's funds never belong in this position.
+        if (value && value.stash !== stash && api.formatAddress(value.stash) !== api.formatAddress(stash)) {
+          this.setAccountLedger(null);
+          return;
+        }
+        this.setAccountLedger(value);
       });
       if (!payload) return;
       if (!isCurrent()) {

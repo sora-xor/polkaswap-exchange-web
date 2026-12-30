@@ -31,14 +31,16 @@
             :asset-symbol="xor?.symbol"
             :fiat-value="networkFeeFiat"
             is-formatted
-          ></InfoLine>
+          >
+            <template v-if="nominateNetworkFee === null">{{ t('noDataText') }}</template>
+          </InfoLine>
         </div>
       </div>
     </div>
     <SelectValidatorsMode
       v-else
-      @recommended="handleRecommendedMode"
-      @selected="handleSelectedMode"
+      @recommended="setMode(ValidatorsListMode.RECOMMENDED)"
+      @selected="setMode(ValidatorsListMode.SELECT)"
     ></SelectValidatorsMode>
   </DialogBase>
 </template>
@@ -56,9 +58,9 @@ import ValidatorsList from '@/modules/staking/sora/components/ValidatorsList.vue
 import { ValidatorsListMode } from '@/modules/staking/sora/consts';
 import { hasInsufficientXorForFee } from '@/utils';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import type { CodecString } from '@/lib/substrate/sdk';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
 const props = defineProps<{
   parentLoading?: boolean;
@@ -91,21 +93,23 @@ const { loading, withNotifications, withApi } = useTransaction({
   parentLoading: () => Boolean(props.parentLoading),
 });
 
-const DialogBase = WalletComponentDialogBase;
-const InfoLine = WalletComponentInfoLine;
-
 const mode = ref<ValidatorsListMode>(ValidatorsListMode.USER);
 const isSelectingEditingMode = ref(false);
-const nominateNetworkFee = ref<string | null>(null);
-let nominateFeeRequestId = 0;
+const nominateNetworkFee = ref<CodecString | null>(null);
+const selectedAddresses = computed(() => selectedValidators.value.map(({ address }) => address));
 
 const tabs = [ValidatorsListMode.USER, ValidatorsListMode.ALL];
 
-const networkFee = computed<CodecString>(() => (nominateNetworkFee.value ?? '0') as CodecString);
-const networkFeeFormatted = computed(() => formatCodecNumber(networkFee.value));
-const networkFeeFiat = computed(() => (xor.value ? getFiatAmountByCodecString(networkFee.value, xor.value) : null));
+const networkFeeFormatted = computed(() =>
+  nominateNetworkFee.value === null ? null : formatCodecNumber(nominateNetworkFee.value)
+);
+const networkFeeFiat = computed(() =>
+  xor.value && nominateNetworkFee.value !== null
+    ? getFiatAmountByCodecString(nominateNetworkFee.value, xor.value)
+    : null
+);
 const insufficientXorForFee = computed(() =>
-  xor.value ? hasInsufficientXorForFee(xor.value, networkFee.value) : false
+  xor.value && nominateNetworkFee.value !== null ? hasInsufficientXorForFee(xor.value, nominateNetworkFee.value) : false
 );
 
 const title = computed(() =>
@@ -116,54 +120,36 @@ const isEditMode = computed(() => [ValidatorsListMode.RECOMMENDED, ValidatorsLis
 const hasBackButton = computed(() => isEditMode.value || isSelectingEditingMode.value);
 
 const hasChanges = computed(() => {
-  const selected = selectedValidators.value.map((validator) => validator.address);
-  const userValidators = stakingInfo.value?.myValidators;
-  if (!userValidators) return false;
-  const sameLength = selected.length === userValidators.length;
-  const sameContent = selected.every((address) => userValidators.includes(address));
-  return !(sameLength && sameContent);
+  const nominated = stakingInfo.value?.myValidators;
+  if (!nominated) return false;
+  const selected = selectedAddresses.value;
+  return selected.length !== nominated.length || selected.some((address) => !nominated.includes(address));
 });
 
 const tooManySelected = computed(
-  () => selectedValidators.value.length > (maxNominations.value ?? Number.POSITIVE_INFINITY)
+  () => selectedAddresses.value.length > (maxNominations.value ?? Number.POSITIVE_INFINITY)
 );
 
 const confirmText = computed(() => {
-  switch (mode.value) {
-    case ValidatorsListMode.USER:
-      return t('soraStaking.validators.change');
-    case ValidatorsListMode.RECOMMENDED:
-      return insufficientXorForFee.value
-        ? t('insufficientBalanceText', { tokenSymbol: xor.value?.symbol ?? '' })
-        : hasChanges.value
-          ? t('soraStaking.validators.save')
-          : t('soraStaking.validators.alreadyNominated');
-    case ValidatorsListMode.SELECT:
-      return insufficientXorForFee.value
-        ? t('insufficientBalanceText', { tokenSymbol: xor.value?.symbol ?? '' })
-        : hasChanges.value
-          ? tooManySelected.value
-            ? t('soraStaking.validators.tooManyValidators')
-            : t('soraStaking.validators.selected', {
-                selected: selectedValidators.value.length,
-                total: validators.value.length,
-              })
-          : t('soraStaking.validators.alreadyNominated');
-    default:
-      return '';
-  }
+  if (mode.value === ValidatorsListMode.USER) return t('soraStaking.validators.change');
+  if (!isEditMode.value) return '';
+  if (insufficientXorForFee.value) return t('insufficientBalanceText', { tokenSymbol: xor.value?.symbol ?? '' });
+  if (!hasChanges.value) return t('soraStaking.validators.alreadyNominated');
+  if (mode.value === ValidatorsListMode.RECOMMENDED) return t('soraStaking.validators.save');
+  if (tooManySelected.value) return t('soraStaking.validators.tooManyValidators');
+
+  return t('soraStaking.validators.selected', {
+    selected: selectedAddresses.value.length,
+    total: validators.value.length,
+  });
 });
 
 const showConfirmButton = computed(() => mode.value !== ValidatorsListMode.ALL && !isSelectingEditingMode.value);
 
 const confirmDisabled = computed(() => {
-  if (isEditMode.value && nominateNetworkFee.value === null) return true;
-  if (insufficientXorForFee.value && mode.value !== ValidatorsListMode.USER) return true;
-  if (mode.value === ValidatorsListMode.RECOMMENDED) return !hasChanges.value;
-  if (mode.value === ValidatorsListMode.SELECT) {
-    return selectedValidators.value.length === 0 || !hasChanges.value || tooManySelected.value;
-  }
-  return false;
+  if (!isEditMode.value) return false;
+  if (nominateNetworkFee.value === null || insufficientXorForFee.value || !hasChanges.value) return true;
+  return mode.value === ValidatorsListMode.SELECT && (!selectedAddresses.value.length || tooManySelected.value);
 });
 
 const buttonLoading = computed(() => Boolean(props.parentLoading) || loading.value);
@@ -173,43 +159,25 @@ const setMode = (nextMode: ValidatorsListMode) => {
   isSelectingEditingMode.value = false;
 };
 
-/**
- * Identifies every input that can change the fee returned for a nomination.
- */
-const getNominateFeeRequestKey = () =>
-  JSON.stringify({
-    visible: isVisible.value,
-    stash: stash.value ?? '',
-    validators: selectedValidators.value.map((validator) => validator.address),
-  });
-
-/**
- * Retrieves the nomination fee and ignores responses for superseded inputs.
- */
-const updateNominateFee = async () => {
-  const requestId = ++nominateFeeRequestId;
-  const requestKey = getNominateFeeRequestKey();
-  nominateNetworkFee.value = null;
-
-  if (!isVisible.value) return;
-
-  try {
-    await withApi(async () => {
-      const fee = await getNominateNetworkFee();
-
-      if (requestId === nominateFeeRequestId && requestKey === getNominateFeeRequestKey()) {
-        nominateNetworkFee.value = fee;
-      }
+// Invalidate the old quote immediately on account, visibility or selected-address changes.
+watch(
+  [selectedAddresses, stash, isVisible],
+  async ([, , visible], _, onCleanup) => {
+    nominateNetworkFee.value = null;
+    if (!visible) return;
+    let active = true;
+    onCleanup(() => {
+      active = false;
     });
-  } catch (error) {
-    if (requestId === nominateFeeRequestId && requestKey === getNominateFeeRequestKey()) {
-      console.error('Failed to fetch nominate network fee', error);
-      nominateNetworkFee.value = null;
+    try {
+      const fee = await withApi(getNominateNetworkFee);
+      if (active) nominateNetworkFee.value = fee ?? null;
+    } catch (error) {
+      if (active) console.error('Failed to fetch nominate network fee', error);
     }
-  }
-};
-
-watch([selectedValidators, stash, isVisible], updateNominateFee, { immediate: true });
+  },
+  { immediate: true, flush: 'sync' }
+);
 
 watch(isVisible, (visible) => {
   if (visible) {
@@ -224,14 +192,6 @@ const handleBack = () => {
   } else {
     isSelectingEditingMode.value = true;
   }
-};
-
-const handleRecommendedMode = () => {
-  setMode(ValidatorsListMode.RECOMMENDED);
-};
-
-const handleSelectedMode = () => {
-  setMode(ValidatorsListMode.SELECT);
 };
 
 /**
@@ -254,7 +214,7 @@ const handleConfirm = async () => {
 
     setStakingInfo({
       ...stakingInfo.value,
-      myValidators: selectedValidators.value.map((validator) => validator.address),
+      myValidators: [...selectedAddresses.value],
     });
 
     setMode(ValidatorsListMode.USER);

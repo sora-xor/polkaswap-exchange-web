@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Theme } from '@/consts/theme';
 
 const switchThemeMocks = vi.hoisted(() => ({
+  shouldLoadTelegramMiniApp: vi.fn(() => true),
   setThemeMock: vi.fn(),
   updatePipThemeMock: vi.fn(),
   updateThemeMock: vi.fn(),
@@ -25,7 +26,7 @@ vi.mock('@/utils/pipTheme', () => ({
 }));
 
 vi.mock('@/utils/telegramLaunch', () => ({
-  shouldLoadTelegramMiniApp: () => true,
+  shouldLoadTelegramMiniApp: switchThemeMocks.shouldLoadTelegramMiniApp,
 }));
 
 vi.mock('@/utils/telegram', () => ({
@@ -41,15 +42,21 @@ const settleAsyncImports = () => new Promise<void>((resolve) => setTimeout(resol
 describe('utils/switchTheme', () => {
   beforeEach(() => {
     vi.resetModules();
-    switchThemeMocks.setThemeMock.mockReset();
-    switchThemeMocks.updatePipThemeMock.mockReset();
-    switchThemeMocks.updateThemeMock.mockReset();
-    switchThemeMocks.listenForThemeChangesMock.mockReset();
-    switchThemeMocks.removeThemeListenerMock.mockReset();
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('applies browser theme changes without a Telegram session', async () => {
+    switchThemeMocks.shouldLoadTelegramMiniApp.mockReturnValueOnce(false);
+    const { applyTheme } = await import('@/utils/switchTheme');
+    applyTheme(true);
+    await settleAsyncImports();
+
+    expect(switchThemeMocks.setThemeMock).toHaveBeenCalledWith(Theme.DARK);
+    expect(switchThemeMocks.updateThemeMock).not.toHaveBeenCalled();
   });
 
   it('applies the selected theme and updates dependent integrations', async () => {

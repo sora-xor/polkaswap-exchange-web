@@ -13,7 +13,7 @@ const { getExplorerLinksMock } = vi.hoisted(() => ({
   getExplorerLinksMock: vi.fn(),
 }));
 
-vi.mock('@sora-substrate/sdk', () => {
+vi.mock('@/lib/substrate/sdk', () => {
   class MockFPNumber {
     static DEFAULT_PRECISION = 18;
     static ZERO = new MockFPNumber(0);
@@ -112,13 +112,13 @@ vi.mock('@sora-substrate/sdk', () => {
     },
   };
 });
-vi.mock('@sora-substrate/math', async () => {
-  const { FPNumber } = await import('@sora-substrate/sdk');
+vi.mock('@/lib/substrate/math', async () => {
+  const { FPNumber } = await import('@/lib/substrate/sdk');
 
   return { FPNumber };
 });
-vi.mock('@sora-substrate/sdk/build/assets', () => ({ isNativeAsset: () => false }));
-vi.mock('@sora-substrate/sdk/build/assets/consts', () => ({
+vi.mock('@/lib/substrate/sdk/assets', () => ({ isNativeAsset: () => false }));
+vi.mock('@/lib/substrate/sdk/assets/consts', () => ({
   XOR: { address: 'xor' },
   XSTUSD: { address: 'xstusd' },
   KUSD: { address: 'kusd' },
@@ -186,11 +186,6 @@ vi.mock('@/lib/soraneo-wallet/src/util', async () => {
   };
 });
 vi.mock('@/lang', () => ({ default: { t: () => '', tc: () => '', locale: 'en' } }));
-vi.mock('@/router', () => ({
-  __esModule: true,
-  default: { currentRoute: { name: '' }, push: () => Promise.resolve() },
-  lazyComponent: () => ({ template: '<div class="router-lazy-component-stub"><slot /></div>' }),
-}));
 vi.mock('@/lib/soraneo-wallet/src/util/storage', () => ({
   storage: {
     set: () => {},
@@ -271,7 +266,7 @@ let FPNumber: any;
 
 beforeAll(async () => {
   const utils = await import('@/utils');
-  FPNumber = (await import('@sora-substrate/math')).FPNumber;
+  FPNumber = (await import('@/lib/substrate/math')).FPNumber;
   getMaxBalance = utils.getMaxBalance;
   getMaxValue = utils.getMaxValue;
   isMaxButtonAvailable = utils.isMaxButtonAvailable;

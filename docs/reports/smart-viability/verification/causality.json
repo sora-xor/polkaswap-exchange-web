@@ -1,0 +1,48 @@
+{
+  "fillprice": [
+    {
+      "start": 1777770000000,
+      "hour": 100,
+      "forecasts": 5913,
+      "changed": 0,
+      "params": true,
+      "labelsChanged": 94,
+      "laterChanged": 1226
+    },
+    {
+      "start": 1783818000000,
+      "hour": 17,
+      "forecasts": 14379,
+      "changed": 0,
+      "params": true,
+      "labelsChanged": 35,
+      "laterChanged": 1686
+    },
+    {
+      "start": 1796194800000,
+      "hour": 240,
+      "forecasts": 24543,
+      "changed": 0,
+      "params": true,
+      "labelsChanged": 372,
+      "laterChanged": 446
+    }
+  ],
+  "offers": {
+    "checked": 15,
+    "unchanged": 15,
+    "realizedChanged": 15
+  },
+  "hazard": {
+    "bids": 30,
+    "unchanged": 30,
+    "sensitiveToTheLastHour": 22,
+    "isolated": true,
+    "expiryCache": {
+      "mixed": "-528407340681503155",
+      "halfOnReusedModel": "-528407340681503155",
+      "halfOnFreshModel": "-604500149972224411",
+      "stale": true
+    }
+  }
+}

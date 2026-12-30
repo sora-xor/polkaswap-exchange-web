@@ -3,9 +3,12 @@
     v-model:visible="isVisible"
     :title="t('mst.addrCreation')"
     append-to-body
-    show-back
+    :show-back="!creating"
+    :show-close-button="!creating"
+    :close-on-click-modal="!creating"
+    :close-on-esc="!creating"
     @back="handleBack"
-    @close="handleClose"
+    @close="closeDialog"
   >
     <div class="data-multisig">
       <div class="data">
@@ -15,7 +18,7 @@
       <s-divider></s-divider>
       <div class="data">
         <p>{{ t('mst.threshold') }}</p>
-        <p>{{ threshold }}/{{ mstData.addresses.length }}</p>
+        <p>{{ mstData.threshold }}/{{ mstData.addresses.length }}</p>
       </div>
       <s-divider></s-divider>
       <s-scrollbar class="data-multisig__scrollbar">
@@ -38,22 +41,22 @@
           </div>
         </s-card>
       </div>
-      <s-button type="primary" @click="handleCreateClose">{{ t('mst.continue') }}</s-button>
+      <s-button type="primary" :disabled="!canCreate" @click="handleCreateClose">{{ t('mst.continue') }}</s-button>
     </div>
   </dialog-base>
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 import { useDialogVisibility } from '@/composables/useDialog';
 import { useNotification } from '@/composables/useNotification';
 import { useTranslation } from '@/composables/useTranslation';
 import { RouteNames } from '@/consts';
 import { useWalletStore } from '@/stores/wallet';
-import type { MSTData } from '@/types/mst';
 
 import { api } from '../../api';
+import type { MSTData } from '../../types/mst';
 import DialogBase from '../DialogBase.vue';
 
 defineOptions({ name: 'MultisigCreateDialog' });
@@ -61,7 +64,6 @@ defineOptions({ name: 'MultisigCreateDialog' });
 const props = withDefaults(
   defineProps<{
     mstData?: MSTData;
-    threshold?: number;
   }>(),
   {
     mstData: () =>
@@ -71,7 +73,6 @@ const props = withDefaults(
         threshold: 0,
         duration: 0,
       }) as MSTData,
-    threshold: 0,
   }
 );
 
@@ -91,34 +92,64 @@ const { isVisible, closeDialog } = useDialogVisibility(visibleModel, {
 
 const cardMessages = computed(() => [t('mst.cardMessageFirst'), t('mst.cardMessageSecond')]);
 
-const handleClose = () => {
-  closeDialog();
-  emit('close');
-};
+const creating = ref(false);
+let disposed = false;
+onBeforeUnmount(() => {
+  disposed = true;
+});
 
+/** A review belongs to its original connected signer, even if the wallet changes underneath it. */
+const canCreate = computed(() => {
+  const { addresses, threshold } = props.mstData;
+  return (
+    isVisible.value &&
+    !creating.value &&
+    walletStore.isMSTAvailable &&
+    !walletStore.isMstAccount &&
+    !walletStore.isMstAddressExist &&
+    !!addresses[0] &&
+    walletStore.account?.address === addresses[0] &&
+    threshold !== null &&
+    Number.isInteger(threshold) &&
+    threshold >= 2 &&
+    threshold <= addresses.length
+  );
+});
+
+/** Back returns to the draft without closing the onboarding flow. */
 const handleBack = () => {
-  closeDialog();
+  if (creating.value) return;
+  isVisible.value = false;
   emit('back');
 };
 
+/** Create once, then let afterLogin own the pending transaction subscription. */
 const handleCreateClose = async () => {
-  const data = props.mstData ?? {
-    addresses: [],
-    multisigName: '',
-    threshold: 0,
-    duration: 0,
-  };
-
-  api.mst.createMST(data.addresses, data.threshold || 0, data.multisigName, data.duration);
-  walletStore.setIsMstAddressExist(true);
-  walletStore.setIsMstAccount(true);
-  api.mst.switchAccount(true);
-  walletStore.syncAccountWithStorage();
-  await walletStore.afterLogin();
-  await walletStore.trackPendingMstTxs();
-  closeDialog();
-  walletStore.navigate({ name: RouteNames.Wallet });
-  showAppNotification(t('mst.successMstSetUp'), 'success');
+  const data = props.mstData;
+  if (disposed || !canCreate.value || data.threshold === null || api.address !== data.addresses[0]) return;
+  creating.value = true;
+  let createdAddress = '';
+  try {
+    createdAddress = api.mst.createMST(data.addresses, data.threshold, data.multisigName, data.duration);
+    walletStore.setIsMstAddressExist(true);
+    api.mst.switchAccount(true);
+    if (api.address !== createdAddress) throw new Error('Multisig switch failed');
+    walletStore.setIsMstAccount(true);
+    walletStore.syncAccountWithStorage();
+    await walletStore.afterLogin();
+    if (disposed || !isVisible.value) return;
+    closeDialog();
+    if (walletStore.account?.address !== createdAddress || api.address !== createdAddress) return;
+    walletStore.navigate({ name: RouteNames.Wallet });
+    showAppNotification(t('mst.successMstSetUp'), 'success');
+  } catch {
+    if (disposed || !isVisible.value) return;
+    if (createdAddress) closeDialog();
+    if (walletStore.account?.address !== data.addresses[0] && walletStore.account?.address !== createdAddress) return;
+    showAppNotification(t('unknownErrorText'), 'error');
+  } finally {
+    creating.value = false;
+  }
 };
 </script>
 

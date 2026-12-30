@@ -1,14 +1,29 @@
-import { ref } from 'vue';
+import { getCurrentScope, onScopeDispose, ref, watch } from 'vue';
 
-import { delay } from '@/utils/promise';
-
-/**
- * Tracks the state of the network-fee warning modal for the composable-based
- * wallet flow.
- */
+/** Resolve each fee review when its dialog closes, including cancellation via v-model or unmount. */
 export function useNetworkFeeDialog() {
   const showWarningFeeDialog = ref(false);
   const isWarningFeeDialogConfirmed = ref(false);
+  let closed = Promise.resolve();
+  let finish: VoidFunction | undefined;
+
+  watch(
+    showWarningFeeDialog,
+    (open) => {
+      if (open) {
+        isWarningFeeDialogConfirmed.value = false;
+        closed = new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+      } else {
+        finish?.();
+        finish = undefined;
+      }
+    },
+    { flush: 'sync' }
+  );
+
+  if (getCurrentScope()) onScopeDispose(() => finish?.());
 
   const openWarningFeeDialog = () => {
     showWarningFeeDialog.value = true;
@@ -20,14 +35,16 @@ export function useNetworkFeeDialog() {
 
   const confirmNetworkFeeWariningDialog = () => {
     isWarningFeeDialogConfirmed.value = true;
-    showWarningFeeDialog.value = false;
+    closeWarningFeeDialog();
   };
 
-  const waitOnFeeWarningConfirmation = async (delayMs = 500): Promise<void> => {
-    while (showWarningFeeDialog.value) {
-      await delay(delayMs);
-    }
-  };
+  /** Only the caller opening this warning may proceed with the decision. */
+  async function requestConfirmation(): Promise<boolean> {
+    if (showWarningFeeDialog.value) return false;
+    openWarningFeeDialog();
+    await closed;
+    return isWarningFeeDialogConfirmed.value;
+  }
 
   return {
     showWarningFeeDialog,
@@ -35,7 +52,8 @@ export function useNetworkFeeDialog() {
     openWarningFeeDialog,
     closeWarningFeeDialog,
     confirmNetworkFeeWariningDialog,
-    waitOnFeeWarningConfirmation,
+    waitOnFeeWarningConfirmation: () => closed,
+    requestConfirmation,
   };
 }
 

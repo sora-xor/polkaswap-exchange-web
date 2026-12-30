@@ -1,0 +1,56 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -23,7 +23,7 @@
+ import {
+   compareContinuation, settledClock, forecastMs, type ClockHistory, type ContinuationEvent,
+ } from '@/../scripts/bots/smart-continuation-rule';
+-import { continuationRepeat } from '@/../scripts/bots/smart-continuation-size';
++import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+ import { retainsCash } from './resilient-order';
+ import { fitsCrowdedExit } from './crowd-risk';
+@@ -1803,7 +1803,6 @@
+       exact.slippage.numerator * 200n !== exact.slippage.denominator || from < 167))
+     throw new Error('bots.errors.policy');
+   let history: ClockHistory | undefined;
+-  let lastWait = -Infinity;
+   let state: CadenceState | undefined;
+   let preferred: bigint | undefined;
+   let lastReceipt = 0;
+@@ -1968,7 +1967,7 @@
+   /** Preserve the launch sale fee. The entry quote cannot predict a later sale fee. */
+   function repeatAtBook(x: bigint, t: bigint, proposed: bigint, reference: QuoteReference, fee: bigint) {
+     if (!state || !proposed) return proposed;
+-    return continuationRepeat(state, {
++    return speedRepeat(state, {
+       x, t, base: initialOrder, preferred: proposed, reference, available: budget - fees,
+       costs: {
+         buyFee: fee, sellFee: exact.sellFeeCodec, buyRate: capacityRate(exact.swap),
+@@ -1977,14 +1976,15 @@
+     }, capital);
+   }
+
+-  /** Trace the submitted terms or defer to a new decision. Never queue a stale signed quote. */
++  /** Preserve every eligible exit. Only a separate, explicitly reversed audit replay can withhold it. */
+   function defer(
+     i: number, at: number, side: 'buy' | 'sell', input: bigint, fee: bigint, minimum: bigint,
+     book: HistoricalPool, protectedExit = false, originalTarget?: bigint
+   ) {
+     if (!enabled) return false;
+     const basis = costBasis + failedSinceSale;
+-    const score = state && history && at > lastWait + HOUR_MS && !protectedExit && side === 'sell' &&
++    // The previous wait recommendation is recorded only for comparing decisions after scoring.
++    const score = scenario?.observeOpportunity && state && history && !protectedExit && side === 'sell' &&
+       originalTarget !== undefined && minimum > basis + fee && budget - fees >= 2n * fee
+       ? compareContinuation({
+           ...book, held: input, minimum, target: originalTarget, basis, fee,
+@@ -1993,8 +1993,7 @@
+         Math.min(24, Math.floor((expiresAt - HOUR_MS - at) / HOUR_MS)))
+       : undefined;
+     // The supplementary audit can reverse only this otherwise executable decision.
+-    const wait = !!score && (scenario?.auditFlipAt === at ? !score.wait : score.wait);
+-    if (wait) lastWait = at;
++    const wait = !!score && scenario?.auditFlipAt === at;
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }), action: wait ? 'wait' : 'submit', input: String(input),
+       fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),

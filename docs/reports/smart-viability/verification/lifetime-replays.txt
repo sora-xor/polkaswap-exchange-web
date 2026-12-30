@@ -1,0 +1,13 @@
+0 primary users 10 depth 100 haircut 50 seed 17 hourly line identical: True shadow==archived reference: True expired 14 36
+1 primary users 10 depth 100 haircut 50 seed 17 persistent line identical: True shadow==archived reference: True expired 8 26
+3 primary users 10 depth 100 haircut 50 seed 29 persistent line identical: True shadow==archived reference: True expired 28 44
+24 primary users 10 depth 50 haircut 50 seed 43 hourly line identical: True shadow==archived reference: True expired 18 55
+25 primary users 10 depth 50 haircut 50 seed 43 persistent line identical: True shadow==archived reference: True expired 21 59
+27 primary users 10 depth 50 haircut 25 seed 17 persistent line identical: True shadow==archived reference: True expired 9 37
+42 primary users 5 depth 100 haircut 25 seed 43 hourly line identical: True shadow==archived reference: True expired 18 65
+43 primary users 5 depth 100 haircut 25 seed 43 persistent line identical: True shadow==archived reference: True expired 15 62
+47 hour users 5 depth 50 haircut 50 seed 17 hourly line identical: True shadow==archived reference: True expired 38 89
+49 primary users 5 depth 50 haircut 50 seed 17 persistent line identical: True shadow==archived reference: True expired 11 43
+50 normal users 5 depth 50 haircut 50 seed 17 persistent line identical: True shadow==archived reference: True expired 0 0
+52 hour users 5 depth 50 haircut 50 seed 17 persistent line identical: True shadow==archived reference: True expired 38 89
+53 rolling users 5 depth 50 haircut 50 seed 17 persistent line identical: True shadow==archived reference: True expired 136 409

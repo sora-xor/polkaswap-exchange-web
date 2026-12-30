@@ -27,7 +27,7 @@ const definitelySize = propFilter('size', RADIO_SIZE_VALUES, 'md')
 const api = useRadioGroupApi().registerRadio({
   valueRef: computed(() => props.value),
   disabledRef: computed(() => props.disabled),
-  elRef: templateRef('root'),
+  elRef: templateRef<HTMLElement | null>('root'),
 })
 
 // ETC
@@ -59,7 +59,12 @@ const describedBy = computed(() => (definitelyType.value === 'bordered-with-desc
     @mouseleave="hover = false"
   >
     <template #atom>
-      <SRadioAtom :size="definitelySize" :checked="api.isChecked" :disabled="disabled" :hover="hover" />
+      <SRadioAtom
+        :size="definitelySize"
+        :checked="api.isChecked"
+        :disabled="disabled"
+        :hover="hover"
+      />
     </template>
 
     <template #label>

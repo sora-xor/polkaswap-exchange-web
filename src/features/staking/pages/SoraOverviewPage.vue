@@ -1,225 +1,257 @@
 <template>
-  <div class="container" v-loading="parentLoadingValue">
-    <div class="header">
-      <back-button :page="SoraStakingPageNames.Staking"></back-button>
-      <s-dropdown
-        v-if="stakingInitialized"
-        class="dropdown-menu-button"
-        popper-class="dropdown-menu"
-        type="ellipsis"
-        placement="bottom-start"
-        @select="handleSelectDropdownMenuItem"
+  <div v-loading="parentLoading" class="container staking-overview" :aria-busy="parentLoading">
+    <header class="overview-header">
+      <BackButton :page="StakingPageNames.Staking" />
+      <h1>{{ t('soraStaking.overview.title') }}</h1>
+      <button
+        class="refresh"
+        type="button"
+        :aria-label="t('connection.action.refresh')"
+        :title="t('connection.action.refresh')"
+        :disabled="parentLoading"
+        @click="emit('refresh-staking')"
       >
-        <s-button
-          type="action"
-          class="s-pressed"
-          icon="basic-more-vertical-24"
-          :tooltip="t('headerMenu.settings')"
-          :aria-label="t('headerMenu.settings')"
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
         >
-        </s-button>
-        <template #menu>
-          <s-dropdown-item
-            v-for="{ value, text } in dropdownMenuItems"
-            :key="value"
-            class="dropdown-menu__item"
-            :data-test-name="value"
-            :value="value"
-          >
-            {{ text }}
-          </s-dropdown-item>
-        </template>
-      </s-dropdown>
-    </div>
-    <div class="staking-logo-container">
-      <div class="staking-logo">
-        <token-logo :token="stakingAsset" size="large" class="token-logo"></token-logo>
-        <token-logo :token="rewardAsset" size="medium" class="reward-token-logo"></token-logo>
-      </div>
-    </div>
-    <h1>{{ t('soraStaking.overview.title') }}</h1>
-    <p v-if="!stakingInitialized">
-      {{ t('soraStaking.overview.description') }}
-    </p>
-    <template v-if="isLoggedIn">
-      <div class="additional-buttons">
-        <s-button v-if="stakingInitialized" class="additional-button s-typography-button--medium" @click="claimRewards">
-          {{ t('soraStaking.actions.claim') }}
-        </s-button>
-        <s-button
-          v-if="stakingInitialized"
-          class="additional-button s-typography-button--medium"
-          :disabled="lockedFunds.isZero()"
-          @click="removeStake"
-        >
-          {{ t('soraStaking.actions.remove') }}
-        </s-button>
-      </div>
-      <s-button
-        v-if="!stakingInitialized"
-        class="action-button s-typography-button--medium"
-        type="primary"
-        @click="stakeNew"
-      >
-        {{ t('soraStaking.newStake.title') }}
-      </s-button>
-      <s-button
-        v-if="stakingInitialized"
-        class="action-button s-typography-button--medium"
-        type="primary"
-        @click="stakeMore"
-      >
-        {{ stakeMoreText }}
-      </s-button>
-      <s-card v-if="showWithdrawCard" class="withdraw" border-radius="medium" shadow="always" size="mini">
-        <div class="withdraw-content">
-          <div class="withdraw-header">
-            <div class="withdraw-info">
-              <span class="withdraw-info-title">
-                {{ t('soraStaking.withdraw.withdrawable') }}
-              </span>
-              <formatted-amount-with-fiat-value
-                class="withdraw-info-amount"
-                :asset-symbol="stakingAsset?.symbol"
-                symbol-as-decimal
-                value-can-be-hidden
-                :value="withdrawableFundsFormatted"
-                :fiat-value="withdrawableFundsFiat"
-              ></formatted-amount-with-fiat-value>
-            </div>
-            <div class="withdraw-info">
-              <span class="withdraw-info-title">
-                {{ t('soraStaking.info.unstaking') }}
-              </span>
-              <formatted-amount-with-fiat-value
-                class="withdraw-info-amount"
-                :asset-symbol="stakingAsset?.symbol"
-                symbol-as-decimal
-                value-can-be-hidden
-                :value="unlockingFundsFormatted"
-                :fiat-value="unlockingFundsFiat"
-              ></formatted-amount-with-fiat-value>
-            </div>
-            <s-button
-              class="withdraw-button"
-              @click="handleWithdraw"
-              :disable="withdrawButtonDisabled"
-              type="primary"
-              size="small"
-            >
-              {{ t('soraStaking.actions.withdraw') }}
-            </s-button>
-          </div>
-          <div v-if="showNextWithdrawal" class="withdraw-footer">
-            <div>
-              <span> {{ t('soraStaking.withdraw.nextWithdrawal') }}: </span>
-              <era-countdown class="countdown" :target-era="nextWithdrawalEra"></era-countdown>
-            </div>
-            <div v-button class="withdraw-see-all" @click="showAllWithdraws">
-              {{ t('soraStaking.withdraw.seeAll') }}
-            </div>
-          </div>
+          <path d="M20 11a8 8 0 1 0-1.4 5.5M20 5v6h-6" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="position" role="status" aria-atomic="true">
+      <template v-if="balance">
+        <div class="position-label" :class="{ waiting: status === 'unstaking' }">
+          {{ balance.label }}
         </div>
-      </s-card>
-      <div class="overview-info">
-        <info-line
-          v-if="stakingInitialized"
-          :label="t('soraStaking.info.stakingBalance')"
-          :value="lockedFundsFormatted"
-          :asset-symbol="stakingAsset?.symbol"
-          :fiat-value="lockedFundsFiat"
-        ></info-line>
-        <info-line
-          v-if="stakingInitialized"
-          :label="t('soraStaking.info.rewarded')"
-          :value="rewardedFundsFormatted"
-          :asset-symbol="rewardAsset?.symbol"
-          :fiat-value="rewardedFundsFiat"
-        ></info-line>
-        <info-line
-          v-if="stakingInitialized && !showWithdrawCard"
-          :label="t('soraStaking.info.unstaking')"
-          :value="unlockingFundsFormatted"
-          :asset-symbol="stakingAsset?.symbol"
-          :fiat-value="unlockingFundsFiat"
-        ></info-line>
-        <info-line
-          v-if="stakingInitialized && !showWithdrawCard"
-          :label="t('soraStaking.withdraw.withdrawable')"
-          :value="withdrawableFundsFormatted"
-          :asset-symbol="stakingAsset?.symbol"
-          :fiat-value="withdrawableFundsFiat"
-        ></info-line>
-        <info-line
-          v-if="!stakingInitialized"
-          :label="t('soraStaking.info.totalLiquidityStaked')"
-          :value="totalStakedFormatted"
-        ></info-line>
-        <info-line v-if="!stakingInitialized" :label="TranslationConsts.APY" :value="`${maxApy}%`"></info-line>
-        <info-line :label="t('soraStaking.info.rewardToken')" :value="rewardAsset?.symbol"></info-line>
-        <info-line
-          v-if="unbondPeriod"
-          :label="t('soraStaking.info.unstakingPeriod')"
-          :value="unbondPeriodFormatted"
-        ></info-line>
-        <info-line
-          v-if="!stakingInitialized"
+        <div class="position-balance" :class="{ compact: balance.amount.length > 12 }">
+          <TokenLogo :token="stakingAsset" size="medium" aria-hidden="true" />
+          <FormattedAmountWithFiatValue
+            class="position-amount"
+            :asset-symbol="TranslationConsts.XOR"
+            symbol-as-decimal
+            value-can-be-hidden
+            :value="balance.amount"
+            :fiat-value="balance.fiat ?? undefined"
+          />
+        </div>
+      </template>
+      <template v-else>
+        <div v-if="isIntro" class="token-pair" aria-hidden="true">
+          <TokenLogo :token="stakingAsset" :token-symbol="TranslationConsts.XOR" size="bigger" />
+          <TokenLogo :token="rewardAsset" :token-symbol="TranslationConsts.VAL" size="big" />
+        </div>
+        <h2 v-if="status === 'loading'">{{ t('mst.loading') }}</h2>
+        <h2 v-else-if="status === 'submitted'">{{ t('transactionSubmittedText') }}</h2>
+        <h2 v-else>{{ t(`soraStaking.overview.${status}`) }}</h2>
+        <p v-if="isIntro">{{ t('soraStaking.overview.description') }}</p>
+      </template>
+    </div>
+
+    <template v-if="status !== 'loading'">
+      <div v-if="isIntro && (spendable || minNominatorBondAvailable || period || needsValidators)" class="terms">
+        <InfoLine
+          v-if="spendable"
+          :label="t('assets.balance.transferable')"
+          :value="spendable"
+          :asset-symbol="TranslationConsts.XOR"
+          value-can-be-hidden
+        />
+        <InfoLine
+          v-if="minNominatorBondAvailable"
           :label="t('soraStaking.info.minimumStake')"
           :value="minNominatorBondFormatted"
-          :asset-symbol="stakingAsset?.symbol"
-          :integer-only="minNominatorBondFormatted === '0'"
-          is-formatted
-        ></info-line>
-        <info-line
-          v-if="totalNominators !== null"
-          :label="t('soraStaking.info.nominators')"
-          :value="`${totalNominators}`"
-        ></info-line>
-        <info-line
-          v-if="validators.length"
-          :label="t('soraStaking.info.validators')"
-          :value="`${validators.length}`"
-        ></info-line>
+          :asset-symbol="TranslationConsts.XOR"
+        />
+        <InfoLine v-if="period" :label="t('soraStaking.info.unstakingPeriod')" :value="period" />
+        <InfoLine v-if="needsValidators" :label="t('soraStaking.info.validators')" :value="t('noDataText')" />
       </div>
+
+      <div class="actions">
+        <button v-if="status === 'disconnected'" type="button" class="primary" @click="connectSoraWallet">
+          {{ t('connectWalletText') }}
+        </button>
+        <button
+          v-else-if="status === 'unavailable' || needsValidators"
+          type="button"
+          class="primary"
+          @click="emit('refresh-staking')"
+        >
+          {{ t('retryText') }}
+        </button>
+        <button v-else-if="status === 'submitted'" type="button" class="secondary" @click="emit('refresh-staking')">
+          {{ t('connection.action.refresh') }}
+        </button>
+        <button v-else-if="status === 'empty'" type="button" class="primary" @click="startStaking">
+          {{ t('soraStaking.newStake.title') }}
+        </button>
+        <template v-else>
+          <button v-if="status === 'ready'" type="button" class="primary" @click="dialog = 'withdraw'">
+            {{ t('soraStaking.actions.withdraw') }}
+          </button>
+          <button type="button" :class="status === 'staked' ? 'primary' : 'secondary'" @click="dialog = 'add'">
+            {{ t('soraStaking.actions.more') }}
+          </button>
+          <button v-if="status === 'staked'" type="button" class="secondary" @click="dialog = 'remove'">
+            {{ t('soraStaking.actions.remove') }}
+          </button>
+        </template>
+      </div>
+
+      <template v-if="isLoggedIn">
+        <div v-if="status === 'staked' && hasReady" class="account-row">
+          <div class="row-content">
+            <span class="row-label">{{ t('soraStaking.overview.ready') }}</span>
+            <FormattedAmountWithFiatValue
+              :asset-symbol="TranslationConsts.XOR"
+              :value="withdrawableFundsFormatted"
+              :fiat-value="withdrawableFundsFiat ?? undefined"
+              value-can-be-hidden
+            />
+          </div>
+          <button type="button" class="secondary" @click="dialog = 'withdraw'">
+            {{ t('soraStaking.actions.withdraw') }}
+          </button>
+        </div>
+
+        <div v-if="balance && hasUnlocking" class="account-row">
+          <div class="row-content">
+            <template v-if="status !== 'unstaking'">
+              <span class="row-label">{{ t('soraStaking.info.unstaking') }}</span>
+              <FormattedAmountWithFiatValue
+                :asset-symbol="TranslationConsts.XOR"
+                :value="unlockingFunds.toLocaleString()"
+                :fiat-value="unlockingFundsFiat ?? undefined"
+                value-can-be-hidden
+              />
+            </template>
+            <span v-if="nextWithdrawalEra && activeEra && activeEraStart" class="next-withdrawal">
+              {{ t('soraStaking.withdraw.nextWithdrawal') }}
+              <EraCountdown :target-era="nextWithdrawalEra" />
+            </span>
+            <span v-else-if="status === 'unstaking'" class="row-label">
+              {{ t('soraStaking.allWithdrawsDialog.information') }}
+            </span>
+          </div>
+          <button
+            type="button"
+            class="text-button"
+            :aria-label="t('soraStaking.allWithdrawsDialog.title')"
+            @click="dialog = 'schedule'"
+          >
+            {{ t('soraStaking.withdraw.seeAll') }}
+          </button>
+        </div>
+        <InfoLine
+          v-if="balance && !withdrawalsAvailable"
+          :label="t('soraStaking.info.unstaking')"
+          :value="t('noDataText')"
+        />
+
+        <div v-if="hasRewards" class="account-row">
+          <div class="row-content">
+            <button class="text-button" type="button" @click="dialog = 'rewards'">
+              {{ t('soraStaking.pendingRewardsDialog.title') }}
+              <s-icon class="chevron" name="arrows-chevron-right-rounded-24" size="16" />
+            </button>
+            <FormattedAmountWithFiatValue
+              :asset-symbol="TranslationConsts.VAL"
+              :value="rewardedFundsFormatted"
+              :fiat-value="rewardedFundsFiat ?? undefined"
+              value-can-be-hidden
+            />
+          </div>
+          <button type="button" class="secondary" @click="dialog = 'claim'">
+            {{ t('soraStaking.actions.claim') }}
+          </button>
+        </div>
+
+        <InfoLine
+          v-else-if="balance || (status === 'empty' && !rewardsAvailable)"
+          :label="t('soraStaking.pendingRewardsDialog.title')"
+          :value="rewardsAvailable ? rewardedFundsFormatted : t('noDataText')"
+          :asset-symbol="rewardsAvailable ? TranslationConsts.VAL : undefined"
+          :value-can-be-hidden="rewardsAvailable"
+        />
+
+        <button
+          v-if="balance && stakingInfo && validators.length"
+          class="validators"
+          type="button"
+          @click="dialog = 'validators'"
+        >
+          {{ t('soraStaking.info.selectedValidators') }}
+          <span class="text-button">
+            {{ stakingInfo.myValidators.length || t('soraStaking.validators.select') }}
+            <s-icon class="chevron" name="arrows-chevron-right-rounded-24" size="18" />
+          </span>
+        </button>
+        <InfoLine v-else-if="balance" :label="t('soraStaking.info.selectedValidators')" :value="t('noDataText')" />
+        <InfoLine v-if="balance && period" :label="t('soraStaking.info.unstakingPeriod')" :value="period" />
+      </template>
+
+      <details v-if="status !== 'unavailable'" class="staking-statistics">
+        <summary>
+          {{ t('networkStatisticsText') }}
+          <s-icon name="arrows-chevron-bottom-24" size="18" />
+        </summary>
+        <div class="overview-info">
+          <InfoLine :label="t('soraStaking.info.rewardToken')" :value="TranslationConsts.VAL">
+            <template #info-line-value-prefix>
+              <TokenLogo :token="rewardAsset" :token-symbol="TranslationConsts.VAL" size="mini" aria-hidden="true" />
+            </template>
+          </InfoLine>
+          <InfoLine
+            v-if="!isIntro && minNominatorBondAvailable"
+            :label="t('soraStaking.info.minimumStake')"
+            :value="minNominatorBondFormatted"
+            :asset-symbol="TranslationConsts.XOR"
+          />
+          <InfoLine
+            v-if="totalStakedAvailable"
+            :label="t('soraStaking.info.totalLiquidityStaked')"
+            :value="totalStakedFormatted"
+          />
+          <InfoLine
+            v-if="Number.isFinite(maxApy) && maxApy > 0"
+            :label="`${TranslationConsts.Max} ${TranslationConsts.APY}`"
+            :value="`${maxApy}%`"
+          />
+          <InfoLine v-if="totalNominators != null" :label="t('soraStaking.info.nominators')" :value="totalNominators" />
+          <InfoLine v-if="validators.length" :label="t('soraStaking.info.validators')" :value="validators.length" />
+        </div>
+      </details>
     </template>
-    <s-button
-      v-else
-      type="primary"
-      key="disconnected"
-      class="action-wallet s-typography-button--large action-button"
-      @click="connectSoraWallet"
-    >
-      {{ t('connectWalletText') }}
-    </s-button>
-    <stake-dialog
-      v-model:visible="showStakeDialog"
-      :mode="stakeDialogMode"
-      :parent-loading="parentLoadingValue"
-      @confirm="handleStake"
-    ></stake-dialog>
-    <claim-rewards-dialog
-      v-model:visible="showClaimRewardsDialog"
-      :parent-loading="parentLoadingValue"
-      @show-rewards="showRewards"
-    ></claim-rewards-dialog>
-    <withdraw-dialog
-      v-model:visible="showWithdrawDialog"
-      :parent-loading="parentLoadingValue"
-      @show-all-withdraws="showAllWithdraws"
-    ></withdraw-dialog>
-    <all-withdraws-dialog
-      v-model:visible="showAllWithdrawsDialog"
-      :parent-loading="parentLoadingValue"
-    ></all-withdraws-dialog>
-    <pending-rewards-dialog
-      v-model:visible="showPendingRewardsDialog"
-      :parent-loading="parentLoadingValue"
-    ></pending-rewards-dialog>
-    <validators-dialog
-      v-model:visible="showValidatorsDialog"
-      :parent-loading="parentLoadingValue"
-      @confirm="handleNominate"
-    ></validators-dialog>
+
+    <template v-if="isLoggedIn && !parentLoading">
+      <StakeDialog
+        :visible="dialog === 'add' || dialog === 'remove'"
+        :mode="dialog === 'remove' ? StakeDialogMode.REMOVE : StakeDialogMode.ADD"
+        @update:visible="dialog = null"
+        @confirm="dialog = null"
+      />
+      <ClaimRewardsDialog
+        :visible="dialog === 'claim'"
+        @update:visible="dialog = null"
+        @show-rewards="dialog = 'rewards'"
+      />
+      <PendingRewardsDialog :visible="dialog === 'rewards'" @update:visible="dialog = null" />
+      <WithdrawDialog
+        :visible="dialog === 'withdraw'"
+        @update:visible="dialog = null"
+        @show-all-withdraws="dialog = 'schedule'"
+      />
+      <AllWithdrawsDialog :visible="dialog === 'schedule'" @update:visible="dialog = null" />
+      <ValidatorsDialog :visible="dialog === 'validators'" @update:visible="dialog = null" @confirm="dialog = null" />
+    </template>
   </div>
 </template>
 
@@ -227,319 +259,499 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useTranslation } from '@/composables/useTranslation';
 import { useInternalConnect } from '@/composables/useInternalConnect';
-import { useLoading } from '@/composables/useLoading';
+import { useTranslation } from '@/composables/useTranslation';
 import { TranslationConsts } from '@/consts';
 import { fetchData } from '@/indexer/queries/staking/nominators';
-
-import type { Nullable } from '@/types/common';
-import WalletFormattedAmountWithFiatValue from '@/lib/soraneo-wallet/src/components/FormattedAmountWithFiatValue.vue';
-import WalletInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
-import WalletTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import FormattedAmountWithFiatValue from '@/lib/soraneo-wallet/src/components/FormattedAmountWithFiatValue.vue';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
+import { formatAssetBalance } from '@/utils/asset-formatting';
+import { StakingPageNames } from '@/modules/staking/consts';
 import AllWithdrawsDialog from '@/modules/staking/sora/components/AllWithdrawsDialog.vue';
 import BackButton from '@/modules/staking/sora/components/BackButton.vue';
 import ClaimRewardsDialog from '@/modules/staking/sora/components/ClaimRewardsDialog.vue';
 import EraCountdown from '@/modules/staking/sora/components/EraCountdown.vue';
 import PendingRewardsDialog from '@/modules/staking/sora/components/PendingRewardsDialog.vue';
-import { SoraStakingPageNames, StakeDialogMode } from '@/modules/staking/sora/consts';
 import StakeDialog from '@/modules/staking/sora/components/StakeDialog.vue';
-import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
 import ValidatorsDialog from '@/modules/staking/sora/components/ValidatorsDialog.vue';
 import WithdrawDialog from '@/modules/staking/sora/components/WithdrawDialog.vue';
+import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
+import { SoraStakingPageNames, StakeDialogMode } from '@/modules/staking/sora/consts';
 
-defineOptions({
-  name: 'SoraOverviewPage',
-});
-
-const props = defineProps<{
-  parentLoading?: boolean;
-}>();
-
+defineOptions({ name: 'SoraOverviewPage' });
+const props = defineProps<{ parentLoading?: boolean }>();
+const emit = defineEmits<{ 'refresh-staking': [] }>();
 const router = useRouter();
-const TokenLogo = WalletTokenLogo;
-const InfoLine = WalletInfoLine;
-const FormattedAmountWithFiatValue = WalletFormattedAmountWithFiatValue;
-
-enum DropdownMenuItemType {
-  PendingRewards = 'pending-rewards',
-  Validators = 'validators',
-  ControllerAccount = 'controller-account',
-}
-
-type DropdownItem = {
-  value: DropdownMenuItemType;
-  text: string;
-};
-const showStakeDialog = ref(false);
-const showClaimRewardsDialog = ref(false);
-const showPendingRewardsDialog = ref(false);
-const showValidatorsDialog = ref(false);
-const showWithdrawDialog = ref(false);
-const showAllWithdrawsDialog = ref(false);
-const stakeDialogMode = ref<StakeDialogMode>(StakeDialogMode.ADD);
-
 const { t } = useTranslation();
 const { isLoggedIn, connectSoraWallet } = useInternalConnect();
-const { loading } = useLoading();
-
-const parentLoadingValue = computed(() => Boolean(props.parentLoading) || loading.value);
-
 const {
+  stash,
+  stakingInfo,
+  bondSubmitted,
   stakingInitialized,
+  positionAvailable,
   stakingAsset,
   rewardAsset,
   lockedFunds,
   lockedFundsFiat,
   unlockingFunds,
   unlockingFundsFiat,
+  withdrawalsAvailable,
   withdrawableFunds,
   withdrawableFundsFiat,
   withdrawableFundsFormatted,
+  nextWithdrawalEra,
+  pendingRewards,
+  rewardedFunds,
   rewardedFundsFormatted,
   rewardedFundsFiat,
-  totalStakedFormatted,
-  unbondPeriod,
-  unbondPeriodFormatted,
+  unbondPeriodFormatted: period,
+  minNominatorBondAvailable,
   minNominatorBondFormatted,
+  totalStakedAvailable,
+  totalStakedFormatted,
   validators,
-  nextWithdrawalEra,
-  accountLedger,
   currentEra,
   activeEra,
+  activeEraStart,
   maxApy,
   totalNominators,
   setTotalNominators,
 } = useSoraStaking();
 
-const lockedFundsFormatted = computed(() => lockedFunds.value.toLocaleString());
-const unlockingFundsFormatted = computed(() => unlockingFunds.value.toLocaleString());
-const showWithdrawCard = computed(() => Boolean(accountLedger.value?.unlocking?.length));
-const withdrawButtonDisabled = computed(() => withdrawableFunds.value.isZero());
-const showNextWithdrawal = computed(() => Boolean(nextWithdrawalEra.value));
-const stakeMoreText = computed(() =>
-  lockedFunds.value.isZero() ? t('soraStaking.newStake.title') : t('soraStaking.actions.more')
+type Dialog = 'add' | 'remove' | 'withdraw' | 'schedule' | 'claim' | 'rewards' | 'validators';
+const dialog = ref<Dialog | null>(null);
+
+const hasReady = computed(() => withdrawalsAvailable.value && withdrawableFunds.value.isGtZero());
+const hasUnlocking = computed(() => withdrawalsAvailable.value && unlockingFunds.value.isGtZero());
+const rewardsAvailable = computed(
+  () => pendingRewards.value != null && rewardedFunds.value.isFinity() && Boolean(rewardAsset.value)
 );
-const dropdownMenuItems = computed<DropdownItem[]>(() => [
-  {
-    value: DropdownMenuItemType.PendingRewards,
-    text: t('soraStaking.pendingRewardsDialog.title'),
-  },
-  {
-    value: DropdownMenuItemType.Validators,
-    text: t('soraStaking.info.validators'),
-  },
-  {
-    value: DropdownMenuItemType.ControllerAccount,
-    text: t('soraStaking.info.controllerAccount'),
-  },
-]);
+const hasRewards = computed(() => rewardsAvailable.value && rewardedFunds.value.isGtZero());
 
-/**
- * Retrieve the latest nominators count from the indexer and store it in the Vuex state.
- */
-const fetchNominatorsCount = async (): Promise<void> => {
-  if (!activeEra.value) return;
+/** A fully unbonding account still has a bond and must use the existing bond flow. */
+const status = computed(() => {
+  if (props.parentLoading) return 'loading';
+  if (!isLoggedIn.value) return 'disconnected';
+  if (bondSubmitted.value) return 'submitted';
+  if (!positionAvailable.value || !stakingAsset.value) return 'unavailable';
+  if (!stakingInitialized.value) return 'empty';
+  if (lockedFunds.value.isGtZero()) return 'staked';
+  if (hasReady.value) return 'ready';
+  return hasUnlocking.value ? 'unstaking' : 'unavailable';
+});
+const isIntro = computed(() => status.value === 'empty' || status.value === 'disconnected');
+const needsValidators = computed(() => status.value === 'empty' && !validators.value.length);
 
-  const nominatorsCount = await fetchData();
+/** Lead with the remaining XOR when the entire position has been unstaked. */
+const balance = computed(() => {
+  switch (status.value) {
+    case 'staked':
+      return {
+        label: t('soraStaking.validatorsList.staked'),
+        amount: lockedFunds.value.toLocaleString(),
+        fiat: lockedFundsFiat.value,
+      };
+    case 'ready':
+      return {
+        label: t('soraStaking.overview.ready'),
+        amount: withdrawableFundsFormatted.value,
+        fiat: withdrawableFundsFiat.value,
+      };
+    case 'unstaking':
+      return {
+        label: t('soraStaking.info.unstaking'),
+        amount: unlockingFunds.value.toLocaleString(),
+        fiat: unlockingFundsFiat.value,
+      };
+    default:
+      return null;
+  }
+});
 
-  if (nominatorsCount === undefined || nominatorsCount === null) return;
+/** Spendable is a wallet balance before fees. A missing wallet read never becomes a zero. */
+const spendable = computed(() => (status.value === 'empty' ? formatAssetBalance(stakingAsset.value) : ''));
 
-  setTotalNominators(nominatorsCount);
-};
+/** Only a confirmed empty account enters the validator selection wizard. */
+function startStaking(): void {
+  void router.push({ name: SoraStakingPageNames.ValidatorsType });
+}
+
+watch([stash, isLoggedIn, () => props.parentLoading], () => {
+  dialog.value = null;
+});
 
 watch(
-  () => currentEra.value,
-  () => {
-    void fetchNominatorsCount();
+  [currentEra, activeEra],
+  async ([era, active], _, onCleanup) => {
+    if (era == null || active == null) return;
+    let current = true;
+    onCleanup(() => {
+      current = false;
+    });
+    // Network statistics are optional and must never block an account action.
+    const count = await fetchData().catch(() => null);
+    if (current && count != null) setTotalNominators(count);
   },
   { immediate: true }
 );
-
-/**
- * Open the validators selection wizard for a new stake.
- */
-const stakeNew = (): void => {
-  router.push({ name: SoraStakingPageNames.ValidatorsType });
-};
-
-/**
- * Open the staking dialog in "add" mode for topping up an existing stake.
- */
-const stakeMore = (): void => {
-  stakeDialogMode.value = StakeDialogMode.ADD;
-  showStakeDialog.value = true;
-};
-
-/**
- * Open the staking dialog in "remove" mode to initiate an unbond.
- */
-const removeStake = (): void => {
-  stakeDialogMode.value = StakeDialogMode.REMOVE;
-  showStakeDialog.value = true;
-};
-
-/**
- * Display the claim rewards dialog.
- */
-const claimRewards = (): void => {
-  showClaimRewardsDialog.value = true;
-};
-
-/**
- * Close the claim dialog and present the pending rewards overview.
- */
-const showRewards = (): void => {
-  showClaimRewardsDialog.value = false;
-  showPendingRewardsDialog.value = true;
-};
-
-/**
- * Switch from the withdraw dialog to the full withdraw history list.
- */
-const showAllWithdraws = (): void => {
-  showWithdrawDialog.value = false;
-  showAllWithdrawsDialog.value = true;
-};
-
-/**
- * Reveal the withdraw dialog.
- */
-const handleWithdraw = (): void => {
-  showWithdrawDialog.value = true;
-};
-
-/**
- * Reset the stake dialog visibility once an action has completed.
- */
-const handleStake = (): void => {
-  showStakeDialog.value = false;
-};
-
-/**
- * Close the validators dialog after nomination flow confirmation.
- */
-const handleNominate = (): void => {
-  showValidatorsDialog.value = false;
-};
-
-/**
- * React to dropdown item selection by opening the appropriate dialog.
- */
-const handleSelectDropdownMenuItem = (value: DropdownMenuItemType): void => {
-  switch (value) {
-    case DropdownMenuItemType.PendingRewards:
-      showPendingRewardsDialog.value = true;
-      break;
-    case DropdownMenuItemType.Validators:
-      showValidatorsDialog.value = true;
-      break;
-    case DropdownMenuItemType.ControllerAccount:
-      break;
-  }
-};
 </script>
 
-<style lang="scss">
-$logo-size: 64px;
-
-.token-logo .asset-logo--large {
-  width: $logo-size !important;
-  height: $logo-size !important;
-}
-</style>
-
-<style lang="scss" scoped>
-$logo-size: 64px;
-
-.container {
+<style scoped lang="scss">
+.staking-overview {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-self: center;
   width: 100%;
-  max-width: $inner-window-width;
-  margin: 50px auto;
-  padding: 30px;
-  border-radius: 20px;
+  margin: clamp(0px, 5vh, 48px) auto;
+  padding: 18px clamp(18px, 4vw, 28px) 10px;
+  border-radius: 24px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+
+  @media (max-width: 520px) {
+    margin-block: 0;
+  }
+
+  :where(button:not(.back-button), summary) {
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  :is(button, summary):focus-visible {
+    outline: 2px solid var(--s-color-focus-ring);
+    outline-offset: 3px;
+  }
+
+  .primary,
+  .secondary {
+    min-height: 46px;
+    padding: 10px 16px;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  button.primary {
+    background: var(--s-color-action-fill);
+    color: var(--s-color-on-action);
+    &:hover {
+      background: var(--s-color-action-fill-hover);
+    }
+  }
+
+  button.secondary {
+    background: var(--s-color-base-border-primary);
+    &:hover {
+      background: color-mix(in srgb, currentColor 15%, transparent);
+    }
+  }
+
+  .text-button,
+  button.text-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--s-color-action-text);
+    font-weight: 600;
+  }
+
+  button.text-button:hover,
+  .validators:hover .text-button {
+    text-decoration: underline;
+  }
+
+  :deep(.info-line) {
+    gap: 6px;
+    padding: 6px 0;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    border: 0;
+  }
+
+  :deep(.info-line-label) {
+    text-transform: none;
+    word-break: normal;
+    color: var(--s-color-base-content-secondary);
+  }
+
+  :deep(.info-line-content) {
+    min-width: 0;
+    margin: 0;
+    word-break: normal;
+  }
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-}
+.overview-header {
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  align-items: center;
+  gap: 8px;
+  margin-inline: -6px;
 
-.dropdown-menu-button {
-  margin-left: auto;
-}
+  h1 {
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
 
-.staking-logo-container {
-  display: flex;
-  justify-content: center;
-  margin-top: -23px;
-  pointer-events: none;
-}
-.staking-logo {
-  position: relative;
-  width: $logo-size;
-  margin-bottom: 20px;
-}
-
-.reward-token-logo.logo {
-  position: absolute;
-  bottom: -12px;
-  right: -12px;
-  border: solid 4px var(--s-color-utility-surface);
-  border-radius: 50%;
-}
-
-h1 {
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 33.6px;
-  text-align: center;
-  margin-bottom: 15px;
-}
-
-p {
-  color: var(--s-color-base-content-secondary);
-  text-align: center;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 150%;
-  letter-spacing: -0.32px;
-}
-
-.additional-buttons {
-  display: flex;
-  margin-top: 4px;
-
-  @include mobile(true) {
-    button {
-      font-size: var(--s-font-size-mini);
+  button.refresh,
+  button.back-button.el-button.neumorphic.s-action {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    color: var(--s-color-base-content-secondary);
+    &:hover {
+      background: var(--s-color-base-border-primary);
     }
   }
 }
 
-.withdraw-content {
-  .withdraw-header {
-    @include mobile(true) {
-      flex-wrap: wrap;
-      gap: var(--s-size-mini);
+.position {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding-block: 26px 18px;
+  text-align: center;
+  gap: 8px;
+  min-width: 0;
 
-      button {
-        margin: 0;
-      }
+  h2 {
+    font-size: clamp(22px, 5vw, 26px);
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    color: var(--s-color-base-content-secondary);
+    max-width: 34ch;
+    line-height: 1.55;
+    margin: 0;
+    text-wrap: balance;
+  }
+}
+
+.token-pair {
+  display: flex;
+  align-items: flex-end;
+  direction: ltr;
+  margin-bottom: 8px;
+
+  .logo + .logo {
+    margin-left: -10px;
+    margin-bottom: -3px;
+    outline: 4px solid var(--s-color-utility-surface);
+    border-radius: 50%;
+  }
+}
+
+.position-label {
+  display: inline-flex;
+  align-items: center;
+  color: var(--s-color-status-success-text);
+  gap: 8px;
+  font-weight: 600;
+  &.waiting {
+    color: var(--s-color-status-warning-text);
+  }
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: currentColor;
+    border-radius: 50%;
+  }
+}
+
+.position-balance {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  &.compact .position-amount {
+    font-size: clamp(18px, 4.7vw, 23px);
+  }
+  .logo {
+    margin-top: 3px;
+  }
+}
+
+.position-amount {
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: start;
+  font-size: clamp(26px, 6vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  :deep(.formatted-amount) {
+    max-width: 100%;
+  }
+  :deep(.formatted-amount__symbol) {
+    font-size: 0.7em;
+  }
+  :deep(.formatted-amount--fiat-value) {
+    margin-top: 4px;
+    font-size: 15px;
+    letter-spacing: normal;
+  }
+}
+
+.terms {
+  padding-block: 10px;
+  border-block: 1px solid var(--s-color-base-border-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 8px 20px;
+
+  .terms + & {
+    margin-block-start: 20px;
+  }
+  button {
+    flex: 1 1 120px;
+  }
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-block: 14px;
+  border-top: 1px solid var(--s-color-base-border-secondary);
+
+  .row-content {
+    flex: 1 1 130px;
+    min-width: 0;
+    .text-button {
+      text-align: start;
     }
+  }
+  .row-label,
+  .next-withdrawal {
+    display: block;
+    color: var(--s-color-base-content-secondary);
+  }
+  .next-withdrawal {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 4px;
+    font-size: 13px;
+  }
+  .formatted-amount__container {
+    justify-content: flex-start;
+    text-align: start;
+    gap: 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  :deep(.formatted-amount--fiat-value) {
+    font-size: 13px;
+  }
+  > button {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 375px) {
+  .staking-overview .secondary,
+  .staking-overview .primary {
+    font-size: 14px;
+    padding-inline: 9px;
+  }
+  .account-row {
+    column-gap: 8px;
+    .row-content {
+      flex-basis: 120px;
+    }
+  }
+}
+
+.staking-overview .validators,
+.staking-statistics summary {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+  min-height: 46px;
+}
+
+.staking-overview button.validators {
+  border-top: 1px solid var(--s-color-base-border-secondary);
+  color: var(--s-color-base-content-secondary);
+}
+
+.staking-statistics {
+  display: block;
+  border-top: 1px solid var(--s-color-base-border-secondary);
+  margin-top: 10px;
+  .actions + & {
+    margin-top: 0;
+  }
+  summary {
+    list-style: none;
+    font-weight: 600;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:hover {
+      color: var(--s-color-action-text);
+    }
+  }
+  summary > * {
+    transition: transform 180ms ease;
+  }
+  &[open] summary > * {
+    transform: rotate(180deg);
   }
 }
 
 .overview-info {
   display: flex;
   flex-direction: column;
-  width: 100%;
   min-width: 0;
-  margin-top: 25px;
+  padding-bottom: 10px;
+}
+
+.chevron:dir(rtl),
+.back-button:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .staking-overview :is(button, summary, summary > *) {
+    transition: none;
+  }
 }
 </style>

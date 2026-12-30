@@ -1,0 +1,54 @@
+13:31:21 arch-costs exit=0 seconds=0
+13:31:21 arch-bands exit=0 seconds=0
+13:31:34 comparator exit=0 seconds=13
+13:31:41 hz-population exit=0 seconds=7
+13:32:51 fillprice exit=0 seconds=90
+13:36:46 be-0 exit=0 seconds=305
+13:37:00 hz-quarter exit=0 seconds=14
+13:37:31 hz-archived exit=0 seconds=31
+13:37:43 hz-archivedFirst exit=0 seconds=12
+13:38:33 hz-shipped exit=0 seconds=50
+13:38:49 hz-ledger exit=0 seconds=16
+13:38:58 be-1 exit=0 seconds=367
+13:39:07 hz-offerDelays exit=0 seconds=9
+13:44:41 hz-offers exit=0 seconds=352
+13:45:17 hz-crossPolicy exit=0 seconds=370
+13:45:56 hz-crossFirst exit=0 seconds=75
+13:46:04 vf-causality exit=0 seconds=423
+13:46:17 vf-recompute exit=0 seconds=11
+13:46:30 vf-minute exit=0 seconds=13
+13:46:35 hz-forecast exit=0 seconds=78
+13:46:47 lf-snapshot exit=0 seconds=17
+13:47:02 lf-report exit=0 seconds=15
+13:49:04 lf-part-4 exit=0 seconds=121
+13:51:50 lf-part-5 exit=0 seconds=166
+13:56:13 lf-part-7 exit=0 seconds=263
+13:59:40 hz-forecastShipped exit=0 seconds=824
+13:59:51 pr-report exit=0 seconds=9
+14:00:24 spec-prospect exit=0 seconds=33
+14:00:28 spec-myledger exit=0 seconds=4
+14:00:28 queue6 finished
+14:04:31 lf-part-3 exit=0 seconds=498
+14:24:14 lf-causal exit=1 seconds=1183
+14:24:14 queue2 finished
+14:24:35 vf-recompute2 exit=0 seconds=20
+14:24:36 gates-affordable exit=0 seconds=1
+14:24:37 gates-cycle exit=0 seconds=1
+14:24:37 queue5 finished
+14:26:58 be-pack exit=0 seconds=18
+14:27:12 ts-base exit=2 seconds=14
+14:27:32 ts-all exit=2 seconds=20
+14:27:53 eslint exit=0 seconds=21
+14:28:01 prettier exit=1 seconds=8
+14:28:22 spec-verify exit=0 seconds=21
+14:28:29 spec-architecture exit=0 seconds=7
+14:28:48 spec-breakeven exit=0 seconds=19
+14:33:34 spec-hazard exit=0 seconds=286
+14:34:53 spec-fillprice exit=0 seconds=79
+14:35:50 spec-viability exit=1 seconds=57
+14:38:20 hz-forecastArchived exit=0 seconds=3105
+14:38:25 hz-join exit=0 seconds=2
+14:38:25 queue8 finished
+14:42:17 lf-causal2 exit=0 seconds=965
+14:43:19 spec-lifetime exit=0 seconds=449
+14:43:19 queue7 finished

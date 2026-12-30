@@ -1,12 +1,13 @@
 <template>
   <confirm-bridge-transaction-dialog
-    v-bind="{ ...forwardedAttrs, ...modalData }"
+    v-if="modalData"
+    v-bind="modalData"
     v-model:visible="visibility"
     :confirm-button-text="t('moonpay.buttons.transfer')"
     @confirm="handleConfirm"
   >
     <template #title>
-      <moonpay-logo :theme="libraryTheme"></moonpay-logo>
+      <moonpay-logo :theme="settingsStore.libraryTheme"></moonpay-logo>
     </template>
     <template #content-title>
       <div class="moonpay-confirmation__title">
@@ -17,8 +18,9 @@
 </template>
 
 <script lang="ts" setup>
-import { ETH } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, useAttrs } from 'vue';
+import { FPNumber } from '@/lib/substrate/math';
+import { ETH, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { computed } from 'vue';
 
 import ConfirmBridgeTransactionDialog from '@/components/shared/Dialog/ConfirmBridgeTransaction.vue';
 import MoonpayLogo from '@/components/shared/Logo/Moonpay.vue';
@@ -27,14 +29,10 @@ import { useTranslation } from '@/composables/useTranslation';
 import { useMoonpayStore } from '@/stores/moonpay';
 import { useSettingsStore } from '@/stores/settings';
 
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-
 defineOptions({
   name: 'MoonpayConfirmation',
 });
 
-const attrs = useAttrs();
 const emit = defineEmits<{
   (event: 'confirm'): void;
 }>();
@@ -45,44 +43,35 @@ const settingsStore = useSettingsStore();
 const { bridgeTransactionData, getAsset, startBridgeForMoonpayTransaction, setConfirmationVisibility } =
   useMoonpayBridge();
 
-const libraryTheme = computed(() => settingsStore.libraryTheme);
-
 const visibility = computed({
   get: () => Boolean(moonpayStore.confirmationVisibility),
-  set: (flag: boolean) => {
-    setConfirmationVisibility(flag);
-  },
+  set: setConfirmationVisibility,
 });
 
+/** History stores codec fees. The shared bridge confirmation takes display amounts and natural-unit fees. */
 const modalData = computed(() => {
-  const data = bridgeTransactionData.value as EthHistory | null;
+  const data = bridgeTransactionData.value;
 
-  if (!data) return {};
+  if (!data) return null;
 
-  const asset = getAsset(data.assetAddress as string) as RegisteredAccountAsset | undefined;
-  const nativeAsset = getAsset(ETH.address) as RegisteredAccountAsset | undefined;
+  const asset = getAsset(data.assetAddress);
+  const nativeAsset = getAsset(ETH.address);
+  if (!asset || !nativeAsset) return null;
 
   return {
     isSoraToEvm: false,
-    amount: data.amount,
-    amount2: data.amount2,
+    amountSend: data.amount,
+    amountReceived: data.amount2,
     asset,
-    nativeAsset,
+    nativeToken: nativeAsset,
     network: data.externalNetwork,
     networkType: data.externalNetworkType,
-    externalNetworkFee: data.externalNetworkFee,
-    soraNetworkFee: data.soraNetworkFee,
+    externalNetworkFee: FPNumber.fromCodecValue(
+      data.externalNetworkFee ?? '0',
+      nativeAsset.externalDecimals ?? ETH.decimals
+    ).toString(),
+    soraNetworkFee: FPNumber.fromCodecValue(data.soraNetworkFee ?? '0', XOR.decimals).toString(),
   };
-});
-
-const forwardedAttrs = computed<Record<string, unknown>>(() => {
-  const entries = Object.entries(attrs as Record<string, unknown>);
-  return entries.reduce<Record<string, unknown>>((acc, [key, value]) => {
-    if (key !== 'onConfirm') {
-      acc[key] = value;
-    }
-    return acc;
-  }, {});
 });
 
 const handleConfirm = async () => {
@@ -90,18 +79,7 @@ const handleConfirm = async () => {
   emit('confirm');
 };
 
-defineExpose({
-  get visibility() {
-    return visibility.value;
-  },
-  set visibility(value: boolean) {
-    visibility.value = value;
-  },
-  get modalData() {
-    return modalData.value;
-  },
-  handleConfirm,
-});
+defineExpose({ visibility, modalData, handleConfirm });
 </script>
 
 <style lang="scss" scoped>

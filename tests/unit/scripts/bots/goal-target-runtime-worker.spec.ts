@@ -8,14 +8,15 @@ import {
 /** All storage is invented; local pinned runtime/metadata are offline codec and execution oracles. */
 import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runInThisContext } from 'node:vm';
 import { Worker as NativeWorker, type WorkerOptions } from 'node:worker_threads';
 import ts from 'typescript';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import * as stateModule from '../../../../scripts/bots/goal-target-runtime-state';
 import {
   assertGoalTargetRuntimeWorker,
@@ -192,12 +193,18 @@ describe('fixed exact target runtime worker', () => {
       );
       const injected =
         stage === 'ready' ? `for (;;) {}` : source.replace('host.invoke(message.value)', '(() => { for (;;) {} })()');
+      expect(injected).not.toBe(source);
+      // Use the same file-backed worker startup as the real client, including normal worker preloads.
+      const dir = mkdtempSync(join(tmpdir(), 'target-runtime-deadline-'));
+      onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+      const entry = join(dir, 'blocked.cjs');
       const workers: NativeWorker[] = [];
       const create = instrument(
         class {
           constructor(filename: URL, options: WorkerOptions) {
             expect(filename.href).toBe(pathToFileURL(workerPath).href);
-            const worker = new NativeWorker(injected, { ...options, eval: true });
+            writeFileSync(entry, injected, { flag: 'wx', mode: 0o600 });
+            const worker = new NativeWorker(entry, options);
             workers.push(worker);
             return worker;
           }
@@ -419,7 +426,10 @@ describe('fixed exact target runtime worker', () => {
     });
     const client = await f.ready({ compressedBytes: inputBytes });
     expect(getter).not.toHaveBeenCalled();
-    expect(Buffer.from(f.instances[0].options.workerData.compressedBytes)).toEqual(bytes);
+    // Compare every byte natively. A recursive object diff would enumerate the entire runtime binary.
+    const copied = Buffer.from(f.instances[0].options.workerData.compressedBytes);
+    expect(copied.byteLength).toBe(bytes.byteLength);
+    expect(copied.equals(bytes)).toBe(true);
     await client.dispose();
   });
 

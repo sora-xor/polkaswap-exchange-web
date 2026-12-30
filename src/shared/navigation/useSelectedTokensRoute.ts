@@ -1,227 +1,145 @@
-import { DAI, KUSD, XSTUSD, XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import type { LocationQuery } from 'vue-router';
-import routeWhitelistBySymbol from '@/consts/routeWhitelistBySymbol.json';
+import type { LocationQuery, RouteLocationNormalizedLoaded, RouteParams } from 'vue-router';
 
-import type { AssetsTable, WhitelistIdsBySymbol } from '@/lib/soraneo-wallet/src/types/common';
 import { PageNames } from '@/consts/navigation';
+import routeWhitelistBySymbol from '@/consts/routeWhitelistBySymbol.json';
+import { DAI, KUSD, XSTUSD, XOR } from '@/lib/substrate/sdk/assets/consts';
 import { isSupportedPoolBasePair } from '@/modules/pool/utils/basePairs';
 import { useWalletStore } from '@/stores/wallet';
 
-import type { AccountAsset, Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { WhitelistIdsBySymbol } from '@/lib/soraneo-wallet/src/types/common';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 
 const MAX_SYMBOL_LENGTH = 7;
-const CORE_ROUTE_SYMBOLS: Record<string, string> = {
-  [XOR.address]: XOR.symbol,
-  [DAI.address]: DAI.symbol,
-  [KUSD.address]: KUSD.symbol,
-  [XSTUSD.address]: XSTUSD.symbol,
-};
-const CORE_ROUTE_ADDRESSES_BY_SYMBOL: Record<string, string> = {
-  [XOR.symbol]: XOR.address,
-  [DAI.symbol]: DAI.address,
-  [KUSD.symbol]: KUSD.address,
-  [XSTUSD.symbol]: XSTUSD.address,
-};
-const BUNDLED_ROUTE_ADDRESSES_BY_SYMBOL = Object.freeze(routeWhitelistBySymbol as Record<string, string>);
+const CORE_ASSETS = [XOR, DAI, KUSD, XSTUSD];
+const BUNDLED_SYMBOLS: Readonly<WhitelistIdsBySymbol> = Object.freeze(routeWhitelistBySymbol);
 
+type RouteToken = Pick<Asset, 'address' | 'symbol'>;
+type RouteAssets = Record<string, RouteToken>;
+type TokenRoute = Pick<RouteLocationNormalizedLoaded, 'name' | 'params'>;
 type TokensChangeHandler = (
   params: { firstAddress: string; secondAddress: string },
   query: LocationQuery
 ) => Promise<void> | void;
 
-type Params = { first?: string; second?: string };
+/** Prefer known symbols. A wallet-only symbol is safe only when exactly one asset matches. */
+export function resolveRouteAddress(
+  param: unknown,
+  assets: Nullable<RouteAssets>,
+  whitelist: Nullable<WhitelistIdsBySymbol>
+): string {
+  if (typeof param !== 'string' || !param) return '';
+  if (param.length > MAX_SYMBOL_LENGTH) return assets?.[param] ? param : '';
 
-const resolveAddressBySymbolFromAssetsTable = (symbol: string, assetsDataTable: Nullable<AssetsTable>): string => {
-  if (!assetsDataTable) return '';
+  const symbol = param.toUpperCase();
+  const known =
+    whitelist?.[symbol] || CORE_ASSETS.find((asset) => asset.symbol === symbol)?.address || BUNDLED_SYMBOLS[symbol];
+  if (known) return known;
 
-  const normalized = symbol.toUpperCase();
-  let matchedAddress = '';
-
-  for (const asset of Object.values(assetsDataTable)) {
-    if (!asset?.address) continue;
-    if ((asset.symbol ?? '').toUpperCase() !== normalized) continue;
-
-    if (!matchedAddress) {
-      matchedAddress = asset.address;
-      continue;
-    }
-
-    // Ambiguous symbol, do not guess.
-    return '';
+  let address = '';
+  for (const asset of Object.values(assets ?? {})) {
+    if (!asset?.address || asset.symbol?.toUpperCase() !== symbol) continue;
+    if (address) return '';
+    address = asset.address;
   }
+  return address;
+}
 
-  return matchedAddress;
-};
-
-export const resolveRouteAddress = (
-  param: Nullable<string>,
-  assetsDataTable: Nullable<AssetsTable>,
-  whitelistIdsBySymbol: Nullable<WhitelistIdsBySymbol>
-): string => {
-  if (!param) return '';
-
-  const assetsTable = assetsDataTable ?? {};
-  const whitelistBySymbol = whitelistIdsBySymbol ?? {};
-
-  if (param.length > MAX_SYMBOL_LENGTH) {
-    return assetsTable[param] ? param : '';
-  }
-
-  const normalized = param.toUpperCase();
-  const whitelistMatch = whitelistBySymbol[normalized];
-
-  if (whitelistMatch) return whitelistMatch;
-
-  const coreMatch = CORE_ROUTE_ADDRESSES_BY_SYMBOL[normalized];
-
-  if (coreMatch) return coreMatch;
-
-  const bundledMatch = BUNDLED_ROUTE_ADDRESSES_BY_SYMBOL[normalized];
-
-  if (bundledMatch) return bundledMatch;
-
-  return resolveAddressBySymbolFromAssetsTable(normalized, assetsDataTable) || '';
-};
-
-export const routeIsValid = (
-  params: Params,
-  routeName: string,
+/** Empty routes use the page default. Explicit pairs must resolve to two distinct assets. */
+export function routeIsValid(
+  { first, second }: RouteParams,
+  routeName: TokenRoute['name'],
   firstAddress: string,
   secondAddress: string
-): boolean => {
-  const { first = '', second = '' } = params;
+): boolean {
+  if (!first && !second) return true;
+  if (!firstAddress || !secondAddress || first === second || firstAddress === secondAddress) return false;
+  return routeName !== PageNames.AddLiquidity || isSupportedPoolBasePair(firstAddress, secondAddress);
+}
 
-  if (!(first || second)) return true;
-  if (first === second || firstAddress === secondAddress) return false;
-
-  const bothArePresented = !!(firstAddress && secondAddress);
-
-  switch (routeName) {
-    case PageNames.OrderBook:
-      return bothArePresented;
-    case PageNames.AddLiquidity: {
-      return bothArePresented && isSupportedPoolBasePair(firstAddress, secondAddress);
-    }
-    default:
-      return bothArePresented;
-  }
-};
-
-export const buildRouteTokens = (
-  token: Nullable<AccountAsset | Asset>,
-  whitelistIdsBySymbol: Nullable<WhitelistIdsBySymbol>
-): string => {
+/** Use an address when a non-core symbol would identify a different token. */
+export function buildRouteTokens(token: Nullable<RouteToken>, whitelist: Nullable<WhitelistIdsBySymbol>): string {
   if (!token) return '';
 
+  const core = CORE_ASSETS.find((asset) => asset.address === token.address);
+  if (core) return core.symbol;
+
   const symbol = token.symbol?.trim() ?? '';
-  const normalizedSymbol = symbol.toUpperCase();
-  const symbolAddress = whitelistIdsBySymbol?.[normalizedSymbol] || BUNDLED_ROUTE_ADDRESSES_BY_SYMBOL[normalizedSymbol];
-  const canUseSymbol = Boolean(symbol && symbolAddress && symbolAddress === token.address);
+  const key = symbol.toUpperCase();
+  const address = whitelist?.[key] || BUNDLED_SYMBOLS[key];
+  return symbol && address && address === token.address ? symbol : token.address;
+}
 
-  if (CORE_ROUTE_SYMBOLS[token.address]) {
-    return CORE_ROUTE_SYMBOLS[token.address];
-  }
-
-  return canUseSymbol ? symbol : token.address;
-};
-
-/**
- * Handles token pair routing logic shared between Swap and liquidity screens.
- */
+/** Keep Swap, Order Book and Add Liquidity in sync with the selected pair. */
 export function useSelectedTokensRoute(onTokensChange: TokensChangeHandler) {
   const route = useRoute();
   const router = useRouter();
   const walletStore = useWalletStore();
+  let wasRedirected = false;
 
-  const whitelistIdsBySymbol = computed(
-    () => (walletStore.whitelistIdsBySymbol as Nullable<WhitelistIdsBySymbol>) ?? {}
-  );
-  const assetsDataTable = computed(() => {
-    const table = (walletStore.assetsDataTable as Nullable<AssetsTable>) ?? {};
-    if (Object.keys(table).length) return table;
+  const assets = computed<RouteAssets>(() => {
+    const table = walletStore.assetsDataTable;
+    if (table && Object.keys(table).length) return table;
 
-    return (walletStore.assets ?? []).reduce<AssetsTable>((buffer, asset) => {
-      if (asset?.address) {
-        buffer[asset.address] = asset as AssetsTable[string];
-      }
-
-      return buffer;
-    }, {});
+    const fallback: RouteAssets = {};
+    for (const asset of walletStore.assets ?? []) {
+      if (asset?.address) fallback[asset.address] = asset;
+    }
+    return fallback;
   });
 
-  const wasRedirected = ref(false);
+  /** Resolve both initial and incoming routes against the same wallet data. */
+  function resolvePair({ name, params }: TokenRoute) {
+    const whitelist = walletStore.whitelistIdsBySymbol;
+    const firstAddress = resolveRouteAddress(params.first, assets.value, whitelist);
+    const secondAddress = resolveRouteAddress(params.second, assets.value, whitelist);
+    return {
+      firstAddress,
+      secondAddress,
+      isValidRoute: routeIsValid(params, name, firstAddress, secondAddress),
+    };
+  }
 
-  const firstRouteAddress = computed(() =>
-    resolveRouteAddress(route.params.first as string | undefined, assetsDataTable.value, whitelistIdsBySymbol.value)
-  );
-  const secondRouteAddress = computed(() =>
-    resolveRouteAddress(route.params.second as string | undefined, assetsDataTable.value, whitelistIdsBySymbol.value)
-  );
+  const current = computed(() => resolvePair(route));
+  const firstRouteAddress = computed(() => current.value.firstAddress);
+  const secondRouteAddress = computed(() => current.value.secondAddress);
+  const isValidRoute = computed(() => current.value.isValidRoute);
 
-  const isValidRoute = computed(() =>
-    routeIsValid(
-      { first: route.params.first as string | undefined, second: route.params.second as string | undefined },
-      (route.name as string) ?? '',
-      firstRouteAddress.value,
-      secondRouteAddress.value
-    )
-  );
+  const parseCurrentRoute = (target?: { isValidRoute: boolean; name: string }) => {
+    if (target?.isValidRoute ?? isValidRoute.value) return true;
 
-  const parseCurrentRoute = (params?: { isValidRoute: boolean; name: string }) => {
-    const valid = params ? params.isValidRoute : isValidRoute.value;
-    const targetName = params ? params.name : ((route.name as string) ?? '');
-
-    if (!valid) {
-      wasRedirected.value = true;
-
-      if (route.params) {
-        router.replace({ name: targetName, params: undefined });
-      }
-
-      return false;
-    }
-
-    return true;
+    wasRedirected = true;
+    router.replace({ name: target?.name ?? route.name ?? '', params: undefined });
+    return false;
   };
 
-  const updateRouteAfterSelectTokens = (
-    firstToken?: Nullable<AccountAsset | Asset>,
-    secondToken?: Nullable<AccountAsset | Asset>
-  ) => {
-    if (!(firstToken && secondToken)) return;
+  const updateRouteAfterSelectTokens = (firstToken?: Nullable<RouteToken>, secondToken?: Nullable<RouteToken>) => {
+    if (!firstToken || !secondToken) return;
 
-    const first = buildRouteTokens(firstToken, whitelistIdsBySymbol.value);
-    const second = buildRouteTokens(secondToken, whitelistIdsBySymbol.value);
-
+    const whitelist = walletStore.whitelistIdsBySymbol;
+    const first = buildRouteTokens(firstToken, whitelist);
+    const second = buildRouteTokens(secondToken, whitelist);
     if (route.params.first === first && route.params.second === second) return;
 
-    wasRedirected.value = true;
+    wasRedirected = true;
     router.replace({
-      name: route.name as string,
+      name: route.name,
       params: { first, second },
       ...(route.query?.campaign === 'tonswap' ? { query: { campaign: 'tonswap' } } : {}),
     });
   };
 
   onBeforeRouteUpdate(async (to, _from, next) => {
-    if (wasRedirected.value) {
-      wasRedirected.value = false;
-      next();
-      return;
+    if (wasRedirected) {
+      wasRedirected = false;
+      return next();
     }
 
-    const params = { first: to.params.first as string | undefined, second: to.params.second as string | undefined };
-    const firstAddress = resolveRouteAddress(params.first, assetsDataTable.value, whitelistIdsBySymbol.value);
-    const secondAddress = resolveRouteAddress(params.second, assetsDataTable.value, whitelistIdsBySymbol.value);
-
-    const valid = routeIsValid(params, (to.name as string) ?? '', firstAddress, secondAddress);
-
+    const { firstAddress, secondAddress, isValidRoute: valid } = resolvePair(to);
     if (!valid) {
-      wasRedirected.value = true;
-      next({ name: (to.name as string) ?? '', params: undefined });
-      return;
+      wasRedirected = true;
+      return next({ name: to.name ?? '', params: undefined });
     }
 
     await onTokensChange({ firstAddress, secondAddress }, to.query ?? {});

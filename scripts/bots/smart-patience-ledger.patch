@@ -1,0 +1,198 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -24,8 +24,10 @@
+   compareContinuation, settledClock, forecastMs, type ClockHistory, type ContinuationEvent,
+ } from '@/../scripts/bots/smart-continuation-rule';
+ import { openingSize } from '@/../scripts/bots/smart-opening-size';
+-import { timingSizes, timingCapacity } from '@/../scripts/bots/smart-timing-capacity';
+-import { timingOrder } from '@/../scripts/bots/smart-timing-rule';
++import { timingSizes } from '@/../scripts/bots/smart-timing-capacity';
++import {
++  bidCap, acceptsBid, recoveryOption, saleHurdle, trailingBid, type FailedOpening, type SaleOffer, type PatienceEvent,
++} from '@/../scripts/bots/smart-patience-rule';
+ import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+@@ -208,6 +210,8 @@
+ /** Optional paper checks. A two-hour quote cannot reuse a proposal made before a fill. */
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
++  patience?: boolean;
++  observePatience?: (event: PatienceEvent) => void;
+   observeRecovery?: (at: number, forecast: RecoveryForecast) => void;
+   auditFlipAt?: number;
+   observeOpportunity?: (event: ContinuationEvent) => void;
+@@ -1810,7 +1814,10 @@
+   let history: ClockHistory | undefined;
+   let state: CadenceState | undefined;
+   let preferred: bigint | undefined;
+-  let recovery: RecoveryForecast | undefined;
++  const patience = enabled && scenario?.patience;
++  let option: FailedOpening | undefined;
++  let previousOffer: SaleOffer | undefined;
++  let purchaseDelay = 0;
+   let lastReceipt = 0;
+   let lastSuccess = 0;
+   let pendingSwap = false;
+@@ -2004,7 +2011,7 @@
+     const wait = !!score && scenario?.auditFlipAt === at;
+     scenario?.observeOpportunity?.({
+       at, lagMs: history?.lastMs ?? 0, side, settled: history?.count ?? 0, forecastMs: state?.lagMs, ...(score && { score }), action: wait ? 'wait' : 'submit', input: String(input),
+-      fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred), ...(recovery && { recovery }) }),
++      fee: String(fee), minimum: String(minimum), ...(side === 'buy' && { preferred: String(preferred) }),
+       ...(originalTarget !== undefined && { originalTarget: String(originalTarget) }),
+     });
+     return wait;
+@@ -2021,7 +2028,7 @@
+     // Freeze the reference before observing the next pool.
+     let reference: QuoteReference | undefined;
+     if (window && signal === 1) {
+-      if (usesCrowdRules(policy) && failedFees > 0n && xor < capital) return;
++      if (usesCrowdRules(policy) && failedFees > 0n && xor < capital && !option) return;
+       if (xorTargetReached(policy, capital, xor)) return;
+       const cache = trades === 0 ? firstPrices : prices;
+       reference = cache
+@@ -2133,7 +2140,6 @@
+       lagMs: forecastMs(history, quoteTime),
+     } : undefined;
+     preferred = undefined;
+-    recovery = undefined;
+     const pending: PendingOrder | undefined = fresh ? propose(i, fresh.x, 0n, fresh.t) : lag === 2 ? delayed : next;
+     delayed = next;
+     next = undefined;
+@@ -2285,23 +2291,47 @@
+           // A competing prequote is coupled to the original requested input. Do not resize it in place.
+           const trailing = market.tokenReserves.slice(i - 502, i + 1);
+           const xs = market.xorReserves.slice(i - 502, i + 1);
+-          const cap = timingCapacity(terms, xs, trailing);
++          const cap = bidCap(terms, xs, trailing, option);
+           const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap)
+             .filter(q => q === amount || (!before && q < amount && (checkBuy(q)?.out ?? 0n) > 0n));
+-          const selected = timingOrder(terms, sizes, xs,
+-            trailing, history?.count ?? 0, history?.totalMs ?? 0, capital, cap);
+-          recovery = selected.forecast;
+-          scenario?.observeRecovery?.(quoteTime, recovery);
+-          if (selected.amount !== amount) {
+-            amount = selected.amount;
++          const selected = sizes.find(q => q <= cap) ?? 0n;
++          if (selected !== amount) {
++            amount = selected;
+             checked = amount ? checkBuy(amount) : undefined;
+           }
+-        }
++          if (patience && checked && (option || trades) && history?.lastMs) {
++            const prior = trailingBid(amount, xs[501], trailing[501], terms.costs);
++            const admitted = (!before || !option) &&
++              acceptsBid(amount, checked.out, fee, prior, history.lastMs, terms.costs.slip, option);
++            scenario?.observePatience?.({
++              at: quoteTime, action: option ? 'retry' : 'repeat', admitted, input: String(amount), fee: String(fee),
++              minimum: String(checked.out), prior: String(prior), lagMs: history.lastMs, limit: String(cap),
++              ...(option && { target: String(option.minimum) }),
++            });
++            if (!admitted) checked = undefined;
++          } else if (option) checked = undefined;
++        } else if (enabled) checked = undefined;
+         if (!checked || !checked.out || defer(i, quoteTime, 'buy', amount, fee, checked.out, candidatePool)) skippedQuotes++;
+         else {
+           const { net, out, received, smart } = checked;
+           const result = clock ? settleProduction(i, clock, stress, 'buy', net, fee, out, net) : undefined;
++          if (patience && !result && !pendingSwap && !trades) {
++            const failure = failedFills.at(-1)!;
++            option = recoveryOption(failedFills.length, trades, failure.reason, history!.lastMs,
++              {principal: amount, minimum: out, fee});
++            scenario?.observePatience?.({
++              at: failure.timestamp, action: 'recovery', admitted: !!option, lagMs: history!.lastMs,
++              input: String(amount), minimum: String(out), fee: String(fee),
++            });
++          }
+           if (!clock || result) {
++            if (patience) {
++              purchaseDelay = history!.lastMs;
++              // This fee was already paid at failure. Carry it only as a hurdle and realized P&L cost.
++              if (option) failedSinceSale += option.fee;
++              option = undefined;
++              previousOffer = undefined;
++            }
+             const credited = result?.received ?? received;
+             const denominator = result?.denominator ?? poolX + net;
+             delayed = undefined;
+@@ -2416,8 +2446,22 @@
+                 ? salePortion(wholeMinimum - fee, lot, original) + fee
+                 : wholeMinimum;
+         const protectedExit = !!split || partial || stressed || expiresAt - timestamp <= 6 * HOUR_MS;
+-        if (exceedsImpact || !allowed || out < minimum + failedSinceSale || (clock && tokens > lotCap)) skippedQuotes++;
+-        else if (lot > 0n && defer(i, quoteTime, 'sell', lot, fee, out, book, protectedExit, minimum + failedSinceSale))
++        const blocked = exceedsImpact || !allowed || (clock && tokens > lotCap);
++        const originalTarget = minimum + failedSinceSale;
++        let hurdle = originalTarget;
++        if (patience && purchaseDelay && !blocked && !protectedExit && lot === tokens && lot > 0n && out > 0n) {
++          const current = { at: quoteTime, held: lot, minimum: out, cost: costBasis + failedSinceSale, fee };
++          hurdle = saleHurdle(originalTarget, current, previousOffer, purchaseDelay, lastReceipt,
++            capacityRate(exact.slippage));
++          if (out < originalTarget && out > current.cost + fee) scenario?.observePatience?.({
++            at: quoteTime, action: 'advance', admitted: out >= hurdle, lagMs: purchaseDelay,
++            input: String(lot), fee: String(fee), minimum: String(out), target: String(originalTarget),
++            floor: String(current.cost + fee), ...(previousOffer && { prior: String(previousOffer.minimum) }),
++          });
++          previousOffer = current;
++        } else previousOffer = undefined;
++        if (blocked || out < hurdle) skippedQuotes++;
++        else if (lot > 0n && defer(i, quoteTime, 'sell', lot, fee, out, book, protectedExit, hurdle))
+           skippedQuotes++;
+         else if (lot > 0n) {
+           const result = clock ? settleProduction(i, clock, stress, 'sell', lot, fee, out, initial.lot) : undefined;
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -10,6 +10,7 @@
+ import early from '@/../tests/fixtures/bot-trading/xorDaiSmartTiming20261216.json';
+ import middle from '@/../tests/fixtures/bot-trading/xorDaiSmartSix20261216.json';
+ import fourth from '@/../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
++import type { PatienceEvent } from '@/../scripts/bots/smart-patience-rule';
+ import type { OpportunityReplay } from '@/../scripts/bots/smart-opportunity-ledger';
+ import type { OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
+ import { inventoryMetrics } from '@/../scripts/bots/smart-recovery-inventory';
+@@ -117,7 +118,8 @@
+       const firstSale = new Map<ExecutionArm, number | undefined>();
+       const closes = window.timestamps.slice(PRIOR);
+       const record = (scenario: string, depth: number, clock: Partial<QuantProductionClock> = {}, haircut = 50n) => {
+-        const trace = primary && (labels.has(scenario) || scenario.startsWith('quote'));
++        const trace = (primary && (labels.has(scenario) || scenario.startsWith('quote'))) ||
++          ['direct', 'delay', 'delayHalf'].includes(scenario);
+         // Preserve the hourly and intrahour decisions for the post-study audit.
+         const simulate = (arm: ExecutionArm) => {
+           if (check.rejection !== undefined) return CASH;
+@@ -129,7 +131,9 @@
+             const at = firstSale.get(arm);
+             if (at !== undefined) production.byClose = new Map([[at, { failed: true }]]);
+           }
++          const decisions: PatienceEvent[] = [];
+           const options = {
++            ...(opportunity && trace && { observePatience: (e: PatienceEvent) => decisions.push(e) }),
+             production,
+             exitDepthPercent: BigInt(depth),
+             impactLimit: BigInt(check.impactLimit),
+@@ -171,7 +175,7 @@
+               startMs,
+               scenario,
+               arm,
+-              events,
++              events, decisions, phase,
+               ...(vetoes && { vetoes, firstVeto }),
+               fills: replay.fills,
+               failed: replay.failedFills,
+@@ -348,12 +352,9 @@
+ }
+ 
+ /** Return the paired rows and traces for the caller to verify before writing any results. */
+-export function runOpportunityStudy(run: OpportunityReplay, previous: OpportunityReplay, opening: OpportunityReplay) {
++export function runPatienceStudy(run: OpportunityReplay) {
+   const data = history();
+   const { rows, traces, durations } = collect(run, data);
+-  const prior = collect(previous, data);
+-  const best = collect(opening, data);
+-  const csv = exportRows(rows);
+   const { rates, quarterSha256, hourly } = data;
+-  return { csv, traces, durations, openingCsv: exportRows(best.rows), openingDurations: best.durations, priorCsv: exportRows(prior.rows), priorDurations: prior.durations, summary: { rates, quarterSha256, hourly, ...summarize(rows) } };
+-}
++  return { csv: exportRows(rows), traces, durations, summary: { rates, quarterSha256, hourly, ...summarize(rows) } };
++}

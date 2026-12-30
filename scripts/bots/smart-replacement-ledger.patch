@@ -1,0 +1,67 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -36,6 +36,6 @@
+ import type { QualifiedMode as SizingMode } from '@/../scripts/bots/smart-qualified-validation';
+ import { nextOpening } from '@/../scripts/bots/smart-next-rule';
+-import { retargetSale } from '@/../scripts/bots/smart-retarget-rule';
+-import type { RetargetMode } from '@/../scripts/bots/smart-retarget-validation';
++import { replacementSale } from '@/../scripts/bots/smart-replacement-rule';
++import type { ReplacementMode } from '@/../scripts/bots/smart-replacement-validation';
+ import { screenOpening, partialPlan, type UnwindMode } from '@/../scripts/bots/smart-unwind-rule';
+ import { bidRisk, riskCap } from '@/../scripts/bots/smart-latency-rule';
+@@ -229,9 +229,9 @@
+   unwindMode?: UnwindMode;
+   sizingMode?: SizingMode;
+-  retargetMode?: RetargetMode;
++  replacementMode?: ReplacementMode;
+   /** Independent post-score fork. Zero signs all retries, otherwise skip only this eligible timestamp. */
+-  retargetForkAt?: number;
++  replacementForkAt?: number;
+   /** Diagnostic only. Observe the whole-lot thresholds before the order decision. */
+-  observeRetarget?: (quote: { at: number; raw: bigint; hurdle: bigint; credit: bigint; blocked: boolean; partial: boolean }) => void;
++  observeReplacement?: (quote: { at: number; raw: bigint; hurdle: bigint; credit: bigint; blocked: boolean; partial: boolean }) => void;
+   /** Offline paired forks only. Override the first eligible decision and resume the normal policy. */
+   firstTiming?: 'now' | 'hour';
+@@ -1992,5 +1992,5 @@
+       if (side === 'sell') {
+         failedSinceSale += fee;
+-        if (scenario?.retargetMode) missedSales.push({ at: timestamp, quotedAt, minimum });
++        if (scenario?.replacementMode) missedSales.push({ at: timestamp, quotedAt, minimum });
+       }
+       failedFills.push({
+@@ -2046,9 +2046,9 @@
+         Math.min(24, Math.floor((expiresAt - HOUR_MS - at) / HOUR_MS)))
+       : undefined;
+-    const calibration = scenario?.retargetMode && missedSales.length > 0 && screen && state && state.lagMs > 0 && history &&
++    const calibration = scenario?.replacementMode && missedSales.length > 0 && screen && state && state.lagMs > 0 && history &&
+       !protectedExit && side === 'sell' && originalTarget !== undefined && minimum > basis + fee &&
+       input === tokens && fee === exact.sellFeeCodec && fee > 0n && budget - fees >= 2n * fee &&
+       expiresAt - at > 6 * HOUR_MS
+-      ? retargetSale(scenario.retargetMode, {
++      ? replacementSale(scenario.replacementMode, {
+           ...book, held: input, minimum, target: originalTarget, basis, fee,
+           available: budget - fees, sellRate: capacityRate(exact.sellSwap), lagMs: state.lagMs,
+@@ -2059,7 +2059,7 @@
+         })
+       : undefined;
+-    const wait = scenario?.retargetForkAt === undefined
++    const wait = scenario?.replacementForkAt === undefined
+       ? calibration?.wait ?? false
+-      : !!calibration && !waitedForLot && scenario.retargetForkAt === at;
++      : !!calibration && !waitedForLot && scenario.replacementForkAt === at;
+     if (side === 'buy') {
+       missedSales.length = 0;
+@@ -2435,5 +2435,5 @@
+             } else {
+               const decision = screen ? screenOpening(choice.opening, xs, trailing, terms) : choice.opening;
+-              opening = scenario?.retargetMode && scenario.retargetMode !== 'retargetScreen' && screen && !history && fees === 0n
++              opening = scenario?.replacementMode && scenario.replacementMode !== 'replacementScreen' && screen && !history && fees === 0n
+                 ? nextOpening('next', decision, xs, trailing, terms)
+                 : decision;
+@@ -2650,5 +2650,5 @@
+           scenario?.observePatience?.(decision);
+         }
+-        scenario?.observeRetarget?.({ at: quoteTime, raw: originalTarget, hurdle, credit: out, blocked: !!blocked, partial });
++        scenario?.observeReplacement?.({ at: quoteTime, raw: originalTarget, hurdle, credit: out, blocked: !!blocked, partial });
+         if (blocked || out < hurdle) skippedQuotes++;
+         else if (lot > 0n && defer(i, quoteTime, 'sell', lot, fee, out, book, protectedExit, hurdle, originalTarget))

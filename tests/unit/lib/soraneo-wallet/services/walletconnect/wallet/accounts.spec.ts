@@ -8,75 +8,74 @@ describe('walletconnect/wallet/accounts', () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
-  it('maps provider accounts into injected accounts and notifies subscribers when refreshed', async () => {
-    const provider = {
-      getAccounts: vi.fn().mockReturnValue(['alice', 'bob']),
-    } as any;
-    const accounts = new WcAccounts(provider);
+  it('publishes the local session immediately when refreshed', async () => {
+    const accounts = new WcAccounts({ getAccounts: () => ['alice', 'bob'] });
     const callback = vi.fn();
+    const stop = accounts.subscribe(callback);
+    const result = accounts.get();
 
-    accounts.subscribe(callback);
-
-    const result = await accounts.get();
-
-    expect(result).toEqual([{ address: 'alice' }, { address: 'bob' }]);
-    expect(callback).toHaveBeenCalledWith([{ address: 'alice' }, { address: 'bob' }]);
-  });
-
-  it('polls for account updates and stops calling the subscriber after unsubscribe', async () => {
-    const provider = {
-      getAccounts: vi.fn().mockReturnValue(['charlie']),
-    } as any;
-    const clearIntervalSpy = vi.spyOn(global, 'clearInterval');
-    const accounts = new WcAccounts(provider);
-    const callback = vi.fn();
-
-    const unsubscribe = accounts.subscribe(callback);
-
-    await vi.advanceTimersByTimeAsync(60_000);
-
-    expect(provider.getAccounts).toHaveBeenCalledTimes(1);
-    expect(callback).toHaveBeenCalledWith([{ address: 'charlie' }]);
-
-    callback.mockClear();
-    unsubscribe();
+    expect(callback).toHaveBeenCalledExactlyOnceWith([{ address: 'alice' }, { address: 'bob' }]);
+    await expect(result).resolves.toEqual([{ address: 'alice' }, { address: 'bob' }]);
+    stop();
     await accounts.get();
-
-    expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
-    expect(callback).not.toHaveBeenCalled();
+    expect(callback).toHaveBeenCalledOnce();
   });
 
-  it('shares one poll loop while keeping subscriber teardown independent', async () => {
-    const provider = {
-      getAccounts: vi.fn().mockReturnValue(['alice']),
-    } as any;
-    const accounts = new WcAccounts(provider);
-    const firstCallback = vi.fn();
-    const secondCallback = vi.fn();
-
-    const unsubscribeFirst = accounts.subscribe(firstCallback);
-    const unsubscribeSecond = accounts.subscribe(secondCallback);
-
+  it('shares one timer across duplicate callbacks with independent, idempotent teardown', async () => {
+    const getAccounts = vi.fn(() => ['alice']);
+    const accounts = new WcAccounts({ getAccounts });
+    const callback = vi.fn();
+    const stopFirst = accounts.subscribe(callback);
+    const stopSecond = accounts.subscribe(callback);
     expect(vi.getTimerCount()).toBe(1);
-
     await vi.advanceTimersByTimeAsync(60_000);
+    expect(getAccounts).toHaveBeenCalledOnce();
+    expect(callback).toHaveBeenCalledTimes(2);
 
-    expect(firstCallback).toHaveBeenCalledTimes(1);
-    expect(secondCallback).toHaveBeenCalledTimes(1);
-
-    unsubscribeFirst();
+    stopFirst();
+    stopFirst();
     await vi.advanceTimersByTimeAsync(60_000);
-
-    expect(firstCallback).toHaveBeenCalledTimes(1);
-    expect(secondCallback).toHaveBeenCalledTimes(2);
+    expect(callback).toHaveBeenCalledTimes(3);
     expect(vi.getTimerCount()).toBe(1);
-
-    unsubscribeSecond();
-
+    stopSecond();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('ignores queued ticks and unsubscribe handles from a stopped loop', async () => {
+    const schedule = vi.spyOn(globalThis, 'setInterval');
+    const getAccounts = vi.fn(() => ['bob']);
+    const accounts = new WcAccounts({ getAccounts });
+    const first = vi.fn();
+    const second = vi.fn();
+    const stop = accounts.subscribe(first);
+    const queued = schedule.mock.calls[0][0] as () => void;
+    accounts.unsubscribe();
+    accounts.subscribe(second);
+    stop();
+    queued();
+
+    expect(getAccounts).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledExactlyOnceWith([{ address: 'bob' }]);
+  });
+
+  it('retries a failed poll while explicit reads surface provider failures', async () => {
+    const getAccounts = vi.fn((): string[] => {
+      throw new Error('not connected');
+    });
+    const accounts = new WcAccounts({ getAccounts });
+    const callback = vi.fn();
+    accounts.subscribe(callback);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(callback).not.toHaveBeenCalled();
+    await expect(accounts.get()).rejects.toThrow('not connected');
+    getAccounts.mockReturnValue(['alice']);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(callback).toHaveBeenCalledExactlyOnceWith([{ address: 'alice' }]);
   });
 });

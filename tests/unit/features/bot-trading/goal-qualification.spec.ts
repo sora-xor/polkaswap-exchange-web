@@ -15,6 +15,11 @@ import { goalStorageBot, goalTestSha, goalTestMark, goalTestHash } from './goal-
 import { syntheticQualificationPlan, syntheticQualificationEvaluator } from './goal-qualification-fixtures';
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const p = syntheticQualificationPlan();
+
+/** Certificate and accounting checks use one finalized block for each of the 1,440 daily valuations. */
+function accountingEvaluator(mutate?: Parameters<typeof syntheticQualificationEvaluator>[1]) {
+  return syntheticQualificationEvaluator(p, mutate, 1);
+}
 function botFor(certificate: GoalQualificationCertificate) {
   const bot = goalStorageBot(),
     b = p.candidates[0];
@@ -46,7 +51,7 @@ function botFor(certificate: GoalQualificationCertificate) {
 describe('explicit exact goal qualification boundary', () => {
   let result: Awaited<ReturnType<ReturnType<typeof createGoalQualificationBoundary>['qualify']>>;
   let successful: ReturnType<typeof createGoalQualificationBoundary>;
-  const provider = syntheticQualificationEvaluator(p);
+  const provider = accountingEvaluator();
   beforeAll(async () => {
     successful = createGoalQualificationBoundary(provider.evaluator);
     result = await successful.qualify(p);
@@ -106,7 +111,7 @@ describe('explicit exact goal qualification boundary', () => {
     ).toThrow();
   });
   it('restoring the exact certificate reruns sealed immutable evidence, never trusting its digest alone', async () => {
-    const restoredProvider = syntheticQualificationEvaluator(p),
+    const restoredProvider = accountingEvaluator(),
       boundary = createGoalQualificationBoundary(restoredProvider.evaluator);
     const restored = await boundary.reverify(clone(result.certificate));
     expect(restored.certificate).toEqual(result.certificate);
@@ -230,7 +235,7 @@ describe('explicit exact goal qualification boundary', () => {
     expect(delayedResult.certificate.plan.arrivalModel).toEqual(delayed.arrivalModel);
   }, 120000);
   it('rejects positive mean percentage returns that conceal a negative absolute XOR gain', async () => {
-    const { evaluator, calls } = syntheticQualificationEvaluator(p, (request, evidence) => {
+    const { evaluator, calls } = accountingEvaluator((request, evidence) => {
       const e = clone(evidence),
         high = request.episodeIndex === 3;
       const ratio = high ? 100n : 1n,
@@ -262,7 +267,7 @@ describe('explicit exact goal qualification boundary', () => {
     expect(calls).toEqual(['register', 'training:0', 'training:1', 'training:2', 'training:3']);
   }, 120000);
   it('rejects zero-fill evidence even with complete valuation coverage', async () => {
-    const { evaluator, calls } = syntheticQualificationEvaluator(p, (_r, e) => ({
+    const { evaluator, calls } = accountingEvaluator((_r, e) => ({
       ...e,
       signals: e.signals.map((s) => ({ ...s, action: 'hold' })),
       events: e.events.filter((event) => event.kind === 'valuation'),

@@ -188,50 +188,26 @@ const stripDisallowedSvgContent = (rawSvg: string): string | null => {
   return new XMLSerializer().serializeToString(document);
 };
 
-const sanitizeSvgDataUri = (dataUri: string): string => {
+type IconSourcePolicy = 'app' | 'wallet';
+
+/** Match the original encoding once, then sanitize decoded SVG from either supported representation. */
+const sanitizeDataUri = (dataUri: string, policy: IconSourcePolicy): string => {
+  const base64Match = DATA_URI_BASE64_REGEX.exec(dataUri);
+  const match = base64Match ?? (policy === 'app' ? DATA_URI_UTF8_SVG_REGEX.exec(dataUri) : null);
+  if (!match) return '';
+
+  const mimeType = match[1].toLowerCase();
+  if (!ALLOWED_ICON_MIME_TYPES.has(mimeType)) return '';
+  if (mimeType !== 'image/svg+xml') return dataUri;
+
   try {
-    let decodedSvg = '';
-
-    const base64Match = DATA_URI_BASE64_REGEX.exec(dataUri);
-    if (base64Match) {
-      const [, mimeType, payload] = base64Match;
-      if (mimeType.toLowerCase() !== 'image/svg+xml') return '';
-      decodedSvg = decodeBase64(payload);
-    } else {
-      const utf8Match = DATA_URI_UTF8_SVG_REGEX.exec(dataUri);
-      if (!utf8Match) return '';
-
-      const [, mimeType, payload] = utf8Match;
-      if (mimeType.toLowerCase() !== 'image/svg+xml') return '';
-      decodedSvg = decodeURIComponent(payload);
-    }
-
-    const sanitizedSvg = stripDisallowedSvgContent(decodedSvg);
-
-    if (!sanitizedSvg) return '';
-
-    const base64SvgEncoded = encodeBase64(sanitizedSvg);
-    return `data:image/svg+xml;base64,${base64SvgEncoded}`;
+    const decoded = base64Match ? decodeBase64(match[2]) : decodeURIComponent(match[2]);
+    const sanitized = stripDisallowedSvgContent(decoded);
+    return sanitized ? `data:image/svg+xml;base64,${encodeBase64(sanitized)}` : '';
   } catch (error) {
     console.error(error);
     return '';
   }
-};
-
-const sanitizeDataUri = (dataUri: string): string => {
-  const base64Match = DATA_URI_BASE64_REGEX.exec(dataUri);
-  const utf8SvgMatch = DATA_URI_UTF8_SVG_REGEX.exec(dataUri);
-  const mimeType = (base64Match?.[1] ?? utf8SvgMatch?.[1] ?? '').toLowerCase();
-
-  if (!mimeType || !ALLOWED_ICON_MIME_TYPES.has(mimeType)) return '';
-
-  if (mimeType === 'image/svg+xml') {
-    return sanitizeSvgDataUri(dataUri);
-  }
-
-  if (!base64Match) return '';
-
-  return dataUri;
 };
 
 /**
@@ -257,15 +233,16 @@ const sanitizeRelativeIconPath = (iconPath: string): string => {
 
 /**
  * Resolves IPFS icon sources through the maintained gateway and ensures URLs or
- * data URIs are safe to embed. Returns an empty string for unsafe input.
+ * data URIs are safe to embed. Only app icons can include Vite paths or UTF-8 SVG.
+ * Returns an empty string for unsafe input.
  */
-export const sanitizeIconSource = (icon: Nullable<string>): string => {
+export const sanitizeIconSource = (icon: Nullable<string>, policy: IconSourcePolicy = 'app'): string => {
   if (!icon) return '';
 
   const trimmed = icon.trim();
 
   if (trimmed.startsWith('data:')) {
-    return sanitizeDataUri(trimmed);
+    return sanitizeDataUri(trimmed, policy);
   }
 
   try {
@@ -274,8 +251,10 @@ export const sanitizeIconSource = (icon: Nullable<string>): string => {
     if (/["'()\s]/.test(trimmed)) return '';
 
     return url.href;
-  } catch {
-    return sanitizeRelativeIconPath(trimmed);
+  } catch (error) {
+    if (policy === 'app') return sanitizeRelativeIconPath(trimmed);
+    console.error(error);
+    return '';
   }
 };
 
@@ -290,8 +269,8 @@ export const buildCssUrl = (url: string): string => {
 };
 
 /** Transform svg data URIs into base64 encoded PNG icons. */
-export async function getBase64Icon(icon: string): Promise<string> {
-  const safeIcon = sanitizeIconSource(icon);
+export async function getBase64Icon(icon: string, policy: IconSourcePolicy = 'app'): Promise<string> {
+  const safeIcon = sanitizeIconSource(icon, policy);
 
   if (!safeIcon) return '';
   if (safeIcon.startsWith('data:image/png;base64')) return safeIcon;

@@ -27,46 +27,18 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
+import { buildMobilePopupHeadline } from '@/components/App/MobilePopup/mobilePopup.helpers';
 import { useTranslation } from '@/composables/useTranslation';
 import { StoreLinks, app } from '@/consts';
-import { escapeHtml, sanitizeHtml } from '@/utils/sanitize';
-import WalletComponentDialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
+import DialogBase from '@/lib/soraneo-wallet/src/components/DialogBase.vue';
 
-defineOptions({
-  components: {
-    DialogBase: WalletComponentDialogBase,
-  },
-});
-
-const props = defineProps({
-  fee: {
-    type: String,
-    default: undefined,
-  },
-});
-
-const emit = defineEmits<{
-  (e: 'close'): void;
-}>();
+defineProps<{ fee?: string }>();
+defineEmits<{ close: [] }>();
 
 const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
 
-const polkaswapHighlight = computed(() => {
-  const safeName = escapeHtml(app.name);
-  return `<span class="popup-info__headline--highlight">${safeName}</span>`;
-});
-
-const headlineHtml = computed(() => {
-  const headline = t('mobilePopup.header', { polkaswapHighlight: polkaswapHighlight.value });
-
-  return sanitizeHtml(headline, {
-    allowedTags: ['span', 'strong', 'em', 'br'],
-    allowedAttributes: {
-      span: ['class'],
-    },
-  });
-});
+const headlineHtml = computed(() => buildMobilePopupHeadline({ appName: app.name, translate: t }));
 </script>
 
 <style lang="scss">

@@ -31,62 +31,27 @@
 </template>
 
 <script lang="ts" setup>
+import { useTimestamp } from '@vueuse/core';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
 import { PassphraseTimeout, PassphraseTimeoutDuration, DefaultPassphraseTimeout } from '@/consts';
 import { useWalletStore } from '@/stores/wallet';
 
+import '../../../plugins/days-js-duration';
+
 import AccountSettingsOption from './Option.vue';
 
 dayjs.extend(relativeTime);
 
-const props = withDefaults(
-  defineProps<{
-    withHint?: boolean;
-    disabled?: boolean;
-  }>(),
-  {
-    withHint: false,
-    disabled: false,
-  }
-);
+defineProps<{ withHint?: boolean; disabled?: boolean }>();
+
 const walletStore = useWalletStore();
-
 const { t, dayjsLocale } = useTranslation();
-
 const durations = PassphraseTimeout;
-
-const timestamp = ref<number | null>(null);
-const timer = ref<ReturnType<typeof setInterval> | null>(null);
-
-const updateTimestamp = () => {
-  timestamp.value = Date.now();
-};
-
-const resetTimer = () => {
-  if (timer.value) {
-    clearInterval(timer.value);
-  }
-  timer.value = null;
-  timestamp.value = null;
-};
-
-const createTimer = () => {
-  resetTimer();
-  updateTimestamp();
-  timer.value = setInterval(updateTimestamp, 1000);
-};
-
-onMounted(() => {
-  createTimer();
-});
-
-onUnmounted(() => {
-  resetTimer();
-});
+const timestamp = useTimestamp({ interval: 1000 });
 
 const model = computed({
   get: () => walletStore.isSignTxDialogDisabled,
@@ -100,37 +65,20 @@ const model = computed({
 });
 
 const passwordTimeoutModel = computed<PassphraseTimeout>({
-  get: () => {
-    const currentTimeout = walletStore.accountPasswordTimeout;
-    const key = (Object.keys(PassphraseTimeoutDuration) as PassphraseTimeout[]).find(
-      (durationKey) => PassphraseTimeoutDuration[durationKey] === currentTimeout
-    );
-
-    return key ?? PassphraseTimeout.FIFTEEN_MINUTES;
-  },
-  set: (name) => {
-    const duration = PassphraseTimeoutDuration[name] ?? DefaultPassphraseTimeout;
-    walletStore.setPasswordTimeout(duration);
-  },
+  get: () =>
+    Object.values(durations).find((key) => PassphraseTimeoutDuration[key] === walletStore.accountPasswordTimeout) ??
+    PassphraseTimeout.FIFTEEN_MINUTES,
+  set: (name) => walletStore.setPasswordTimeout(PassphraseTimeoutDuration[name] ?? DefaultPassphraseTimeout),
 });
 
-const passwordResetDate = computed<Nullable<string>>(() => {
-  const accountTimestamp = walletStore.accountPasswordTimestamp[walletStore.address];
-
-  if (!accountTimestamp || !timestamp.value) {
-    return null;
-  }
-
-  const diff = accountTimestamp + walletStore.accountPasswordTimeout - timestamp.value;
-
-  return dayjs.duration(diff).locale(dayjsLocale.value).humanize();
+const passwordResetDate = computed(() => {
+  const savedAt = walletStore.accountPasswordTimestamp[walletStore.address];
+  if (!savedAt) return null;
+  const remaining = savedAt + walletStore.accountPasswordTimeout - timestamp.value;
+  return dayjs.duration(remaining).locale(dayjsLocale.value).humanize();
 });
 
-defineExpose({
-  model,
-  passwordTimeoutModel,
-  durations,
-});
+defineExpose({ model, passwordTimeoutModel, durations });
 </script>
 
 <style lang="scss">

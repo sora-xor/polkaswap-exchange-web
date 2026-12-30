@@ -30,13 +30,7 @@
         </template>
         <template v-slot="{ $index, index, row }">
           <span class="explore-table-item-index explore-table-item-index--body">
-            {{
-              (typeof ($index ?? index) === 'number' && Number.isFinite($index ?? index)
-                ? ($index ?? index)
-                : tableItems.indexOf(row)) +
-              startIndex +
-              1
-            }}
+            {{ rowNumber(row, $index ?? index) }}
           </span>
           <token-logo
             v-if="row.assets.length === 1"
@@ -61,7 +55,7 @@
       <!-- Reward Token -->
       <s-table-column min-width="120" header-align="left" align="left">
         <template #header>
-          <sort-button name="rewardAssetSymbol" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="rewardAssetSymbol" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">Reward</span>
           </sort-button>
         </template>
@@ -79,7 +73,7 @@
       <!-- APR -->
       <s-table-column min-width="140" header-align="right" align="right">
         <template #header>
-          <sort-button name="apr" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="apr" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">{{ TranslationConsts.APR }}</span>
           </sort-button>
         </template>
@@ -102,7 +96,7 @@
       <!-- Fee -->
       <s-table-column min-width="80" header-align="right" align="right">
         <template #header>
-          <sort-button name="depositFee" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="depositFee" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">Fee</span>
           </sort-button>
         </template>
@@ -137,7 +131,7 @@
       <!-- TVL -->
       <s-table-column min-width="104" header-align="right" align="right">
         <template #header>
-          <sort-button name="tvl" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="tvl" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">{{ TranslationConsts.TVL }}</span>
             <s-tooltip border-radius="mini" :content="t('tooltips.tvl')">
               <s-icon name="info-16" size="14px"></s-icon>
@@ -161,10 +155,7 @@
 
     <history-pagination
       class="explore-table-pagination"
-      :current-page="currentPage"
-      :page-amount="pageAmount"
-      :total="total"
-      :last-page="lastPage"
+      v-bind="pagination"
       :loading="loadingState"
       @pagination-click="handlePaginationClick"
     ></history-pagination>
@@ -178,11 +169,10 @@
 </template>
 
 <script lang="ts" setup>
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { api } from '@/lib/soraneo-wallet/src/api';
 import { computed, onMounted, ref, watch } from 'vue';
 
-import { SortDirection } from '@soramitsu-ui/ui/types';
 import { useExploreTable } from '@/composables/useExploreTable';
 import { useLoading } from '@/composables/useLoading';
 import { createCoalescedAsyncTask } from '@/utils/asyncTask';
@@ -193,9 +183,9 @@ import { useWalletStore } from '@/stores/wallet';
 import type { AmountWithSuffix } from '@/types/formats';
 import { formatAmountWithSuffix, formatDecimalPlaces, sortPools } from '@/utils';
 
-import type { Asset } from '@sora-substrate/sdk/build/assets/types';
-import type { DemeterPool } from '@sora-substrate/sdk/build/demeterFarming/types';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
+import type { DemeterPool } from '@/lib/substrate/sdk/demeterFarming/types';
+import type { AccountLiquidity } from '@/lib/substrate/sdk/poolXyk/types';
 import WalletComponentTokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
@@ -219,6 +209,7 @@ type TableItem = {
   assets: Asset[];
   name: string;
   description: string;
+  baseAsset: Asset;
   poolAsset: Asset;
   rewardAsset: Asset;
   rewardAssetSymbol: string;
@@ -382,31 +373,22 @@ const filterItems = (list: readonly TableItem[], search: string): TableItem[] =>
   });
 };
 
-const exploreQuery = computed(() => props.exploreQuery ?? '');
-
-const table = useExploreTable<TableItem>({
-  items: prefilteredItems,
-  query: exploreQuery,
-  filter: filterItems,
-  defaultOrder: SortDirection.DESC,
-  defaultProperty: 'apr',
-});
-
 const {
   tableItems,
-  order,
-  property,
+  tableRef,
+  rowNumber,
+  sortState,
   isDefaultSort,
-  handlePaginationClick,
   changeSort,
   handleResetSort,
-  currentPage,
-  pageAmount,
-  total,
-  lastPage,
-  startIndex,
-  tableRef,
-} = table;
+  pagination,
+  handlePaginationClick,
+} = useExploreTable<TableItem>({
+  items: prefilteredItems,
+  query: () => props.exploreQuery,
+  filter: filterItems,
+  defaultProperty: 'apr',
+});
 
 const pricesAvailable = computed(() => {
   const fiatObject = walletStore.fiatPriceObject ?? {};

@@ -112,26 +112,27 @@ const ensureAppKitInstance = async (chainProps: ChainsProps): Promise<AppKit> =>
     const defaultChainId = normalizeChains('chains' in chainProps ? chainProps.chains : chainProps.optionalChains)[0];
     const defaultNetwork = cachedNetworks.find((network) => network.id === defaultChainId) ?? cachedNetworks[0];
 
-    appKitPromise = Promise.resolve(
-      createAppKit({
-        projectId,
-        basic: true,
-        networks: cachedNetworks as [AppKitNetworkConfig, ...AppKitNetworkConfig[]],
-        defaultNetwork,
-        metadata: getMetadata(),
-        manualWCControl: true,
-        enableWalletGuide: false,
-        showWallets: true,
-        features: {
-          email: false,
-          socials: false,
-          emailCapture: false,
-          analytics: false,
-          allWallets: false,
-        },
-        themeVariables: APPKIT_THEME,
-      })
-    );
+    // Keep the legacy flag for older AppKit clients alongside the current feature switches.
+    const features: NonNullable<AppKitOptions['features']> & { emailCapture: false } = {
+      email: false,
+      socials: false,
+      emailCapture: false,
+      analytics: false,
+      allWallets: false,
+    };
+    const options: Parameters<typeof createAppKit>[0] & { basic: boolean } = {
+      projectId,
+      basic: true,
+      networks: cachedNetworks as [AppKitNetworkConfig, ...AppKitNetworkConfig[]],
+      defaultNetwork,
+      metadata: getMetadata(),
+      manualWCControl: true,
+      enableWalletGuide: false,
+      showWallets: true,
+      features,
+      themeVariables: APPKIT_THEME,
+    };
+    appKitPromise = Promise.resolve(createAppKit(options));
     networksInitialized = false;
   }
 
@@ -141,7 +142,7 @@ const ensureAppKitInstance = async (chainProps: ChainsProps): Promise<AppKit> =>
     // Ensure the internal requested networks map includes all configured networks initially.
     const initialNetworks = cachedNetworks
       .map((network) => appKit.getCaipNetwork('eip155', network.id))
-      .filter((network): network is ReturnType<AppKit['getCaipNetwork']> => Boolean(network));
+      .filter((network) => network != null);
 
     if (initialNetworks.length) {
       appKit.setRequestedCaipNetworks(initialNetworks, 'eip155');
@@ -162,7 +163,7 @@ const updateRequestedNetworks = (appKit: AppKit, chainProps: ChainsProps): void 
 
   const caipNetworks = requestedIds
     .map((id) => appKit.getCaipNetwork('eip155', id))
-    .filter((network): network is ReturnType<AppKit['getCaipNetwork']> => Boolean(network));
+    .filter((network) => network != null);
 
   if (caipNetworks.length) {
     appKit.setRequestedCaipNetworks(caipNetworks, 'eip155');

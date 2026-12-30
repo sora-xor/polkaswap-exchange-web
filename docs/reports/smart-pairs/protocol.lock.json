@@ -1,0 +1,13 @@
+{
+  "docs/reports/smart-pairs/protocol.md": "10fae02da67cdc3fab5599da53d91d6009eb968b795dbe5a48954ef91e15d341",
+  "src/features/bot-trading/pair-rule.ts": "57c0f76957d3c1694d1c42afe989856bed2d3e30b829752c8d3c42e3bf2d045b",
+  "scripts/bots/pairs-study.ts": "5a2a0b08933c57a6468ca751d970a1b9a216cd9bb21795de2359fe8368668609",
+  "scripts/bots/pairs-old-smart.ts": "6155e9de10d77955d43131c997c8f51be9f4ba76e4034687dc5b04b6a7cbb126",
+  "scripts/bots/pairs-score.ts": "f7dcecf7b8dea5087585d3696ad16a649b88715b9215fac7d321fe08915e0fa3",
+  "scripts/bots/pairs-collect.ts": "fd49b3e79f138651a0d943e39bf626690a4b221b3464579933fa7db0409bf180",
+  "src/features/bot-trading/quant-loop.ts": "ce30c34fbbba6742d3967c82c7479d5728246c39828045a2995913bfb771047b",
+  "src/features/bot-trading/quant-studio.ts": "3dd2dab8090119a30e777d617607ab7126dbcfc7c90b2340f33d065864fbde8c",
+  "src/features/bot-trading/quote-target.ts": "86d487be5d71e857dca68045b5048d7843cbf9525520f1e3ff53947cc36ac3c4",
+  "docs/reports/smart-pairs/data/development-after.ndjson": "60f7f5279b7a6d1a65fd63a543f29f9329dfbbb1192f7366eb86d41047d44c94",
+  "docs/reports/smart-pairs/data/validation.ndjson": "4728ea3783dcbe1a54fd66dc817426c665e37183d7d3eda8564534f1ccb23611"
+}

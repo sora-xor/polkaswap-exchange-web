@@ -1,0 +1,412 @@
+{
+  "scoredAt": "2026-12-24T08:52:51.214Z",
+  "lock": {
+    "docs/reports/smart-pairs/protocol.md": "10fae02da67cdc3fab5599da53d91d6009eb968b795dbe5a48954ef91e15d341",
+    "src/features/bot-trading/pair-rule.ts": "57c0f76957d3c1694d1c42afe989856bed2d3e30b829752c8d3c42e3bf2d045b",
+    "scripts/bots/pairs-study.ts": "5a2a0b08933c57a6468ca751d970a1b9a216cd9bb21795de2359fe8368668609",
+    "scripts/bots/pairs-old-smart.ts": "6155e9de10d77955d43131c997c8f51be9f4ba76e4034687dc5b04b6a7cbb126",
+    "scripts/bots/pairs-score.ts": "f7dcecf7b8dea5087585d3696ad16a649b88715b9215fac7d321fe08915e0fa3",
+    "scripts/bots/pairs-collect.ts": "fd49b3e79f138651a0d943e39bf626690a4b221b3464579933fa7db0409bf180",
+    "src/features/bot-trading/quant-loop.ts": "ce30c34fbbba6742d3967c82c7479d5728246c39828045a2995913bfb771047b",
+    "src/features/bot-trading/quant-studio.ts": "3dd2dab8090119a30e777d617607ab7126dbcfc7c90b2340f33d065864fbde8c",
+    "src/features/bot-trading/quote-target.ts": "86d487be5d71e857dca68045b5048d7843cbf9525520f1e3ff53947cc36ac3c4",
+    "docs/reports/smart-pairs/data/development-after.ndjson": "60f7f5279b7a6d1a65fd63a543f29f9329dfbbb1192f7366eb86d41047d44c94",
+    "docs/reports/smart-pairs/data/validation.ndjson": "4728ea3783dcbe1a54fd66dc817426c665e37183d7d3eda8564534f1ccb23611"
+  },
+  "fetched": {
+    "docs/reports/smart-pairs/data/validation-hours.ndjson": "3c3f032e0fdb0fa8ea37d861695136a6ee22d2560e54e088a970447d37b9033c",
+    "docs/reports/smart-pairs/data/validation-trades.ndjson": "198a363fd5465f24042ba7e3284d1fe3d852468ee6bf702feb27ace9a8f157ce"
+  },
+  "rule": {
+    "quoteMs": 60000,
+    "fillMs": 60000,
+    "lastEntryHours": 48,
+    "rivalBps": "0"
+  },
+  "scores": [
+    {
+      "pool": "XOR/DAI",
+      "verdict": "pass",
+      "daily": {
+        "sessions": 25,
+        "mean": 0.34574086337835147,
+        "median": 0.4039441045501518,
+        "worst": 0,
+        "up": 15,
+        "down": 0,
+        "idle": 10,
+        "buys": 20,
+        "sales": 20,
+        "failures": 1,
+        "open": 0,
+        "worstDrawdownPercent": 16.56
+      },
+      "separate": {
+        "sessions": 2,
+        "mean": 0.3148580370103716,
+        "median": 0.10607259186510903,
+        "worst": 0.10607259186510903,
+        "up": 2,
+        "down": 0,
+        "idle": 0,
+        "buys": 2,
+        "sales": 2,
+        "failures": 1,
+        "open": 0,
+        "worstDrawdownPercent": 14.78
+      },
+      "results": [
+        0.5236,
+        0.5236,
+        0.9276,
+        0.9276,
+        0.9276,
+        0.9276,
+        0.9522,
+        0.4039,
+        0.4039,
+        0.4039,
+        0.4039,
+        0.4039,
+        0.4039,
+        0.4039,
+        0.1061,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "purchases": 4,
+      "trades": [
+        {
+          "side": "buy",
+          "at": "2026-11-13T13:02:06.007Z",
+          "xor": 7.44
+        },
+        {
+          "side": "buy",
+          "at": "2026-11-14T00:02:48.007Z",
+          "xor": 5.81
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-18T18:02:06.001Z",
+          "xor": 8.1637
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-18T18:02:06.001Z",
+          "xor": 6.5583
+        },
+        {
+          "side": "buy",
+          "at": "2026-11-21T09:02:54.001Z",
+          "xor": 7.44
+        },
+        {
+          "side": "buy",
+          "at": "2026-11-22T07:02:12.001Z",
+          "xor": 4.63
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-22T13:03:06.001Z",
+          "xor": 8.044
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-22T13:03:06.001Z",
+          "xor": 5.0361
+        }
+      ],
+      "missingHours": 0,
+      "late": 0,
+      "missing": []
+    },
+    {
+      "pool": "XOR/KUSD",
+      "verdict": "untested",
+      "daily": {
+        "sessions": 25,
+        "mean": 0,
+        "median": 0,
+        "worst": 0,
+        "up": 0,
+        "down": 0,
+        "idle": 25,
+        "buys": 0,
+        "sales": 0,
+        "failures": 0,
+        "open": 0,
+        "worstDrawdownPercent": 0
+      },
+      "separate": {
+        "sessions": 2,
+        "mean": 0,
+        "median": 0,
+        "worst": 0,
+        "up": 0,
+        "down": 0,
+        "idle": 2,
+        "buys": 0,
+        "sales": 0,
+        "failures": 0,
+        "open": 0,
+        "worstDrawdownPercent": 0
+      },
+      "results": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "purchases": 0,
+      "trades": [],
+      "missingHours": 0,
+      "late": 0,
+      "missing": []
+    },
+    {
+      "pool": "XOR/VAL",
+      "verdict": "fail",
+      "daily": {
+        "sessions": 25,
+        "mean": -0.27290790708764,
+        "median": -0.27845753741270596,
+        "worst": -1.8902075401508927,
+        "up": 10,
+        "down": 15,
+        "idle": 0,
+        "buys": 32,
+        "sales": 12,
+        "failures": 0,
+        "open": 20,
+        "worstDrawdownPercent": 29.41
+      },
+      "separate": {
+        "sessions": 2,
+        "mean": 0.3422819752301371,
+        "median": 0.19382705350200066,
+        "worst": 0.19382705350200066,
+        "up": 2,
+        "down": 0,
+        "idle": 0,
+        "buys": 3,
+        "sales": 2,
+        "failures": 0,
+        "open": 1,
+        "worstDrawdownPercent": 14.01
+      },
+      "results": [
+        0.4907,
+        0.4907,
+        0.3392,
+        0.5183,
+        0.0437,
+        0.0572,
+        -0.2785,
+        -0.269,
+        -0.9967,
+        -0.7991,
+        -0.7675,
+        0.8407,
+        0.8407,
+        0.8407,
+        0.1938,
+        -0.4255,
+        -0.3713,
+        -0.3225,
+        -0.261,
+        -0.7194,
+        -0.5281,
+        -1.0619,
+        -1.4153,
+        -1.8902,
+        -1.3725
+      ],
+      "purchases": 4,
+      "trades": [
+        {
+          "side": "buy",
+          "at": "2026-11-15T20:02:48.010Z",
+          "xor": 7.55
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-18T19:02:54.000Z",
+          "xor": 8.2408
+        },
+        {
+          "side": "buy",
+          "at": "2026-11-21T07:02:00.001Z",
+          "xor": 8
+        },
+        {
+          "side": "buy",
+          "at": "2026-11-22T00:02:54.001Z",
+          "xor": 8
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-23T18:02:06.000Z",
+          "xor": 8.5703
+        },
+        {
+          "side": "sell",
+          "at": "2026-12-02T09:02:48.000Z",
+          "xor": 9.0407
+        },
+        {
+          "side": "buy",
+          "at": "2026-12-03T17:02:18.001Z",
+          "xor": 8
+        }
+      ],
+      "missingHours": 0,
+      "late": 0,
+      "missing": []
+    },
+    {
+      "pool": "XOR/ETH",
+      "verdict": "pass",
+      "daily": {
+        "sessions": 25,
+        "mean": 0.3574627546316713,
+        "median": 0.4390299696176896,
+        "worst": 0,
+        "up": 14,
+        "down": 0,
+        "idle": 11,
+        "buys": 19,
+        "sales": 19,
+        "failures": 0,
+        "open": 0,
+        "worstDrawdownPercent": 21.4
+      },
+      "separate": {
+        "sessions": 2,
+        "mean": 0.2195149848088448,
+        "median": 0,
+        "worst": 0,
+        "up": 1,
+        "down": 0,
+        "idle": 1,
+        "buys": 1,
+        "sales": 1,
+        "failures": 0,
+        "open": 0,
+        "worstDrawdownPercent": 21.4
+      },
+      "results": [
+        0.439,
+        0.439,
+        0.9263,
+        0.9263,
+        0.9263,
+        0.9263,
+        0.9422,
+        0.4873,
+        0.4873,
+        0.4873,
+        0.4873,
+        0.4873,
+        0.4873,
+        0.4873,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "purchases": 3,
+      "trades": [
+        {
+          "side": "buy",
+          "at": "2026-11-13T13:02:06.007Z",
+          "xor": 8
+        },
+        {
+          "side": "buy",
+          "at": "2026-11-14T00:02:48.007Z",
+          "xor": 7.72
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-18T19:02:54.000Z",
+          "xor": 8.6391
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-18T19:02:54.000Z",
+          "xor": 8.3749
+        },
+        {
+          "side": "buy",
+          "at": "2026-11-21T08:02:06.000Z",
+          "xor": 5.77
+        },
+        {
+          "side": "sell",
+          "at": "2026-11-23T18:02:06.000Z",
+          "xor": 6.4573
+        }
+      ],
+      "missingHours": 0,
+      "late": 0,
+      "missing": []
+    }
+  ],
+  "oldSmart": {
+    "daily": {
+      "sessions": 25,
+      "mean": 0.24585436015674744,
+      "median": 0.1569298195722677,
+      "worst": 0,
+      "down": 0,
+      "trades": 90
+    },
+    "separate": {
+      "sessions": 2,
+      "mean": 0.027952878362786038,
+      "median": 0,
+      "worst": 0,
+      "down": 0,
+      "trades": 2
+    },
+    "late": 1,
+    "missing": []
+  }
+}

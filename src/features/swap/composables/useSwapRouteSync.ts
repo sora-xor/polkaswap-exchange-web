@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 
 import { useAssetsStore } from '@/stores/assets';
 import { useSelectedTokensRoute } from '@/shared/navigation/useSelectedTokensRoute';
@@ -8,31 +8,24 @@ import { isSwapBackNavigationFromOrderBook, resolveHistoryBackLocation } from '.
 import { normalizeSwapRouteTokens } from '../services/normalizeSwapRouteTokens';
 import { getTonswapAcquisitionPair } from '../services/tonswapFunding';
 
-import type { AccountAsset } from '@sora-substrate/sdk/build/assets/types';
-
 type WithApi = (callback: () => Promise<void> | void) => Promise<void>;
 
-/**
- * Keeps the swap feature route contract in sync with selected assets while the
- * screen migrates away from the legacy view boundary.
- */
+/** Sync the selected assets with the swap route after initial account and campaign setup. */
 export function useSwapRouteSync(withApi: WithApi) {
   const assetsStore = useAssetsStore();
   const { tokenFrom, tokenTo, setTokenFromAddress, setTokenToAddress } = useSwapAmounts();
-  const isRouteWriteReady = ref(false);
+  let isRouteWriteReady = false;
 
-  const syncSwapRoutePair = async (firstAddress = '', secondAddress = ''): Promise<void> => {
-    const normalizedPair = normalizeSwapRouteTokens(firstAddress, secondAddress);
-    const hasResolvedRoutePair =
-      tokenFrom.value?.address === normalizedPair.firstAddress &&
-      tokenTo.value?.address === normalizedPair.secondAddress;
-    const hasResolvedDefaultPair =
-      !normalizedPair.secondAddress && tokenFrom.value?.address === normalizedPair.firstAddress && !tokenTo.value;
+  /** Apply the spend asset before the receive asset so dependent quotes see the right pair. */
+  const applyPair = async ({ firstAddress, secondAddress }: ReturnType<typeof normalizeSwapRouteTokens>) => {
+    await setTokenFromAddress(firstAddress);
+    await setTokenToAddress(secondAddress);
+  };
 
-    if (hasResolvedRoutePair || hasResolvedDefaultPair) return;
-
-    await setTokenFromAddress(normalizedPair.firstAddress);
-    await setTokenToAddress(normalizedPair.secondAddress);
+  const syncSwapRoutePair = async (firstAddress = '', secondAddress = '') => {
+    const pair = normalizeSwapRouteTokens(firstAddress, secondAddress);
+    if (tokenFrom.value?.address === pair.firstAddress && (tokenTo.value?.address ?? '') === pair.secondAddress) return;
+    await applyPair(pair);
   };
 
   const {
@@ -44,34 +37,26 @@ export function useSwapRouteSync(withApi: WithApi) {
     updateRouteAfterSelectTokens,
   } = useSelectedTokensRoute(async ({ firstAddress, secondAddress }, query) => {
     const acquisitionPair = getTonswapAcquisitionPair(query, firstAddress, secondAddress);
-    if (acquisitionPair) {
-      const wasReady = isRouteWriteReady.value;
-      isRouteWriteReady.value = false;
-      try {
-        await setTokenFromAddress(acquisitionPair.firstAddress);
-        await setTokenToAddress(acquisitionPair.secondAddress);
-      } finally {
-        isRouteWriteReady.value = wasReady;
-      }
-      return;
+    if (!acquisitionPair) return syncSwapRoutePair(firstAddress, secondAddress);
+
+    const wasReady = isRouteWriteReady;
+    isRouteWriteReady = false;
+    try {
+      await applyPair(acquisitionPair);
+    } finally {
+      isRouteWriteReady = wasReady;
     }
-    await syncSwapRoutePair(firstAddress, secondAddress);
   });
 
-  const routeTokenFrom = computed(() =>
-    firstRouteAddress.value ? (assetsStore.assetDataByAddress(firstRouteAddress.value) as Nullable<AccountAsset>) : null
+  const routeTokenFrom = computed(
+    () => firstRouteAddress.value && assetsStore.assetDataByAddress(firstRouteAddress.value)
   );
-  const routeTokenTo = computed(() =>
-    secondRouteAddress.value
-      ? (assetsStore.assetDataByAddress(secondRouteAddress.value) as Nullable<AccountAsset>)
-      : null
+  const routeTokenTo = computed(
+    () => secondRouteAddress.value && assetsStore.assetDataByAddress(secondRouteAddress.value)
   );
 
   watch([tokenFrom, tokenTo], ([from, to]) => {
-    if (!isRouteWriteReady.value) return;
-    if (from && to) {
-      updateRouteAfterSelectTokens(from as AccountAsset, to as AccountAsset);
-    }
+    if (isRouteWriteReady && from && to) updateRouteAfterSelectTokens(from, to);
   });
 
   watch(
@@ -95,20 +80,17 @@ export function useSwapRouteSync(withApi: WithApi) {
         );
 
         if (acquisitionPair) {
-          await setTokenFromAddress(acquisitionPair.firstAddress);
-          await setTokenToAddress(acquisitionPair.secondAddress);
+          await applyPair(acquisitionPair);
         } else if (tokenFrom.value && tokenTo.value && !navigatedFromOrderBook) {
-          updateRouteAfterSelectTokens(tokenFrom.value as AccountAsset, tokenTo.value as AccountAsset);
+          updateRouteAfterSelectTokens(tokenFrom.value, tokenTo.value);
         } else if (isValidRoute.value && firstRouteAddress.value && secondRouteAddress.value) {
           await syncSwapRoutePair(firstRouteAddress.value, secondRouteAddress.value);
         } else if (!tokenFrom.value) {
-          const normalizedPair = normalizeSwapRouteTokens();
-          await setTokenFromAddress(normalizedPair.firstAddress);
-          await setTokenToAddress(normalizedPair.secondAddress);
+          await applyPair(normalizeSwapRouteTokens());
         }
       });
     } finally {
-      isRouteWriteReady.value = true;
+      isRouteWriteReady = true;
     }
   };
 

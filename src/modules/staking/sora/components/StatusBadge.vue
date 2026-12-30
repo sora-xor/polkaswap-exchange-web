@@ -1,26 +1,39 @@
 <template>
-  <StatusBadgeShared
-    :active="stakingInitialized"
-    :stopped="false"
-    :apr="soraStakingApyFormatted"
-    :reward-asset="rewardAsset"
-  ></StatusBadgeShared>
+  <span class="reward-token">
+    <TokenLogo :token="rewardAsset" :token-symbol="TranslationConsts.VAL" size="mini" aria-hidden="true" />
+    {{ t('soraStaking.info.rewardToken') }}
+    <strong>{{ TranslationConsts.VAL }}</strong>
+    <span v-if="Number.isFinite(maxApy) && maxApy > 0">
+      {{ TranslationConsts.Max }} {{ TranslationConsts.APY }} {{ formatDecimalPlaces(maxApy, true) }}
+    </span>
+  </span>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import StatusBadgeShared from '@/components/shared/StatusBadge.vue';
 import { useTranslation } from '@/composables/useTranslation';
-
+import { TranslationConsts } from '@/consts';
+import TokenLogo from '@/lib/soraneo-wallet/src/components/TokenLogo.vue';
 import { useSoraStaking } from '@/modules/staking/sora/composables/useSoraStaking';
-import { asZeroValue, formatDecimalPlaces } from '@/utils';
+import { formatDecimalPlaces } from '@/utils';
 
+// The list has no account subscription. Only the overview can report the user's position.
 const { t } = useTranslation();
-const { stakingInitialized, maxApy, rewardAsset } = useSoraStaking();
-
-const soraStakingApyFormatted = computed(() =>
-  asZeroValue(maxApy.value) ? t('calculatingText') : formatDecimalPlaces(maxApy.value, true)
-);
-
-defineExpose({ soraStakingApyFormatted });
+const { maxApy, rewardAsset } = useSoraStaking();
 </script>
+
+<style lang="scss" scoped>
+.reward-token {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: start;
+  color: var(--s-color-base-content-secondary);
+
+  strong {
+    color: var(--s-color-base-content-primary);
+  }
+}
+</style>

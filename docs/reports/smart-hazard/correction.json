@@ -1,0 +1,730 @@
+{
+ "archived:mixed": {
+  "signed": {
+   "perStart": {
+    "starts": 8,
+    "startsPositive": 6,
+    "expiredPurchase": 0,
+    "meanXor": "0.058860463300114814",
+    "meanMarkedXor": "0.104672525066507003",
+    "failureChargesXor": "0.009333026761475115",
+    "outcomes": {
+     "missed": 0.043675132,
+     "closed0": 0.87530551,
+     "closed1": 0.034952487,
+     "closed2": 0.00013970699,
+     "closed3": 0,
+     "open": 0.045927166
+    },
+    "afterOneFailedSale": {
+     "starts": 6,
+     "weight": 3.0897964,
+     "profitable": 0.30223493,
+     "meanXor": "-0.540158196945942081"
+    }
+   },
+   "perLot": {
+    "lots": 77,
+    "starts": 8,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.037411255,
+     "closed0": 0.86986412,
+     "closed1": 0.014810362,
+     "closed2": 0.000041305179,
+     "closed3": 0,
+     "open": 0.077872962
+    },
+    "meanXor": "-0.009104660627689494",
+    "startMeanXor": "0.058860463300114814",
+    "startMeanWithoutOneXor": [
+     "0.020323526448676496",
+     "0.095566368588693516"
+    ],
+    "startsPositive": 6,
+    "dual": 0.42058091,
+    "dualAfterCharge": 0.14415458,
+    "failedOrders": 0.077695202,
+    "failureChargesXor": "0.007771121699321053",
+    "expiredSales": 0,
+    "holdingHours": 54.254666,
+    "unsoldGivenFilled": 0.080899515
+   }
+  },
+  "all": {
+   "perStart": {
+    "starts": 9,
+    "startsPositive": 5,
+    "expiredPurchase": 0,
+    "meanXor": "-0.063882179493583903",
+    "meanMarkedXor": "0.011184534106499542",
+    "failureChargesXor": "0.007894542965884823",
+    "outcomes": {
+     "missed": 0.038450832,
+     "closed0": 0.85590998,
+     "closed1": 0.02846007,
+     "closed2": 0.000055933932,
+     "closed3": 0,
+     "open": 0.077123183
+    },
+    "afterOneFailedSale": {
+     "starts": 7,
+     "weight": 4.9626271,
+     "profitable": 0.1349666,
+     "meanXor": "-0.700341634857442255"
+    }
+   },
+   "perLot": {
+    "lots": 150,
+    "starts": 9,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.027813333,
+     "closed0": 0.8964976,
+     "closed1": 0.012647329,
+     "closed2": 0.000027737546,
+     "closed3": 0,
+     "open": 0.063014004
+    },
+    "meanXor": "-0.11744403216409199",
+    "startMeanXor": "-0.063882179493583903",
+    "startMeanWithoutOneXor": [
+     "-0.112944829587804771",
+     "-0.023460495127980325"
+    ],
+    "startsPositive": 5,
+    "dual": 0.25041068,
+    "dualAfterCharge": 0.080122938,
+    "failedOrders": 0.060984498,
+    "failureChargesXor": "0.006099706848435781",
+    "expiredSales": 0,
+    "holdingHours": 82.918327,
+    "unsoldGivenFilled": 0.064816774
+   }
+  }
+ },
+ "archived:hour": {
+  "signed": {
+   "perStart": {
+    "starts": 8,
+    "startsPositive": 1,
+    "expiredPurchase": 0,
+    "meanXor": "-0.265243092944311653",
+    "meanMarkedXor": "-0.113552801782626431",
+    "failureChargesXor": "0.086962365946051091",
+    "outcomes": {
+     "missed": 0.43968254,
+     "closed0": 0.21041667,
+     "closed1": 0.071428571,
+     "closed2": 0.125,
+     "closed3": 0,
+     "open": 0.15347222
+    },
+    "afterOneFailedSale": {
+     "starts": 4,
+     "weight": 20,
+     "profitable": 0,
+     "meanXor": "-0.783263606120153825"
+    }
+   },
+   "perLot": {
+    "lots": 77,
+    "starts": 8,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.37662338,
+     "closed0": 0.28571429,
+     "closed1": 0.051948052,
+     "closed2": 0.012987013,
+     "closed3": 0,
+     "open": 0.27272727
+    },
+    "meanXor": "-0.367870004302972907",
+    "startMeanXor": "-0.265243092944311653",
+    "startMeanWithoutOneXor": [
+     "-0.303521520867765364",
+     "-0.163014728224521097"
+    ],
+    "startsPositive": 1,
+    "dual": 0.19480519,
+    "dualAfterCharge": 0.064935065,
+    "failedOrders": 0.64935065,
+    "failureChargesXor": "0.064948449698504022",
+    "expiredSales": 0,
+    "holdingHours": 120.29167,
+    "unsoldGivenFilled": 0.4375
+   }
+  },
+  "all": {
+   "perStart": {
+    "starts": 9,
+    "startsPositive": 1,
+    "expiredPurchase": 0,
+    "meanXor": "-0.341521662373831433",
+    "meanMarkedXor": "-0.136984459726640485",
+    "failureChargesXor": "0.075491229240728266",
+    "outcomes": {
+     "missed": 0.38708891,
+     "closed0": 0.21345316,
+     "closed1": 0.15608466,
+     "closed2": 0.043209877,
+     "closed3": 0,
+     "open": 0.2001634
+    },
+    "afterOneFailedSale": {
+     "starts": 7,
+     "weight": 51,
+     "profitable": 0.14285714,
+     "meanXor": "-0.636353975705564797"
+    }
+   },
+   "perLot": {
+    "lots": 150,
+    "starts": 9,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.28,
+     "closed0": 0.24,
+     "closed1": 0.053333333,
+     "closed2": 0.013333333,
+     "closed3": 0,
+     "open": 0.41333333
+    },
+    "meanXor": "-0.589097260067524217",
+    "startMeanXor": "-0.341521662373831433",
+    "startMeanWithoutOneXor": [
+     "-0.386001508108313677",
+     "-0.260309954296047251"
+    ],
+    "startsPositive": 1,
+    "dual": 0.10666667,
+    "dualAfterCharge": 0.04,
+    "failedOrders": 0.63333333,
+    "failureChargesXor": "0.063346387940141102",
+    "expiredSales": 0,
+    "holdingHours": 125.68519,
+    "unsoldGivenFilled": 0.57407407
+   }
+  }
+ },
+ "shipped:floor": {
+  "signed": {
+   "perStart": {
+    "starts": 8,
+    "startsPositive": 7,
+    "expiredPurchase": 0,
+    "meanXor": "0.100787401562989816",
+    "meanMarkedXor": "0.131961252661730412",
+    "failureChargesXor": "0",
+    "outcomes": {
+     "missed": 0,
+     "closed0": 0.96875,
+     "closed1": 0,
+     "closed2": 0,
+     "closed3": 0,
+     "open": 0.03125
+    },
+    "afterOneFailedSale": {
+     "starts": 0,
+     "weight": 0,
+     "profitable": null,
+     "meanXor": null
+    }
+   },
+   "perLot": {
+    "lots": 77,
+    "starts": 8,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0,
+     "closed0": 0.94805195,
+     "closed1": 0,
+     "closed2": 0,
+     "closed3": 0,
+     "open": 0.051948052
+    },
+    "meanXor": "0.037507615538792692",
+    "startMeanXor": "0.100787401562989816",
+    "startMeanWithoutOneXor": [
+     "0.05989664192290388",
+     "0.141719132919615596"
+    ],
+    "startsPositive": 7,
+    "dual": 0.44155844,
+    "dualAfterCharge": 0.15584416,
+    "failedOrders": 0,
+    "failureChargesXor": "0",
+    "expiredSales": 0,
+    "holdingHours": 48.909091,
+    "unsoldGivenFilled": 0.051948052
+   }
+  },
+  "all": {
+   "perStart": {
+    "starts": 9,
+    "startsPositive": 5,
+    "expiredPurchase": 0,
+    "meanXor": "-0.035405384843068837",
+    "meanMarkedXor": "0.029869959636408783",
+    "failureChargesXor": "0",
+    "outcomes": {
+     "missed": 0,
+     "closed0": 0.93240741,
+     "closed1": 0,
+     "closed2": 0,
+     "closed3": 0,
+     "open": 0.067592593
+    },
+    "afterOneFailedSale": {
+     "starts": 0,
+     "weight": 0,
+     "profitable": null,
+     "meanXor": null
+    }
+   },
+   "perLot": {
+    "lots": 150,
+    "starts": 9,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0,
+     "closed0": 0.96,
+     "closed1": 0,
+     "closed2": 0,
+     "closed3": 0,
+     "open": 0.04
+    },
+    "meanXor": "-0.081983650732195061",
+    "startMeanXor": "-0.035405384843068837",
+    "startMeanWithoutOneXor": [
+     "-0.088208897828901363",
+     "0.010690048835985806"
+    ],
+    "startsPositive": 5,
+    "dual": 0.26666667,
+    "dualAfterCharge": 0.086666667,
+    "failedOrders": 0,
+    "failureChargesXor": "0",
+    "expiredSales": 0,
+    "holdingHours": 78.973333,
+    "unsoldGivenFilled": 0.04
+   }
+  }
+ },
+ "shipped:minute": {
+  "signed": {
+   "perStart": {
+    "starts": 8,
+    "startsPositive": 7,
+    "expiredPurchase": 0,
+    "meanXor": "0.093673366664787755",
+    "meanMarkedXor": "0.12728628437628942",
+    "failureChargesXor": "0.001588789280708726",
+    "outcomes": {
+     "missed": 0.0073280423,
+     "closed0": 0.95286834,
+     "closed1": 0.0061049028,
+     "closed2": 6.8721065e-7,
+     "closed3": 0,
+     "open": 0.033698023
+    },
+    "afterOneFailedSale": {
+     "starts": 6,
+     "weight": 0.53111111,
+     "profitable": 0.29375058,
+     "meanXor": "-0.539294493792779394"
+    }
+   },
+   "perLot": {
+    "lots": 77,
+    "starts": 8,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.0062770563,
+     "closed0": 0.93487734,
+     "closed1": 0.0025827922,
+     "closed2": 2.4050024e-7,
+     "closed3": 0,
+     "open": 0.056262566
+    },
+    "meanXor": "0.02967824971667203",
+    "startMeanXor": "0.093673366664787755",
+    "startMeanWithoutOneXor": [
+     "0.053162616465613386",
+     "0.133884736278403333"
+    ],
+    "startsPositive": 7,
+    "dual": 0.43806301,
+    "dualAfterCharge": 0.15388901,
+    "failedOrders": 0.013178391,
+    "failureChargesXor": "0.001318110740766685",
+    "expiredSales": 0,
+    "holdingHours": 49.789692,
+    "unsoldGivenFilled": 0.05661796
+   }
+  },
+  "all": {
+   "perStart": {
+    "starts": 9,
+    "startsPositive": 5,
+    "expiredPurchase": 0,
+    "meanXor": "-0.040127807010651085",
+    "meanMarkedXor": "0.026569366364412299",
+    "failureChargesXor": "0.001341815445702028",
+    "outcomes": {
+     "missed": 0.0064514818,
+     "closed0": 0.91961137,
+     "closed1": 0.0049406818,
+     "closed2": 2.8577961e-7,
+     "closed3": 0,
+     "open": 0.068996177
+    },
+    "afterOneFailedSale": {
+     "starts": 7,
+     "weight": 0.84611111,
+     "profitable": 0.13175662,
+     "meanXor": "-0.700414037082482252"
+    }
+   },
+   "perLot": {
+    "lots": 150,
+    "starts": 9,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.0046666667,
+     "closed0": 0.9498037,
+     "closed1": 0.002207284,
+     "closed2": 1.5432099e-7,
+     "closed3": 0,
+     "open": 0.043322191
+    },
+    "meanXor": "-0.087493553038091786",
+    "startMeanXor": "-0.040127807010651085",
+    "startMeanWithoutOneXor": [
+     "-0.092299860144358513",
+     "0.005107194805686884"
+    ],
+    "startsPositive": 5,
+    "dual": 0.26388157,
+    "dualAfterCharge": 0.085555556,
+    "failedOrders": 0.010309383,
+    "failureChargesXor": "0.001031150803081914",
+    "expiredSales": 0,
+    "holdingHours": 79.671905,
+    "unsoldGivenFilled": 0.043525309
+   }
+  }
+ },
+ "shipped:mixed": {
+  "signed": {
+   "perStart": {
+    "starts": 8,
+    "startsPositive": 6,
+    "expiredPurchase": 0.2,
+    "meanXor": "0.060175319729294749",
+    "meanMarkedXor": "0.092263732062379669",
+    "failureChargesXor": "0.001455334052461801",
+    "outcomes": {
+     "missed": 0.0070349206,
+     "closed0": 0.75556156,
+     "closed1": 0.005360304,
+     "closed2": 0.0000019852175,
+     "closed3": 9.7445803e-9,
+     "open": 0.032041223
+    },
+    "afterOneFailedSale": {
+     "starts": 8,
+     "weight": 0.58352465,
+     "profitable": 0.35065071,
+     "meanXor": "-0.414114638836795097"
+    }
+   },
+   "perLot": {
+    "lots": 77,
+    "starts": 8,
+    "classes": {
+     "expiredPurchase": 0.2,
+     "missed": 0.006025974,
+     "closed0": 0.73720544,
+     "closed1": 0.0023288821,
+     "closed2": 0.0000021809951,
+     "closed3": 1.6198783e-8,
+     "open": 0.054437504
+    },
+    "meanXor": "0.000246605700353359",
+    "startMeanXor": "0.060175319729294749",
+    "startMeanWithoutOneXor": [
+     "0.027629475530073609",
+     "0.090429380956821077"
+    ],
+    "startsPositive": 6,
+    "dual": 0.32945051,
+    "dualAfterCharge": 0.09991387,
+    "failedOrders": 0.012093745,
+    "failureChargesXor": "0.00120962378340371",
+    "expiredSales": 0.18640107,
+    "holdingHours": 58.968766,
+    "unsoldGivenFilled": 0.068563332
+   }
+  },
+  "all": {
+   "perStart": {
+    "starts": 9,
+    "startsPositive": 5,
+    "expiredPurchase": 0.2,
+    "meanXor": "-0.049997207995799767",
+    "meanMarkedXor": "0.01527351776174848",
+    "failureChargesXor": "0.001249006825249102",
+    "outcomes": {
+     "missed": 0.0061934226,
+     "closed0": 0.72314723,
+     "closed1": 0.0043862645,
+     "closed2": 0.0000014356372,
+     "closed3": 8.1174535e-9,
+     "open": 0.066271637
+    },
+    "afterOneFailedSale": {
+     "starts": 9,
+     "weight": 0.93415603,
+     "profitable": 0.22084041,
+     "meanXor": "-0.553129836725595554"
+    }
+   },
+   "perLot": {
+    "lots": 150,
+    "starts": 9,
+    "classes": {
+     "expiredPurchase": 0.2,
+     "missed": 0.00448,
+     "closed0": 0.73307844,
+     "closed1": 0.0019721251,
+     "closed2": 0.0000012863759,
+     "closed3": 8.7668497e-9,
+     "open": 0.060468135
+    },
+    "meanXor": "-0.104755075749154224",
+    "startMeanXor": "-0.049997207995799767",
+    "startMeanWithoutOneXor": [
+     "-0.09224638763575508",
+     "-0.016324186783008214"
+    ],
+    "startsPositive": 5,
+    "dual": 0.19813356,
+    "dualAfterCharge": 0.055602185,
+    "failedOrders": 0.009466616,
+    "failureChargesXor": "0.000946856731471524",
+    "expiredSales": 0.18500962,
+    "holdingHours": 85.661816,
+    "unsoldGivenFilled": 0.076010829
+   }
+  }
+ },
+ "shipped:limit": {
+  "signed": {
+   "perStart": {
+    "starts": 8,
+    "startsPositive": 5,
+    "expiredPurchase": 0,
+    "meanXor": "0.052761014893545871",
+    "meanMarkedXor": "0.100373499224832624",
+    "failureChargesXor": "0.01078910880581163",
+    "outcomes": {
+     "missed": 0.050563492,
+     "closed0": 0.86120444,
+     "closed1": 0.040224864,
+     "closed2": 0.00022575488,
+     "closed3": 0,
+     "open": 0.047781454
+    },
+    "afterOneFailedSale": {
+     "starts": 6,
+     "weight": 3.5742,
+     "profitable": 0.30468032,
+     "meanXor": "-0.539169776378604518"
+    }
+   },
+   "perLot": {
+    "lots": 77,
+    "starts": 8,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.043311688,
+     "closed0": 0.85832208,
+     "closed1": 0.01717581,
+     "closed2": 0.000079006494,
+     "closed3": 0,
+     "open": 0.081111417
+    },
+    "meanXor": "-0.015620084893581939",
+    "startMeanXor": "0.052761014893545871",
+    "startMeanWithoutOneXor": [
+     "0.014673334659461414",
+     "0.088873743629441669"
+    ],
+    "startsPositive": 5,
+    "dual": 0.41619556,
+    "dualAfterCharge": 0.14209859,
+    "failedOrders": 0.089960878,
+    "failureChargesXor": "0.008997942126667924",
+    "expiredSales": 0,
+    "holdingHours": 55.168005,
+    "unsoldGivenFilled": 0.084783535
+   }
+  },
+  "all": {
+   "perStart": {
+    "starts": 9,
+    "startsPositive": 4,
+    "expiredPurchase": 0,
+    "meanXor": "-0.067034493181074401",
+    "meanMarkedXor": "0.00761918886663121",
+    "failureChargesXor": "0.009098359153123343",
+    "outcomes": {
+     "missed": 0.044515225,
+     "closed0": 0.8458722,
+     "closed1": 0.032674028,
+     "closed2": 0.000093881173,
+     "closed3": 0,
+     "open": 0.076844662
+    },
+    "afterOneFailedSale": {
+     "starts": 7,
+     "weight": 5.67985,
+     "profitable": 0.13624661,
+     "meanXor": "-0.699419797868526296"
+    }
+   },
+   "perLot": {
+    "lots": 150,
+    "starts": 9,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.0322,
+     "closed0": 0.890701,
+     "closed1": 0.014587443,
+     "closed2": 0.000050695833,
+     "closed3": 0,
+     "open": 0.062460861
+    },
+    "meanXor": "-0.119292488728762945",
+    "startMeanXor": "-0.067034493181074401",
+    "startMeanWithoutOneXor": [
+     "-0.115335651895225835",
+     "-0.027032583020559511"
+    ],
+    "startsPositive": 4,
+    "dual": 0.24717775,
+    "dualAfterCharge": 0.079001166,
+    "failedOrders": 0.07019439,
+    "failureChargesXor": "0.007020885888160826",
+    "expiredSales": 0,
+    "holdingHours": 83.846023,
+    "unsoldGivenFilled": 0.064539017
+   }
+  }
+ },
+ "shipped:ceiling": {
+  "signed": {
+   "perStart": {
+    "starts": 8,
+    "startsPositive": 1,
+    "expiredPurchase": 0,
+    "meanXor": "-0.246117708481968089",
+    "meanMarkedXor": "-0.109794644051868132",
+    "failureChargesXor": "0.09243224319705071",
+    "outcomes": {
+     "missed": 0.43968254,
+     "closed0": 0.19305556,
+     "closed1": 0.079241071,
+     "closed2": 0.1484375,
+     "closed3": 0,
+     "open": 0.13958333
+    },
+    "afterOneFailedSale": {
+     "starts": 5,
+     "weight": 24,
+     "profitable": 0.2,
+     "meanXor": "-0.553068756059654139"
+    }
+   },
+   "perLot": {
+    "lots": 77,
+    "starts": 8,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.37662338,
+     "closed0": 0.25974026,
+     "closed1": 0.064935065,
+     "closed2": 0.051948052,
+     "closed3": 0,
+     "open": 0.24675325
+    },
+    "meanXor": "-0.332883967434332121",
+    "startMeanXor": "-0.246117708481968089",
+    "startMeanWithoutOneXor": [
+     "-0.285958976031667918",
+     "-0.158719690817940184"
+    ],
+    "startsPositive": 1,
+    "dual": 0.16883117,
+    "dualAfterCharge": 0.038961039,
+    "failedOrders": 0.74025974,
+    "failureChargesXor": "0.074041232670297471",
+    "expiredSales": 0,
+    "holdingHours": 124.60417,
+    "unsoldGivenFilled": 0.39583333
+   }
+  },
+  "all": {
+   "perStart": {
+    "starts": 9,
+    "startsPositive": 1,
+    "expiredPurchase": 0,
+    "meanXor": "-0.233797970570516807",
+    "meanMarkedXor": "-0.12645060280666593",
+    "failureChargesXor": "0.071385444835039663",
+    "outcomes": {
+     "missed": 0.38708891,
+     "closed0": 0.3174655,
+     "closed1": 0.12522046,
+     "closed2": 0.061728395,
+     "closed3": 0,
+     "open": 0.10849673
+    },
+    "afterOneFailedSale": {
+     "starts": 7,
+     "weight": 37,
+     "profitable": 0.14285714,
+     "meanXor": "-0.624818457005932243"
+    }
+   },
+   "perLot": {
+    "lots": 150,
+    "starts": 9,
+    "classes": {
+     "expiredPurchase": 0,
+     "missed": 0.28,
+     "closed0": 0.44,
+     "closed1": 0.053333333,
+     "closed2": 0.033333333,
+     "closed3": 0,
+     "open": 0.19333333
+    },
+    "meanXor": "-0.340787600162441295",
+    "startMeanXor": "-0.233797970570516807",
+    "startMeanWithoutOneXor": [
+     "-0.268152939479147656",
+     "-0.194425939271663632"
+    ],
+    "startsPositive": 1,
+    "dual": 0.093333333,
+    "dualAfterCharge": 0.026666667,
+    "failedOrders": 0.56,
+    "failureChargesXor": "0.056011543050236102",
+    "expiredSales": 0,
+    "holdingHours": 126.9537,
+    "unsoldGivenFilled": 0.26851852
+   }
+  }
+ }
+}

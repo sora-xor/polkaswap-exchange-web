@@ -1,0 +1,109 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -28,7 +28,9 @@
+ import {
+   bidCap, acceptsBid, recoveryOption, trailingBid, type FailedOpening, type SaleOffer,
+ } from '@/../scripts/bots/smart-patience-rule';
+-import { tempoOpening, type TempoEvent, type TempoOffer, type TempoReceipt } from '@/../scripts/bots/smart-tempo-rule';
++import { bidRisk, riskCap, latencyOpening } from '@/../scripts/bots/smart-latency-rule';
++import type { BidObservation } from '@/features/bot-trading/latency/observation';
++import { type TempoEvent, type TempoOffer } from '@/../scripts/bots/smart-tempo-rule';
+ import { exitSupport, profitableHurdle } from '@/../scripts/bots/smart-resilience-rule';
+ import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+@@ -213,7 +215,7 @@
+ export interface QuantExecutionScenario {
+   opportunity?: boolean;
+   patience?: boolean;
+-  tempoReceipts?: readonly TempoReceipt[];
++  bidObservations?: readonly BidObservation[];
+   observePatience?: (event: TempoEvent) => void;
+   observeRecovery?: (at: number, forecast: RecoveryForecast) => void;
+   auditFlipAt?: number;
+@@ -2295,7 +2297,9 @@
+           // A competing prequote is coupled to the original requested input. Do not resize it in place.
+           const trailing = market.tokenReserves.slice(i - 502, i + 1);
+           const xs = market.xorReserves.slice(i - 502, i + 1);
+-          const cap = bidCap(terms, xs, trailing, option);
++          const normalCap = bidCap(terms, xs, trailing, option);
++          const clockRisk = patience && !trades && !option ? bidRisk(quoteTime, scenario?.bidObservations) : undefined;
++          const cap = clockRisk ? riskCap(normalCap, amount, fee, terms.costs.sellFee, clockRisk) : normalCap;
+           const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap);
+           const ceiling = checked;
+           let opening: TempoOffer | undefined;
+@@ -2310,10 +2314,10 @@
+               } else {
+                 const smart = priced.smart;
+                 if (!smart || !('floor' in smart) || typeof smart.floor !== 'bigint') continue;
+-                const offer = tempoOpening({
++                const offer = latencyOpening({
+                   at: quoteTime, close, q, held: priced.out, target: priced.minimum, floor: smart.floor, cap,
+                   costs: terms.costs, delayBps: regime.delayBps, limitBps: saleLimitBps, ordinary: !!explore,
+-                }, xs, trailing, scenario?.tempoReceipts);
++                }, xs, trailing, clockRisk!);
+                 if (!offer) continue;
+                 if (!offer.admitted) {
+                   opening ??= offer;
+--- a/smart-cadence-study.ts
++++ b/smart-cadence-study.ts
+@@ -10,6 +10,7 @@
+ import early from '@/../tests/fixtures/bot-trading/xorDaiSmartTiming20261216.json';
+ import middle from '@/../tests/fixtures/bot-trading/xorDaiSmartSix20261216.json';
+ import fourth from '@/../tests/fixtures/bot-trading/xorDaiSmartEight20261216.json';
++import { GrantHistory } from '@/../scripts/bots/smart-latency-history';
+ import type { TempoEvent } from '@/../scripts/bots/smart-tempo-rule';
+ import type { OpportunityReplay } from '@/../scripts/bots/smart-opportunity-ledger';
+ import type { OpportunityEvent } from '@/../scripts/bots/smart-opportunity-rule';
+@@ -106,6 +107,7 @@
+   const { panels, rates, pools } = data;
+   const strategy = validationCandidate('smart-v22');
+   const traces: unknown[] = [];
++  const grants=new GrantHistory();
+   for (const [panel, market] of Object.entries(panels)) {
+     for (const { index, phase } of calendar(market)) {
+       const startMs = market.timestamps[index];
+@@ -131,8 +133,10 @@
+             const at = firstSale.get(arm);
+             if (at !== undefined) production.byClose = new Map([[at, { failed: true }]]);
+           }
++          const state = opportunity ? grants.open(panel, phase, scenario, startMs) : undefined;
+           const decisions: TempoEvent[] = [];
+           const options = {
++            ...(state && { bidObservations: state.history }),
+             ...(opportunity && trace && { observePatience: (e: TempoEvent) => decisions.push(e) }),
+             production,
+             exitDepthPercent: BigInt(depth),
+@@ -148,6 +152,16 @@
+             firstVeto ??= { at, forecast };
+             vetoes++;
+           };
++          if (opportunity && scenario === 'failure') {
++            // Earlier forced failures can alter today's history. Locate this grant's own first sale.
++            const dry = run(window, strategy, PRIOR, last, rates, undefined, {
++              ...options, production: {grantHours:HOURS,quoteMinute:0}, opportunity,
++            });
++            const at = dry.fills.find(f => f.side === 'sell')?.decisionAt;
++            firstSale.set(arm, at);
++            production.byClose = at === undefined ? undefined : new Map([[at, { failed: true }]]);
++            decisions.length=0;
++          }
+           const replay = opportunity
+             ? run(window, strategy, PRIOR, last, rates, undefined, {
+                 ...options,
+@@ -155,6 +169,7 @@
+                 ...(events && { observeRecovery, observeOpportunity: (event: OpportunityEvent) => events.push(event) }),
+               })
+             : replayQuantCandidate(window, strategy, PRIOR, last, rates, undefined, options);
++          state?.close(replay);
+           if (trace && !opportunity) {
+             assert.deepEqual(
+               run(window, strategy, PRIOR, last, rates, undefined, { ...options, opportunity: false }),
+@@ -175,7 +190,7 @@
+               startMs,
+               scenario,
+               arm,
+-              events, decisions, phase,
++              events, decisions, phase, history: state?.history,
+               ...(vetoes && { vetoes, firstVeto }),
+               fills: replay.fills,
+               failed: replay.failedFills,

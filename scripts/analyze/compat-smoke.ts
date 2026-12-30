@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 
 import { findCompatUsage, partitionCompatUsage } from './compat-alias';
@@ -42,14 +43,6 @@ const normalizePath = (root: string, targetPath: string): string => {
     return path.normalize(targetPath);
   }
   return path.normalize(path.join(root, targetPath));
-};
-
-const toFileUrl = (filePath: string): string => {
-  const normalized = path.resolve(filePath).replace(/\\/g, '/');
-  if (/^[a-zA-Z]:\//.test(normalized)) {
-    return `file:///${normalized}`;
-  }
-  return `file://${normalized.startsWith('/') ? '' : '/'}${normalized}`;
 };
 
 /**
@@ -228,12 +221,9 @@ const main = async (): Promise<void> => {
   await runCompatSmoke(options);
 };
 
-if (process.argv[1]) {
-  const entryUrl = toFileUrl(process.argv[1]);
-  if (import.meta.url === entryUrl) {
-    void main().catch((error) => {
-      console.error(error instanceof Error ? error.message : error);
-      process.exitCode = 1;
-    });
-  }
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });
 }

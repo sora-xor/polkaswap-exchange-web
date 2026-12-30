@@ -209,14 +209,10 @@ export default {
       emit('update:name', name.value);
     };
 
+    /** Resolve the current recipient again when a row is reused or its contact details change. */
     const updateContactName = (): void => {
-      if (!props.isValid) {
-        name.value = '';
-      } else if (!name.value) {
-        const key = formatAccountAddress(address.value);
-        name.value = books.value[key] || '';
-      }
-
+      const key = props.isValid && address.value ? formatAccountAddress(address.value) : '';
+      name.value = key ? books.value[key] || '' : '';
       updateName();
     };
 
@@ -273,16 +269,7 @@ export default {
       accountsSubscription.value = unsubscribe;
     };
 
-    watch(books, () => {
-      updateContactName();
-    });
-
-    watch(
-      () => props.isValid,
-      () => {
-        updateContactName();
-      }
-    );
+    watch([address, () => props.isValid, books], updateContactName, { immediate: true });
 
     watch(source, (wallet, previousWallet) => {
       if (wallet === previousWallet) return;

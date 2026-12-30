@@ -1,1 +1,1 @@
-export { PoolComponents, PoolPageNames } from '@/features/pool/consts';
+export { PoolPageNames } from '@/features/pool/consts';

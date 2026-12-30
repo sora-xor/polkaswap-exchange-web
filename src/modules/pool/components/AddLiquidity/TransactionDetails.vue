@@ -17,25 +17,20 @@
         :label-tooltip="t('networkFeeTooltipText')"
         :value="formattedFee"
         :asset-symbol="XOR_SYMBOL"
-        :fiat-value="getFiatAmountByCodecString(networkFee)"
+        :fiat-value="hasNetworkFee ? getFiatAmountByCodecString(networkFee) : null"
       ></info-line>
     </div>
 
     <div class="info-line-container">
-      <p class="info-line-container__title">{{ t(`createPair.yourPosition${!emptyAssets ? 'Estimated' : ''}`) }}</p>
+      <p class="info-line-container__title">{{ t('createPair.yourPosition') }}</p>
       <info-line
+        v-for="(item, index) in positions"
+        :key="index"
         is-formatted
         value-can-be-hidden
-        :label="firstTokenSymbol"
-        :value="formattedFirstTokenPosition"
-        :fiat-value="fiatFirstTokenPosition"
-      ></info-line>
-      <info-line
-        is-formatted
-        value-can-be-hidden
-        :label="secondTokenSymbol"
-        :value="formattedSecondTokenPosition"
-        :fiat-value="fiatSecondTokenPosition"
+        :label="item.symbol"
+        :value="item.amount"
+        :fiat-value="item.fiat"
       ></info-line>
       <info-line value-can-be-hidden :label="t('createPair.shareOfPool')" :value="`${shareOfPool}%`"></info-line>
     </div>
@@ -43,9 +38,9 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import TransactionDetails from '@/components/shared/TransactionDetails.vue';
-import { computed, toRef } from 'vue';
+import { computed } from 'vue';
 
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
 import { useTranslation } from '@/composables/useTranslation';
@@ -53,78 +48,15 @@ import { usePoolTokenPair } from '@/modules/pool/composables/usePoolTokenPair';
 import { usePoolApy } from '@/modules/pool/composables/usePoolApy';
 import { usePoolStore } from '@/stores/pool';
 
-import type { CodecString } from '@sora-substrate/sdk';
-import type { AccountLiquidity } from '@sora-substrate/sdk/build/poolXyk/types';
-import WalletComponentInfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
+import InfoLine from '@/lib/soraneo-wallet/src/components/InfoLine.vue';
 
-type Props = {
-  infoOnly?: boolean;
-};
+withDefaults(defineProps<{ infoOnly?: boolean }>(), { infoOnly: true });
 
-const props = withDefaults(defineProps<Props>(), {
-  infoOnly: true,
-});
-
-const infoOnly = toRef(props, 'infoOnly');
 const { t } = useTranslation();
-const poolTokenPair = usePoolTokenPair();
-const { getFiatAmountByCodecString, getFiatAmountByFPNumber, getFPNumberFromCodec, Hundred } = useFormattedAmount();
-const { getPoolApy } = usePoolApy();
+const { getFiatAmountByCodecString, getFiatAmountByFPNumber } = useFormattedAmount();
+const { getPoolApyFormatted } = usePoolApy();
 const poolStore = usePoolStore();
-
-const liquidityInfo = computed(() => poolStore.addLiquidityLiquidityInfo as Nullable<AccountLiquidity>);
-const shareOfPool = computed(() => poolStore.addLiquidityShareOfPool);
-
-const getTokenPosition = (
-  liquidityInfoBalance: string | undefined,
-  tokenValue: string | CodecString | number
-): FPNumber => {
-  const previousPosition = FPNumber.fromCodecValue(liquidityInfoBalance ?? 0);
-  if (!poolTokenPair.emptyAssets.value) {
-    return previousPosition.add(new FPNumber(tokenValue));
-  }
-
-  return previousPosition;
-};
-
-const firstTokenPosition = computed(() =>
-  getTokenPosition(liquidityInfo.value?.firstBalance, poolTokenPair.firstTokenValue.value)
-);
-
-const secondTokenPosition = computed(() =>
-  getTokenPosition(liquidityInfo.value?.secondBalance, poolTokenPair.secondTokenValue.value)
-);
-
-const strategicBonusApy = computed(() => {
-  const apy = getPoolApy(
-    poolTokenPair.firstToken.value?.address ?? null,
-    poolTokenPair.secondToken.value?.address ?? null
-  );
-  if (!apy) return null;
-
-  return `${getFPNumberFromCodec(apy).mul(Hundred).toLocaleString()}%`;
-});
-
-const formattedFirstTokenPosition = computed(() => firstTokenPosition.value.toLocaleString());
-const formattedSecondTokenPosition = computed(() => secondTokenPosition.value.toLocaleString());
-
-const fiatFirstTokenPosition = computed(() =>
-  poolTokenPair.firstToken.value
-    ? getFiatAmountByFPNumber(firstTokenPosition.value, poolTokenPair.firstToken.value)
-    : null
-);
-
-const fiatSecondTokenPosition = computed(() =>
-  poolTokenPair.secondToken.value
-    ? getFiatAmountByFPNumber(secondTokenPosition.value, poolTokenPair.secondToken.value)
-    : null
-);
-
-const firstTokenSymbol = computed(() => poolTokenPair.firstToken.value?.symbol ?? '');
-const secondTokenSymbol = computed(() => poolTokenPair.secondToken.value?.symbol ?? '');
-
-const InfoLine = WalletComponentInfoLine;
-
 const {
   XOR_SYMBOL,
   firstToken,
@@ -135,6 +67,31 @@ const {
   formattedPriceReversed,
   formattedFee,
   networkFee,
+  hasNetworkFee,
   emptyAssets,
-} = poolTokenPair;
+} = usePoolTokenPair();
+
+const firstTokenSymbol = computed(() => firstToken.value?.symbol ?? '');
+const secondTokenSymbol = computed(() => secondToken.value?.symbol ?? '');
+const shareOfPool = computed(() => poolStore.addLiquidityShareOfPool);
+const strategicBonusApy = computed(() => getPoolApyFormatted(firstToken.value?.address, secondToken.value?.address));
+
+/** Decode the existing position and proposed deposit in this asset's units before formatting either value. */
+function position(token: Nullable<AccountAsset>, balance: string | undefined, value: string) {
+  const previous = FPNumber.fromCodecValue(balance ?? 0, token?.decimals);
+  const amount = emptyAssets.value ? previous : previous.add(FPNumber.fromNatural(value, token?.decimals));
+  return {
+    symbol: token?.symbol ?? '',
+    amount: amount.toLocaleString(amount.precision),
+    fiat: token ? getFiatAmountByFPNumber(amount, token) : null,
+  };
+}
+
+const positions = computed(() => {
+  const info = poolStore.addLiquidityLiquidityInfo;
+  return [
+    position(firstToken.value, info?.firstBalance, firstTokenValue.value),
+    position(secondToken.value, info?.secondBalance, secondTokenValue.value),
+  ];
+});
 </script>

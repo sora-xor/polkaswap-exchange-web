@@ -9,13 +9,13 @@
       <template #icon>
         <SDropdown
           ref="headerMenu"
-          :popper-class="`header-menu el-dropdown-menu--medium ellipsis s-border-radius-small custom-z-index`"
+          popper-class="header-menu el-dropdown-menu--medium ellipsis s-border-radius-small custom-z-index"
           class="header-menu__button"
           :icon="headerMenuIcon"
           type="ellipsis"
           placement="bottom-start"
           :hide-on-click="false"
-          @update:show="handleDropdownVisibilityChange"
+          @update:show="isDropdownVisible = $event"
         >
           <template #menu>
             <div class="header-menu__settings">
@@ -25,7 +25,7 @@
                 type="action"
                 icon="x-16"
                 :aria-label="t('closeText')"
-                @click="handleClickHeaderMenu"
+                @click="closeMenu"
               ></SButton>
             </div>
             <div class="el-divider el-divider--horizontal s-divider-secondary"></div>
@@ -35,39 +35,19 @@
                 <SDropdownItem
                   class="header-menu__item"
                   :data-test-name="item.value"
-                  :icon="item.isTextInsteadIcon ? null : item.icon"
+                  :icon="item.icon"
                   :value="item.value"
                   :disabled="item.disabled"
-                  :tabindex="item.disabled ? -1 : 0"
                   role="button"
-                  @click.stop="handleSelectHeaderMenu(item.value)"
-                  @keydown.enter.prevent.stop="handleSelectHeaderMenu(item.value)"
-                  @keydown.space.prevent.stop="handleSelectHeaderMenu(item.value)"
+                  @click.stop="!item.selected && item.action()"
                 >
-                  <span v-if="item.isTextInsteadIcon" class="current-currency">
-                    {{ getCurrencyOrLanguage(item.value).toUpperCase() }}
-                  </span>
-
+                  <span v-if="item.code !== undefined" class="current-currency">{{ item.code }}</span>
                   <p>{{ item.text }}</p>
-                  <template v-if="item.isThemeItem">
-                    <div class="check" :class="{ selected: selectedTheme === item.value }">
-                      <SIcon name="basic-check-mark-24" size="12px"></SIcon>
-                    </div>
-                  </template>
-                  <template v-else-if="item.value === HeaderMenuType.HideBalances">
-                    <SSwitch class="icontype" :value="shouldBalanceBeHidden"></SSwitch>
-                  </template>
-                  <template v-else-if="item.value === HeaderMenuType.TurnPhoneHide">
-                    <SSwitch
-                      v-if="isAccessRotationListener && !isAccessAccelerometrEventDeclined"
-                      class="icontype"
-                      :value="isRotatePhoneHideBalanceFeatureEnabled"
-                    ></SSwitch>
-                    <SIcon v-else :name="item.iconType" size="14px" class="icontype"></SIcon>
-                  </template>
-                  <template v-else>
-                    <SIcon :name="item.iconType" size="14px" class="icontype"></SIcon>
-                  </template>
+                  <div v-if="item.selected !== undefined" class="check" :class="{ selected: item.selected }">
+                    <SIcon name="basic-check-mark-24" size="12px" />
+                  </div>
+                  <SSwitch v-else-if="item.checked !== undefined" class="icontype" :model-value="item.checked" />
+                  <SIcon v-else :name="drillInIcon" size="14px" class="icontype" />
                 </SDropdownItem>
                 <div
                   v-if="index < section.items.length - 1"
@@ -83,10 +63,10 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useTranslation } from '@/composables/useTranslation';
-import { Language, Languages } from '@/consts';
+import { Languages } from '@/consts';
 import { BreakpointClass } from '@/consts/layout';
 import { Theme } from '@/consts/theme';
 import { getLocaleDirection } from '@/lang/direction';
@@ -100,260 +80,151 @@ import { useWalletStore } from '@/stores/wallet';
 import { applyTheme } from '@/utils/switchTheme';
 import { tmaSdkService } from '@/utils/telegram';
 
-import type { Currency } from '@/lib/soraneo-wallet/src/types/currency';
-
-enum HeaderMenuType {
-  HideBalances = 'hide-balances',
-  TurnPhoneHide = 'turn-phone-hide',
-  Theme = 'theme',
-  LightMode = 'light',
-  NoirMode = 'noir',
-  Language = 'language',
-  Currency = 'currency',
-  Notification = 'notification',
-  Disclaimer = 'disclaimer',
-}
-
 type MenuItem = {
-  value: HeaderMenuType;
-  icon: string;
-  iconType?: string;
+  value: string;
   text: string;
+  action: () => void;
+  icon?: string;
+  code?: string;
   disabled?: boolean;
-  isThemeItem?: boolean;
-  isTextInsteadIcon?: boolean;
-};
-
-type MenuSection = {
-  title: string;
-  items: Array<MenuItem>;
+  selected?: boolean;
+  checked?: boolean;
 };
 
 const { t } = useTranslation();
-const settingsStore = useSettingsStore();
-const walletStore = useWalletStore();
-const headerMenu = ref();
+const settings = useSettingsStore();
+const wallet = useWalletStore();
+const headerMenu = ref<InstanceType<typeof SDropdown>>();
 const isDropdownVisible = ref(false);
-const selectedTheme = ref<HeaderMenuType | null>(null);
-
-const disclaimerVisibility = computed(() => settingsStore.disclaimerVisibility);
-const userDisclaimerApprove = computed(() => settingsStore.userDisclaimerApprove);
-const isThemePreference = computed(() => settingsStore.isThemePreference);
-const isRotatePhoneHideBalanceFeatureEnabled = computed(() => settingsStore.isRotatePhoneHideBalanceFeatureEnabled);
-const isAccessRotationListener = computed(() => settingsStore.isAccessRotationListener);
-const isAccessAccelerometrEventDeclined = computed(() => settingsStore.isAccessAccelerometrEventDeclined);
-const isTMA = computed(() => settingsStore.isTMA);
-const screenBreakpointClass = computed(() => settingsStore.screenBreakpointClass as BreakpointClass);
-
-const locale = computed(() => settingsStore.language as Language);
-const currentCurrency = computed(() => settingsStore.currency as Currency);
-const shouldBalanceBeHidden = computed(() => walletStore.shouldBalanceBeHidden);
-const walletTheme = computed(() => walletStore.theme as Theme | null);
-const isMobile = computed(() => screenBreakpointClass.value === BreakpointClass.Mobile);
-const disclaimerDisabled = computed(() => disclaimerVisibility.value && !userDisclaimerApprove.value);
-const disclaimerMenuText = computed(() =>
-  t(`headerMenu.${disclaimerVisibility.value ? 'hideDisclaimer' : 'showDisclaimer'}`)
-);
-const lightThemeText = computed(() => t('headerMenu.switchTheme', { theme: t('light') }));
-const noirThemeText = computed(() => t('headerMenu.switchTheme', { theme: t('noir') }));
-const currentLanguageName = computed(() => languageToDisplayName(locale.value));
-const isRtl = computed(() => getLocaleDirection(locale.value) === 'rtl');
+const isRtl = computed(() => getLocaleDirection(settings.language) === 'rtl');
 const headerMenuIcon = computed(() => (isRtl.value ? 'grid-block-align-right-24' : 'grid-block-align-left-24'));
 const drillInIcon = computed(() =>
   isRtl.value ? 'arrows-chevron-left-rounded-24' : 'arrows-chevron-right-rounded-24'
 );
 
-const dropdownHeaderMenuItems = computed<MenuSection[]>(() => [
-  {
-    title: t('headerMenu.titleBalance'),
-    items: [
-      {
-        value: HeaderMenuType.HideBalances,
-        icon: getHideBalancesIcon(true),
-        iconType: drillInIcon.value,
-        text: t(`headerMenu.${shouldBalanceBeHidden.value ? 'showBalances' : 'hideBalances'}`),
-      },
-      ...(isTMA.value && isMobile.value
-        ? [
-            {
-              value: HeaderMenuType.TurnPhoneHide,
-              icon: 'gadgets-iPhone-24',
-              text: t('headerMenu.turnPhoneHideBalances'),
-              iconType: drillInIcon.value,
-            },
-          ]
-        : []),
-    ],
-  },
-  {
-    title: t('headerMenu.titleTheme'),
-    items: [
-      {
-        value: HeaderMenuType.Theme,
-        icon: 'basic-lightning-24',
-        text: t('headerMenu.systemPreferencesTheme'),
-        isThemeItem: true,
-      },
-      {
-        value: HeaderMenuType.LightMode,
-        icon: 'various-brightness-low-24',
-        text: lightThemeText.value,
-        isThemeItem: true,
-      },
-      {
-        value: HeaderMenuType.NoirMode,
-        icon: 'finance-PSWAP-24',
-        text: noirThemeText.value,
-        isThemeItem: true,
-      },
-    ],
-  },
-  {
-    title: t('headerMenu.titleCurrency'),
-    items: [
-      {
-        value: HeaderMenuType.Currency,
-        icon: 'various-lightbulb-24',
-        iconType: drillInIcon.value,
-        text: t('headerMenu.selectCurrency'),
-        isTextInsteadIcon: true,
-      },
-    ],
-  },
-  {
-    title: t('headerMenu.titleMisc'),
-    items: [
-      {
-        value: HeaderMenuType.Notification,
-        icon: 'notifications-bell-24',
-        iconType: drillInIcon.value,
-        text: t('browserNotificationDialog.title'),
-      },
-      {
-        value: HeaderMenuType.Disclaimer,
-        icon: 'info-16',
-        iconType: drillInIcon.value,
-        text: disclaimerMenuText.value,
-        disabled: disclaimerDisabled.value,
-      },
-      {
-        value: HeaderMenuType.Language,
-        icon: 'basic-globe-24',
-        iconType: drillInIcon.value,
-        text: currentLanguageName.value,
-        isTextInsteadIcon: true,
-      },
-    ],
-  },
-]);
-
-function getHideBalancesIcon(reverse = false): string {
-  return reverse
-    ? shouldBalanceBeHidden.value
-      ? 'basic-eye-no-24'
-      : 'basic-filterlist-24'
-    : shouldBalanceBeHidden.value
-      ? 'basic-filterlist-24'
-      : 'basic-eye-no-24';
+/** SDropdown emits the visibility change for both explicit and automatic closes. */
+function closeMenu() {
+  headerMenu.value?.hide();
 }
 
-function getCurrencyOrLanguage(type: HeaderMenuType): string {
-  if (type === HeaderMenuType.Currency) {
-    return currentCurrency.value?.toLocaleLowerCase() ?? '';
-  }
-
-  if (type === HeaderMenuType.Language) {
-    return languageToCode(locale.value);
-  }
-
-  return '';
+/** Hand focus to the requested dialog after selecting an entry. */
+function openDialog(setVisible: (visible: boolean) => void) {
+  setVisible(true);
+  closeMenu();
 }
 
-function languageToCode(language: Language): string {
-  return language.split('-')[0] ?? language;
-}
-
-function languageToDisplayName(language: Language): string {
-  const selectedLanguage = Languages.find((value) => value.key === language);
-  return selectedLanguage?.name ?? selectedLanguage?.value ?? language;
-}
-
-function handleDropdownVisibilityChange(visible: boolean): void {
-  isDropdownVisible.value = visible;
-}
-
-function handleClickHeaderMenu(): void {
-  headerMenu.value?.hide?.();
-  headerMenu.value?.dropdown?.hide?.();
-  isDropdownVisible.value = false;
-}
-
-async function handleSelectHeaderMenu(type: HeaderMenuType): Promise<void> {
-  switch (type) {
-    case HeaderMenuType.HideBalances:
-      walletStore.toggleHideBalance();
-      break;
-    case HeaderMenuType.Theme:
-      if (selectedTheme.value === type) break;
-      settingsStore.setIsThemePreference(true);
-      break;
-    case HeaderMenuType.LightMode:
-    case HeaderMenuType.NoirMode:
-      if (selectedTheme.value === type) break;
-      await updateTheme(type);
-      break;
-    case HeaderMenuType.TurnPhoneHide:
-      if (isRotatePhoneHideBalanceFeatureEnabled.value) {
-        settingsStore.setIsRotatePhoneHideBalanceFeatureEnabled(false);
-        tmaSdkService.removeDeviceRotationListener();
-        settingsStore.setRotatePhoneDialogVisibility(false);
-      } else if (!isRotatePhoneHideBalanceFeatureEnabled.value && isAccessRotationListener.value) {
-        tmaSdkService.listenForDeviceRotation();
-        settingsStore.setIsRotatePhoneHideBalanceFeatureEnabled(true);
-      } else {
-        settingsStore.setRotatePhoneDialogVisibility(true);
-        handleClickHeaderMenu();
-      }
-      break;
-    case HeaderMenuType.Language:
-      settingsStore.setSelectLanguageDialogVisibility(true);
-      handleClickHeaderMenu();
-      break;
-    case HeaderMenuType.Currency:
-      settingsStore.setSelectCurrencyDialogVisibility(true);
-      handleClickHeaderMenu();
-      break;
-    case HeaderMenuType.Notification:
-      settingsStore.setAlertSettingsPopup(true);
-      handleClickHeaderMenu();
-      break;
-    case HeaderMenuType.Disclaimer:
-      if (disclaimerDisabled.value) break;
-      settingsStore.toggleDisclaimerDialogVisibility();
-      handleClickHeaderMenu();
-      break;
-  }
-}
-
-async function updateTheme(type: HeaderMenuType): Promise<void> {
-  selectedTheme.value = type;
-  const theme = type === HeaderMenuType.LightMode ? Theme.LIGHT : Theme.DARK;
-  applyTheme(theme === Theme.DARK);
-  await walletStore.setTheme(theme);
-  settingsStore.setIsThemePreference(false);
-}
-
-watch(
-  [walletTheme, isThemePreference],
-  ([theme, preference]) => {
-    selectedTheme.value = preference
-      ? HeaderMenuType.Theme
-      : theme === Theme.DARK
-        ? HeaderMenuType.NoirMode
-        : HeaderMenuType.LightMode;
-  },
-  { immediate: true }
+const activeTheme = computed(() =>
+  settings.isThemePreference ? 'theme' : wallet.theme === Theme.DARK ? 'noir' : 'light'
 );
+
+/** Keep the selected mode in sync with the wallet and system preference. */
+function themeItem(value: 'theme' | 'light' | 'noir', icon: string): MenuItem {
+  const system = value === 'theme';
+
+  return {
+    value,
+    icon,
+    text: system ? t('headerMenu.systemPreferencesTheme') : t('headerMenu.switchTheme', { theme: t(value) }),
+    selected: activeTheme.value === value,
+    action() {
+      // applyTheme also persists the wallet theme.
+      if (!system) applyTheme(value === 'noir');
+      settings.setIsThemePreference(system);
+    },
+  };
+}
+
+/** The phone switch is available only after Telegram grants rotation access. */
+function toggleRotation() {
+  if (settings.isRotatePhoneHideBalanceFeatureEnabled) {
+    settings.setIsRotatePhoneHideBalanceFeatureEnabled(false);
+    tmaSdkService.removeDeviceRotationListener();
+    settings.setRotatePhoneDialogVisibility(false);
+  } else if (settings.isAccessRotationListener) {
+    tmaSdkService.listenForDeviceRotation();
+    settings.setIsRotatePhoneHideBalanceFeatureEnabled(true);
+  } else {
+    openDialog(settings.setRotatePhoneDialogVisibility);
+  }
+}
+
+const dropdownHeaderMenuItems = computed<{ title: string; items: MenuItem[] }[]>(() => {
+  const { language, currency, disclaimerVisibility } = settings;
+  const locale = Languages.find(({ key }) => key === language);
+  const hidden = wallet.shouldBalanceBeHidden;
+  const balances: MenuItem[] = [
+    {
+      value: 'hide-balances',
+      icon: hidden ? 'basic-eye-no-24' : 'basic-filterlist-24',
+      text: t(hidden ? 'headerMenu.showBalances' : 'headerMenu.hideBalances'),
+      checked: hidden,
+      action: wallet.toggleHideBalance,
+    },
+  ];
+
+  if (settings.isTMA && settings.screenBreakpointClass === BreakpointClass.Mobile) {
+    balances.push({
+      value: 'turn-phone-hide',
+      icon: 'gadgets-iPhone-24',
+      text: t('headerMenu.turnPhoneHideBalances'),
+      checked:
+        settings.isAccessRotationListener && !settings.isAccessAccelerometrEventDeclined
+          ? settings.isRotatePhoneHideBalanceFeatureEnabled
+          : undefined,
+      action: toggleRotation,
+    });
+  }
+
+  return [
+    { title: t('headerMenu.titleBalance'), items: balances },
+    {
+      title: t('headerMenu.titleTheme'),
+      items: [
+        themeItem('theme', 'basic-lightning-24'),
+        themeItem('light', 'various-brightness-low-24'),
+        themeItem('noir', 'finance-PSWAP-24'),
+      ],
+    },
+    {
+      title: t('headerMenu.titleCurrency'),
+      items: [
+        {
+          value: 'currency',
+          code: currency?.toUpperCase() ?? '',
+          text: t('headerMenu.selectCurrency'),
+          action: () => openDialog(settings.setSelectCurrencyDialogVisibility),
+        },
+      ],
+    },
+    {
+      title: t('headerMenu.titleMisc'),
+      items: [
+        {
+          value: 'notification',
+          icon: 'notifications-bell-24',
+          text: t('browserNotificationDialog.title'),
+          action: () => openDialog(settings.setAlertSettingsPopup),
+        },
+        {
+          value: 'disclaimer',
+          icon: 'info-16',
+          text: t(disclaimerVisibility ? 'headerMenu.hideDisclaimer' : 'headerMenu.showDisclaimer'),
+          disabled: disclaimerVisibility && !settings.userDisclaimerApprove,
+          action() {
+            settings.toggleDisclaimerDialogVisibility();
+            closeMenu();
+          },
+        },
+        {
+          value: 'language',
+          code: language.split('-')[0].toUpperCase(),
+          text: locale?.name ?? locale?.value ?? language,
+          action: () => openDialog(settings.setSelectLanguageDialogVisibility),
+        },
+      ],
+    },
+  ];
+});
 </script>
 
 <style lang="scss">
@@ -375,10 +246,7 @@ $item-padding: 17px;
     z-index: 1999 !important;
   }
 
-  &.slide-in {
-    right: 4px !important;
-  }
-
+  &.slide-in,
   &.is-open {
     right: 4px !important;
   }
@@ -430,11 +298,7 @@ $item-padding: 17px;
 
   html[dir='rtl'] & {
     &.slide-in,
-    &.is-open {
-      right: auto !important;
-      left: 4px !important;
-    }
-
+    &.is-open,
     &.el-dropdown-menu.el-popper {
       right: auto !important;
       left: 4px !important;
@@ -442,12 +306,7 @@ $item-padding: 17px;
 
     @include large-mobile(true) {
       &.slide-in,
-      &.is-open {
-        right: auto !important;
-        left: -272px !important;
-        transform: translateX(264px) !important;
-      }
-
+      &.is-open,
       &.el-dropdown-menu.el-popper {
         right: auto !important;
         left: -272px !important;

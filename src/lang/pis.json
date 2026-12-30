@@ -117,6 +117,8 @@
     "amountText": "hamas",
     "appName": "{AppName}",
     "asset": {
+        "hidden": "olketa aset wea iu haedem",
+        "hide": "haedem aset",
         "receive": "kasem {symbol}",
         "remove": "raosem aset",
         "select": "jusum gohed aset"
@@ -196,6 +198,10 @@
     },
     "backText": "gohed",
     "balanceText": "balans",
+    "blockArrivals": {
+        "description": "Evri dot hem makem wanfala blok blong SORA v2 wea kam kasem hia. Sapos wev hem waed moa, taem bitwin tufala blok wea kam hem longfala moa.",
+        "label": "Taem olketa blok kam"
+    },
     "blockNumberText": "gohed gohed",
     "bots": {
         "above": "stakaon gohed wakaot",
@@ -348,6 +354,7 @@
         "backtestIntro": "falom luksavve luksavve falom raonem raonem gohed raonem wakaot falom stakaon.",
         "backtestNote": "gohed gohed luksavve raonem wakaot luksavve gohed gohed gohed gohed klos, wakaot luksavve fi wakaot slipis raonem. gohed luksavve luksavve gohed luksavve raonem falom.",
         "below": "raonem gohed wakaot",
+        "bidInclusionDelay": "Blok wea mifala lukim bifoa iu saen → blok wea garem transaksen · {duration}",
         "browserNote": "wakaot gohed gohed, raonem wakaot luksavve brausa wakaot luksavve gohed; raonem falom luksavve wakaot.",
         "browserNotice": "wakaot raonem brausa falom. wakaot, luksavve, walet wakaot, wakaot stakaon wakaot raonem wakaot gohed.",
         "browserSession": "brausa stakaon",
@@ -675,7 +682,8 @@
             "trainingCandidate": "stakaon wakaot",
             "unlockResume": "raonem raonem",
             "walletPassword": "walet luksavve",
-            "walletRequired": "konekem gohed falom wakaot walet luksavve gohed falom gohed."
+            "walletRequired": "konekem gohed falom wakaot walet luksavve gohed falom gohed.",
+            "memberNote": "Bot ia hem wak insaed long wanfala kampein. Stopem lelebet o klosim kampein ia long “gohed”."
         },
         "drawdown": "raonem",
         "durationMinutes": "stakaon raonem (wakaot)",
@@ -724,7 +732,8 @@
             "transaction": "gohed transaksen wakaot. raonem raonem netwok fi raonem stakaon gohed gohed gohed.",
             "wallet": "konekem gohed luksavve walet wakaot raonem gohed luksavve akaon luksavve falom.",
             "elsewhere": "Bot ia hem wak long nara tab blong Polkaswap. Iusim tab ya o klosim fastaem.",
-            "runEnded": "Ran ia hem finis. Statem niu ran nomoa."
+            "runEnded": "Ran ia hem finis. Statem niu ran nomoa.",
+            "noProgress": "Olketa bot long tab ia no muv go moa fo 3 minit nao. Olketa tred an olketa sel wea klosim posisen maet leit. Chekim walet blong iu sapos eni rikwest hem open, an chekim konekson blong iu. Sapos mesij ia no go aot, lodem tab ia moa an chekim sapos eni oda no finis yet bifoa iu tred moa."
         },
         "events": {
             "aiRequired": "wakaot luksavve gohed stakaon stakaon",
@@ -740,7 +749,10 @@
             "noAllocation": "luksavve wakaot stakaon gohed luksavve raonem falom",
             "noData": "wakaot luksavve maket raonem",
             "noSignal": "luksavve falom falom",
+            "orderExpired": "Taem blong oda hem finis bifoa hem go insaed long blok. No eni senis an no eni fi.",
+            "orderPending": "Olketa sendem oda. Weitim netwok fo konfemem.",
             "paused": "gohed stakaon",
+            "quoteSkipped": "Praes wea olketa givim no kasem mak. No eni senis an no eni fi.",
             "scheduled": "luksavve wakaot",
             "sessionPaused": "stakaon stakaon. wakaot falom falom raonem wakaot falom.",
             "started": "stakaon stakaon gohed",
@@ -748,7 +760,8 @@
             "threshold": "praes wakaot falom",
             "trade": "Senis",
             "warmup": "falom falom raonem raonem",
-            "continued": "Ran hem gohed moa"
+            "continued": "Ran hem gohed moa",
+            "breakEven": "Bot hem holem yet: sapos hem salem distaem, mani blong bot bae smol winim baget wea hem stat wetem."
         },
         "export": "aotem",
         "externalSigning": "luksavve gohed walet stakaon luksavve wakaot raonem luksavve gohed falom.",
@@ -1231,7 +1244,8 @@
                 "stepConfirm": "Makem boks an stat. Bot save senisim insaed long olketa limit ia nomoa.",
                 "stepPassword": "stakaon luksavve walet luksavve",
                 "stepWallet": "gohed gohed senis gohed luksavve walet",
-                "title": "Yusim bot blong {symbol} wetem mani tru"
+                "title": "Yusim bot blong {symbol} wetem mani tru",
+                "untested": "Mifala no testim bot ia long olketa praes blong bifoa. Bot hem yusim olketa praes distaem nomoa an hem stap insaed long olketa limit ia."
             },
             "disclaimer": "Olketa risalt ia kam from test long olketa praes blong SORA pul from {start} kasem {end}, wetem fi blong tude ({fee} XOR netwok fi, {swap}% pul fi) an 0.5% slipis. Risalt blong bifoa no promis fo mani long fiuja.",
             "drawdown": "Go daon wea moa big",
@@ -1261,7 +1275,8 @@
             "marketStatus": {
                 "deploy": "Redi",
                 "thin": "Pul hem smol tumas",
-                "watch": "Nogat bot"
+                "watch": "Nogat bot",
+                "live": "Praes distaem nomoa"
             },
             "mesh": {
                 "summary": "{robust} pas · {killed} no pas",
@@ -1289,6 +1304,13 @@
                 "momentumBelow": "Senis long praes insaed {window} aoa anda {value}%",
                 "sell": "stakaon falom"
             },
+            "selection": {
+                "activity": "Namba blong olketa tred hem andanit long {min}",
+                "consistency": "Long {total} pat blong trening, namba blong olketa pat wea mekem profit hem andanit long {min}",
+                "explanation": "Mifala kaontem evri wei blong tred wea mifala no jusim wan taem nomoa, long fas test wea hem no pasim long olketa data blong bifoa.",
+                "profit": "No eni profit bihaen fo peim olketa fi",
+                "title": "Wae mifala no jusim samfala wei blong tred"
+            },
             "session": {
                 "label": "Bot wak fo",
                 "option": "{count}raonem",
@@ -1304,6 +1326,22 @@
             },
             "signalArchive": "From olketa praes wea mifala sevim · {time}",
             "signalLive": "Mifala chekim long {time}",
+            "smartSimulation": {
+                "carry": "Tred gohed fo affectim praes",
+                "cash": "Averej ritern bihaen fo peim olketa fi",
+                "cost": "Averej fi",
+                "cycles": "Olketa raon wea baem an salem finis",
+                "delay": "Wet fo {min} sekon kasem {max} minit fo tred hem finis",
+                "failures": "Olketa swap wea fail bat fi hem go aot",
+                "idle": "Olketa seson wea no eni samting happen",
+                "liquidity": "Fas test putim pul go bak long mak blong hem evri taem mifala lukim pul. Long mek-tu test, olketa tred gohed fo affectim pul kasem taem olketa risef change.",
+                "open": "Olketa token wea no salem yet",
+                "ordinary": "Putim pul go bak long mak blong hem",
+                "sample": "{sessions} seson blong walet. Evri seson hem {days} de an stat wetem {capital} XOR. Mifala kaontem olketa seson wea no eni samting happen insaed long {approved} seson wea kasem oraet nomoa.",
+                "scope": "{scenarios} difren kaen test wea stat long {starts} difren de. Mifala no kaontem DAI wea no salem yet insaed long ritern.",
+                "through": "Data go kasem {date}",
+                "title": "Test blong Smart (vason bifoa)"
+            },
             "status": {
                 "error": "Mifala no save lodim risalt blong test.",
                 "fees": "Chekim netwok fi blong distaem…",
@@ -1346,9 +1384,20 @@
                 "neutralAbove": "Praes hem {value} sapos iu lukim avarej blong {window}h. Bot hem baem long {threshold} o antap moa.",
                 "warmup": "No inaf niu praes yet fo sekem rul.",
                 "unavailable": "Olketa niu praes no stap distaem."
+            },
+            "live": {
+                "title": "Nogat test long olketa praes blong bifoa",
+                "pool": "Pul distaem: {xor} XOR an {token} {symbol}",
+                "note": "Pul ia hem niu tumas fo test long olketa praes blong bifoa. Bot hem yusim olketa praes distaem: hem baem {symbol} bihaen praes hem go daon tumas, an hem salem taem praes hem go ap bak.",
+                "dip": "Baem bihaen praes go daon",
+                "costs": "Evri senis hem kostem samting olsem {fee} XOR, an {swap}% pul fi tu.",
+                "roundTrip": "Praes fo salem hem kavarem baem an salem: samting olsem {cost}% fo senis long praes an olketa fi.",
+                "breakEven": "Bot hem salem nomoa sapos mani blong hem bae moa winim baget wea hem stat wetem, bihaen long olketa fi."
             }
         },
         "studio": {
+            "activeRangeTarget": "Long praes wea hem iusim fo skelem, amaont wea olketa ofarem fo baem mas inaf fo kavarem oda an tufala fi. Sapos difrens blong hae an lou praes long wan de kasem 15%, hem nidim 15% moa. Hem salem evriting wea hem baem sapos profit bihaen olketa kost hem kasem 5% o moa. Hem stop fo baem taem XOR wea hem garem hem 10% o moa antap long amaont wea hem stat wetem. Samting wea hem holem yet savve lusim valiu.",
+            "adaptiveTarget": "Bot savve yusim profit wea hem kasem finis nomoa fo mekem oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos bigfala saes blong oda hem 3 XOR o les, an tufala netwok fi tugeta no winim 12% blong first oda, bot savve ademap kasem 70% blong profit bat no winim 45% blong first oda. Sapos hem holem samting wea hem baem long oda wea hem mekem big fo 12 kasem 24 aoa, hem savve akseptim 1.5% profit bihaen olketa fi long disfala keis, an 2% long olketa nara keis. Taem bot chekem praes, hem savve stop fo baem. Valiu savve go daon from hae point winim wanem olketa tingim.",
             "botName": "{idea} · {symbol}",
             "calculating": "Kaontim…",
             "chart": {
@@ -1371,7 +1420,17 @@
                 "summary": "{buys} baem an {sells} salem long tufala hafu.",
                 "title": "Praes an olketa tred"
             },
+            "costGuard": "Hem no baem sapos kost wea mifala tingim hem winim difrens long praes fo baem an praes fo salem.",
+            "curveTarget": "First oda savve yusim 17.5% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
+            "dynamicMaximum": "Bigfala saes blong oda",
+            "dynamicRange": "Beis oda {base} XOR · Bigfala saes {max} XOR",
+            "dynamicRecoveryTarget": "Taem praes no muv tumas, valiu long praes wea hem iusim fo skelem savve sot kasem 6% blong oda fo kavarem oda an olketa fi. Long first 6 aoa bihaen hem baem eni lot, bot lukaotem 25% profit bihaen fi sapos winim 24 aoa stap yet an profit bifoa hem smol winim 30% blong valiu blong oda. Sapos nomoa, long first lot hem lukaotem 10% profit bihaen fi fo 18 aoa, den hem inaf sapos hem kasem bak kost. Long olketa nara lot hem lukaotem 12%, den 5%, 3% o kasem bak kost. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa.",
+            "dynamicTarget": "Bot savve ademap profit nomoa wea stap bihaen olketa kost blong olketa sel wea finis. Hem no savve ademap winim 50% blong first oda. Hem no savve yusim DAI wea hem no sel yet fo mekem oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos bot holem samting wea hem baem long oda wea hem mekem big fo 12 kasem 24 aoa, hem savve akseptim 2% profit bihaen hem peim olketa fi.",
+            "earlierTests": "Olketa test bifoa fo {days} de",
+            "edgeTarget": "First oda savve yusim 15% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
             "fairness": "Fes hafu hem fo stretem, an mek tu hafu hem fo chekim. Sapos iu go go senisim olketa seting kasem mek tu hafu luk gud, datfala chek hem no stret nao. Risalt blong bifoa no promis fo mani long fiuja.",
+            "fixedTerms": "Wakem niu bot fo traem tred wetem selen nating sapos iu laek senisim olketa setting wea iu chekim finis.",
+            "guardedTarget": "Bot savve katem oda go daon long 75% o 50% blong amaont wea iu setim, o lusim datfala oda. Bot kaontem 8% fo risk from hae mak blong evri selen blong iu, fo niu baem nomoa. Iu savve lusim moa. Sapos olketa blokem fo salem o bot no savve salem, hem kaontem datwan olsem siro. Iu savve yusim XOR wea iu kasem afta bot salem finis nomoa.",
             "idea": "Aedia",
             "intro": "Chusim wanfala maket an wanfala aedia, then stretem olketa rul blong hem long olketa praes blong SORA pul bifoa. Evri chart soem sem samting wea iu chusim: klikim wanfala pos long 3D chart, pulum olketa laen long praes chart, o katem daon olketa laen long las chart.",
             "labImportInvalid": "Disfala draft blong Strategy Studio hem no stret, o olketa infomeson blong token hem no stap. Openem moa from Studio bifoa iu ranem olketa test.",
@@ -1386,9 +1445,15 @@
                 "title": "Risalt fo evri seting"
             },
             "loading": "Lodim olketa praes blong pul bifoa…",
+            "lotCost": "Hem weit go kasem taem selen wea hem ting fo kasem long salem hem inaf fo kavarem praes blong baem an tufala fi blong netwok. Hem savve lusim XOR yet taem hem salem.",
             "market": "Maket",
+            "momentumTarget": "Taem praes no muv tumas, valiu blong first lot long hae praes blong de savve sot kasem 6% blong oda fo kavarem oda an olketa fi. Long first lot hem lukaotem 10% profit bihaen fi fo 18 aoa, den hem inaf sapos hem kasem bak kost. Long olketa nara lot hem lukaotem 12%, den 5% o kasem bak kost taem seson klosap finis. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu.",
             "newIdea": "Niu",
             "openLab": "Openem long Strategy Lab",
+            "openLot": "Hem holem yet",
+            "orbitRecoveryTarget": "Taem praes go daon, Smat savve baem nomata valiu long last klos praes hem sot long kost kasem 15% blong valiu blong oda. Sapos hem baem olsem long stat, hem savve lukaotem 2% profit bihaen olketa fi from 1 aoa bihaen hem baem go kasem bifoa 18 aoa finis. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa.",
+            "orbitRisk": "Bot savve katem oda go daon long 75% o 50% blong amaont wea iu setim, o lusim datfala oda. Long first oda nomoa, bot savve yusim 97.5% o 87.5% blong datfala amaont tu. Bot kaontem 8% fo risk from hae mak blong evri selen blong iu, fo niu baem nomoa. Iu savve lusim moa. Sapos olketa blokem fo salem o bot no savve salem, hem kaontem datwan olsem siro. Iu savve yusim XOR wea iu kasem afta bot salem finis nomoa.",
+            "orbitTarget": "First oda savve yusim 15%, 17.5% o 20% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
             "outcomes": {
                 "first": "Fes hafu",
                 "holding": "Taem fo holem",
@@ -1409,6 +1474,7 @@
                 "amount": "Saes blong oda",
                 "average": "Avarij fo salem",
                 "buy": "Baem anda avarij",
+                "ceiling": "Hamas nao hem savve winim avarij",
                 "choppy": "Hamas go long wan saed",
                 "choppyWindow": "Ap an daon insaed",
                 "drop": "Saes blong foldaon",
@@ -1427,14 +1493,33 @@
                 "percentile": "Olketa aoa wea no komon",
                 "pull": "Paoa blong pul",
                 "pullWindow": "Mesarem pul insaed",
+                "rise": "Hamas nao praes mas go ap insaed 24 aoa",
                 "rsiWindow": "Kaontim muv insaed",
                 "sell": "Salem ova avarij",
                 "window": "Avarij blong"
             },
+            "positionOpen": "Hem holem {amount} {symbol} yet. Risalt hem tekem tu kost wea mifala tingim fo salem.",
+            "positionPartial": "Iu holem {amount} {symbol}. Hem kaontem {quoted} {symbol} nomoa long valu blong selen.",
+            "positionUnpriced": "Hem holem {amount} {symbol} yet. Bot no savve salem evriwan insaed long olketa limit blong hem, so hem kaontem datwan olsem 0 XOR long risalt.",
+            "quoteTarget": "Long avarij praes taem saen hem kam, smolfala amaont wea hem mas kasem long baem mas inaf fo kavarem oda, tufala fi blong netwok an 10% moa fo stap redi. Bihaen olketa tekem tufala fi, selen wea hem kasem long salem mas 5% o moa winim oda. Hem savve holem yet an praes savve go daon.",
+            "rangeSwitchTarget": "Long praes wea hem iusim fo skelem, amaont wea olketa ofarem fo baem mas inaf fo kavarem oda an tufala fi. Sapos maket hem wik o praes muv tumas, hem nidim kasem 15% moa. Hem salem evriting wea hem baem sapos profit bihaen olketa kost hem kasem 10% o moa. Samting wea hem holem yet savve lusim valiu.",
+            "reboundTarget": "Taem praes no muv tumas, valiu long praes wea hem iusim fo skelem savve sot kasem 6% blong oda fo kavarem oda an olketa fi. Long first lot hem lukaotem 10% profit bihaen fi fo 18 aoa, den hem inaf sapos hem kasem bak kost. Long olketa nara lot hem lukaotem 12%, den 5%, 3% o kasem bak kost. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa. Long praktis tred, taem hem baem, praes savve muv kasem 95% blong mak wea olketa setim fo praes muv.",
             "recipes": {
+                "active-range": {
+                    "idea": "Hem iusim mak long tri kuata blong olketa niu praes fo baem moa taem. Sapos difrens blong hae an lou praes hem big, hem iusim last 24 aoa.",
+                    "name": "Baem moa taem"
+                },
+                "base": {
+                    "idea": "Hem baem wan taem nomoa bihaen praes foldaon bigwan an pipol no salem tumas nao. Hem senisim evri token go bak long XOR taem praes jam ap o go bak ova long avarij.",
+                    "name": "Praes foldaon bigwan"
+                },
                 "breakout": {
                     "idea": "Hem baem taem praes kasem niu hae, an hem salem taem praes kasem niu lo.",
                     "name": "Niu hae"
+                },
+                "daily": {
+                    "idea": "Hem baem wan taem nomoa andanit long avarij bihaen praes go ap insaed 24 aoa. Hem trae fo salem taem praes jam ap o kam bak ova long avarij.",
+                    "name": "Kam bak ap long wan de"
                 },
                 "dip": {
                     "idea": "Hem baem taem praes go daon big anda long avarij blong olketa las aoa, an hem salem taem praes kam bak ap. Olketa bot wea redi finis yusim disfala aedia.",
@@ -1448,17 +1533,45 @@
                     "idea": "Hem baem long olketa go daon nomoa sapos, long las taem, praes hem kam bak go long avarij bihaen evri muv.",
                     "name": "Maket wea kam bak"
                 },
+                "exhaustion": {
+                    "idea": "Hem baem wan taem nomoa taem praes stap farawe andanit long avarij an plande muv blong praes go daon. Hem senisim evri token go bak long XOR taem praes jam ap o go bak ova long avarij.",
+                    "name": "Praes daon from plande salem"
+                },
+                "momentum-range": {
+                    "idea": "Bihaen praes go ap fo sot taem, hem savve iusim hae praes blong de fo firstfala baem klosap long stat, sapos praes hem les long 110% blong praes long stat blong taem hem lukluk bak long hem an difrens blong hae an lou long de les long 40%.",
+                    "name": "Strong muv insaed long renj"
+                },
+                "momentum-swing": {
+                    "idea": "Sapos praes go ap 3% o moa long tri de, hem savve baem firstaem. Sapos difrens blong hae an lou hem big moa, praes mas klosap long hae praes blong tufala de wea go pas. Bihaen hem kasem bigfala profit, hem savve baem moa wetem smolfala ekstra nomoa klosap long end blong seson.",
+                    "name": "Strong swin blong praes"
+                },
                 "oversold": {
                     "idea": "Hem baem taem klosap evri muv blong praes long las taem hem go daon, then hem salem taem praes kam bak ova long avarij.",
                     "name": "Kam bak ap bihaen plande salem"
+                },
+                "patient": {
+                    "idea": "Hem baem wan taem nomoa farawe andanit long avarij sapos lus hem winim win insaed 48 aoa. Hem trae fo salem taem praes jam ap o kam bak ova long avarij.",
+                    "name": "Weitim praes foldaon"
                 },
                 "peak": {
                     "idea": "Hem baem taem praes stap farawe anda long hae blong las taem, an hem salem taem praes kam bak ap long avarij.",
                     "name": "Farawe anda long hae"
                 },
+                "quiet-range": {
+                    "idea": "Hem lukaotem diskaont sapos praes no muv tumas fo tufala de. Mas garem winim 24 aoa stap yet fo firstfala baem. Bihaen hem kasem bigfala profit, hem kipim moa ekstra.",
+                    "name": "Renj taem praes kwaet"
+                },
+                "quiet-swing": {
+                    "idea": "Hem tred tu taem praes kwaet. Hem savve baem leit moa an tekem smolfala diskaont bihaen hem kasem bigfala profit.",
+                    "name": "Swin taem praes kwaet"
+                },
                 "range": {
                     "idea": "Hem baem long olketa go daon nomoa taem praes hem go ap an daon, an no go long wanfala saed.",
                     "name": "Go daon long maket wea go ap an daon"
+                },
+                "range-switch": {
+                    "idea": "Taem praes hem no muv tumas, hem baem taem praes go daon andanit long avarij. Sapos hem muv tumas, hem iusim midol praes o mak long tri kuata blong olketa praes long 24 aoa wea go finis.",
+                    "name": "Senisim mak blong praes"
                 },
                 "rare-drop": {
                     "idea": "Hem baem nomoa taem foldaon long disfala aoa hem wanfala long olketa moa big long olketa las aoa, an praes stap farawe anda long avarij.",
@@ -1468,20 +1581,87 @@
                     "idea": "Hem baem taem praes go daon, then hem salem taem praes kam bak ap, o stretawe taem praes jamp ap kwiktaem.",
                     "name": "Kwiktaem kam bak ap"
                 },
+                "rebound-range": {
+                    "idea": "Long de wea praes no muv tumas, hem chekim sapos praes go bak ap long tufala de wea go pas bifo hem iusim hae praes blong de. Fo mekem ekstra ofa fo firstfala baem, mas garem winim 72 aoa stap yet.",
+                    "name": "Renj taem praes kam bak"
+                },
+                "rebound-swing": {
+                    "idea": "Hem letem ekstra ofa fo firstfala baem go kasem taem 48 aoa nomoa stap. Bihaen hem kasem bigfala profit, hem savve baem moa wetem smolfala ekstra nomoa klosap long end blong seson.",
+                    "name": "Swin taem praes kam bak"
+                },
+                "rebound-target": {
+                    "idea": "Hem baem andanit long avarij. Hem lukim sapos hem savve salem bihaen praes jam ap o kam bak ova long avarij.",
+                    "name": "Mak taem praes go bak ap"
+                },
+                "recovery-range": {
+                    "idea": "Hem lukaotem saen wea praes go bak ap bihaen praes stap stedi. Taem lelebet taem nomoa stap, hem pasim samfala big diskaont. Bihaen hem kasem bigfala profit, hem kipim moa ekstra.",
+                    "name": "Renj bihaen praes stap stedi"
+                },
+                "recovery-swing": {
+                    "idea": "Hem lukaotem saen wea praes go bak ap bihaen praes stap stedi. Bihaen hem kasem bigfala profit, hem savve baem moa wetem smolfala diskaont.",
+                    "name": "Swin bihaen praes stap stedi"
+                },
+                "reserve-range": {
+                    "idea": "Hem iusim olketa niu hae praes an mak long tri kuata blong olketa praes. Sapos difrens blong hae an lou praes long wan de hem 12% go kasem 20%, taem praes go ap an daon, ekstra wea hem nidim fo firstaem hem baem savve go daon kasem 2%.",
+                    "name": "Praes wetem risef"
+                },
+                "reserve-swing": {
+                    "idea": "Hem followim olketa rul blong “Praes wetem risef”. Sapos difrens blong hae an lou praes long wan de winim 20% bat no kasem 50%, wanfala niu hae praes savve letem hem baem firstaem wetem 8% moa.",
+                    "name": "Swin wetem risef"
+                },
+                "session-pulse": {
+                    "idea": "Hem iusim olketa niu hae praes an mak long tri kuata blong olketa praes. Sapos difrens blong hae an lou praes long wan de hem 12% go kasem 20%, long firstaem hem baem hem nidim 2% moa bihaen olketa tekem fi. Long olketa nara taem hem nidim 5%.",
+                    "name": "Pals blong seson"
+                },
+                "session-swing": {
+                    "idea": "Hem iusim olketa niu hae praes an mak long tri kuata blong olketa praes. Sapos difrens blong hae an lou praes long wan de hem 12% go kasem 20%, o praes kasem niu hae taem difrens hem big moa, hem nidim 5% moa bihaen olketa tekem fi fo baem.",
+                    "name": "Swin blong seson"
+                },
+                "smart": {
+                    "idea": "Joenem “Renj bihaen praes stap stedi” an “Swin bihaen praes stap stedi” long wan bot fo praktis. Long stat blong seson, bot savve baem tu sapos “Renj taem praes kwaet” an “Strong muv insaed long renj” tufala tugeta talem fo baem. Fofala iusim sem balans an sem bajet fo fi.",
+                    "name": "Smat"
+                },
                 "steady-dip": {
                     "idea": "Olsem “Baem taem praes go daon”, bat hem no baem sapos praes go daon plande finis long las wik.",
                     "name": "Go daon long kwaet wik"
                 },
+                "super-smart": {
+                    "idea": "Joenem fofala wei fo tred. Bihaen hem salem an kasem profit, bot savve baem moa wetem smolfala diskaont. Taem seson klosap finis, hem chekem gud moa bifoa hem baem. Sapos praes go antap, hem savve daonem mak blong profit fo olketa nekis sel go long 5%. Hem savve lus tu.",
+                    "name": "Supa Smat"
+                },
+                "super-smart-flex": {
+                    "idea": "Smat joinim foa wei fo tred and changem saes blong oda followim maket and olketa fi.",
+                    "name": "Smat (vason bifoa)"
+                },
+                "swing-premium": {
+                    "idea": "Hem iusim mak long tri kuata blong olketa niu praes. Sapos difrens blong hae an lou praes long wan de kasem 12%, hem iusim last 24 aoa nomoa. Sapos difrens hem kasem 50%, praes mas go daon moa bifo hem baem.",
+                    "name": "Ekstra taem praes go ap an daon"
+                },
+                "swing-return": {
+                    "idea": "Hem iusim mak long tri kuata blong olketa niu praes. Sapos difrens blong hae an lou praes long wan de kasem 12%, hem iusim last 24 aoa nomoa.",
+                    "name": "Winim selen taem praes go ap an daon"
+                },
                 "trend": {
                     "idea": "Hem baem taem praes go ap ova long avarij, an hem salem taem praes foldaon bak anda long avarij.",
                     "name": "Falom wei blong praes"
+                },
+                "turn": {
+                    "idea": "Hem weitim praes go daon, stap klosap semsem an go ap lelebet bifoa hem baem wan taem nomoa. Hem senisim evri token go bak long XOR taem praes jam ap o go bak ova long avarij.",
+                    "name": "Praes stat go ap moa"
+                },
+                "two-way": {
+                    "idea": "Hem baem andanit long avarij sapos praes hem go ap an daon insaed 24 aoa wea go finis. Evri aoa hem lukim sapos hem savve salem evriting wea hem holem.",
+                    "name": "Taem praes go ap an daon"
                 }
             },
+            "recoveryTarget": "Taem praes no muv tumas, valiu long praes wea hem iusim fo skelem savve sot kasem 6% blong oda fo kavarem oda an olketa fi. Long first 6 aoa bihaen hem baem eni lot, bot lukaotem 25% profit bihaen fi sapos winim 24 aoa stap yet an profit bifoa hem smol winim 30% blong valiu blong oda. Sapos nomoa, long first lot hem lukaotem 10% profit bihaen fi fo 18 aoa, den hem inaf sapos hem kasem bak kost. Long olketa nara lot hem lukaotem 12%, den 5%, 3% o kasem bak kost. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu. Taem hem chekim fo baem, hem kaontem 9% o moa blong oda fo fi. Hem tekem tru fi nomoa. Long praktis tred, taem hem baem, praes savve muv kasem 95% blong mak wea olketa setim fo praes muv.",
+            "reserveTarget": "Long first lot hem lukaotem 10% profit bihaen fi. Bihaen 96 aoa hem inaf sapos hem kasem bak kost blong hem. Long olketa nara lot hem lukaotem 12%, an 5% bihaen 60 aoa. Long last 96 aoa hem chekim gud moa bifo hem baem moa. Taem 36 aoa nomoa stap, hem inaf sapos hem kasem bak kost blong hem. Hem stop fo baem taem 12 aoa nomoa stap. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu.",
             "result": {
                 "first": "Fes hafu",
                 "second": "Mek tu hafu",
                 "title": "Plan blong iu"
             },
+            "roundTripCost": "Kost wea mifala tingim fo senisim bak long sem praes",
             "rule": {
                 "drawdownBelow": "Praes anda {value}% kompeam wetem hae blong {window} aoa",
                 "efficiencyBelow": "Anda {value}% blong olketa muv insaed {window} aoa go long wanfala saed",
@@ -1490,12 +1670,59 @@
                 "rsiBelow": "Olketa muv wea go ap hem anda {value}% blong evri muv insaed {window} aoa",
                 "sellAny": "Salem taem eniwan long olketa ia hem tru"
             },
+            "saleMinimum": "Smolfala amaont wea hem mas kasem long salem",
+            "sessionMinimum": "First smolfala amaont wea hem mas kasem long salem",
+            "sessionTarget": "Hem stop fo baem taem 12 aoa nomoa stap. Hem lukaotem profit bihaen fi wea hem 12% blong oda, an 5% taem hem holem datfala lot fo 60 aoa finis. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda. Olketa token wea hem no salem yet savve lusim moa valiu.",
+            "shieldTarget": "Bot savve ademap profit nomoa wea stap bihaen olketa kost blong olketa sel wea finis. Hem no savve ademap winim 50% blong first oda. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Long las 72 aoa, bot chekem gud moa bifoa hem baem moa. Sapos hem holem samting wea hem baem long bigfala oda fo 12 kasem 24 aoa, hem savve akseptim 1.5% profit bihaen olketa fi sapos mak blong oda hem 3 XOR o les an tufala netwok fi tugeta no winim 12% blong first oda. Long olketa nara keis hem savve akseptim 2%. Iu savve lusim selen.",
+            "skippedQuotes": "Olketa praes wea hem lusim",
+            "smartDepthTarget": "Firstaem hem savve baem 90% blong amaont wea iu setim tu. Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem 1/3 go kasem 2/3 fastaem an trae salem wat hem lusim. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartEighteenSales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 60% fastaem an trae salem wat hem lusim. Sapos salem evriting bae mekem praes muv winim 5% bat no winim 6%, Smart trae salem 55% fastaem. Sapos salem evriting bae mekem praes muv winim 6%, Smart salem go kasem 60% fastaem, o go kasem 55% sapos katem 5% long amaont wea hem tingse hem savve salem bae mekem hem no savve salem 60%. Mak blong loss no change. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu. Taem 24 aoa pas bat 48 aoa no kasem yet afta hem baem, sapos fi fo baem no winim 8.25% an first sel les long haf DAI, Smart savve lus long first sel nomoa. Limit hem smolfala amaont long wan fi fo baem o 15% long kost blong pat wea hem selim. Taem 48 aoa pas afta hem baem, sapos first pat hem les long haf blong DAI wea hem baem firstaem nomoa, Smart savve letem olketa loss an fi tugeda kasem 5% taem hem salem first pat, 10% taem hem salem midol pat an 15% taem hem salem last pat. Hem kaontem pesent long praes hem peim fo evri DAI wea hem salem finis long datfala taem. Mak 15% fo las sel hem start taem 72 aoa pas afta hem baem nomoa. Sapos first sel hem 50% o moa bat les long 55% blong first baem an fi fo baem winim 8.25%, Smart savve lusim kasem 5% long kost blong pat wea hem selim, wetem olketa fi tu. Diswan start taem 60 aoa pas afta hem baem fo first sel an 168 aoa fo las sel. Olketa nara limit stap yet. Taem Smart salem samting wea hem baem moa, hem raonem hao mas praes muv goap long hol beisis point. Sapos datwan hem 4–5%, Smart savve daonem mak blong profet afta peim olketa kos fo hem semsem olsem pesent blong 5% limit long praes muv wea hem no iusim yet. Sapos praes muv 4.5%, datwan minim mak blong profet afta peim olketa kos hem 10%. Olketa rul fo stretem pei stap yet. Long last 6 aoa, rul fo stretem pei savve tekem ples blong olketa mak ia an letem loss kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartEighteenTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/800 blong beis amaont long wanfala step. Taem Smart baem firstaem, hem changem amaont long olketa step blong 1/160 sapos bigfala oda winim evri narawan bae mekem praes muv winim mak evritaem, o sapos praes savve foldaon 16% o moa insaed tufala aoa. Sapos praes savve foldaon olsem, hem iusim olketa step blong 1/80 taem hem baem moa. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 86.67% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 4.78% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos praes no kamap gud olowe an winim 36 aoa hem left, taget 35% savve stap kasem 12 aoa taem hem baem moa. Fo first baem, hem savve kasem 24 aoa sapos les long 10 de hem left an tufala netwok fi tugeta les long 18% long first baem. Sapos winim 36 hour hem stap yet an tufala network fi tugeda kasem 18% blong first baem o winim datwan, Smart savve trae fo kasem 35% profit afta olketa fi insaed first 9 hour afta datfala baem, nomata sapos praes hem go ap moa steady. Taem olketa sem kondison ia stap, mark blong profit afta olketa fi hem 3% stat long 9 hour go kasem bifoa 12 hour, an 2% stat long 12 hour go kasem bifoa 18 hour. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Sapos profit wea hem kasem finis kavarem les long 10% blong narafala baem an winim 36 aoa hem left, Smart savve changem taget go long 4% profit afta fi taem 24 aoa pas bat 48 aoa no kasem yet afta datfala baem. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long las de bifoa las 6 aoa, sapos profit kavarem les long 25% long narafala baem, hem savve trae fo kasem bak kost taem 12 aoa pas. Sapos praes foldaon tumas Smart savve changem chek fo baem o keepim bikfala baem moa, wetem limit long kost an risk. Smart savve changem hao hem baem taem fi hae an lukluk fo praes kamap klosap long lo praes blong tufala de. Taem praes hem klosap long lo praes blong tufala de o hem godaon afta hem goap, Smart savve iusim hae praes blong wik an hae praes blong 48 aoa fo estimetem haomas praes savve goap bak. Hem savve kipim olketa bigfala oda fo baem moa wea profet sapotim. Sapos profet savve kavarem tufala fi an 20% o moa blong amaont wea hem baem moa, Smart savve kaontem profet ia long tufala chek blong kos long mak wea hae kwata blong olketa kos hem stat. Hem savve duim diswan sapos winim 7 de stap yet, bigfala oda winim evri narawan no mekem praes muv winim 2.5% an praes no luk olsem bae hem foldaon winim 10% insaed tufala aoa. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "smartEightOpeningTarget": "First oda savve yusim 7.5%, 15%, 17.5% o 20% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
+            "smartEightTarget": "Smart savve baem les long namba wea olketa setim fo first oda fo leavim selen fo fi blong netwok. Sapos praes hem go daon an go ap moa, bihaen 6 aoa hem savve salem datfala smol oda witim no profet an no lus. Sapos first oda hem 7.5% big moa, Smart savve tekem 0.25% profet bihaen hem tekemaot olketa fi. Sapos hem no savve salem evri samting insaed mak fo praes muv, first pat wea hem salem 1 kasem 6 aoa bihaen disfala big oda savve lus kasem fi blong wanfala sale, bat no winim 12.5% blong datfala pat. Olketa oda bihaen savve yusim profet wea stap yet bihaen hem tekemaot olketa fi. Long last 6 aoa hem savve salem an lusim kasem 25% blong oda.",
+            "smartElevenRisk": "Smart chekim sapos bae inaf selen stap long pul fo salem afta long narafala oda olsem. Hem savve baem lelebet nomoa o no baem. Olketa nara man wea trade savve changem praes yet, an maet iu mas peim fi nomata sapos swap hem fail. Sapos wanfala swap hem fail an iu peim fi, an taem no eni posisen hem open XOR wea stap hem les long wanem iu stat witim, Smart stop fo baem moa go kasem en blong seson ia. Hem savve salem DAI yet.",
+            "smartElevenTarget": "Afta iu baem an peim fi, wea no les long 80% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Bihaen praes go daon, stat long 6 aoa hem savve salem smol oda witim no profet an no lus. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem hem baem moa, hem savve iusim 8/9 o 93.75% blong beis amaont tu. Bihaen wan dei, sapos profit bifoa hem kavarem les long 25% blong niu oda ia, Smart savve salem an no win o lusim selen. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda.",
+            "smartFifteenSales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 2/3 fastaem an trae salem wat hem lusim. Sapos salem evriting bae mekem praes muv winim 5% bat no winim 6%, Smart trae salem 55% fastaem. Mak blong loss no change. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu. Taem 24 aoa pas bat 48 aoa no kasem yet afta hem baem, sapos fi fo baem no winim 8% an first sel les long haf DAI, Smart savve lus long first sel nomoa. Limit hem smolfala amaont long wan fi fo baem o 15% long kost blong pat wea hem selim. Taem 48 aoa pas afta hem baem, sapos first pat hem les long haf blong DAI wea hem baem firstaem nomoa, Smart savve letem olketa loss an fi tugeda kasem 5% taem hem salem first pat, 10% taem hem salem midol pat an 15% taem hem salem last pat. Hem kaontem pesent long praes hem peim fo evri DAI wea hem salem finis long datfala taem. Mak 15% hem start taem 72 aoa pas afta hem baem nomoa. Long last 6 aoa, rul fo stretem pei savve tekem ples blong olketa mak ia an letem loss kasem 25% blong oda. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartFifteenTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/80 blong beis amaont long wanfala step. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 86% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 5% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos praes no kamap gud olowe an winim 36 aoa hem left, taget 35% savve stap kasem 12 aoa taem hem baem moa. Fo first baem, hem savve kasem 24 aoa sapos les long 10 de hem left an tufala netwok fi tugeta les long 18% long first baem. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long las de bifoa las 6 aoa, sapos profit kavarem les long 25% long narafala baem, hem savve trae fo kasem bak kost taem 12 aoa pas. Sapos praes foldaon tumas Smart savve changem chek fo baem o keepim bikfala baem moa, wetem limit long kost an risk. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "smartFourteenSales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 2/3 fastaem an trae salem wat hem lusim. Sapos salem evriting bae mekem praes muv winim 5% bat no winim 6%, Smart trae salem 55% fastaem. Mak blong loss no change. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu. Taem 48 aoa pas afta hem baem, sapos first pat hem les long haf blong DAI wea hem baem firstaem nomoa, Smart savve letem olketa loss an fi tugeda kasem 5% taem hem salem first pat, 10% taem hem salem midol pat an 15% taem hem salem last pat. Hem kaontem pesent long praes hem peim fo evri DAI wea hem salem finis long datfala taem. Mak 15% hem start taem 72 aoa pas afta hem baem nomoa. Long last 6 aoa, rul fo stretem pei savve tekem ples blong olketa mak ia an letem loss kasem 25% blong oda. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartFourteenTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/80 blong beis amaont long wanfala step. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 85.75% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 5% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "smartLiquidTarget": "Firstaem hem savve baem 90% blong amaont wea iu setim tu. Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 2/3 fastaem an trae salem wat hem lusim. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartNineOpeningTarget": "First oda savve yusim 15%, 16⅔%, 17.5% o 20% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
+            "smartNineTarget": "Smart savve mekem first oda smol fo daonem risk. Bihaen praes go daon, stat long 6 aoa hem savve salem smol oda witim no profet an no lus. Sapos first oda hem 16⅔% big moa, hem savve traem tekem 0.25% profet bihaen olketa fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 1–6 aoa bihaen datfala big oda o 24–36 aoa bihaen oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Bihaen wan dei, oda wea hem duim moa savve kaontem profet bifoa fo kasem mak 0.5% an peim tufala fi.",
+            "smartNineteenSales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 60% fastaem an trae salem wat hem lusim. Sapos salem evriting bae mekem praes muv winim 5% bat no winim 6%, Smart trae salem 55% fastaem. Sapos salem evriting bae mekem praes muv winim 6%, Smart salem go kasem 60% fastaem, o go kasem 55% sapos katem 5% long amaont wea hem tingse hem savve salem bae mekem hem no savve salem 60%. Taem Smart salem long trifala pat, sapos salem evri DAI wea stap yet bae mekem praes muv winim 5% bat no winim 8%, long mek-tu taem hem trae fo salem haf blong wat hem stap yet, afta hem katem datfala haf daon long sem pesent wea praes bae muv. Tufala pat evriwan mas stap insaed long limit. Mak blong loss no change. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu. Taem 24 aoa pas bat 48 aoa no kasem yet afta hem baem, sapos fi fo baem no winim 8.25% an first sel les long haf DAI, Smart savve lus long first sel nomoa. Limit hem smolfala amaont long wan fi fo baem o 15% long kost blong pat wea hem selim. Taem 48 aoa pas afta hem baem, sapos first pat hem les long haf blong DAI wea hem baem firstaem nomoa, Smart savve letem olketa loss an fi tugeda kasem 5% taem hem salem first pat, 10% taem hem salem midol pat an 15% taem hem salem last pat. Hem kaontem pesent long praes hem peim fo evri DAI wea hem salem finis long datfala taem. Mak 15% fo las sel hem start taem 72 aoa pas afta hem baem nomoa. Sapos first sel hem 50% o moa bat les long 55% blong first baem an fi fo baem winim 8.25%, Smart savve lusim kasem 5% long kost blong pat wea hem selim, wetem olketa fi tu. Diswan start taem 60 aoa pas afta hem baem fo first sel an 168 aoa fo las sel. Olketa nara limit stap yet. Taem Smart salem samting wea hem baem moa, hem raonem hao mas praes muv goap long hol beisis point. Sapos datwan hem 4–5%, Smart savve daonem mak blong profet afta peim olketa kos fo hem semsem olsem pesent blong 5% limit long praes muv wea hem no iusim yet. Sapos praes muv 4.5%, datwan minim mak blong profet afta peim olketa kos hem 10%. Olketa rul fo stretem pei stap yet. Long last 6 aoa, rul fo stretem pei savve tekem ples blong olketa mak ia an letem loss kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartNineteenTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/800 blong beis amaont long wanfala step. Taem Smart baem firstaem, hem changem amaont long olketa step blong 1/160 sapos bigfala oda winim evri narawan bae mekem praes muv winim mak evritaem, o sapos praes savve foldaon 16% o moa insaed tufala aoa. Sapos praes savve foldaon olsem, hem iusim olketa step blong 1/80 taem hem baem moa. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 86.85% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 4.78% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos praes no kamap gud olowe an winim 36 aoa hem left, taget 35% savve stap kasem 12 aoa taem hem baem moa. Fo first baem, hem savve kasem 24 aoa sapos les long 10 de hem left an tufala netwok fi tugeta les long 18% long first baem.\n\nSapos winim 36 hour hem stap yet an tufala network fi tugeda kasem 18% blong first baem o winim datwan, Smart savve trae fo kasem 35% profit afta olketa fi insaed first 9 hour afta datfala baem, nomata sapos praes hem go ap moa steady. Taem olketa sem kondison ia stap, mark blong profit afta olketa fi hem 2.5% stat long 9 hour go kasem bifoa 12 hour, an 2% stat long 12 hour go kasem bifoa 18 hour. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Sapos profit wea hem kasem finis kavarem les long 10% blong narafala baem an winim 36 aoa hem left, Smart savve changem taget go long 4% profit afta fi taem 24 aoa pas bat 48 aoa no kasem yet afta datfala baem. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long las de bifoa las 6 aoa, sapos profit kavarem les long 25% long narafala baem, hem savve trae fo kasem bak kost taem 12 aoa pas. Sapos praes foldaon tumas Smart savve changem chek fo baem o keepim bikfala baem moa, wetem limit long kost an risk. Smart savve changem hao hem baem taem fi hae an lukluk fo praes kamap klosap long lo praes blong tufala de.\n\nSapos tufala network fi tugeda kasem 16% blong amaont wea hem baem, mak blong profet godaon from 3% go long 2.5%. Long firstaem fo salem, sapos difrens long hae an lo praes blong de winim 22%, Smart no kaontem praes olsem hem goap bak stedi. Sapos praes goap bak stedi an winim 36 aoa stap yet, mak blong profet long firstaem wea hem baem savve 10% from 18 aoa afta hem baem go kasem bifoa 36 aoa fulap. From aoa 6, mak fo taem hem baem moa godaon from 35% go long 30% sapos profet kavarem 25% o moa blong oda. Sapos profet kavarem 1/3 o moa bat no kasem 1/2 blong oda an winim 72 aoa stap yet, taem praes goap bak stedi mak fo taem hem baem moa savve kasem 5% from aoa 60 go kasem just bifoa aoa 96.\n\nTaem praes hem klosap long lo praes blong tufala de o hem godaon afta hem goap, Smart savve iusim hae praes blong wik an hae praes blong 48 aoa fo estimetem haomas praes savve goap bak. Hem savve kipim olketa bigfala oda fo baem moa wea profet sapotim. Sapos profet savve kavarem tufala fi an 20% o moa blong amaont wea hem baem moa, Smart savve kaontem profet ia long tufala chek blong kos long mak wea hae kwata blong olketa kos hem stat. Hem savve duim diswan sapos winim 7 de stap yet, bigfala oda winim evri narawan no mekem praes muv winim 2.5% an praes no luk olsem bae hem foldaon winim 10% insaed tufala aoa.\n\nTaem praes go daon an winim 120 aoa stap yet, Smart savve kaontem go kasem 1/8 blong profet bifoa long each mak blong kwata sapos tufala hae praes wea stap stedi savve kavarem kos wanwan an difrens long tufala mak no winim 1%. Fo duim diswan, oda wea big winim evri narawan mas no mekem praes muv winim 3.5%, praes mas no luk olsem bae hem foldaon winim 17.5% insaed tufala aoa an riski blong dilei mas no winim 4%. Sapos winim 7 de stap yet, profet kavarem 1/3 o moa blong oda an praes savve foldaon 10–15%, Smart savve kaontem 1/3 blong profet bifoa long lo mak blong kwata an katem hae praes blong wik daon long haf o moa blong pesent wea praes savve foldaon.\n\nLong last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "smartOpeningTarget": "First oda savve yusim 10%, 15%, 17.5% o 20% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
+            "smartReboundTarget": "Sapos praes hem savve muv bigfala an selen long pool hem smol, Smart savve katem nara baem go daon long 97.5% blong amaont wea iu setim. Bihaen hem chekim olketa fi an praes bifoa, hem savve baem taem praes go daon an salem samfala witim 0.5% profet bihaen hem tekemaot olketa kost. No eniwan savve promis praes bae go ap moa.",
+            "smartRisk": "Bot savve katem oda go daon long 75% o 50% blong amaont wea iu setim, o lusim datfala oda. Firstaem hem savve baem 97.5% o 87.5% tu. Nara taem hem savve baem 87.5% sapos profit wea hem kasem finis savve peim datwan an tufala fi. Taem 4–5 de stap yet, samfala bikfala oda moa hem savve salem long first 6 aoa fo kasem 1% profit afta fi. Bot kaontem 8% fo risk from hae mak blong evri selen blong iu, fo niu baem nomoa. Iu savve lusim moa. Hem kaontem DAI wea hem savve salem nomoa. Iu savve yusim XOR wea iu kasem afta bot salem finis nomoa.",
+            "smartRiskTarget": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos fo salem evri samting wea hem baem firstaem bae winim 5%, Smart savve salem haf an trae salem narafala haf taem wanfala aoa finis bihaen. Hem chekim sem mak fo lusim selen long tufala haf, wetem haf fi fo baem an wanfala network fi long evri taem wea hem salem. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartSevenOpeningTarget": "First oda savve yusim 5%, 15%, 17.5% o 20% moa selen bifoa iu kasem eni profit. Bot letem diswan sapos oda mekem praes muv 2.5% o les nomoa. Hem yusim profit wea hem kasem finis nomoa fo mekem olketa nekis oda big. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Iu savve lusim selen.",
+            "smartSevenTarget": "Sapos first oda hem 5% big moa, Smart savve tekem 0.25% profet bihaen hem tekemaot olketa fi. Sapos hem no savve salem evri samting insaed mak fo praes muv, first pat wea hem salem bifoa taem hem finis savve lus kasem fi blong wanfala sale, bat no winim 12.5% blong datfala pat. Olketa oda bihaen savve yusim profet wea stap yet bihaen hem tekemaot olketa fi.",
+            "smartSeventeenTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/160 blong beis amaont long wanfala step. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 86.5% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 4.8% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos praes no kamap gud olowe an winim 36 aoa hem left, taget 35% savve stap kasem 12 aoa taem hem baem moa. Fo first baem, hem savve kasem 24 aoa sapos les long 10 de hem left an tufala netwok fi tugeta les long 18% long first baem. Sapos winim 36 hour hem stap yet an tufala network fi tugeda kasem 18% blong first baem o winim datwan, Smart savve trae fo kasem 35% profit afta olketa fi insaed first 9 hour afta datfala baem, nomata sapos praes hem go ap moa steady. Taem olketa sem kondison ia stap, mark blong profit afta olketa fi hem 3% stat long 9 hour go kasem bifoa 12 hour, an 2% stat long 12 hour go kasem bifoa 18 hour. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Sapos profit wea hem kasem finis kavarem les long 10% blong narafala baem an winim 36 aoa hem left, Smart savve changem taget go long 4% profit afta fi taem 24 aoa pas bat 48 aoa no kasem yet afta datfala baem. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long las de bifoa las 6 aoa, sapos profit kavarem les long 25% long narafala baem, hem savve trae fo kasem bak kost taem 12 aoa pas. Sapos praes foldaon tumas Smart savve changem chek fo baem o keepim bikfala baem moa, wetem limit long kost an risk. Smart savve changem hao hem baem taem fi hae an lukluk fo praes kamap klosap long lo praes blong tufala de. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "smartSixteenSales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 2/3 fastaem an trae salem wat hem lusim. Sapos salem evriting bae mekem praes muv winim 5% bat no winim 6%, Smart trae salem 55% fastaem. Mak blong loss no change. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu. Taem 24 aoa pas bat 48 aoa no kasem yet afta hem baem, sapos fi fo baem no winim 8.25% an first sel les long haf DAI, Smart savve lus long first sel nomoa. Limit hem smolfala amaont long wan fi fo baem o 15% long kost blong pat wea hem selim. Taem 48 aoa pas afta hem baem, sapos first pat hem les long haf blong DAI wea hem baem firstaem nomoa, Smart savve letem olketa loss an fi tugeda kasem 5% taem hem salem first pat, 10% taem hem salem midol pat an 15% taem hem salem last pat. Hem kaontem pesent long praes hem peim fo evri DAI wea hem salem finis long datfala taem. Mak 15% fo las sel hem start taem 72 aoa pas afta hem baem nomoa. Sapos first sel hem 50% o moa bat les long 55% blong first baem an fi fo baem winim 8.25%, Smart savve lusim kasem 5% long kost blong pat wea hem selim, wetem olketa fi tu. Diswan start taem 60 aoa pas afta hem baem fo first sel an 168 aoa fo las sel. Olketa nara limit stap yet. Long last 6 aoa, rul fo stretem pei savve tekem ples blong olketa mak ia an letem loss kasem 25% blong oda. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartSixteenTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/80 blong beis amaont long wanfala step. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 86.25% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 5% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos praes no kamap gud olowe an winim 36 aoa hem left, taget 35% savve stap kasem 12 aoa taem hem baem moa. Fo first baem, hem savve kasem 24 aoa sapos les long 10 de hem left an tufala netwok fi tugeta les long 18% long first baem. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Sapos profit wea hem kasem finis kavarem les long 10% blong narafala baem an winim 36 aoa hem left, Smart savve changem taget go long 4% profit afta fi taem 24 aoa pas bat 48 aoa no kasem yet afta datfala baem. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long las de bifoa las 6 aoa, sapos profit kavarem les long 25% long narafala baem, hem savve trae fo kasem bak kost taem 12 aoa pas. Sapos praes foldaon tumas Smart savve changem chek fo baem o keepim bikfala baem moa, wetem limit long kost an risk. Smart savve changem hao hem baem taem fi hae an lukluk fo praes kamap klosap long lo praes blong tufala de. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "smartTarget": "Taem hem baem moa, “Smat” iusim “Swin bihaen praes stap stedi” sapos tufala netwok fi tugeta no winim 8% blong valiu blong oda. Sapos winim, hem iusim “Renj bihaen praes stap stedi”.",
+            "smartTenLiquidity": "Smart changem sais blong first oda fo daonem risk wea samfala samting no savve salem. Bihaen hem salem wanfala pat, hem savve salem wanem stap sapos evri selen wea hem kasem long olketa sale hem inaf fo peim oda an evri fi. Olketa mak fo stretem pei wea olketa setim bifoa stap yet.",
+            "smartTenRisk": "Bot savve katem oda go daon long 75% o 50% blong amaont wea iu setim, o lusim datfala oda. Firstaem hem savve baem 87.5%, 8/9, 90%, 93.75% o 96.25% blong amaont wea iu setim tu. Nara taem hem savve baem 97.5%. Nara taem hem savve baem 87.5% sapos profit wea hem kasem finis savve peim datwan an tufala fi. Taem 4–5 de stap yet, samfala bikfala oda moa hem savve salem long first 6 aoa fo kasem 1% profit afta fi. Bot kaontem 8% fo risk from hae mak blong evri selen blong iu, fo niu baem nomoa. Iu savve lusim moa. Hem kaontem DAI wea hem savve salem nomoa. Iu savve yusim XOR wea iu kasem afta bot salem finis nomoa.",
+            "smartThirteenSales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 2/3 fastaem an trae salem wat hem lusim. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu. Taem 48 aoa pas afta hem baem, sapos first pat hem les long haf blong DAI wea hem baem firstaem nomoa, Smart savve letem olketa loss an fi tugeda kasem 5% taem hem salem first pat, 10% taem hem salem midol pat an 15% taem hem salem last pat. Hem kaontem pesent long praes hem peim fo evri DAI wea hem salem finis long datfala taem. Long last 6 aoa, rul fo stretem pei savve tekem ples blong olketa mak ia an letem loss kasem 25% blong oda. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartThirteenTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/80 blong beis amaont long wanfala step. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 85% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 5% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Taem 6 aoa hem pas bihaen first taem Smart baem, an bifoa 18 aoa hem pas, Smart savve salem fo kasem 4% profit afta kost sapos tufala network fi tugeda winim 12% blong datfala oda. Olketa lo target stap yet. Bihaen praes go daon, stat long 6 aoa hem savve salem smol oda witim no profet an no lus. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Bihaen wan dei, sapos profit bifoa hem kavarem les long 25% blong niu oda ia, Smart savve salem an no win o lusim selen. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda.",
+            "smartTimingTarget": "Taem praes hem go daon, Smart savve iusim olketa praes long last aoa fo lukluk sapos hem gud fo baem moa. Hem savve chekim yet haomas selen stap long pool distaem, olketa kost an risk. Praes wea go daon savve go daon moa. Samfala taem Smart savve salem wanem hem baem moa sapos profet bihaen hem tekemaot olketa kost hem 9% bihaen 12 aoa o 2.5% bihaen 18 aoa.",
+            "smartTwelveRisk": "Bot kaontem 8% fo risk from hae mak blong evri selen blong iu, fo niu baem nomoa. Iu savve lusim moa. Hem kaontem DAI wea hem savve salem nomoa. Iu savve yusim XOR wea iu kasem afta bot salem finis nomoa. No eniwan savve promis praes bae go ap moa.",
+            "smartTwelveSales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 2/3 fastaem an trae salem wat hem lusim. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartTwelveTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/80 blong beis amaont long wanfala step. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 15% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 82.5% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Taem 6 aoa hem pas bihaen first taem Smart baem, an bifoa 18 aoa hem pas, Smart savve salem fo kasem 4% profit afta kost sapos tufala network fi tugeda winim 12% blong datfala oda. Olketa lo target stap yet. Bihaen praes go daon, stat long 6 aoa hem savve salem smol oda witim no profet an no lus. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Bihaen wan dei, sapos profit bifoa hem kavarem les long 25% blong niu oda ia, Smart savve salem an no win o lusim selen. Long last taem fo stretem pei, hem savve lusim kasem 25% blong oda.",
+            "smartTwentyOneTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/1600 blong beis amaont long wanfala step. Taem Smart baem firstaem, hem changem amaont long olketa step blong 1/160 sapos bigfala oda winim evri narawan bae mekem praes muv winim mak evritaem, o sapos praes savve foldaon 16% o moa insaed tufala aoa. Sapos praes savve foldaon olsem, hem iusim olketa step blong 1/80 taem hem baem moa. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 87.2% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 4.78% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos praes no kamap gud olowe an winim 36 aoa hem left, taget 35% savve stap kasem 12 aoa taem hem baem moa. Fo first baem, hem savve kasem 24 aoa sapos les long 10 de hem left an tufala netwok fi tugeta les long 18% long first baem.\n\nSapos winim 36 hour hem stap yet an tufala network fi tugeda kasem 18% blong first baem o winim datwan, Smart savve trae fo kasem 35% profit afta olketa fi insaed first 9 hour afta datfala baem, nomata sapos praes hem go ap moa steady. Taem olketa sem kondison ia stap, mark blong profit afta olketa fi hem 2.5% stat long 9 hour go kasem bifoa 12 hour, an 2% stat long 12 hour go kasem bifoa 18 hour. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Sapos profit wea hem kasem finis kavarem les long 10% blong narafala baem an winim 36 aoa hem left, Smart savve changem taget go long 4% profit afta fi taem 24 aoa pas bat 48 aoa no kasem yet afta datfala baem. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long las de bifoa las 6 aoa, sapos profit kavarem les long 25% long narafala baem, hem savve trae fo kasem bak kost taem 12 aoa pas. Sapos praes foldaon tumas Smart savve changem chek fo baem o keepim bikfala baem moa, wetem limit long kost an risk. Smart savve changem hao hem baem taem fi hae an lukluk fo praes kamap klosap long lo praes blong tufala de.\n\nSapos tufala network fi tugeda kasem 16% blong amaont wea hem baem, mak blong profet godaon from 3% go long 2.5%. Long firstaem fo salem, sapos difrens long hae an lo praes blong de winim 22%, Smart no kaontem praes olsem hem goap bak stedi. Sapos praes goap bak stedi an winim 36 aoa stap yet, mak blong profet long firstaem wea hem baem savve 10% from 18 aoa afta hem baem go kasem bifoa 36 aoa fulap. From aoa 6, mak fo taem hem baem moa godaon from 35% go long 30% sapos profet kavarem 25% o moa blong oda. Sapos profet kavarem 1/3 o moa bat no kasem 1/2 blong oda an winim 72 aoa stap yet, taem praes goap bak stedi mak fo taem hem baem moa savve kasem 5% from aoa 60 go kasem just bifoa aoa 96.\n\nSapos Smart salem evriting long fas salem taem 6 aoa hem pas finis bat no kasem 18 aoa yet, hem trae for kasem klin profet 3 taems evri fi tugeda sapos 72 aoa o moa stap yet, olketa fi kasem 18% blong wat hem baem o moa an hae praes long 24 aoa hem 1.5 taems lo praes o moa. Sapos evri fi tugeda hem winim 19%, disfala ekstra mak hem no waka. Taem praes kam bak stedi an 96 aoa o moa stap yet, Smart trae for kasem 10% klin profet taem hem salem evriting long fas salem bihaen 36 aoa bat bifoa 96 aoa.\n\nTaem Smart salem evriting wea hem baem firstaem from 6 aoa afta hem baem go kasem bifoa 24 aoa fulap, sapos 240 aoa o moa stap yet, praes no goap bak stedi an olketa fi kasem 16% bat no winim 18% blong amaont wea hem baem, hem savve putim mak blong profet afta peim kos long dabol blong tufala fi tugeda. Hae praes blong 48 aoa mas kasem 1.5 taems lo praes o moa an winim 1.05 taems praes long taem maket klos. Taem praes goap bak stedi, from 12 aoa afta hem baem moa go kasem bifoa 24 aoa fulap, sapos winim 72 aoa stap yet, profet kavarem 1/3 o moa bat no kasem 1/2 blong amaont wea hem baem an olketa fi kasem 1/6 o moa blong datfala amaont, Smart savve putim mak blong profet afta peim kos long 5% an katem daon folem hao mas praes muv.\n\nTaem praes hem klosap long lo praes blong tufala de o hem godaon afta hem goap, Smart savve iusim hae praes blong wik an hae praes blong 48 aoa fo estimetem haomas praes savve goap bak. Hem savve kipim olketa bigfala oda fo baem moa wea profet sapotim. Sapos profet savve kavarem tufala fi an 20% o moa blong amaont wea hem baem moa, Smart savve kaontem profet ia long tufala chek blong kos long mak wea hae kwata blong olketa kos hem stat. Hem savve duim diswan sapos winim 7 de stap yet, bigfala oda winim evri narawan no mekem praes muv winim 2.5% an praes no luk olsem bae hem foldaon winim 10% insaed tufala aoa.\n\nTaem praes go daon an winim 120 aoa stap yet, Smart savve kaontem go kasem 1/8 blong profet bifoa long each mak blong kwata sapos tufala hae praes wea stap stedi savve kavarem kos wanwan an difrens long tufala mak no winim 1%. Fo duim diswan, oda wea big winim evri narawan mas no mekem praes muv winim 3.5%, praes mas no luk olsem bae hem foldaon winim 17.5% insaed tufala aoa an riski blong dilei mas no winim 4%. Sapos winim 7 de stap yet, profet kavarem 1/3 o moa blong oda an praes savve foldaon 10–15%, Smart savve kaontem 1/3 blong profet bifoa long lo mak blong kwata an katem hae praes blong wik daon long haf o moa blong pesent wea praes savve foldaon.\n\nTaem praes hem go daon an kasem lo praes blong tufala de, sapos winim 96 aoa stap yet, Smart savve iusim profet bifoa wea kavarem wat praes savve foldaon taem hem baem moa. Smart tekem smolfala amaont long profet an tufala fi tugeda. Hem kaontem go kasem 1/4 blong datfala amaont long lo mak blong kwata an go kasem 1/8 long lowan blong tufala hae praes wea stap stedi. Hae praes blong wik mas kavarem kos nomata hem katem daon long haf blong wat praes savve foldaon. Oda wea big winim evri narawan mas no mekem praes muv winim 4.5%, praes mas no luk olsem bae hem foldaon winim 15% an riski blong dilei mas no winim 3%. Disfala rul blong lo praes blong tufala de savve waka tu sapos winim 72 aoa stap yet, profet kavarem 25% blong oda o moa an riski blong dilei no winim 2%.\n\nSapos praes hem change no longtaem go an go daon, an winim 120 aoa stap yet, Smart savve iusim smolfala amaont long profet bifoa an evri fi tugeda taem hem baem moa. Long lo praes blong 48 aoa, profet mas kavarem wat praes savve foldaon an haf blong olketa fi. Sapos oda wea big winim evri narawan no mekem praes muv winim 4%, praes no luk olsem bae hem foldaon winim 5%, an riski blong dilei no winim 1.5%, datfala amaont savve help kavarem kos long lowan blong tufala hae praes wea stap stedi. Hae praes blong wik, tufala mak blong kwata an haewan blong tufala hae praes wea stap stedi mas kavarem kos nomata olketa katem daon long full amaont wea praes savve foldaon.\n\nSapos olketa limit hem 3.5%, 17.5% an 4%, Smart savve kaontem go kasem 1/8 blong datfala amaont long lowan blong tufala hae praes wea stap stedi sapos tufala mak blong kwata no difren winim 1% an profet kavarem tu taems riski blong dilei bat hem no kasem 1/4 blong oda. Smart still mas testim hae praes blong wik long hadfala taem.\n\nLong last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "smartTwentySales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 60% fastaem an trae salem wat hem lusim. Sapos salem evriting bae mekem praes muv winim 5% bat no winim 6%, Smart trae salem 55% fastaem. Sapos salem evriting bae mekem praes muv winim 6%, Smart salem go kasem 60% fastaem, o go kasem 55% sapos katem 5% long amaont wea hem tingse hem savve salem bae mekem hem no savve salem 60%. Taem Smart salem long trifala pat, sapos salem evri DAI wea stap yet bae mekem praes muv winim 5% bat no winim 8%, long neks taem hem trae fo salem (1 − i)/(2 + i) blong wat hem stap yet. Long disfala kaont, i hem hao mas praes muv wea olketa raetem olsem desimol. Tufala pat evriwan mas stap insaed long limit. Mak blong loss no change. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu.\n\nBifoa 24 aoa fulap, sapos first pat wea hem salem hem no kasem haf blong DAI, Smart savve askem profet afta peim kos go kasem 2.5% bat no winim mak wea hem iusim evritaem. Sapos fi fo baem hem winim 8.25% bat no winim 8.5%, an kos fo baem datfala pat savve kavarem 5 fi fo baem, wat hem savve lusim taem hem salem datfala pat savve kasem wanfala fi fo baem. Mak blong wat hem savve lusim olsem pesent blong kos ia goap from 5% long aoa 24 kasem 14% long aoa 32, stap olsem go kasem aoa 40, an then godaon kasem 5% long aoa 48.\n\nTaem 24 aoa pas bat 48 aoa no kasem yet afta hem baem, sapos fi fo baem no winim 8.25% an first sel les long haf DAI, Smart savve lus long first sel nomoa. Limit hem smolfala amaont long wan fi fo baem o 15% long kost blong pat wea hem selim. Taem 48 aoa pas afta hem baem, sapos first pat hem les long haf blong DAI wea hem baem firstaem nomoa, Smart savve letem olketa loss an fi tugeda kasem 5% taem hem salem first pat, 10% taem hem salem midol pat an 15% taem hem salem last pat. Hem kaontem pesent long praes hem peim fo evri DAI wea hem salem finis long datfala taem. Mak 15% fo las sel hem start taem 72 aoa pas afta hem baem nomoa. Sapos first sel hem 50% o moa bat les long 55% blong first baem an fi fo baem winim 8.25%, Smart savve lusim kasem 5% long kost blong pat wea hem selim, wetem olketa fi tu. Diswan start taem 60 aoa pas afta hem baem fo first sel an 168 aoa fo las sel. Olketa nara limit stap yet.\n\nTaem Smart salem samting wea hem baem moa, hem raonem hao mas praes muv goap long hol beisis point. Sapos datwan hem 4–5%, Smart savve daonem mak blong profet afta peim olketa kos fo hem semsem olsem pesent blong 5% limit long praes muv wea hem no iusim yet. Sapos praes muv 4.5%, datwan minim mak blong profet afta peim olketa kos hem 10%. Olketa rul fo stretem pei stap yet.\n\nLong last 6 aoa, rul fo stretem pei savve tekem ples blong olketa mak ia an letem loss kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartTwentyTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/800 blong beis amaont long wanfala step. Taem Smart baem firstaem, hem changem amaont long olketa step blong 1/160 sapos bigfala oda winim evri narawan bae mekem praes muv winim mak evritaem, o sapos praes savve foldaon 16% o moa insaed tufala aoa. Sapos praes savve foldaon olsem, hem iusim olketa step blong 1/80 taem hem baem moa. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 87.1% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 4.78% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos praes no kamap gud olowe an winim 36 aoa hem left, taget 35% savve stap kasem 12 aoa taem hem baem moa. Fo first baem, hem savve kasem 24 aoa sapos les long 10 de hem left an tufala netwok fi tugeta les long 18% long first baem.\n\nSapos winim 36 hour hem stap yet an tufala network fi tugeda kasem 18% blong first baem o winim datwan, Smart savve trae fo kasem 35% profit afta olketa fi insaed first 9 hour afta datfala baem, nomata sapos praes hem go ap moa steady. Taem olketa sem kondison ia stap, mark blong profit afta olketa fi hem 2.5% stat long 9 hour go kasem bifoa 12 hour, an 2% stat long 12 hour go kasem bifoa 18 hour. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Sapos profit wea hem kasem finis kavarem les long 10% blong narafala baem an winim 36 aoa hem left, Smart savve changem taget go long 4% profit afta fi taem 24 aoa pas bat 48 aoa no kasem yet afta datfala baem. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long las de bifoa las 6 aoa, sapos profit kavarem les long 25% long narafala baem, hem savve trae fo kasem bak kost taem 12 aoa pas. Sapos praes foldaon tumas Smart savve changem chek fo baem o keepim bikfala baem moa, wetem limit long kost an risk. Smart savve changem hao hem baem taem fi hae an lukluk fo praes kamap klosap long lo praes blong tufala de.\n\nSapos tufala network fi tugeda kasem 16% blong amaont wea hem baem, mak blong profet godaon from 3% go long 2.5%. Long firstaem fo salem, sapos difrens long hae an lo praes blong de winim 22%, Smart no kaontem praes olsem hem goap bak stedi. Sapos praes goap bak stedi an winim 36 aoa stap yet, mak blong profet long firstaem wea hem baem savve 10% from 18 aoa afta hem baem go kasem bifoa 36 aoa fulap. From aoa 6, mak fo taem hem baem moa godaon from 35% go long 30% sapos profet kavarem 25% o moa blong oda. Sapos profet kavarem 1/3 o moa bat no kasem 1/2 blong oda an winim 72 aoa stap yet, taem praes goap bak stedi mak fo taem hem baem moa savve kasem 5% from aoa 60 go kasem just bifoa aoa 96.\n\nTaem Smart salem evriting wea hem baem firstaem from 6 aoa afta hem baem go kasem bifoa 24 aoa fulap, sapos 240 aoa o moa stap yet, praes no goap bak stedi an olketa fi kasem 16% bat no winim 18% blong amaont wea hem baem, hem savve putim mak blong profet afta peim kos long dabol blong tufala fi tugeda. Hae praes blong 48 aoa mas kasem 1.5 taems lo praes o moa an winim 1.05 taems praes long taem maket klos. Taem praes goap bak stedi, from 12 aoa afta hem baem moa go kasem bifoa 24 aoa fulap, sapos winim 72 aoa stap yet, profet kavarem 1/3 o moa bat no kasem 1/2 blong amaont wea hem baem an olketa fi kasem 1/6 o moa blong datfala amaont, Smart savve putim mak blong profet afta peim kos long 5% an katem daon folem hao mas praes muv.\n\nTaem praes hem klosap long lo praes blong tufala de o hem godaon afta hem goap, Smart savve iusim hae praes blong wik an hae praes blong 48 aoa fo estimetem haomas praes savve goap bak. Hem savve kipim olketa bigfala oda fo baem moa wea profet sapotim. Sapos profet savve kavarem tufala fi an 20% o moa blong amaont wea hem baem moa, Smart savve kaontem profet ia long tufala chek blong kos long mak wea hae kwata blong olketa kos hem stat. Hem savve duim diswan sapos winim 7 de stap yet, bigfala oda winim evri narawan no mekem praes muv winim 2.5% an praes no luk olsem bae hem foldaon winim 10% insaed tufala aoa.\n\nTaem praes go daon an winim 120 aoa stap yet, Smart savve kaontem go kasem 1/8 blong profet bifoa long each mak blong kwata sapos tufala hae praes wea stap stedi savve kavarem kos wanwan an difrens long tufala mak no winim 1%. Fo duim diswan, oda wea big winim evri narawan mas no mekem praes muv winim 3.5%, praes mas no luk olsem bae hem foldaon winim 17.5% insaed tufala aoa an riski blong dilei mas no winim 4%. Sapos winim 7 de stap yet, profet kavarem 1/3 o moa blong oda an praes savve foldaon 10–15%, Smart savve kaontem 1/3 blong profet bifoa long lo mak blong kwata an katem hae praes blong wik daon long haf o moa blong pesent wea praes savve foldaon.\n\nTaem praes hem go daon an kasem lo praes blong tufala de, sapos winim 96 aoa stap yet, Smart savve iusim profet bifoa wea kavarem wat praes savve foldaon taem hem baem moa. Smart tekem smolfala amaont long profet an tufala fi tugeda. Hem kaontem go kasem 1/4 blong datfala amaont long lo mak blong kwata an go kasem 1/8 long lowan blong tufala hae praes wea stap stedi. Hae praes blong wik mas kavarem kos nomata hem katem daon long haf blong wat praes savve foldaon. Oda wea big winim evri narawan mas no mekem praes muv winim 4.5%, praes mas no luk olsem bae hem foldaon winim 15% an riski blong dilei mas no winim 3%.\n\nLong last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "smartTwentyTwoSales": "Taem fo salem nomoa hem savve mekem praes muv winim mak evritaem, go kasem 5%. Sapos salem evriting wea hem baem firstaem bae winim 5%, Smart savve salem go kasem 60% fastaem an trae salem wat hem lusim. Sapos salem evriting bae mekem praes muv winim 5% bat no winim 6%, Smart trae salem 55% fastaem. Sapos salem evriting bae mekem praes muv winim 6%, Smart salem go kasem 60% fastaem, o go kasem 55% sapos katem 5% long amaont wea hem tingse hem savve salem bae mekem hem no savve salem 60%. Taem Smart salem long trifala pat, sapos salem evri DAI wea stap yet bae mekem praes muv winim 5% bat no winim 8%, long neks taem hem trae fo salem (1 − i)/(2 + i) blong wat hem stap yet. Long disfala kaont, i hem hao mas praes muv wea olketa raetem olsem desimol. Tufala pat evriwan mas stap insaed long limit. Mak blong loss no change. Sapos hem salem les long haf firstaem, hem savve katem wat hem lusim long tufala haf. Hem savve salem trifala taem nomoa o les. Evri taem hem mas weit long end blong difren aoa, askem niu praes an peim network fi. Hem kaontem selen hem kasem finis fo kasem mak. Taem hem salem patpat, Smart savve trae fo kasem bak praes hem peim fo olketa pat hem salem finis, wetem olketa fi tu.\n\nBifoa 24 aoa fulap, sapos first pat wea hem salem hem no kasem haf blong DAI, Smart savve askem profet afta peim kos go kasem 2.5% bat no winim mak wea hem iusim evritaem. Sapos fi fo baem hem winim 8.25% bat no winim 8.5%, an kos fo baem datfala pat savve kavarem 5 fi fo baem, wat hem savve lusim taem hem salem datfala pat savve kasem wanfala fi fo baem. Mak blong wat hem savve lusim olsem pesent blong kos ia goap from 5% long aoa 24 kasem 14% long aoa 32, stap olsem go kasem aoa 40, an then godaon kasem 5% long aoa 48.\n\nTaem 24 aoa pas bat 48 aoa no kasem yet afta hem baem, sapos fi fo baem no winim 8.25% an first sel les long haf DAI, Smart savve lus long first sel nomoa. Limit hem smolfala amaont long wan fi fo baem o 15% long kost blong pat wea hem selim. Taem 48 aoa pas afta hem baem, sapos first pat hem les long haf blong DAI wea hem baem firstaem nomoa, Smart savve letem olketa loss an fi tugeda kasem 5% taem hem salem first pat, 10% taem hem salem midol pat an 15% taem hem salem last pat. Hem kaontem pesent long praes hem peim fo evri DAI wea hem salem finis long datfala taem. Mak 15% fo las sel hem start taem 72 aoa pas afta hem baem nomoa. Sapos first sel hem 50% o moa bat les long 55% blong first baem an fi fo baem winim 8.25%, Smart savve lusim kasem 5% long kost blong pat wea hem selim, wetem olketa fi tu. Diswan start taem 60 aoa pas afta hem baem fo first sel an 168 aoa fo las sel. Olketa nara limit stap yet.\n\nTaem Smart salem samting wea hem baem moa, hem raonem hao mas praes muv goap long hol beisis point. Sapos datwan hem 4–5%, Smart savve putim limit long profet wea hem needim afta peim olketa kos. Hem tekem haf blong datfala renj wea hem no iusim yet, taemsem datwan wit hemseleva, taemsem moa wit semfala namba an taemsem wit 20%. Sapos praes muv 4.5%, datwan minim mak blong profet afta peim olketa kos hem 2.5%. Olketa rul fo stretem pei stap yet.\n\nLong last 6 aoa, rul fo stretem pei savve tekem ples blong olketa mak ia an letem loss kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Evri taem hem salem wanfala pat hem mas kasem fi an 75% o moa blong praes hem peim fo datfala pat. Samfala DAI maet no sale. Sapos hem salem haf o winim mak evritaem, hem stop fo baem go kasem taem disfala bot finis.",
+            "smartTwentyTwoTarget": "Smart baem 50–100% blong beis amaont, an saes savve changem 1/25600 blong beis amaont long wanfala step. Taem Smart baem firstaem, hem changem amaont long olketa step blong 1/160 sapos bigfala oda winim evri narawan bae mekem praes muv winim mak evritaem, o sapos praes savve foldaon 16% o moa insaed tufala aoa. Sapos praes savve foldaon olsem, hem iusim olketa step blong 1/80 taem hem baem moa. Sapos beis hem 2 XOR, Smart baem 1–2 XOR nomata limit wea iu chekim hem 3 XOR. Tufala network fi tugeda mas no winim 20% blong amaont wea hem baem. Afta iu baem an peim fi, wea no les long 87.2% blong hae valiu tumas wea selen blong iu kasem mas stap long XOR. Hem mas garem winim 24 aoa left fo baem firstaem an winim 12 aoa fo baem moa. Sapos praes muv nogud kwiktaem insaed tufala aoa, loss wea hem ting bae kam mas no winim 4.78% blong hae valiu wea hem kasem bifoa. Nara 8% sek hem lukluk long olketa nara man wea trade. Smart chekim diswan bifoa hem baem. Iu savve lusim moa selen. Selen fo olketa fi stap seleva. Taem bot baem, praes savve muv kasem 85% nomoa blong mak wea olketa setim. Sapos praes no go bak ap stedi an winim 36 aoa hem left, Smart savve trae fo kasem 35% profit afta fi long first 6 aoa evri taem hem baem, nomata hem baem moa. Sapos 10 de o les hem left, diswan go kasem 9 aoa. Sapos praes no kamap gud olowe an winim 36 aoa hem left, taget 35% savve stap kasem 12 aoa taem hem baem moa. Fo first baem, hem savve kasem 24 aoa sapos les long 10 de hem left an tufala netwok fi tugeta les long 18% long first baem.\n\nTaem Smart baem fas taem, hem tekem haf blong riski blong dilei wea hem ting bae winim 2.5%, dabolem an putim datfala pesent blong oda moa long mani wea hem holem bak. Ekstra amaont no savve winim 5% blong oda. Sapos riski blong dilei hem 3.5%, Smart holem bak ekstra 2% blong oda long XOR.\n\nSapos winim 36 hour hem stap yet an tufala network fi tugeda kasem 18% blong first baem o winim datwan, Smart savve trae fo kasem 35% profit afta olketa fi insaed first 9 hour afta datfala baem, nomata sapos praes hem go ap moa steady. Taem olketa sem kondison ia stap, mark blong profit afta olketa fi hem 2.5% stat long 9 hour go kasem bifoa 12 hour, an 2% stat long 12 hour go kasem bifoa 18 hour. Sapos nomoa, fo first oda, taem 6 aoa pas bat 18 aoa no pas yet, hem savve trae fo kasem 3% profit afta fi. Sapos praes bae muv tumas fo salem evri samting, hem savve lus long first pat wea hem salem 24–36 aoa bihaen first oda wea hem 3.75% smol moa. Hem no savve lus winim fi blong wanfala sale an no winim 12.5% blong pat wea hem salem. Taem 36 aoa pas bat hem no kasem 60 aoa yet afta hem baem firstaem, sapos winim wan wik hem left an praes go bak ap stedi, Smart savve trae fo kasem 10% profit afta olketa fi. Sapos profit bifoa no kasem 25% blong oda wea hem baem moa an winim 72 aoa hem left, taem 24 aoa pas bat 48 aoa no pas yet, Smart savve trae kasem 5% profit afta fi. Sapos nomoa, hem savve trae kasem bak kost blong datfala oda afta 24 aoa. Sapos profit wea hem kasem finis kavarem les long 10% blong narafala baem an winim 36 aoa hem left, Smart savve changem taget go long 4% profit afta fi taem 24 aoa pas bat 48 aoa no kasem yet afta datfala baem. Taem 60 aoa pas afta eni oda wea hem baem moa, Smart savve trae fo kasem bak praes an olketa fi nomata hao mas profit hem kasem bifoa. Long las de bifoa las 6 aoa, sapos profit kavarem les long 25% long narafala baem, hem savve trae fo kasem bak kost taem 12 aoa pas. Sapos praes foldaon tumas Smart savve changem chek fo baem o keepim bikfala baem moa, wetem limit long kost an risk. Smart savve changem hao hem baem taem fi hae an lukluk fo praes kamap klosap long lo praes blong tufala de.\n\nSapos tufala network fi tugeda kasem 16% blong amaont wea hem baem, mak blong profet godaon from 3% go long 2.5%. Long firstaem fo salem, sapos difrens long hae an lo praes blong de winim 22%, Smart no kaontem praes olsem hem goap bak stedi. Sapos praes goap bak stedi an winim 36 aoa stap yet, mak blong profet long firstaem wea hem baem savve 10% from 18 aoa afta hem baem go kasem bifoa 36 aoa fulap. From aoa 6, mak fo taem hem baem moa godaon from 35% go long 30% sapos profet kavarem 25% o moa blong oda. Sapos profet kavarem 1/3 o moa bat no kasem 1/2 blong oda an winim 72 aoa stap yet, taem praes goap bak stedi mak fo taem hem baem moa savve kasem 5% from aoa 60 go kasem just bifoa aoa 96.\n\nSapos Smart salem evriting long fas salem taem 6 aoa hem pas finis bat no kasem 18 aoa yet, hem trae for kasem klin profet 3 taems evri fi tugeda sapos 72 aoa o moa stap yet, olketa fi kasem 18% blong wat hem baem o moa an hae praes long 24 aoa hem 1.5 taems lo praes o moa. Sapos evri fi tugeda hem winim 19%, disfala ekstra mak hem no waka. Taem praes kam bak stedi an 96 aoa o moa stap yet, Smart trae for kasem 10% klin profet taem hem salem evriting long fas salem bihaen 36 aoa bat bifoa 96 aoa.\n\nTaem Smart salem evriting wea hem baem firstaem from 6 aoa afta hem baem go kasem bifoa 24 aoa fulap, sapos 240 aoa o moa stap yet, praes no goap bak stedi an olketa fi kasem 16% bat no winim 18% blong amaont wea hem baem, hem savve putim mak blong profet afta peim kos long dabol blong tufala fi tugeda. Hae praes blong 48 aoa mas kasem 1.5 taems lo praes o moa an winim 1.05 taems praes long taem maket klos. Taem praes goap bak stedi, from 12 aoa afta hem baem moa go kasem bifoa 24 aoa fulap, sapos winim 72 aoa stap yet, profet kavarem 1/3 o moa bat no kasem 1/2 blong amaont wea hem baem an olketa fi kasem 1/6 o moa blong datfala amaont, Smart savve putim mak blong profet afta peim kos long 5% an katem daon folem hao mas praes muv.\n\nTaem praes hem klosap long lo praes blong tufala de o hem godaon afta hem goap, Smart savve iusim hae praes blong wik an hae praes blong 48 aoa fo estimetem haomas praes savve goap bak. Hem savve kipim olketa bigfala oda fo baem moa wea profet sapotim. Sapos profet savve kavarem tufala fi an 20% o moa blong amaont wea hem baem moa, Smart savve kaontem profet ia long tufala chek blong kos long mak wea hae kwata blong olketa kos hem stat. Hem savve duim diswan sapos winim 7 de stap yet, bigfala oda winim evri narawan no mekem praes muv winim 2.5% an praes no luk olsem bae hem foldaon winim 10% insaed tufala aoa.\n\nTaem praes go daon an winim 120 aoa stap yet, Smart savve kaontem go kasem 1/8 blong profet bifoa long each mak blong kwata sapos tufala hae praes wea stap stedi savve kavarem kos wanwan an difrens long tufala mak no winim 1%. Fo duim diswan, oda wea big winim evri narawan mas no mekem praes muv winim 3.5%, praes mas no luk olsem bae hem foldaon winim 17.5% insaed tufala aoa an riski blong dilei mas no winim 4%. Sapos winim 7 de stap yet, profet kavarem 1/3 o moa blong oda an praes savve foldaon 10–15%, Smart savve kaontem 1/3 blong profet bifoa long lo mak blong kwata an katem hae praes blong wik daon long haf o moa blong pesent wea praes savve foldaon.\n\nTaem praes hem go daon an kasem lo praes blong tufala de, sapos winim 96 aoa stap yet, Smart savve iusim profet bifoa wea kavarem wat praes savve foldaon taem hem baem moa. Smart tekem smolfala amaont long profet an tufala fi tugeda. Hem kaontem go kasem 1/4 blong datfala amaont long lo mak blong kwata an go kasem 1/8 long lowan blong tufala hae praes wea stap stedi. Hae praes blong wik mas kavarem kos nomata hem katem daon long haf blong wat praes savve foldaon. Oda wea big winim evri narawan mas no mekem praes muv winim 4.5%, praes mas no luk olsem bae hem foldaon winim 15% an riski blong dilei mas no winim 3%. Disfala rul blong lo praes blong tufala de savve waka tu sapos winim 72 aoa stap yet, profet kavarem 25% blong oda o moa an riski blong dilei no winim 2%.\n\nSapos praes hem change no longtaem go an go daon, an winim 120 aoa stap yet, Smart savve iusim smolfala amaont long profet bifoa an evri fi tugeda taem hem baem moa. Long lo praes blong 48 aoa, profet mas kavarem wat praes savve foldaon an haf blong olketa fi. Sapos oda wea big winim evri narawan no mekem praes muv winim 4%, praes no luk olsem bae hem foldaon winim 5%, an riski blong dilei no winim 1.5%, datfala amaont savve help kavarem kos long lowan blong tufala hae praes wea stap stedi. Hae praes blong wik, tufala mak blong kwata an haewan blong tufala hae praes wea stap stedi mas kavarem kos nomata olketa katem daon long full amaont wea praes savve foldaon.\n\nSapos olketa limit hem 3.5%, 17.5% an 4%, Smart savve kaontem go kasem 1/8 blong datfala amaont long lowan blong tufala hae praes wea stap stedi sapos tufala mak blong kwata no difren winim 1% an profet kavarem tu taems riski blong dilei bat hem no kasem 1/4 blong oda. Smart still mas testim hae praes blong wik long hadfala taem.\n\nSapos winim 96 aoa stap yet, praes muv insaed ±5% an tufala mak blong kwata no difren winim 1%, profet wea kavarem 2/3 blong wat Smart baem moa plus full amaont wea praes savve foldaon savve help kavarem kos. Smart savve iusim go kasem 1/3 blong datfala profet long lo mak blong kwata an lowan blong tufala hae praes wea stap stedi. Hae praes blong wik mas kavarem kos seleva. Olketa limit blong hao mas oda muvumaotem praes, hao mas praes savve foldaon an riski blong dilei hem 4%, 10% an 1.5% long datfala oda.\n\nTaem praes hem go daon an kasem lo praes blong tufala de, sapos winim 60 aoa stap yet, profet mas kavarem riski blong dilei an kasem 1/4 blong evri fi tugeda o moa. Sapos no iusim profet, hae praes blong wik mas kavarem kos afta olketa katem daon long full amaont wea praes savve foldaon. Tufala mak blong kwata an tufala hae praes wea stap stedi mas kavarem kos afta olketa katem daon long haf blong datfala amaont. Olketa limit hem 4.5%, 20% an 4%.\n\nLong last taem fo stretem pei, hem savve lusim kasem 25% blong oda. Long last 6 aoa, mak blong wat hem savve lusim taem hem baem moa hem 20% sapos profet wea stap afta peim olketa kos bifoa savve kavarem 20% o moa blong amaont wea hem baem moa. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
             "steps": {
                 "check": "Chekim mek tu hafu",
                 "paper": "Traem wetem praktis tred",
                 "pick": "Chusim maket an aedia",
                 "tune": "Stretem long fes hafu"
             },
+            "superSmartTarget": "Bot chekem moa first taem hem baem sapos olketa netwok fi tugeta winim 12% blong valiu blong oda. Taem hem baem moa, hem duim disfala chek sapos profit bihaen olketa kost bifoa hem anda 25% blong valiu blong oda. Taem Smat chekem diskaont, sapos klosing praes hem semsem fo samfala taem stret, hem kaontem datfala grup wan taem nomoa. Diswan savve letem bot baem kwiktaem moa o stopem hem fo baem agen klosap long end blong seson taem praes go daon. Hem chekem tu olketa level blong praes wea stap taem tufala aoa finis wan bihaen narawan. Sapos praes go daon 30% o moa insaed long 48 aoa, hem mekem olketa rul fo baem samting strong moa.",
+            "swingPremiumTarget": "Long praes wea hem iusim fo skelem, amaont wea olketa ofarem fo baem mas inaf fo kavarem oda, tufala fi an kasem 20% moa. Hem salem evriting wea hem baem sapos bihaen olketa tekem fi, selen wea hem kasem hem 8% o moa winim oda. Taem hem weitim praes ia, hem savve holem yet an lusim selen.",
+            "swingReturnTarget": "Hem baem nomoa sapos amaont wea olketa ofarem long praes wea hem iusim fo skelem hem inaf fo kavarem oda an tufala fi. Planti taem hem nidim 15% moa. Hem salem evriting wea hem baem sapos bihaen olketa tekem fi, selen wea hem kasem hem 2% o moa winim oda. Hem savve holem yet an praes savve go daon.",
             "title": "Mekem bot blong iu seleva",
             "units": {
                 "hours": "{value} aoa",
@@ -1503,7 +1730,8 @@
                 "percent": "{value}%",
                 "percentile": "{value}%",
                 "xor": "{value} XOR"
-            }
+            },
+            "xorBalance": "Hamas XOR hem garem bifoa hem salem {symbol}"
         },
         "receiveToken": "gohed token",
         "research": {
@@ -1650,7 +1878,8 @@
             "validationNote": "gohed falom stakaon raonem stakaon raonem falom wakaot falom raonem wakaot falom stakaon. gohed faenem raonem stakaon raonem raonem. gohed luksavve wakaot stakaon wakaot falom falom falom wakaot gohed falom falom; stakaon wakaot falom luksavve luksavve stakaon raonem.",
             "validationTitle": "raonem",
             "validationWalkForward": "gohed",
-            "verifiedHistory": "stakaon maket histri"
+            "verifiedHistory": "stakaon maket histri",
+            "liveData": "Praes distaem · nogat test"
         },
         "resume": "wakaot",
         "reusableCapital": "wakaot gohed stakaon",
@@ -1854,6 +2083,48 @@
         "slippage": "slipis",
         "slowWindow": "gohed raonem",
         "spendToken": "raonem token",
+        "smartLaunch": {
+            "depthRisk": "Smart savve salem samting wea hem baem firstaem thrifala taem nomoa o les. Evri taem hem salem hem peim network fi.",
+            "impact": "Mak evritaem {normal}% · Mak fo salem {sale}%",
+            "intro": "Smat joinim foa wei fo tred and changem saes blong oda followim maket and olketa fi.",
+            "risk": "Klostu taem hem finis, Smat savve salem and lusim kasem 25% blong valiu blong oda. Sapos DAI stap yet long iu and hem no salem, iu savve lusim moa.",
+            "splitRisk": "Smart savve salem samting wea hem baem firstaem long tufala haf, an peim wanfala ekstra network fi.",
+            "start": "Statim otomatik treding"
+        },
+        "smartPair": {
+            "activeBuys": "Smat Aktiv lukluk long maket evri aoa an hem holem wanfala posisen nomoa. Hem kaontem hao mas selen bae kam bak sapos praes go bak long avarij blong 48 aoa. Hem lukluk long 45 aoa bifoa olketa 3 las aoa. Sapos avarij blong 24 aoa hem semsem o hae winim avarij blong 48 aoa an las praes taem aoa finis hem kasem 95% o moa blong praes wea lou winim olketa narawan insaed long taem ia, hem savve iusim praes long stat blong top kwata blong olketa 48 las praes taem aoa finis. Hem duim diswan sapos praes ia winim avarij, an hem katem daon limit blong oda. Selen wea hem tingse bae kam long sale mas peim bak evri kost an 3% moa. Oda hem 1 kasem 8 XOR. Hem stop fo baem 2 dei bifoa sesen finis.",
+            "activeIntro": "Smat baem {symbol} taem praes go daon an hem weitim praes fo go ap moa. Sapos iu tred plande taem, iu savve peim plande fi moa, lusim moa selen an garem plande token wea no sel yet.",
+            "activeName": "Smat Aktiv",
+            "activeSells": "Smat Aktiv salem evri samting wea hem holem taem praes kasem o winim mak blong sale. Mak ia stap long midol blong avarij blong 48 aoa an praes long stat blong top kwata blong olketa praes long sem taem ia. Mak ia mas stap 0–5% antap long avarij. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sapos sale bae muvum praes winim 14%, hem weit.",
+            "buys": "Smart lukluk long maket wan taem evri aoa an hem holem wanfala posisen nomoa long wan taem. Hem baem nomoa sapos praes wea go bak long avarij blong 48 aoa bae peim bak oda, evri fi an 3% moa. Oda hem 1 kasem 8 XOR, falom hao praes go daon an hao big pul hem. Hem stop fo baem 2 dei bifoa en. Praes no save go daon big plande taem, so sesen savve finis witaot eni tred.",
+            "checkedBuys": "Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Hem savve baem sapos praes go daon winim 2% insaed wanfala aoa, sapos praes go daon bigtaem an stap semsem fo lelebet taem, o sapos praes go daon tufala taem, 10% o moa evri taem, an bihaen hem no go daon moa fo 12 aoa. Hem savve misim datfala taem fo baem sapos praes change bifoa hem kasem kwot. Hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 2 dei bifoa sesen finis.",
+            "checkedSells": "Smat salem evri samting wea hem holem taem praes kasem o winim mak blong sale wea stap 0–5% antap long avarij blong 48 aoa. Sapos praes go antap bigtaem, kasem niufala hae praes long maket wea praes go ap an daon bigtaem, o hem go daon lelebet fo firstaem klosap long hae praes, hem savve weit an lusim sans fo salem. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sale mas no muvum praes winim 14%.",
+            "slowName": "Smat · oda wea tektaem",
+            "slowIntro": "Smat senisim XOR fo {symbol} an iusim olketa ruls wea strong moa fo baem taem oda tektaem fo finis. Hem savve misim samfala tred o no salem samfala token.",
+            "flexBuys": "Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Hem savve baem sapos praes go daon winim 2% insaed wanfala aoa, sapos praes go daon bigtaem an stap semsem fo lelebet taem, o sapos praes go daon tufala taem, 10% o moa evri taem, an bihaen hem no go daon moa fo 12 aoa. Hem savve misim datfala taem fo baem sapos praes change bifoa hem kasem kwot. Sapos kwot kam leit, Smat mas kasem strongfala saen moa an garem moa taem fo salem. Hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 2 dei bifoa sesen finis. Smat savve baem tu taem praes kam bak antap o kasem niu lo, an iusim moa selen taem praes go antap long smol range.",
+            "flexSells": "Smat salem evri samting wea hem holem. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sale mas no muvum praes winim 14%. Sapos hem weitim praes wea hae moa, hem savve lusim sans fo salem. Long las 4 dei, hem savve salem anda long avarij blong 48 aoa sapos hem holem token fo 4 dei finis.",
+            "freshSells": "Smat salem evri samting wea hem holem. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sale mas no muvum praes winim 14%. Sapos hem weitim praes wea hae moa, hem savve lusim sans fo salem. Sapos oda fo baem hem let, Smat lukim tu olketa praes wea olketa offerem long taem insaed long datfala aoa. Hem savve salem anda long avarij blong 48 aoa taem praes hem go bak antap kwiktaem o klosap long end blong seson. Yu garem kasem 30 sekon fo saenem niu oda fo salem, nomata sapos nekis aoa hem stat finis.",
+            "slowBuys": "Taem oda tektaem fo finis, Smat no baem evritaem praes go daon. Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Nomata praes kam kwiktaem, hem mas lukim signal wea strong moa. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 4 dei bifoa sesen finis.",
+            "timedBuys": "Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Hem savve baem sapos praes go daon winim 2% insaed wanfala aoa, sapos praes go daon bigtaem an stap semsem fo lelebet taem, o sapos praes go daon tufala taem, 10% o moa evri taem, an bihaen hem no go daon moa fo 12 aoa. Hem savve misim datfala taem fo baem sapos praes change bifoa hem kasem kwot. Sapos kwot kam leit, Smat mas kasem strongfala saen moa an garem moa taem fo salem. Hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 2 dei bifoa sesen finis.",
+            "dayBuys": "Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Hem savve baem sapos praes go daon winim 2% insaed wanfala aoa, sapos praes go daon bigtaem an stap semsem fo lelebet taem, o sapos praes go daon tufala taem, 10% o moa evri taem, an bihaen hem no go daon moa fo 12 aoa. Hem savve misim datfala taem fo baem sapos praes change bifoa hem kasem kwot. Sapos kwot kam leit, Smat mas kasem strongfala saen moa an garem moa taem fo salem. Hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Plande taem Smat stop fo baem 2 dei bifoa sesen finis. Sapos praes go daon bigtaem, Smat savve baem fo firstaem sapos winim 24 aoa stap yet bifoa sesen finis. Diswan leavim smol taem nomoa fo salem. Smat savve baem tu taem praes kam bak antap o kasem niu lo, an iusim moa selen taem praes go antap long smol range. Hem savve baem bihaen praes hem go daon tufala taem o taem praes hem stap lelebet klosap long wanfala low praes. Hem savve baem tu sapos praes hem go daon insaed datfala aoa.",
+            "dipBuys": "Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Hem savve baem sapos praes go daon winim 2% insaed wanfala aoa, sapos praes go daon bigtaem an stap semsem fo lelebet taem, o sapos praes go daon tufala taem, 10% o moa evri taem, an bihaen hem no go daon moa fo 12 aoa. Hem savve misim datfala taem fo baem sapos praes change bifoa hem kasem kwot. Sapos kwot kam leit, Smat mas kasem strongfala saen moa an garem moa taem fo salem. Hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 2 dei bifoa sesen finis. Smat savve baem tu taem praes kam bak antap o kasem niu lo, an iusim moa selen taem praes go antap long smol range. Hem savve baem bihaen praes hem go daon tufala taem o taem praes hem stap lelebet klosap long wanfala low praes. Hem savve baem tu sapos praes hem go daon insaed datfala aoa.",
+            "watchBuys": "Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Hem savve baem sapos praes go daon winim 2% insaed wanfala aoa, sapos praes go daon bigtaem an stap semsem fo lelebet taem, o sapos praes go daon tufala taem, 10% o moa evri taem, an bihaen hem no go daon moa fo 12 aoa. Hem savve misim datfala taem fo baem sapos praes change bifoa hem kasem kwot. Sapos kwot kam leit, Smat mas kasem strongfala saen moa an garem moa taem fo salem. Hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 2 dei bifoa sesen finis. Smat savve baem tu taem praes kam bak antap o kasem niu lo, an iusim moa selen taem praes go antap long smol range. Hem savve baem bihaen praes hem go daon tufala taem o taem praes hem stap lelebet klosap long wanfala low praes.",
+            "watchSells": "Smat salem evri samting wea hem holem. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sale mas no muvum praes winim 14%. Sapos hem weitim praes wea hae moa, hem savve lusim sans fo salem. Sapos oda fo baem hem let, Smat lukim tu olketa praes wea olketa offerem long taem insaed long datfala aoa. Hem savve salem anda long avarij blong 48 aoa taem praes hem go bak antap kwiktaem o klosap long end blong seson.",
+            "timedSells": "Smat salem evri samting wea hem holem taem praes kasem o winim mak blong sale wea stap 0–5% antap long avarij blong 48 aoa. Sapos praes go antap bigtaem, kasem niufala hae praes long maket wea praes go ap an daon bigtaem, o hem go daon lelebet fo firstaem klosap long hae praes, hem savve weit an lusim sans fo salem. Taem sesen klosap fo finis, hem savve salem kwiktaem o weit sapos praes go antap yet. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sale mas no muvum praes winim 14%.",
+            "choose": "Token fo tred wetem XOR",
+            "classicName": "Smat Klasik",
+            "intro": "Smart baem {symbol} wetem XOR taem praes go daon big, an hem salem taem praes kam bak long avarij blong 48 aoa.",
+            "name": "Smat",
+            "patientBuys": "Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Hem savve baem sapos praes go daon winim 2% insaed wanfala aoa, sapos praes go daon bigtaem an stap semsem fo lelebet taem, o sapos praes go daon tufala taem, 10% o moa evri taem, an bihaen hem no go daon moa fo 12 aoa. Hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 2 dei bifoa sesen finis.",
+            "patientSells": "Smat salem evri samting wea hem holem taem praes kasem o winim mak blong sale wea stap 0–5% antap long avarij blong 48 aoa. Sapos praes go antap bigtaem o hem go daon lelebet fo firstaem klosap long hae praes, hem savve weit an lusim sans fo salem. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sale mas no muvum praes winim 14%.",
+            "pullbackBuys": "Smat Aktiv holem wanfala posisen nomoa. Evri aoa hem lukluk sapos praes go daon winim 2% from praes taem las aoa finis an hem stap anda long avarij blong 48 aoa. Hem no baem taem praes go antap kwiktaem tumas. Taem praes go daon go daon, hem katem daon mak wea hem tingse praes bae kam bak long hem. Sapos praes go daon 10% o moa, hem savve tingse praes bae kam bak kasem 15% antap long avarij. Long taem ia hem katem daon limit blong oda. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Oda hem 1 kasem 8 XOR. Hem stop fo baem 2 dei bifoa sesen finis.",
+            "recoveryBuys": "Smat Aktiv holem wanfala posisen nomoa. Hem iusim 1 kasem 8 XOR fo baem taem praes go daon winim 2% insaed wanfala aoa an stap anda long avarij blong 48 aoa taem aoa ia finis. Long stat blong sesen, sapos praes go daon 10% o moa from klosap long hae praes wea hem jes kasem, hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 2 dei bifoa sesen finis.",
+            "recoverySells": "Smat Aktiv salem evri samting wea hem holem taem praes kasem o winim mak blong sale wea stap 0–5% antap long avarij blong 48 aoa. Sapos praes go antap kwiktaem 15% o moa an kasem niu hae mak, hem savve weit kasem nekis aoa an lusim sans fo salem. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sale mas no muvum praes winim 14%.",
+            "retestBuys": "Smat iusim 1 kasem 8 XOR fo wanfala posisen nomoa taem praes stap anda long avarij blong 48 aoa. Hem savve baem sapos praes go daon winim 2% insaed wanfala aoa, o sapos praes go daon 10% o moa bat no kasem 15% insaed 3 aoa an bihaen hem stap semsem fo wanfala aoa. Hem savve tingse praes bae kam bak kasem 30% antap long avarij. Selen wea hem tingse bae kam long sale mas peim bak oda, olketa fi an 3% moa. Hem stop fo baem 2 dei bifoa sesen finis.",
+            "retestSells": "Smat salem evri samting wea hem holem taem praes kasem o winim mak blong sale wea stap 0–5% antap long avarij blong 48 aoa. Sapos praes go antap 15% o moa insaed 1 o 2 aoa, hem savve weit an lusim sans fo salem. Sale mas peim bak oda, olketa fi an 3% moa. Hem no kaontem fi blong baem wea no waka. Sale mas no muvum praes winim 14%.",
+            "risk": "No eni samting fo stopem lus. Sapos praes no kam bak bifoa sesen hem finis, iu kipim token ia an iu savve lusim bikfala pat blong valiu blong hem.",
+            "sells": "Smart salem evri samting wea hem holem long wan taem, taem praes hem kam bak long avarij blong 48 aoa an sale ia hem peim oda, evri fi an 3% moa. Sapos sale ia wea muvum praes winim 14%, hem mas weit. Fi blong baem wea no waka hem no kaontem."
+        },
         "start": "Stat",
         "startFlow": {
             "advanced": "raonem",
@@ -2179,8 +2450,43 @@
     "bridgeText": "Brij",
     "bridgeTransaction": {
         "allowToken": "gohed {AppName} luksavve gohed luksavve {tokenSymbol}",
+        "approvalDelay": {
+            "description": "Olketa validator blong brij i weit {seconds} sekon o moa bifoa olketa saen long transaksen wea i go aot.",
+            "title": "Weit fo sefti"
+        },
         "approveToken": "raonem falom gohed gohed raonem raonem luksavve luksavve gohed gohed token gohed. luksavve luksavve gohed raonem raonem token gohed stakaon, falom gohed luksavve raonem mekem tru gohed falom falom gohed wakaot gohed falom.",
         "blocksLeft": "{count} raonem gohed...",
+        "failure": {
+            "balance": "Balans wea iu savve iusim hem no inaf",
+            "browser": "Braosa ia no savve stopem sem transaksen fo go tufala taem",
+            "canceled": "Konfamesen long wallet hem kansol",
+            "checkBalance": "Chekim hamas token iu savve iusim, an leavim inaf fo peim fi blong netwok.",
+            "checkFee": "Chekim fi wea showaot long hia. Mek sua wallet wea bae pei garem inaf token fo peim fi ia.",
+            "checkHistory": "Chekim histri blong brij an olketa transaksen long wallet. Sapos transfer ia hem weit yet o hem finis, no sendem moa.",
+            "claim": "Chekim an konfem nomoa kleim long Ethereum fo transfer ia. No sendem olketa token moa.",
+            "confirm": "Chusim “traem gen”, then chekim an konfem rikwest long wallet blong iu.",
+            "connection": "Konekson long netwok hem fail",
+            "fee": "Selen no inaf fo peim fi blong netwok",
+            "limit": "Transfer long brij kasem limit finis",
+            "liquidity": "Brij no garem inaf token fo mekem transfer ia",
+            "locked": "Wallet hem lok",
+            "mismatch": "Brij no savve chekim sapos olketa ditel blong kleim hem stret",
+            "network": "Wallet hem konek long rong netwok",
+            "pending": "Wan rikwest long wallet hem open finis",
+            "prompt": "Windo fo saen no savve open",
+            "reconnect": "Anlokem wallet blong iu, konek bak long sem akaont wea iu iusim fastaem an chekim transfer ia moa.",
+            "request": "Rikwest long brij hem fail",
+            "resolvePending": "Openem wallet an finisim o klosem rikwest wea weit yet. Chekim olketa transaksen long wallet bifoa iu traem gen.",
+            "restore": "Konek bak, then chekim histri blong brij an olketa transaksen long wallet bifoa iu traem gen.",
+            "reverted": "Netwok tekem bak olketa senis blong transaksen ia",
+            "source": "Netwok wea transfer stat long hem rejectim transaksen ia",
+            "support": "No sendem olketa token moa. Kontaktem olketa sapot an givim hash blong transaksen o rikwest.",
+            "switchNetwork": "Go long netwok wea showaot fo transfer ia an konek bak wallet blong iu.",
+            "unknown": "No eni ditel blong era hem stap long rekod",
+            "updateBrowser": "Openem Polkaswap long wan braosa wea iu apdeitim finis, an chekim histri blong brij bifoa iu traem gen.",
+            "wait": "Weit kasem taem brij garem spes moa, then chekim limit blong brij gen.",
+            "wallet": "Iu no savve iusim akaont fo saen distaem"
+        },
         "for": "luksavve",
         "networkInfo": {
             "amount": "hamas",
@@ -2239,6 +2545,19 @@
         "disclaimer": "wakaot raonem raonem luksavve luksavve raonem gohed falom luksavve raonem raonem.",
         "title": "gohed wakaot raonem gohed brausa seting"
     },
+    "burnActivity": {
+        "all": "evri luksavve raonem",
+        "campaignHistory": "Histri blong TONSWAP kempein",
+        "count": "gohed wakaot",
+        "coverage": "raonem raonem {from}–{to}",
+        "loading": "weit raonem gohed wakaot…",
+        "rewardsUnavailable": "praes wakaot wakaot luksavve falom stakaon stakaon raonem histri raonem falom.",
+        "scope": "wakaot",
+        "title": "raonem luksavve raonem",
+        "tonswap": "luksavve gohed falom",
+        "unavailable": "raonem gohed wakaot raonem stakaon.",
+        "xor": "luksavve raonem"
+    },
     "burnPage": {
         "confirmNexusRecovery": "Mekem tru · SORA Nexus",
         "copySoraNetworkTxHash": "kopi wakaot netwok stakaon falom",
@@ -2257,6 +2576,7 @@
             "backupInstruction": "stakaon searem luksavve raonem falom falom! Write these 24 English words exactly as shown, in order. Keep them private and offline. Anyone with these words can control this account.",
             "backupTitle": "24 · raonem",
             "campaignEnded": "wakaot wakaot akaon · SOLSWAP. The SOLSWAP burn campaign has ended. You can still copy this address, but you cannot use it for a burn here.",
+            "chooseTargetWallet": "Choose a wallet",
             "confirmDiscard": "raosem akaon",
             "continue": "Continue",
             "continueToAddress": "gohed raonem · wakaot wakaot akaon",
@@ -2265,6 +2585,7 @@
             "discard": "raosem akaon",
             "discardTitle": "raosem akaon?",
             "discardWarning": "aset gohed gohed! The words and address will be removed from this page. You cannot recover them here after closing.",
+            "fearlessWallet": "Fearless Wallet",
             "finish": "Finish backup",
             "formatWarning": "aset gohed gohed! Easy Wallets cannot restore this SORA Nexus account yet. Save all 24 words in order and the exact address. A wallet using another recovery method may show a different address. Assets sent here may be inaccessible until compatible recovery is available.",
             "generate": "Wakem SORA Nexus adres long Minamoto mainnet",
@@ -2275,7 +2596,11 @@
             "mismatch": "The words do not match. Check your paper backup and try again.",
             "recoveryWarningTitle": "Bifo iu wakem SORA Nexus adres long Minamoto mainnet",
             "showWords": "raonem",
+            "soraWallet": "SORA Wallet",
             "step": "gohed raonem {step}/3",
+            "targetWalletBackup": "Target wallet: {wallet}",
+            "targetWalletHelp": "Choose the wallet you plan to restore the 24 words in. Polkaswap cannot restore SORA Nexus accounts and has not confirmed that any wallet release can. Before you burn, restore the words in that wallet and check that it shows the exact address you saved. If it does not, do not burn to that address.",
+            "targetWalletLabel": "Target wallet",
             "title": "Wakem SORA Nexus adres long Minamoto mainnet",
             "useForBurn": "wakaot wakaot akaon · SOLSWAP",
             "verifyInstruction": "mekem tru raonem — Enter the three requested words from your written backup. This spot-check does not verify every word.",
@@ -2287,6 +2612,18 @@
         "nexusRecipientRecoveryCheck": "Mekem tru — I saved and checked this Nexus address and understand I need compatible software to access it.",
         "nexusRecipientRecoveryWarning": "aset gohed gohed! Burning XOR is irreversible. Confirm this exact SORA Nexus address matches your saved address; the address recorded in the transaction cannot be changed afterward. Easy Wallets cannot restore addresses created here yet.",
         "nexusRecipientWarning": "luksavve wakaot wakaot akaon raonem stakaon stakaon gohed raonem gohed transaksen.",
+        "nexusRecovery": {
+            "addressLabel": "Saved SORA Nexus recipient address",
+            "check": "Check address",
+            "clear": "Clear",
+            "failed": "The words and saved address do not match, or the backup is invalid. Check both and try again.",
+            "intro": "Enter the 24 words from this burn tool and the exact recipient you saved. This check runs on your device and does not upload or save your words. It checks the address only; balances and claims are separate.",
+            "legacy": "This address uses the earlier Polkaswap method. Polkaswap cannot restore it, and an ordinary 24-word wallet import gives a different account. Keep the words and this exact address. Do not use this address for new burns until a wallet you have tested can open it.",
+            "matched": "Your backup matches this SORA Nexus address.",
+            "phraseLabel": "24 recovery words (one space between words)",
+            "standard": "This address uses the standard SORA Nexus Minamoto method (BIP39 with SLIP-0010). Polkaswap cannot restore the account and has not confirmed that any wallet release can. Restore the words in your wallet and compare the full address before you rely on it.",
+            "title": "Check a saved burn address"
+        },
         "soraNetworkTxHashLabel": "wakaot netwok stakaon falom",
         "soraNexusXorLabel": "wakaot wakaot luksavve",
         "soraV3XorAmountTitle": "falom gohed {tokenSymbol} luksavve luksavve falom?",
@@ -2396,8 +2733,22 @@
                 "return": "Kambak long TS campaign",
                 "dismiss": "Klosem disfala gaed",
                 "receiptError": "No save daonlodim risit. Traem moa. Rekod blong token wea iu bonem hem no senis."
+            },
+            "burnMore": "gohed gohed",
+            "more": "falom gohed raonem",
+            "how": {
+                "enter": "stakaon gohed luksavve luksavve falom luksavve gohed wakaot falom gohed wakaot stakaon.",
+                "burn": "gohed gohed. gohed luksavve raonem gohed luksavve wakaot.",
+                "claim": "tekem luksavve wakaot gohed falom.raonem gohed wakaot falom gohed falom walet."
+            },
+            "steps": {
+                "sent": "falom",
+                "included": "gohed wakaot gohed",
+                "final": "stakaon",
+                "reserved": "wakaot stakaon"
             }
-        }
+        },
+        "sent": "gohed falom. luksavve luksavve apdeit falom gohed gohed raonem stakaon."
     },
     "buttons": {
         "chooseAToken": "gohed wakaot token",
@@ -2410,6 +2761,108 @@
     "cancelText": "Stap",
     "changeAccountText": "falom akaon",
     "changeNetworkText": "falom netwok gohed walet",
+    "chartStatistics": {
+        "above": "{hits} aot long {total} i hae winim {value}",
+        "analysis": "Lukluk gud long jat",
+        "anomalies": "Olketa namba wea difren tumas",
+        "anomalyHint": "Long {count} namba bifoa, tekem spes midolwan long kwata mak an tri-kwata mak, taemsem wetem namba wea iu chusim. Tekemaot ansa long kwata mak an adem long tri-kwata mak. Olketa dot aotsaed long tufala limit bae garem mak.",
+        "averageLine": "Muvin avarij blong 5 poen",
+        "beyondLimit": "Aotsaed long limit",
+        "change": "Jenis",
+        "closedHint": "Olketa taem long UTC wea finis nomoa i kaont. Sapos sam data i lus, taem fo kompeam i stat moa.",
+        "days": "{count} de",
+        "deviation": "Standad divieson",
+        "distribution": "Hao olketa namba spred",
+        "downShocks": "Big muv go daon",
+        "downside": "Pat blong olketa daon muv",
+        "downsideHint": "Evri laen i soem pat blong olketa daon muv insaed total blong olketa jenis wea iu skwearem. Sapos no eni jenis long datfala taem, no eni pat fo kaontim.",
+        "fees": "Olketa fi",
+        "fit": "Stret laen wea fitim data",
+        "fitHint": "R² i talem hamas long jenis blong olketa namba nao stret laen hem savve eksplenim.",
+        "fitted": "Namba long laen",
+        "flagged": "Olketa mak",
+        "highShift": "Muv moa",
+        "horizontal": "Laen i go akros",
+        "hours": "{count} aoa",
+        "insufficient": "No garem ful taem fo kompeam. Traem sotfala taem o narafala kaen namba.",
+        "joint": "Big muv tugeta",
+        "jointExpected": "Haomas wea yumi ting bae kam",
+        "jointHint": "Kompeam evri jenis wetem RMS blong hem bifoa. Kaontim nomoa olketa taem wea garem tufala RMS. Sapos sift hem plus, kompeam mek tu namba lelebet bihaen.",
+        "jointMissing": "Chusim tufala kaen namba wea garem data long sem taem bifoa an olketa haf taem wea long semsem.",
+        "lift": "Lift",
+        "liftHint": "Lift hem haomas big muv tugeta divaedim long haomas yumi ting bae kam sapos tufala i no dipen long tufala. Sapos hem winim 1, moa big muv tugeta i hapen winim wanem yumi ting.",
+        "limits": "Tufala limit",
+        "linearHint": "Pearson i mesarem hao tufala namba i go tugeta long stret laen, from −1 kasem +1.",
+        "linearScale": "Stret laen",
+        "linked": "Joenem olketa jat",
+        "linkHint": "Kompeam olketa namba long sem aoa o sem de long olketa difren jat.",
+        "logScale": "Log",
+        "logScaleHint": "Log skel i mekem olketa big jenis luk smol an kipim mak plus o maenas. Olketa namba an limit i stap long sem yunit olsem bifoa.",
+        "longestRuns": "Longfala ran tumas",
+        "lowerLimit": "Anda long",
+        "lowShift": "Muv les",
+        "madHint": "Z-skoa wea olketa stretem i kompeam namba distaem wetem {count} namba bifoa. Olketa skoa ova +3.5 o anda −3.5 garem mak. Sapos namba long midol blong olketa distans from medien hem zero, no eni skoa stap.",
+        "mean": "Avarij",
+        "median": "Namba long midol",
+        "modifiedZ": "Z-skoa wea olketa stretem",
+        "moveHint": "Olketa laen i soem saes blong muv hem hamas taem RMS bifoa. Olketa emti sekol i makem big muv taem RMS bifoa hem zero.",
+        "moveSize": "Saes blong muv",
+        "nextFlag": "Nekis namba wea difren tumas",
+        "noBaseline": "No inaf data bifoa",
+        "noWindow": "No eni ful taem wea namba long tufala jat i jenis. Traem sotfala taem o tufala narafala jat.",
+        "observations": "Olketa namba",
+        "observed": "Namba wea mifala lukim",
+        "offset": "Siftim taem",
+        "oneDay": "1 de",
+        "oneHour": "1 aoa",
+        "otherMoves": "Olketa nara muv",
+        "outside": "{hits} aot long {total} i stap aotsaed long {lower} – {upper}",
+        "p90": "Mek 90 pesentael",
+        "paired": "Olketa taem wea matim",
+        "pairMissing": "Chusim tufala jat wea yusim sem kaen taem an gat namba long semtaem thrifala taem o moa. Namba long tufala jat mas jenis.",
+        "pairNote": "Mifala kaontim nomoa olketa aoa o de long UTC wea finis finis an gat tufala namba. Taem tufala i muv tugeta, datwan no minim wan nao mekem narawan muv.",
+        "peak": "Haest",
+        "pearson": "Pearson r",
+        "perDay": "long wan de",
+        "perHour": "long wan aoa",
+        "phiHint": "φ i mesarem hao tufala saen blong big muv i go tugeta. Wei olketa muv long taem i no pruvim wan nao mekem narawan muv.",
+        "priorRms": "RMS bifoa",
+        "priorSigma": "σ bifoa",
+        "rank": "Ples",
+        "rankHint": "Spearman i kompeam oda blong olketa namba. Taem olketa namba i semsem, hem yusim avarij blong olketa ples blong olketa.",
+        "rankWindowsHint": "Evri laen i soem ples blong hao namba i muv taem iu kompeam wetem olketa nara haf taem wea long semsem insaed disfala taem. Namba wea semsem i garem sem ples.",
+        "recentSigma": "σ distaem",
+        "relationships": "Hao olketa namba i go tugeta",
+        "rmse": "Skwea rut blong avarij blong olketa mistek skwea",
+        "rolling": "Hao olketa namba i go tugeta taem i go",
+        "rollingHint": "Evri dot i kompeam {count} las haf taem, wetem haf taem blong datfala dot tu. Sapos sam namba i lus o namba i no jenis, mifala no savve kaontim hao tufala i go tugeta.",
+        "runHint": "Wan ran i kaontim olketa taem wea mak i go sem wei, wan bihaen narawan. Sapos σ bifoa hem zero, no eni reisio stap.",
+        "sameDirection": "Go sem wei",
+        "sampleNote": "Mifala i yusim olketa namba wea iu lukim nomoa. Evri namba i kaont semsem, nomata sapos taem blong hem no finis yet.",
+        "scatter": "Jat blong olketa dot",
+        "shiftHint": "Evri laen i soem hao {count} jenis wea kam bihaen wan anada i spred aot. Laen wea brekbrek i yusim haf taem bifoa. Sift i stat taem saes blong muv long wan haf taem i winim saes long narawan taemsem wetem namba wea iu chusim.",
+        "shifts": "Taem muv i jenis",
+        "shockHint": "Mifala skwearem {count} fas jenis, lukaotem avarij an tekem skwea rut blong hem (RMS). Sapos saes blong niu muv go ap o daon i winim RMS bifoa taemsem wetem namba wea iu chusim, mifala makem. Bihain skwea blong datfala muv i garem weit 1/{count}.",
+        "shocks": "Olketa big muv",
+        "shockShare": "Pat blong big muv",
+        "shockShareHint": "Olketa kala ba i soem pat blong wanwan grup insaed weitim avarij blong olketa skwea blong jenis distaem. Sapos sam data i lus, mifala stat moa.",
+        "sigmaRatio": "Reisio blong muv",
+        "slope": "Hao laen i go ap o daon",
+        "spearman": "Spearman ρ",
+        "strongest": "Olketa namba wea farawe tumas",
+        "trendHint": "Stret laen i soem hao olketa namba i muv long olketa taem wea matim. Seda long tufala saed blong laen i waed wan RMSE long wanwan saed.",
+        "trends": "Wei olketa namba i muv",
+        "upperLimit": "Antap long",
+        "upShocks": "Big muv go ap",
+        "variation": "Koefisient blong varieson",
+        "vertical": "Laen i go antap",
+        "volatility": "Haomas namba i muv",
+        "volatilityHint": "σ i talem hao olketa las {count} jenis i spred aot. Sapos namba i stat long zero, yumi no savve kaontim pesen blong jenis.",
+        "volatilityRank": "Pesentael blong hao namba i muv",
+        "volume": "Haomas olketa tred",
+        "window": "Taem fo kompeam",
+        "zScore": "Z-skoa"
+    },
     "closeText": "klos",
     "code": {
         "allowanceError": "falom luksavve wakaot wakaot wakaot brausa falom luksavve gohed gohed",
@@ -3142,6 +3595,7 @@
     "networkFeeText": "netwok fi",
     "networkFeeTooltipText": "netwok fi raonem wakaot luksavve falom {Sora} gohed gohed wakaot wakaot falom.",
     "networkStatisticsText": "netwok namba",
+    "networkVerifiedDays": "Olketa de long rekod wea mifala bin sekem",
     "newAccountsText": "falom raonem",
     "nextText": "gohed",
     "noDataText": "luksavve raonem",
@@ -3472,6 +3926,7 @@
         "Explore/Tokens": "stakaon",
         "ForAgents": "luksavve raonem",
         "OrderBook": "falom",
+        "PointSystemWrapper": "@:rewards.PointSystemWrapper",
         "Polkamarkt": "stakaon",
         "Pool": "pul",
         "Rewards": "Praes",
@@ -3489,6 +3944,7 @@
     "pairIsNotCreated": "token stakaon gohed raonem",
     "points": {
         "accountsText": "{amount} raonem",
+        "activityGuide": "luksavve wakaot",
         "bridgeVolume": "brij raonem",
         "complete": "luksavve | luksavve",
         "currently": "falom",
@@ -3510,6 +3966,7 @@
             "titleProgress": "falom",
             "titleTask": "lok luksavve gohed falom luksavve"
         },
+        "historyRequirement": "akaon luksavve wakaot wakaot luksavve falom akaon histri.",
         "kensetsuVolumeRepaid": {
             "descriptionTask": "wakaot wakaot gohed wakaot raonem luksavve wakaot falom",
             "titleProgress": "falom raonem",
@@ -3545,6 +4002,7 @@
             "titleProgress": "gohed",
             "titleTask": "wakem gohed luksavve"
         },
+        "personalUnavailable": "luksavve luksavve wakaot wakaot falom stakaon stakaon luksavve akaon histri falom gohed falom.",
         "progress": "wakaot",
         "referralRewards": {
             "descriptionTask": "stakaon raonem luksavve gohed gohed luksavve",
@@ -3695,7 +4153,11 @@
             "subtitle": "{count} wakaot gohed gohed gohed luksavve",
             "title": "wakaot",
             "trending": "luksavve",
-            "viewMarket": "gohed maket"
+            "viewMarket": "gohed maket",
+            "all": "maket wakaot",
+            "onlyOpen": "stakaon wakaot falom gohed.",
+            "closesAround": "raonem {date}",
+            "closed": "raonem wakaot"
         },
         "metrics": {
             "closeBlock": "klos gohed",
@@ -3736,7 +4198,7 @@
         "share": {
             "copied": "raonem",
             "copySummary": "kopi falom",
-            "downloadPng": "raonem wakaot",
+            "downloadPng": "Daonlodem PNG",
             "imageCopied": "wakaot raonem. gohed gohed stakaon wakaot luksavve stakaon.",
             "imageDownloaded": "wakaot luksavve. gohed gohed gohed wakaot luksavve stakaon.",
             "imageFailed": "wakaot luksavve wakaot wakaot. wakaot raonem gohed.",
@@ -3744,10 +4206,11 @@
             "kicker": "maket stakaon",
             "native": "searem",
             "preparing": "stakaon wakaot...",
-            "shareImage": "searem gohed",
+            "shareImage": "Searem piksa",
+            "telegram": "Searem link long Telegram",
             "title": "searem raonem maket",
             "tradeLink": "falom falom",
-            "x": "stakaon"
+            "x": "Searem link long X"
         },
         "sparkline": {
             "ariaLabel": "wakaot {yes} wakaot luksavve {no} wakaot histri",
@@ -3817,11 +4280,30 @@
             },
             "walletNo": "luksavve luksavve",
             "walletYes": "luksavve wakaot",
-            "yourShares": "luksavve stakaon"
+            "yourShares": "luksavve stakaon",
+            "pricePerShare": "{price} luksavve",
+            "ifRight": "gohed {outcome} raonem",
+            "ifRightNote": "falom. gohed raonem luksavve.",
+            "getKusd": "gohed {symbol}",
+            "reportInstead": "falom raonem wakaot? gohed"
         },
         "units": {
             "bytes": "wakaot",
             "shares": "stakaon"
+        },
+        "how": {
+            "choose": "gohed falom stakaon.",
+            "pick": "gohed {yes} luksavve {no}, raonem {symbol}. stakaon gohed raonem luksavve.",
+            "paid": "wakaot falom, raonem stakaon {symbol} gohed maket.",
+            "title": "falom gohed raonem"
+        },
+        "future": {
+            "caption": "stakaon falom gohed. {count} / 100 raonem {outcome}.",
+            "unknown": "luksavve wakaot gohed falom.",
+            "pick": "gohed {outcome}"
+        },
+        "history": {
+            "title": "falom raonem"
         }
     },
     "pool": {
@@ -4118,15 +4600,15 @@
     },
     "soraStaking": {
         "actions": {
-            "claim": "tekem praes",
-            "confirm": "mekem tru putim olketa token",
-            "more": "putim gohed",
-            "remove": "raosem putim",
-            "withdraw": "tekaot"
+            "claim": "Tekem praes",
+            "confirm": "Konfam staking",
+            "more": "Putim moa",
+            "remove": "Raosem long staking",
+            "withdraw": "Tekaot"
         },
         "allWithdrawsDialog": {
-            "information": "gohed luksavve gohed stakaon, falom raonem wakaot gohed 7-raonem stakaon luksavve. stakaon raonem luksavve, luksavve stakaon stakaon gohed gohed luksavve luksavve luksavve luksavve walet. luksavve gohed luksavve gohed luksavve wakaot luksavve raonem luksavve stakaon.",
-            "title": "stakaon wakaot"
+            "information": "Taem fo weit hem finis, tekaot {XOR} blong iu fo putim bak long walet blong iu.",
+            "title": "Taem fo tekaot olketa token"
         },
         "claimRewardsDialog": {
             "checkRewards": "falom praes luksavve raonem wakaot raonem",
@@ -4137,23 +4619,27 @@
             "controllerAccount": "stakaon akaon"
         },
         "info": {
-            "minimumStake": "raonem putim",
+            "minimumStake": "Smolfala amaont fo staking",
             "nominators": "falom",
             "rewarded": "stakaon",
             "rewardToken": "praes token",
-            "selectedValidators": "gohed luksavve",
+            "selectedValidators": "Olketa validator iu chusim",
             "stakingBalance": "putim olketa token balans",
             "totalLiquidityStaked": "total likwiditi stakaon",
-            "unstaking": "stakaon",
-            "unstakingPeriod": "stakaon luksavve",
+            "unstaking": "Weit fo tekaot",
+            "unstakingPeriod": "Taem fo weit",
             "validators": "luksavve"
         },
         "newStake": {
-            "title": "falom putim olketa token"
+            "title": "Statim staking"
         },
         "overview": {
-            "description": "putim {XOR} stakaon gohed {Sora} netwok raonem wakaot luksavve luksavve raonem transaksen wakaot falom {VAL} token praes.",
-            "title": "{Sora} putim olketa token"
+            "description": "Chusim olketa validator an putim {XOR} long staking fo kasem praes long {VAL}.",
+            "disconnected": "Akaon no konek",
+            "empty": "No eni {XOR} long staking",
+            "ready": "Redi fo tekaot",
+            "title": "Staking long {Sora} v2",
+            "unavailable": "No savve lukim balans blong staking"
         },
         "pendingRewardsDialog": {
             "information": "luksavve raonem gohed praes wakaot 2-5 wakaot. raonem, luksavve falom raonem raonem wakaot wakaot, gohed luksavve praes falom klos luksavve stakaon, gohed luksavve stakaon raonem gohed fi.",
@@ -4243,15 +4729,15 @@
             "return": "raonem",
             "search": "faenem...",
             "selectAll": "jusum evri",
-            "staked": "stakaon",
+            "staked": "Long staking",
             "stakedTooltip": "total luksavve stakaon falom raonem raonem, wakaot gohed raonem falom putim wakaot wakaot putim"
         },
         "withdraw": {
             "beingWithdrawn": "wakaot falom",
             "countdownLeft": "gohed",
-            "nextWithdrawal": "gohed wakaot",
-            "seeAll": "gohed evri",
-            "withdrawable": "falom"
+            "nextWithdrawal": "Neks taem fo tekaot",
+            "seeAll": "Lukim evriwan",
+            "withdrawable": "Redi fo tekaot"
         },
         "withdrawDialog": {
             "showAllWithdraws": "gohed evri wakaot",
@@ -4263,6 +4749,7 @@
     "swap": {
         "confirmSwap": "mekem tru senis",
         "errorFetching": "rong falom gohed raonem",
+        "fiatValueChange": "Haomas valiu long mani i chenj",
         "insufficientAmount": "gohed {tokenSymbol} hamas",
         "insufficientLiquidity": "gohed likwiditi",
         "liquidityProviderFee": "likwiditi luksavve fi",
@@ -4279,7 +4766,9 @@
     },
     "swapText": "Senis",
     "tokens": {
-        "assetId": "aset wakaot"
+        "assetId": "aset wakaot",
+        "assetOrder": "Olketa token blong netwok falom ID blong aset fastaem, den olketa nara token falom simbol",
+        "rowOrderHint": "Namba blong olketa laen i falom oda wea iu chusim distaem. Chusim # fo soem olketa token blong netwok falom ID blong aset fastaem, den olketa nara token falom simbol."
     },
     "tooltips": {
         "accounts": "raonem falom falom falom gohed wakaot luksavve aset gohed gohed netwok. gohed akaon raonem falom falom wakaot wakaot gohed adres wakaot wakaot wakaot wakaot gohed raonem gohed luksavve luksavve raonem wakaot wakaot stakaon aset.",
@@ -4292,6 +4781,17 @@
         "tvl": "{TVL} luksavve luksavve total gohed stakaon. gohed wakaot stakaon stakaon gohed gohed wakaot gohed gohed stakaon raonem.",
         "velocity": "token gohed raonem gohed gohed luksavve raonem token wakaot raonem wakaot luksavve (falom) gohed gohed. gohed raonem gohed stakaon luksavve gohed wakaot wakaot likwiditi.",
         "volume": "raonem luksavve luksavve gohed total hamas luksavve aset gohed falom falom stakaon luksavve luksavve gohed gohed netwok stakaon wakaot raonem luksavve luksavve gohed. gohed raonem raonem gohed falom falom luksavve gohed gohed likwiditi wakaot gohed wakaot luksavve gohed netwok."
+    },
+    "tradeChart": {
+        "avgBuy": "Avarej baem",
+        "avgClose": "Avarej klos",
+        "avgSell": "Avarej salem",
+        "buy": "Baem",
+        "closeHint": "Avarej blong olketa klos praes wea iu lukim.",
+        "entry": "Stat praes",
+        "mySwaps": "Olketa senis blo mi",
+        "scope": "Stat praes hem praes wea iu baem fastaem insaed long las 100 senis blo iu wea olketa rekodem for tufala token ia. Avarej praes for baem an salem hem depend long hamas token iu senisim.",
+        "sell": "Salem"
     },
     "transaction": {
         "amount": "falom",
@@ -4712,28 +5212,35 @@
             "reserved": "gohed falom luksavve stakaon netwok raonem",
             "convert": "gohed gohed luksavve raonem",
             "bridge": "wakaot stakaon hamas luksavve gohed brij",
+            "bridgeEth": "gohed falom luksavve wakaot",
             "details": "gohed gohed fi wakaot",
             "provider": "raonem luksavve wakaot stakaon gohed gohed raonem gohed",
             "conversionGas": "raonem wakaot stakaon",
             "bridgeGas": "stakaon gohed wakaot brij wakaot stakaon",
+            "bridgeEthGas": "brij gohed wakaot stakaon",
             "conversionFee": "raonem luksavve fi",
             "bridgeFee": "luksavve stakaon brij fi",
             "nativeSwapFee": "wakaot senis fi stakaon raonem luksavve wakaot",
             "nativeTsFees": "wakaot senis wakaot gohed wakaot stakaon raonem luksavve wakaot",
+            "priceImpact": "praes falom luksavve gohed senis gohed wakaot",
             "existing": "luksavve walet gohed, stakaon raonem raonem gohed",
             "reserveExplanation": "netwok luksavve gohed gohed fi raonem falom wakaot raonem. raonem falom raonem gohed luksavve gohed; raonem stakaon wakaot gohed luksavve gohed luksavve gohed balans. stakaon luksavve raonem gohed luksavve wakaot walet.",
             "bridgeExplanation": "gohed gohed stakaon stakaon gohed raonem luksavve luksavve stakaon fi. wakaot gohed wakaot gohed wakaot falom stakaon gohed; brij stakaon wakaot stakaon wakaot falom falom.",
+            "bridgeEthExplanation": "gohed gohed gohed luksavve wakaot raonem luksavve luksavve brij fi. raonem wakaot wakaot raonem stakaon gohed; brij stakaon falom falom.",
             "limits": "raonem falom stakaon stakaon 30 gohed. raonem wakaot, gohed stakaon luksavve falom wakaot stakaon walet gohed stakaon raonem. raonem wakaot falom raonem raonem stakaon, stakaon stakaon wakaot wakaot stakaon gohed wakaot falom gohed gohed transaksen; raonem raonem gohed falom wakaot raonem stakaon.",
             "refresh": "luksavve gohed gohed falom",
             "errors": {
                 "wallet": "konekem gohed gohed wakaot wakaot wakaot raonem gohed falom, gohed luksavve raonem falom.",
                 "budget": "raonem raonem gohed wakaot gohed gohed falom gohed stakaon gohed stakaon raonem wakaot brij raonem. raonem gohed hamas gohed stakaon.",
+                "budgetEth": "raonem raonem gohed wakaot gohed gohed falom gohed stakaon gohed stakaon brij wakaot. raonem gohed hamas gohed stakaon.",
                 "provider": "gohed raonem luksavve wakaot gohed falom raonem gohed raonem gohed. luksavve luksavve raonem gohed hamas gohed stakaon.",
                 "gas": "gohed wakaot netwok raonem falom stakaon. luksavve gohed stakaon.",
                 "simulation": "falom wakaot gohed falom raonem raonem luksavve luksavve akaon. luksavve gohed stakaon; luksavve transaksen wakaot falom.",
                 "bridge": "gohed stakaon stakaon brij luksavve raonem gohed gohed falom raonem stakaon. luksavve gohed stakaon.",
+                "bridgeEth": "gohed gohed brij luksavve wakaot luksavve raonem gohed gohed falom raonem stakaon. luksavve gohed stakaon.",
                 "conversion": "gohed gohed luksavve stakaon raonem gohed falom gohed falom wakaot gohed 5% falom gohed. luksavve gohed stakaon.",
                 "liquidity": "gohed stakaon stakaon gohed falom wakaot gohed wakaot luksavve likwiditi wakaot fi falom. raonem gohed hamas luksavve luksavve gohed stakaon.",
+                "liquidityEth": "gohed gohed gohed gohed wakaot gohed falom wakaot gohed luksavve likwiditi wakaot fi falom. raonem gohed hamas luksavve luksavve gohed stakaon.",
                 "expired": "raonem gohed falom luksavve. luksavve gohed stakaon."
             },
             "netXor": "stakaon luksavve stakaon wakaot",
@@ -4986,7 +5493,7 @@
         "walletsDescription": "luksavve luksavve stakaon gohed wakaot gohed raonem wakaot walet. wakaot raonem luksavve gohed wakaot wakaot luksavve luksavve falom.",
         "claimWallet": "wakaot stakaon walet",
         "createClaimWallet": "wakem luksavve konekem luksavve wakaot walet",
-        "swapDescription": "luksavve stakaon hamas raonem raonem gohed. raonem gohed wakaot falom wakaot netwok fi luksavve kasem luksavve gohed luksavve wakaot walet.",
+        "swapDescription": "luksavve {asset} hamas raonem raonem gohed. raonem gohed wakaot falom wakaot netwok fi luksavve kasem luksavve gohed luksavve wakaot walet.",
         "initialEstimate": "raonem stakaon · falom gohed gohed senis",
         "receivingNotice": "luksavve raonem stakaon luksavve luksavve wakaot walet. luksavve falom wakaot, salem go luksavve gohed gohed stakaon gohed senis raonem luksavve.",
         "receivedTitle": "luksavve luksavve",
@@ -4998,7 +5505,7 @@
         "swapReceived": "senis luksavve. luksavve wakaot luksavve wakaot luksavve wakaot walet.",
         "existingXor": "gohed luksavve luksavve gohed raonem walet",
         "routes": {
-            "card": "raonem → gohed gohed wakaot → stakaon → gohed luksavve wakaot → luksavve gohed luksavve walet. stakaon wakaot wakaot wakaot raonem. wakaot falom luksavve, stakaon wakaot, luksavve wakaot stakaon wakaot.",
+            "card": "raonem → gohed gohed wakaot → gohed luksavve wakaot → senis gohed luksavve luksavve gohed luksavve walet. luksavve raonem raonem wakaot wakaot walet: wakaot gohed wakaot walet gohed raonem gohed wakaot gohed gohed luksavve wakaot luksavve luksavve. wakaot falom luksavve, stakaon wakaot, luksavve wakaot stakaon wakaot.",
             "ethereum": "gohed luksavve falom gohed wakaot falom → stakaon → gohed luksavve wakaot → luksavve gohed luksavve walet. luksavve wakaot stakaon raonem raonem. wakaot gohed luksavve netwok wakaot.",
             "ton": "wakaot gohed falom wakaot gohed gohed gohed-falom senis. falom gohed gohed → gohed gohed wakaot luksavve falom → stakaon → gohed luksavve wakaot → luksavve gohed luksavve walet. gohed luksavve gohed gohed gohed gohed wakaot raonem luksavve. wakaot gohed wakaot gohed luksavve netwok wakaot.",
             "sora": "stakaon gohed luksavve wakaot walet → senis luksavve luksavve. gohed stakaon raonem luksavve gohed wakaot senis fi."
@@ -5014,6 +5521,7 @@
             "xorBudget": "luksavve raonem gohed luksavve wakaot walet",
             "cardEth": "wakaot falom luksavve {eth} gohed stakaon. wakaot falom gohed luksavve wakaot; falom gohed gohed wakaot stakaon raonem gohed stakaon luksavve hamas.",
             "method": "raonem raonem gohed stakaon gohed, falom wakaot 30 gohed. luksavve stakaon wakaot wakaot raonem wakaot slipis stakaon. luksavve wakaot, wakaot wakaot wakaot falom falom gohed gohed stakaon raonem.",
+            "impact": "gohed {asset} → luksavve praes falom: {impact}%. gohed gohed raonem {limit}%.",
             "notice": "raonem rod wakaot luksavve gohed wakaot falom. raonem wakaot transaksen gohed gohed.",
             "reason": {
                 "fees-insufficient": "raonem hamas wakaot gohed gohed raonem luksavve stakaon gohed senis fi. wakaot wakaot gohed hamas.",
@@ -5025,7 +5533,8 @@
             "allowed": "raonem stakaon raonem gohed falom gohed wakaot stakaon raonem luksavve stakaon gohed stakaon senis fi. wakaot wakaot wakaot falom falom.",
             "feeReserve": "stakaon senis fi: {fees} luksavve. wakaot raonem hamas: {spendable} luksavve.",
             "feesUnavailable": "wakaot luksavve gohed gohed senis fi raonem wakaot falom.",
-            "feesInsufficient": "raonem hamas wakaot gohed gohed raonem luksavve stakaon gohed senis fi. raonem gohed stakaon hamas wakaot falom falom; gohed gohed luksavve wakaot wakaot gohed 5% falom gohed."
+            "feesInsufficient": "raonem hamas wakaot gohed gohed raonem luksavve stakaon gohed senis fi. raonem gohed stakaon hamas wakaot falom falom; gohed gohed luksavve wakaot wakaot gohed 15% falom gohed.",
+            "blocked": "gohed praes falom luksavve 15%. wakaot wakaot raonem hamas luksavve gohed luksavve gohed likwiditi."
         },
         "resumeTitle": "luksavve raonem luksavve",
         "resumeDescription": "raonem luksavve luksavve wakaot gohed luksavve raonem gohed gohed raonem. gohed transaksen wakaot luksavve gohed.",
@@ -5054,16 +5563,19 @@
             "noPrice": "falom wakaot gohed falom wakaot praes falom falom. wakaot falom gohed wakaot raonem.",
             "otherWays": "stakaon raonem luksavve raonem:",
             "steps": {
-                "card": "raonem wakaot raonem gohed wakaot. wakaot wakaot gohed luksavve luksavve wakaot walet.",
+                "card": "raonem wakaot raonem gohed wakaot. wakaot wakaot gohed luksavve wakaot gohed walet gohed raonem gohed.",
                 "convert": "gohed luksavve wakaot walet, gohed gohed senis luksavve stakaon wakaot gohed gohed luksavve wakaot.",
+                "sendCard": "gohed gohed wakaot gohed gohed luksavve wakaot luksavve luksavve.",
                 "swap": "gohed luksavve wakaot walet, gohed gohed senis luksavve luksavve. luksavve luksavve raonem gohed gohed walet.",
                 "ton": "gohed luksavve falom raonem gohed luksavve wakaot gohed gohed luksavve’wakaot wakaot.",
                 "transfer": "gohed luksavve wakaot walet, gohed gohed gohed luksavve luksavve stakaon luksavve wakaot.",
+                "walletsCard": "konekem wakaot wakaot walet. luksavve falom wakem falom gohed gohed gohed raonem. luksavve gohed’falom raonem gohed wakaot walet.",
                 "walletsEthereum": "konekem gohed wakaot walet, gohed gohed, wakaot wakaot wakaot walet. luksavve falom wakem wakaot wakaot walet gohed gohed gohed raonem.",
                 "walletSora": "konekem luksavve wakaot walet.",
                 "walletsTon": "konekem luksavve gohed, wakaot wakaot wakaot raonem."
             },
             "stepsNote": "luksavve raonem falom stakaon luksavve gohed gohed. falom falom wakaot falom gohed raonem wakaot.",
+            "stepsNoteCard": "luksavve raonem raonem stakaon luksavve raonem gohed wakaot. falom falom wakaot falom gohed raonem wakaot.",
             "ton": "falom gohed gohed (3 raonem)",
             "tooBig": "stakaon gohed luksavve gohed wakaot maket falom falom. gohed gohed luksavve falom raonem gohed gohed raonem gohed {amount}.",
             "tooBigUnknown": "stakaon gohed luksavve gohed wakaot maket falom falom. wakaot wakaot raonem hamas.",
@@ -5075,10 +5587,116 @@
         },
         "card": {
             "copy": "kopi luksavve wakaot adres:",
-            "description": "raonem wakaot raonem gohed wakaot. wakaot wakaot gohed luksavve luksavve wakaot walet, wakaot gohed gohed wakaot gohed gohed stakaon luksavve.",
+            "description": "raonem wakaot raonem gohed wakaot. wakaot wakaot gohed luksavve gohed wakaot adres gohed, wakaot gohed gohed wakaot gohed gohed stakaon luksavve.",
             "open": "kopi adres wakaot falom wakaot",
             "paste": "falom wakaot. falom gohed raonem luksavve wakaot walet adres, gohed raonem falom. luksavve gohed gohed luksavve wakaot adres.",
             "return": "gohed stakaon gohed wakaot, gohed falom gohed luksavve raonem gohed."
+        },
+        "run": {
+            "done": "luksavve raonem gohed luksavve wakaot walet.",
+            "failures": {
+                "bridge": "gohed gohed luksavve wakaot gohed. wakaot falom.",
+                "liquidity": "gohed luksavve maket gohed wakaot gohed gohed raonem hamas falom falom. wakaot falom stakaon.",
+                "vault": "gohed wakaot walet wakaot gohed raonem brausa wakaot gohed gohed luksavve. stakaon gohed raonem raonem luksavve wakaot.",
+                "wallet": "gohed wakaot walet wakaot gohed gohed luksavve. wakaot falom."
+            },
+            "notSaved": "raonem brausa wakaot gohed gohed gohed gohed gohed gohed wakaot walet. gohed raonem luksavve wakaot gohed luksavve raonem.",
+            "ownMode": "luksavve wakaot walet raonem luksavve luksavve mekem tru gohed wakaot raonem.",
+            "ownWallet": "gohed raonem falom wakaot walet falom",
+            "retry": "wakaot falom",
+            "savedFunds": "gohed falom gohed walet stakaon raonem {amount}.",
+            "steps": {
+                "arrive": {
+                    "detail": "gohed brij wakaot wakaot raonem wakaot.",
+                    "title": "{asset} raonem gohed wakaot"
+                },
+                "pay": {
+                    "detail": "falom gohed hamas gohed, gohed raonem gohed wakaot.",
+                    "title": "raonem wakaot raonem"
+                },
+                "receive": {
+                    "detail": "wakaot luksavve wakaot. raonem wakaot raonem wakaot falom wakaot, falom gohed.",
+                    "detailSaved": "wakaot luksavve wakaot. raonem wakaot raonem wakaot falom wakaot, falom gohed. luksavve falom klos raonem gohed; gohed wakaot stakaon falom luksavve falom gohed.",
+                    "title": "wakaot wakaot gohed"
+                },
+                "send": {
+                    "detail": "raonem gohed raonem gohed gohed.",
+                    "detailOwn": "mekem tru gohed gohed gohed luksavve wakaot walet.",
+                    "title": "salem go {asset} luksavve wakaot"
+                },
+                "swap": {
+                    "detail": "mekem tru gohed senis gohed gohed luksavve wakaot walet.",
+                    "title": "senis {asset} luksavve luksavve"
+                }
+            },
+            "temporaryMode": "wakaot gohed walet gohed raonem gohed stakaon gohed gohed wakaot raonem gohed wakaot wakaot luksavve luksavve.",
+            "title": "luksavve wakaot",
+            "useSaved": "gohed falom gohed",
+            "wallet": "wakaot walet",
+            "walletNote": "raonem luksavve gohed wakaot gohed wakaot walet gohed raonem gohed, stakaon luksavve raonem raonem wakaot wakaot walet."
         }
+    },
+    "temporaryWallet": {
+        "active": "gohed walet gohed raonem gohed",
+        "address": "walet adres",
+        "backupText": "raonem walet raonem raonem gohed raonem brausa gohed. luksavve gohed gohed wakaot gohed luksavve raonem gohed wakaot, gohed 12 wakaot falom gohed raonem wakaot luksavve falom gohed gohed.",
+        "backupTitle": "gohed luksavve luksavve wakaot",
+        "cancel": "Stap",
+        "close": "klos gohed walet",
+        "closeConfirm": "klos gohed wakaot",
+        "closeWarning": "raonem walet stakaon raonem {amount}. falom gohed luksavve wakaot, gohed raonem raonem falom falom luksavve klos gohed.",
+        "closeWarningUnknown": "gohed balans wakaot gohed gohed wakaot. luksavve raonem raonem gohed gohed raonem walet, luksavve raonem gohed luksavve wakaot luksavve falom gohed gohed.",
+        "confirmSaved": "luksavve wakaot gohed luksavve wakaot.",
+        "connectFailed": "gohed gohed walet wakaot gohed konekem. wakaot falom.",
+        "copied": "raonem",
+        "copyPhrase": "kopi wakaot",
+        "create": "falom wakaot gohed walet",
+        "download": "raonem raonem wakaot falom",
+        "file": {
+            "created": "raonem",
+            "help": "luksavve falom raonem walet stakaon, karem insaed gohed luksavve wakaot stakaon gohed wakaot walet wakaot gohed raonem gohed, luksavve gohed stakaon wakaot gohed walet gohed gohed raonem raonem luksavve gohed.",
+            "path": "luksavve gohed",
+            "title": "raonem gohed wakaot walet"
+        },
+        "hidePhrase": "falom luksavve wakaot",
+        "invalidPhrase": "gohed wakaot falom gohed wakaot raonem luksavve wakaot. falom gohed falom wakaot gohed stakaon.",
+        "keepOpen": "wakaot gohed falom",
+        "keepPageOpen": "luksavve falom raonem wakaot gohed walet. wakaot raonem gohed falom stakaon luksavve gohed luksavve wakaot raonem falom. luksavve gohed gohed wakaot, stakaon gohed walet falom raonem luksavve wakaot.",
+        "leftover": "falom gohed raonem wakaot gohed stakaon stakaon netwok wakaot. gohed raonem gohed raonem walet. luksavve gohed gohed stakaon, karem insaed gohed luksavve wakaot stakaon raonem wakaot walet wakaot.",
+        "offerText": "gohed raonem gohed gohed raonem gohed wakaot wakaot stakaon luksavve klos gohed gohed. wakaot wakaot luksavve gohed luksavve gohed, wakaot luksavve gohed gohed gohed raonem falom.",
+        "offerTitle": "luksavve wakaot walet? gohed wakaot gohed falom",
+        "openTitle": "luksavve gohed walet raonem stakaon falom",
+        "phrase": "luksavve wakaot",
+        "privateWarning": "falom falom gohed wakaot falom gohed gohed raonem gohed raonem walet. luksavve gohed searem raonem.",
+        "request": {
+            "allowBridge": "gohed gohed wakaot brij gohed {amount} stakaon",
+            "allowBridgeAll": "gohed gohed wakaot brij gohed raonem hamas luksavve stakaon raonem raonem walet",
+            "approve": "gohed",
+            "bridge": "salem go {amount} stakaon luksavve wakaot",
+            "bridgeEth": "salem go {amount} gohed luksavve wakaot",
+            "contract": "stakaon wakaot stakaon",
+            "convert": "senis {amount} gohed luksavve gohed gohed {minimum} stakaon",
+            "fee": "netwok fi",
+            "feeIncreased": "netwok wakaot falom wakaot. falom gohed falom fi, gohed gohed falom.",
+            "feeValue": "gohed {estimate} gohed, gohed gohed {max} gohed",
+            "from": "raonem",
+            "note": "luksavve raonem falom stakaon luksavve gohed.",
+            "otherSoraAccount": "raonem wakaot akaon raonem gohed gohed falom konek luksavve raonem. gohed raonem luksavve luksavve gohed luksavve salem go luksavve gohed.",
+            "reject": "wakaot",
+            "send": "salem go {amount} gohed",
+            "sending": "falom…",
+            "soraAccount": "wakaot akaon",
+            "title": "gohed walet",
+            "to": "luksavve",
+            "value": "gohed falom"
+        },
+        "restore": "stakaon wakaot gohed walet",
+        "restoreAction": "stakaon walet",
+        "restoreText": "stakaon gohed luksavve wakaot luksavve wakaot gohed walet luksavve gohed gohed raonem gohed.",
+        "restoreTitle": "stakaon wakaot gohed walet",
+        "restoreWarning": "luksavve gohed stakaon gohed luksavve wakaot luksavve luksavve gohed walet falom.",
+        "showPhrase": "gohed luksavve wakaot",
+        "use": "gohed raonem walet",
+        "useAgain": "gohed gohed falom"
     }
 }

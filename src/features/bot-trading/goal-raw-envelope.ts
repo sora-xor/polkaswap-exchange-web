@@ -4,6 +4,11 @@ import { u8aToHex } from '@polkadot/util';
 
 const MAX_BYTES = 32 * 1024 * 1024;
 const SHA = /^[0-9a-f]{64}$/;
+// A full Node replay hashes multi-megabyte schema bytes on every mark. Vite removes this branch on the client.
+const nativeHash =
+  import.meta.env?.SSR !== false && typeof window === 'undefined' && globalThis.process?.release?.name === 'node'
+    ? globalThis.process.getBuiltinModule?.('node:crypto').hash
+    : undefined;
 export interface GoalRawEnvelopeBinding {
   name: string;
   requestSha256: string;
@@ -67,10 +72,11 @@ const bytesOf = (value: unknown): Uint8Array => {
   check(bytes.length <= MAX_BYTES, 'size');
   return bytes;
 };
-/** Browser SHA-256 of bounded exact bytes; no JSON normalization or origin claim. */
+/** SHA-256 of a fresh bounded snapshot, using the browser implementation outside Node. */
 export function goalRawBytesSha256(value: Uint8Array): string {
   check(value instanceof Uint8Array && value.byteLength <= MAX_BYTES, 'bytes');
-  return u8aToHex(sha256AsU8a(new Uint8Array(value))).slice(2);
+  const bytes = new Uint8Array(value);
+  return nativeHash ? nativeHash('sha256', bytes, 'hex') : u8aToHex(sha256AsU8a(bytes)).slice(2);
 }
 /** Match the original store's sorted-key value digest while rejecting executable or unbounded inputs. */
 export function goalRawEvidenceDigest(value: unknown): string {

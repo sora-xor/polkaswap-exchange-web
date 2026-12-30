@@ -1,0 +1,25 @@
+cases 0 1:
+{"case":0,"arm":"life414","check":"redraw","identicalOrders":14,"changedLater":false}
+{"case":0,"arm":"life414","check":"reserves","identicalDecisions":3,"changedLater":true}
+{"case":0,"arm":"life414","check":"delays","identicalDecisions":3,"changedLater":true}
+{"case":0,"arm":"life414","check":"haircut","identicalDecisions":11,"changedLater":true}
+{"case":0,"arm":"life126","check":"redraw","identicalOrders":36,"changedLater":false}
+{"case":0,"arm":"life126","check":"reserves","identicalDecisions":12,"changedLater":true}
+{"case":0,"arm":"life126","check":"delays","identicalDecisions":12,"changedLater":true}
+{"case":0,"arm":"life126","check":"haircut","identicalDecisions":11,"changedLater":true}
+{"case":1,"arm":"life414","check":"redraw","identicalOrders":8,"changedLater":false}
+{"case":1,"arm":"life414","check":"reserves","identicalDecisions":8,"changedLater":false}
+{"case":1,"arm":"life414","check":"delays","identicalDecisions":1,"changedLater":true}
+{"case":1,"arm":"life414","check":"haircut","identicalDecisions":11,"changedLater":true}
+{"case":1,"arm":"life126","check":"redraw","identicalOrders":26,"changedLater":false}
+{"case":1,"arm":"life126","check":"reserves","identicalDecisions":38,"changedLater":true}
+{"case":1,"arm":"life126","check":"delays","identicalDecisions":38,"changedLater":true}
+{"case":1,"arm":"life126","check":"haircut","identicalDecisions":11,"changedLater":true}
+
+cases 0 1 46, stopped:
+smart-unwind-review-ZTiWCl/scripts/bots/smart-lifetime-causality.ts:139
+            identicalDecisions: samePast(base, swapped, first.startMs, Math.min(...first.traces.map((t) => t.due))),
+                                                              ^
+
+TypeError: Cannot read properties of undefined (reading 'startMs')
+    at <anonymous> (smart-unwind-review-ZTiWCl/scripts/bots/smart-lifetime-causality.ts:139:63)

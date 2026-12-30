@@ -37,11 +37,11 @@ async function fixture(
   roots.push(baseDirectory);
   let wall = H + 2000;
   vi.spyOn(Date, 'now').mockImplementation(() => wall++);
-  if (mode === 'monotonic') {
-    let realElapsedNs = 0n;
-    // Each local interval is below its timeout, while the original context genuinely expires.
-    vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => (realElapsedNs += 100_000_000n));
-  }
+  // Advance the synthetic observation clock on requests, independently of host disk latency.
+  // At 200 ms each, 28 pool, quote and fee requests exceed the original five-second window.
+  let elapsedNs = 0n;
+  const requestNs = mode === 'monotonic' ? 200_000_000n : 1_000_000n;
+  vi.spyOn(process.hrtime, 'bigint').mockImplementation(() => elapsedNs);
   const synthetic = createAccumulationEvidenceFixture(H + 1000);
   const identity = { ...synthetic.identity, blockHash: hash(100) };
   const keys = createHistoricalExecutionPoolCodec(identity).storageKeys();
@@ -114,6 +114,7 @@ async function fixture(
   });
   vi.stubGlobal('fetch', ambient);
   const fetcher: typeof globalThis.fetch = vi.fn(async (url, init) => {
+    elapsedNs += requestNs;
     expect(init?.redirect).toBe('error');
     expect(init?.credentials).toBe('omit');
     const body = String(init?.body);
@@ -210,6 +211,8 @@ describe('preregistered prospective capture orchestration', () => {
     expect(packet.contextRpc.at(-1).requestBody).toBe(f.calls.find((v) => v.method === 'state_queryStorageAt')?.body);
     expect((await fs.readdir(result.directory)).filter((name) => name.startsWith('bootstrap-rpc-'))).toHaveLength(32);
     expect((await fs.readdir(result.directory)).filter((name) => name.startsWith('quote-rpc-'))).toHaveLength(56);
+    const clocks = JSON.parse(await fs.readFile(path.join(result.directory, 'observation-clocks.json'), 'utf8'));
+    expect(clocks.decisionElapsedNs).toBe('28000000');
     await expect(prepared.collect()).rejects.toThrow('already-attempted');
   });
 
@@ -268,7 +271,7 @@ describe('preregistered prospective capture orchestration', () => {
     await expect(prepared.collect()).rejects.toThrow('already-attempted');
   });
 
-  it('rejects real elapsed context expiry even when wall receipts alone still appear fresh', async () => {
+  it('rejects monotonic context expiry even when wall receipts alone still appear fresh', async () => {
     const f = await fixture('monotonic');
     const prepared = await prepareAccumulationCapture(f.options);
     f.setNow(H + 2100);
@@ -282,6 +285,7 @@ describe('preregistered prospective capture orchestration', () => {
     ).toBe(true);
     const clocks = JSON.parse(await fs.readFile(path.join(result.directory, 'observation-clocks.json'), 'utf8'));
     expect(BigInt(clocks.decisionElapsedNs)).toBeGreaterThanOrEqual(5_000_000_000n);
+    expect(clocks.decisionElapsedNs).toBe('5600000000');
     expect(JSON.parse(await fs.readFile(path.join(result.directory, 'failure.json'), 'utf8')).reason).toBe(
       'capture-failed-decision-clock'
     );

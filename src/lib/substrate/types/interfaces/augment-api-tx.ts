@@ -443,10 +443,7 @@ declare module '@polkadot/api-base/types/submittable' {
             | string
             | Uint8Array,
           keyOwnerProof:
-            | SpSessionMembershipProof
-            | { session?: any; trieNodes?: any; validatorCount?: any }
-            | string
-            | Uint8Array
+            SpSessionMembershipProof | { session?: any; trieNodes?: any; validatorCount?: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [SpConsensusSlotsEquivocationProof, SpSessionMembershipProof]
       >;
@@ -468,10 +465,7 @@ declare module '@polkadot/api-base/types/submittable' {
             | string
             | Uint8Array,
           keyOwnerProof:
-            | SpSessionMembershipProof
-            | { session?: any; trieNodes?: any; validatorCount?: any }
-            | string
-            | Uint8Array
+            SpSessionMembershipProof | { session?: any; trieNodes?: any; validatorCount?: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [SpConsensusSlotsEquivocationProof, SpSessionMembershipProof]
       >;
@@ -581,10 +575,7 @@ declare module '@polkadot/api-base/types/submittable' {
       setDynamicFeeParameters: AugmentedSubmittable<
         (
           feeParameters:
-            | BandFeeCalculationParameters
-            | { decay?: any; minFee?: any; deviation?: any }
-            | string
-            | Uint8Array
+            BandFeeCalculationParameters | { decay?: any; minFee?: any; deviation?: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [BandFeeCalculationParameters]
       >;
@@ -621,10 +612,7 @@ declare module '@polkadot/api-base/types/submittable' {
             | number
             | Uint8Array,
           commitment:
-            | SpBeefyCommitment
-            | { payload?: any; blockNumber?: any; validatorSetId?: any }
-            | string
-            | Uint8Array,
+            SpBeefyCommitment | { payload?: any; blockNumber?: any; validatorSetId?: any } | string | Uint8Array,
           validatorProof:
             | BridgeCommonBeefyTypesValidatorProof
             | {
@@ -746,12 +734,7 @@ declare module '@polkadot/api-base/types/submittable' {
             | Uint8Array,
           commitment: BridgeTypesGenericCommitment | { Sub: any } | { EVM: any } | { TON: any } | string | Uint8Array,
           proof:
-            | FramenodeRuntimeMultiProof
-            | { Beefy: any }
-            | { Multisig: any }
-            | { EVMMultisig: any }
-            | string
-            | Uint8Array
+            FramenodeRuntimeMultiProof | { Beefy: any } | { Multisig: any } | { EVMMultisig: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [BridgeTypesGenericNetworkId, BridgeTypesGenericCommitment, FramenodeRuntimeMultiProof]
       >;
@@ -1793,12 +1776,7 @@ declare module '@polkadot/api-base/types/submittable' {
       externalPropose: AugmentedSubmittable<
         (
           proposal:
-            | FrameSupportPreimagesBounded
-            | { Legacy: any }
-            | { Inline: any }
-            | { Lookup: any }
-            | string
-            | Uint8Array
+            FrameSupportPreimagesBounded | { Legacy: any } | { Inline: any } | { Lookup: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [FrameSupportPreimagesBounded]
       >;
@@ -1818,12 +1796,7 @@ declare module '@polkadot/api-base/types/submittable' {
       externalProposeDefault: AugmentedSubmittable<
         (
           proposal:
-            | FrameSupportPreimagesBounded
-            | { Legacy: any }
-            | { Inline: any }
-            | { Lookup: any }
-            | string
-            | Uint8Array
+            FrameSupportPreimagesBounded | { Legacy: any } | { Inline: any } | { Lookup: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [FrameSupportPreimagesBounded]
       >;
@@ -1843,12 +1816,7 @@ declare module '@polkadot/api-base/types/submittable' {
       externalProposeMajority: AugmentedSubmittable<
         (
           proposal:
-            | FrameSupportPreimagesBounded
-            | { Legacy: any }
-            | { Inline: any }
-            | { Lookup: any }
-            | string
-            | Uint8Array
+            FrameSupportPreimagesBounded | { Legacy: any } | { Inline: any } | { Lookup: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [FrameSupportPreimagesBounded]
       >;
@@ -1892,12 +1860,7 @@ declare module '@polkadot/api-base/types/submittable' {
       propose: AugmentedSubmittable<
         (
           proposal:
-            | FrameSupportPreimagesBounded
-            | { Legacy: any }
-            | { Inline: any }
-            | { Lookup: any }
-            | string
-            | Uint8Array,
+            FrameSupportPreimagesBounded | { Legacy: any } | { Inline: any } | { Lookup: any } | string | Uint8Array,
           value: Compact<u128> | AnyNumber | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [FrameSupportPreimagesBounded, Compact<u128>]
@@ -2459,11 +2422,7 @@ declare module '@polkadot/api-base/types/submittable' {
       importIncomingRequest: AugmentedSubmittable<
         (
           loadIncomingRequest:
-            | EthBridgeRequestsLoadIncomingRequest
-            | { Transaction: any }
-            | { Meta: any }
-            | string
-            | Uint8Array,
+            EthBridgeRequestsLoadIncomingRequest | { Transaction: any } | { Meta: any } | string | Uint8Array,
           incomingRequestResult:
             | Result<EthBridgeRequestsIncomingRequest, SpRuntimeDispatchError>
             | { Ok: any }
@@ -2872,15 +2831,9 @@ declare module '@polkadot/api-base/types/submittable' {
       reportEquivocation: AugmentedSubmittable<
         (
           equivocationProof:
-            | SpFinalityGrandpaEquivocationProof
-            | { setId?: any; equivocation?: any }
-            | string
-            | Uint8Array,
+            SpFinalityGrandpaEquivocationProof | { setId?: any; equivocation?: any } | string | Uint8Array,
           keyOwnerProof:
-            | SpSessionMembershipProof
-            | { session?: any; trieNodes?: any; validatorCount?: any }
-            | string
-            | Uint8Array
+            SpSessionMembershipProof | { session?: any; trieNodes?: any; validatorCount?: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [SpFinalityGrandpaEquivocationProof, SpSessionMembershipProof]
       >;
@@ -2898,15 +2851,9 @@ declare module '@polkadot/api-base/types/submittable' {
       reportEquivocationUnsigned: AugmentedSubmittable<
         (
           equivocationProof:
-            | SpFinalityGrandpaEquivocationProof
-            | { setId?: any; equivocation?: any }
-            | string
-            | Uint8Array,
+            SpFinalityGrandpaEquivocationProof | { setId?: any; equivocation?: any } | string | Uint8Array,
           keyOwnerProof:
-            | SpSessionMembershipProof
-            | { session?: any; trieNodes?: any; validatorCount?: any }
-            | string
-            | Uint8Array
+            SpSessionMembershipProof | { session?: any; trieNodes?: any; validatorCount?: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [SpFinalityGrandpaEquivocationProof, SpSessionMembershipProof]
       >;
@@ -3579,10 +3526,7 @@ declare module '@polkadot/api-base/types/submittable' {
       registerStablecoin: AugmentedSubmittable<
         (
           newStablecoinParameters:
-            | KensetsuStablecoinParameters
-            | { pegAsset?: any; minimalStabilityFeeAccrue?: any }
-            | string
-            | Uint8Array
+            KensetsuStablecoinParameters | { pegAsset?: any; minimalStabilityFeeAccrue?: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [KensetsuStablecoinParameters]
       >;
@@ -3944,12 +3888,7 @@ declare module '@polkadot/api-base/types/submittable' {
                 | Uint8Array
               )[],
           filterMode:
-            | CommonPrimitivesFilterMode
-            | 'Disabled'
-            | 'ForbidSelected'
-            | 'AllowSelected'
-            | number
-            | Uint8Array,
+            CommonPrimitivesFilterMode | 'Disabled' | 'ForbidSelected' | 'AllowSelected' | number | Uint8Array,
           additionalData: Option<Bytes> | null | Uint8Array | Bytes | string
         ) => SubmittableExtrinsic<ApiType>,
         [
@@ -3994,12 +3933,7 @@ declare module '@polkadot/api-base/types/submittable' {
                 | Uint8Array
               )[],
           filterMode:
-            | CommonPrimitivesFilterMode
-            | 'Disabled'
-            | 'ForbidSelected'
-            | 'AllowSelected'
-            | number
-            | Uint8Array,
+            CommonPrimitivesFilterMode | 'Disabled' | 'ForbidSelected' | 'AllowSelected' | number | Uint8Array,
           additionalData: Option<Bytes> | null | Uint8Array | Bytes | string
         ) => SubmittableExtrinsic<ApiType>,
         [
@@ -4683,11 +4617,7 @@ declare module '@polkadot/api-base/types/submittable' {
         (
           messageId: H256 | string | Uint8Array,
           transferStatus:
-            | BridgeTypesSubstrateXcmAppTransferStatus
-            | 'Success'
-            | 'XCMTransferError'
-            | number
-            | Uint8Array
+            BridgeTypesSubstrateXcmAppTransferStatus | 'Success' | 'XCMTransferError' | number | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [H256, BridgeTypesSubstrateXcmAppTransferStatus]
       >;
@@ -5066,12 +4996,7 @@ declare module '@polkadot/api-base/types/submittable' {
         (
           assetPerXor: QaToolsPalletToolsPriceToolsAssetPrices | { buy?: any; sell?: any } | string | Uint8Array,
           assetId:
-            | QaToolsInputAssetId
-            | { McbcReference: any }
-            | { XstReference: any }
-            | { Other: any }
-            | string
-            | Uint8Array
+            QaToolsInputAssetId | { McbcReference: any } | { XstReference: any } | { Other: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [QaToolsPalletToolsPriceToolsAssetPrices, QaToolsInputAssetId]
       >;
@@ -5726,47 +5651,17 @@ declare module '@polkadot/api-base/types/submittable' {
       setStakingConfigs: AugmentedSubmittable<
         (
           minNominatorBond:
-            | PalletStakingPalletConfigOpU128
-            | { Noop: any }
-            | { Set: any }
-            | { Remove: any }
-            | string
-            | Uint8Array,
+            PalletStakingPalletConfigOpU128 | { Noop: any } | { Set: any } | { Remove: any } | string | Uint8Array,
           minValidatorBond:
-            | PalletStakingPalletConfigOpU128
-            | { Noop: any }
-            | { Set: any }
-            | { Remove: any }
-            | string
-            | Uint8Array,
+            PalletStakingPalletConfigOpU128 | { Noop: any } | { Set: any } | { Remove: any } | string | Uint8Array,
           maxNominatorCount:
-            | PalletStakingPalletConfigOpU32
-            | { Noop: any }
-            | { Set: any }
-            | { Remove: any }
-            | string
-            | Uint8Array,
+            PalletStakingPalletConfigOpU32 | { Noop: any } | { Set: any } | { Remove: any } | string | Uint8Array,
           maxValidatorCount:
-            | PalletStakingPalletConfigOpU32
-            | { Noop: any }
-            | { Set: any }
-            | { Remove: any }
-            | string
-            | Uint8Array,
+            PalletStakingPalletConfigOpU32 | { Noop: any } | { Set: any } | { Remove: any } | string | Uint8Array,
           chillThreshold:
-            | PalletStakingPalletConfigOpPercent
-            | { Noop: any }
-            | { Set: any }
-            | { Remove: any }
-            | string
-            | Uint8Array,
+            PalletStakingPalletConfigOpPercent | { Noop: any } | { Set: any } | { Remove: any } | string | Uint8Array,
           minCommission:
-            | PalletStakingPalletConfigOpPerbill
-            | { Noop: any }
-            | { Set: any }
-            | { Remove: any }
-            | string
-            | Uint8Array
+            PalletStakingPalletConfigOpPerbill | { Noop: any } | { Set: any } | { Remove: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [
           PalletStakingPalletConfigOpU128,
@@ -6016,12 +5911,7 @@ declare module '@polkadot/api-base/types/submittable' {
             | Uint8Array,
           commitment: BridgeTypesGenericCommitment | { Sub: any } | { EVM: any } | { TON: any } | string | Uint8Array,
           proof:
-            | FramenodeRuntimeMultiProof
-            | { Beefy: any }
-            | { Multisig: any }
-            | { EVMMultisig: any }
-            | string
-            | Uint8Array
+            FramenodeRuntimeMultiProof | { Beefy: any } | { Multisig: any } | { EVMMultisig: any } | string | Uint8Array
         ) => SubmittableExtrinsic<ApiType>,
         [BridgeTypesSubNetworkId, BridgeTypesGenericCommitment, FramenodeRuntimeMultiProof]
       >;
@@ -6685,8 +6575,7 @@ declare module '@polkadot/api-base/types/submittable' {
             | Vec<ITuple<[CommonPrimitivesAssetId32, u128]>>
             | [CommonPrimitivesAssetId32 | { code?: any } | string | Uint8Array, u128 | AnyNumber | Uint8Array][],
           contributions:
-            | Vec<ITuple<[AccountId32, u128]>>
-            | [AccountId32 | string | Uint8Array, u128 | AnyNumber | Uint8Array][]
+            Vec<ITuple<[AccountId32, u128]>> | [AccountId32 | string | Uint8Array, u128 | AnyNumber | Uint8Array][]
         ) => SubmittableExtrinsic<ApiType>,
         [Bytes, u32, u32, Vec<ITuple<[CommonPrimitivesAssetId32, u128]>>, Vec<ITuple<[AccountId32, u128]>>]
       >;
@@ -6789,12 +6678,7 @@ declare module '@polkadot/api-base/types/submittable' {
         (
           call: Call | IMethod | string | Uint8Array,
           assetId:
-            | Option<CommonPrimitivesAssetId32>
-            | null
-            | Uint8Array
-            | CommonPrimitivesAssetId32
-            | { code?: any }
-            | string
+            Option<CommonPrimitivesAssetId32> | null | Uint8Array | CommonPrimitivesAssetId32 | { code?: any } | string
         ) => SubmittableExtrinsic<ApiType>,
         [Call, Option<CommonPrimitivesAssetId32>]
       >;

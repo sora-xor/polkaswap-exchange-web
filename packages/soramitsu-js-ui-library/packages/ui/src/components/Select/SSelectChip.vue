@@ -19,8 +19,15 @@ const emit = defineEmits<(event: 'click:delete') => void>()
       {{ label }}
     </span>
 
-    <button class="flex-shrink-0 ml-4px" tabindex="-1" @click.stop="emit('click:delete')">
-      <IconClose width="16" height="16" />
+    <button
+      class="flex-shrink-0 ml-4px"
+      tabindex="-1"
+      @click.stop="emit('click:delete')"
+    >
+      <IconClose
+        width="16"
+        height="16"
+      />
     </button>
   </span>
 </template>

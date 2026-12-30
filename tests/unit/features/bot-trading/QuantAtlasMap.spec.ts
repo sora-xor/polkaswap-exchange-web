@@ -80,9 +80,92 @@ function render(atlas: QuantAtlasMarket | null = ATLAS) {
   });
 }
 
+const advanced = '[data-testid="strategy-advanced"]';
+const pinnedRule = '[data-testid="quant-atlas-pinned"]';
+const familyButton = '[data-testid="strategy-family-reversion"]';
+const indexControl = '[data-testid="strategy-index"]';
+
 describe('QuantAtlasMap', () => {
-  it('packs every tested strategy into seven dimensions and marks robust and used ones', () => {
+  it('keeps the board range independent of a pinned rule and the advanced axes', async () => {
     const wrapper = render();
+    await wrapper.setProps({ highlight: { label: '0%', rows: [1] } });
+    await wrapper.get(familyButton).trigger('click');
+    expect(wrapper.get(pinnedRule).text()).toContain('bots.quant.atlas.used');
+    await wrapper.get(advanced).trigger('click');
+    expect(wrapper.getComponent(ParallelStub).props('rows')).toBe(2);
+    expect(wrapper.getComponent(ParallelStub).props('current')).toBe(0);
+    wrapper.vm.showGraph();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get(advanced).attributes('aria-pressed')).toBe('false');
+    expect(wrapper.get('[data-testid="strategy-highlight"]').text()).toContain('0%');
+    await wrapper.get('[data-testid="strategy-clear-highlight"]').trigger('click');
+    expect(wrapper.emitted('clearHighlight')).toEqual([[]]);
+    await wrapper.setProps({ highlight: null });
+    expect(wrapper.find('[data-testid="strategy-highlight"]').exists()).toBe(false);
+    expect(wrapper.get(pinnedRule).text()).toContain('bots.quant.atlas.used');
+    wrapper.unmount();
+  });
+
+  it('opens with the relationship graph and pins the same candidate as Advanced', async () => {
+    const wrapper = render();
+    expect(wrapper.findComponent(ParallelStub).exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('bots.quant.atlas.caption');
+    expect(wrapper.get('[data-testid="strategy-graph"]').attributes('aria-label')).toBe('Strategies tested');
+    await wrapper.get('[data-testid="strategy-family-guarded"]').trigger('click');
+    expect(wrapper.get(pinnedRule).text()).toContain('bots.quant.atlas.rejected');
+    expect(wrapper.find(indexControl).exists()).toBe(false);
+    await wrapper.get(advanced).trigger('click');
+    expect(wrapper.getComponent(ParallelStub).props('current')).toBe(1);
+    await wrapper.get(advanced).trigger('click');
+    await wrapper.get('[data-testid="strategy-family-guarded"]').trigger('click');
+    expect(wrapper.find(pinnedRule).exists()).toBe(false);
+  });
+
+  it('chooses a used rule before other passed and rejected rules', async () => {
+    const used = ATLAS.entries[0];
+    const rejected = { ...used, id: 'reversion:24/15/-5:2', amount: '2', robust: false, selected: false };
+    const passed = { ...used, id: 'reversion:48/15/10:2', amount: '2', selected: false };
+    const wrapper = render({ ...ATLAS, entries: [rejected, ATLAS.entries[1], passed, used] });
+    const group = wrapper.get(familyButton);
+    await group.trigger('click');
+    expect(group.attributes('aria-expanded')).toBe('true');
+    expect(wrapper.get(pinnedRule).text()).toContain('bots.quant.atlas.used');
+    expect(wrapper.get(indexControl).attributes('aria-valuetext')).toBe('1 / 3');
+    const [previous, next] = wrapper.findAll('.scrub button');
+    expect(previous.attributes('disabled')).toBeDefined();
+    await next.trigger('click');
+    expect(wrapper.get(pinnedRule).text()).toContain('bots.quant.atlas.passed');
+    const to = JSON.parse(wrapper.get('[data-testid="quant-atlas-studio"]').attributes('data-to')!);
+    expect(decodeStudioLink(to.query.studio)?.state.values.amount).toBe(2);
+    await previous.trigger('click');
+    expect(wrapper.get(pinnedRule).text()).toContain('bots.quant.atlas.used');
+    await wrapper.get(indexControl).setValue('2');
+    expect(wrapper.get(pinnedRule).text()).toContain('bots.quant.atlas.rejected');
+    expect(wrapper.get(indexControl).attributes('aria-valuetext')).toBe('3 / 3');
+    expect(next.attributes('disabled')).toBeDefined();
+    await wrapper.get(advanced).trigger('click');
+    expect(wrapper.getComponent(ParallelStub).props('current')).toBe(0);
+    await wrapper.get(advanced).trigger('click');
+    expect(wrapper.get(indexControl).attributes('aria-valuetext')).toBe('3 / 3');
+    await wrapper.get(familyButton).trigger('click');
+    expect(wrapper.find(pinnedRule).exists()).toBe(false);
+  });
+
+  it('handles a single family without passing checks, refreshed history and absent data', async () => {
+    const wrapper = render({ ...ATLAS, entries: [ATLAS.entries[1]] });
+    await wrapper.get('.family').trigger('click');
+    expect(wrapper.get(pinnedRule).text()).toContain('bots.quant.atlas.rejected');
+    await wrapper.setProps({ atlas: ATLAS });
+    expect(wrapper.find(pinnedRule).exists()).toBe(false);
+    await wrapper.setProps({ atlas: { ...ATLAS, entries: [] } });
+    expect(wrapper.find('[data-testid="strategy-graph"]').exists()).toBe(false);
+    expect(wrapper.find(advanced).exists()).toBe(false);
+    expect(render(null).findComponent(ParallelStub).exists()).toBe(false);
+  });
+
+  it('packs every tested strategy into seven dimensions and marks robust and used ones in Advanced', async () => {
+    const wrapper = render();
+    await wrapper.get(advanced).trigger('click');
     const parallel = wrapper.getComponent(ParallelStub);
     expect(parallel.props('columns')).toEqual(['family', 'amount', 'trades', 'holding', 'maxDrop', 'first', 'second']);
     expect(parallel.props('rows')).toBe(2);
@@ -104,11 +187,11 @@ describe('QuantAtlasMap', () => {
     ]);
     expect(axes[0].categories?.map((category) => category.label)).toContain('bots.quant.families.guarded');
     expect(axes.find((axis) => axis.key === 'maxDrop')?.invert).toBe(true);
-    expect(render(null).getComponent(ParallelStub).props('rows')).toBe(0);
   });
 
-  it('explains a hovered line with its rules in words and whether it passed', () => {
+  it('explains a hovered line with its rules in words and whether it passed', async () => {
     const wrapper = render();
+    await wrapper.get(advanced).trigger('click');
     const tip = wrapper.get('[data-testid="parallel"]').text();
     expect(tip).toContain('bots.quant.families.guarded');
     expect(tip).toContain('bots.quant.rule.deviationBelow {"window":168,"value":"-40"}');
@@ -128,7 +211,8 @@ describe('QuantAtlasMap', () => {
 
   it('pins a clicked line, links it to the Strategy Studio and unpins on a second click or market change', async () => {
     const wrapper = render();
-    expect(wrapper.text()).toContain('bots.quant.atlas.pick');
+    await wrapper.get(advanced).trigger('click');
+    expect(wrapper.text()).toContain('bots.quant.atlas.caption');
     const parallel = wrapper.getComponent(ParallelStub);
     parallel.vm.$emit('select', 0);
     await wrapper.vm.$nextTick();

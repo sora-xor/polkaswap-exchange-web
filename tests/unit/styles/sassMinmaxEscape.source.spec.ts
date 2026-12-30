@@ -26,9 +26,16 @@ function sassCalls(css: string): string {
 describe('Sass minmax() escapes in grid templates', () => {
   it.each([
     'src/features/misc/pages/ForAgentsPage.vue',
+    'src/features/swap/components/widgets/Transactions.vue',
     'src/features/rewards/pages/PointSystemV2Page.vue',
     'src/features/polkamarkt/components/CreateMarketDialog.vue',
     'src/features/polkamarkt/components/PricingCurvePositionChart.vue',
+    'src/features/polkamarkt/components/FutureSightHero.vue',
+    'src/features/polkamarkt/components/MarketDetail.vue',
+    'src/features/polkamarkt/components/MarketList.vue',
+    'src/features/polkamarkt/components/MyPositionsPanel.vue',
+    'src/features/polkamarkt/components/TradeTicket.vue',
+    'src/features/polkamarkt/pages/PolkamarktPage.vue',
   ])('%s escapes every CSS grid minmax() so the global Sass minmax() cannot mangle it', async (file) => {
     const blocks = sassBlocks(await readFile(path.join(repoRoot, file), 'utf8'));
     expect(blocks.length).toBeGreaterThan(0);

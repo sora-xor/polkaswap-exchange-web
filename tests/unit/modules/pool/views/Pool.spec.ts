@@ -1,13 +1,24 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { computed, defineComponent, h, ref } from 'vue';
-import { XOR } from '@sora-substrate/sdk/build/assets/consts';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { useNumberFormatter } from '@/composables/useNumberFormatter';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loginState = ref(false);
 const connectSpy = vi.fn();
 const setDataFromLiquidity = vi.fn().mockResolvedValue(undefined);
 const setAddressesToRemove = vi.fn();
+const position = {
+  address: 'pool-addr-1',
+  firstAddress: 'addr-1',
+  secondAddress: 'addr-2',
+  firstBalance: '1000000000000000000',
+  secondBalance: '2000000000000000000',
+  poolShare: '12.5',
+  decimals: 18,
+  decimals2: 18,
+};
 const assetLookup: Record<string, any> = {};
 const poolStoreMock = {
   accountLiquidity: [] as Array<any>,
@@ -45,7 +56,7 @@ vi.mock('@/composables/useTranslation', () => ({
 vi.mock('@/composables/useFormattedAmount', () => ({
   __esModule: true,
   useFormattedAmount: () => ({
-    formatCodecNumber: (value: string) => `formatted-${value}`,
+    formatCodecNumber: useNumberFormatter().formatCodecNumber,
     formatStringValue: (value: string) => `formatted-${value}`,
     getFiatAmountByCodecString: () => '10',
   }),
@@ -83,19 +94,10 @@ vi.mock('@/components/shared/PairTokenLogo.vue', () => ({
   },
 }));
 
-vi.mock('@/modules/pool/components/AddLiquidity/Dialog.vue', () => ({
-  __esModule: true,
+vi.mock('@/modules/pool/components/LiquidityDialog.vue', () => ({
   default: {
-    name: 'AddLiquidityDialogStub',
-    template: '<div class="add-dialog-stub" />',
-  },
-}));
-
-vi.mock('@/modules/pool/components/RemoveLiquidity/Dialog.vue', () => ({
-  __esModule: true,
-  default: {
-    name: 'RemoveLiquidityDialogStub',
-    template: '<div class="remove-dialog-stub" />',
+    props: ['mode', 'visible'],
+    template: '<div v-if="visible" :data-dialog="mode" />',
   },
 }));
 
@@ -171,12 +173,6 @@ const mountPoolView = () =>
           props: ['size'],
           template: '<div class="pair-logo-stub" :data-size="size" />',
         },
-        'add-liquidity-dialog': {
-          template: '<div class="add-dialog-stub" />',
-        },
-        'remove-liquidity-dialog': {
-          template: '<div class="remove-dialog-stub" />',
-        },
         's-button': SButtonStub,
         SButton: SButtonStub,
         's-collapse': CollapseStub,
@@ -244,22 +240,14 @@ describe('Pool.vue', () => {
     expect(wrapper.find('.pool-info-container--empty').exists()).toBe(true);
     expect(wrapper.text()).toContain('pool.liquidityNotFound');
     expect(wrapper.find('[data-test-name="addLiquidity"]').text()).toContain('pool.addLiquidity');
+    await wrapper.get('[data-test-name="addLiquidity"]').trigger('click');
+    expect(setDataFromLiquidity).toHaveBeenCalledWith({ firstAddress: '', secondAddress: '' });
+    expect(wrapper.get('[data-dialog]').attributes('data-dialog')).toBe('add');
   });
 
   it('renders pool row pair icons with the larger readable size', async () => {
     loginState.value = true;
-    poolStoreMock.accountLiquidity = [
-      {
-        address: 'pool-addr-1',
-        firstAddress: 'addr-1',
-        secondAddress: 'addr-2',
-        firstBalance: '1000000000000000000',
-        secondBalance: '2000000000000000000',
-        poolShare: '12.5',
-        decimals: 18,
-        decimals2: 18,
-      },
-    ];
+    poolStoreMock.accountLiquidity = [position];
 
     const wrapper = mountPoolView();
     await flushPromises();
@@ -267,54 +255,57 @@ describe('Pool.vue', () => {
     expect(wrapper.find('.pair-logo-stub').attributes('data-size')).toBe('medium');
   });
 
-  it('triggers add and remove actions for existing liquidity', async () => {
+  it('renders amounts using each underlying token precision even when the LP token has 18 decimals', () => {
     loginState.value = true;
-    const wrapper = mountPoolView();
-    await flushPromises();
-
-    const vm = wrapper.vm as any;
-    const item = {
-      firstAsset: { address: 'addr-1' },
-      secondAsset: { address: 'addr-2' },
-    } as any;
-
-    vm.handleAddLiquidity(item);
-    expect(setDataFromLiquidity).toHaveBeenCalledWith({ firstAddress: 'addr-1', secondAddress: 'addr-2' });
-
-    vm.handleRemoveLiquidity(item);
-    expect(setAddressesToRemove).toHaveBeenCalledWith({ firstAddress: 'addr-1', secondAddress: 'addr-2' });
-
-    vm.handleAddLiquidity();
-    expect(setDataFromLiquidity).toHaveBeenCalledWith({ firstAddress: '', secondAddress: '' });
-  });
-
-  it('renders liquidity rows even when a pool asset is missing from the asset registry', async () => {
-    loginState.value = true;
-    delete assetLookup['addr-unknown'];
-    poolStoreMock.accountLiquidity = [
-      {
-        address: 'pool-1',
-        firstAddress: XOR.address,
-        secondAddress: 'addr-unknown',
-        firstBalance: '100',
-        secondBalance: '200',
-        symbol: 'POOLXYK',
-        decimals: 18,
-        decimals2: 18,
-        balance: '10',
-        name: 'Pool XYK Token',
-        poolShare: '25',
-        reserveA: '1000',
-        reserveB: '2000',
-        totalSupply: '5000',
-      },
-    ];
+    assetLookup['addr-1'].decimals = 12;
+    assetLookup['addr-2'].decimals = 6;
+    poolStoreMock.accountLiquidity = [{ ...position, firstBalance: '1500000000000', secondBalance: '2250000' }];
 
     const wrapper = mountPoolView();
-    await flushPromises();
-
-    expect(wrapper.find('.pool-info-container--empty').exists()).toBe(false);
-    expect(wrapper.find('.collapse-item-stub').exists()).toBe(true);
-    expect(wrapper.text()).toContain('XOR-unknownAssetText');
+    const rows = wrapper.findAll('.info-line-stub');
+    expect(rows[0].attributes('value')).toBe('1.5');
+    expect(rows[1].attributes('value')).toBe('2.25');
   });
+
+  it.each([
+    ['add', setDataFromLiquidity],
+    ['remove', setAddressesToRemove],
+  ] as const)('opens only the %s dialog with the selected liquidity pair', async (mode, prepare) => {
+    loginState.value = true;
+    poolStoreMock.accountLiquidity = [position];
+    const wrapper = mountPoolView();
+    await wrapper.get(`.pool-info-buttons [data-test-name="${mode}Liquidity"]`).trigger('click');
+    expect(prepare).toHaveBeenCalledExactlyOnceWith({ firstAddress: 'addr-1', secondAddress: 'addr-2' });
+    expect(wrapper.findAll('[data-dialog]')).toHaveLength(1);
+    expect(wrapper.get('[data-dialog]').attributes('data-dialog')).toBe(mode);
+  });
+
+  it.each([
+    [18, 0, '200', '200'],
+    [6, undefined, '2250000', '2.25'],
+    [undefined, undefined, '2250000000000000000', '2.25'],
+  ] as const)(
+    'renders a missing asset with pool precisions %s and %s',
+    async (decimals, decimals2, secondBalance, expected) => {
+      loginState.value = true;
+      poolStoreMock.accountLiquidity = [
+        {
+          ...position,
+          firstAddress: XOR.address,
+          secondAddress: 'addr-unknown',
+          secondBalance,
+          decimals,
+          decimals2,
+        },
+      ];
+
+      const wrapper = mountPoolView();
+      await flushPromises();
+
+      expect(wrapper.find('.pool-info-container--empty').exists()).toBe(false);
+      expect(wrapper.find('.collapse-item-stub').exists()).toBe(true);
+      expect(wrapper.text()).toContain('XOR-unknownAssetText');
+      expect(wrapper.findAll('.info-line-stub')[1].attributes('value')).toBe(expected);
+    }
+  );
 });

@@ -35,6 +35,17 @@ describe('useRowSelect', () => {
     expect(Array.from(clearSelection.selectedRows)).toEqual([]);
   });
 
+  it('treats a reactive row and its original as one selection', () => {
+    const row = { id: 'a' };
+    const data = ref([row]);
+    const selection = useRowSelect(data, { selectOnIndeterminate: true });
+    selection.toggleAllSelection(null);
+    selection.toggleRowSelection(row, true);
+    expect(selection.selectedRows.size).toBe(1);
+    selection.toggleRowSelection(data.value[0]);
+    expect(selection.selectedRows.size).toBe(0);
+  });
+
   it('toggles individual rows and respects explicit false values', () => {
     const rows = [{ id: 'a' }, { id: 'b' }];
     const selection = useRowSelect(ref(rows), { selectOnIndeterminate: false });

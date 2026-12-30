@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import {
   snapToGrid,
   type StudioRecipe,
@@ -81,6 +81,7 @@ import {
   type StudioSeries,
 } from '@/features/bot-trading/quant-studio';
 import { cssColor, readProbe, type Rgb } from './studio-colors';
+import { beginCanvasFrame, useStudioCanvas } from './useStudioCanvas';
 import type { SignalChartLabels } from './studio-types';
 
 defineOptions({ name: 'QuantSignalChart' });
@@ -126,8 +127,6 @@ const GAP = 12;
 const REVEAL_MS = 900;
 const PLAY_MS = 8_000;
 
-const stage = ref<HTMLElement | null>(null);
-const canvas = ref<HTMLCanvasElement | null>(null);
 const probeInk = ref<HTMLElement | null>(null);
 const probeMuted = ref<HTMLElement | null>(null);
 const probeBuy = ref<HTMLElement | null>(null);
@@ -135,7 +134,6 @@ const probeSell = ref<HTMLElement | null>(null);
 const probeSurface = ref<HTMLElement | null>(null);
 const width = ref(0);
 const playing = ref(false);
-const reduced = ref(false);
 const dragging = ref<Role | null>(null);
 const hover = ref<{
   x: number;
@@ -151,13 +149,9 @@ let colors: Record<'ink' | 'muted' | 'buy' | 'sell' | 'surface', Rgb> = {
   sell: [0.62, 0.36, 0.82],
   surface: [0.99, 0.97, 0.98],
 };
-let frame = 0;
 let revealStart = 0;
 let playStart = 0;
 let playFrom = 0;
-let resize: ResizeObserver | null = null;
-let theme: MutationObserver | null = null;
-let motion: MediaQueryList | null = null;
 
 const sellShared = computed(() => !!props.series?.shared);
 const hasSellPanel = computed(() => !!props.recipe.sellLine && !sellShared.value && !!props.series?.sell);
@@ -374,20 +368,12 @@ function drawTriangle(context: CanvasRenderingContext2D, x: number, y: number, u
 }
 
 function draw(time: number): boolean {
-  const element = canvas.value;
-  const context = element?.getContext('2d');
   const series = props.series;
-  if (!element || !context) return false;
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
   const cssWidth = width.value;
   const cssHeight = stageHeight.value;
-  if (element.width !== Math.round(cssWidth * ratio) || element.height !== Math.round(cssHeight * ratio)) {
-    element.width = Math.round(cssWidth * ratio);
-    element.height = Math.round(cssHeight * ratio);
-  }
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.clearRect(0, 0, cssWidth, cssHeight);
-  if (!series || !count.value) return false;
+  const frame = beginCanvasFrame(canvas.value, cssWidth, cssHeight);
+  if (!frame || !series || !count.value) return false;
+  const { context } = frame;
 
   // Progress of the reveal or replay, as a bar limit.
   let limit = count.value;
@@ -559,25 +545,12 @@ function draw(time: number): boolean {
     context.lineTo(x, bottom);
     context.stroke();
   }
-  return animating;
-}
-
-function loop(time: number): void {
-  frame = 0;
-  if (draw(time) && !props.paused && document.visibilityState === 'visible') frame = requestAnimationFrame(loop);
-}
-function schedule(): void {
-  if (!frame && typeof requestAnimationFrame !== 'undefined') frame = requestAnimationFrame(loop);
+  return animating && !props.paused;
 }
 
 /* ---------------------------------------------------------------------------------------------
  * Interaction
  * ------------------------------------------------------------------------------------------- */
-
-function localPoint(event: PointerEvent) {
-  const rect = stage.value?.getBoundingClientRect();
-  return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) };
-}
 
 /** Snap a dragged screen position to the line parameter's grid and emit it when it changes. */
 function dragTo(role: Role, y: number): void {
@@ -692,34 +665,17 @@ function readColors(): void {
     surface: readProbe(probeSurface.value, colors.surface),
   };
 }
-const onMotion = (event: MediaQueryListEvent) => {
-  reduced.value = event.matches;
-  if (event.matches) playing.value = false;
-  schedule();
-};
-const onVisibility = () => schedule();
+
+const { stage, canvas, reduced, schedule, localPoint } = useStudioCanvas({
+  draw,
+  readColors,
+  resize(element) {
+    width.value = element.clientWidth;
+  },
+});
 
 onMounted(() => {
-  motion = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
-  reduced.value = motion?.matches ?? false;
-  motion?.addEventListener?.('change', onMotion);
-  readColors();
-  width.value = stage.value?.clientWidth ?? 0;
   revealStart = performance.now();
-  schedule();
-  if (typeof ResizeObserver !== 'undefined' && stage.value) {
-    resize = new ResizeObserver(() => {
-      width.value = stage.value?.clientWidth ?? 0;
-      schedule();
-    });
-    resize.observe(stage.value);
-  }
-  theme = new MutationObserver(() => {
-    readColors();
-    schedule();
-  });
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'design-system-theme'] });
-  document.addEventListener('visibilitychange', onVisibility);
 });
 
 // A new market or recipe draws in from the left; threshold edits redraw in place.
@@ -734,20 +690,8 @@ watch(
   () => [props.series, props.replay, props.replayCurrent, props.values, props.paused, stageHeight.value, props.busy],
   () => schedule()
 );
-watch(
-  () => props.paused,
-  (paused) => {
-    if (paused && playing.value) playing.value = false;
-  }
-);
-
-onBeforeUnmount(() => {
-  if (frame) cancelAnimationFrame(frame);
-  frame = 0;
-  resize?.disconnect();
-  theme?.disconnect();
-  motion?.removeEventListener?.('change', onMotion);
-  document.removeEventListener('visibilitychange', onVisibility);
+watch([() => props.paused, reduced], ([paused, quiet]) => {
+  if (paused || quiet) playing.value = false;
 });
 </script>
 

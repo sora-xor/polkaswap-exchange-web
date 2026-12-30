@@ -1,0 +1,140 @@
+{
+  "reference": {
+    "hourly": {
+      "n": 10,
+      "mean": 0.03609,
+      "sd": 0.08668,
+      "fixed": 38
+    },
+    "persistent": {
+      "n": 10,
+      "mean": 0.03728,
+      "sd": 0.07289,
+      "fixed": 26
+    }
+  },
+  "meanInterval95 (t, 9 df)": [-0.0259, 0.0981],
+  "fixed at sd limits": [19, 121],
+  "between wallets instead of starts": "not used: ten numbers per book enter the variance",
+  "sequential reference hourly": {
+    "median": 39,
+    "power80": 58,
+    "within": {
+      "13": 0.0053,
+      "19": 0.0545,
+      "26": 0.1968,
+      "38": 0.495,
+      "52": 0.7398,
+      "57": 0.7965
+    }
+  },
+  "sequential reference both": {
+    "median": 38,
+    "power80": 56,
+    "within": {
+      "13": 0.0018,
+      "19": 0.0408,
+      "26": 0.1847,
+      "38": 0.506,
+      "52": 0.755,
+      "57": 0.8125
+    }
+  },
+  "life414": {
+    "mean": 0.01317,
+    "sd": 0.02669,
+    "fixed": [27, 28],
+    "both": {
+      "median": 83,
+      "power80": 99,
+      "within": {
+        "13": 0.0,
+        "19": 0.0,
+        "26": 0.0,
+        "38": 0.0003,
+        "52": 0.0163,
+        "57": 0.039
+      }
+    }
+  },
+  "life126": {
+    "mean": 0.02999,
+    "sd": 0.04716,
+    "fixed": [17, 16],
+    "both": {
+      "median": 43,
+      "power80": 52,
+      "within": {
+        "13": 0.0,
+        "19": 0.0,
+        "26": 0.0125,
+        "38": 0.3033,
+        "52": 0.8233,
+        "57": 0.9077
+      }
+    }
+  },
+  "bound 0.5": {
+    "median": 66,
+    "power80": 85,
+    "within": {
+      "13": 0.0,
+      "19": 0.0,
+      "26": 0.0008,
+      "38": 0.0437,
+      "52": 0.2402,
+      "57": 0.337
+    }
+  },
+  "bound 1.28": {
+    "median": 151,
+    "power80": 176,
+    "within": {
+      "13": 0.0,
+      "19": 0.0,
+      "26": 0.0,
+      "38": 0.0,
+      "52": 0.0,
+      "57": 0.0
+    }
+  },
+  "approved starts per year": 18.64,
+  "clean orders": {
+    "14 in time if 20% late": 4.398,
+    "8 in time if 33.3% late": 3.902,
+    "149 in time if 2% late": 4.928,
+    "148": 5.029,
+    "299 if 1%": 4.954,
+    "two-sided 95% interval after 14 / 149 clean, upper %": [23.164, 2.445],
+    "clean orders needed two-sided for 20% / 2%": [17, 183]
+  },
+  "502 quotes": {
+    "7": [0.562, 2.852],
+    "8": [0.69, 3.116],
+    "15": [1.682, 4.88],
+    "23": [2.926, 6.796],
+    "24": [3.087, 7.03]
+  },
+  "one-sided error at the line: P(X>=24), P(X<=7) in %": [2.274, 1.359],
+  "P(X>=24) at 5.6%, P(X<=7) at 1.1%": [81.333, 80.778],
+  "21 hours": {
+    "3": [3.049, 36.342],
+    "4": [5.446, 41.907],
+    "5": [8.218, 47.166],
+    "6": [11.281, 52.175]
+  },
+  "1148 at 2%": {
+    "22": [1.205, 2.887],
+    "23": [1.274, 2.991],
+    "24": [1.344, 3.095]
+  },
+  "smallest n whose interval at 2% first fits +-1 point": 1025,
+  "break-even": {
+    "per lot, floor to limit": 0.03058,
+    "per lot, floor to ceiling": 0.03814,
+    "per start, limit to ceiling": 0.10215,
+    "per start, floor to ceiling": 0.10942,
+    "charge of a missed purchase alone at 3.06%, XOR per lot": 0.00306,
+    "gain it must cancel": 0.03751
+  }
+}

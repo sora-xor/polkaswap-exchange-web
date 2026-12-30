@@ -1,5 +1,5 @@
 import { assert, stringToU8a } from '@polkadot/util';
-import { FPNumber } from '@sora-substrate/math';
+import { FPNumber } from '@/lib/substrate/math';
 
 import { KUSD } from '../assets/consts';
 import { Messages } from '../logger';
@@ -7,7 +7,7 @@ import { Operation, TransactionStatus } from '../types';
 
 import type { Api } from '../api';
 import type { HistoryItem } from '../types';
-import type { CodecString } from '@sora-substrate/math';
+import type { CodecString } from '@/lib/substrate/math';
 import type { SubmittableExtrinsic } from '@polkadot/api-base/types';
 import type {
   BuyQuote,
@@ -77,6 +77,10 @@ const ZERO_CODEC = '0';
 const EARLY_REPORT_BOND_CODEC = new FPNumber('100', KUSD.decimals).toCodecString();
 const RAW_RPC_INTEGER_PATTERN = /^(0|[1-9]\d*)$/;
 let rawRpcId = 0;
+
+/** The runtime encodes the market deadline as a positive u32 block number. */
+export const isPolkamarktCloseBlock = (value: number): boolean =>
+  Number.isSafeInteger(value) && value > 0 && value <= 0xffff_ffff;
 
 /**
  * Converts UTF-8 text to the byte arrays expected by the Polkamarkt pallet.
@@ -306,7 +310,7 @@ const rawRpcInteger = (value: CodecString): RawRpcInteger => {
 };
 
 const isRawRpcInteger = (value: RawRpcParam): value is RawRpcInteger =>
-  Boolean(value) && typeof value === 'object' && 'rawInteger' in value;
+  value !== null && typeof value === 'object' && 'rawInteger' in value;
 
 const rawRpcParamJson = (value: RawRpcParam): string => {
   if (isRawRpcInteger(value)) return value.rawInteger;
@@ -416,7 +420,7 @@ const eventPhaseIndex = (record: RuntimeEventRecord): number | undefined => {
   const phase = record.phase;
   if (!phase?.isApplyExtrinsic) return undefined;
   const value = phase.asApplyExtrinsic?.toNumber?.();
-  return Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
 };
 
 export class PolkamarktModule<T> {
@@ -506,7 +510,11 @@ export class PolkamarktModule<T> {
     while (Date.now() - startedAt < FINALIZED_HISTORY_TIMEOUT_MS) {
       const history = this.root.getHistory(historyId);
       if (history?.status === TransactionStatus.Finalized) return history;
-      if (history?.status === TransactionStatus.Error) {
+      if (
+        history?.status === TransactionStatus.Error ||
+        history?.status === TransactionStatus.Invalid ||
+        history?.status === TransactionStatus.Usurped
+      ) {
         throw new Error(readHistoryError(history) ?? 'Polkamarkt creation transaction failed.');
       }
       await delay(FINALIZED_HISTORY_POLL_MS);
@@ -597,11 +605,11 @@ export class PolkamarktModule<T> {
    * Estimates network fees for creating a condition and its DPM market.
    */
   public async estimateMarketCreationFee(params: EstimateMarketCreationFeeParams): Promise<MarketCreationFeeEstimate> {
-    assert(Number.isSafeInteger(params.closeBlock) && params.closeBlock > 0, 'Close block must be a positive integer.');
+    assert(isPolkamarktCloseBlock(params.closeBlock), 'Close block must be a positive u32 integer.');
 
     const { conditionTx, marketTx } = await this.buildMarketCreationFeeEstimateTxs(params);
-    const conditionFee = await this.root.getTransactionFee(conditionTx);
-    const marketFee = await this.root.getTransactionFee(marketTx);
+    const conditionFee = await this.root.getTransactionFee(conditionTx, { strict: true });
+    const marketFee = await this.root.getTransactionFee(marketTx, { strict: true });
     const totalFee = (BigInt(conditionFee) + BigInt(marketFee)).toString();
 
     return {
@@ -629,19 +637,23 @@ export class PolkamarktModule<T> {
   }
 
   /**
-   * Creates a condition and then creates its DPM market with the finalized condition id.
+   * Bind both creation steps to the signer and chain that created the condition.
    */
   public async createMarket(params: CreateMarketParams): Promise<CreateMarketResult> {
     assert(this.root.account, Messages.connectWallet);
-    assert(Number.isSafeInteger(params.closeBlock) && params.closeBlock > 0, 'Close block must be a positive integer.');
+    assert(isPolkamarktCloseBlock(params.closeBlock), 'Close block must be a positive u32 integer.');
 
+    const pair = this.root.account.pair;
+    const chain = this.root.api;
+    const closeBlock = params.closeBlock;
     const conditionId = await this.submitCreationAndReadEventId(
       this.buildConditionCreationTx(params),
       { type: Operation.PolkamarktCreateCondition },
       'ConditionCreated',
       'conditionId'
     );
-    const marketTx = this.getTxFactory('create_market', 'createMarket')(conditionId, params.closeBlock);
+    assert(this.root.account?.pair === pair && this.root.api === chain, Messages.provideAccountPair);
+    const marketTx = this.getTxFactory('create_market', 'createMarket')(conditionId, closeBlock);
     const events = await this.submitCreationAndReadEvents(marketTx, {
       type: Operation.PolkamarktCreateMarket,
       amount: ZERO_CODEC,

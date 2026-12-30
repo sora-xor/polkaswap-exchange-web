@@ -136,7 +136,7 @@ describe('tmaSdkService', () => {
     await pendingInit;
 
     expect(mockStore.settings.enableTMA).toHaveBeenCalledTimes(1);
-    expect(mockStore.wallet.setIsDesktop).toHaveBeenCalledWith(true);
+    expect(mockStore.wallet.setIsDesktop).not.toHaveBeenCalled();
     expect(mockStore.settings.setTelegramBotUrl).toHaveBeenCalledWith('https://t.me/polkaswap_bot');
   });
 
@@ -159,7 +159,7 @@ describe('tmaSdkService', () => {
     await tmaSdkService.init('https://t.me/polkaswap_bot');
 
     expect(mockStore.settings.enableTMA).toHaveBeenCalledTimes(1);
-    expect(mockStore.wallet.setIsDesktop).toHaveBeenCalledWith(true);
+    expect(mockStore.wallet.setIsDesktop).not.toHaveBeenCalled();
     expect(mockStore.settings.setTelegramBotUrl).toHaveBeenCalledWith('https://t.me/polkaswap_bot');
   });
 
@@ -179,7 +179,7 @@ describe('tmaSdkService', () => {
     expect(mockStore.settings.enableTMA).not.toHaveBeenCalled();
   });
 
-  test('init stores a valid referrer and rolls back TMA mode when setup fails', async () => {
+  test('optional setup failures roll back Telegram UI without replacing the registered wallet', async () => {
     validateAddressMock.mockReturnValue(true);
     (window as any).Telegram = {
       WebApp: {
@@ -209,7 +209,7 @@ describe('tmaSdkService', () => {
 
     expect(warn).toHaveBeenCalledWith('[TMA]: disabling TMA mode because of the error:', expect.any(Error));
     expect(mockStore.settings.disableTMA).toHaveBeenCalledTimes(1);
-    expect(mockStore.wallet.setIsDesktop).toHaveBeenLastCalledWith(false);
+    expect(mockStore.wallet.setIsDesktop).not.toHaveBeenCalled();
   });
 
   test('init registers rotation listener when rotation access is already granted', async () => {

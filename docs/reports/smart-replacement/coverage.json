@@ -1,0 +1,2225 @@
+[
+  {
+    "depth": 25,
+    "counts": {
+      "partial": {
+        "signature": {
+          "orders": 10,
+          "hours": 2,
+          "observed": 1,
+          "predicted": 0.7649874999999999,
+          "brier": 0.05578943500000001,
+          "delayedBrier": 0.075220733125
+        },
+        "orders": 10,
+        "failures": 0,
+        "failedHours": 0,
+        "feesOnFailuresXor": "0"
+      },
+      "remainder": {
+        "signature": {
+          "orders": 16,
+          "hours": 2,
+          "observed": 0,
+          "predicted": 0.7300999999999999,
+          "brier": 0.55613093875,
+          "delayedBrier": 0.5446281668749999
+        },
+        "orders": 16,
+        "failures": 16,
+        "failedHours": 2,
+        "feesOnFailuresXor": "1.600329801435317216"
+      },
+      "expiry": {
+        "signature": {
+          "orders": 9,
+          "hours": 9,
+          "observed": 0.7777777777777778,
+          "predicted": 0.9140222222222223,
+          "brier": 0.20105069333333336,
+          "delayedBrier": 0.19889659888888886
+        },
+        "orders": 9,
+        "failures": 2,
+        "failedHours": 2,
+        "feesOnFailuresXor": "0.200041225179414652"
+      }
+    },
+    "rows": [
+      {
+        "start": 1779930000000,
+        "phase": 3,
+        "at": 1780920000000,
+        "hours": 61,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1779930000000,
+        "phase": 3,
+        "at": 1780934400000,
+        "hours": 57,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1779930000000,
+        "phase": 3,
+        "at": 1781035200000,
+        "hours": 29,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 7,
+          "lag": 3441177,
+          "fillBps": 5818,
+          "delayedBps": 5625
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780016400000,
+        "phase": 2,
+        "at": 1780920000000,
+        "hours": 85,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780016400000,
+        "phase": 2,
+        "at": 1780934400000,
+        "hours": 81,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780016400000,
+        "phase": 2,
+        "at": 1781035200000,
+        "hours": 53,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 7,
+          "lag": 3441177,
+          "fillBps": 5818,
+          "delayedBps": 5625
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780102800000,
+        "phase": 1,
+        "at": 1780920000000,
+        "hours": 109,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780102800000,
+        "phase": 1,
+        "at": 1780934400000,
+        "hours": 105,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780102800000,
+        "phase": 1,
+        "at": 1781035200000,
+        "hours": 77,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 7,
+          "lag": 3441177,
+          "fillBps": 5818,
+          "delayedBps": 5625
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780189200000,
+        "phase": 0,
+        "at": 1780920000000,
+        "hours": 133,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780189200000,
+        "phase": 0,
+        "at": 1780934400000,
+        "hours": 129,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780189200000,
+        "phase": 0,
+        "at": 1781035200000,
+        "hours": 101,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 7,
+          "lag": 3441177,
+          "fillBps": 5818,
+          "delayedBps": 5625
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780275600000,
+        "phase": 13,
+        "at": 1780920000000,
+        "hours": 157,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780275600000,
+        "phase": 13,
+        "at": 1780934400000,
+        "hours": 153,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780275600000,
+        "phase": 13,
+        "at": 1781035200000,
+        "hours": 125,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 7,
+          "lag": 3441177,
+          "fillBps": 5818,
+          "delayedBps": 5625
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780362000000,
+        "phase": 12,
+        "at": 1780920000000,
+        "hours": 181,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780362000000,
+        "phase": 12,
+        "at": 1780934400000,
+        "hours": 177,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780362000000,
+        "phase": 12,
+        "at": 1781035200000,
+        "hours": 149,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 7,
+          "lag": 3441177,
+          "fillBps": 5818,
+          "delayedBps": 5625
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780448400000,
+        "phase": 11,
+        "at": 1780920000000,
+        "hours": 205,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780448400000,
+        "phase": 11,
+        "at": 1780934400000,
+        "hours": 201,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780448400000,
+        "phase": 11,
+        "at": 1781035200000,
+        "hours": 173,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 7,
+          "lag": 3441177,
+          "fillBps": 5818,
+          "delayedBps": 5625
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780534800000,
+        "phase": 10,
+        "at": 1780920000000,
+        "hours": 229,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 16,
+          "misses": 5,
+          "lag": 3116130,
+          "fillBps": 7295,
+          "delayedBps": 6875
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780534800000,
+        "phase": 10,
+        "at": 1780934400000,
+        "hours": 225,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8755,
+          "delayedBps": 8750
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780534800000,
+        "phase": 10,
+        "at": 1781035200000,
+        "hours": 197,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 15,
+          "misses": 7,
+          "lag": 3441177,
+          "fillBps": 5539,
+          "delayedBps": 5333
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783818000000,
+        "phase": 0,
+        "at": 1785013200000,
+        "hours": 4,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 3,
+          "lag": 3139806,
+          "fillBps": 8460,
+          "delayedBps": 8235
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783904400000,
+        "phase": 13,
+        "at": 1785106800000,
+        "hours": 2,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 16,
+          "misses": 2,
+          "lag": 3111628,
+          "fillBps": 8919,
+          "delayedBps": 8750
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783990800000,
+        "phase": 12,
+        "at": 1785178800000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 1,
+          "lag": 3096645,
+          "fillBps": 9426,
+          "delayedBps": 9333
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784077200000,
+        "phase": 11,
+        "at": 1785265200000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "failed",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 14,
+          "misses": 1,
+          "lag": 3083237,
+          "fillBps": 9388,
+          "delayedBps": 9285
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784163600000,
+        "phase": 10,
+        "at": 1785351600000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 13,
+          "misses": 1,
+          "lag": 3073097,
+          "fillBps": 9343,
+          "delayedBps": 9230
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784250000000,
+        "phase": 9,
+        "at": 1785438000000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "failed",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 12,
+          "misses": 1,
+          "lag": 3065159,
+          "fillBps": 9290,
+          "delayedBps": 9166
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784336400000,
+        "phase": 8,
+        "at": 1785524400000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 11,
+          "misses": 1,
+          "lag": 3058776,
+          "fillBps": 9227,
+          "delayedBps": 9090
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784422800000,
+        "phase": 7,
+        "at": 1785610800000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 10,
+          "misses": 1,
+          "lag": 3053532,
+          "fillBps": 9151,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784509200000,
+        "phase": 6,
+        "at": 1785697200000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 9,
+          "misses": 1,
+          "lag": 3049147,
+          "fillBps": 9058,
+          "delayedBps": 8888
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784595600000,
+        "phase": 5,
+        "at": 1785758400000,
+        "hours": 13,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 8,
+          "misses": 2,
+          "lag": 3046452,
+          "fillBps": 7884,
+          "delayedBps": 7500
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784682000000,
+        "phase": 4,
+        "at": 1785758400000,
+        "hours": 37,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 8,
+          "misses": 2,
+          "lag": 3046452,
+          "fillBps": 7884,
+          "delayedBps": 7500
+        },
+        "chargedXor": "0.100020612589707326"
+      }
+    ]
+  },
+  {
+    "depth": 33,
+    "counts": {
+      "partial": {
+        "signature": {
+          "orders": 10,
+          "hours": 2,
+          "observed": 1,
+          "predicted": 0.8237375,
+          "brier": 0.037829560000000005,
+          "delayedBrier": 0.050153453125
+        },
+        "orders": 10,
+        "failures": 0,
+        "failedHours": 0,
+        "feesOnFailuresXor": "0"
+      },
+      "remainder": {
+        "signature": {
+          "orders": 16,
+          "hours": 2,
+          "observed": 0.5,
+          "predicted": 0.7091999999999998,
+          "brier": 0.49633522125,
+          "delayedBrier": 0.497278425
+        },
+        "orders": 16,
+        "failures": 8,
+        "failedHours": 1,
+        "feesOnFailuresXor": "0.800164900717658608"
+      },
+      "expiry": {
+        "signature": {
+          "orders": 9,
+          "hours": 9,
+          "observed": 0.7777777777777778,
+          "predicted": 0.9140222222222223,
+          "brier": 0.20105069333333336,
+          "delayedBrier": 0.19889659888888886
+        },
+        "orders": 9,
+        "failures": 2,
+        "failedHours": 2,
+        "feesOnFailuresXor": "0.200041225179414652"
+      }
+    },
+    "rows": [
+      {
+        "start": 1779930000000,
+        "phase": 3,
+        "at": 1780920000000,
+        "hours": 61,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1779930000000,
+        "phase": 3,
+        "at": 1780934400000,
+        "hours": 57,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1779930000000,
+        "phase": 3,
+        "at": 1780945200000,
+        "hours": 54,
+        "reason": "remainder",
+        "status": "filled",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 8,
+          "lag": 3576924,
+          "fillBps": 5324,
+          "delayedBps": 5294
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780016400000,
+        "phase": 2,
+        "at": 1780920000000,
+        "hours": 85,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780016400000,
+        "phase": 2,
+        "at": 1780934400000,
+        "hours": 81,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780016400000,
+        "phase": 2,
+        "at": 1780945200000,
+        "hours": 78,
+        "reason": "remainder",
+        "status": "filled",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 8,
+          "lag": 3576924,
+          "fillBps": 5324,
+          "delayedBps": 5294
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780102800000,
+        "phase": 1,
+        "at": 1780920000000,
+        "hours": 109,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780102800000,
+        "phase": 1,
+        "at": 1780934400000,
+        "hours": 105,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780102800000,
+        "phase": 1,
+        "at": 1780945200000,
+        "hours": 102,
+        "reason": "remainder",
+        "status": "filled",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 8,
+          "lag": 3576924,
+          "fillBps": 5324,
+          "delayedBps": 5294
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780189200000,
+        "phase": 0,
+        "at": 1780920000000,
+        "hours": 133,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780189200000,
+        "phase": 0,
+        "at": 1780934400000,
+        "hours": 129,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780189200000,
+        "phase": 0,
+        "at": 1780945200000,
+        "hours": 126,
+        "reason": "remainder",
+        "status": "filled",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 8,
+          "lag": 3576924,
+          "fillBps": 5324,
+          "delayedBps": 5294
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780275600000,
+        "phase": 13,
+        "at": 1780920000000,
+        "hours": 157,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780275600000,
+        "phase": 13,
+        "at": 1780934400000,
+        "hours": 153,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780275600000,
+        "phase": 13,
+        "at": 1780945200000,
+        "hours": 150,
+        "reason": "remainder",
+        "status": "filled",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 8,
+          "lag": 3576924,
+          "fillBps": 5324,
+          "delayedBps": 5294
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780362000000,
+        "phase": 12,
+        "at": 1780920000000,
+        "hours": 181,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780362000000,
+        "phase": 12,
+        "at": 1780934400000,
+        "hours": 177,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780362000000,
+        "phase": 12,
+        "at": 1780945200000,
+        "hours": 174,
+        "reason": "remainder",
+        "status": "filled",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 8,
+          "lag": 3576924,
+          "fillBps": 5324,
+          "delayedBps": 5294
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780448400000,
+        "phase": 11,
+        "at": 1780920000000,
+        "hours": 205,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 5,
+          "lag": 3141177,
+          "fillBps": 7433,
+          "delayedBps": 7058
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780448400000,
+        "phase": 11,
+        "at": 1780934400000,
+        "hours": 201,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8828,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780448400000,
+        "phase": 11,
+        "at": 1780945200000,
+        "hours": 198,
+        "reason": "remainder",
+        "status": "filled",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 17,
+          "misses": 8,
+          "lag": 3576924,
+          "fillBps": 5324,
+          "delayedBps": 5294
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780534800000,
+        "phase": 10,
+        "at": 1780920000000,
+        "hours": 229,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 16,
+          "misses": 5,
+          "lag": 3116130,
+          "fillBps": 7295,
+          "delayedBps": 6875
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780534800000,
+        "phase": 10,
+        "at": 1780934400000,
+        "hours": 225,
+        "reason": "remainder",
+        "status": "failed",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 2,
+          "lag": 3585600,
+          "fillBps": 8755,
+          "delayedBps": 8750
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780534800000,
+        "phase": 10,
+        "at": 1780945200000,
+        "hours": 222,
+        "reason": "remainder",
+        "status": "filled",
+        "partial": false,
+        "remainder": true,
+        "risk": {
+          "days": 16,
+          "misses": 7,
+          "lag": 3576924,
+          "fillBps": 5653,
+          "delayedBps": 5625
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783818000000,
+        "phase": 0,
+        "at": 1785013200000,
+        "hours": 4,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 3,
+          "lag": 3139806,
+          "fillBps": 8460,
+          "delayedBps": 8235
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783904400000,
+        "phase": 13,
+        "at": 1785106800000,
+        "hours": 2,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 16,
+          "misses": 2,
+          "lag": 3111628,
+          "fillBps": 8919,
+          "delayedBps": 8750
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783990800000,
+        "phase": 12,
+        "at": 1785178800000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 1,
+          "lag": 3096645,
+          "fillBps": 9426,
+          "delayedBps": 9333
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784077200000,
+        "phase": 11,
+        "at": 1785265200000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "failed",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 14,
+          "misses": 1,
+          "lag": 3083237,
+          "fillBps": 9388,
+          "delayedBps": 9285
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784163600000,
+        "phase": 10,
+        "at": 1785351600000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 13,
+          "misses": 1,
+          "lag": 3073097,
+          "fillBps": 9343,
+          "delayedBps": 9230
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784250000000,
+        "phase": 9,
+        "at": 1785438000000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "failed",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 12,
+          "misses": 1,
+          "lag": 3065159,
+          "fillBps": 9290,
+          "delayedBps": 9166
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784336400000,
+        "phase": 8,
+        "at": 1785524400000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 11,
+          "misses": 1,
+          "lag": 3058776,
+          "fillBps": 9227,
+          "delayedBps": 9090
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784422800000,
+        "phase": 7,
+        "at": 1785610800000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 10,
+          "misses": 1,
+          "lag": 3053532,
+          "fillBps": 9151,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784509200000,
+        "phase": 6,
+        "at": 1785697200000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 9,
+          "misses": 1,
+          "lag": 3049147,
+          "fillBps": 9058,
+          "delayedBps": 8888
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784595600000,
+        "phase": 5,
+        "at": 1785754800000,
+        "hours": 14,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 9,
+          "misses": 1,
+          "lag": 3046602,
+          "fillBps": 9059,
+          "delayedBps": 8888
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784682000000,
+        "phase": 4,
+        "at": 1785754800000,
+        "hours": 38,
+        "reason": "partial",
+        "status": "filled",
+        "partial": true,
+        "remainder": false,
+        "risk": {
+          "days": 9,
+          "misses": 1,
+          "lag": 3046602,
+          "fillBps": 9059,
+          "delayedBps": 8888
+        },
+        "chargedXor": "0.100020612589707326"
+      }
+    ]
+  },
+  {
+    "depth": 50,
+    "counts": {
+      "eligible": {
+        "signature": {
+          "orders": 31,
+          "hours": 4,
+          "observed": 0.5,
+          "predicted": 0.7885791666666666,
+          "brier": 0.46370184958333327,
+          "delayedBrier": 0.4706546916666668
+        },
+        "orders": 31,
+        "failures": 18,
+        "failedHours": 2,
+        "feesOnFailuresXor": "1.800371026614731868"
+      },
+      "expiry": {
+        "signature": {
+          "orders": 6,
+          "hours": 6,
+          "observed": 0.6666666666666666,
+          "predicted": 0.8824333333333333,
+          "brier": 0.2617674566666666,
+          "delayedBrier": 0.254857485
+        },
+        "orders": 6,
+        "failures": 2,
+        "failedHours": 2,
+        "feesOnFailuresXor": "0.200041225179414652"
+      }
+    },
+    "rows": [
+      {
+        "start": 1779930000000,
+        "phase": 3,
+        "at": 1780635600000,
+        "hours": 140,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 2,
+          "lag": 3218182,
+          "fillBps": 9059,
+          "delayedBps": 8947
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1779930000000,
+        "phase": 3,
+        "at": 1780920000000,
+        "hours": 61,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 5,
+          "lag": 3255883,
+          "fillBps": 6985,
+          "delayedBps": 6666
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780016400000,
+        "phase": 2,
+        "at": 1780635600000,
+        "hours": 164,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 2,
+          "lag": 3218182,
+          "fillBps": 9059,
+          "delayedBps": 8947
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780016400000,
+        "phase": 2,
+        "at": 1780920000000,
+        "hours": 85,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 5,
+          "lag": 3255883,
+          "fillBps": 6985,
+          "delayedBps": 6666
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780102800000,
+        "phase": 1,
+        "at": 1780635600000,
+        "hours": 188,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 2,
+          "lag": 3218182,
+          "fillBps": 9059,
+          "delayedBps": 8947
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780102800000,
+        "phase": 1,
+        "at": 1780920000000,
+        "hours": 109,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 5,
+          "lag": 3255883,
+          "fillBps": 6985,
+          "delayedBps": 6666
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780189200000,
+        "phase": 0,
+        "at": 1780635600000,
+        "hours": 212,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 2,
+          "lag": 3218182,
+          "fillBps": 9059,
+          "delayedBps": 8947
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780189200000,
+        "phase": 0,
+        "at": 1780920000000,
+        "hours": 133,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 5,
+          "lag": 3255883,
+          "fillBps": 6985,
+          "delayedBps": 6666
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780275600000,
+        "phase": 13,
+        "at": 1780635600000,
+        "hours": 236,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 2,
+          "lag": 3218182,
+          "fillBps": 9059,
+          "delayedBps": 8947
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780275600000,
+        "phase": 13,
+        "at": 1780920000000,
+        "hours": 157,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 5,
+          "lag": 3255883,
+          "fillBps": 6985,
+          "delayedBps": 6666
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780362000000,
+        "phase": 12,
+        "at": 1780635600000,
+        "hours": 260,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 2,
+          "lag": 3218182,
+          "fillBps": 9059,
+          "delayedBps": 8947
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780362000000,
+        "phase": 12,
+        "at": 1780920000000,
+        "hours": 181,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 5,
+          "lag": 3255883,
+          "fillBps": 6985,
+          "delayedBps": 6666
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780448400000,
+        "phase": 11,
+        "at": 1780635600000,
+        "hours": 284,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 2,
+          "lag": 3218182,
+          "fillBps": 9059,
+          "delayedBps": 8947
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1780448400000,
+        "phase": 11,
+        "at": 1780920000000,
+        "hours": 205,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 5,
+          "lag": 3255883,
+          "fillBps": 6985,
+          "delayedBps": 6666
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783818000000,
+        "phase": 0,
+        "at": 1784836800000,
+        "hours": 53,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783818000000,
+        "phase": 0,
+        "at": 1785009600000,
+        "hours": 5,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 18,
+          "misses": 2,
+          "lag": 3302113,
+          "fillBps": 8980,
+          "delayedBps": 8888
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783904400000,
+        "phase": 13,
+        "at": 1784836800000,
+        "hours": 77,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783904400000,
+        "phase": 13,
+        "at": 1785106800000,
+        "hours": 2,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 17,
+          "misses": 2,
+          "lag": 3260205,
+          "fillBps": 8934,
+          "delayedBps": 8823
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783990800000,
+        "phase": 12,
+        "at": 1784836800000,
+        "hours": 101,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1783990800000,
+        "phase": 12,
+        "at": 1785178800000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 16,
+          "misses": 2,
+          "lag": 3241526,
+          "fillBps": 8874,
+          "delayedBps": 8750
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784077200000,
+        "phase": 11,
+        "at": 1784836800000,
+        "hours": 125,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784077200000,
+        "phase": 11,
+        "at": 1785265200000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 2,
+          "lag": 3226057,
+          "fillBps": 8805,
+          "delayedBps": 8666
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784163600000,
+        "phase": 10,
+        "at": 1784836800000,
+        "hours": 149,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784163600000,
+        "phase": 10,
+        "at": 1785351600000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 14,
+          "misses": 2,
+          "lag": 3215061,
+          "fillBps": 8724,
+          "delayedBps": 8571
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784250000000,
+        "phase": 9,
+        "at": 1784836800000,
+        "hours": 173,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784250000000,
+        "phase": 9,
+        "at": 1785438000000,
+        "hours": 6,
+        "reason": "expiry",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 13,
+          "misses": 2,
+          "lag": 3206843,
+          "fillBps": 8629,
+          "delayedBps": 8461
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784336400000,
+        "phase": 8,
+        "at": 1784836800000,
+        "hours": 197,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784336400000,
+        "phase": 8,
+        "at": 1785510000000,
+        "hours": 10,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 12,
+          "misses": 5,
+          "lag": 3201429,
+          "fillBps": 6294,
+          "delayedBps": 5833
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784422800000,
+        "phase": 7,
+        "at": 1784836800000,
+        "hours": 221,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784422800000,
+        "phase": 7,
+        "at": 1785510000000,
+        "hours": 34,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 12,
+          "misses": 5,
+          "lag": 3201429,
+          "fillBps": 6294,
+          "delayedBps": 5833
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784509200000,
+        "phase": 6,
+        "at": 1784836800000,
+        "hours": 245,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784509200000,
+        "phase": 6,
+        "at": 1785510000000,
+        "hours": 58,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 12,
+          "misses": 5,
+          "lag": 3201429,
+          "fillBps": 6294,
+          "delayedBps": 5833
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784595600000,
+        "phase": 5,
+        "at": 1784836800000,
+        "hours": 269,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784595600000,
+        "phase": 5,
+        "at": 1785510000000,
+        "hours": 82,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 12,
+          "misses": 5,
+          "lag": 3201429,
+          "fillBps": 6294,
+          "delayedBps": 5833
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784682000000,
+        "phase": 4,
+        "at": 1784836800000,
+        "hours": 293,
+        "reason": "eligible",
+        "status": "failed",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 20,
+          "misses": 2,
+          "lag": 3464517,
+          "fillBps": 9037,
+          "delayedBps": 9000
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784682000000,
+        "phase": 4,
+        "at": 1785510000000,
+        "hours": 106,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 12,
+          "misses": 5,
+          "lag": 3201429,
+          "fillBps": 6294,
+          "delayedBps": 5833
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1784768400000,
+        "phase": 3,
+        "at": 1785510000000,
+        "hours": 130,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 16,
+          "misses": 5,
+          "lag": 3105883,
+          "fillBps": 7303,
+          "delayedBps": 6875
+        },
+        "chargedXor": "0.100020612589707326"
+      }
+    ]
+  },
+  {
+    "depth": 75,
+    "counts": {
+      "eligible": {
+        "signature": {
+          "orders": 1,
+          "hours": 1,
+          "observed": 1,
+          "predicted": 0.8688,
+          "brier": 0.017213439999999997,
+          "delayedBrier": 0.023685210000000012
+        },
+        "orders": 1,
+        "failures": 0,
+        "failedHours": 0,
+        "feesOnFailuresXor": "0"
+      },
+      "expiry": {
+        "signature": {
+          "orders": 1,
+          "hours": 1,
+          "observed": 1,
+          "predicted": 0.771,
+          "brier": 0.052440999999999995,
+          "delayedBrier": 0.07112889000000003
+        },
+        "orders": 1,
+        "failures": 0,
+        "failedHours": 0,
+        "feesOnFailuresXor": "0"
+      }
+    },
+    "rows": [
+      {
+        "start": 1784768400000,
+        "phase": 3,
+        "at": 1785506400000,
+        "hours": 131,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 13,
+          "misses": 2,
+          "lag": 3068900,
+          "fillBps": 8688,
+          "delayedBps": 8461
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1788570000000,
+        "phase": 1,
+        "at": 1789772400000,
+        "hours": 2,
+        "reason": "expiry",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 15,
+          "misses": 4,
+          "lag": 3091140,
+          "fillBps": 7710,
+          "delayedBps": 7333
+        },
+        "chargedXor": "0.100020612589707326"
+      }
+    ]
+  },
+  {
+    "depth": 100,
+    "counts": {
+      "eligible": {
+        "signature": {
+          "orders": 4,
+          "hours": 2,
+          "observed": 1,
+          "predicted": 0.8146,
+          "brier": 0.037310800000000005,
+          "delayedBrier": 0.046479725000000006
+        },
+        "orders": 4,
+        "failures": 0,
+        "failedHours": 0,
+        "feesOnFailuresXor": "0"
+      }
+    },
+    "rows": [
+      {
+        "start": 1784768400000,
+        "phase": 3,
+        "at": 1785506400000,
+        "hours": 131,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 13,
+          "misses": 2,
+          "lag": 3068900,
+          "fillBps": 8688,
+          "delayedBps": 8461
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1788483600000,
+        "phase": 2,
+        "at": 1789390800000,
+        "hours": 84,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 5,
+          "lag": 3276924,
+          "fillBps": 7604,
+          "delayedBps": 7368
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1788570000000,
+        "phase": 1,
+        "at": 1789390800000,
+        "hours": 108,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 5,
+          "lag": 3276924,
+          "fillBps": 7604,
+          "delayedBps": 7368
+        },
+        "chargedXor": "0.100020612589707326"
+      },
+      {
+        "start": 1788656400000,
+        "phase": 0,
+        "at": 1789390800000,
+        "hours": 132,
+        "reason": "eligible",
+        "status": "filled",
+        "partial": false,
+        "remainder": false,
+        "risk": {
+          "days": 19,
+          "misses": 5,
+          "lag": 3276924,
+          "fillBps": 7604,
+          "delayedBps": 7368
+        },
+        "chargedXor": "0.100020612589707326"
+      }
+    ]
+  }
+]

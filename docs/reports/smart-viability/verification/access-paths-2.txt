@@ -1,0 +1,15 @@
+arch-costs.log lines 27 distinct 26 own 12 protected [] in node_modules 0
+arch.log lines 2333 distinct 2244 own 93 protected [] in node_modules 3
+breakeven.log lines 3104 distinct 2255 own 104 protected [] in node_modules 3
+cachecase.log lines 1035 distinct 363 own 135 protected [] in node_modules 0
+fillprice.log lines 4729 distinct 2456 own 305 protected [] in node_modules 3
+guard-inside.log lines 2440 distinct 2350 own 188 protected [] in node_modules 3
+guard-outside.log lines 2440 distinct 2350 own 188 protected [] in node_modules 3
+hazard-correction.log lines 799 distinct 798 own 570 protected [] in node_modules 0
+hazard-specs.log lines 5684 distinct 2379 own 214 protected [] in node_modules 3
+prospect-summary.log lines 67 distinct 66 own 46 protected [] in node_modules 0
+prospect.log lines 2216 distinct 2009 own 69 protected [] in node_modules 3
+tsc.log lines 2020 distinct 2020 own 539 protected [] in node_modules 2
+verify-ledger.log lines 36 distinct 35 own 21 protected [] in node_modules 0
+verify-ledger2.log lines 29 distinct 28 own 14 protected [] in node_modules 0
+verify-own.log lines 2816 distinct 2454 own 303 protected [] in node_modules 3

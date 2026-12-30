@@ -78,10 +78,12 @@ const HOUR = 3_600_000,
 const hash = (n: number) => `0x${n.toString(16).padStart(64, '0')}`;
 const sha = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+// Only the invented identity is shared. Every quote builds its own real codec for its specific block.
+const feeIdentity = createHistoricalFeeMetadataFixture().identity;
 
 /** Synthetic chain identities and SDK metadata; never reads an archive or market observation. */
 function setup(step = 6000, offset = 0) {
-  const metadata = createHistoricalFeeMetadataFixture();
+  const metadata = { identity: clone(feeIdentity) };
   const plan = syntheticQualificationPlan();
   plan.training = { ...plan.training, startAtMs: START, endAtMs: START + 116 * HOUR };
   plan.validation = { ...plan.validation, startAtMs: START + 118 * HOUR, endAtMs: START + 167 * HOUR };
@@ -95,12 +97,13 @@ function setup(step = 6000, offset = 0) {
       codeHash: hash(999_999),
     },
   ];
-  const blocks = Array.from({ length: Math.ceil((24 * HOUR) / step) + 13 }, (_, i) => ({
-    height: 1000 + i,
-    hash: hash(1000 + i),
-    parentHash: hash(999 + i),
-    timestampMs: START - 60_000 + i * step + offset,
-  }));
+  let parentHash = hash(999);
+  const blocks = Array.from({ length: Math.ceil((24 * HOUR) / step) + 13 }, (_, i) => {
+    const height = 1000 + i;
+    const block = { height, hash: hash(height), parentHash, timestampMs: START - 60_000 + i * step + offset };
+    parentHash = block.hash;
+    return block;
+  });
   const partition = {
     identitySha256: plan.training.identitySha256,
     blocksSha256: sha(blocks),
@@ -148,7 +151,8 @@ function setup(step = 6000, offset = 0) {
     kind: 'preregistered-unopened-validation',
   };
   const input = { plan, registration, request, manifest, blocks };
-  const canonicalBlocks = clone(blocks);
+  // Every field is scalar. Preserve a separate copy when tests mutate the caller's partition.
+  const canonicalBlocks = new Map(blocks.map((block) => [block.height, { ...block }]));
   const receipts = new Map<string, unknown>();
   const retainEvidence = vi.fn(async (name: string, value: unknown) => {
     expect(receipts.has(name)).toBe(false);
@@ -176,7 +180,7 @@ function setup(step = 6000, offset = 0) {
       }),
       readMark: async (height: number) => {
         markReads(height);
-        const block = canonicalBlocks.find((b) => b.height === height)!;
+        const block = canonicalBlocks.get(height)!;
         blockEvidence.push({ height, rawHeader: 'synthetic' });
         storageEvidence.push({ height, rawStorage: 'synthetic' });
         return {
@@ -209,7 +213,7 @@ function setup(step = 6000, offset = 0) {
     rpcEvidence: [{ raw: 'synthetic-indexer-page' }],
   }));
   doubles.quote.mockImplementation(async (pending) => {
-    const block = canonicalBlocks.find((b) => b.height === pending.block.height)!;
+    const block = canonicalBlocks.get(pending.block.height)!;
     const identity = { ...metadata.identity, blockHash: block.hash };
     const codec = createHistoricalExecutionCodec(identity);
     const request = {
@@ -316,6 +320,59 @@ describe('request-scoped raw archive qualification source', () => {
       'valuation-1.json',
     ]);
     expect(Object.isFrozen(valuation.mark)).toBe(true);
+  });
+
+  it.each(['raw hash', 'raw bytes', 'mark hash', 'mark bytes'] as const)(
+    'checks the paired %s and never republishes on failure',
+    async (bad) => {
+      const h = setup();
+      const pair = vi.fn(async (a: string, raw: unknown, b: string, mark: unknown) => {
+        const first = await h.retainEvidence(a, raw),
+          second = await h.retainEvidence(b, mark);
+        const changed = bad.startsWith('raw') ? first : second;
+        if (bad.endsWith('hash')) changed.sha256 = 'f'.repeat(64);
+        else changed.bytes++;
+        return [first, second] as const;
+      });
+      const source = createGoalQualificationArchiveSource(h.input, {
+        sink: { retainEvidence: h.retainEvidence, retainEvidencePair: pair },
+        fetch: vi.fn(),
+      });
+      await expect(source.open(h.input.request)).rejects.toThrow('receipt-persistence');
+      await expect(source.open(h.input.request)).rejects.toThrow('receipt-persistence');
+      expect(pair).toHaveBeenCalledTimes(1);
+      expect(h.retainEvidence.mock.calls.map(([name]) => name)).toEqual([
+        'source.json',
+        'market-schema-1.json',
+        'market-state-1009.json',
+        'opening.json',
+        'failure.json',
+      ]);
+    }
+  );
+
+  it('retains the raw diagnostic alone when the mark cannot be projected', async () => {
+    const h = setup();
+    const original = doubles.market.getMockImplementation()!;
+    doubles.market.mockImplementationOnce(async (...args) => {
+      const reader = await original(...args);
+      const read = reader.readMark;
+      reader.readMark = async (height: number) => ({ ...(await read(height)), poolEvidence: { status: 'absent' } });
+      return reader;
+    });
+    const pair = vi.fn();
+    const source = createGoalQualificationArchiveSource(h.input, {
+      sink: { retainEvidence: h.retainEvidence, retainEvidencePair: pair },
+      fetch: vi.fn(),
+    });
+    await expect(source.open(h.input.request)).rejects.toThrow('missing-pool-mark');
+    expect(pair).not.toHaveBeenCalled();
+    expect([...h.receipts.keys()]).toEqual([
+      'source.json',
+      'market-schema-1.json',
+      'market-state-1009.json',
+      'failure.json',
+    ]);
   });
 
   it.each([false, true])('freezes exact input and same-state SDK fee envelope for reverse=%s', async (reverse) => {
@@ -953,6 +1010,7 @@ function targetSetup() {
     fillModel: 'minimum-output-hypothetical-no-market-feedback',
     costPolicy: { protocol: GOAL_TARGET_COST_PROTOCOL, maximumLiveFeeCodec: '2000000000000000' },
   });
+  if (model.protocol !== GOAL_TARGET_MODEL_PROTOCOL) throw Error('Expected the legacy source130 model');
   h.input.plan.protocol = GOAL_QUALIFICATION_PROTOCOL_V3;
   h.input.plan.policy = GOAL_QUALIFICATION_POLICY_V3;
   h.input.plan.executionModel = model;
@@ -960,6 +1018,7 @@ function targetSetup() {
   h.input.manifest.protocol = 'goal-qualification-archive-source-v3';
   rebind(h);
   const source = h.input.manifest.partitions.training.source;
+  if ('kind' in source) throw Error('Expected the legacy source130 anchor');
   const key = createHistoricalExecutionPoolCodec({
     genesisHash: h.input.manifest.genesisHash,
     blockHash: source.schemaAnchor.hash,
@@ -1046,6 +1105,33 @@ function targetSetup() {
   return { ...h, model, create, firstTarget, compressedBytes, metadataHex, properties, abort };
 }
 describe('explicit target-runtime v3 archive integration', () => {
+  it.each(['metadata', 'anchor'])('rechecks the %s when a new market shard opens', async (field) => {
+    const h = targetSetup();
+    const source = h.create();
+    const opened = await source.open(h.input.request);
+    const checks = verifyGoalEpisodeClock(opened.clock, h.input.plan.arrivalModel, { startAtMs: START, endAtMs: END });
+    // Opening and 63 valuations occupy the first shard. Alter only the next reader's evidence.
+    for (const check of checks.slice(0, 63)) {
+      await source.valuation(h.input.request, { check, notBeforeMs: check.checkedAtMs });
+    }
+    const next = doubles.market.getMockImplementation()!;
+    doubles.market.mockImplementationOnce(async (...args) => {
+      const reader = await next(...args);
+      if (field === 'metadata') reader.evidence().blockEvidence[0].responseBody = JSON.stringify({ result: '0x00' });
+      else reader.context.schemaAnchor = { ...reader.context.schemaAnchor, hash: 'invalid' };
+      return reader;
+    });
+    const check = checks[63];
+    await expect(source.valuation(h.input.request, { check, notBeforeMs: check.checkedAtMs })).rejects.toThrow(
+      field === 'metadata' ? 'target-source-metadata' : 'missing-or-inconsistent-evidence'
+    );
+    expect(doubles.market).toHaveBeenCalledTimes(2);
+    expect(h.markReads).toHaveBeenCalledTimes(64);
+    expect(h.receipts.has('market-schema-2.json')).toBe(false);
+    expect(h.receipts.has('failure.json')).toBe(true);
+    h.abort.abort();
+  });
+
   it('journals raw storage before projected target quote and preserves historical source identity', async () => {
     const h = targetSetup();
     const { quote, valuation } = await h.firstTarget();

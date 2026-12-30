@@ -1,102 +1,37 @@
-import { shallowMount } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
 
-import { tokenLogoStub } from '@stubs/walletComponents';
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock();
-});
-
-vi.mock('@/features/rewards/components/point-system/TaskDialog.vue', () => ({
-  __esModule: true,
-  __isTeleport: false,
-  default: {
-    name: 'TaskDialogStub',
-    props: {
-      visible: {
-        type: Boolean,
-        default: false,
-      },
-    },
-    emits: ['update:visible'],
-    template: '<task-dialog :visible="visible" />',
-  },
-}));
-
+import { cardProps } from './cardFixtures';
 import TaskCard from '@/features/rewards/components/point-system/TaskCard.vue';
-import type { CalculateCategoryPointResult } from '@/types/pointSystem';
-
-vi.mock('@/composables/useTranslation', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-    tc: (key: string) => key,
-  }),
-}));
-
-vi.mock('@/consts/pointSystem', () => ({
-  getImageSrc: (name: string) => name,
-  isTokenImage: () => false,
-}));
-
-function buildCategory(overrides: Partial<CalculateCategoryPointResult> = {}): CalculateCategoryPointResult {
-  return {
-    levelCurrent: 1,
-    threshold: 100,
-    points: 10,
-    nextLevelRewardPoints: 20,
-    currentProgress: 5,
-    minimumAmountForNextLevel: 10,
-    titleProgress: 'progress',
-    titleTask: 'task',
-    descriptionTask: 'description',
-    imageName: 'liquidity',
-    ...overrides,
-  };
-}
+import TaskDialog from '@/features/rewards/components/point-system/TaskDialog.vue';
 
 describe('TaskCard.vue', () => {
-  it('opens dialog when action button is clicked', async () => {
-    const wrapper = shallowMount(TaskCard, {
-      props: {
-        pointsForCategory: buildCategory(),
-        categoryName: 'liquidityProvision',
-      },
-      global: {
-        stubs: {
-          TokenLogo: tokenLogoStub,
-          's-button': true,
-          's-divider': true,
-        },
-      },
-    });
-
-    (wrapper.vm as { handleButtonClick: () => void }).handleButtonClick();
-    await wrapper.vm.$nextTick();
-
-    expect((wrapper.vm as { isDialogVisible: boolean }).isDialogVisible).toBe(true);
+  it('opens the task dialog from the action button and uses small token icons on both surfaces', async () => {
+    const props = cardProps({ imageName: '0xabc' });
+    const wrapper = mount(TaskCard, { props });
+    const button = wrapper.get('button');
+    expect(button.text()).toBe('points.complete-2');
+    await button.trigger('click');
+    expect(wrapper.getComponent(TaskDialog).props()).toMatchObject({ ...props, visible: true });
+    expect(wrapper.findAllComponents({ name: 'TokenLogoStub' }).map((logo) => logo.props('size'))).toEqual([
+      'small',
+      'small',
+    ]);
   });
 
-  it('keeps dialog closed when task is already completed', async () => {
-    const wrapper = shallowMount(TaskCard, {
-      props: {
-        pointsForCategory: buildCategory({
-          minimumAmountForNextLevel: null,
-        }),
-        categoryName: 'liquidityProvision',
-      },
-      global: {
-        stubs: {
-          TokenLogo: tokenLogoStub,
-          's-button': true,
-          's-divider': true,
-        },
-      },
-    });
+  it('keeps the dialog closed when the task becomes complete', async () => {
+    const wrapper = mount(TaskCard, { props: cardProps() });
+    await wrapper.setProps(cardProps({ minimumAmountForNextLevel: null }));
+    const button = wrapper.get('button.completed');
+    expect(button.text()).toBe('points.complete-1');
+    await button.trigger('click');
+    expect(wrapper.getComponent(TaskDialog).props('visible')).toBe(false);
+  });
 
-    (wrapper.vm as { handleButtonClick: () => void }).handleButtonClick();
-    await wrapper.vm.$nextTick();
-
-    expect((wrapper.vm as { isDialogVisible: boolean }).isDialogVisible).toBe(false);
+  it('omits dollar progress for the first transaction', async () => {
+    const wrapper = mount(TaskCard, { props: cardProps() });
+    expect(wrapper.get('.task-card__current-progress p').text()).toContain('$50.00');
+    await wrapper.setProps({ categoryName: 'firstTxAccount' });
+    expect(wrapper.find('.task-card__current-progress p').exists()).toBe(false);
   });
 });

@@ -1,9 +1,9 @@
 <template>
-  <base-widget extensive v-loading="loadingState">
+  <base-widget extensive>
     <div class="order-book-tabs">
-      <s-tabs :value="currentTab" type="card" @update:model-value="handleChangeTab">
+      <s-tabs :value="book.side" type="card" @update:model-value="book.setSide">
         <s-tab
-          v-for="bookTab in LimitOrderTabsItems"
+          v-for="bookTab in PriceVariant"
           :key="bookTab"
           :label="t(`orderBook.${bookTab}`)"
           :name="bookTab"
@@ -17,49 +17,15 @@
 </template>
 
 <script setup lang="ts">
-import { PriceVariant } from '@sora-substrate/liquidity-proxy';
-import { computed, ref, watch } from 'vue';
-import BuySell from '@/features/misc/components/order-book/BuySell.vue';
 import BaseWidget from '@/components/shared/Widget/Base.vue';
-
-import { useOrderBook } from '@/composables/useOrderBook';
-import { usePiniaTelemetry } from '@/composables/usePiniaTelemetry';
 import { useTranslation } from '@/composables/useTranslation';
-import { useOrderBookStore } from '@/stores/orderBook';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
+
+import BuySell from './BuySell.vue';
+import { useOrderBookWidget } from './useOrderBookWidget';
 
 const { t } = useTranslation();
-const { PriceVariant: orderBookPriceVariant, side, setSide, orderBookId, baseAsset, quoteAsset } = useOrderBook();
-const orderBookStore = useOrderBookStore();
-
-const LimitOrderTabsItems = orderBookPriceVariant ?? PriceVariant;
-
-const currentTab = ref(side.value ?? PriceVariant.Buy);
-
-usePiniaTelemetry('order-book', [{ store: orderBookStore, storeId: 'orderBook' }], {
-  metadata: () => ({
-    widget: 'set-limit-order',
-    orderBookId: orderBookId.value || null,
-    baseAsset: baseAsset.value?.symbol ?? null,
-    quoteAsset: quoteAsset.value?.symbol ?? null,
-  }),
-});
-
-watch(
-  side,
-  (side) => {
-    if (side && side !== currentTab.value) {
-      currentTab.value = side;
-    }
-  },
-  { immediate: true }
-);
-
-const loadingState = computed(() => false);
-
-const handleChangeTab = (side: PriceVariant) => {
-  currentTab.value = side;
-  setSide(side);
-};
+const book = useOrderBookWidget('set-limit-order');
 </script>
 
 <style lang="scss">

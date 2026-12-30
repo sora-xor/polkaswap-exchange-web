@@ -1,0 +1,2076 @@
+{
+  "trials": [
+    "cadence",
+    "opportunity",
+    "continuation",
+    "speed",
+    "opening",
+    "opening/loss",
+    "trapped",
+    "recovery"
+  ],
+  "matchingProfiles": [
+    [
+      "cadence"
+    ],
+    [
+      "opportunity"
+    ],
+    [
+      "continuation"
+    ],
+    [
+      "speed",
+      "opening"
+    ],
+    [
+      "opening/loss"
+    ],
+    [
+      "trapped"
+    ],
+    [
+      "recovery"
+    ]
+  ],
+  "starts": 14,
+  "columns": 320,
+  "limitations": "Reused development data. Trial counts exclude earlier and unrecorded searches. Block sign symmetry is unverified. No independent validation or promotion.",
+  "chronology": {
+    "separationHours": 862,
+    "selection": [
+      "direct",
+      "delay",
+      "delayHalf"
+    ],
+    "folds": [
+      {
+        "index": 3,
+        "test": "2026-05-03T01:00:00.000Z",
+        "review": "impact-limit",
+        "train": 1,
+        "accepted": 1,
+        "lastExclusive": "2026-04-05T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 4,
+        "test": "2026-05-17T01:00:00.000Z",
+        "review": "impact-limit",
+        "train": 2,
+        "accepted": 1,
+        "lastExclusive": "2026-04-19T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 5,
+        "test": "2026-05-31T01:00:00.000Z",
+        "review": "accepted",
+        "train": 3,
+        "accepted": 1,
+        "lastExclusive": "2026-05-03T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 6,
+        "test": "2026-06-14T01:00:00.000Z",
+        "review": "accepted",
+        "train": 4,
+        "accepted": 1,
+        "lastExclusive": "2026-05-17T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 7,
+        "test": "2026-06-28T01:00:00.000Z",
+        "review": "accepted",
+        "train": 5,
+        "accepted": 1,
+        "lastExclusive": "2026-05-31T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 8,
+        "test": "2026-07-12T01:00:00.000Z",
+        "review": "accepted",
+        "train": 6,
+        "accepted": 2,
+        "lastExclusive": "2026-06-14T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 9,
+        "test": "2026-07-26T01:00:00.000Z",
+        "review": "accepted",
+        "train": 7,
+        "accepted": 3,
+        "lastExclusive": "2026-06-28T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 10,
+        "test": "2026-08-09T01:00:00.000Z",
+        "review": "accepted",
+        "train": 8,
+        "accepted": 4,
+        "lastExclusive": "2026-07-12T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 11,
+        "test": "2026-08-23T01:00:00.000Z",
+        "review": "accepted",
+        "train": 9,
+        "accepted": 5,
+        "lastExclusive": "2026-07-26T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 12,
+        "test": "2026-09-06T01:00:00.000Z",
+        "review": "accepted",
+        "train": 10,
+        "accepted": 6,
+        "lastExclusive": "2026-08-09T01:00:00.000Z",
+        "gapHours": 170,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      },
+      {
+        "index": 13,
+        "test": "2026-12-02T07:00:00.000Z",
+        "review": "accepted",
+        "train": 13,
+        "accepted": 9,
+        "lastExclusive": "2026-09-20T01:00:00.000Z",
+        "gapHours": 1256,
+        "selected": "v22",
+        "trainingWorstGainXor": "0"
+      }
+    ],
+    "allEligible": [
+      {
+        "scenario": "direct",
+        "v22": {
+          "meanCashXor": "0.340835316005130136",
+          "meanMarkedXor": "0.340835316005130136",
+          "failed": 0,
+          "worstDrawdownBps": 421
+        },
+        "recovery": {
+          "meanCashXor": "0.19735190688675201",
+          "meanMarkedXor": "0.19735190688675201",
+          "failed": 0,
+          "worstDrawdownBps": 421
+        },
+        "selected": {
+          "meanCashXor": "0.340835316005130136",
+          "meanMarkedXor": "0.340835316005130136",
+          "failed": 0,
+          "worstDrawdownBps": 421
+        }
+      },
+      {
+        "scenario": "delay",
+        "v22": {
+          "meanCashXor": "-0.220835964956267438",
+          "meanMarkedXor": "-0.039554477490281763",
+          "failed": 11,
+          "worstDrawdownBps": 677
+        },
+        "recovery": {
+          "meanCashXor": "-0.054945443903935111",
+          "meanMarkedXor": "0.032437707005692364",
+          "failed": 5,
+          "worstDrawdownBps": 593
+        },
+        "selected": {
+          "meanCashXor": "-0.220835964956267438",
+          "meanMarkedXor": "-0.039554477490281763",
+          "failed": 11,
+          "worstDrawdownBps": 677
+        }
+      },
+      {
+        "scenario": "half",
+        "v22": {
+          "meanCashXor": "0.224229865681274446",
+          "meanMarkedXor": "0.224229865681274446",
+          "failed": 0,
+          "worstDrawdownBps": 434
+        },
+        "recovery": {
+          "meanCashXor": "0.171587343695587605",
+          "meanMarkedXor": "0.171587343695587605",
+          "failed": 0,
+          "worstDrawdownBps": 434
+        },
+        "selected": {
+          "meanCashXor": "0.224229865681274446",
+          "meanMarkedXor": "0.224229865681274446",
+          "failed": 0,
+          "worstDrawdownBps": 434
+        }
+      },
+      {
+        "scenario": "quarter",
+        "v22": {
+          "meanCashXor": "-0.145631769048507682",
+          "meanMarkedXor": "-0.145631769048507682",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        },
+        "recovery": {
+          "meanCashXor": "-0.0072244997222529",
+          "meanMarkedXor": "-0.0072244997222529",
+          "failed": 0,
+          "worstDrawdownBps": 1251
+        },
+        "selected": {
+          "meanCashXor": "-0.145631769048507682",
+          "meanMarkedXor": "-0.145631769048507682",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        }
+      },
+      {
+        "scenario": "fees",
+        "v22": {
+          "meanCashXor": "0.040140782358252721",
+          "meanMarkedXor": "0.040140782358252721",
+          "failed": 0,
+          "worstDrawdownBps": 276
+        },
+        "recovery": {
+          "meanCashXor": "0.040140782358252721",
+          "meanMarkedXor": "0.040140782358252721",
+          "failed": 0,
+          "worstDrawdownBps": 276
+        },
+        "selected": {
+          "meanCashXor": "0.040140782358252721",
+          "meanMarkedXor": "0.040140782358252721",
+          "failed": 0,
+          "worstDrawdownBps": 276
+        }
+      },
+      {
+        "scenario": "thin",
+        "v22": {
+          "meanCashXor": "-0.210626328798466657",
+          "meanMarkedXor": "-0.210626328798466657",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        },
+        "recovery": {
+          "meanCashXor": "-0.035214877100041198",
+          "meanMarkedXor": "-0.035214877100041198",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        },
+        "selected": {
+          "meanCashXor": "-0.210626328798466657",
+          "meanMarkedXor": "-0.210626328798466657",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        }
+      },
+      {
+        "scenario": "delayHalf",
+        "v22": {
+          "meanCashXor": "-0.23125317372368175",
+          "meanMarkedXor": "-0.052615943050708528",
+          "failed": 11,
+          "worstDrawdownBps": 666
+        },
+        "recovery": {
+          "meanCashXor": "-0.051678781171743504",
+          "meanMarkedXor": "0.034494832834855823",
+          "failed": 4,
+          "worstDrawdownBps": 585
+        },
+        "selected": {
+          "meanCashXor": "-0.23125317372368175",
+          "meanMarkedXor": "-0.052615943050708528",
+          "failed": 11,
+          "worstDrawdownBps": 666
+        }
+      },
+      {
+        "scenario": "failure",
+        "v22": {
+          "meanCashXor": "-0.133526048624135393",
+          "meanMarkedXor": "0.047755438841850282",
+          "failed": 9,
+          "worstDrawdownBps": 816
+        },
+        "recovery": {
+          "meanCashXor": "-0.020603482147016352",
+          "meanMarkedXor": "0.066779668762611124",
+          "failed": 4,
+          "worstDrawdownBps": 816
+        },
+        "selected": {
+          "meanCashXor": "-0.133526048624135393",
+          "meanMarkedXor": "0.047755438841850282",
+          "failed": 9,
+          "worstDrawdownBps": 816
+        }
+      },
+      {
+        "scenario": "delayHeadroom",
+        "v22": {
+          "meanCashXor": "0.022788249762419458",
+          "meanMarkedXor": "0.022788249762419458",
+          "failed": 9,
+          "worstDrawdownBps": 678
+        },
+        "recovery": {
+          "meanCashXor": "0.058468381859758001",
+          "meanMarkedXor": "0.058468381859758001",
+          "failed": 4,
+          "worstDrawdownBps": 594
+        },
+        "selected": {
+          "meanCashXor": "0.022788249762419458",
+          "meanMarkedXor": "0.022788249762419458",
+          "failed": 9,
+          "worstDrawdownBps": 678
+        }
+      },
+      {
+        "scenario": "mixed",
+        "v22": {
+          "meanCashXor": "0.153871222268912664",
+          "meanMarkedXor": "0.247769558825270863",
+          "failed": 4,
+          "worstDrawdownBps": 499
+        },
+        "recovery": {
+          "meanCashXor": "0.199842976243823284",
+          "meanMarkedXor": "0.199842976243823284",
+          "failed": 0,
+          "worstDrawdownBps": 421
+        },
+        "selected": {
+          "meanCashXor": "0.153871222268912664",
+          "meanMarkedXor": "0.247769558825270863",
+          "failed": 4,
+          "worstDrawdownBps": 499
+        }
+      }
+    ],
+    "lastFour": [
+      {
+        "scenario": "direct",
+        "v22": {
+          "meanCashXor": "0.378752489689732547",
+          "meanMarkedXor": "0.378752489689732547",
+          "failed": 0,
+          "worstDrawdownBps": 265
+        },
+        "recovery": {
+          "meanCashXor": "0.190965417866275684",
+          "meanMarkedXor": "0.190965417866275684",
+          "failed": 0,
+          "worstDrawdownBps": 255
+        },
+        "selected": {
+          "meanCashXor": "0.378752489689732547",
+          "meanMarkedXor": "0.378752489689732547",
+          "failed": 0,
+          "worstDrawdownBps": 265
+        }
+      },
+      {
+        "scenario": "delay",
+        "v22": {
+          "meanCashXor": "-0.303367794715082465",
+          "meanMarkedXor": "-0.045147369185097417",
+          "failed": 4,
+          "worstDrawdownBps": 499
+        },
+        "recovery": {
+          "meanCashXor": "0.09163328662462486",
+          "meanMarkedXor": "0.09163328662462486",
+          "failed": 1,
+          "worstDrawdownBps": 251
+        },
+        "selected": {
+          "meanCashXor": "-0.303367794715082465",
+          "meanMarkedXor": "-0.045147369185097417",
+          "failed": 4,
+          "worstDrawdownBps": 499
+        }
+      },
+      {
+        "scenario": "half",
+        "v22": {
+          "meanCashXor": "0.309753634023887635",
+          "meanMarkedXor": "0.309753634023887635",
+          "failed": 0,
+          "worstDrawdownBps": 283
+        },
+        "recovery": {
+          "meanCashXor": "0.174478194781872501",
+          "meanMarkedXor": "0.174478194781872501",
+          "failed": 0,
+          "worstDrawdownBps": 267
+        },
+        "selected": {
+          "meanCashXor": "0.309753634023887635",
+          "meanMarkedXor": "0.309753634023887635",
+          "failed": 0,
+          "worstDrawdownBps": 283
+        }
+      },
+      {
+        "scenario": "quarter",
+        "v22": {
+          "meanCashXor": "-0.241556441170572974",
+          "meanMarkedXor": "-0.241556441170572974",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        },
+        "recovery": {
+          "meanCashXor": "0.073809772912592178",
+          "meanMarkedXor": "0.073809772912592178",
+          "failed": 0,
+          "worstDrawdownBps": 381
+        },
+        "selected": {
+          "meanCashXor": "-0.241556441170572974",
+          "meanMarkedXor": "-0.241556441170572974",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        }
+      },
+      {
+        "scenario": "fees",
+        "v22": {
+          "meanCashXor": "0.110387151485194984",
+          "meanMarkedXor": "0.110387151485194984",
+          "failed": 0,
+          "worstDrawdownBps": 276
+        },
+        "recovery": {
+          "meanCashXor": "0.110387151485194984",
+          "meanMarkedXor": "0.110387151485194984",
+          "failed": 0,
+          "worstDrawdownBps": 276
+        },
+        "selected": {
+          "meanCashXor": "0.110387151485194984",
+          "meanMarkedXor": "0.110387151485194984",
+          "failed": 0,
+          "worstDrawdownBps": 276
+        }
+      },
+      {
+        "scenario": "thin",
+        "v22": {
+          "meanCashXor": "-0.158663931610034281",
+          "meanMarkedXor": "-0.158663931610034281",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        },
+        "recovery": {
+          "meanCashXor": "0.056556333856292635",
+          "meanMarkedXor": "0.056556333856292635",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        },
+        "selected": {
+          "meanCashXor": "-0.158663931610034281",
+          "meanMarkedXor": "-0.158663931610034281",
+          "failed": 0,
+          "worstDrawdownBps": 1280
+        }
+      },
+      {
+        "scenario": "delayHalf",
+        "v22": {
+          "meanCashXor": "-0.309465932094237182",
+          "meanMarkedXor": "-0.055190986261708973",
+          "failed": 4,
+          "worstDrawdownBps": 492
+        },
+        "recovery": {
+          "meanCashXor": "0.110540302392896975",
+          "meanMarkedXor": "0.110540302392896975",
+          "failed": 0,
+          "worstDrawdownBps": 262
+        },
+        "selected": {
+          "meanCashXor": "-0.309465932094237182",
+          "meanMarkedXor": "-0.055190986261708973",
+          "failed": 4,
+          "worstDrawdownBps": 492
+        }
+      },
+      {
+        "scenario": "failure",
+        "v22": {
+          "meanCashXor": "-0.24881860991543439",
+          "meanMarkedXor": "0.009401815614550657",
+          "failed": 4,
+          "worstDrawdownBps": 816
+        },
+        "recovery": {
+          "meanCashXor": "0.025868324985194586",
+          "meanMarkedXor": "0.025868324985194586",
+          "failed": 1,
+          "worstDrawdownBps": 816
+        },
+        "selected": {
+          "meanCashXor": "-0.24881860991543439",
+          "meanMarkedXor": "0.009401815614550657",
+          "failed": 4,
+          "worstDrawdownBps": 816
+        }
+      },
+      {
+        "scenario": "delayHeadroom",
+        "v22": {
+          "meanCashXor": "0.053521554355862577",
+          "meanMarkedXor": "0.053521554355862577",
+          "failed": 3,
+          "worstDrawdownBps": 256
+        },
+        "recovery": {
+          "meanCashXor": "0.093940341010067378",
+          "meanMarkedXor": "0.093940341010067378",
+          "failed": 1,
+          "worstDrawdownBps": 248
+        },
+        "selected": {
+          "meanCashXor": "0.053521554355862577",
+          "meanMarkedXor": "0.053521554355862577",
+          "failed": 3,
+          "worstDrawdownBps": 256
+        }
+      },
+      {
+        "scenario": "mixed",
+        "v22": {
+          "meanCashXor": "-0.109750783166787915",
+          "meanMarkedXor": "0.148469642363197132",
+          "failed": 3,
+          "worstDrawdownBps": 499
+        },
+        "recovery": {
+          "meanCashXor": "0.190965417866275684",
+          "meanMarkedXor": "0.190965417866275684",
+          "failed": 0,
+          "worstDrawdownBps": 255
+        },
+        "selected": {
+          "meanCashXor": "-0.109750783166787915",
+          "meanMarkedXor": "0.148469642363197132",
+          "failed": 3,
+          "worstDrawdownBps": 499
+        }
+      }
+    ]
+  },
+  "sensitivity": [
+    {
+      "length": 1,
+      "blockSizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "assignments": 16384,
+      "distinctVectors": 110,
+      "recovery": [
+        {
+          "scenario": "direct",
+          "metric": "cash",
+          "nonzeroBlocks": 9,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "marked",
+          "nonzeroBlocks": 9,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 8,
+          "raw": 0.00390625,
+          "familyMax": 0.0458984375
+        },
+        {
+          "scenario": "delay",
+          "metric": "cash",
+          "nonzeroBlocks": 7,
+          "raw": 0.015625,
+          "familyMax": 0.9716796875
+        },
+        {
+          "scenario": "delay",
+          "metric": "marked",
+          "nonzeroBlocks": 7,
+          "raw": 0.0234375,
+          "familyMax": 0.404296875
+        },
+        {
+          "scenario": "delay",
+          "metric": "failures",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.1533203125
+        },
+        {
+          "scenario": "delay",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.404296875
+        },
+        {
+          "scenario": "half",
+          "metric": "cash",
+          "nonzeroBlocks": 6,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "marked",
+          "nonzeroBlocks": 6,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.0849609375
+        },
+        {
+          "scenario": "quarter",
+          "metric": "cash",
+          "nonzeroBlocks": 6,
+          "raw": 0.125,
+          "familyMax": 0.984375
+        },
+        {
+          "scenario": "quarter",
+          "metric": "marked",
+          "nonzeroBlocks": 6,
+          "raw": 0.125,
+          "familyMax": 0.984375
+        },
+        {
+          "scenario": "quarter",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.107421875
+        },
+        {
+          "scenario": "fees",
+          "metric": "cash",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "marked",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "cash",
+          "nonzeroBlocks": 6,
+          "raw": 0.03125,
+          "familyMax": 0.6162109375
+        },
+        {
+          "scenario": "thin",
+          "metric": "marked",
+          "nonzeroBlocks": 6,
+          "raw": 0.03125,
+          "familyMax": 0.6162109375
+        },
+        {
+          "scenario": "thin",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.0849609375
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "cash",
+          "nonzeroBlocks": 8,
+          "raw": 0.0078125,
+          "familyMax": 0.85546875
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "marked",
+          "nonzeroBlocks": 8,
+          "raw": 0.0078125,
+          "familyMax": 0.1865234375
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "failures",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.04296875
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.2724609375
+        },
+        {
+          "scenario": "failure",
+          "metric": "cash",
+          "nonzeroBlocks": 6,
+          "raw": 0.375,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "marked",
+          "nonzeroBlocks": 6,
+          "raw": 0.375,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "failures",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.10546875
+        },
+        {
+          "scenario": "failure",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.107421875
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "cash",
+          "nonzeroBlocks": 7,
+          "raw": 0.0390625,
+          "familyMax": 0.5703125
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "marked",
+          "nonzeroBlocks": 7,
+          "raw": 0.0546875,
+          "familyMax": 0.7490234375
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "failures",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.373046875
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.453125
+        },
+        {
+          "scenario": "mixed",
+          "metric": "cash",
+          "nonzeroBlocks": 9,
+          "raw": 0.451171875,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "marked",
+          "nonzeroBlocks": 9,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "failures",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.3173828125
+        },
+        {
+          "scenario": "mixed",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 7,
+          "raw": 0.0078125,
+          "familyMax": 0.119140625
+        }
+      ]
+    },
+    {
+      "length": 2,
+      "blockSizes": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "assignments": 256,
+      "distinctVectors": 110,
+      "recovery": [
+        {
+          "scenario": "direct",
+          "metric": "cash",
+          "nonzeroBlocks": 6,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "marked",
+          "nonzeroBlocks": 6,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.4140625
+        },
+        {
+          "scenario": "delay",
+          "metric": "cash",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.984375
+        },
+        {
+          "scenario": "delay",
+          "metric": "marked",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.703125
+        },
+        {
+          "scenario": "delay",
+          "metric": "failures",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.265625
+        },
+        {
+          "scenario": "delay",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.8203125
+        },
+        {
+          "scenario": "half",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.625
+        },
+        {
+          "scenario": "quarter",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.25,
+          "familyMax": 0.984375
+        },
+        {
+          "scenario": "quarter",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 0.25,
+          "familyMax": 0.984375
+        },
+        {
+          "scenario": "quarter",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.71875
+        },
+        {
+          "scenario": "fees",
+          "metric": "cash",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "marked",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.7890625
+        },
+        {
+          "scenario": "thin",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.7890625
+        },
+        {
+          "scenario": "thin",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.625
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "cash",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.9609375
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "marked",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.296875
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "failures",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.1015625
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.390625
+        },
+        {
+          "scenario": "failure",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.25,
+          "familyMax": 0.9921875
+        },
+        {
+          "scenario": "failure",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 0.25,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "failures",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 0.6328125
+        },
+        {
+          "scenario": "failure",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.6015625
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "cash",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.0625
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "marked",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.2109375
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "failures",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.265625
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.953125
+        },
+        {
+          "scenario": "mixed",
+          "metric": "cash",
+          "nonzeroBlocks": 6,
+          "raw": 0.421875,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "marked",
+          "nonzeroBlocks": 6,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "failures",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 0.6953125
+        },
+        {
+          "scenario": "mixed",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.71875
+        }
+      ]
+    },
+    {
+      "length": 3,
+      "blockSizes": [
+        3,
+        3,
+        3,
+        3,
+        1,
+        1
+      ],
+      "assignments": 64,
+      "distinctVectors": 109,
+      "recovery": [
+        {
+          "scenario": "direct",
+          "metric": "cash",
+          "nonzeroBlocks": 5,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "marked",
+          "nonzeroBlocks": 5,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.734375
+        },
+        {
+          "scenario": "delay",
+          "metric": "cash",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delay",
+          "metric": "marked",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.578125
+        },
+        {
+          "scenario": "delay",
+          "metric": "failures",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.234375
+        },
+        {
+          "scenario": "delay",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.765625
+        },
+        {
+          "scenario": "half",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.765625
+        },
+        {
+          "scenario": "quarter",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.25,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 0.25,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.921875
+        },
+        {
+          "scenario": "fees",
+          "metric": "cash",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "marked",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.75
+        },
+        {
+          "scenario": "thin",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.75
+        },
+        {
+          "scenario": "thin",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.78125
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "cash",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.96875
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "marked",
+          "nonzeroBlocks": 6,
+          "raw": 0.015625,
+          "familyMax": 0.25
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "failures",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.0625
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.328125
+        },
+        {
+          "scenario": "failure",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "failures",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 0.78125
+        },
+        {
+          "scenario": "failure",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.734375
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "cash",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.171875
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "marked",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.3125
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "failures",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.234375
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.75
+        },
+        {
+          "scenario": "mixed",
+          "metric": "cash",
+          "nonzeroBlocks": 5,
+          "raw": 0.40625,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "marked",
+          "nonzeroBlocks": 5,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "failures",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 0.65625
+        },
+        {
+          "scenario": "mixed",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.953125
+        }
+      ]
+    },
+    {
+      "length": 4,
+      "blockSizes": [
+        4,
+        4,
+        4,
+        1,
+        1
+      ],
+      "assignments": 32,
+      "distinctVectors": 109,
+      "recovery": [
+        {
+          "scenario": "direct",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.96875
+        },
+        {
+          "scenario": "delay",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delay",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.96875
+        },
+        {
+          "scenario": "delay",
+          "metric": "failures",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 0.84375
+        },
+        {
+          "scenario": "delay",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "cash",
+          "nonzeroBlocks": 3,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "marked",
+          "nonzeroBlocks": 3,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "cash",
+          "nonzeroBlocks": 3,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "marked",
+          "nonzeroBlocks": 3,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "cash",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "marked",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "cash",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "marked",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "cash",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "marked",
+          "nonzeroBlocks": 5,
+          "raw": 0.03125,
+          "familyMax": 0.8125
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "failures",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.5
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 0.8125
+        },
+        {
+          "scenario": "failure",
+          "metric": "cash",
+          "nonzeroBlocks": 3,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "marked",
+          "nonzeroBlocks": 3,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "failures",
+          "nonzeroBlocks": 2,
+          "raw": 0.25,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.28125
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 0.40625
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "failures",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 0.625
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "cash",
+          "nonzeroBlocks": 4,
+          "raw": 0.3125,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "marked",
+          "nonzeroBlocks": 4,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "failures",
+          "nonzeroBlocks": 3,
+          "raw": 0.125,
+          "familyMax": 0.46875
+        },
+        {
+          "scenario": "mixed",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 4,
+          "raw": 0.0625,
+          "familyMax": 1
+        }
+      ]
+    },
+    {
+      "length": "panel",
+      "blockSizes": [
+        13,
+        1
+      ],
+      "assignments": 4,
+      "distinctVectors": 98,
+      "recovery": [
+        {
+          "scenario": "direct",
+          "metric": "cash",
+          "nonzeroBlocks": 1,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "marked",
+          "nonzeroBlocks": 1,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "direct",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delay",
+          "metric": "cash",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delay",
+          "metric": "marked",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delay",
+          "metric": "failures",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delay",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "cash",
+          "nonzeroBlocks": 1,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "marked",
+          "nonzeroBlocks": 1,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "half",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "cash",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "marked",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "quarter",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "cash",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "marked",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "fees",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "cash",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "marked",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "failures",
+          "nonzeroBlocks": 0,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "thin",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "cash",
+          "nonzeroBlocks": 2,
+          "raw": 0.25,
+          "familyMax": 0.75
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "marked",
+          "nonzeroBlocks": 2,
+          "raw": 0.25,
+          "familyMax": 0.75
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "failures",
+          "nonzeroBlocks": 2,
+          "raw": 0.25,
+          "familyMax": 0.75
+        },
+        {
+          "scenario": "delayHalf",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "cash",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "marked",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "failures",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "failure",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "cash",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "marked",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "failures",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "delayHeadroom",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "cash",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "marked",
+          "nonzeroBlocks": 1,
+          "raw": 1,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "failures",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        },
+        {
+          "scenario": "mixed",
+          "metric": "drawdownBps",
+          "nonzeroBlocks": 1,
+          "raw": 0.5,
+          "familyMax": 1
+        }
+      ]
+    }
+  ]
+}

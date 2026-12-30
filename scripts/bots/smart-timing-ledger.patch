@@ -1,0 +1,28 @@
+--- a/quant-loop.ts
++++ b/quant-loop.ts
+@@ -24,7 +24,8 @@
+   compareContinuation, settledClock, forecastMs, type ClockHistory, type ContinuationEvent,
+ } from '@/../scripts/bots/smart-continuation-rule';
+ import { openingSize } from '@/../scripts/bots/smart-opening-size';
+-import { anchorSizes, anchorOrder } from '@/../scripts/bots/smart-anchor-rule';
++import { timingSizes, timingCapacity } from '@/../scripts/bots/smart-timing-capacity';
++import { timingOrder } from '@/../scripts/bots/smart-timing-rule';
+ import type { RecoveryForecast } from '@/../scripts/bots/smart-recovery-rule';
+ import { speedRepeat } from '@/../scripts/bots/smart-speed-size';
+ import { capacityRate } from '@/../scripts/bots/smart-capacity-rule';
+@@ -2283,10 +2284,12 @@
+           };
+           // A competing prequote is coupled to the original requested input. Do not resize it in place.
+           const trailing = market.tokenReserves.slice(i - 502, i + 1);
+-          const sizes = anchorSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing)
++          const xs = market.xorReserves.slice(i - 502, i + 1);
++          const cap = timingCapacity(terms, xs, trailing);
++          const sizes = timingSizes(terms, initialOrder, regime.tailBps, guard.impactBps > guard.limitBps, xor, peak, trailing, cap)
+             .filter(q => q === amount || (!before && q < amount && (checkBuy(q)?.out ?? 0n) > 0n));
+-          const selected = anchorOrder(terms, sizes, market.xorReserves.slice(i - 502, i + 1),
+-            trailing, history?.count ?? 0, history?.totalMs ?? 0, capital);
++          const selected = timingOrder(terms, sizes, xs,
++            trailing, history?.count ?? 0, history?.totalMs ?? 0, capital, cap);
+           recovery = selected.forecast;
+           scenario?.observeRecovery?.(quoteTime, recovery);
+           if (selected.amount !== amount) {

@@ -1,11 +1,10 @@
-import { computed, onScopeDispose, ref, watch } from 'vue';
-import { toValue, type MaybeRefOrGetter } from 'vue';
-import type { GetTsPurpose } from '@/features/misc/lib/getTsFlow';
-import { api } from '@/lib/soraneo-wallet/src/api';
-import { useWalletStore } from '@/stores/wallet';
-import { useSettingsStore } from '@/stores/settings';
+import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue';
+
 import { SoraNetwork } from '@/consts';
-import { SORA_FUNDING_MAINNET_GENESIS } from '@/features/misc/lib/tonswapLiquidity';
+import type { GetTsPurpose } from '@/features/misc/lib/getTsFlow';
+import { getTsSwapAsset, getTsSwapAssetAddress } from '@/features/misc/lib/getTsPlan';
+import { readGetTsSwapArchive } from '@/features/misc/lib/getTsSwapArchive';
+import { matchGetTsSwapDraft } from '@/features/misc/lib/getTsSwapDraft';
 import {
   matchGetTsSwapHistory,
   readGetTsSwapProgress,
@@ -13,11 +12,15 @@ import {
   type GetTsSwapProgress,
   type GetTsSwapReadClient,
 } from '@/features/misc/lib/getTsSwapProgress';
+import { SORA_FUNDING_MAINNET_GENESIS } from '@/features/misc/lib/tonswapLiquidity';
+import { api } from '@/lib/soraneo-wallet/src/api';
+import { Operation, type HistoryItem } from '@/lib/substrate/sdk';
+import { XOR } from '@/lib/substrate/sdk/assets/consts';
+import { useSettingsStore } from '@/stores/settings';
+import { useWalletStore } from '@/stores/wallet';
+
 import { useGetTsPlan } from './useGetTsPlan';
-import { readGetTsSwapArchive } from '@/features/misc/lib/getTsSwapArchive';
-import { matchGetTsSwapDraft } from '@/features/misc/lib/getTsSwapDraft';
-import { DAI, XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { Operation, type HistoryItem } from '@sora-substrate/sdk';
+import { useGetTsProgressPolling } from './useGetTsProgressPolling';
 
 /** Observes the tracked swap without wallet actions; balances never prove this transaction completed. */
 export function useGetTsSwapProgress(purpose: MaybeRefOrGetter<GetTsPurpose> = 'ts') {
@@ -25,10 +28,8 @@ export function useGetTsSwapProgress(purpose: MaybeRefOrGetter<GetTsPurpose> = '
   const settings = useSettingsStore();
   const { plan, trackSwapSubmission } = useGetTsPlan(purpose);
   const progress = ref<GetTsSwapProgress>({ state: 'idle' });
-  const refreshing = ref(false);
   const sdkEvidence = ref<{ purpose: GetTsPurpose; reference: string; row: HistoryItem } | null>(null);
-  let generation = 0;
-  let terminal: { key: string; progress: GetTsSwapProgress } | undefined;
+  let terminal: { chain: typeof api.connection.api; progress: GetTsSwapProgress } | undefined;
   const reference = computed(() => plan.value.references.swap ?? '');
   const histories = computed(() => [
     ...Object.values(wallet.history ?? {}),
@@ -61,128 +62,108 @@ export function useGetTsSwapProgress(purpose: MaybeRefOrGetter<GetTsPurpose> = '
       row.value?.blockId,
     ])
   );
-  /** A saved block is only a hint; every refresh verifies canonical finality, hash, signer and exact swap events. */
-  async function refresh(): Promise<void> {
-    const request = ++generation;
-    const captured = key.value;
+
+  /** Only a canonical finalized receipt can advance the purchase. A saved block is a lookup hint. */
+  async function read(isCurrent: () => boolean, contextChanged: boolean): Promise<void> {
+    if (contextChanged) terminal = undefined;
     const draft = plan.value.swapDraft;
-    refreshing.value = false;
-    // An idle purchase must not touch metadata while the SDK is still connecting.
-    if (!draft && !reference.value) {
+    const hash = reference.value;
+    if (!draft && !hash) {
       progress.value = { state: 'idle' };
       return;
     }
-    const currentChain = api.connection?.api;
-    const unavailableProgress: GetTsSwapProgress = reference.value
-      ? { state: 'unavailable', reference: reference.value }
+
+    const unavailable: GetTsSwapProgress = hash
+      ? { state: 'unavailable', reference: hash }
       : { state: 'unavailable', historyId: draft?.id };
-    if (!settings.nodeIsConnected || settings.soraNetwork !== SoraNetwork.Prod || !currentChain?.isConnected) {
-      progress.value = unavailableProgress;
-      return;
-    }
-    progress.value = unavailableProgress;
-    refreshing.value = true;
-    try {
-      // A connected transport can precede initialized ApiPromise metadata/getters.
-      await currentChain.isReady;
-    } catch {
-      if (request === generation && key.value === captured) {
-        progress.value = unavailableProgress;
-        refreshing.value = false;
-      }
-      return;
-    }
-    if (
-      request !== generation ||
-      key.value !== captured ||
-      api.connection?.api !== currentChain ||
-      !settings.nodeIsConnected ||
-      settings.soraNetwork !== SoraNetwork.Prod ||
-      !currentChain.isConnected
-    ) {
-      if (request === generation) {
-        progress.value = unavailableProgress;
-        refreshing.value = false;
-      }
-      return;
-    }
-    refreshing.value = false;
-    const genesis = currentChain.genesisHash.toString().toLowerCase();
-    if (
-      draft &&
+    const chain = api.connection?.api;
+    const connected = () =>
       settings.nodeIsConnected &&
       settings.soraNetwork === SoraNetwork.Prod &&
-      currentChain?.isConnected &&
-      genesis === SORA_FUNDING_MAINNET_GENESIS
-    ) {
-      // The SDK writes this exact deterministic row before Pinia history can catch up.
+      api.connection?.api === chain &&
+      !!chain?.isConnected;
+    if (!chain || !connected()) {
+      terminal = undefined;
+      progress.value = unavailable;
+      return;
+    }
+
+    // Keep a verified receipt visible only while rechecking the same purchase on the same connection.
+    if (terminal?.chain !== chain) {
+      terminal = undefined;
+      progress.value = unavailable;
+    }
+    // The SDK can connect its transport before supplying initialized chain metadata.
+    let genesis: string;
+    try {
+      await chain.isReady;
+      if (!isCurrent()) return;
+      if (!connected()) {
+        progress.value = unavailable;
+        return;
+      }
+      genesis = chain.genesisHash.toString().toLowerCase();
+    } catch {
+      if (isCurrent()) progress.value = unavailable;
+      return;
+    }
+    if (genesis !== SORA_FUNDING_MAINNET_GENESIS) {
+      progress.value = unavailable;
+      return;
+    }
+
+    if (draft) {
+      // The SDK writes this deterministic row before Pinia history can catch up.
       const submitted = api.getHistory?.(draft.id) ?? draftRow.value;
       if (submitted && trackSwapSubmission(submitted, wallet.address, genesis)) return;
     }
-    if (reference.value) {
-      const before = key.value;
-      // SDK history is storage-backed, not reactive. Read it anew on each status
-      // refresh so delayed txId/blockId writes do not require a Pinia notification.
-      try {
-        const sdkRow = matchGetTsSwapHistory(api.historyList ?? [], reference.value, wallet.address);
-        if (sdkRow) sdkEvidence.value = { purpose: toValue(purpose), reference: reference.value, row: { ...sdkRow } };
-      } catch {
-        /* Unavailable storage cannot manufacture receipt evidence. */
-      }
-      if (key.value !== before) return; // The synchronous key watcher owns the updated read.
-    }
-    const chain = currentChain;
-    if (!reference.value) {
-      const sameDraft =
-        draft &&
-        matchGetTsSwapDraft(
-          {
-            id: draft.id,
-            amount: draft.amount,
-            from: wallet.address,
-            type: Operation.Swap,
-            assetAddress: DAI.address,
-            asset2Address: XOR.address,
-          },
-          draft,
-          wallet.address,
-          genesis,
-          toValue(purpose)
-        );
-      progress.value = draft
-        ? {
-            state: sameDraft && settings.nodeIsConnected && currentChain?.isConnected ? 'pending' : 'unavailable',
-            historyId: draft.id,
-          }
-        : { state: 'idle' };
+    if (!hash && draft) {
+      const sameDraft = matchGetTsSwapDraft(
+        {
+          id: draft.id,
+          amount: draft.amount,
+          from: wallet.address,
+          type: Operation.Swap,
+          assetAddress: getTsSwapAssetAddress(getTsSwapAsset(plan.value)),
+          asset2Address: XOR.address,
+        },
+        draft,
+        wallet.address,
+        genesis,
+        toValue(purpose)
+      );
+      progress.value = sameDraft && connected() ? { state: 'pending', historyId: draft.id } : unavailable;
       return;
     }
+
+    // SDK-only txId and blockId writes become visible on the next poll.
+    try {
+      const sdkRow = matchGetTsSwapHistory(api.historyList ?? [], hash, wallet.address);
+      if (sdkRow) sdkEvidence.value = { purpose: toValue(purpose), reference: hash, row: { ...sdkRow } };
+    } catch {
+      /* Unavailable storage cannot manufacture receipt evidence. */
+    }
+    if (!isCurrent()) return; // A synchronous history update started its own read.
+
     const current = () =>
-      request === generation &&
-      key.value === captured &&
-      api.connection?.api === chain &&
-      settings.nodeIsConnected &&
-      settings.soraNetwork === SoraNetwork.Prod &&
-      !!chain?.isConnected &&
-      chain.genesisHash.toString().toLowerCase() === SORA_FUNDING_MAINNET_GENESIS;
+      isCurrent() && connected() && chain.genesisHash.toString().toLowerCase() === SORA_FUNDING_MAINNET_GENESIS;
     if (!current() || !row.value) {
-      progress.value = { state: 'unavailable', reference: reference.value };
+      progress.value = unavailable;
       return;
     }
-    if (terminal?.key === captured) {
+    if (terminal) {
       progress.value = terminal.progress;
       return;
     }
-    refreshing.value = true;
     const result = await readGetTsSwapProgress(
       chain as unknown as GetTsSwapReadClient,
       row.value,
-      reference.value,
+      hash,
       wallet.address,
       current,
       async (hash, height) => {
-        const registry = chain!.registry;
-        const version = chain!.runtimeVersion;
+        const registry = chain.registry;
+        const version = chain.runtimeVersion;
         const runtime = {
           specName: version.specName.toString(),
           specVersion: version.specVersion.toNumber(),
@@ -191,34 +172,27 @@ export function useGetTsSwapProgress(purpose: MaybeRefOrGetter<GetTsPurpose> = '
         };
         return readGetTsSwapArchive(hash, height, runtime, {
           fetch: globalThis.fetch.bind(globalThis),
-          isCurrent: () => current() && chain!.registry === registry && chain!.runtimeVersion === version,
+          isCurrent: () => current() && chain.registry === registry && chain.runtimeVersion === version,
           decodeBlock: (value) => registry.createType('SignedBlock', value).block,
           decodeEvents: (value) =>
             registry.createType('Vec<EventRecord>', value) as unknown as GetTsArchivedSwapEvidence['events'],
         });
       }
     );
-    if (request === generation && key.value === captured) {
-      progress.value = current() ? result : { state: 'unavailable', reference: reference.value };
-      if (current() && ['received', 'failed'].includes(result.state)) terminal = { key: captured, progress: result };
+    if (!isCurrent()) return;
+    if (!current()) {
+      progress.value = unavailable;
+      return;
     }
-    if (request === generation) refreshing.value = false;
+    if (result.state === 'received' || result.state === 'failed') terminal = { chain, progress: result };
+    progress.value = result;
   }
-  watch(
+
+  return useGetTsProgressPolling({
     key,
-    () => {
-      terminal = undefined;
-      progress.value = { state: reference.value ? 'unavailable' : 'idle' };
-      void refresh();
-    },
-    { immediate: true, flush: 'sync' }
-  );
-  const timer = setInterval(() => {
-    if (!refreshing.value && (reference.value || plan.value.swapDraft)) void refresh();
-  }, 10_000);
-  onScopeDispose(() => {
-    generation++;
-    clearInterval(timer);
+    progress,
+    intervalMs: 10_000,
+    shouldPoll: () => !!(reference.value || plan.value.swapDraft),
+    read,
   });
-  return { progress: computed(() => progress.value), refreshing: computed(() => refreshing.value), refresh };
 }

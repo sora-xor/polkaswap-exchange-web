@@ -30,13 +30,7 @@
         </template>
         <template v-slot="{ $index, index, row }">
           <span class="explore-table-item-index explore-table-item-index--body">
-            {{
-              (typeof ($index ?? index) === 'number' && Number.isFinite($index ?? index)
-                ? ($index ?? index)
-                : tableItems.indexOf(row)) +
-              startIndex +
-              1
-            }}
+            {{ rowNumber(row, $index ?? index) }}
           </span>
           <pair-token-logo
             :first-token="row.baseAsset"
@@ -52,42 +46,47 @@
       <!-- Price -->
       <s-table-column key="price" min-width="130" header-align="right" align="right">
         <template #header>
-          <sort-button name="price" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="price" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">Price</span>
           </sort-button>
         </template>
         <template v-slot="{ row }">
           <formatted-amount
+            v-if="row.priceFormatted != null"
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
             :integer-only="isAmountValueIntegerOnly(row.priceFormatted)"
             :value="row.priceFormatted"
             class="explore-table-item-price"
           ></formatted-amount>
+          <market-unavailable v-else />
           <formatted-amount
+            v-if="row.priceUSDFormatted != null"
             is-fiat-value
             fiat-default-rounding
             :font-weight-rate="FontWeightRate.MEDIUM"
             :value="row.priceUSDFormatted"
             class="explore-table-item-price"
           ></formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <!-- 1D Price Change -->
       <s-table-column min-width="104" header-align="right" align="right">
         <template #header>
-          <sort-button name="priceChangeDay" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="priceChangeDay" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">1D %</span>
           </sort-button>
         </template>
         <template v-slot="{ row }">
-          <price-change :value="row.priceChangeDayFP"></price-change>
+          <price-change v-if="row.priceChangeDayFP != null" :value="row.priceChangeDayFP"></price-change>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
       <!-- 1D Volume -->
       <s-table-column min-width="104" header-align="right" align="right">
         <template #header>
-          <sort-button name="volumeDay" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="volumeDay" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">1D Vol.</span>
           </sort-button>
         </template>
@@ -95,6 +94,7 @@
           <formatted-amount
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
+            fiat-default-rounding
             :value="row.volumeDayFormatted.amount"
             class="explore-table-item-price explore-table-item-amount"
           >
@@ -105,7 +105,7 @@
       <!-- TVL -->
       <s-table-column min-width="104" header-align="right" align="right">
         <template #header>
-          <sort-button name="tvl" :sort="{ order, property }" @change-sort="changeSort">
+          <sort-button name="tvl" :sort="sortState" @change-sort="changeSort">
             <span class="explore-table__primary">{{ TranslationConsts.TVL }}</span>
             <s-tooltip border-radius="mini" :content="t('tooltips.tvl')">
               <s-icon name="info-16" size="14px"></s-icon>
@@ -114,23 +114,23 @@
         </template>
         <template v-slot="{ row }">
           <formatted-amount
+            v-if="row.tvlFormatted != null"
             is-fiat-value
             :font-weight-rate="FontWeightRate.MEDIUM"
+            fiat-default-rounding
             :value="row.tvlFormatted.amount"
             class="explore-table-item-price explore-table-item-amount"
           >
             {{ row.tvlFormatted.suffix }}
           </formatted-amount>
+          <market-unavailable v-else />
         </template>
       </s-table-column>
     </s-table>
 
     <history-pagination
       class="explore-table-pagination"
-      :current-page="currentPage"
-      :page-amount="pageAmount"
-      :total="total"
-      :last-page="lastPage"
+      v-bind="pagination"
       :loading="loadingState"
       @pagination-click="handlePaginationClick"
     ></history-pagination>
@@ -138,26 +138,22 @@
 </template>
 
 <script setup lang="ts">
-import { FPNumber } from '@sora-substrate/sdk';
-import { KnownAssets } from '@sora-substrate/sdk/build/assets/consts';
-import { SortDirection } from '@soramitsu-ui/ui/types';
-import { computed, ref, toRef, watch } from 'vue';
+import MarketUnavailable from '@/shared/ui/MarketUnavailable.vue';
+import { valueAtMarketPrice } from '@/lib/soraneo-wallet/src/services/indexer/marketPrice';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { computed } from 'vue';
 
+import { useExploreMarketData } from '@/composables/useExploreMarketData';
 import { useExploreTable } from '@/composables/useExploreTable';
 import { useFormattedAmount } from '@/composables/useFormattedAmount';
-import { useLoading } from '@/composables/useLoading';
-import { createCoalescedAsyncTask } from '@/utils/asyncTask';
 import { useTranslation } from '@/composables/useTranslation';
 import { fetchOrderBooks } from '@/indexer/queries/orderBook/orderBooks';
 import { FontWeightRate } from '@/lib/soraneo-wallet/src/consts';
 import { useAssetsStore } from '@/stores/assets';
-import { useSettingsStore } from '@/stores/settings';
 import type { AmountWithSuffix } from '@/types/formats';
-import type { OrderBookWithStats } from '@/types/orderBook';
-import { formatAmountWithSuffix, isAmountValueIntegerOnly, sortPools, showMostFittingValue } from '@/utils';
+import { formatAmountWithSuffix, isAmountValueIntegerOnly, sortPools } from '@/utils';
 
-import type { Asset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import WalletComponentTokenAddress from '@/lib/soraneo-wallet/src/components/TokenAddress.vue';
+import type { Asset } from '@/lib/substrate/sdk/assets/types';
 import WalletComponentFormattedAmount from '@/lib/soraneo-wallet/src/components/FormattedAmount.vue';
 import WalletComponentHistoryPagination from '@/lib/soraneo-wallet/src/components/HistoryPagination.vue';
 import PairTokenLogo from '@/components/shared/PairTokenLogo.vue';
@@ -168,15 +164,15 @@ type TableItem = {
   name: string;
   baseAsset: Asset;
   targetAsset: Asset;
-  price: number;
-  priceFormatted: string;
-  priceUSDFormatted: string;
-  priceChangeDay: number;
-  priceChangeDayFP: FPNumber;
+  price: number | null;
+  priceFormatted: string | null;
+  priceUSDFormatted: string | null;
+  priceChangeDay: number | null;
+  priceChangeDayFP: FPNumber | null;
   volumeDay: number;
   volumeDayFormatted: AmountWithSuffix;
-  tvl: number;
-  tvlFormatted: AmountWithSuffix;
+  tvl: number | null;
+  tvlFormatted: AmountWithSuffix | null;
 };
 
 const props = withDefaults(
@@ -198,7 +194,6 @@ defineOptions({
     PairTokenLogo,
     PriceChange,
     SortButton,
-    TokenAddress: WalletComponentTokenAddress,
     FormattedAmount: WalletComponentFormattedAmount,
     HistoryPagination: WalletComponentHistoryPagination,
   },
@@ -206,25 +201,9 @@ defineOptions({
 
 const { t, TranslationConsts } = useTranslation();
 const { getAssetFiatPrice } = useFormattedAmount();
-const parentLoading = toRef(props, 'parentLoading');
-const { loading, withLoading, withParentLoading } = useLoading({ parentLoading });
 const assetsStore = useAssetsStore();
-const settingsStore = useSettingsStore();
-
-const loadingState = computed(() => parentLoading.value || loading.value);
-const orderBooks = ref<readonly OrderBookWithStats[]>([]);
-
-const getAsset = (addr?: string) => assetsStore.assetDataByAddress(addr) as Nullable<RegisteredAccountAsset>;
-const whitelistAssets = computed(() => assetsStore.whitelistAssets as Array<Asset>);
-const allowedAssets = computed<Array<Asset>>(() =>
-  whitelistAssets.value.length ? whitelistAssets.value : [...KnownAssets]
-);
-const whitelistSignature = computed(() => whitelistAssets.value.map((asset) => asset.address).join(';'));
-const indexerEndpoint = computed(() => {
-  const type = settingsStore.indexerType;
-
-  return type ? (settingsStore.indexers?.[type]?.endpoint ?? '') : '';
-});
+const getAsset = (address: string) => assetsStore.assetDataByAddress(address);
+const { data: orderBooks, loadingState } = useExploreMarketData(fetchOrderBooks, [], () => props.parentLoading);
 
 const prefilteredItems = computed<TableItem[]>(() => {
   const items = orderBooks.value.reduce<TableItem[]>((buffer, item) => {
@@ -239,26 +218,33 @@ const prefilteredItems = computed<TableItem[]>(() => {
     if (!(baseAsset && targetAsset)) return buffer;
 
     const name = `${baseAsset.symbol}-${targetAsset.symbol}`;
-    const fpBaseAssetPrice = FPNumber.fromCodecValue(getAssetFiatPrice(baseAsset) ?? 0);
-    const fpQuoteAssetPrice = FPNumber.fromCodecValue(getAssetFiatPrice(targetAsset) ?? 0);
+    const baseQuote = getAssetFiatPrice(baseAsset);
+    const targetQuote = getAssetFiatPrice(targetAsset);
+    const fpBaseAssetPrice = baseQuote == null ? null : FPNumber.fromCodecValue(baseQuote);
+    const fpQuoteAssetPrice = targetQuote == null ? null : FPNumber.fromCodecValue(targetQuote);
     const fpBaseAssetReserves = FPNumber.fromCodecValue(baseAssetReserves ?? 0, baseAsset.decimals);
     const fpQuoteAssetReserves = FPNumber.fromCodecValue(quoteAssetReserves ?? 0, targetAsset.decimals);
-    const fpTvl = fpBaseAssetPrice.mul(fpBaseAssetReserves).add(fpQuoteAssetPrice.mul(fpQuoteAssetReserves));
-    const fpPriceUSD = price.mul(fpQuoteAssetPrice);
+    const baseValue = valueAtMarketPrice(fpBaseAssetReserves, fpBaseAssetPrice);
+    const quoteValue = valueAtMarketPrice(fpQuoteAssetReserves, fpQuoteAssetPrice);
+    const fpTvl =
+      baseValue && quoteValue
+        ? new FPNumber(baseValue.toString(), Math.max(baseValue.precision, quoteValue.precision)).add(quoteValue)
+        : null;
+    const fpPriceUSD = price && valueAtMarketPrice(price, fpQuoteAssetPrice);
 
     buffer.push({
       name,
       baseAsset,
       targetAsset,
-      price: price.toNumber(),
-      priceFormatted: showMostFittingValue(price),
-      priceUSDFormatted: fpPriceUSD.toLocaleString(),
-      priceChangeDay: priceChange.toNumber(),
-      priceChangeDayFP: priceChange,
+      price: price?.toNumber(price.precision) ?? null,
+      priceFormatted: price?.toLocaleString(price.precision) ?? null,
+      priceUSDFormatted: fpPriceUSD?.toLocaleString(fpPriceUSD.precision) ?? null,
+      priceChangeDay: price ? priceChange.toNumber() : null,
+      priceChangeDayFP: price ? priceChange : null,
       volumeDay: volume.toNumber(),
       volumeDayFormatted: formatAmountWithSuffix(volume),
-      tvl: fpTvl.toNumber(),
-      tvlFormatted: formatAmountWithSuffix(fpTvl),
+      tvl: fpTvl?.toNumber(fpTvl.precision) ?? null,
+      tvlFormatted: fpTvl ? formatAmountWithSuffix(fpTvl) : null,
     });
 
     return buffer;
@@ -281,47 +267,20 @@ const filterItems = (items: readonly TableItem[], search: string): readonly Tabl
 };
 
 const {
-  order,
-  property,
-  currentPage,
-  pageAmount,
-  total,
-  lastPage,
-  startIndex,
   tableItems,
   tableRef,
+  rowNumber,
+  sortState,
   isDefaultSort,
   changeSort,
   handleResetSort,
+  pagination,
   handlePaginationClick,
 } = useExploreTable<TableItem>({
   items: prefilteredItems,
   query: () => props.exploreQuery,
   filter: filterItems,
-  defaultOrder: SortDirection.DESC,
   defaultProperty: 'tvl',
-});
-
-const updateExploreData = createCoalescedAsyncTask(async () => {
-  await withLoading(async () => {
-    await withParentLoading(async () => {
-      orderBooks.value = Object.freeze((await fetchOrderBooks(allowedAssets.value)) ?? []);
-    });
-  });
-});
-
-watch(
-  () => whitelistSignature.value,
-  () => {
-    void updateExploreData();
-  },
-  { immediate: true }
-);
-
-watch(indexerEndpoint, (endpoint, previousEndpoint) => {
-  if (!endpoint || endpoint === previousEndpoint) return;
-
-  void updateExploreData();
 });
 </script>
 

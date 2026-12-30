@@ -60,9 +60,9 @@ describe('Exports', () => {
     expect(
       compileInline(
         `
-        @use 'v_lib' as l
-        body
-          color: #{l.token-as-var('sys.color.primary')}
+@use 'v_lib' as l
+body
+  color: #{l.token-as-var('sys.color.primary')}
       `,
         'indented',
       ),

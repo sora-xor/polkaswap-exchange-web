@@ -341,6 +341,7 @@ html[dir='rtl'] {
 
 @include desktop {
   .app-main--swap,
+  .app-main[class*='app-main--explore/'],
   .app-main--burn,
   .app-main--bots,
   .app-main--store,

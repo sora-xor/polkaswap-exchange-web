@@ -24,6 +24,55 @@ const createTabsSlots = () => ({
 });
 
 describe('STabs compatibility', () => {
+  it('moves the rounded highlight across unequal RTL tabs and hides it on a custom value', async () => {
+    const frames: FrameRequestCallback[] = [];
+    const frame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => frames.push(callback));
+    const wrapper = mount(STabs, {
+      props: { value: 'one', type: 'rounded', allowEmpty: true },
+      slots: createTabsSlots(),
+    });
+    try {
+      const nav = wrapper.get('.el-tabs__nav').element;
+      const [right, left] = wrapper.findAll('[role="tab"]');
+      (right.element as HTMLElement).style.padding = '0 12px';
+      vi.spyOn(nav, 'getBoundingClientRect').mockReturnValue(new DOMRect(34, 0, 183, 28));
+      vi.spyOn(right.element, 'getBoundingClientRect').mockReturnValue(new DOMRect(135, 0, 82, 28));
+      vi.spyOn(left.element, 'getBoundingClientRect').mockReturnValue(new DOMRect(34, 0, 101, 28));
+      await wrapper.vm.$nextTick();
+      frames.splice(0).forEach((callback) => callback(0));
+      await wrapper.vm.$nextTick();
+      const bar = wrapper.get<HTMLElement>('.el-tabs__active-bar');
+      expect(bar.element.style.width).toBe('82px');
+      expect(bar.element.style.transform).toBe('translateX(101px)');
+      expect(bar.classes()).toContain('is-ready');
+
+      await wrapper.setProps({ value: 'two' });
+      await wrapper.vm.$nextTick();
+      expect(bar.classes()).toContain('is-ready');
+      expect(bar.element.style.width).toBe('101px');
+      expect(bar.element.style.transform).toBe('translateX(0px)');
+
+      await wrapper.setProps({ value: '' });
+      expect(bar.classes()).not.toContain('is-ready');
+      expect(bar.element.style.width).toBe('0px');
+    } finally {
+      wrapper.unmount();
+      frame.mockRestore();
+    }
+  });
+
+  it('only skips the first-tab fallback when an empty selection is allowed', async () => {
+    const wrapper = mount(STabs, { slots: createTabsSlots() });
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('One');
+
+    await wrapper.setProps({ allowEmpty: true });
+    expect(wrapper.find('[aria-selected="true"]').exists()).toBe(false);
+    expect(wrapper.get('.el-tabs__active-bar').attributes('style')).toContain('width: 0px');
+    await wrapper.setProps({ value: 'two' });
+    expect(wrapper.get('[aria-selected="true"]').text()).toBe('Two');
+    wrapper.unmount();
+  });
+
   it('supports legacy value prop for the initial active tab', () => {
     const wrapper = mount(STabs, {
       props: {

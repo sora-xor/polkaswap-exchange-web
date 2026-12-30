@@ -3,21 +3,23 @@
     <StakingHeader :previous-page="SoraStakingPageNames.Overview">
       {{ t('soraStaking.info.validators') }}
     </StakingHeader>
-    <SelectValidatorsMode @recommended="stakeWithSuggested" @selected="stakeWithSelected"></SelectValidatorsMode>
+    <SelectValidatorsMode
+      @recommended="chooseMode(ValidatorsListMode.RECOMMENDED)"
+      @selected="chooseMode(ValidatorsListMode.SELECT)"
+    />
     <ValidatorsAttentionDialog
       v-model:visible="showValidatorsAttentionDialog"
-      :parent-loading="dialogParentLoading"
+      :parent-loading="parentLoading"
       @proceed="handleSelectValidators"
-    ></ValidatorsAttentionDialog>
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { useTranslation } from '@/composables/useTranslation';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useLoading } from '@/composables/useLoading';
+import { useTranslation } from '@/composables/useTranslation';
 import { SoraStakingPageNames, ValidatorsListMode } from '@/modules/staking/sora/consts';
 import SelectValidatorsMode from '@/modules/staking/sora/components/SelectValidatorsMode.vue';
 import StakingHeader from '@/modules/staking/sora/components/StakingHeader.vue';
@@ -29,26 +31,19 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const props = defineProps<{
+defineProps<{
   parentLoading?: boolean;
 }>();
 
 const { t } = useTranslation();
 const router = useRouter();
-const { loading } = useLoading();
 const { setValidatorsType } = useSoraStaking();
 
 const showValidatorsAttentionDialog = ref(false);
 
-const dialogParentLoading = computed(() => Boolean(props.parentLoading) || loading.value);
-
-const stakeWithSuggested = (): void => {
-  setValidatorsType(ValidatorsListMode.RECOMMENDED);
-  showValidatorsAttentionDialog.value = true;
-};
-
-const stakeWithSelected = (): void => {
-  setValidatorsType(ValidatorsListMode.SELECT);
+/** Keep both selection modes behind the same confirmation step. */
+const chooseMode = (mode: ValidatorsListMode.RECOMMENDED | ValidatorsListMode.SELECT): void => {
+  setValidatorsType(mode);
   showValidatorsAttentionDialog.value = true;
 };
 
@@ -66,52 +61,5 @@ const handleSelectValidators = (): void => {
   justify-content: center;
   align-items: center;
   gap: $basic-spacing;
-}
-
-h4 {
-  font-weight: 600;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 18px;
-  border-radius: 24px;
-  background: var(--s-color-base-border-primary);
-  box-shadow:
-    1px 1px 2px 0px rgba(255, 255, 255, 0.8) inset,
-    1px 1px 10px 0px rgba(0, 0, 0, 0.1),
-    -5px -5px 10px 0px #fff;
-}
-
-.criteria {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  width: 100%;
-  padding: 0;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: $inner-spacing-mini;
-    width: 100%;
-  }
-
-  i {
-    color: var(--s-color-status-success);
-  }
-}
-
-.manual-select {
-  color: var(--s-color-theme-accent);
-  text-align: center;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 500;
-  text-transform: uppercase;
-  cursor: pointer;
-  margin-top: 8px;
 }
 </style>

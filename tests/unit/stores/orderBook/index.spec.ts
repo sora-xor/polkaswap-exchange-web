@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LimitOrderType } from '@/consts';
 import { useOrderBookStore } from '@/stores/orderBook';
 
-import type { OrderBook } from '@sora-substrate/liquidity-proxy';
+import type { OrderBook } from '@/lib/substrate/liquidity-proxy';
 
 const shared = vi.hoisted(() => {
   const walletStore = {
@@ -411,6 +411,138 @@ describe('useOrderBookStore', () => {
     expect(shared.asksUnsubscribe).toHaveBeenCalledTimes(1);
     expect(shared.bidsUnsubscribe).toHaveBeenCalledTimes(1);
     expect(shared.userOrdersUnsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps only the selected pair’s bid and ask subscriptions when the old snapshot finishes last', async () => {
+    const store = useOrderBookStore();
+    const oldAsks = Promise.withResolvers<unknown[]>();
+    shared.getAggregatedAsks.mockReturnValueOnce(oldAsks.promise).mockResolvedValueOnce(['current-ask']);
+    shared.getAggregatedBids.mockResolvedValueOnce(['old-bid']).mockResolvedValueOnce(['current-bid']);
+    shared.subscribeOnAggregatedAsks.mockReturnValue({ subscribe: () => ({ unsubscribe: shared.asksUnsubscribe }) });
+    shared.subscribeOnAggregatedBids.mockReturnValue({ subscribe: () => ({ unsubscribe: shared.bidsUnsubscribe }) });
+
+    store.setCurrentOrderBook({ base: 'base-1', quote: 'quote-1', dexId: 7 });
+    const previous = store.subscribeToBidsAndAsks();
+    store.setCurrentOrderBook({ base: 'base-2', quote: 'quote-1', dexId: 7 });
+    await store.subscribeToBidsAndAsks();
+    oldAsks.resolve(['old-ask']);
+    await previous;
+
+    expect(store.asks).toEqual(['current-ask']);
+    expect(store.bids).toEqual(['current-bid']);
+    expect(shared.subscribeOnAggregatedAsks).toHaveBeenCalledTimes(1);
+    expect(shared.subscribeOnAggregatedBids).toHaveBeenCalledTimes(1);
+    store.unsubscribeFromBidsAndAsks();
+    expect(shared.asksUnsubscribe).toHaveBeenCalledOnce();
+    expect(shared.bidsUnsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it('does not restore bids or asks when a fallback read completes after teardown', async () => {
+    vi.useFakeTimers();
+    try {
+      const store = useOrderBookStore();
+      store.setCurrentOrderBook({ base: 'base-1', quote: 'quote-1', dexId: 7 });
+      const fallback = Promise.withResolvers<Map<string, string>>();
+      const connection = shared.settingsStore.appConnection.connection.api.query.orderBook;
+      shared.getAggregatedAsks.mockReturnValueOnce(new Promise(() => {}));
+      shared.getAggregatedBids.mockResolvedValueOnce(['old-bid']);
+      connection.aggregatedAsks.mockReturnValueOnce(fallback.promise);
+
+      const pending = store.subscribeToBidsAndAsks();
+      await vi.advanceTimersByTimeAsync(4000);
+      expect(connection.aggregatedAsks).toHaveBeenCalledOnce();
+      store.unsubscribeFromBidsAndAsks();
+      fallback.resolve(new Map([['12', '5']]));
+      await pending;
+
+      expect(store.asks).toEqual([]);
+      expect(store.bids).toEqual([]);
+      expect(shared.subscribeOnAggregatedAsks).not.toHaveBeenCalled();
+      expect(shared.subscribeOnAggregatedBids).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('disposes a late stats subscription without replacing another pair’s trades or active callback', async () => {
+    const store = useOrderBookStore();
+    const pending = Promise.withResolvers<void>();
+    const stopOld = vi.fn();
+    shared.subscribeOnOrderBookUpdates.mockImplementationOnce(async (_id, handler) => {
+      await pending.promise;
+      handler({ id: { base: 'base-2', quote: 'quote-1', dexId: 7 }, stats: { price: '1' }, deals: [{ price: '1' }] });
+      return stopOld;
+    });
+
+    store.setCurrentOrderBook({ base: 'base-2', quote: 'quote-1', dexId: 7 });
+    const previous = store.subscribeToOrderBookStats();
+    store.setCurrentOrderBook({ base: 'base-1', quote: 'quote-1', dexId: 7 });
+    await store.subscribeToOrderBookStats();
+    pending.resolve();
+    await previous;
+
+    expect(store.lastDeal).toEqual({ price: '5', amount: '1' });
+    expect(store.orderBookStatsUpdates).toBe(shared.statsUnsubscribe);
+    expect(stopOld).toHaveBeenCalledOnce();
+    store.unsubscribeFromOrderBookStats();
+    expect(shared.statsUnsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it('rejects late stats and disposes the callback when unsubscribed during the initial read', async () => {
+    const store = useOrderBookStore();
+    const pending = Promise.withResolvers<void>();
+    shared.subscribeOnOrderBookUpdates.mockImplementationOnce(async (_id, handler) => {
+      await pending.promise;
+      handler({ id: { base: 'base-1', quote: 'quote-1', dexId: 7 }, stats: { price: '1' }, deals: [{ price: '1' }] });
+      return shared.statsUnsubscribe;
+    });
+    store.setCurrentOrderBook({ base: 'base-1', quote: 'quote-1', dexId: 7 });
+    const previous = store.subscribeToOrderBookStats();
+    store.unsubscribeFromOrderBookStats();
+    pending.resolve();
+    await previous;
+
+    expect(store.deals).toEqual([]);
+    expect(store.orderBookStats).toBeNull();
+    expect(store.orderBookStatsUpdates).toBeNull();
+    expect(shared.statsUnsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it('ignores queued live callbacks from a previous subscription to the same market', async () => {
+    const store = useOrderBookStore();
+    store.setCurrentOrderBook({ base: 'base-1', quote: 'quote-1', dexId: 7 });
+    let emitAsk!: (value: unknown[]) => void;
+    let emitBid!: (value: unknown[]) => void;
+    let emitStats!: (value: Record<string, unknown>) => void;
+    shared.subscribeOnAggregatedAsks.mockReturnValueOnce({
+      subscribe: (callback) => {
+        emitAsk = callback;
+        return { unsubscribe: vi.fn() };
+      },
+    });
+    shared.subscribeOnAggregatedBids.mockReturnValueOnce({
+      subscribe: (callback) => {
+        emitBid = callback;
+        return { unsubscribe: vi.fn() };
+      },
+    });
+    shared.subscribeOnOrderBookUpdates.mockImplementationOnce(async (_id, handler) => {
+      emitStats = handler;
+      return vi.fn();
+    });
+    await Promise.all([store.subscribeToBidsAndAsks(), store.subscribeToOrderBookStats()]);
+    await Promise.all([store.subscribeToBidsAndAsks(), store.subscribeToOrderBookStats()]);
+
+    emitAsk(['old-ask']);
+    emitBid(['old-bid']);
+    emitStats({ id: { base: 'base-1', quote: 'quote-1', dexId: 7 }, stats: { price: '1' }, deals: [{ price: '1' }] });
+
+    expect(store.asks).toEqual(['ask-live']);
+    expect(store.bids).toEqual(['bid-live']);
+    expect(store.orderBookStats).toEqual({ price: '5' });
+    expect(store.lastDeal).toEqual({ price: '5', amount: '1' });
+    store.unsubscribeFromBidsAndAsks();
+    store.unsubscribeFromOrderBookStats();
   });
 
   it('clears prior account orders and rejects a late initial account read', async () => {

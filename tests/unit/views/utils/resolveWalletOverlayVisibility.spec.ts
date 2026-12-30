@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveWalletOverlayVisibility } from '@/views/utils/resolveWalletOverlayVisibility';
+import { resolveWalletOverlayVisibility } from '@/app/shell/policies/resolveWalletOverlayVisibility';
 
 describe('resolveWalletOverlayVisibility', () => {
   it('returns true only when wallet is loaded and teardown is inactive', () => {

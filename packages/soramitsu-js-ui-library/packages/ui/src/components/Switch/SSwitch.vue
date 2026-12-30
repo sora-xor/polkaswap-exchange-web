@@ -1,10 +1,6 @@
 <script setup lang="ts">
 interface Props {
   /**
-   * v-model for two-way data binding
-   */
-  modelValue?: boolean
-  /**
    * Id for matching switch with label
    *
    */
@@ -33,8 +29,17 @@ const model = defineModel<boolean | undefined>()
 
 <template>
   <div class="s-switch">
-    <input :id="id" v-model="model" type="checkbox" :disabled="disabled" class="s-switch__button" />
-    <label :for="id" class="s-switch__label sora-tpg-p3">{{ label }}</label>
+    <input
+      :id="id"
+      v-model="model"
+      type="checkbox"
+      :disabled="disabled"
+      class="s-switch__button"
+    >
+    <label
+      :for="id"
+      class="s-switch__label sora-tpg-p3"
+    >{{ label }}</label>
   </div>
 </template>
 

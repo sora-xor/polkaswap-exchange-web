@@ -1,75 +1,48 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { KnownAssets, KnownSymbols } from '@sora-substrate/sdk/build/assets/consts';
-import { flushPromises, shallowMount, type VueWrapper } from '@vue/test-utils';
+import { flushPromises, shallowMount } from '@vue/test-utils';
 import { reactive, ref } from 'vue';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import RewardsView from '@/features/rewards/pages/RewardsPage.vue';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { KnownAssets, KnownSymbols } from '@/lib/substrate/sdk/assets/consts';
+import { RewardType } from '@/lib/substrate/sdk/rewards/consts';
+import { initialState } from '@/stores/rewards/state';
+import type { BreakdownSegment } from '@/features/rewards/utils/analytics';
+import type { RewardInfo } from '@/lib/substrate/sdk/rewards/types';
+import type { RewardsAmountHeaderItem } from '@/types/rewards';
 
 const connectSoraWalletMock = vi.fn();
-const showAppNotificationMock = vi.fn();
-const withNotificationsMock = vi.fn(async (handler: () => unknown) => {
-  await handler();
-});
-const subscriptionsLoadingRef = ref(false);
-const loadingRef = ref(false);
+const connectEvmWalletMock = vi.fn();
 const isLoggedInRef = ref(false);
 const soraAddressRef = ref('sora-address');
 const evmAddressRef = ref('');
-const connectEvmWalletMock = vi.fn();
-const evmProviderRef = ref(null);
-
-const setSelectedRewardsMock = vi.fn().mockResolvedValue(undefined);
-const getExternalRewardsMock = vi.fn().mockResolvedValue(undefined);
+const setSelectedRewardsMock = vi.fn();
+const getExternalRewardsMock = vi.fn();
 const claimRewardsMock = vi.fn().mockResolvedValue(undefined);
-const subscribeOnRewardsMock = vi.fn().mockResolvedValue(undefined);
-const unsubscribeFromRewardsMock = vi.fn().mockResolvedValue(undefined);
-const resetRewardsMock = vi.fn();
 const checkAccountIsConnectedMock = vi.fn().mockResolvedValue(true);
 const subscribeOnFiatPriceMock = vi.fn().mockResolvedValue(undefined);
+const pswap = KnownAssets.get(KnownSymbols.PSWAP);
+const reward = { asset: pswap, amount: '1' };
 
-const rewardsStoreMock = reactive({
-  feeFetching: false,
-  rewardsFetching: false,
-  rewardsClaiming: false,
-  transactionError: false,
-  transactionStep: 1,
-  receivedRewards: [] as any[],
+/** Start with the actual store's empty state and expose the view's derived flags. */
+const emptyRewards = () => ({
+  ...initialState(),
   fee: '0',
-  vestedRewards: null as any,
-  crowdloanRewards: {} as Record<string, any[]>,
-  internalRewards: null as any,
-  externalRewards: [] as any[],
-  selectedVested: null as any,
-  selectedInternal: null as any,
-  selectedExternal: [] as any[],
-  selectedCrowdloan: {} as Record<string, any[]>,
   rewardsAvailable: false,
   externalRewardsAvailable: false,
   externalRewardsSelected: false,
   internalRewardsAvailable: false,
   vestedRewardsAvailable: false,
-  rewardsByAssetsList: [] as any[],
+  rewardsByAssetsList: [] as RewardsAmountHeaderItem[],
+});
+const rewardsStoreMock = reactive({
+  ...emptyRewards(),
   setSelectedRewards: setSelectedRewardsMock,
   getExternalRewards: getExternalRewardsMock,
   claimRewards: claimRewardsMock,
-  subscribeOnRewards: subscribeOnRewardsMock,
-  unsubscribeFromRewards: unsubscribeFromRewardsMock,
-  reset: resetRewardsMock,
+  subscribeOnRewards: vi.fn(),
+  unsubscribeFromRewards: vi.fn(),
 });
-
-const settingsStoreMock = {
-  libraryTheme: 'light',
-};
-
-const assetsStoreMock = {
-  xor: {
-    address: 'xor',
-    symbol: 'XOR',
-    decimals: 18,
-    balance: {
-      transferable: '0',
-    },
-  },
-};
 
 const walletStoreMock = reactive({
   fiatPriceObject: {} as Record<string, string>,
@@ -86,36 +59,13 @@ vi.mock('@/stores/rewards', () => ({
   useRewardsStore: () => rewardsStoreMock,
 }));
 
-vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => settingsStoreMock,
+vi.mock('@/stores/settings', () => ({ useSettingsStore: () => ({ libraryTheme: 'light' }) }));
+vi.mock('@/stores/assets', () => ({ useAssetsStore: () => ({ xor: KnownAssets.get(KnownSymbols.XOR) }) }));
+vi.mock('@/stores/wallet', () => ({ useWalletStore: () => walletStoreMock }));
+vi.mock('@/lib/soraneo-wallet/src/util', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/soraneo-wallet/src/util')>()),
+  groupRewardsByAssetsList: (list: RewardInfo[]) => list,
 }));
-
-vi.mock('@/stores/assets', () => ({
-  useAssetsStore: () => assetsStoreMock,
-}));
-
-vi.mock('@/stores/wallet', () => ({
-  useWalletStore: () => walletStoreMock,
-}));
-
-vi.mock('@tests/stubs/walletRuntime', async () => {
-  const { createWalletMock } = await import('@tests/stubs/createWalletMock');
-  return createWalletMock({
-    components: {
-      InfoLine: { name: 'InfoLineStub', template: '<div><slot /></div>' },
-      FormattedAddress: { name: 'FormattedAddressStub', template: '<div><slot /></div>' },
-    },
-  });
-});
-
-vi.mock('@/lib/soraneo-wallet/src/util', async () => {
-  const actual = await vi.importActual<typeof import('@/lib/soraneo-wallet/src/util')>('@/lib/soraneo-wallet/src/util');
-
-  return {
-    ...actual,
-    groupRewardsByAssetsList: (list: unknown[]) => list,
-  };
-});
 
 vi.mock('@/composables/useTranslation', () => ({
   useTranslation: () => ({
@@ -135,7 +85,7 @@ vi.mock('@/composables/useInternalConnect', () => ({
 
 vi.mock('@/composables/useWalletConnect', () => ({
   useWalletConnect: () => ({
-    evmProvider: evmProviderRef,
+    evmProvider: ref(null),
     evmAddress: evmAddressRef,
     connectEvmWallet: connectEvmWalletMock,
     disconnectEvmWallet: vi.fn(),
@@ -144,29 +94,17 @@ vi.mock('@/composables/useWalletConnect', () => ({
   }),
 }));
 
-vi.mock('@/composables/useNotification', () => ({
-  useNotification: () => ({
-    showAppNotification: showAppNotificationMock,
-  }),
-}));
-
 vi.mock('@/composables/useTransaction', () => ({
   useTransaction: () => ({
-    loading: loadingRef,
-    withNotifications: withNotificationsMock,
+    loading: ref(false),
+    withNotifications: (handler: () => Promise<void>) => handler(),
   }),
 }));
 
 vi.mock('@/composables/useSubscriptions', () => ({
-  useSubscriptions: (options: { startSubscriptions?: Array<() => Promise<unknown> | unknown> } = {}) => {
-    options.startSubscriptions?.forEach((fn) => void fn?.());
-
-    return {
-      subscriptionsDataLoading: subscriptionsLoadingRef,
-      withApi: async (handler: () => unknown) => {
-        await handler();
-      },
-    };
+  useSubscriptions: ({ startSubscriptions }: { startSubscriptions: Array<() => unknown> }) => {
+    startSubscriptions.forEach((start) => start());
+    return { subscriptionsDataLoading: ref(false) };
   },
 }));
 
@@ -182,106 +120,42 @@ vi.mock('@/utils', () => ({
 }));
 
 vi.mock('@/utils/ethers-util', () => ({
-  __esModule: true,
-  default: {
-    checkAccountIsConnected: (...args: unknown[]) =>
-      checkAccountIsConnectedMock(...(args as Parameters<typeof checkAccountIsConnectedMock>)),
-  },
+  default: { checkAccountIsConnected: (address: string) => checkAccountIsConnectedMock(address) },
 }));
 
-let RewardsView: (typeof import('@/features/rewards/pages/RewardsPage.vue'))['default'];
-const mountedWrappers: VueWrapper[] = [];
 const ORIGINAL_DELIMITERS = { ...FPNumber.DELIMITERS_CONFIG };
+const endpoint = 'https://indexer.test/graphql';
 
-beforeAll(async () => {
-  RewardsView = (await import('@/features/rewards/pages/RewardsPage.vue')).default;
-});
-
-const mountComponent = () => {
-  const wrapper = shallowMount(RewardsView, {
+const mountComponent = () =>
+  shallowMount(RewardsView, {
     global: {
       stubs: {
         RewardsGradientBox: { template: '<div><slot /></div>' },
-        RewardsAmountHeader: { template: '<div><slot /></div>' },
-        RewardsAmountTable: { template: '<div><slot /></div>' },
-        GenericPageHeader: { template: '<div><slot /></div>' },
-        SelectProviderDialog: { template: '<div><slot /></div>' },
+        RewardsAmountTable: {
+          name: 'RewardsAmountTable',
+          props: ['modelValue', 'source', 'items'],
+          emits: ['update:modelValue'],
+          template: '<div><slot /></div>',
+        },
         's-button': { template: '<button><slot /></button>' },
-        's-card': { template: '<div><slot /></div>' },
-        's-divider': { template: '<div><slot /></div>' },
-        's-icon': { template: '<i />' },
-        'el-checkbox-group': { template: '<div><slot /></div>' },
-        'el-checkbox': { template: '<div><slot /></div>' },
+        's-divider': true,
       },
     },
   });
 
-  mountedWrappers.push(wrapper);
-
-  return wrapper;
-};
-
 describe('Rewards.vue', () => {
   afterEach(() => {
-    mountedWrappers.splice(0).forEach((wrapper) => wrapper.unmount());
     Object.assign(FPNumber.DELIMITERS_CONFIG, ORIGINAL_DELIMITERS);
   });
 
   beforeEach(() => {
+    vi.clearAllMocks();
     isLoggedInRef.value = false;
     soraAddressRef.value = 'sora-address';
     evmAddressRef.value = '';
-    evmProviderRef.value = null;
-    loadingRef.value = false;
-    subscriptionsLoadingRef.value = false;
-    connectSoraWalletMock.mockClear();
-    connectEvmWalletMock.mockClear();
-    showAppNotificationMock.mockClear();
-    withNotificationsMock.mockClear();
-    setSelectedRewardsMock.mockClear();
-    getExternalRewardsMock.mockClear();
-    claimRewardsMock.mockClear();
-    subscribeOnRewardsMock.mockClear();
-    unsubscribeFromRewardsMock.mockClear();
-    resetRewardsMock.mockClear();
-    checkAccountIsConnectedMock.mockClear();
-    subscribeOnFiatPriceMock.mockClear();
-
-    Object.assign(rewardsStoreMock, {
-      feeFetching: false,
-      rewardsFetching: false,
-      rewardsClaiming: false,
-      transactionError: false,
-      transactionStep: 1,
-      receivedRewards: [],
-      fee: '0',
-      vestedRewards: null,
-      crowdloanRewards: {},
-      internalRewards: null,
-      externalRewards: [],
-      selectedVested: null,
-      selectedInternal: null,
-      selectedExternal: [],
-      selectedCrowdloan: {},
-      rewardsAvailable: false,
-      externalRewardsAvailable: false,
-      externalRewardsSelected: false,
-      internalRewardsAvailable: false,
-      vestedRewardsAvailable: false,
-      rewardsByAssetsList: [],
-    });
-
-    settingsStoreMock.libraryTheme = 'light';
-    assetsStoreMock.xor = {
-      address: 'xor',
-      symbol: 'XOR',
-      decimals: 18,
-      balance: {
-        transferable: '0',
-      },
-    };
+    Object.assign(rewardsStoreMock, emptyRewards());
     walletStoreMock.fiatPriceObject = {};
-    walletStoreMock.indexers.polkaswap.endpoint = 'https://indexer.test/graphql';
+    walletStoreMock.indexers.polkaswap.endpoint = endpoint;
   });
 
   it('connects SORA wallet when user is not logged in', async () => {
@@ -292,7 +166,8 @@ describe('Rewards.vue', () => {
     expect(wrapper.find('.rewards-hero__hint').text()).toBe('rewards.hint.connectAccounts');
     expect(wrapper.find('[data-test-name="LoginAndGet"]').exists()).toBe(true);
 
-    await (wrapper.vm as any).handleAction();
+    await wrapper.get('[data-test-name="LoginAndGet"]').trigger('click');
+    await flushPromises();
 
     expect(connectSoraWalletMock).toHaveBeenCalledTimes(1);
     expect(claimRewardsMock).not.toHaveBeenCalled();
@@ -329,8 +204,8 @@ describe('Rewards.vue', () => {
   });
 
   it('reports what the page is doing in the status pill', async () => {
+    const wrapper = mountComponent();
     const status = async () => {
-      const wrapper = mountComponent();
       await flushPromises();
 
       return [wrapper.find('.rewards-status').classes(), wrapper.find('.rewards-status').text()] as const;
@@ -352,7 +227,7 @@ describe('Rewards.vue', () => {
     expect(await status()).toEqual([expect.arrayContaining(['rewards-status--error']), 'rewards.status.failed']);
 
     rewardsStoreMock.transactionError = false;
-    rewardsStoreMock.receivedRewards = [{ asset: { symbol: 'PSWAP', decimals: 18 }, amount: '1' }];
+    rewardsStoreMock.receivedRewards = [reward];
     expect(await status()).toEqual([expect.arrayContaining(['rewards-status--success']), 'rewards.claiming.success']);
   });
 
@@ -400,7 +275,8 @@ describe('Rewards.vue', () => {
     expect(retry.text()).toBe('retryText');
     expect(wrapper.find('.rewards-grid').classes()).not.toContain('rewards-grid--solo');
 
-    await (wrapper.vm as any).handleAction();
+    await wrapper.get('[data-test-name="LoginAndGet"]').trigger('click');
+    await flushPromises();
 
     expect(claimRewardsMock).toHaveBeenCalledTimes(1);
   });
@@ -408,7 +284,7 @@ describe('Rewards.vue', () => {
   it('has no claim action once the rewards were received', async () => {
     isLoggedInRef.value = true;
     rewardsStoreMock.rewardsAvailable = true;
-    rewardsStoreMock.receivedRewards = [{ asset: { symbol: 'PSWAP', decimals: 18 }, amount: '1' }];
+    rewardsStoreMock.receivedRewards = [reward];
 
     const wrapper = mountComponent();
     await flushPromises();
@@ -433,7 +309,6 @@ describe('Rewards.vue', () => {
   });
 
   it('hands the analytics cards the numbers it derives from the store', async () => {
-    const pswap = KnownAssets.get(KnownSymbols.PSWAP);
     const codec = (value: number) => new FPNumber(value).toCodecString();
 
     isLoggedInRef.value = true;
@@ -447,7 +322,9 @@ describe('Rewards.vue', () => {
     const breakdown = wrapper.findComponent({ name: 'RewardsBreakdown' }).props('breakdown');
     const vesting = wrapper.findComponent({ name: 'RewardsVesting' }).props('vesting');
 
-    expect(breakdown.segments.map(({ id, fiat }: any) => [id, fiat?.toString()])).toEqual([['strategic', '2000']]);
+    expect(breakdown.segments.map(({ id, fiat }: BreakdownSegment) => [id, fiat?.toString()])).toEqual([
+      ['strategic', '2000'],
+    ]);
     expect(vesting.rows).toHaveLength(1);
     expect(vesting.rows[0].id).toBe('strategic');
     expect(vesting.rows[0].unlocked).toBeCloseTo(1000 / 11000, 3);
@@ -456,8 +333,6 @@ describe('Rewards.vue', () => {
   it('shows what is still locked with the delimiters of the app language', async () => {
     // The wallet amount component reads its value with these delimiters: `10000` would be read as 10, not 10,000.
     Object.assign(FPNumber.DELIMITERS_CONFIG, { thousand: '.', decimal: ',' });
-
-    const pswap = KnownAssets.get(KnownSymbols.PSWAP);
 
     isLoggedInRef.value = true;
     rewardsStoreMock.vestedRewardsAvailable = true;
@@ -483,7 +358,8 @@ describe('Rewards.vue', () => {
     const wrapper = mountComponent();
     await flushPromises();
 
-    await (wrapper.vm as any).handleAction();
+    await wrapper.get('[data-test-name="LoginAndGet"]').trigger('click');
+    await flushPromises();
 
     expect(claimRewardsMock).toHaveBeenCalledTimes(1);
     expect(claimRewardsMock).toHaveBeenCalledWith({
@@ -492,25 +368,80 @@ describe('Rewards.vue', () => {
     });
   });
 
-  it('updates selected internal rewards through computed setter', async () => {
-    rewardsStoreMock.internalRewards = { amount: '1' } as any;
-    rewardsStoreMock.internalRewardsAvailable = true;
-
+  it('waits for a current fee before allowing a claim and accepts a quoted zero', async () => {
+    isLoggedInRef.value = true;
+    rewardsStoreMock.rewardsAvailable = true;
+    rewardsStoreMock.fee = '';
     const wrapper = mountComponent();
     await flushPromises();
 
-    (wrapper.vm as any).selectedInternalRewardsModel = true;
+    const action = wrapper.get('[data-test-name="LoginAndGet"]');
+    expect(action.attributes('disabled')).toBeDefined();
+    rewardsStoreMock.fee = '0';
     await flushPromises();
+    expect(action.attributes('disabled')).toBeUndefined();
+  });
 
-    expect(setSelectedRewardsMock).toHaveBeenCalledWith({
-      selectedInternal: rewardsStoreMock.internalRewards,
+  it('stops when the external account changes during the provider check', async () => {
+    isLoggedInRef.value = true;
+    evmAddressRef.value = '0xold';
+    rewardsStoreMock.rewardsAvailable = true;
+    rewardsStoreMock.externalRewardsSelected = true;
+    const connected = Promise.withResolvers<boolean>();
+    checkAccountIsConnectedMock.mockReturnValueOnce(connected.promise);
+    const wrapper = mountComponent();
+    await flushPromises();
+    expect(getExternalRewardsMock).toHaveBeenCalledWith('0xold');
+
+    await wrapper.get('[data-test-name="LoginAndGet"]').trigger('click');
+    expect(checkAccountIsConnectedMock).toHaveBeenCalledWith('0xold');
+    evmAddressRef.value = '0xnew';
+    connected.resolve(true);
+    await flushPromises();
+    expect(claimRewardsMock).not.toHaveBeenCalled();
+  });
+
+  it('submits current source amounts and drops vanished crowdloan tags on selection', async () => {
+    isLoggedInRef.value = true;
+    const internal: RewardInfo = { ...reward, type: [RewardType.Provision, 'LiquidityProvision'] };
+    const vested = { limit: '1', total: '2', rewards: [internal] };
+    const crowdloan = { A: [internal] };
+    Object.assign(rewardsStoreMock, {
+      internalRewards: internal,
+      internalRewardsAvailable: true,
+      vestedRewards: vested,
+      vestedRewardsAvailable: true,
+      crowdloanRewards: crowdloan,
+      externalRewards: [internal],
     });
+    const wrapper = mountComponent();
+    await flushPromises();
+    const tables = wrapper.findAllComponents({ name: 'RewardsAmountTable' });
+    expect(tables.map((table) => table.props('source'))).toEqual(['liquidity', 'strategic', 'crowdloan', 'external']);
+    expect(tables.map((table) => table.props('modelValue'))).toEqual([false, false, [], false]);
+    for (const table of tables)
+      table.vm.$emit('update:modelValue', table.props('source') === 'crowdloan' ? ['A', 'gone'] : true);
+    expect(setSelectedRewardsMock.mock.calls).toEqual([
+      [{ selectedInternal: internal }],
+      [{ selectedVested: vested }],
+      [{ selectedCrowdloan: crowdloan }],
+      [{ selectedExternal: [internal] }],
+    ]);
+
+    setSelectedRewardsMock.mockClear();
+    for (const table of tables) table.vm.$emit('update:modelValue', table.props('source') === 'crowdloan' ? [] : false);
+    expect(setSelectedRewardsMock.mock.calls).toEqual([
+      [{ selectedInternal: null }],
+      [{ selectedVested: null }],
+      [{ selectedCrowdloan: {} }],
+      [{ selectedExternal: [] }],
+    ]);
   });
 
   it('fetches external rewards when EVM address changes', async () => {
     isLoggedInRef.value = true;
 
-    const wrapper = mountComponent();
+    mountComponent();
     await flushPromises();
     getExternalRewardsMock.mockClear();
 
@@ -532,55 +463,28 @@ describe('Rewards.vue', () => {
     expect(connectEvmWalletMock).toHaveBeenCalledWith();
   });
 
-  it('refreshes fiat prices when displayed reward assets are missing prices', async () => {
-    isLoggedInRef.value = true;
-    rewardsStoreMock.rewardsByAssetsList = [
-      {
-        asset: { address: 'pswap', symbol: 'PSWAP', decimals: 18 },
-        amount: '1',
-      },
-    ];
-
+  it.each([
+    { case: 'missing prices', loggedIn: true, priced: false, expected: 1 },
+    { case: 'current prices', loggedIn: true, priced: true, expected: 0 },
+    { case: 'a disconnected wallet', loggedIn: false, priced: false, expected: 0 },
+  ])('requests fiat prices only when needed with $case', async ({ loggedIn, priced, expected }) => {
+    isLoggedInRef.value = loggedIn;
+    if (priced) walletStoreMock.fiatPriceObject = { [pswap.address]: '1' };
+    rewardsStoreMock.rewardsByAssetsList = [reward];
     mountComponent();
     await flushPromises();
-
-    expect(subscribeOnFiatPriceMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not refresh fiat prices when displayed reward assets already have prices', async () => {
-    isLoggedInRef.value = true;
-    walletStoreMock.fiatPriceObject = { pswap: '1' };
-    rewardsStoreMock.rewardsByAssetsList = [
-      {
-        asset: { address: 'pswap', symbol: 'PSWAP', decimals: 18 },
-        amount: '1',
-      },
-    ];
-
-    mountComponent();
-    await flushPromises();
-
-    expect(subscribeOnFiatPriceMock).not.toHaveBeenCalled();
+    expect(subscribeOnFiatPriceMock).toHaveBeenCalledTimes(expected);
   });
 
   it('waits for an indexer endpoint before refreshing reward fiat prices', async () => {
     isLoggedInRef.value = true;
     walletStoreMock.indexers.polkaswap.endpoint = '';
-    rewardsStoreMock.rewardsByAssetsList = [
-      {
-        asset: { address: 'pswap', symbol: 'PSWAP', decimals: 18 },
-        amount: '1',
-      },
-    ];
-
+    rewardsStoreMock.rewardsByAssetsList = [reward];
     mountComponent();
     await flushPromises();
-
     expect(subscribeOnFiatPriceMock).not.toHaveBeenCalled();
-
-    walletStoreMock.indexers.polkaswap.endpoint = 'https://indexer.test/graphql';
+    walletStoreMock.indexers.polkaswap.endpoint = endpoint;
     await flushPromises();
-
     expect(subscribeOnFiatPriceMock).toHaveBeenCalledTimes(1);
   });
 });

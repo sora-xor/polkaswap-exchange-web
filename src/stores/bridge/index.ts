@@ -1,11 +1,11 @@
-import { LiquiditySourceTypes } from '@sora-substrate/liquidity-proxy/build/consts';
-import { FPNumber, Operation } from '@sora-substrate/sdk';
-import { getAssetBalance } from '@sora-substrate/sdk/build/assets';
-import { DAI, XOR } from '@sora-substrate/sdk/build/assets/consts';
-import { BridgeTxDirection, BridgeTxStatus, BridgeNetworkType } from '@sora-substrate/sdk/build/bridgeProxy/consts';
-import { EthAssetKind } from '@sora-substrate/sdk/build/bridgeProxy/eth/consts';
-import { SubAssetKind, SubNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/sub/consts';
-import { DexId } from '@sora-substrate/sdk/build/dex/consts';
+import { LiquiditySourceTypes } from '@/lib/substrate/liquidity-proxy/consts';
+import { FPNumber, Operation } from '@/lib/substrate/sdk';
+import { getAssetBalance } from '@/lib/substrate/sdk/assets';
+import { DAI, XOR } from '@/lib/substrate/sdk/assets/consts';
+import { BridgeTxDirection, BridgeTxStatus, BridgeNetworkType } from '@/lib/substrate/sdk/bridgeProxy/consts';
+import { EthAssetKind } from '@/lib/substrate/sdk/bridgeProxy/eth/consts';
+import { SubAssetKind, SubNetworkId } from '@/lib/substrate/sdk/bridgeProxy/sub/consts';
+import { DexId } from '@/lib/substrate/sdk/dex/consts';
 import { defineStore } from 'pinia';
 import { combineLatest } from 'rxjs';
 
@@ -21,6 +21,8 @@ import {
   calculateBridgeReceivedAmount,
   calculateBridgeOutgoingMaxLimit,
   calculateBridgeSendAmount,
+  getBridgeAmountDecimals,
+  hasBridgeAmountPrecision,
   isPositiveFiniteBridgeAmount,
 } from '@/stores/bridge/amounts';
 import {
@@ -30,6 +32,7 @@ import {
 } from '@/stores/bridge/historyRecord';
 import { useAssetsStore } from '@/stores/assets';
 import { buildInitialBridgeState } from '@/stores/bridge/state';
+import type {} from '@/stores/opaque-vue-types';
 import { resolveBridgeExternalNetworkType, resolveBridgeOperation } from '@/stores/bridge/network';
 import {
   clearReconcileTimer,
@@ -70,7 +73,6 @@ import {
   syncSignDialogVisibilityCompat,
   syncSoraNetworkFeeCompat,
   syncWaitingForApproveCompat,
-  type BridgeStateStoreLike,
 } from '@/stores/bridge/stateMutations';
 import { BridgeFocusedField, type BridgeFormPatch, type BridgeState } from '@/stores/bridge/types';
 import { useMoonpayStore } from '@/stores/moonpay';
@@ -84,6 +86,7 @@ import { ETH_BRIDGE_STATES } from '@/utils/bridge/eth/constants';
 import ethBridge from '@/utils/bridge/eth';
 import { ethBridgeApi } from '@/utils/bridge/eth/api';
 import {
+  type EthBridgeHistory,
   getEthBridgeHistoryInstance as loadEthBridgeHistoryInstance,
   updateEthBridgeHistory,
 } from '@/utils/bridge/eth/classes/history';
@@ -112,11 +115,11 @@ import {
   getTonswapBridgeFundingPurpose,
 } from '@/features/misc/lib/tonswapBridgeLiquidity';
 
-import type { IBridgeTransaction, CodecString } from '@sora-substrate/sdk';
-import type { RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { EthHistory } from '@sora-substrate/sdk/build/bridgeProxy/eth/types';
-import type { SubNetwork } from '@sora-substrate/sdk/build/bridgeProxy/sub/types';
-import type { BridgeNetworkId } from '@sora-substrate/sdk/build/bridgeProxy/types';
+import type { IBridgeTransaction, CodecString } from '@/lib/substrate/sdk';
+import type { Asset, RegisteredAccountAsset } from '@/lib/substrate/sdk/assets/types';
+import type { EthHistory } from '@/lib/substrate/sdk/bridgeProxy/eth/types';
+import type { SubNetwork } from '@/lib/substrate/sdk/bridgeProxy/sub/types';
+import type { BridgeNetworkId } from '@/lib/substrate/sdk/bridgeProxy/types';
 import type { TransactionRequest, TransactionResponse } from 'ethers';
 import type { Subscription } from 'rxjs';
 
@@ -124,7 +127,7 @@ type BridgeApiLike = {
   history: Record<string, IBridgeTransaction>;
   generateHistoryItem: (data: unknown) => Nullable<IBridgeTransaction>;
   removeHistory: (id: string) => void;
-  getLockedAssets?: (...params: unknown[]) => Promise<CodecString>;
+  getLockedAssets?: (...params: unknown[]) => Promise<Nullable<CodecString>>;
   getNetworkFee?: (...params: unknown[]) => Promise<CodecString>;
 };
 
@@ -170,6 +173,29 @@ type BridgeHistoryRequestGuard = {
   signal: AbortSignal;
   finish: () => boolean;
 };
+
+const pendingEvmFees = new WeakMap<object, { key: string; result: Promise<string> }>();
+
+/** Coalesce block and input refreshes. A silent provider must leave the user able to retry. */
+const estimateEvmFee = (store: object, key: string, estimate: () => Promise<string>): Promise<string> => {
+  const current = pendingEvmFees.get(store);
+  if (current?.key === key) return current.result;
+
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<string>((resolve) => {
+    timer = setTimeout(() => resolve(ZeroStringValue), 15_000);
+  });
+  const result = Promise.race([Promise.resolve().then(estimate), timeout]).finally(() => {
+    clearTimeout(timer);
+    if (pendingEvmFees.get(store)?.result === result) pendingEvmFees.delete(store);
+  });
+  pendingEvmFees.set(store, { key, result });
+  return result;
+};
+
+/** Gas costs are unsigned integer wei. Zero and malformed responses are unavailable estimates. */
+const isValidEvmFee = (value: string): boolean =>
+  typeof value === 'string' && /^[1-9]\d{0,77}$/.test(value) && BigInt(value) < 2n ** 256n;
 
 const bridgeRefreshEpochs = new WeakMap<object, Partial<Record<BridgeRefreshScope, number>>>();
 const bridgeHistoryRequestStates = new WeakMap<object, BridgeHistoryRequestState>();
@@ -459,6 +485,7 @@ const normalizeEvmSubmissionValue = (value: TransactionRequest['value']): string
 /**
  * Populates and pins the exact bridge request before broadcast so recovery can
  * find a transaction even when the wallet broadcasts but its RPC reply is lost.
+ * Every caller must validate its captured signing context inside the lock.
  */
 const sendPreparedEvmBridgeTransaction = async (
   contract: unknown,
@@ -467,7 +494,7 @@ const sendPreparedEvmBridgeTransaction = async (
   recordSubmission: RecordEvmSubmission | undefined,
   lockName: string,
   getExistingSubmission: () => ExistingEvmSubmission,
-  submissionGuard?: { chainId: number; validate: (signerAddress: string) => Promise<void> }
+  submissionGuard: { chainId: number; validate: (signerAddress: string) => Promise<void> }
 ): Promise<TransactionResponse> => {
   if (!contract || typeof contract !== 'object') {
     throw new Error('[Bridge]: EVM bridge contract is unavailable');
@@ -517,13 +544,13 @@ const sendPreparedEvmBridgeTransaction = async (
     if (typeof populatedRequest.data !== 'string' || !populatedRequest.data) {
       throw new Error('[Bridge]: EVM bridge transaction data is invalid');
     }
-    await submissionGuard?.validate(from);
+    await submissionGuard.validate(from);
 
     const preparedRequest: TransactionRequest = {
       ...populatedRequest,
       from,
       nonce,
-      ...(submissionGuard ? { chainId: submissionGuard.chainId } : {}),
+      chainId: submissionGuard.chainId,
     };
 
     recordSubmission({
@@ -564,8 +591,8 @@ const chainAddress = (address: string, connector: SubNetworksConnector): string 
   return address;
 };
 
-const resolveBridgeApi = (): BridgeApiLike => {
-  switch (useWeb3Store().networkType) {
+const resolveBridgeApi = (networkType = useWeb3Store().networkType): BridgeApiLike => {
+  switch (networkType) {
     case BridgeNetworkType.Sub:
       return subBridgeApi as BridgeApiLike;
     case BridgeNetworkType.Evm:
@@ -574,6 +601,13 @@ const resolveBridgeApi = (): BridgeApiLike => {
       return ethBridgeApi as BridgeApiLike;
   }
 };
+
+/** Read each SDK's own bridge history even when the selected form belongs to a different family. */
+const readPersistedBridgeHistories = () => [
+  resolveBridgeApi(BridgeNetworkType.Eth).history,
+  resolveBridgeApi(BridgeNetworkType.Evm).history,
+  resolveBridgeApi(BridgeNetworkType.Sub).history,
+];
 
 /**
  * Finds a transaction independently of the network currently selected in the
@@ -584,7 +618,7 @@ const resolvePersistedBridgeTransaction = (
   internalHistory: Record<string, IBridgeTransaction>,
   id: string
 ): Nullable<IBridgeTransaction> => {
-  const histories = [ethBridgeApi.history, evmBridgeApi.history, subBridgeApi.history, internalHistory];
+  const histories = [...readPersistedBridgeHistories(), internalHistory];
 
   for (const history of histories) {
     const transaction = findBridgeHistoryTransaction(history ?? {}, id);
@@ -601,7 +635,7 @@ const resolvePersistedBridgeTransaction = (
  * the form, so the selected API alone is not an authoritative refresh source.
  */
 const resolvePersistedBridgeTransactionEntry = (id: string) => {
-  for (const history of [ethBridgeApi.history, evmBridgeApi.history, subBridgeApi.history]) {
+  for (const history of readPersistedBridgeHistories()) {
     const entry = findBridgeHistoryTransactionEntry(history ?? {}, id);
 
     if (entry) return entry;
@@ -612,7 +646,8 @@ const resolvePersistedBridgeTransactionEntry = (id: string) => {
 
 /** Resolves the reducer family from the operation persisted on the transaction. */
 const resolveBridgeTransactionHandler = (transaction: IBridgeTransaction) => {
-  switch (transaction.type) {
+  const operation = transaction.type;
+  switch (operation) {
     case Operation.EthBridgeIncoming:
     case Operation.EthBridgeOutgoing:
       return ethBridge;
@@ -624,7 +659,7 @@ const resolveBridgeTransactionHandler = (transaction: IBridgeTransaction) => {
       return subBridge;
   }
 
-  throw new Error(`[Bridge]: Unsupported transaction operation: "${transaction.type}"`);
+  throw new Error(`[Bridge]: Unsupported transaction operation: "${operation}"`);
 };
 
 /**
@@ -730,7 +765,7 @@ const resolveWalletApiKey = (key: string): string => {
   return typeof value === 'string' ? value : '';
 };
 
-const createExternalHistoryContext = (store: BridgeStateStoreLike) => {
+const createExternalHistoryContext = (store: Pick<BridgeState, 'history' | 'connector'>) => {
   const walletStore = useWalletStore();
   const web3Store = useWeb3Store();
   const assetsStore = useAssetsStore();
@@ -774,7 +809,7 @@ const useBridgeStoreBase = defineStore('bridge', {
     asset(state): Nullable<RegisteredAccountAsset> {
       const assetsStore = useAssetsStore();
       const walletStore = useWalletStore();
-      const token =
+      const token: Nullable<Asset & Partial<RegisteredAccountAsset>> =
         assetsStore.assetDataByAddress?.(state.form.assetAddress) ??
         walletStore.assetsDataTable?.[state.form.assetAddress] ??
         null;
@@ -801,14 +836,56 @@ const useBridgeStoreBase = defineStore('bridge', {
       return state.form.isSoraToEvm;
     },
     operation(): Operation {
-      return resolveBridgeOperation(useWeb3Store().networkType, this.isSoraToEvm);
+      return resolveBridgeOperation(useWeb3Store().networkType ?? BridgeNetworkType.Sub, this.isSoraToEvm);
+    },
+    /** Bind an EVM estimate to the precise transfer and wallet that requested it. */
+    externalNetworkFeeKey(): string {
+      const web3 = useWeb3Store();
+      const wallet = useWalletStore();
+      const amount = this.form.amountSend;
+      const asset = this.asset;
+      if (
+        this.isSubBridge ||
+        !asset ||
+        !this.isRegisteredAsset ||
+        !web3.isValidNetwork ||
+        !wallet.address ||
+        !web3.evmAddress ||
+        !hasBridgeAmountPrecision(amount, getBridgeAmountDecimals(asset)) ||
+        !isPositiveFiniteBridgeAmount(amount)
+      )
+        return '';
+
+      return getBridgeSelectionSignature(this, [
+        wallet.address,
+        web3.evmAddress,
+        web3.evmProvider?.uuid,
+        web3.evmProviderNetwork,
+        resolveRegisteredAssets(useAssetsStore())[asset.address]?.kind,
+        amount,
+      ]);
+    },
+    /** Substrate transfers have separate rules and can legitimately have no external gas fee. */
+    isExternalNetworkFeeReady(): boolean {
+      return (
+        this.isSubBridge ||
+        Boolean(
+          this.externalNetworkFeeKey &&
+          this.fees.externalNetworkFeeKey === this.externalNetworkFeeKey &&
+          isValidEvmFee(this.fees.externalNetworkFee)
+        )
+      );
     },
     /**
      * Determines whether the user can press submit based on the amount and loading flags.
      */
     canSubmit(state): boolean {
+      const decimals = getBridgeAmountDecimals(this.asset);
       return (
         isPositiveFiniteBridgeAmount(state.form.amountSend) &&
+        hasBridgeAmountPrecision(state.form.amountSend, decimals) &&
+        hasBridgeAmountPrecision(state.form.amountReceived, decimals) &&
+        this.isExternalNetworkFeeReady &&
         !state.flags.balancesFetching &&
         !state.flags.feesAndLockedFundsFetching
       );
@@ -822,8 +899,12 @@ const useBridgeStoreBase = defineStore('bridge', {
     historyInternal(state): Record<string, IBridgeTransaction> {
       return state.history.internal;
     },
-    historyLoading(state): Record<string, boolean> {
+    historyLoading(state): BridgeState['history']['loading'] {
       return state.history.loading;
+    },
+    /** Distinguishes an incomplete Ethereum history read from a successful empty response. */
+    ethHistoryFailed(state): boolean {
+      return state.history.ethFailed;
     },
     waitingForApprove(state): Record<string, boolean> {
       return state.history.waitingForApprove;
@@ -1163,6 +1244,7 @@ const useBridgeStoreBase = defineStore('bridge', {
 
       if (!request) return;
 
+      this.history.ethFailed = false;
       syncHistoryLoadingCompat(this, networkHistoryId, true);
 
       try {
@@ -1174,8 +1256,12 @@ const useBridgeStoreBase = defineStore('bridge', {
         };
 
         if (web3Store.networkType === BridgeNetworkType.Eth) {
-          const updateHistory = updateEthBridgeHistory(context as never);
-          await updateHistory(clearHistory, updateInternalHistory);
+          try {
+            const updateHistory = updateEthBridgeHistory(context as never);
+            await updateHistory(clearHistory, updateInternalHistory, request.isCurrent);
+          } catch {
+            if (request.isCurrent()) this.history.ethFailed = true;
+          }
         } else if (web3Store.networkType === BridgeNetworkType.Sub) {
           const updateHistory = updateSubBridgeHistory(context as never);
           await updateHistory(clearHistory, updateInternalHistory, request.isCurrent, request.signal);
@@ -1241,8 +1327,8 @@ const useBridgeStoreBase = defineStore('bridge', {
 
           try {
             const balances = await subConnector.network.getTokenBalancesBatch([
-              { accountAddress: externalAccount, asset },
-              { accountAddress: externalAccount, asset: nativeToken },
+              { accountAddress: externalAccount, asset: asset ?? undefined },
+              { accountAddress: externalAccount, asset: nativeToken ?? undefined },
             ]);
 
             if (!Array.isArray(balances)) {
@@ -1333,6 +1419,7 @@ const useBridgeStoreBase = defineStore('bridge', {
               ethBridgeApi.getLockedAssets(web3Store.networkSelected as number, address),
               ethersUtil.getAccountAssetBalance(bridgeContractAddress, externalAddress),
             ]);
+            if (lockedValue == null) throw new Error('[Bridge]: Locked balance unavailable');
             const balance = FPNumber.min(
               FPNumber.fromCodecValue(lockedValue, decimals),
               FPNumber.fromCodecValue(bridgeValue, externalDecimals)
@@ -1354,7 +1441,7 @@ const useBridgeStoreBase = defineStore('bridge', {
           const bridgeApi = resolveBridgeApi();
           const value = await bridgeApi.getLockedAssets?.(web3Store.networkSelected as never, asset.address);
 
-          if (value !== undefined && isCurrentRequest()) {
+          if (value != null && isCurrentRequest()) {
             syncAssetLockedBalanceCompat(this, FPNumber.fromCodecValue(value, asset.decimals));
             return;
           }
@@ -1367,54 +1454,60 @@ const useBridgeStoreBase = defineStore('bridge', {
         syncAssetLockedBalanceCompat(this, null);
       }
     },
+    /** Refresh the current draft without allowing an earlier amount or provider to supply its fee. */
     async updateExternalNetworkFee(): Promise<void> {
+      const feeKey = this.externalNetworkFeeKey;
       const isCurrentRequest = beginBridgeRefresh(this, 'externalNetworkFee', () =>
-        getBridgeSelectionSignature(this, [this.sender, this.recipient])
+        getBridgeSelectionSignature(this, [this.sender, this.recipient, this.externalNetworkFeeKey])
       );
       const asset = this.asset;
+      const sub = this.isSubBridge;
       let fee = ZeroStringValue;
-
+      if (!feeKey) pendingEvmFees.delete(this);
+      if (this.fees.externalNetworkFeeKey !== feeKey) {
+        this.fees.externalNetworkFeeKey = '';
+        syncExternalNetworkFeeCompat(this, ZeroStringValue);
+      }
+      this.flags.externalNetworkFeeFetching = Boolean(feeKey);
       try {
-        if (this.isSubBridge) {
+        if (sub) {
           if (!this.form.isSoraToEvm && asset && this.isRegisteredAsset && this.sender && this.recipient) {
             fee = await this.connector.network.getNetworkFee(asset, this.sender, this.recipient);
           }
-        } else {
-          const web3Store = useWeb3Store();
-          const walletStore = useWalletStore();
-
-          if (
-            asset &&
-            this.isRegisteredAsset &&
-            web3Store.isValidNetwork &&
-            web3Store.evmAddress &&
-            walletStore.address &&
-            isPositiveFiniteBridgeAmount(this.form.amountSend)
-          ) {
-            const registeredAssets = resolveRegisteredAssets(useAssetsStore());
-            const bridgeRegisteredAsset = registeredAssets[asset.address];
-            const decimals = this.form.isSoraToEvm ? asset.decimals : asset.externalDecimals;
-            const maxAmount = FPNumber.fromCodecValue(this.balances.assetSenderBalance ?? 0, decimals);
-            const amount = new FPNumber(this.form.amountSend ?? 0, decimals);
-            const value = maxAmount.min(amount).toString();
-
-            fee = await getEthNetworkFee(
-              asset,
-              bridgeRegisteredAsset.kind,
-              web3Store.contractAddress,
-              value,
-              this.form.isSoraToEvm,
-              walletStore.address,
-              web3Store.evmAddress
+        } else if (asset && feeKey) {
+          const web3 = useWeb3Store();
+          const kind = resolveRegisteredAssets(useAssetsStore())[asset.address].kind;
+          const value = this.form.amountSend;
+          const outgoing = this.form.isSoraToEvm;
+          const resolveContract = web3.contractAddress;
+          const chainId = web3.evmProviderNetwork;
+          const soraAddress = useWalletStore().address;
+          const evmAddress = web3.evmAddress;
+          if (value && soraAddress && evmAddress) {
+            fee = await estimateEvmFee(this, feeKey, () =>
+              getEthNetworkFee(
+                asset,
+                kind,
+                resolveContract,
+                value,
+                outgoing,
+                soraAddress,
+                evmAddress,
+                typeof chainId === 'number' ? chainId : undefined
+              )
             );
           }
+          if (!isValidEvmFee(fee)) fee = ZeroStringValue;
         }
       } catch {
         fee = ZeroStringValue;
+      } finally {
+        if (isCurrentRequest.isLatest()) this.flags.externalNetworkFeeFetching = false;
       }
 
       if (isCurrentRequest()) {
         syncExternalNetworkFeeCompat(this, fee);
+        this.fees.externalNetworkFeeKey = feeKey && isValidEvmFee(fee) ? feeKey : '';
       }
     },
     async updateExternalTransferFee(): Promise<void> {
@@ -1537,24 +1630,87 @@ const useBridgeStoreBase = defineStore('bridge', {
         },
       } as never);
     },
-    async signEthBridgeOutgoingEvm(id: string, recordSubmission?: RecordEvmSubmission): Promise<unknown> {
+    /** Binds an outgoing claim to its reviewed history, beneficiary, chain and bridge contracts through broadcast. */
+    async signEthBridgeOutgoingEvm(id: string, recordSubmission?: RecordEvmSubmission): Promise<TransactionResponse> {
       const web3Store = useWeb3Store();
-      const tx = ethBridgeApi.getHistory(id) as Nullable<EthHistory>;
+      const history = ethBridgeApi.getHistory(id) as Nullable<EthHistory>;
 
-      if (!tx) throw new Error('TX cannot be empty!');
-      if (!tx.id) throw new Error('TX id cannot be empty!');
+      if (!history) throw new Error('TX cannot be empty!');
+      const tx = { ...history };
+      const transactionId = tx.id;
+      if (!transactionId) throw new Error('TX id cannot be empty!');
       if (!tx.amount) throw new Error('TX amount cannot be empty!');
       if (!tx.assetAddress) throw new Error('TX assetAddress cannot be empty!');
       if (!tx.to) throw new Error('TX to cannot be empty!');
       assertPositiveBridgeTransactionAmount(tx.amount);
 
-      const asset = getRegisteredTransactionAsset(tx.assetAddress);
-
-      if (!web3Store.isValidNetwork) {
+      const asset = { ...getRegisteredTransactionAsset(tx.assetAddress) };
+      const network = tx.externalNetwork;
+      if (typeof network !== 'number' || !Number.isSafeInteger(network) || network <= 0) {
         throw new Error('Change evm network in wallet');
       }
+      const evmAccount = tx.to;
+      const contractAddresses: Record<KnownEthBridgeAsset, string> = {
+        [KnownEthBridgeAsset.XOR]: web3Store.contractAddress(KnownEthBridgeAsset.XOR),
+        [KnownEthBridgeAsset.VAL]: web3Store.contractAddress(KnownEthBridgeAsset.VAL),
+        [KnownEthBridgeAsset.Other]: web3Store.contractAddress(KnownEthBridgeAsset.Other),
+      };
 
-      const request = await waitForApprovedRequest(tx);
+      /** Checks fresh provider state and persisted inputs after every potentially long signing wait. */
+      const assertSigningContext = async (signerAddress = evmAccount): Promise<void> => {
+        const [isConnected, providedNetwork] = await Promise.all([
+          ethersUtil.checkAccountIsConnected(evmAccount),
+          ethersUtil.getEvmNetworkId(),
+        ]);
+        if (!isConnected) throw new Error('Connect account in ethereum wallet');
+        if (
+          !web3Store.isValidNetwork ||
+          providedNetwork !== network ||
+          web3Store.networkType !== BridgeNetworkType.Eth ||
+          web3Store.networkSelected !== network ||
+          web3Store.ethBridgeEvmNetwork !== network
+        )
+          throw new Error('Change evm network in wallet');
+        if (
+          !ethersUtil.addressesAreEqual(web3Store.evmAddress, evmAccount) ||
+          !ethersUtil.addressesAreEqual(signerAddress, evmAccount)
+        )
+          throw new Error('[Bridge]: Ethereum account changed; review the transfer again');
+
+        const current = ethBridgeApi.getHistory(id) as Nullable<EthHistory>;
+        if (
+          !current ||
+          current.id !== tx.id ||
+          current.type !== tx.type ||
+          current.hash !== tx.hash ||
+          current.from !== tx.from ||
+          current.to !== evmAccount ||
+          current.amount !== tx.amount ||
+          current.assetAddress !== tx.assetAddress ||
+          current.externalNetwork !== network
+        )
+          throw new Error('[Bridge]: Ethereum bridge transaction changed; review the transfer again');
+        if (
+          Object.values(KnownEthBridgeAsset).some((kind) => web3Store.contractAddress(kind) !== contractAddresses[kind])
+        )
+          throw new Error('[Bridge]: Ethereum bridge configuration changed; review the transfer again');
+        const currentAsset = getRegisteredTransactionAsset(tx.assetAddress!);
+        if (
+          currentAsset.externalAddress !== asset.externalAddress ||
+          currentAsset.externalDecimals !== asset.externalDecimals ||
+          currentAsset.symbol !== asset.symbol
+        )
+          throw new Error('[Bridge]: Ethereum bridge asset changed; review the transfer again');
+      };
+
+      await assertSigningContext();
+      const approvedRequest = await waitForApprovedRequest(tx);
+      const request = {
+        ...approvedRequest,
+        r: approvedRequest.r?.slice(),
+        s: approvedRequest.s?.slice(),
+        v: approvedRequest.v?.slice(),
+      };
 
       if (tx.hash && request.hash.toLowerCase() !== tx.hash.toLowerCase()) {
         throw new Error('[Bridge]: Approved Ethereum bridge request does not match the transaction');
@@ -1563,6 +1719,7 @@ const useBridgeStoreBase = defineStore('bridge', {
       if (!ethersUtil.addressesAreEqual(web3Store.evmAddress, request.to)) {
         throw new Error(`Change account in ethereum wallet to ${request.to}`);
       }
+      await assertSigningContext();
 
       // Peer signatures cover the destination codec amount, including any
       // chain-side denomination. Repair stale estimates before wallet review.
@@ -1573,30 +1730,72 @@ const useBridgeStoreBase = defineStore('bridge', {
         asset,
         value: amount,
         recipient: tx.to,
-        getContractAddress: web3Store.contractAddress,
+        getContractAddress: (kind) => contractAddresses[kind],
         request,
       });
 
-      const currentTransaction = (ethBridgeApi.getHistory(tx.id) as Nullable<EthHistory>) ?? tx;
+      await assertSigningContext();
+      const currentTransaction = ethBridgeApi.getHistory(transactionId) as EthHistory;
       ethBridgeApi.saveHistory({ ...currentTransaction, amount2: amount });
       await this.updateInternalHistory();
+
+      // A previous, mined revert authorizes no further attempt. Recheck the same
+      // claim inside the submission lock after the user's separate confirmation.
+      const requestHash = tx.hash;
+      const reverted = tx.payload?.hashiRevertedClaims;
+      if (reverted && (!Array.isArray(reverted) || !reverted.length || !requestHash)) {
+        throw new Error('[Bridge]: Invalid reverted Ethereum claim history');
+      }
+
+      /** Revalidate the reviewed signing context after the last asynchronous claim lookup. */
+      const validateSubmission = async (signer: string): Promise<void> => {
+        if (!reverted || !requestHash) return assertSigningContext(signer);
+
+        const history = (await this.getEthBridgeHistoryInstance()) as EthBridgeHistory;
+        const status = await history.getOutgoingClaimStatus(evmAccount, requestHash, network);
+        await assertSigningContext(signer);
+        const latest = ethBridgeApi.getHistory(id) as Nullable<EthHistory>;
+        if (
+          status !== 'unclaimed' ||
+          this.activeTransaction?.id !== id ||
+          latest?.id !== id ||
+          latest.type !== Operation.EthBridgeOutgoing ||
+          latest.hash !== requestHash ||
+          latest.to !== evmAccount ||
+          latest.txId !== tx.txId ||
+          latest.from !== tx.from ||
+          latest.amount !== tx.amount ||
+          latest.assetAddress !== tx.assetAddress ||
+          latest.externalNetwork !== network ||
+          latest.externalHash ||
+          latest.payload?.evmSubmission !== undefined ||
+          !Array.isArray(latest.payload?.hashiRevertedClaims) ||
+          latest.payload.hashiRevertedClaims.length !== reverted.length ||
+          !reverted.every((hash: string, index: number) => latest.payload.hashiRevertedClaims[index] === hash) ||
+          latest.transactionState !== ETH_BRIDGE_STATES.EVM_SUBMITTED
+        ) {
+          throw new Error('[Bridge]: Ethereum claim no longer available for retry');
+        }
+      };
 
       return await sendPreparedEvmBridgeTransaction(
         contract,
         method,
         args,
         recordSubmission,
-        getEvmSubmissionLockName(tx.id, tx.externalNetwork),
-        () => getExistingEvmSubmission(tx.id)
+        getEvmSubmissionLockName(transactionId, network),
+        () => getExistingEvmSubmission(transactionId),
+        { chainId: network, validate: validateSubmission }
       );
     },
-    async signEthBridgeIncomingEvm(id: string, recordSubmission?: RecordEvmSubmission): Promise<unknown> {
+    async signEthBridgeIncomingEvm(id: string, recordSubmission?: RecordEvmSubmission): Promise<TransactionResponse> {
       const walletStore = useWalletStore();
       const web3Store = useWeb3Store();
       const tx = ethBridgeApi.getHistory(id) as Nullable<EthHistory>;
 
       if (!tx) throw new Error('TX cannot be empty!');
-      if (!tx.id) throw new Error('TX id cannot be empty!');
+      const transactionId = tx.id;
+      if (!transactionId) throw new Error('TX id cannot be empty!');
       if (!tx.amount) throw new Error('TX amount cannot be empty!');
       if (!tx.assetAddress) throw new Error('TX assetAddress cannot be empty!');
       if (!tx.to) throw new Error('TX to cannot be empty!');
@@ -1609,6 +1808,7 @@ const useBridgeStoreBase = defineStore('bridge', {
       const evmAccount = tx.to;
       const recipient = tx.from;
       const network = tx.externalNetwork;
+      if (network == null) throw new Error('Change evm network in wallet');
       const contractAddress = web3Store.contractAddress(KnownEthBridgeAsset.Other) as string;
       const guidedFunding = hasTonswapBridgeFundingTag(tx);
       const signingIdentity = tonswapBridgeSigningIdentity(tx);
@@ -1632,12 +1832,12 @@ const useBridgeStoreBase = defineStore('bridge', {
                 genesis: chain?.genesisHash?.toString() ?? '',
                 fees: readFundingFees(),
               }),
-              quote: async (amountCodec) => {
+              quote: async (amountCodec, assetAddress) => {
                 if (!chain?.isConnected) throw new Error('Unavailable network');
                 const result = (
                   await chain.rpc.liquidityProxy.quote(
                     0,
-                    DAI.address,
+                    assetAddress,
                     XOR.address,
                     amountCodec,
                     'WithDesiredInput',
@@ -1667,6 +1867,7 @@ const useBridgeStoreBase = defineStore('bridge', {
         if (
           !ethersUtil.addressesAreEqual(web3Store.evmAddress, evmAccount) ||
           !ethersUtil.addressesAreEqual(signerAddress, evmAccount) ||
+          !tx.to ||
           !ethersUtil.addressesAreEqual(tx.to, evmAccount)
         )
           throw new Error('[Bridge]: Ethereum account changed; review the transfer again');
@@ -1693,7 +1894,7 @@ const useBridgeStoreBase = defineStore('bridge', {
       const allowance = await ethersUtil.getAllowance(evmAccount, contractAddress, asset.externalAddress);
 
       if (!!allowance && FPNumber.isLessThan(new FPNumber(allowance), new FPNumber(tx.amount))) {
-        syncWaitingForApproveCompat(this, tx.id, true);
+        syncWaitingForApproveCompat(this, transactionId, true);
 
         let approvalTx: unknown;
         try {
@@ -1704,7 +1905,7 @@ const useBridgeStoreBase = defineStore('bridge', {
             chainId: network,
           });
         } finally {
-          syncWaitingForApproveCompat(this, tx.id, false);
+          syncWaitingForApproveCompat(this, transactionId, false);
         }
 
         await waitForEvmTransactionMined(approvalTx as never);
@@ -1723,9 +1924,9 @@ const useBridgeStoreBase = defineStore('bridge', {
         method,
         args,
         recordSubmission,
-        getEvmSubmissionLockName(tx.id, tx.externalNetwork),
-        () => getExistingEvmSubmission(tx.id),
-        { chainId: network!, validate: assertSigningContext }
+        getEvmSubmissionLockName(transactionId, network),
+        () => getExistingEvmSubmission(transactionId),
+        { chainId: network, validate: assertSigningContext }
       );
     },
     async subscribeOnBlockUpdates(): Promise<void> {
@@ -1808,7 +2009,11 @@ const useBridgeStoreBase = defineStore('bridge', {
       syncBlockUpdatesSubscriptionCompat(this, subscription);
     },
     async updateOutgoingMaxLimit(): Promise<void> {
-      const isCurrentRequest = beginBridgeRefresh(this, 'outgoingMaxLimit', () => getBridgeSelectionSignature(this));
+      // The outgoing cap follows the asset and network even while the form shows the reverse direction.
+      const web3Store = useWeb3Store();
+      const isCurrentRequest = beginBridgeRefresh(this, 'outgoingMaxLimit', () =>
+        JSON.stringify([this.form.assetAddress, web3Store.networkType, web3Store.networkSelected])
+      );
       const limitAsset = this.form.assetAddress;
 
       syncOutgoingMaxLimitSubscriptionCompat(this, null);
@@ -1854,6 +2059,7 @@ const useBridgeStoreBase = defineStore('bridge', {
     },
     async setSendedAmount(value?: string): Promise<void> {
       const web3Store = useWeb3Store();
+      const { assetAddress } = this.form;
 
       this.setFocusedField(BridgeFocusedField.Sended);
       this.setAmountSend(value ?? '');
@@ -1863,7 +2069,8 @@ const useBridgeStoreBase = defineStore('bridge', {
           externalTransferFee: this.fees.externalTransferFee,
           externalDecimals: this.asset?.externalDecimals,
           isEthDenominatedAsset:
-            web3Store.networkType === BridgeNetworkType.Eth && isDenominatedAsset(this.form.assetAddress),
+            web3Store.networkType === BridgeNetworkType.Eth &&
+            isDenominatedAsset(assetAddress, useAssetsStore().registeredAssets[assetAddress]?.kind),
           isSoraToEvm: this.form.isSoraToEvm,
           denominator: web3Store.denominator,
         })
@@ -1871,6 +2078,7 @@ const useBridgeStoreBase = defineStore('bridge', {
     },
     async setReceivedAmount(value?: string): Promise<void> {
       const web3Store = useWeb3Store();
+      const { assetAddress } = this.form;
 
       this.setFocusedField(BridgeFocusedField.Received);
       this.setAmountReceived(value ?? '');
@@ -1880,7 +2088,8 @@ const useBridgeStoreBase = defineStore('bridge', {
           externalTransferFee: this.fees.externalTransferFee,
           externalDecimals: this.asset?.externalDecimals,
           isEthDenominatedAsset:
-            web3Store.networkType === BridgeNetworkType.Eth && isDenominatedAsset(this.form.assetAddress),
+            web3Store.networkType === BridgeNetworkType.Eth &&
+            isDenominatedAsset(assetAddress, useAssetsStore().registeredAssets[assetAddress]?.kind),
           isSoraToEvm: this.form.isSoraToEvm,
           denominator: web3Store.denominator,
         })
@@ -1907,6 +2116,12 @@ const useBridgeStoreBase = defineStore('bridge', {
     },
     async setAssetAddress(address?: string): Promise<void> {
       syncAssetAddressValueCompat(this, address);
+      const editedAmount =
+        this.form.focusedField === BridgeFocusedField.Received ? this.form.amountReceived : this.form.amountSend;
+      if (!hasBridgeAmountPrecision(editedAmount, getBridgeAmountDecimals(this.asset))) {
+        this.setAmountSend('');
+        this.setAmountReceived('');
+      }
       syncBalancesBatchCompat(this, {
         sender: null,
         recipient: null,
@@ -1934,10 +2149,20 @@ const useBridgeStoreBase = defineStore('bridge', {
       const isSubBridge = web3Store.networkType === BridgeNetworkType.Sub;
       const isEthBridge = web3Store.networkType === BridgeNetworkType.Eth;
       const input = isRecord(history) ? history : {};
+      if (input.amount == null && input.amount2 == null) {
+        const decimals = getBridgeAmountDecimals(this.asset);
+        if (
+          !hasBridgeAmountPrecision(this.form.amountSend, decimals) ||
+          !hasBridgeAmountPrecision(this.form.amountReceived, decimals)
+        ) {
+          throw new Error('[Bridge]: Amount exceeds the selected token precision');
+        }
+        if (!this.isExternalNetworkFeeReady) throw new Error('[Bridge]: External network fee unavailable');
+      }
       const date = typeof input.date === 'number' ? input.date : Date.now();
       const payload = isRecord(input.payload) ? input.payload : {};
       const transactionState = isEthBridge ? ETH_BRIDGE_STATES.INITIAL : BridgeTxStatus.Pending;
-      const externalNetworkType = resolveBridgeExternalNetworkType(web3Store.networkType);
+      const externalNetworkType = resolveBridgeExternalNetworkType(web3Store.networkType ?? BridgeNetworkType.Eth);
       const [from, to] = isSubBridge
         ? this.isSoraToEvm
           ? [this.sender, this.recipient]
@@ -1961,14 +2186,14 @@ const useBridgeStoreBase = defineStore('bridge', {
         to: input.to ?? to,
         payload,
       };
-      const historyItem = bridgeApi.generateHistoryItem(historyData as never);
+      const historyItem = bridgeApi.generateHistoryItem(historyData);
 
-      if (!historyItem) {
+      if (!historyItem?.id) {
         throw new Error('[Bridge]: "generateHistoryItem" failed');
       }
 
       await this.updateInternalHistory();
-      this.setHistoryTransaction(historyItem.id, historyItem as IBridgeTransaction);
+      this.setHistoryTransaction(historyItem.id, historyItem);
 
       return historyItem;
     },
@@ -2044,21 +2269,24 @@ const useBridgeStoreBase = defineStore('bridge', {
       bridgeApi.removeHistory(id);
       await this.updateInternalHistory();
     },
+    /** SORA v2 signs through the wallet. Only an external Substrate account uses the bridge dialog. */
     async beforeTransactionSign(signerApi: unknown, dialogMode?: BridgeTransactionSignDialogMode): Promise<void> {
       const walletStore = useWalletStore();
 
-      const visibilityTarget =
-        dialogMode === BridgeTransactionSignDialogMode.Bridge ? createBridgeSignDialogController(this) : undefined;
+      if (dialogMode !== BridgeTransactionSignDialogMode.Bridge) {
+        return walletStore.beforeTransactionSign(signerApi);
+      }
 
-      await beforeTransactionSign(null, signerApi as never, visibilityTarget, {
+      await beforeTransactionSign(null, signerApi as never, createBridgeSignDialogController(this), {
         getPassword: walletStore.getPassword,
         isSignTxDialogDisabled: walletStore.isSignTxDialogDisabled,
       });
     },
     reset(): void {
       void cancelAllBridgeTransactionTasks(this);
-      const initialState = buildInitialBridgeState();
-
+      // Keep the full object patch and its merge semantics. Pinia's recursive
+      // patch type cannot represent the raw connector's opaque keyring metadata.
+      const initialState: Omit<BridgeState, 'connector'> = buildInitialBridgeState();
       this.$patch(initialState);
     },
     /**
@@ -2076,6 +2304,7 @@ const useBridgeStoreBase = defineStore('bridge', {
       this.history.id = initialState.history.id;
       this.history.internal = initialState.history.internal;
       this.history.loading = initialState.history.loading;
+      this.history.ethFailed = initialState.history.ethFailed;
       this.history.waitingForApprove = initialState.history.waitingForApprove;
       this.history.inProgressIds = initialState.history.inProgressIds;
       this.history.notificationData = initialState.history.notificationData;

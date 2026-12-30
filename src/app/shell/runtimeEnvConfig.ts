@@ -1,8 +1,9 @@
 import { appendStaticAssetVersion, resolveVersionedStaticAssetUrl } from '@/utils/staticAssets';
 
+import type { Node } from '@/types/nodes';
 import type { FeatureFlags } from '@/stores/settings/types';
 import type { EthBridgeSettings, SubNetworkApps } from '@/stores/web3/types';
-import type { EvmNetwork } from '@sora-substrate/sdk/build/bridgeProxy/evm/types';
+import type { EvmNetwork } from '@/lib/substrate/sdk/bridgeProxy/evm/types';
 
 export type RuntimeEnvConfig = Partial<{
   NETWORK_TYPE: string;
@@ -15,7 +16,7 @@ export type RuntimeEnvConfig = Partial<{
   POLKASWAP_INDEXER_ENDPOINT: string;
   SORAMETRICS_API_ENDPOINT: string;
   FAUCET_URL: string;
-  DEFAULT_NETWORKS: unknown[];
+  DEFAULT_NETWORKS: Node[];
   CHAIN_GENESIS_HASH: string;
 }>;
 

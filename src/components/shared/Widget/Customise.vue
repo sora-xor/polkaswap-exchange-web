@@ -37,13 +37,9 @@
             <div v-for="entry in modelEntries" :key="entry.name" class="customise-options">
               <s-divider></s-divider>
               <div v-for="(value, key) in entry.model" :key="key" class="customise-option">
-                <s-switch
-                  :model-value="value"
-                  @update:model-value="(val) => toggle(entry.name, key, val)"
-                  @change="(val) => toggle(entry.name, key, val)"
-                />
-                <button type="button" class="customise-option__label" @click="toggleLabel(entry.name, key, value)">
-                  {{ getLabel(key) }}
+                <s-switch :model-value="value" @update:model-value="toggle(entry.name, key, $event)" />
+                <button type="button" class="customise-option__label" @click="toggle(entry.name, key, !value)">
+                  {{ capitalize(labels?.[key] ?? '') }}
                 </button>
               </div>
             </div>
@@ -57,78 +53,39 @@
 </template>
 
 <script setup lang="ts">
-import isEmpty from 'lodash/fp/isEmpty';
-import { computed } from 'vue';
+import { capitalize, computed } from 'vue';
 
 import BaseWidget from '@/components/shared/Widget/Base.vue';
 import { useTranslation } from '@/composables/useTranslation';
-import { ObjectInit } from '@/consts';
 import type { WidgetsVisibilityModel } from '@/types/layout';
-import { capitalize } from '@/utils';
 
 type ModelKey = 'widgets' | 'options';
 
 const visible = defineModel<boolean>({ default: false });
-const widgetsModel = defineModel<WidgetsVisibilityModel>('widgets', {
-  default: () => (ObjectInit() ?? {}) as WidgetsVisibilityModel,
-});
-const optionsModel = defineModel<WidgetsVisibilityModel>('options', {
-  default: () => (ObjectInit() ?? {}) as WidgetsVisibilityModel,
-});
+const widgets = defineModel<WidgetsVisibilityModel>('widgets', { default: () => ({}) });
+const options = defineModel<WidgetsVisibilityModel>('options', { default: () => ({}) });
 
-const props = withDefaults(
-  defineProps<{
-    labels?: Record<string, string>;
-    /** Renders an accessible icon action that fits even a narrow desktop widget header. */
-    compact?: boolean;
-  }>(),
-  {
-    labels: () => (ObjectInit() ?? {}) as Record<string, string>,
-    compact: false,
-  }
-);
+const props = defineProps<{
+  labels?: Record<string, string>;
+  /** Renders an accessible icon action that fits even a narrow desktop widget header. */
+  compact?: boolean;
+}>();
 
 const { t } = useTranslation();
 const contentSlot = computed(() => (props.compact ? 'default' : 'filters'));
+const modelEntries = computed(() =>
+  (
+    [
+      { name: 'widgets', model: widgets.value },
+      { name: 'options', model: options.value },
+    ] as const
+  ).filter(({ model }) => model && Object.keys(model).length)
+);
 
-const modelEntries = computed(() => {
-  const entries: Array<{ name: ModelKey; model: WidgetsVisibilityModel }> = [];
-  const sources: Record<ModelKey, WidgetsVisibilityModel | null | undefined> = {
-    widgets: widgetsModel.value,
-    options: optionsModel.value,
-  };
-
-  (Object.keys(sources) as ModelKey[]).forEach((name) => {
-    const model = sources[name];
-    if (model && !isEmpty(model)) {
-      entries.push({ name, model });
-    }
-  });
-
-  return entries;
-});
-
-/** Updates one widget or editing preference without duplicating switch events. */
+/** Switches and their text labels replace just one preference. */
 function toggle(name: ModelKey, key: string, value: boolean): void {
-  const target = name === 'widgets' ? widgetsModel : optionsModel;
-  if (Boolean(target.value?.[key]) === Boolean(value)) return;
-
-  const nextValue: WidgetsVisibilityModel = {
-    ...(target.value ?? ((ObjectInit() ?? {}) as WidgetsVisibilityModel)),
-    [key]: value,
-  };
-  target.value = nextValue;
-}
-
-/** Makes the visible option text toggle the same preference as its switch. */
-function toggleLabel(name: ModelKey, key: string, value: boolean): void {
-  toggle(name, key, !value);
-}
-
-/** Resolves a localized label for a preference. */
-function getLabel(key: string): string {
-  const label = props.labels?.[key] ?? '';
-  return capitalize(label);
+  const target = name === 'widgets' ? widgets : options;
+  if (target.value[key] !== value) target.value = { ...target.value, [key]: value };
 }
 
 /** Supports the legacy card trigger while compact buttons use the popover trigger. */
@@ -168,10 +125,6 @@ function toggleVisibility(event: PointerEvent): void {
 
 .customise-widget {
   cursor: pointer;
-
-  &-icon {
-    @include icon-styles(true);
-  }
 
   :deep(.customise-button) {
     display: inline-flex;

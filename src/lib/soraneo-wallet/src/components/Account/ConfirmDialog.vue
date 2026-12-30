@@ -4,36 +4,29 @@
     :title="t('desktop.dialog.confirmTitle')"
     class="confirm-dialog"
     append-to-body
+    @close="emit('close')"
   >
-    <s-form class="confirm-dialog__form" @submit.prevent="handleConfirm">
+    <s-form class="confirm-dialog__form" @submit.prevent="!disabled && emit('confirm', credential)">
       <wallet-account :polkadot-account="account"></wallet-account>
-      <password-input
-        v-if="!passphrase"
-        ref="passwordInput"
-        v-model="password"
-        :disabled="loading"
-        autofocus
-      ></password-input>
+      <password-input v-if="isVisible && !passphrase" v-model="password" :disabled="loading" autofocus></password-input>
       <account-signature-option v-if="withTimeout" with-hint></account-signature-option>
       <s-button
         type="primary"
         native-type="submit"
         class="confirm-dialog__button"
-        :disabled="isConfirmDisabled"
+        :disabled="disabled"
         :loading="loading"
       >
-        {{ confirmText }}
+        {{ confirmButtonText || t('confirmText') }}
       </s-button>
     </s-form>
   </dialog-base>
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, ref, toRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-import { useDialogVisibility } from '@/composables/useDialog';
 import { useTranslation } from '@/composables/useTranslation';
-import type { PolkadotJsAccount } from '@/types/common';
 
 import DialogBase from '../DialogBase.vue';
 import PasswordInput from '../Input/Password.vue';
@@ -41,69 +34,27 @@ import PasswordInput from '../Input/Password.vue';
 import AccountSignatureOption from './Settings/SignatureOption.vue';
 import WalletAccount from './WalletAccount.vue';
 
-const props = withDefaults(
-  defineProps<{
-    account?: Nullable<PolkadotJsAccount>;
-    loading?: boolean;
-    withTimeout?: boolean;
-    passphrase?: string;
-    confirmButtonText?: string;
-  }>(),
-  {
-    account: null,
-    loading: false,
-    withTimeout: false,
-    passphrase: '',
-    confirmButtonText: '',
-  }
-);
+import type { PolkadotJsAccount } from '../../types/common';
 
-const emit = defineEmits<{
-  (event: 'close'): void;
-  (event: 'confirm', password: string): void;
+const props = defineProps<{
+  account?: Nullable<PolkadotJsAccount>;
+  loading?: boolean;
+  withTimeout?: boolean;
+  passphrase?: Nullable<string>;
+  confirmButtonText?: string;
 }>();
-
+const emit = defineEmits<{ close: []; confirm: [password: string] }>();
+const isVisible = defineModel<boolean>('visible', { default: false });
 const { t } = useTranslation();
-const visibleModel = defineModel<boolean>('visible', { default: false });
-const { isVisible } = useDialogVisibility(visibleModel, {
-  onClose: () => emit('close'),
+
+const password = ref('');
+const credential = computed(() => props.passphrase || password.value);
+const disabled = computed(() => !isVisible.value || props.loading || !credential.value);
+
+// Closing also unmounts the input so its visibility toggle and autofocus reset on each open.
+watch(isVisible, (visible) => {
+  if (!visible) password.value = '';
 });
-
-type PasswordInputInstance = InstanceType<typeof PasswordInput>;
-
-const account = toRef(props, 'account');
-const loading = toRef(props, 'loading');
-const withTimeout = toRef(props, 'withTimeout');
-const confirmButtonText = toRef(props, 'confirmButtonText');
-const passphrase = toRef(props, 'passphrase');
-
-const passwordModel = ref('');
-const passwordInput = ref<PasswordInputInstance | null>(null);
-
-const password = computed({
-  get: () => passphrase.value || passwordModel.value,
-  set: (value: string) => {
-    passwordModel.value = value;
-  },
-});
-
-const confirmText = computed(() => confirmButtonText.value || t('confirmText'));
-const isConfirmDisabled = computed(() => loading.value || !password.value);
-
-watch(isVisible, async (visible) => {
-  if (!visible) {
-    passwordModel.value = '';
-    passwordInput.value?.reset?.();
-    return;
-  }
-
-  await nextTick();
-  passwordInput.value?.focus?.();
-});
-
-const handleConfirm = () => {
-  emit('confirm', password.value);
-};
 </script>
 
 <style lang="scss" scoped>
@@ -117,7 +68,6 @@ const handleConfirm = () => {
   &__button {
     width: 100%;
   }
-
   .eye-icon {
     color: var(--s-color-base-content-tertiary);
     &:hover {

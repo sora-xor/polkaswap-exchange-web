@@ -1,25 +1,11 @@
-import { BalanceType } from '@sora-substrate/sdk/build/assets/consts';
-import { FPNumber } from '@sora-substrate/math';
+import { BalanceType, ZeroBalance } from '@/lib/substrate/sdk/assets/consts';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/composables/useFormattedAmount', () => ({
-  useFormattedAmount: () => ({
-    getAssetFiatPrice: () => '2',
-    getFiatAmountByCodecString: () => '2',
-    getFiatAmountByString: () => '2',
-    getFiatBalance: () => '2',
-    getFiatAmount: () => '2',
-    formatCodecNumber: (value: string, decimals = 18) => FPNumber.fromCodecValue(value, decimals).toString(),
-    getFPNumber: (value: string | number) => new FPNumber(value),
-    getFPNumberFromCodec: (value: string | number, decimals?: number) =>
-      FPNumber.fromCodecValue(String(value ?? '0'), decimals),
-  }),
-}));
+// Use the SDK's lowercase balance keys when indexing real account balances.
+vi.unmock('@/lib/substrate/sdk/assets/consts');
 
-vi.mock('@/composables/useNumberFormatter', () => ({
-  useNumberFormatter: () => ({
-    formatCodecNumber: (value: string, decimals = 18) => FPNumber.fromCodecValue(value, decimals).toString(),
-  }),
+vi.mock('@/stores/wallet', () => ({
+  useWalletStore: () => ({ fiatPriceObject: { asset: '2000000000000000000' } }),
 }));
 
 import { useAssetFormatting } from '@/composables/useAssetFormatting';
@@ -29,8 +15,10 @@ describe('useAssetFormatting', () => {
     address: 'asset',
     symbol: 'ASSET',
     name: 'Sample',
+    isMintable: false,
     decimals: 18,
     balance: {
+      ...ZeroBalance,
       transferable: '1000000000000000000', // 1
       [BalanceType.Locked]: '500000000000000000', // 0.5
     },
@@ -59,10 +47,26 @@ describe('useAssetFormatting', () => {
   it('computes fiat display helper', () => {
     const { formatAssetDisplay } = useAssetFormatting();
 
-    const display = formatAssetDisplay(asset);
+    expect(formatAssetDisplay(asset)).toEqual({ value: '1', fiat: '2' });
+    expect(formatAssetDisplay(asset, { balanceType: BalanceType.Locked })).toEqual({ value: '0.5', fiat: '1' });
+    expect(formatAssetDisplay(null, { formattedZero: '-' })).toEqual({ value: '-', fiat: null });
+  });
 
-    expect(display.value).toBe('1');
-    expect(display.fiat).toBe('2');
+  it('preserves true zero balances unless the caller hides them', () => {
+    const { formatAssetBalance } = useAssetFormatting();
+    const empty = { ...asset, balance: ZeroBalance };
+
+    expect(formatAssetBalance(empty)).toBe('0');
+    expect(formatAssetBalance(empty, { showZeroBalance: false, formattedZero: '-' })).toBe('-');
+  });
+
+  it('converts both natural and codec inputs using the token precision', () => {
+    const { formatAmountWithFiat } = useAssetFormatting();
+    const token = { ...asset, decimals: 6 };
+
+    expect(formatAmountWithFiat('1.25', token)).toBe('2.5');
+    expect(formatAmountWithFiat('1250000', token, true)).toBe('2.5');
+    expect(formatAmountWithFiat('1.25', { ...token, address: 'unpriced' })).toBeNull();
   });
 
   it('formats amounts with suffixes', () => {

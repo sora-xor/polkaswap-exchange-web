@@ -39,8 +39,14 @@ const definitelyIconPosition = propFilter('iconPosition', LINK_ICON_POSITION_VAL
       <slot />
     </span>
     <template v-if="icon">
-      <slot name="icon" :class="'s-link__icon'">
-        <IconBasicExternalLink24 class="s-link__icon" data-testid="icon" />
+      <slot
+        name="icon"
+        :class="'s-link__icon'"
+      >
+        <IconBasicExternalLink24
+          class="s-link__icon"
+          data-testid="icon"
+        />
       </slot>
     </template>
   </component>

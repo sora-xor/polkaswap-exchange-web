@@ -1,13 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const loadNotificationService = async () => {
-  vi.resetModules();
-  return import('@/services/notification');
-};
+describe.each([
+  { name: 'app', load: () => import('@/services/notification') },
+  { name: 'wallet', load: () => import('@/lib/soraneo-wallet/src/services/notification') },
+])('$name notification service', ({ load }) => {
+  beforeEach(() => {
+    vi.resetModules();
+  });
 
-describe('services/notification', () => {
   it('queues notifications until handlers are registered and normalizes severities', async () => {
-    const { default: notificationService, NOTIFICATION_STATUS } = await loadNotificationService();
+    const { default: notificationService, NOTIFICATION_STATUS } = await load();
     const toastHandler = vi.fn();
     const alertHandler = vi.fn();
     const onConfirm = vi.fn();
@@ -22,6 +24,7 @@ describe('services/notification', () => {
     });
     notificationService.alert({
       message: 'queued alert',
+      title: 'Alert',
       confirmText: 'Confirm',
       cancelText: 'Cancel',
       onConfirm,
@@ -46,7 +49,7 @@ describe('services/notification', () => {
     });
     expect(alertHandler).toHaveBeenCalledWith({
       message: 'queued alert',
-      title: undefined,
+      title: 'Alert',
       status: NOTIFICATION_STATUS.Error,
       confirmText: 'Confirm',
       cancelText: 'Cancel',
@@ -77,7 +80,7 @@ describe('services/notification', () => {
   });
 
   it('only unregisters the currently active handler and replays queued events to the next handler', async () => {
-    const { default: notificationService, NOTIFICATION_STATUS } = await loadNotificationService();
+    const { default: notificationService, NOTIFICATION_STATUS } = await load();
     const firstToastHandler = vi.fn();
     const secondToastHandler = vi.fn();
     const firstAlertHandler = vi.fn();

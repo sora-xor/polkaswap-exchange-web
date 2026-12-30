@@ -183,6 +183,32 @@ describe('wallet entry bootstrap', () => {
     expect(walletStore.getNftBlacklist).toHaveBeenCalledTimes(1);
   });
 
+  it('shares one keyring restore between concurrent wallet and node startup', async () => {
+    const walletStore = { getWhitelist: vi.fn(), getNftBlacklist: vi.fn(), setPermissions: vi.fn() };
+    getWalletPiniaStoreMock.mockReturnValue(walletStore);
+    const { waitForCore } = await loadWalletBootstrap();
+    const options = { permissions: { camera: true } } as never;
+    await Promise.all([waitForCore(options), waitForCore(options)]);
+    await waitForCore(options);
+    expect(apiMock.initKeyring).toHaveBeenCalledTimes(1);
+    expect(walletStore.setPermissions).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not publish a loaded wallet on failed keyring imports and permits a retry', async () => {
+    const walletStore = { getWhitelist: vi.fn(), getNftBlacklist: vi.fn(), setWalletLoaded: vi.fn() };
+    getWalletPiniaStoreMock.mockReturnValue(walletStore);
+    const { initWallet, waitForCore } = await loadWalletBootstrap();
+    apiMock.initKeyring.mockRejectedValueOnce(new Error('missing keyring'));
+    await expect(Promise.all([initWallet(), waitForCore()])).rejects.toThrow('missing keyring');
+    expect(walletStore.setWalletLoaded).not.toHaveBeenCalled();
+    expect(walletStore.getWhitelist).not.toHaveBeenCalled();
+    apiMock.initKeyring.mockRejectedValueOnce(new Error('offline'));
+    await expect(initWallet()).rejects.toThrow('offline');
+    await waitForCore();
+    expect(apiMock.initKeyring).toHaveBeenCalledTimes(3);
+    expect(walletStore.getWhitelist).toHaveBeenCalledTimes(1);
+  });
+
   it('marks the wallet as loaded through the Pinia wallet store after init finishes', async () => {
     const walletStore = {
       getWhitelist: vi.fn(),
@@ -240,12 +266,7 @@ describe('wallet entry bootstrap', () => {
     const { initWallet } = await loadWalletBootstrap();
     const pending = initWallet();
 
-    for (let attempt = 0; attempt < 20; attempt++) {
-      if (walletStore.setWalletLoaded.mock.calls.length) break;
-      await Promise.resolve();
-    }
-
-    expect(walletStore.setWalletLoaded).toHaveBeenCalledWith(true);
+    await vi.waitFor(() => expect(walletStore.setWalletLoaded).toHaveBeenCalledWith(true));
     expect(addWcSubWalletLocallyMock).not.toHaveBeenCalled();
 
     releaseDelay?.();
@@ -288,12 +309,7 @@ describe('wallet entry bootstrap', () => {
     const { initWallet } = await loadWalletBootstrap();
     const pending = initWallet();
 
-    for (let attempt = 0; attempt < 20; attempt++) {
-      if (walletStore.setWalletLoaded.mock.calls.length) break;
-      await Promise.resolve();
-    }
-
-    expect(walletStore.setWalletLoaded).toHaveBeenCalledWith(true);
+    await vi.waitFor(() => expect(walletStore.setWalletLoaded).toHaveBeenCalledWith(true));
     expect(walletStore.activateNetworkSubscriptions).not.toHaveBeenCalled();
 
     releaseWhitelist?.();

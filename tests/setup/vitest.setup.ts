@@ -516,19 +516,6 @@ if (!('HTMLElement' in g)) {
   (g as any).HTMLElement = function () {};
 }
 
-vi.mock('@/router', () => ({
-  __esModule: true,
-  default: {
-    currentRoute: { name: undefined, params: {}, query: {} },
-    push: vi.fn(async () => undefined),
-    replace: vi.fn(async () => undefined),
-    go: vi.fn(),
-    back: vi.fn(),
-    beforeEach: vi.fn(),
-    afterEach: vi.fn(),
-  },
-  lazyComponent: () => ({ template: '<div><slot /></div>' }),
-}));
 vi.mock('@polkadot/api', () => ({
   ApiPromise: class {},
   WsProvider: class {},
@@ -543,8 +530,8 @@ vi.mock('@polkadot/util-crypto', async (importOriginal) => {
     keccakAsHex: actual.keccakAsHex,
   };
 });
-vi.mock('@sora-substrate/sdk', () => import('@stubs/sora-sdk'));
-vi.mock('@sora-substrate/sdk/build/assets/consts', () => import('@stubs/sdk-assets-consts'));
+vi.mock('@/lib/substrate/sdk', () => import('@stubs/sora-sdk'));
+vi.mock('@/lib/substrate/sdk/assets/consts', () => import('@stubs/sdk-assets-consts'));
 vi.mock('@/stores/assets', () => ({
   useAssetsStore: () => ({
     assetDataByAddress: (...args: unknown[]) => {

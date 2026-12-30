@@ -1,4 +1,6 @@
 import type { StrategyRules } from './strategy-rules';
+import type { QuotePolicy } from './quote-target';
+import type { liquidationSnapshot } from './liquidation';
 
 /** Browser bot contracts. Token holdings and fees are integer codec strings; prices are decimal strings. */
 export interface BotAsset {
@@ -39,7 +41,7 @@ export interface BotGoalState {
 }
 export interface StrategyConfig {
   kind: 'dca' | 'threshold' | 'sma' | 'ai' | 'rules';
-  /** Natural units, denominated in the input asset of a buy. */
+  /** Natural input-token units per buy. For Super Smart Flex this is the reviewed maximum. */
   amount: string;
   intervalMs: number;
   threshold: string;
@@ -51,12 +53,28 @@ export interface StrategyConfig {
   signalTiming?: 'live-price' | 'closed-hour';
   /** Canonical public signal conditions; present only for the rules strategy kind. */
   rules?: StrategyRules;
+  /** XOR-funded rules only. Open one position from zero output holdings and sell the whole position on exit. */
+  positionMode?: 'round-trip';
+  /**
+   * Rules only. `break-even` holds a sell signal while selling all output holdings at the latest
+   * close, after the saved sell-side pool fee, price impact and network fee, would leave the bot
+   * with less input asset than it started with. Live-only dip bots use it: their exit is measured
+   * against a moving average, which can fall below the price they bought at. The actual sale
+   * minimum less its fee must also cover the sold share of the remaining input-asset shortfall.
+   * `lot-cost` measures only the current paper round trip, including slippage and both network fees.
+   * `quote-target` checks both legs against the fresh paper quote's minimum output before any debit.
+   */
+  exitFloor?: 'break-even' | 'lot-cost' | 'quote-target';
+  /** Quote targets only. Omission preserves the original mean reference and profit thresholds. */
+  quotePolicy?: QuotePolicy;
 }
 export interface TradeProposal {
   action: 'buy' | 'sell' | 'hold';
   /** Natural input-token units; sells are denominated in the bot's quote asset. */
   amount: string;
   reason: string;
+  /** Executor-only evidence for sizing a smaller sale from the current whole-position quote. */
+  fullSaleImpactPercent?: string;
 }
 export interface BotPolicy {
   /** Per-input-asset trade ceilings, encoded with each asset's decimals. */
@@ -73,6 +91,35 @@ export interface BotPortfolio {
   holdings: Record<string, string>;
   /** Finalized XOR fees beyond this bot's allocation; never treated as spendable holdings. */
   xorDeficitCodec?: string;
+  /** Actual XOR fee for the current lot, cleared when the lot closes. */
+  openLotFeeCodec?: string;
+  /** Actual XOR principal for a variably sized Flex purchase, excluding its separately recorded fee. */
+  openLotPrincipalCodec?: string;
+  /** Verified inclusion time in milliseconds for a live v5 buy. Does not replace the local trade cooldown. */
+  openLotBlockTime?: number;
+  /** Finalized v17 sale time while flat. The local settlement clock still controls the cooldown. */
+  lastSaleBlockTime?: number;
+  /** Peak net liquidation equity in XOR base units for the guarded sizing budget. */
+  guardPeakCodec?: string;
+  /** Finalized fees for failed Smart swaps, already debited from the XOR balance. */
+  failedFeesCodec?: string;
+  /** Failed exits since the buy or the most recent successful partial sale. */
+  openLotFailedFeesCodec?: string;
+  /** A stressed sale or a first partial sale permanently disables further buys for this Smart run. */
+  stressedExit?: true;
+  /** Original DAI, buy timestamp and finalized proceeds survive until the remaining DAI is sold. */
+  openLotDaiCodec?: string;
+  openLotBoughtAt?: number;
+  /** Exact first sale input. The output and network fee counters include all successful partial sales. */
+  partialSaleInputCodec?: string;
+  partialSaleOutputCodec?: string;
+  partialSaleFeeCodec?: string;
+  /** Smart v4 retains the blocked whole-position impacts and paid failed exits through the last successful sale. */
+  partialSaleFullImpactPercent?: string;
+  secondSaleFullImpactPercent?: string;
+  partialSaleFailedFeesCodec?: string;
+  /** Failed attempts before the first buy are never charged to a partial exit. */
+  priorBuyFailedFeesCodec?: string;
   feesPaidCodec: string;
   trades: number;
 }
@@ -97,11 +144,17 @@ export interface BotEquityPoint {
   timestamp: number;
   value: string;
   benchmark: string;
+  /** Guarded paper inventory and sale proceeds. Only the credited amount contributes to value. */
+  liquidation?: ReturnType<typeof liquidationSnapshot>;
 }
 /** Compact research provenance; these full-period hypothetical metrics never enter the trading ledger. */
 export interface BotResearchSnapshot {
   version: 1;
-  source: 'demo' | 'historical' | 'imported';
+  /**
+   * `live` marks an untested live-only bot for a pool too new for a past test: no validation,
+   * no trades and a zero return; the period is the live closes its review saw.
+   */
+  source: 'demo' | 'historical' | 'imported' | 'live';
   testedAt: number;
   startAt: number;
   endAt: number;
@@ -156,6 +209,8 @@ export interface BotDefinition {
    * so the user may grant a signing session of up to 14 days. The tab must stay open throughout.
    */
   extendedSession?: true;
+  /** Network denomination approved for a live Smart run. A change invalidates the run. */
+  smartDenominator?: string;
   name: string;
   mode: BotMode;
   status: BotStatus;
@@ -184,6 +239,10 @@ export interface BotCandle {
   timestamp: number;
   close: string;
   /** Fee asset valued in assetIn. */ feeClose?: string;
+  /** Unsigned XYK price impact at the reviewed XOR ceiling, rounded up in percentage points. */
+  guardedImpactPercent?: string;
+  /** Reserves of the direct XOR pool behind this quote, in base units. Only set for a verified pair-policy quote. */
+  pool?: { xorCodec: string; tokenCodec: string };
 }
 export interface BotHistory {
   candles: BotCandle[];
@@ -238,6 +297,9 @@ export interface BotOrder {
   inputCodec: string;
   outputAsset: string;
   minOutputCodec: string;
+  /** Exact absolute impacts retained to reconcile a staged Smart sale after the browser closes. */
+  smartSaleImpactPercent?: string;
+  fullSaleImpactPercent?: string;
   feeAsset: string;
   feeCodec: string;
   outputCodec?: string;
@@ -248,13 +310,19 @@ export interface BotOrder {
   /** Encoded prepared swap call, retained to bind later finalized inclusion to consent. */
   signedCallHex?: string;
   signedAtBlock?: number;
+  /** First block at which the signed mortal era has ended, derived from the signature. Never early. */
+  expiresAtBlock?: number;
   /** Local pre-broadcast cancellation; no chain failure or paid fee is implied. */
   unbroadcast?: true;
+  /** The era ended on the finalized chain without this order. No fee and no fill. Holds the proof. */
+  expired?: { finalizedBlock: number; scannedFrom: number; scannedThrough: number };
   /** Canonical finalized inclusion, populated only after independent chain reconciliation. */
   finalized?: {
     blockHash: string;
     blockNumber: number;
     extrinsicIndex: number;
+    /** Milliseconds read from the inclusion block for policies that verify execution time. */
+    blockTimestamp?: number;
   };
   createdAt: number;
 }

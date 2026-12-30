@@ -1,5 +1,6 @@
+import { flushPromises as flush } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, nextTick, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { id } from 'ethers';
 import {
   GET_TS_CONVERSION_PROGRESS_TIMEOUT_MS,
@@ -13,6 +14,7 @@ import {
 } from '@/features/misc/lib/getTsConversionProgress';
 import { TONSWAP_CONVERSION_CONTRACTS } from '@/features/misc/lib/tonswapConversion';
 import { useGetTsConversionProgress } from '@/features/misc/composables/useGetTsConversionProgress';
+import { observe } from './fixtures/getTsProgress';
 import { useGetTsPlan } from '@/features/misc/composables/useGetTsPlan';
 import { GET_TS_CONVERSION_FINGERPRINT_KEYS } from '@/features/misc/lib/getTsConversionRecovery';
 vi.unmock('@polkadot/util-crypto');
@@ -63,11 +65,6 @@ let selectedClient = client;
 const web3 = reactive({ evmAddress: account, evmProviderNetwork: 1, evmProvider: { uuid: 'wallet-one' } });
 vi.mock('@/stores/web3', () => ({ useWeb3Store: () => web3 }));
 vi.mock('@/utils/ethers-util', () => ({ default: { getEthersInstance: () => selectedClient } }));
-const scopes: ReturnType<typeof effectScope>[] = [];
-const flush = async () => {
-  for (let i = 0; i < 40; i++) await Promise.resolve();
-  await nextTick();
-};
 const read = (current = () => true) => readGetTsConversionProgress(client, hash, account, current);
 
 describe('Get TS conversion receipt output', () => {
@@ -86,6 +83,7 @@ describe('Get TS conversion receipt output', () => {
       '0.000000000000000001'
     );
   });
+
   it('requires positive net output and rejects sums beyond uint256', () => {
     expect(getTsConversionReceiptAmount(receipt([]), account)).toBeNull();
     expect(getTsConversionReceiptAmount(receipt([transfer(0n)]), account)).toBeNull();
@@ -94,6 +92,7 @@ describe('Get TS conversion receipt output', () => {
       getTsConversionReceiptAmount(receipt([transfer((1n << 256n) - 1n), transfer(1n, other, account, 1)]), account)
     ).toBeNull();
   });
+
   it('rejects duplicated, foreign, removed or malformed logs instead of overcounting funds', () => {
     const valid = transfer(1n);
     for (const patch of [
@@ -141,9 +140,9 @@ describe('Get TS verified Ethereum conversion progress', () => {
     calls.height.mockResolvedValue(100);
   });
   afterEach(() => {
-    scopes.splice(0).forEach((scope) => scope.stop());
     vi.useRealTimers();
   });
+
   it('verifies sender, destination, canonical inclusion and exact receipt output at one confirmation', async () => {
     expect(await read()).toEqual({
       state: 'received',
@@ -156,6 +155,15 @@ describe('Get TS verified Ethereum conversion progress', () => {
     expect(calls.send).toHaveBeenCalledTimes(4);
     expect(await readGetTsConversionProgress(client, '', account, () => true)).toEqual({ state: 'idle' });
   });
+
+  it('accepts the numeric mainnet ID reported by WalletConnect and rejects another chain', async () => {
+    let chainId = 1;
+    calls.send.mockImplementation(async (method: string) => (method === 'eth_accounts' ? [account] : chainId));
+    expect((await read()).state).toBe('received');
+    chainId = 10;
+    expect((await read()).state).toBe('unavailable');
+  });
+
   it('keeps unknown and unmined submitted hashes pending without inferring receipt from balances', async () => {
     calls.receipt.mockResolvedValue(null);
     expect((await read()).state).toBe('pending');
@@ -164,6 +172,7 @@ describe('Get TS verified Ethereum conversion progress', () => {
     calls.receipt.mockResolvedValue(receipt());
     expect((await read()).state).toBe('unavailable');
   });
+
   it('rejects wrong chain, account, hash, gateway or receipt identity', async () => {
     calls.network.mockResolvedValueOnce({ chainId: 10n });
     expect((await read()).state).toBe('unavailable');
@@ -194,6 +203,7 @@ describe('Get TS verified Ethereum conversion progress', () => {
       expect((await read()).state).toBe('unavailable');
     }
   });
+
   it('does not accept noncanonical/unconfirmed data and recognizes a canonical failed receipt', async () => {
     calls.block.mockResolvedValueOnce({ hash, number: 100 });
     expect((await read()).state).toBe('unavailable');
@@ -206,6 +216,7 @@ describe('Get TS verified Ethereum conversion progress', () => {
     calls.receipt.mockResolvedValueOnce(receipt([]));
     expect((await read()).state).toBe('unavailable');
   });
+
   it('discards late responses after context changes and rejects account changes during provider reads', async () => {
     let current = true;
     calls.block.mockImplementationOnce(async () => {
@@ -221,6 +232,7 @@ describe('Get TS verified Ethereum conversion progress', () => {
     calls.transaction.mockRejectedValueOnce(new Error('RPC unavailable'));
     expect((await read()).state).toBe('unavailable');
   });
+
   it('bounds a stalled provider request without turning missing evidence into failure or success', async () => {
     vi.useFakeTimers();
     calls.transaction.mockImplementationOnce(() => new Promise(() => {}));
@@ -230,11 +242,10 @@ describe('Get TS verified Ethereum conversion progress', () => {
     expect((await result).state).toBe('unavailable');
     expect(vi.getTimerCount()).toBe(0);
   });
+
   it('restores a submitted reference and verifies its output without storing trusted success or account fields', async () => {
     useGetTsPlan().trackTransaction('conversion', hash);
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsConversionProgress())!;
+    const { view } = observe(useGetTsConversionProgress);
     await flush();
     expect(view.progress.value).toMatchObject({ state: 'received', amount: '1.234567890123456789' });
     expect(useGetTsPlan().plan.value.references.conversion).toBe(hash);
@@ -252,13 +263,12 @@ describe('Get TS verified Ethereum conversion progress', () => {
     useGetTsPlan().clearPlan();
     expect(view.progress.value.state).toBe('idle');
   });
+
   it('captures exact submitted request evidence independently of the signing panel while receipt polling continues', async () => {
     window.sessionStorage.removeItem(GET_TS_CONVERSION_FINGERPRINT_KEYS.xor);
     calls.transaction.mockResolvedValue({ ...transaction(), nonce: 2, data: '0x1234567890abcdef', value: 100n });
     useGetTsPlan('xor').trackTransaction('conversion', hash);
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsConversionProgress('xor'))!;
+    const { view } = observe(() => useGetTsConversionProgress('xor'));
     await flush();
     expect(view.progress.value.state).toBe('received');
     const saved = JSON.parse(window.sessionStorage.getItem(GET_TS_CONVERSION_FINGERPRINT_KEYS.xor)!);
@@ -266,12 +276,11 @@ describe('Get TS verified Ethereum conversion progress', () => {
     expect(saved.requestDigest).toMatch(/^0x[0-9a-f]{64}$/);
     expect(Object.keys(saved).sort()).toEqual(['originalHash', 'requestDigest', 'version']);
   });
+
   it('polls pending references and stops reads on scope disposal', async () => {
     vi.useFakeTimers();
     calls.receipt.mockResolvedValue(null);
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsConversionProgress())!;
+    const { view, stop } = observe(useGetTsConversionProgress);
     await flush();
     expect(calls.transaction).not.toHaveBeenCalled();
     useGetTsPlan().trackTransaction('conversion', hash);
@@ -281,36 +290,66 @@ describe('Get TS verified Ethereum conversion progress', () => {
     await vi.advanceTimersByTimeAsync(10_000);
     await flush();
     expect(view.progress.value.state).toBe('received');
-    scope.stop();
+    stop();
     const count = calls.transaction.mock.calls.length;
     await vi.advanceTimersByTimeAsync(20_000);
     expect(calls.transaction).toHaveBeenCalledTimes(count);
   });
-  it('cannot publish a delayed result from a replaced provider', async () => {
-    let resolve!: (value: GetTsConversionReceipt) => void;
-    calls.receipt.mockImplementationOnce(
-      () =>
-        new Promise<GetTsConversionReceipt>((done) => {
-          resolve = done;
-        })
-    );
+
+  it('skips timer ticks while a manual refresh supersedes an earlier receipt read', async () => {
+    vi.useFakeTimers();
+    const first = Promise.withResolvers<GetTsConversionReceipt>();
+    const second = Promise.withResolvers<GetTsConversionReceipt | null>();
+    calls.receipt.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
     useGetTsPlan().trackTransaction('conversion', hash);
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsConversionProgress())!;
+    const { view } = observe(useGetTsConversionProgress);
+    await flush();
+    const manual = view.refresh();
+    await flush();
+    first.resolve(receipt());
+    await flush();
+
+    expect(view.refreshing.value).toBe(true);
+    expect(view.progress.value.state).toBe('unavailable');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(calls.receipt).toHaveBeenCalledTimes(2);
+    second.resolve(null);
+    await manual;
+    expect(view.progress.value.state).toBe('pending');
+    expect(view.refreshing.value).toBe(false);
+  });
+
+  it('ignores a receipt delivered after leaving the page', async () => {
+    const pending = Promise.withResolvers<GetTsConversionReceipt>();
+    calls.receipt.mockReturnValueOnce(pending.promise);
+    useGetTsPlan().trackTransaction('conversion', hash);
+    const { view, stop } = observe(useGetTsConversionProgress);
+    await flush();
+    expect(calls.receipt).toHaveBeenCalledOnce();
+    stop();
+    pending.resolve(receipt());
+    await flush();
+    expect(view.progress.value.state).toBe('unavailable');
+    expect(calls.block).not.toHaveBeenCalled();
+  });
+
+  it('cannot publish a delayed result from a replaced provider', async () => {
+    const pending = Promise.withResolvers<GetTsConversionReceipt>();
+    calls.receipt.mockReturnValueOnce(pending.promise);
+    useGetTsPlan().trackTransaction('conversion', hash);
+    const { view } = observe(useGetTsConversionProgress);
     await flush();
     selectedClient = { ...client };
-    resolve(receipt());
+    pending.resolve(receipt());
     await flush();
     expect(view.progress.value.state).toBe('unavailable');
     expect(view.refreshing.value).toBe(false);
   });
+
   it('observes only the selected purpose and discards receipt status when it changes', async () => {
     useGetTsPlan('xor').trackTransaction('conversion', hash);
     const purpose = ref<'xor' | 'ts'>('xor');
-    const scope = effectScope();
-    scopes.push(scope);
-    const view = scope.run(() => useGetTsConversionProgress(purpose))!;
+    const { view } = observe(() => useGetTsConversionProgress(purpose));
     await flush();
     expect(view.progress.value.state).toBe('received');
     purpose.value = 'ts';

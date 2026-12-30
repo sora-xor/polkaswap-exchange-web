@@ -1,13 +1,8 @@
-import { flushPromises, mount } from '@vue/test-utils';
-import { computed, reactive } from 'vue';
+import { mount } from '@vue/test-utils';
+import { reactive, nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
-const filterStub = reactive({
-  hasIdentity: false,
-  notSlashed: false,
-  notOversubscribed: false,
-  twoValidatorsPerIdentity: false,
-});
+import { emptyValidatorsFilter } from '@/modules/staking/sora/consts';
 
 const translations: Record<string, string> = {
   'soraStaking.validatorsFilterDialog.filters.hasIdentity.name': 'Identity',
@@ -20,16 +15,7 @@ const translations: Record<string, string> = {
   'soraStaking.validatorsFilterDialog.filters.twoValidatorsPerIdentity.description': 'two per identity',
 };
 
-vi.mock('@/modules/staking/sora/consts', async () => {
-  const actual = await vi.importActual<typeof import('@/modules/staking/sora/consts')>('@/modules/staking/sora/consts');
-  return {
-    __esModule: true,
-    ...actual,
-  };
-});
-
 vi.mock('@/composables/useTranslation', () => ({
-  __esModule: true,
   useTranslation: () => ({
     t: (key: string) => translations[key] ?? key,
   }),
@@ -37,14 +23,15 @@ vi.mock('@/composables/useTranslation', () => ({
 
 import ValidatorsFilterDialog from '@/modules/staking/sora/components/ValidatorsFilterDialog.vue';
 
-const mountComponent = (overrides: Partial<{ visible: boolean }> = {}) =>
+const mountComponent = (filter = { ...emptyValidatorsFilter }) =>
   mount(ValidatorsFilterDialog, {
     props: {
-      visible: overrides.visible ?? true,
-      filter: { ...filterStub },
+      visible: true,
+      filter,
     },
     global: {
       stubs: {
+        's-button': { template: '<button><slot /></button>' },
         'dialog-base': {
           template: '<div class="dialog-base-stub"><slot /></div>',
         },
@@ -58,9 +45,8 @@ const mountComponent = (overrides: Partial<{ visible: boolean }> = {}) =>
   });
 
 describe('ValidatorsFilterDialog.vue', () => {
-  it('renders one translated row for each known filter', async () => {
+  it('renders one translated row for each known filter', () => {
     const wrapper = mountComponent();
-    await flushPromises();
 
     const items = wrapper.findAll('.filter-item');
 
@@ -71,30 +57,30 @@ describe('ValidatorsFilterDialog.vue', () => {
     expect(wrapper.text()).not.toContain('soraStaking.validatorsFilterDialog.filters');
   });
 
-  it('syncs filter when opened and emits save', async () => {
-    const wrapper = mountComponent();
-    await flushPromises();
-
-    const api = wrapper.vm as unknown as {
-      $: { exposed: { localFilter: typeof filterStub; save: () => void; resetAll: () => void } };
-    };
-    const local = api.$.exposed.localFilter;
-    local.hasIdentity = true;
-
-    api.$.exposed.save();
-    expect(wrapper.emitted('save')?.[0]?.[0]).toMatchObject({ hasIdentity: true });
+  it('emits a separate snapshot and only resets the local edits', async () => {
+    const filter = { ...emptyValidatorsFilter, notSlashed: true };
+    const wrapper = mountComponent(filter);
+    await wrapper.get('.switch-stub').trigger('click');
+    await wrapper.get('.save-button').trigger('click');
+    await wrapper.get('.reset-all').trigger('click');
+    expect(wrapper.findAll('.is-active')).toHaveLength(0);
+    expect(wrapper.emitted('save')).toEqual([[{ ...filter, hasIdentity: true }]]);
+    expect(filter).toEqual({ ...emptyValidatorsFilter, notSlashed: true });
   });
 
-  it('resets filters and closes when visible toggled', async () => {
-    const wrapper = mountComponent();
-    await flushPromises();
-
-    const api = wrapper.vm as unknown as {
-      $: { exposed: { localFilter: typeof filterStub; resetAll: () => void } };
-    };
-    api.$.exposed.resetAll();
-
-    const local = api.$.exposed.localFilter;
-    expect(local.hasIdentity).toBe(false);
+  it('tracks open filter changes and discards unsaved edits on reopening', async () => {
+    const filter = reactive({ ...emptyValidatorsFilter });
+    const wrapper = mountComponent(filter);
+    filter.notSlashed = true;
+    await nextTick();
+    expect(wrapper.findAll('.is-active')).toHaveLength(1);
+    await wrapper.get('.switch-stub').trigger('click');
+    expect(wrapper.findAll('.is-active')).toHaveLength(2);
+    await wrapper.setProps({ visible: false });
+    filter.notSlashed = false;
+    await nextTick();
+    expect(wrapper.findAll('.is-active')).toHaveLength(2);
+    await wrapper.setProps({ visible: true });
+    expect(wrapper.findAll('.is-active')).toHaveLength(0);
   });
 });

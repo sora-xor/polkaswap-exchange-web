@@ -5,17 +5,16 @@ import { nextTick, reactive, ref } from 'vue';
 import { PoolPageNames } from '@/modules/pool/consts';
 
 const poolStoreMock = reactive({
-  addLiquidityFirstToken: null as any,
-  addLiquiditySecondToken: null as any,
+  addLiquidityFirstToken: null as { address: string } | null,
+  addLiquiditySecondToken: null as { address: string } | null,
   setAddLiquidityDataFromLiquidity: vi.fn(async () => undefined),
   resetAddLiquidityData: vi.fn(async () => undefined),
 });
 const pushMock = vi.fn(async () => undefined);
-const parseCurrentRouteMock = vi.fn();
+const parseCurrentRouteMock = vi.fn(() => false);
 const updateRouteAfterSelectTokensMock = vi.fn();
 const firstRouteAddress = ref('');
 const secondRouteAddress = ref('');
-const isValidRoute = ref(false);
 const walletStoreMock = reactive({
   isLoggedIn: true,
 });
@@ -26,18 +25,10 @@ vi.mock('@/composables/useTranslation', () => ({
   }),
 }));
 
-vi.mock('@/composables/useLoading', () => ({
-  useLoading: () => ({
-    loading: ref(false),
-    withParentLoading: async (callback: () => Promise<unknown> | unknown) => await callback(),
-  }),
-}));
-
 vi.mock('@/shared/navigation/useSelectedTokensRoute', () => ({
   useSelectedTokensRoute: () => ({
     firstRouteAddress,
     secondRouteAddress,
-    isValidRoute,
     parseCurrentRoute: parseCurrentRouteMock,
     updateRouteAfterSelectTokens: updateRouteAfterSelectTokensMock,
   }),
@@ -60,8 +51,9 @@ vi.mock('vue-router', () => ({
 
 const AddLiquidityView = (await import('@/features/pool/pages/AddLiquidityPage.vue')).default;
 
-const mountView = () =>
+const mountView = (parentLoading = false) =>
   mount(AddLiquidityView, {
+    props: { parentLoading },
     global: {
       stubs: {
         GenericPageHeader: {
@@ -84,12 +76,14 @@ describe('AddLiquidity view', () => {
     poolStoreMock.addLiquiditySecondToken = null;
     firstRouteAddress.value = '';
     secondRouteAddress.value = '';
-    isValidRoute.value = false;
+    parseCurrentRouteMock.mockReturnValue(false);
     walletStoreMock.isLoggedIn = true;
   });
 
   it('starts with an empty token pair when the current route is not valid', async () => {
-    mountView();
+    firstRouteAddress.value = '0xduplicate';
+    secondRouteAddress.value = '0xduplicate';
+    const wrapper = mountView();
     await nextTick();
 
     expect(parseCurrentRouteMock).toHaveBeenCalledTimes(1);
@@ -97,29 +91,58 @@ describe('AddLiquidity view', () => {
       firstAddress: '',
       secondAddress: '',
     });
+    wrapper.unmount();
   });
 
   it('uses the selected route tokens when the current route is valid', async () => {
     firstRouteAddress.value = '0xfirst';
     secondRouteAddress.value = '0xsecond';
-    isValidRoute.value = true;
+    parseCurrentRouteMock.mockReturnValue(true);
 
-    mountView();
+    const wrapper = mountView();
     await nextTick();
 
     expect(poolStoreMock.setAddLiquidityDataFromLiquidity).toHaveBeenCalledWith({
       firstAddress: '0xfirst',
       secondAddress: '0xsecond',
     });
+    wrapper.unmount();
+  });
+
+  it('waits for the parent once and drops initialization when the page closes first', async () => {
+    const abandoned = mountView(true);
+    abandoned.unmount();
+    const current = mountView(true);
+    expect(parseCurrentRouteMock).not.toHaveBeenCalled();
+    await current.setProps({ parentLoading: false });
+    await current.setProps({ parentLoading: true });
+    await current.setProps({ parentLoading: false });
+    expect(parseCurrentRouteMock).toHaveBeenCalledTimes(1);
+    expect(poolStoreMock.setAddLiquidityDataFromLiquidity).toHaveBeenCalledTimes(1);
+    current.unmount();
+  });
+
+  it('writes the selected pair to the route after both tokens change', async () => {
+    const wrapper = mountView();
+    poolStoreMock.addLiquidityFirstToken = { address: '0xfirst' };
+    poolStoreMock.addLiquiditySecondToken = { address: '0xsecond' };
+    await nextTick();
+
+    expect(updateRouteAfterSelectTokensMock).toHaveBeenCalledExactlyOnceWith(
+      poolStoreMock.addLiquidityFirstToken,
+      poolStoreMock.addLiquiditySecondToken
+    );
+    wrapper.unmount();
   });
 
   it('navigates back to the pool page after logout', async () => {
-    mountView();
+    const wrapper = mountView();
 
     walletStoreMock.isLoggedIn = false;
     await nextTick();
 
-    expect(pushMock).toHaveBeenCalledWith({ name: PoolPageNames.Pool });
+    expect(pushMock).toHaveBeenCalledExactlyOnceWith({ name: PoolPageNames.Pool });
+    wrapper.unmount();
   });
 
   it('resets the add-liquidity state when leaving the view', async () => {

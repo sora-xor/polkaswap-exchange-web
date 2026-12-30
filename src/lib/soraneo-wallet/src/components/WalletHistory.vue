@@ -9,10 +9,10 @@
       @clear="resetSearch"
     ></search-input>
     <div v-loading="loading" class="history-items">
-      <template v-if="hasVisibleTransactions">
+      <template v-if="rows.length">
         <div
-          v-for="(item, index) in transactions"
-          :key="index"
+          v-for="{ item, status, message } in rows"
+          :key="item.id"
           v-button
           class="history-item s-flex"
           tabindex="0"
@@ -20,16 +20,16 @@
         >
           <div class="history-item-info">
             <div class="history-item-operation ch3" :data-type="item.type">{{ getTitle(item) }}</div>
-            <div class="history-item-title p4">{{ getOperationMessage(item, shouldBalanceBeHidden) }}</div>
-            <s-icon v-if="!isFinalizedStatus(item)" :class="getStatusClass(item)" :name="getStatusIcon(item)"></s-icon>
+            <div class="history-item-title p4">{{ message }}</div>
+            <s-icon v-if="status" :class="getStatusClass(status)" :name="getStatusIcon(status)"></s-icon>
           </div>
-          <div class="history-item-date">{{ formatDate(item.startTime, DateFormat) }}</div>
+          <div class="history-item-date">{{ formatDate(item.startTime, 'll LT') }}</div>
         </div>
       </template>
       <div v-else class="history-empty p4">{{ t(`history.${hasTransactions ? 'emptySearch' : 'empty'}`) }}</div>
     </div>
     <history-pagination
-      v-if="hasVisibleTransactions && total > pageAmount"
+      v-if="total > pageAmount"
       :current-page="currentPage"
       :page-amount="pageAmount"
       :total="total"
@@ -40,332 +40,228 @@
   </div>
 </template>
 
-<script lang="ts">
-import { TransactionStatus } from '@sora-substrate/sdk';
-import debounce from 'lodash/fp/debounce';
-import isEmpty from 'lodash/fp/isEmpty';
-import { computed, onBeforeUnmount, onMounted, watch, type PropType } from 'vue';
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import type { WalletNavigationTarget } from '@/platform/wallet/navigation';
+import { TransactionStatus } from '@/lib/substrate/sdk/types';
+import { useWalletStore } from '@/stores/wallet';
+import { walletHistoryOutcome } from '../composables/transactionHistory';
 import { useEthBridgeTransaction } from '../composables/useEthBridgeTransaction';
 import { usePaginationSearch } from '../composables/usePaginationSearch';
 import { useTransaction } from '../composables/useTransaction';
-import { useWalletStore } from '@/stores/wallet';
-
-import { RouteNames, PaginationButton } from '../consts';
+import { PaginationButton, RouteNames } from '../consts';
 import { getCurrentIndexer } from '../services/indexer';
-import { getStatusIcon, getStatusClass } from '../util';
+import { getStatusClass, getStatusIcon } from '../util';
 
 import HistoryPagination from './HistoryPagination.vue';
 import SearchInput from './Input/SearchInput.vue';
 
-import type { ExternalHistoryParams, HistoryQuery } from '../types/history';
-import type { History, AccountHistory, HistoryItem } from '@sora-substrate/sdk';
-import type { AccountAsset, Asset } from '@sora-substrate/sdk/build/assets/types';
+import type { HistoryQuery } from '../types/history';
+import type { HistoryItem } from '@/lib/substrate/sdk';
+import type { AccountAsset } from '@/lib/substrate/sdk/assets/types';
 
-const isAssetSymbol = (value: string) => value.length > 1 && value.length < 8;
-const isAccountAddress = (value: string) => value.startsWith('cn') && value.length === 49;
-const isHexAddress = (value: string) => value.startsWith('0x') && value.length === 66;
+const props = withDefaults(defineProps<{ asset?: Nullable<AccountAsset> }>(), { asset: null });
+const wallet = useWalletStore();
+const { t, formatDate, getTitle, getOperationMessage } = useTransaction();
+const bridge = useEthBridgeTransaction();
+const { currentPage, pageAmount, query, searchQuery, resetPage, resetSearch, sortTransactions, getPageItems } =
+  usePaginationSearch();
+pageAmount.value = 8;
 
-export default {
-  components: {
-    SearchInput,
-    HistoryPagination,
-  },
-  props: {
-    asset: {
-      default: null,
-      type: Object as PropType<Nullable<AccountAsset>>,
-    },
-  },
-  setup(props) {
-    const walletStore = useWalletStore();
-    const { t, formatDate, getTitle, getOperationMessage, loading, withLoading } = useTransaction();
-    const { isEthBridgeTx, isEthBridgeTxToCompleted, isEthBridgeTxFromFailed, isEthBridgeTxToFailed } =
-      useEthBridgeTransaction();
-    const {
-      currentPage,
-      pageAmount,
-      query,
-      searchQuery,
-      isLtrDirection,
-      resetPage,
-      resetSearch,
-      sortTransactions,
-      getPageItems,
-    } = usePaginationSearch();
+const accountAddress = computed(() => wallet.account?.address ?? '');
+const assetAddress = computed(() => props.asset?.address ?? '');
+const indexerEndpoint = computed(() => {
+  const endpoint = wallet.indexerType && wallet.indexers?.[wallet.indexerType]?.endpoint;
+  return typeof endpoint === 'string' ? endpoint.trim() : '';
+});
+const loading = ref(false);
+const pageIds = ref<Record<number, string[]>>({});
+let requestId = 0;
 
-    const DateFormat = 'll LT';
-    pageAmount.value = 8;
-
-    const assets = computed(() => walletStore.assets);
-    const history = computed(() => walletStore.history);
-    const externalHistory = computed(() => walletStore.externalHistory);
-    const externalHistoryUpdates = computed(() => walletStore.externalHistoryUpdates);
-    const externalHistoryTotal = computed(() => walletStore.externalHistoryTotal);
-    const shouldBalanceBeHidden = computed(() => walletStore.shouldBalanceBeHidden);
-    const account = computed(() => walletStore.account);
-    const assetAddress = computed(() => props.asset?.address || '');
-    /** Tracks the endpoint that runtime environment loading installs asynchronously. */
-    const indexerEndpoint = computed(() => {
-      const indexerType = walletStore.indexerType;
-      const endpoint = indexerType ? walletStore.indexers?.[indexerType]?.endpoint : '';
-
-      return typeof endpoint === 'string' ? endpoint.trim() : '';
-    });
-    let isMounted = false;
-
-    const getPrefilteredHistory = (historyMap: AccountHistory<HistoryItem>): HistoryItem[] => {
-      const historyList = Object.values(historyMap);
-
-      if (!assetAddress.value) return historyList;
-
-      return historyList.filter((item) => {
-        return [item.assetAddress, item.asset2Address].includes(assetAddress.value);
-      });
-    };
-
-    const getFilteredHistory = (items: Array<History>): Array<History> => {
-      if (!searchQuery.value) {
-        return items;
-      }
-
-      const queryValue = searchQuery.value.toLowerCase();
-
-      return items.filter(
-        (item) =>
-          `${item.assetAddress}`.toLowerCase() === queryValue ||
-          `${item.asset2Address}`.toLowerCase() === queryValue ||
-          `${item.symbol}`.toLowerCase().includes(queryValue) ||
-          `${item.symbol2}`.toLowerCase().includes(queryValue) ||
-          `${item.blockId}`.toLowerCase().includes(queryValue) ||
-          `${item.from}`.toLowerCase() === queryValue ||
-          `${item.to}`.toLowerCase() === queryValue ||
-          t(`operations.${item.type}`).toLowerCase().includes(queryValue)
+/** Apply the same asset and text filters to local transactions and live updates. */
+const unindexed = computed(() => {
+  const asset = assetAddress.value;
+  const search = searchQuery.value;
+  const text = search.toLowerCase();
+  const items = [...Object.values(wallet.history), ...Object.values(wallet.externalHistoryUpdates)];
+  return sortTransactions(
+    items.filter((item) => {
+      if (asset && item.assetAddress !== asset && item.asset2Address !== asset) return false;
+      return (
+        !search ||
+        item.assetAddress?.toLowerCase() === text ||
+        item.asset2Address?.toLowerCase() === text ||
+        item.symbol?.toLowerCase().includes(text) ||
+        item.symbol2?.toLowerCase().includes(text) ||
+        item.blockId?.toLowerCase().includes(text) ||
+        item.from === search ||
+        item.to === search ||
+        t(`operations.${item.type}`).toLowerCase().includes(text)
       );
-    };
+    }),
+    true
+  );
+});
 
-    const internalHistoryPrefiltered = computed(() =>
-      getPrefilteredHistory(history.value as AccountHistory<HistoryItem>)
-    );
-    const externalHistoryUpdatesPrefiltered = computed(() =>
-      getPrefilteredHistory(externalHistoryUpdates.value as AccountHistory<HistoryItem>)
-    );
-    const filteredInternalHistory = computed(() => getFilteredHistory(internalHistoryPrefiltered.value));
-    const filteredExternalHistory = computed(() => Object.values(externalHistory.value as AccountHistory<HistoryItem>));
-    const filteredExternalHistoryUpdates = computed(() => getFilteredHistory(externalHistoryUpdatesPrefiltered.value));
-    const total = computed(
-      () =>
-        externalHistoryTotal.value + filteredInternalHistory.value.length + filteredExternalHistoryUpdates.value.length
-    );
-    const lastPage = computed(() => (total.value ? Math.ceil(total.value / pageAmount.value) : 1));
-    const directionShift = computed(() => {
-      const lastPageAmount = total.value % pageAmount.value || pageAmount.value;
-      return isLtrDirection.value ? 0 : pageAmount.value - lastPageAmount;
-    });
-    const transactions = computed<Array<History>>(() => {
-      const merged = [
-        ...filteredInternalHistory.value,
-        ...filteredExternalHistory.value,
-        ...filteredExternalHistoryUpdates.value,
-      ];
-      const sorted = sortTransactions(merged, isLtrDirection.value);
+/** Empty text requests all rows. Unsupported text must never widen to an unfiltered indexer query. */
+const criteria = computed<HistoryQuery | null>(() => {
+  const search = searchQuery.value;
+  if (!search) return {};
+  const text = search.toLowerCase();
+  const params: HistoryQuery = {};
+  const operations = getCurrentIndexer().services.dataParser.supportedOperations.filter((operation) =>
+    t(`operations.${operation}`).toLowerCase().includes(text)
+  );
+  if (operations.length) params.operationNames = operations;
+  if (search.length > 1 && search.length < 8) {
+    const addresses = wallet.assets
+      .filter(({ symbol }) => symbol.toLowerCase().includes(text))
+      .map(({ address }) => address);
+    if (addresses.length) params.assetsAddresses = addresses;
+  }
+  if (search.startsWith('cn') && search.length === 49) params.accountAddress = search;
+  if (search.startsWith('0x') && search.length === 66) params.hexAddress = search;
+  return Object.keys(params).length ? params : null;
+});
 
-      const end = isLtrDirection.value
-        ? Math.min(currentPage.value * pageAmount.value, sorted.length)
-        : Math.max((lastPage.value - currentPage.value + 1) * pageAmount.value - directionShift.value, 0);
+const total = computed(() => wallet.externalHistoryTotal + unindexed.value.length);
+const lastPage = computed(() => Math.max(1, Math.ceil(total.value / pageAmount.value)));
+watch(lastPage, (page) => {
+  if (currentPage.value > page) currentPage.value = page;
+});
 
-      const start = isLtrDirection.value
-        ? Math.max(end - pageAmount.value, 0)
-        : Math.max((lastPage.value - currentPage.value) * pageAmount.value - directionShift.value, 0);
+/** Local and real-time rows precede the indexer's fixed-size participant pages. */
+const externalOffset = (page: number) => (page - 1) * pageAmount.value - unindexed.value.length;
 
-      return sortTransactions(getPageItems(sorted, start, end), true);
-    });
-    const hasVisibleTransactions = computed(() => !!transactions.value.length);
-    const hasTransactions = computed(() => hasVisibleTransactions.value || !!searchQuery.value);
-    const queryCriterias = computed<HistoryQuery>(() => {
-      if (!searchQuery.value) return {};
+// Numeric page keys preserve tie order even when Last is loaded before the middle pages.
+const indexed = computed(() =>
+  [...new Set(Object.values(pageIds.value).flat())].map((id) => wallet.externalHistory[id]).filter(Boolean)
+);
 
-      const queryParams: HistoryQuery = {};
-      const indexer = getCurrentIndexer();
+const transactions = computed<HistoryItem[]>(() => {
+  if (!accountAddress.value) return [];
+  if (indexed.value.length === wallet.externalHistoryTotal) {
+    return getPageItems(sortTransactions([...unindexed.value, ...indexed.value], true));
+  }
 
-      const operationNames = indexer.services.dataParser.supportedOperations.filter((operation) =>
-        t(`operations.${operation}`).toLowerCase().includes(searchQuery.value.toLowerCase())
-      );
+  // A filtered participant page can contain gaps. Never fill its slots from a different page.
+  const page = currentPage.value;
+  const items = getPageItems(unindexed.value);
+  const end = Math.min(externalOffset(page + 1), wallet.externalHistoryTotal);
+  for (let i = Math.max(externalOffset(page), 0); i < end; i++) {
+    const id = pageIds.value[Math.floor(i / pageAmount.value) + 1]?.[i % pageAmount.value];
+    if (id && wallet.externalHistory[id]) items.push(wallet.externalHistory[id]);
+  }
+  return items;
+});
+const hasTransactions = computed(() => !!transactions.value.length || !!searchQuery.value);
 
-      if (operationNames.length) queryParams.operationNames = operationNames;
-
-      if (isAssetSymbol(searchQuery.value)) {
-        const assetsAddresses = (assets.value as Array<Asset>).reduce((buffer: Array<string>, asset) => {
-          if (asset.symbol.toLowerCase().includes(searchQuery.value.toLowerCase())) {
-            buffer.push(asset.address);
-          }
-          return buffer;
-        }, []);
-
-        if (assetsAddresses.length) {
-          queryParams.assetsAddresses = assetsAddresses;
-        }
-      }
-
-      if (isAccountAddress(searchQuery.value)) {
-        queryParams.accountAddress = searchQuery.value;
-      }
-
-      if (isHexAddress(searchQuery.value)) {
-        queryParams.hexAddress = searchQuery.value;
-      }
-
-      return queryParams;
-    });
-    const isValidQuery = computed(() => !(searchQuery.value && isEmpty(queryCriterias.value)));
-
-    const resetExternalHistory = () => walletStore.resetExternalHistory();
-    const saveExternalHistoryUpdates = (flag: boolean) => walletStore.saveExternalHistoryUpdates(flag);
-    const getHistory = () => walletStore.getHistory();
-    const setTxDetailsId = (id: string) => walletStore.setTxDetailsId(id);
-    const getExternalHistory = (params: ExternalHistoryParams) => walletStore.getExternalHistory(params);
-    const navigate = (options: WalletNavigationTarget): void => {
-      walletStore.navigate(options);
-    };
-    const reset = (): void => {
-      resetPage();
-      resetExternalHistory();
-    };
-
-    const getStatus = (item: HistoryItem): string => {
-      let status = 'success';
-
-      if (isErrorStatus(item)) {
-        status = TransactionStatus.Error;
-      } else if (!isFinalizedStatus(item)) {
-        status = 'in_progress';
-      }
-
-      return status.toUpperCase();
-    };
-
-    const getStatusClassValue = (item: HistoryItem): string => getStatusClass(getStatus(item));
-    const getStatusIconValue = (item: HistoryItem): string => getStatusIcon(getStatus(item));
-    const isFinalizedStatus = (item: HistoryItem): boolean => {
-      if (isEthBridgeTx(item)) return isEthBridgeTxToCompleted(item);
-
-      return [TransactionStatus.InBlock, TransactionStatus.Finalized].includes(item.status as TransactionStatus);
-    };
-    const isErrorStatus = (item: HistoryItem): boolean => {
-      if (isEthBridgeTx(item)) return isEthBridgeTxFromFailed(item) || isEthBridgeTxToFailed(item);
-
-      return [TransactionStatus.Error, TransactionStatus.Invalid].includes(item.status as TransactionStatus);
-    };
-    const handleOpenTransactionDetails = (id?: string): void => {
-      if (!id) {
-        navigate({ name: RouteNames.Wallet });
-      } else {
-        setTxDetailsId(id);
-      }
-    };
-    const updateHistory = async (page = 1, withReset = false): Promise<void> => {
-      await withLoading(async () => {
-        if (withReset) {
-          reset();
-        }
-        if (isValidQuery.value) {
-          await getExternalHistory({
-            page,
-            address: account.value.address,
-            assetAddress: assetAddress.value,
-            pageAmount: pageAmount.value,
-            query: queryCriterias.value,
-          } as ExternalHistoryParams);
-        }
-        getHistory();
-      });
-    };
-
-    const updateCommonHistory = debounce(500)(() => updateHistory(1, true));
-    const updateHistoryBySearchQuery = async (): Promise<void> => {
-      await updateCommonHistory();
-    };
-
-    const handlePaginationClick = async (button: PaginationButton): Promise<void> => {
-      let current = 1;
-
-      switch (button) {
-        case PaginationButton.Prev:
-          current = currentPage.value - 1;
-          break;
-        case PaginationButton.Next:
-          current = currentPage.value + 1;
-          if (current === lastPage.value) {
-            isLtrDirection.value = false;
-          }
-          break;
-        case PaginationButton.First:
-          isLtrDirection.value = true;
-          break;
-        case PaginationButton.Last:
-          current = lastPage.value;
-          isLtrDirection.value = false;
-      }
-
-      await updateHistory(current);
-      currentPage.value = current;
-    };
-
-    watch(searchQuery, () => {
-      void updateHistoryBySearchQuery();
-    });
-
-    watch(indexerEndpoint, (endpoint, previousEndpoint) => {
-      if (!isMounted || !endpoint || endpoint === previousEndpoint) return;
-
-      void updateHistory(1, true);
-    });
-
-    onMounted(() => {
-      isMounted = true;
-      void (async () => {
-        saveExternalHistoryUpdates(true);
-        if (indexerEndpoint.value) {
-          await updateHistory(1, true);
-        } else {
-          getHistory();
-        }
-      })();
-    });
-
-    onBeforeUnmount(() => {
-      isMounted = false;
-      saveExternalHistoryUpdates(false);
-      reset();
-    });
-
+/** Use the destination outcome for both the message and icon, without mutating wallet history. */
+const rows = computed(() =>
+  transactions.value.map((item) => {
+    const outcome = walletHistoryOutcome(item, bridge);
+    if (outcome === 'pending') return { item, status: 'IN_PROGRESS', message: t('transaction.statuses.pending') };
+    const failed = outcome === 'error';
+    const status = failed ? TransactionStatus.Error : TransactionStatus.Finalized;
     return {
-      DateFormat,
-      t,
-      formatDate,
-      loading,
-      currentPage,
-      pageAmount,
-      query,
-      searchQuery,
-      lastPage,
-      transactions,
-      total,
-      hasVisibleTransactions,
-      hasTransactions,
-      handleOpenTransactionDetails,
-      handlePaginationClick,
-      getTitle,
-      getOperationMessage,
-      shouldBalanceBeHidden,
-      getStatusClass: getStatusClassValue,
-      getStatusIcon: getStatusIconValue,
-      isFinalizedStatus,
-      resetSearch,
+      item,
+      status: failed ? 'ERROR' : null,
+      message: getOperationMessage({ ...item, status }, wallet.shouldBalanceBeHidden),
     };
-  },
-};
+  })
+);
+
+/** An entry without an ID has no detail route. */
+function handleOpenTransactionDetails(id?: string) {
+  if (id) wallet.setTxDetailsId(id);
+  else wallet.navigate({ name: RouteNames.Wallet });
+}
+
+/** Invalidate in-flight page reads when the account, network or filter changes. */
+function reset() {
+  requestId++;
+  loading.value = false;
+  resetPage();
+  pageIds.value = {};
+  wallet.resetExternalHistory();
+}
+
+/** One visible page can straddle two participant pages when local rows are present. */
+async function updateHistory(page = 1) {
+  const address = accountAddress.value;
+  if (!address) return;
+  const request = ++requestId;
+  loading.value = true;
+  try {
+    const filter = indexerEndpoint.value && criteria.value;
+    if (filter) {
+      const size = pageAmount.value;
+      const first = Math.max(1, Math.floor(externalOffset(page) / size) + 1);
+      const last = Math.max(1, Math.ceil(Math.min(externalOffset(page + 1), wallet.externalHistoryTotal) / size));
+      for (let index = first; index <= last; index++) {
+        const ids = await wallet.getExternalHistory({
+          page: index,
+          address,
+          assetAddress: assetAddress.value,
+          pageAmount: size,
+          query: filter,
+        });
+        if (request !== requestId) return;
+        if (!ids) {
+          wallet.getHistory();
+          return;
+        }
+        pageIds.value[index] = ids;
+      }
+    }
+    wallet.getHistory();
+    currentPage.value = Math.min(page, lastPage.value);
+  } finally {
+    if (request === requestId) loading.value = false;
+  }
+}
+
+/** Commit a page change only after its history read succeeds. */
+function handlePaginationClick(button: PaginationButton) {
+  const page = {
+    [PaginationButton.First]: 1,
+    [PaginationButton.Prev]: currentPage.value - 1,
+    [PaginationButton.Next]: currentPage.value + 1,
+    [PaginationButton.Last]: lastPage.value,
+  }[button];
+  if (page >= 1 && page <= lastPage.value) return updateHistory(page);
+}
+
+onMounted(() => {
+  wallet.saveExternalHistoryUpdates(true);
+  watch(
+    [
+      searchQuery,
+      accountAddress,
+      () => wallet.account?.source,
+      () => wallet.soraNetwork,
+      assetAddress,
+      () => wallet.indexerType,
+      indexerEndpoint,
+    ],
+    ([search], [previous], onCleanup) => {
+      reset();
+      if (!accountAddress.value) return;
+      if (previous !== undefined && search !== previous) {
+        const timer = setTimeout(() => void updateHistory(), 500);
+        onCleanup(() => clearTimeout(timer));
+      } else {
+        void updateHistory();
+      }
+    },
+    { immediate: true }
+  );
+});
+
+onBeforeUnmount(() => {
+  wallet.saveExternalHistoryUpdates(false);
+  reset();
+});
 </script>
 
 <style lang="scss">
@@ -459,7 +355,6 @@ $history-item-top-border-height: 1px;
       }
     }
     &-title {
-      width: auto;
       padding-right: var(--s-basic-spacing);
       line-height: var(--s-line-height-mini);
     }
@@ -470,21 +365,13 @@ $history-item-top-border-height: 1px;
     &-date {
       margin-top: $basic-spacing-mini;
       line-height: var(--s-line-height-mini);
-      color: var(--s-color-base-content-tetriary);
+      color: var(--s-color-base-content-secondary);
     }
     &-operation {
       flex-shrink: 0;
       color: var(--s-color-theme-accent);
       border-radius: var(--s-border-radius-mini);
       margin-right: $basic-spacing-mini;
-    }
-    &-title,
-    &-date {
-      width: 100%;
-    }
-    &-date {
-      color: var(--s-color-base-content-secondary);
-      line-height: var(--s-line-height-mini);
     }
     &-icon {
       flex-shrink: 0;

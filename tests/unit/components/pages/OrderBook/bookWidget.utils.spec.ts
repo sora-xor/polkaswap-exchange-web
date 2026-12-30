@@ -1,5 +1,5 @@
-import { FPNumber } from '@sora-substrate/sdk';
-import { PriceVariant } from '@sora-substrate/liquidity-proxy';
+import { FPNumber } from '@/lib/substrate/sdk';
+import { PriceVariant } from '@/lib/substrate/liquidity-proxy';
 import { describe, expect, it, vi } from 'vitest';
 
 import { LimitOrderType } from '@/consts';
@@ -8,7 +8,7 @@ import {
   formatOrderRows,
   runOrderBookSubscription,
   type OrderBookPriceVolumeAggregated,
-} from '@/features/misc/components/order-book/bookWidget.utils';
+} from '@/composables/useOrderBook.utils';
 
 const createRow = (price: string, amount: string): OrderBookPriceVolumeAggregated => {
   const priceFp = new FPNumber(price);

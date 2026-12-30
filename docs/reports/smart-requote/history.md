@@ -1,0 +1,7 @@
+# Earlier completed sessions as a forecast benchmark
+
+After seeing excess predicted signatures on the rotating ordinary book, evaluate a simple expanding average on all four unchanged primary shadow groups. This is an exploratory diagnostic only. It cannot change an order, the frozen forecasts, the decision criteria or the main score.
+
+Use a separate history for each scenario, reserve assumption, clock, wallet and panel. Use only the earlier disjoint sessions with a first eligible watch. Require the previous 336 hours to have ended. Skip first observations and start fresh on the recent panel. Count unsigned outcomes as zero signatures and zero first-cycle cash. Compare the earlier mean signing frequency and earlier mean first-cycle cash against both forecasts on the same observations using the scheduled sale depth. Report Brier score and mean absolute cash error. A signed purchase can fail and incur a fee. A filled purchase still open at cutoff includes the debit.
+
+For actual later signatures, compare size and time errors only when the wallet has previously signed after a qualifying watch and both projections can sign. Scale today's watched net input by the average historical ratio of replacement to watched net input. Use the average time to sign over those earlier signatures. Report the number of dates supplying the evaluation. Do not pool wallets, extrapolate to missing dates, tune the rule or access the holdout.

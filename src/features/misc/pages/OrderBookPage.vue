@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import isEmpty from 'lodash/fp/isEmpty';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { DAI, KUSD } from '@sora-substrate/sdk/build/assets/consts';
+import { DAI, KUSD } from '@/lib/substrate/sdk/assets/consts';
 import { useRouter } from 'vue-router';
 
 import { useLoading } from '@/composables/useLoading';
@@ -47,9 +47,6 @@ import { useSettingsStore } from '@/stores/settings';
 import { useOrderBookStore } from '@/stores/orderBook';
 import { useWalletStore } from '@/stores/wallet';
 
-import type { OrderBook, OrderBookId } from '@sora-substrate/liquidity-proxy';
-import type { AccountAsset, RegisteredAccountAsset } from '@sora-substrate/sdk/build/assets/types';
-import type { Nullable } from '@/types/common';
 import BookChartsWidget from '@/features/misc/components/order-book/BookChartsWidget.vue';
 import BookWidget from '@/features/misc/components/order-book/BookWidget.vue';
 import CustomisePageWidget from '@/features/misc/components/order-book/Dialogs/CustomisePage.vue';
@@ -64,8 +61,7 @@ const settingsVisibility = ref(false);
 const router = useRouter();
 const settingsStore = useSettingsStore();
 const walletStore = useWalletStore();
-const responsiveClass = computed(() => settingsStore.screenBreakpointClass as BreakpointClass);
-const orderBookEnabled = computed(() => settingsStore.orderBookEnabled as Nullable<boolean>);
+const isScreenHuge = computed(() => settingsStore.screenBreakpointClass === BreakpointClass.HugeDesktop);
 const { orderBookId, baseAsset, quoteAsset } = useOrderBook();
 const orderBookStore = useOrderBookStore();
 usePiniaTelemetry(
@@ -93,29 +89,23 @@ const {
 
 const { withApi } = useLoading();
 
-const selectOrderBookByAddresses = async (firstAddress?: string, secondAddress?: string): Promise<void> => {
+const selectOrderBookByAddresses = async (firstAddress: string, secondAddress: string): Promise<void> => {
   if (!firstAddress || !secondAddress) return;
 
-  if (isEmpty(orderBooks.value)) {
-    await getOrderBooksInfo();
-  }
-
+  if (isEmpty(orderBooks.value)) await getOrderBooksInfo();
   const orderbook = Object.values(orderBooks.value).find(
     ({ orderBookId: id }) => id.base === firstAddress && id.quote === secondAddress
   );
 
   if (orderbook) {
-    setCurrentOrderBook(orderbook.orderBookId as OrderBookId);
+    setCurrentOrderBook(orderbook.orderBookId);
     await nextTick();
   }
 };
 
 const { route, firstRouteAddress, secondRouteAddress, parseCurrentRoute, updateRouteAfterSelectTokens } =
-  useSelectedTokensRoute(async ({ firstAddress, secondAddress }) => {
-    await selectOrderBookByAddresses(firstAddress, secondAddress);
-  });
+  useSelectedTokensRoute(({ firstAddress, secondAddress }) => selectOrderBookByAddresses(firstAddress, secondAddress));
 
-const isScreenHuge = computed(() => responsiveClass.value === BreakpointClass.HugeDesktop);
 const hasRouteParams = computed(() => Boolean(route.params.first && route.params.second));
 const hasResolvedRoutePair = computed(() => Boolean(firstRouteAddress.value && secondRouteAddress.value));
 const routeLookupReady = computed(
@@ -124,22 +114,23 @@ const routeLookupReady = computed(
     Object.keys(walletStore.assetsDataTable ?? {}).length > 0
 );
 
-const syncRouteFromCurrentOrderBook = () => {
+const waitingForRouteLookup = computed(() => !hasResolvedRoutePair.value && !routeLookupReady.value);
+
+const syncRouteFromCurrentOrderBook = (useDefaultPair = false) => {
   const base = baseAsset.value;
   const quote = quoteAsset.value;
 
   if (base?.symbol && quote?.symbol) {
     updateRouteAfterSelectTokens(base, quote);
+  } else if (useDefaultPair) {
+    updateRouteAfterSelectTokens(DAI, KUSD);
   }
 };
 
 const selectFallbackOrderBook = async () => {
   if (orderBookId.value) return;
 
-  if (isEmpty(orderBooks.value)) {
-    await getOrderBooksInfo();
-  }
-
+  if (isEmpty(orderBooks.value)) await getOrderBooksInfo();
   const orderbookList = Object.values(orderBooks.value);
   const preferredFallback = orderbookList.find(
     ({ orderBookId }) => orderBookId.base === DAI.address && orderBookId.quote === KUSD.address
@@ -147,7 +138,7 @@ const selectFallbackOrderBook = async () => {
 
   const fallback =
     preferredFallback ??
-    [...orderbookList].sort((a, b) => {
+    orderbookList.sort((a, b) => {
       if (a.status !== b.status) {
         return b.status > a.status ? 1 : -1;
       }
@@ -156,7 +147,7 @@ const selectFallbackOrderBook = async () => {
 
   if (!fallback) return;
 
-  setCurrentOrderBook(fallback.orderBookId as OrderBookId);
+  setCurrentOrderBook(fallback.orderBookId);
   await nextTick();
   syncRouteFromCurrentOrderBook();
 };
@@ -195,14 +186,11 @@ watch(
 watch([hasRouteParams, hasResolvedRoutePair, routeLookupReady], ([hasParams, hasResolvedPair, lookupReady]) => {
   if (!(hasParams && !hasResolvedPair && lookupReady)) return;
 
-  const isValid = parseCurrentRoute();
-  if (!isValid) {
-    void selectFallbackOrderBook();
-  }
+  if (!parseCurrentRoute()) void selectFallbackOrderBook();
 });
 
 watch(
-  orderBookEnabled,
+  () => settingsStore.orderBookEnabled,
   (value) => {
     if (value === false) {
       void router.push({ name: PageNames.Swap });
@@ -214,42 +202,24 @@ watch(
 onMounted(() => {
   const hasRequestedPairInRoute = hasRouteParams.value;
 
-  if (!hasRequestedPairInRoute) {
-    const base = baseAsset.value;
-    const quote = quoteAsset.value;
-
-    if (base?.symbol && quote?.symbol) {
-      updateRouteAfterSelectTokens(base, quote);
-    } else {
-      updateRouteAfterSelectTokens(
-        { address: DAI.address, symbol: DAI.symbol } as AccountAsset,
-        { address: KUSD.address, symbol: KUSD.symbol } as AccountAsset
-      );
-    }
-  }
+  if (!hasRequestedPairInRoute) syncRouteFromCurrentOrderBook(true);
 
   void withApi(async () => {
     await getOrderBooksInfo();
 
-    if (hasRequestedPairInRoute) {
-      if (hasResolvedRoutePair.value) {
-        parseCurrentRoute();
-        await selectOrderBookByAddresses(firstRouteAddress.value, secondRouteAddress.value);
-      } else if (routeLookupReady.value) {
-        const isValid = parseCurrentRoute();
-        if (!isValid) {
-          await selectFallbackOrderBook();
-          return;
-        }
-      }
+    if (hasRequestedPairInRoute && hasResolvedRoutePair.value) {
+      parseCurrentRoute();
+      await selectOrderBookByAddresses(firstRouteAddress.value, secondRouteAddress.value);
+    } else if (hasRequestedPairInRoute && routeLookupReady.value && !parseCurrentRoute()) {
+      await selectFallbackOrderBook();
+      return;
     }
 
-    if (!orderBookId.value && !(hasRequestedPairInRoute && !hasResolvedRoutePair.value && !routeLookupReady.value)) {
+    // Wallet lookup data can arrive after the books. Keep explicit symbols until it does.
+    if (!orderBookId.value && !(hasRequestedPairInRoute && waitingForRouteLookup.value)) {
       await selectFallbackOrderBook();
     }
-
-    const shouldDeferRouteSync = hasRouteParams.value && !hasResolvedRoutePair.value && !routeLookupReady.value;
-    if (!shouldDeferRouteSync) {
+    if (!hasRouteParams.value || !waitingForRouteLookup.value) {
       syncRouteFromCurrentOrderBook();
     }
   });

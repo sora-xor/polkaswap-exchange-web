@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { type FileHandle, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openGoalQualificationStudyStore } from '../../../../scripts/bots/goal-qualification-study-store';
@@ -14,6 +14,20 @@ import {
 } from '../../../../src/features/bot-trading/goal-qualification';
 import { syntheticQualificationPlan } from '../../features/bot-trading/goal-qualification-fixtures';
 import { acquisitionCanonical } from './goal-acquisition-replay-fixture';
+
+/** Instrument individual real handles without replacing the store's filesystem or bytes. */
+const handles = vi.hoisted(() => ({ opened: undefined as ((path: string, handle: FileHandle) => void) | undefined }));
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs/promises')>();
+  return {
+    ...actual,
+    open: async (...args: Parameters<typeof actual.open>) => {
+      const handle = await actual.open(...args);
+      handles.opened?.(String(args[0]), handle);
+      return handle;
+    },
+  };
+});
 
 const SMALL_BYTES = 1024 * 1024;
 const directories: string[] = [];
@@ -74,6 +88,7 @@ function expectFrozen(value: unknown): void {
 }
 
 afterEach(async () => {
+  handles.opened = undefined;
   for (const store of stores.splice(0)) await store.dispose();
   await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })));
 });
@@ -138,6 +153,122 @@ describe('fresh checked qualification copies', () => {
 });
 
 describe('regular records through real public journal operations', () => {
+  it('assembles short reads in place and probes for EOF after the last byte', async () => {
+    const context = await setup();
+    const original = await readFile(context.registration);
+    const offsets: number[] = [];
+    handles.opened = (path, handle) => {
+      if (path !== context.registration) return;
+      handles.opened = undefined;
+      const read = handle.read.bind(handle);
+      Object.defineProperty(handle, 'read', {
+        value(buffer: Buffer, offset: number, length: number, position: null) {
+          offsets.push(offset);
+          return read(buffer, offset, Math.min(length, 257), position);
+        },
+      });
+    };
+    expect(await context.store.register(context.plan)).toEqual(JSON.parse(original.toString()).registration);
+    expect(offsets.slice(0, 2)).toEqual([0, 257]);
+    expect(offsets.at(-1)).toBe(original.length);
+  });
+
+  it.each([
+    ['grows', 'record-too-large'],
+    ['shrinks', 'incomplete-record'],
+  ])('fails closed if a record %s to valid bytes after stat', async (change, reason) => {
+    const context = await setup();
+    const original = await readFile(context.registration);
+    await writeFile(
+      context.registration,
+      change === 'grows' ? original.subarray(1) : Buffer.concat([original, original])
+    );
+    handles.opened = (path, handle) => {
+      if (path !== context.registration) return;
+      const stat = handle.stat.bind(handle);
+      Object.defineProperty(handle, 'stat', {
+        async value() {
+          const info = await stat();
+          await writeFile(path, original);
+          return info;
+        },
+      });
+    };
+    await expect(context.store.register(context.plan)).rejects.toThrow(reason);
+  });
+
+  it('drains a failed four-file batch in manifest order without opening later evidence or rerunning the producer', async () => {
+    const context = await setup();
+    const input = request(context.plan);
+    const raw = join(context.study, `raw-${digest(input)}`);
+    const producer = vi.fn<Parameters<typeof context.store.evaluate>[2]>(async (_request, sink) => {
+      for (const name of ['e', 'd', 'c', 'b', 'a']) await sink.retainEvidence(name, { name });
+      return evidence(input);
+    });
+    await context.store.evaluate(input, undefined, producer);
+    const first = join(raw, 'a.json');
+    await writeFile(first, (await readFile(first, 'utf8')).replace('"value":{"name":"a"}', '"value":{"name":"z"}'));
+    await writeFile(join(raw, 'b.json'), '{}');
+    const opened: string[] = [];
+    const closed: string[] = [];
+    const gate = Promise.withResolvers<void>();
+    const firstBlocked = Promise.withResolvers<void>();
+    const othersClosed = Promise.withResolvers<void>();
+    handles.opened = (path, handle) => {
+      if (!path.startsWith(raw)) return;
+      opened.push(path);
+      const close = handle.close.bind(handle);
+      handle.close = async () => {
+        if (path === first) {
+          firstBlocked.resolve();
+          await gate.promise;
+        }
+        await close();
+        closed.push(path);
+        if (closed.length === 3) othersClosed.resolve();
+      };
+    };
+    const replay = context.store.evaluate(input, undefined, producer);
+    try {
+      await Promise.race([Promise.all([firstBlocked.promise, othersClosed.promise]), replay]);
+      expect(opened.sort()).toEqual(['a', 'b', 'c', 'd'].map((name) => join(raw, `${name}.json`)));
+      await expect(context.store.evaluate(input, undefined, producer)).rejects.toThrow('concurrent-operation');
+    } finally {
+      gate.resolve();
+    }
+    await expect(replay).rejects.toThrow('raw-evidence-corrupt');
+    expect(closed.sort()).toEqual(opened);
+    expect(producer).toHaveBeenCalledTimes(1);
+  });
+
+  it('isolates large metadata between small records and bounds reads by the receipt size', async () => {
+    const context = await setup();
+    const input = request(context.plan);
+    const raw = join(context.study, `raw-${digest(input)}`);
+    const result = await context.store.evaluate(input, undefined, async (_request, sink) => {
+      await sink.retainEvidence('a', true);
+      await sink.retainEvidence('b', 'x'.repeat(64 * 1024));
+      await sink.retainEvidence('c', false);
+      return evidence(input);
+    });
+    const events: string[] = [];
+    handles.opened = (path, handle) => {
+      if (!path.startsWith(raw)) return;
+      events.push(path);
+      const close = handle.close.bind(handle);
+      handle.close = async () => {
+        await close();
+        events.push('closed');
+      };
+    };
+    const producer = vi.fn();
+    expect(await context.store.evaluate(input, undefined, producer)).toEqual(result);
+    expect(events).toEqual(['a', 'b', 'c'].flatMap((name) => [join(raw, `${name}.json`), 'closed']));
+    await writeFile(join(raw, 'c.json'), Buffer.alloc(2048));
+    await expect(context.store.evaluate(input, undefined, producer)).rejects.toThrow('invalid-record-size');
+    expect(producer).not.toHaveBeenCalled();
+  });
+
   it('rereads canonical nested evidence into fresh frozen identities with reserved and Unicode keys', async () => {
     const context = await setup();
     const input = request(context.plan);
@@ -216,7 +347,10 @@ describe('regular records through real public journal operations', () => {
     ['noninteger', '0.5\n'],
     ['infinity from exponent', '1e309\n'],
     ['long string', `${JSON.stringify({ value: 'x'.repeat(100001) })}\n`],
-    ['too many fields', `${JSON.stringify(Object.fromEntries(Array.from({ length: 65 }, (_, i) => [String(i), i])))}\n`],
+    [
+      'too many fields',
+      `${JSON.stringify(Object.fromEntries(Array.from({ length: 65 }, (_, i) => [String(i), i])))}\n`,
+    ],
     ['too many array elements', `${JSON.stringify(Array(30001).fill(0))}\n`],
     ['depth beyond 24', `${'{"next":'.repeat(25)}0${'}'.repeat(25)}\n`],
   ])('retains full qualification rejection for %s before format/schema checks', async (_name, text) => {
@@ -303,7 +437,7 @@ describe('regular records through real public journal operations', () => {
     input.candidate.maxTradeKusdCodec = '1';
     const result = await pending;
     expect(result.requestSha256).not.toBe(digest(input));
-    expect((await readFile(join(context.study, `access-${result.requestSha256}.json`), 'utf8'))).toContain(
+    expect(await readFile(join(context.study, `access-${result.requestSha256}.json`), 'utf8')).toContain(
       '2000000000000000000'
     );
   });

@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "combinedDrawdown": true,
+    "drawdown": true,
+    "failures": true,
+    "feeOnly": true,
+    "cash": false,
+    "marked": false,
+    "unsold": false,
+    "moreFills": false,
+    "moreCash": false,
+    "idle": false
+  },
+  "passed": false
+}

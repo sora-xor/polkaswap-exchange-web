@@ -1,9 +1,8 @@
-import { FPNumber } from '@sora-substrate/sdk';
+import { FPNumber } from '@/lib/substrate/sdk';
 import { isGetTsPlanAmount, type GetTsPlanPreviewResult, type GetTsPlanRequest } from './getTsPlanQuote';
 
 export type GetTsAmountSuggestion =
-  | { state: 'ready'; preview: GetTsPlanPreviewResult }
-  | { state: 'unavailable' | 'no-match' };
+  { state: 'ready'; preview: GetTsPlanPreviewResult } | { state: 'unavailable' | 'no-match' };
 
 /** Finds a smaller indicative budget with fresh route quotes; never changes input or authorizes payment. */
 export async function findGetTsAmountSuggestion(
